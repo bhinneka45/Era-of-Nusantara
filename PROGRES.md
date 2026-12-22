@@ -91,7 +91,7 @@ Dugaan penyebab (belum bisa diukur di HP): ratusan gambar tanah digambar ulang t
 | Barak | 100 kayu, 50 batu | melatih prajurit (60 makanan, 20 emas) |
 
 Stok awal 100 kayu dan 100 makanan. Prajurit bisa dipilih dan digerakkan; bertarung baru di tahap 4. Melayu tetap diam (tahap 5).
-- [ ] `inti/`: bangunan, penempatan, pembangunan, antrean latih, batas penduduk, simpan/pulihkan, uji
+- [x] `inti/`: bangunan, penempatan, pembangunan, antrean latih, batas penduduk, simpan/pulihkan, uji
 - [ ] Sprite: lumbung, barak, fondasi, prajurit, animasi membangun
 - [ ] `app/`: menu bangun dan latih, pratinjau letak, bilah kemajuan, penduduk
 - [ ] Build PR berhasil; catatan diperbarui
