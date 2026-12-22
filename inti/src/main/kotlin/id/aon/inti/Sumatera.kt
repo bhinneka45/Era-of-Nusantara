@@ -64,10 +64,11 @@ object Sumatera {
         val bangunan = KERAJAAN.flatMap { k ->
             val x = k.x.toInt()
             val y = k.y.toInt()
+            val nama = k.nama.lowercase()
             listOf(
-                Benda("candi", x, y - 1, 1, 1),
-                Benda("rumah_0", x + 3, y - 1, 1, 0),
-                Benda("rumah_1", x - 3, y + 1, 1, 0),
+                Benda("candi_$nama", x, y - 1, 1, 1),
+                Benda("rumah_${nama}_0", x + 3, y - 1, 1, 0),
+                Benda("rumah_${nama}_1", x - 3, y + 1, 1, 0),
             )
         }
         for (b in bangunan) for (dy in -1..1) for (dx in -1..1) petak[(b.y + dy) * UKURAN + b.x + dx] = Medan.DATARAN

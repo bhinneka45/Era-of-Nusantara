@@ -28,6 +28,14 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
             .map { Warga(it % peta.lebar + 0.5f, it / peta.lebar + 0.5f) }
     }
 
+    /** Warga kerajaan lain: hanya tampak, belum bisa dipilih atau diperintah. */
+    val penduduk: List<Pair<Kerajaan, Warga>> = peta.kerajaan.drop(1).flatMap { kota ->
+        val x = kota.x.toInt()
+        val y = kota.y.toInt() + 2
+        pencari.tujuanSekitar(x, y, pencari.nomorDaratan(y * peta.lebar + x), 5)
+            .map { kota to Warga(it % peta.lebar + 0.5f, it / peta.lebar + 0.5f) }
+    }
+
     val jumlahTerpilih get() = warga.count { it.terpilih }
     val adaYangBerjalan get() = warga.any { it.berjalan }
 

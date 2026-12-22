@@ -264,10 +264,10 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         // Rentang diagonal (x+y) dan selisih (x-y) yang terlihat, dengan ruang untuk benda tinggi.
         val tengahD = kamera.pusatX + kamera.pusatY
         val tengahS = kamera.pusatX - kamera.pusatY
-        val dAwal = (tengahD - height / sk - 3).toInt().coerceAtLeast(0)
-        val dAkhir = (tengahD + height / sk + 5).toInt().coerceAtMost(peta.lebar + peta.tinggi - 2)
-        val sAwal = tengahS - width / 2f / sk - 3
-        val sAkhir = tengahS + width / 2f / sk + 3
+        val dAwal = (tengahD - height / sk - 5).toInt().coerceAtLeast(0)
+        val dAkhir = (tengahD + height / sk + 9).toInt().coerceAtMost(peta.lebar + peta.tinggi - 2)
+        val sAwal = tengahS - width / 2f / sk - 5
+        val sAkhir = tengahS + width / 2f / sk + 5
         fun xAwal(d: Int) = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
         fun xAkhir(d: Int) = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
 
@@ -284,7 +284,8 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             lukis.cat.style = Paint.Style.FILL
         }
 
-        val warga = permainan.warga.sortedBy { it.x + it.y }
+        val sendiri = peta.kerajaan.first()
+        val warga = (permainan.warga.map { sendiri to it } + permainan.penduduk).sortedBy { it.second.x + it.second.y }
         val bangunan = peta.benda.sortedBy { it.x + it.y }
         var iw = 0
         var ib = 0
@@ -294,10 +295,10 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
                 sprite(c, gambar[b.gambar], b.x + 0.5f, b.y + 0.5f, zoom)
             }
             if (d in dAwal..dAkhir) for (x in xAwal(d)..xAkhir(d)) tumbuhan(c, x, d - x, zoom)
-            while (iw < warga.size && warga[iw].x + warga[iw].y < d + 2f) {
-                val w = warga[iw++]
+            while (iw < warga.size && warga[iw].second.x + warga[iw].second.y < d + 2f) {
+                val (kerajaan, w) = warga[iw++]
                 val fase = if (w.berjalan) 1 + (w.tempuh * 7f).toInt() % 4 else 0
-                sprite(c, gambar.warga[w.arah][fase], w.x, w.y, zoom)
+                sprite(c, gambar.warga(kerajaan.nama)[w.arah][fase], w.x, w.y, zoom)
             }
         }
 
@@ -310,7 +311,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         }
         for (k in peta.kerajaan) {
             val px = kamera.keLayarX(k.x, k.y)
-            val py = kamera.keLayarY(k.x, k.y) - sk * 2.6f
+            val py = kamera.keLayarY(k.x, k.y) - sk * 5.2f
             lukis.tulisan.textSize = 13 * dp
             lukis.tulisan.color = Color.WHITE
             lukis.tulisan.setShadowLayer(3 * dp, 0f, 0f, Color.BLACK)
@@ -340,7 +341,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         val acak = Peta.acak(x + 7, y + 13)
         val nama = when (peta.medan(x, y)) {
             Medan.HUTAN -> if (acak % 100 < 70) "pohon_${acak / 100 % 3}" else return
-            Medan.GUNUNG -> "gunung_${acak % 3}"
+            Medan.GUNUNG -> if ((x + y) % 2 == 0 && acak % 100 < 80) "gunung_${acak % 3}" else return
             Medan.PANTAI -> if (acak % 100 < 18) "kelapa_${acak / 100 % 3}" else return
             else -> return
         }

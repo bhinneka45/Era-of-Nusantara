@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap grafis selesai dibangun, menunggu pemilik mencoba di HP.** Tahap 2b menunggu konfirmasi.
+**Revisi grafis (skala dan ciri kerajaan) selesai dibangun, menunggu pemilik mencoba di HP.** Tahap 2b menunggu konfirmasi.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -30,7 +30,14 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - [x] Sprite warga 8 arah dengan animasi jalan; pohon, kelapa, gunung, rumah panggung, candi
 - [x] Tekstur tanah dan tepian halus; skala orang simbolis
 - [ ] Dicoba di HP oleh pemilik
+- [x] Revisi: gunung, pohon, bangunan diperbesar
+- [x] Bangunan dan pakaian berbeda untuk Sriwijaya dan Melayu; 5 warga Melayu (diam, belum bisa diperintah)
 - Belum: air bergerak, grafis layar Nusantara
+
+### Catatan sejarah untuk desain (rekaan yang terinspirasi, bukan rekonstruksi)
+- Sriwijaya: stupa bata ramping dari Stupa Mahligai (Muara Takus); rumah panggung gaya limas (bentuk limas yang dikenal sekarang berasal dari masa lebih kemudian); kain merah berbenang emas, bertelanjang dada.
+- Melayu: candi bata berteras dari Muaro Jambi (atap ijuk rekaan); rumah beratap lengkung gaya Kajang Lako (juga lebih kemudian); kain panjang hijau, destar putih.
+- Bukti pakaian dan rumah abad ke-7 sampai 13 sangat terbatas.
 
 ### Tahap 2b: sumber daya
 - [ ] Kumpulkan kayu, makanan, emas, batu
@@ -70,6 +77,7 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): Revisi skala dan ciri kerajaan. Uji `inti` lulus secara lokal.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap grafis. Bangunan ibu kota kini menghalangi jalan. 15 uji `inti` lulus secara lokal.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 2a. Uji `inti` lulus secara lokal. Belum ada warga Melayu maupun AI.
 - **2026-12-22** (Claude Sonnet 5.6): menambah `PERMINTAAN.md`; mencatat keputusan peta per wilayah. Belum ada perubahan kode.

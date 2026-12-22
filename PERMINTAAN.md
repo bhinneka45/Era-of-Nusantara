@@ -14,6 +14,9 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Warga bisa dipilih satu-satu maupun sekaligus (blok lalu lepas, atau drag and drop) untuk dipindahkan | Dikerjakan di tahap 2a, sudah dicoba pemilik, berfungsi |
 | 2026-12-22 | Skala orang terhadap peta diperbaiki (orang terlihat terlalu besar); skala dibuat simbolis | Dikerjakan di tahap grafis, menunggu dicoba |
 | 2026-12-22 | Grafis ditingkatkan; sekarang lebih sederhana daripada game HP Java jadul. Aset gratis berlisensi bebas boleh bila buatan sendiri tidak cukup bagus | Dikerjakan di tahap grafis, menunggu dicoba |
+| 2026-12-22 | Skala gunung disesuaikan (ditafsirkan: diperbesar) | Dikerjakan, menunggu dicoba |
+| 2026-12-22 | Pohon dan bangunan lebih tinggi; perbandingan dengan manusia harus lebih dari 1:2 | Dikerjakan, menunggu dicoba |
+| 2026-12-22 | Desain bangunan dan pakaian adat tiap kerajaan sesuai kondisi sejarah, sekaligus membedakan kerajaan. Berlaku juga untuk kerajaan baru | Sriwijaya dan Melayu dikerjakan, menunggu dicoba |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

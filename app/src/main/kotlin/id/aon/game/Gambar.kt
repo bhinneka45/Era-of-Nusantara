@@ -21,7 +21,11 @@ class Gambar(private val aset: AssetManager) {
 
     operator fun get(nama: String) = sprite.getValue(nama)
 
-    val warga = Array(8) { arah -> Array(5) { fase -> this["warga_${arah}_$fase"] } }
+    private val pakaian = listOf("sriwijaya", "melayu").associateWith { k ->
+        Array(8) { arah -> Array(5) { fase -> this["warga_${k}_${arah}_$fase"] } }
+    }
+
+    fun warga(kerajaan: String) = pakaian.getValue(kerajaan.lowercase())
     val petak = Medan.values().map { m -> Array(3) { muat("petak_${m.name.lowercase()}_$it") } }
     val tepi = Medan.values().map { m ->
         listOf("xm", "xp", "ym", "yp").map { muat("tepi_${m.name.lowercase()}_$it") }.toTypedArray()

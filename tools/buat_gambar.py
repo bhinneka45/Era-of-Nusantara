@@ -60,6 +60,10 @@ class Model:
         for i in range(n):
             self.segiempat(a + r_(i), a + r_(i + 1), b + r_(i + 1), b + r_(i), w)
 
+    def skala(self, xy, z):
+        self.tri = [(p * np.array([xy, xy, z]), w) for p, w in self.tri]
+        return self
+
     def putar(self, sudut):
         c, s = math.cos(sudut), math.sin(sudut)
         R = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
@@ -124,23 +128,44 @@ def simpan(nama, model, lebar, tinggi, ax, ay, **k):
 
 
 # ---------- warga: menghadap +x, lalu diputar ke 8 arah ----------
-def warga(fase):
+PAKAIAN = {
+    # kain bawah, selempang, sabuk, ikat kepala
+    'sriwijaya': ((150, 34, 52), (236, 188, 70), (236, 188, 70), (190, 40, 46)),
+    'melayu': ((36, 104, 92), (232, 224, 204), (206, 206, 214), (240, 236, 224)),
+}
+
+def warga(fase, kerajaan):
     m = Model()
-    kulit, kain, baju, emas, hitam = (188, 128, 88), (112, 62, 40), (196, 62, 46), (236, 188, 70), (30, 22, 18)
+    kulit, hitam, emas = (188, 128, 88), (30, 22, 18), (236, 188, 70)
+    kain, selempang, sabuk, ikat = PAKAIAN[kerajaan]
     ayun = 0 if fase == 0 else [0.07, 0.0, -0.07, 0.0][fase - 1]
     naik = 0.012 if fase in (2, 4) else 0
     for sisi, a in ((-0.045, ayun), (0.045, -ayun)):
         m.batang((0, sisi, 0.17 + naik), (a, sisi, 0.015), 0.03, kulit)
         m.kotak(a - 0.02, sisi - 0.028, 0, a + 0.05, sisi + 0.028, 0.025, hitam)
-    m.kerucut(0, 0, 0.13 + naik, 0.095, 0.075, 0.09, kain, 10)      # sarung
-    m.kerucut(0, 0, 0.215 + naik, 0.075, 0.09, 0.12, baju, 10)      # badan
-    m.kerucut(0, 0, 0.215 + naik, 0.079, 0.079, 0.025, emas, 10)    # sabuk
+    if kerajaan == 'sriwijaya':
+        m.kerucut(0, 0, 0.11 + naik, 0.1, 0.076, 0.12, kain, 10)        # kain selutut berbenang emas
+        m.kerucut(0, 0, 0.13 + naik, 0.1, 0.097, 0.018, emas, 10)
+    else:
+        m.kerucut(0, 0, 0.08 + naik, 0.096, 0.076, 0.15, kain, 10)      # kain panjang
+        m.kerucut(0, 0, 0.1 + naik, 0.096, 0.093, 0.016, selempang, 10)
+    m.kerucut(0, 0, 0.215 + naik, 0.075, 0.088, 0.12, kulit, 10)        # badan bertelanjang dada
+    m.kerucut(0, 0, 0.215 + naik, 0.08, 0.08, 0.028, sabuk, 10)
+    m.batang((0.082, -0.06, 0.32 + naik), (0.08, 0.06, 0.23 + naik), 0.022, selempang)
+    m.batang((-0.082, -0.06, 0.32 + naik), (-0.08, 0.06, 0.23 + naik), 0.022, selempang)
+    if kerajaan == 'sriwijaya':
+        m.kerucut(0, 0, 0.318 + naik, 0.078, 0.052, 0.022, emas, 12)    # kalung emas lebar
     for sisi, a in ((-0.11, -ayun), (0.11, ayun)):
         m.batang((0, sisi * 0.85, 0.31 + naik), (a, sisi, 0.18 + naik), 0.024, kulit)
     m.bola(0, 0, 0.395 + naik, 0.064, 0.064, 0.064, kulit)
     m.bola(-0.012, 0, 0.415 + naik, 0.07, 0.07, 0.052, hitam)
-    m.kerucut(0, 0, 0.415 + naik, 0.071, 0.069, 0.024, emas, 12)    # udeng
-    m.segitiga((-0.05, -0.02, 0.44 + naik), (-0.05, 0.02, 0.44 + naik), (-0.09, 0, 0.49 + naik), emas)
+    if kerajaan == 'sriwijaya':                                         # ikat kepala runcing
+        m.kerucut(0, 0, 0.415 + naik, 0.071, 0.069, 0.026, ikat, 12)
+        m.segitiga((0.02, -0.06, 0.44 + naik), (0.02, 0.06, 0.44 + naik), (-0.03, 0, 0.53 + naik), ikat)
+        m.kerucut(0, 0, 0.415 + naik, 0.074, 0.074, 0.008, emas, 12)
+    else:                                                               # destar putih berbuntut
+        m.kerucut(0, 0, 0.41 + naik, 0.074, 0.06, 0.05, ikat, 12)
+        m.batang((-0.06, 0, 0.43 + naik), (-0.1, 0.02, 0.33 + naik), 0.018, ikat)
     return m
 
 
@@ -207,7 +232,7 @@ def gunung(acak):
     puncak = (acak.uniform(-0.05, 0.05), acak.uniform(-0.05, 0.05), acak.uniform(1.08, 1.25))
     for i in range(n):
         m.segitiga(cincin[3][i], cincin[3][(i + 1) % n], puncak, (168, 156, 140))
-    return m
+    return m.skala(2.1, 2.3)
 
 
 # ---------- bangunan ----------
@@ -224,43 +249,104 @@ def atap_pelana(m, x0, y0, x1, y1, z, tinggi, w, lebih=0.14):
     for a, b in ((ujung0, tengah), (tengah, ujung1)):
         m.batang(a, b, 0.025, (236, 188, 70))
 
-def rumah(warna_atap):
-    m = Model()
-    kayu, tiang = (158, 108, 62), (92, 62, 38)
+def panggung(m, dinding):
+    kayu_gelap = (92, 62, 38)
     for x in (-0.55, 0.0, 0.55):
         for y in (-0.32, 0.32):
-            m.batang((x, y, 0), (x, y, 0.3), 0.04, tiang)
-    m.kotak(-0.66, -0.42, 0.28, 0.66, 0.42, 0.34, tiang)
-    m.kotak(-0.58, -0.36, 0.34, 0.58, 0.36, 0.72, kayu)
+            m.batang((x, y, 0), (x, y, 0.34), 0.045, kayu_gelap)
+    m.kotak(-0.66, -0.42, 0.32, 0.66, 0.42, 0.38, kayu_gelap)
+    m.kotak(-0.58, -0.36, 0.38, 0.58, 0.36, 0.8, dinding)
     for x in (-0.3, 0.02, 0.34):
-        m.kotak(x - 0.07, 0.355, 0.46, x + 0.07, 0.372, 0.64, (52, 34, 22))
-    m.kotak(0.575, -0.1, 0.34, 0.595, 0.1, 0.66, (52, 34, 22))
+        m.kotak(x - 0.07, 0.355, 0.5, x + 0.07, 0.372, 0.7, (52, 34, 22))
+    m.kotak(0.575, -0.1, 0.38, 0.595, 0.1, 0.72, (52, 34, 22))
     for i in range(4):
-        m.kotak(0.66 + i * 0.07, -0.13, 0.26 - i * 0.075, 0.74 + i * 0.07, 0.13, 0.3 - i * 0.075, tiang)
-    atap_pelana(m, -0.64, -0.42, 0.64, 0.42, 0.72, 0.45, warna_atap)
-    return m
+        m.kotak(0.66 + i * 0.07, -0.13, 0.3 - i * 0.085, 0.74 + i * 0.07, 0.13, 0.34 - i * 0.085, kayu_gelap)
 
-def candi():
+def rumah_sriwijaya(atap):
+    """Rumah panggung beratap bertingkat (gaya limas) berhias emas."""
     m = Model()
-    bata, batu = (184, 84, 58), (206, 190, 160)
-    for r, z0, z1 in ((0.92, 0, 0.14), (0.76, 0.14, 0.3)):
-        m.kotak(-r, -r, z0, r, r, z1, batu)
-    for i in range(5):
-        m.kotak(0.76 + i * 0.07, -0.18, 0, 0.86 + i * 0.07, 0.18, 0.26 - i * 0.055, batu)
-    m.kotak(-0.5, -0.5, 0.3, 0.5, 0.5, 0.82, bata)
-    m.kotak(0.49, -0.15, 0.3, 0.52, 0.15, 0.68, (48, 26, 18))
-    m.kotak(-0.15, 0.49, 0.38, 0.15, 0.52, 0.68, (120, 52, 36))
-    z, r = 0.82, 0.6
-    for _ in range(5):
-        m.kotak(-r, -r, z, r, r, z + 0.06, batu)
-        m.kotak(-r * 0.7, -r * 0.7, z + 0.06, r * 0.7, r * 0.7, z + 0.2, bata)
-        for x in (-r + 0.05, r - 0.05):
-            for y in (-r + 0.05, r - 0.05):
-                m.kerucut(x, y, z + 0.06, 0.05, 0, 0.14, batu, 6)
-        z += 0.2; r *= 0.76
-    m.kerucut(0, 0, z, 0.11, 0.03, 0.22, batu, 8)
-    m.bola(0, 0, z + 0.24, 0.045, 0.045, 0.06, (236, 188, 70))
-    return m
+    panggung(m, (150, 66, 46))
+    emas = (236, 188, 70)
+    m.kotak(-0.6, -0.375, 0.74, 0.6, 0.375, 0.8, emas)
+    def limas(x, y, z, xa, ya, za, w):
+        bawah = [(-x, -y, z), (x, -y, z), (x, y, z), (-x, y, z)]
+        atas = [(-xa, -ya, za), (xa, -ya, za), (xa, ya, za), (-xa, ya, za)]
+        for i in range(4):
+            j = (i + 1) % 4
+            m.segiempat(bawah[i], bawah[j], atas[j], atas[i], w)
+            m.batang(bawah[i], atas[i], 0.018, emas)
+    limas(0.78, 0.55, 0.8, 0.5, 0.3, 1.0, atap)
+    limas(0.5, 0.3, 1.0, 0.3, 0.01, 1.35, tuple(int(v * 0.9) for v in atap))
+    m.batang((-0.3, 0, 1.35), (0.3, 0, 1.35), 0.03, emas)
+    for x in (-0.3, 0.3):
+        m.kerucut(x, 0, 1.35, 0.045, 0, 0.18, emas, 6)
+    return m.skala(1.3, 1.5)
+
+def rumah_melayu(atap):
+    """Rumah panggung beratap lengkung seperti perahu dengan silang di ujung."""
+    m = Model()
+    panggung(m, (164, 122, 74))
+    n = 8
+    def bubung(i):
+        t = i / n * 2 - 1
+        return (t * 0.82, 0, 1.14 + 0.32 * t * t)
+    for i in range(n):
+        a, b = bubung(i), bubung(i + 1)
+        for y, f in ((-0.52, 1.0), (0.52, 0.88)):
+            m.segiempat((a[0] * 0.92, y, 0.78), (b[0] * 0.92, y, 0.78), b, a, tuple(int(v * f * (1 if i % 2 else 0.9)) for v in atap))
+        m.batang(a, b, 0.03, (190, 160, 100))
+    for i in (0, n):
+        u = bubung(i)
+        x = u[0] * 0.92
+        m.segitiga((x, -0.5, 0.79), (x, 0.5, 0.79), u, (128, 92, 56))
+        for sisi in (-1, 1):
+            m.batang((u[0], sisi * 0.14, u[2] - 0.12), (u[0] * 1.06, -sisi * 0.18, u[2] + 0.2), 0.024, (214, 190, 130))
+    return m.skala(1.3, 1.5)
+
+def tangga(m, tepi, n, tinggi, w):
+    for i in range(n):
+        m.kotak(tepi + i * 0.07, -0.18, 0, tepi + 0.1 + i * 0.07, 0.18, tinggi - i * tinggi / n, w)
+
+def candi_sriwijaya():
+    """Stupa bata tinggi dan ramping, terinspirasi Stupa Mahligai di Muara Takus."""
+    m = Model()
+    bata, muda, emas = (176, 88, 56), (206, 150, 104), (236, 188, 70)
+    m.kotak(-0.88, -0.88, 0, 0.88, 0.88, 0.16, muda)
+    m.kotak(-0.64, -0.64, 0.16, 0.64, 0.64, 0.34, bata)
+    tangga(m, 0.88, 4, 0.16, muda)
+    m.kerucut(0, 0, 0.34, 0.54, 0.46, 0.22, bata, 12)
+    m.kerucut(0, 0, 0.56, 0.52, 0.52, 0.07, muda, 16)
+    m.kerucut(0, 0, 0.63, 0.34, 0.29, 0.62, bata, 16)
+    m.kerucut(0, 0, 1.25, 0.42, 0.42, 0.08, muda, 16)
+    m.bola(0, 0, 1.43, 0.31, 0.31, 0.23, bata, 14, 8)
+    m.kotak(-0.15, -0.15, 1.58, 0.15, 0.15, 1.72, muda)
+    m.kerucut(0, 0, 1.72, 0.13, 0.02, 0.6, emas, 10)
+    for i in range(4):
+        m.kerucut(0, 0, 1.82 + i * 0.1, 0.14 - i * 0.025, 0.14 - i * 0.025, 0.025, emas, 10)
+    for x in (-0.76, 0.76):
+        for y in (-0.76, 0.76):
+            m.kerucut(x, y, 0.16, 0.1, 0.02, 0.3, bata, 8)
+    return m.skala(1.3, 1.45)
+
+def candi_melayu():
+    """Candi bata berteras lebar dengan bilik beratap ijuk, terinspirasi Muaro Jambi (atapnya rekaan)."""
+    m = Model()
+    bata, tua, ijuk = (188, 96, 62), (146, 70, 48), (64, 50, 40)
+    m.kotak(-0.95, -0.95, 0, 0.95, 0.95, 0.2, tua)
+    m.kotak(-0.78, -0.78, 0.2, 0.78, 0.78, 0.38, bata)
+    m.kotak(-0.62, -0.62, 0.38, 0.62, 0.62, 0.52, tua)
+    tangga(m, 0.95, 6, 0.5, bata)
+    for x in (-0.42, 0.42):
+        for y in (-0.42, 0.42):
+            m.batang((x, y, 0.52), (x, y, 1.12), 0.05, (104, 66, 40))
+    m.kotak(-0.32, -0.32, 0.52, 0.32, 0.32, 1.1, bata)
+    m.kotak(0.31, -0.12, 0.52, 0.335, 0.12, 0.92, (48, 26, 18))
+    for r, z, h in ((0.72, 1.1, 0.3), (0.46, 1.36, 0.3), (0.26, 1.62, 0.34)):
+        m.kerucut(0, 0, z, r, r * 0.34, h, ijuk, 4)
+    m.kerucut(0, 0, 1.94, 0.08, 0, 0.3, (236, 188, 70), 8)
+    for y in (-0.34, 0.34):
+        m.bola(1.0, y, 0.3, 0.11, 0.09, 0.12, (196, 176, 148), 8, 5)
+    return m.skala(1.3, 1.45)
 
 
 # ---------- petak tanah ----------
@@ -317,17 +403,21 @@ def petak():
 
 def main():
     os.makedirs(KELUAR, exist_ok=True)
-    for arah in range(8):
-        for fase in range(5):
-            m = warga(fase); m.putar(arah * math.pi / 4)
-            simpan(f'warga_{arah}_{fase}', m, 48, 64, 24, 52, bayang=0.28, derau=4)
+    for kerajaan in PAKAIAN:
+        for arah in range(8):
+            for fase in range(5):
+                m = warga(fase, kerajaan); m.putar(arah * math.pi / 4)
+                simpan(f'warga_{kerajaan}_{arah}_{fase}', m, 48, 64, 24, 52, bayang=0.28, derau=4)
     for i in range(3):
-        simpan(f'kelapa_{i}', kelapa(random.Random(10 + i)), 160, 160, 80, 140, bayang=0.5, benih=i)
-        simpan(f'pohon_{i}', pohon(random.Random(20 + i)), 128, 128, 64, 108, bayang=0.7, derau=11, benih=i)
-        simpan(f'gunung_{i}', gunung(random.Random(30 + i)), 200, 170, 100, 120, derau=10, benih=i)
-    simpan('rumah_0', rumah((140, 96, 54)), 220, 180, 104, 120, bayang=1.3)
-    simpan('rumah_1', rumah((168, 72, 48)), 220, 180, 104, 120, bayang=1.3)
-    simpan('candi', candi(), 260, 260, 130, 180, bayang=1.9)
+        simpan(f'kelapa_{i}', kelapa(random.Random(10 + i)).skala(1.2, 1.65), 190, 240, 95, 215, bayang=0.55, benih=i)
+        simpan(f'pohon_{i}', pohon(random.Random(20 + i)).skala(1.15, 1.7), 150, 190, 75, 165, bayang=0.75, derau=11, benih=i)
+        simpan(f'gunung_{i}', gunung(random.Random(30 + i)), 440, 400, 220, 290, derau=10, benih=i)
+    simpan('rumah_sriwijaya_0', rumah_sriwijaya((150, 92, 50)), 300, 290, 142, 215, bayang=1.7)
+    simpan('rumah_sriwijaya_1', rumah_sriwijaya((172, 66, 48)), 300, 290, 142, 215, bayang=1.7)
+    simpan('rumah_melayu_0', rumah_melayu((72, 58, 46)), 320, 290, 152, 215, bayang=1.7)
+    simpan('rumah_melayu_1', rumah_melayu((118, 92, 56)), 320, 290, 152, 215, bayang=1.7)
+    simpan('candi_sriwijaya', candi_sriwijaya(), 360, 420, 180, 320, bayang=2.5)
+    simpan('candi_melayu', candi_melayu(), 360, 420, 180, 320, bayang=2.5)
     petak()
     open(f'{KELUAR}/jangkar.txt', 'w').write('\n'.join(jangkar) + '\n')
 
