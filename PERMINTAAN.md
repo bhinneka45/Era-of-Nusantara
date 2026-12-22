@@ -17,6 +17,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Skala gunung disesuaikan (ditafsirkan: diperbesar) | Dikerjakan, menunggu dicoba |
 | 2026-12-22 | Pohon dan bangunan lebih tinggi; perbandingan dengan manusia harus lebih dari 1:2 | Dikerjakan, menunggu dicoba |
 | 2026-12-22 | Desain bangunan dan pakaian adat tiap kerajaan sesuai kondisi sejarah, sekaligus membedakan kerajaan. Berlaku juga untuk kerajaan baru | Sriwijaya dan Melayu dikerjakan, menunggu dicoba |
+| 2026-12-22 | Lanjutkan pengembangan; sebelum eksekusi tulis laporan rencana di repositori supaya pull request bisa dilanjutkan agent AI lain | Berjalan (tahap 2b) |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
