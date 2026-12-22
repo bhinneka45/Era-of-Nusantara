@@ -18,6 +18,8 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - [ ] Dicoba di HP oleh pemilik
 
 ### Tahap 2: warga dan sumber daya
+- [ ] Layar pilih wilayah di peta Nusantara (Sriwijaya, Majapahit, Singasari, dan lainnya)
+- [ ] Peta wilayah yang rinci, mulai dari satu wilayah dulu
 - [ ] Pilih warga, perintahkan jalan (cari jalur, hindari laut dan gunung)
 - [ ] Kumpulkan kayu, makanan, emas, batu
 - [ ] Tampilan jumlah sumber daya
@@ -36,8 +38,10 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 ### Tahap 6: polesan
 - [ ] Naik zaman, simpan game, suara, menu
 
+## Keputusan
+- Permainan berlangsung di peta per wilayah kerajaan, bukan di seluruh Nusantara. Peta Nusantara menjadi layar pemilihan wilayah. Peta yang lebih besar dipertimbangkan setelah semua tahap selesai.
+
 ## Keputusan terbuka
-- Skala permainan: peta sekarang mencakup seluruh Nusantara (1 petak sekitar 28 km). Sebelum tahap 2, tentukan apakah pertempuran berlangsung di peta ini atau di peta wilayah yang lebih rinci.
 - Belum ditentukan: bonus tiap kerajaan, apakah antarpulau butuh kapal (dan di tahap berapa).
 - Kerajaan yang ditandai berasal dari zaman berbeda; ini disengaja sebagai game, bukan peta sejarah.
 
@@ -54,5 +58,6 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): menambah `PERMINTAAN.md`; mencatat keputusan peta per wilayah. Belum ada perubahan kode.
 - **2026-12-22** (Claude Sonnet 5.6): menambah `AGENTS.md` dan `PROGRES.md`.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 1. Uji `inti` lulus secara lokal, build APK di GitHub berhasil.

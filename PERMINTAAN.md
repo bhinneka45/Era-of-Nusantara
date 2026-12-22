@@ -1,0 +1,16 @@
+# Permintaan dan rencana pemilik
+
+Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terbaru di bawah). Jangan menghapus yang lama; kalau berubah, tandai "diganti".
+
+| Tanggal | Permintaan / rencana | Status |
+|---|---|---|
+| 2026-12-22 | Game mirip Age of Empires 2 atau 3 (tidak harus sama persis) untuk nostalgia, jalan di HP, bisa portrait maupun landscape | Berjalan |
+| 2026-12-22 | Tema kerajaan Nusantara, bahasa Indonesia, peta Nusantara, nama **Age of Nusantara** | Berjalan |
+| 2026-12-22 | Ada file rencana, progres, kendala, dan panduan agar bisa dilanjutkan akun atau model AI lain; AI lain wajib membaca dan menulis setiap progres | Selesai |
+| 2026-12-22 | Jangan main di satu peta Nusantara penuh (terlalu besar). Pecah menjadi beberapa wilayah kerajaan, misalnya Sriwijaya, Majapahit, Singasari | Disepakati, belum dikerjakan |
+| 2026-12-22 | Peta yang lebih besar dicoba nanti, setelah semua beres | Ditunda |
+| 2026-12-22 | Semua permintaan dan rencana pemilik juga dicatat di repositori | Berlaku terus |
+
+## Cara kerja yang diminta
+- Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
+- Bila cocok, terapkan "6 lapis aplikasi dari nol": file aturan, uji, database (di sini: simpan game), environment variable, deploy, monitoring.

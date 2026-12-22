@@ -3,10 +3,12 @@
 Berlaku untuk model atau akun apa pun yang melanjutkan proyek ini.
 
 ## Wajib sebelum mulai
-1. Baca file ini, lalu `PROGRES.md` (rencana, status, kendala).
+1. Baca file ini, lalu `PERMINTAAN.md` (permintaan pemilik) dan `PROGRES.md` (rencana, status, kendala).
 2. Cek `git log` dan cocokkan dengan `PROGRES.md`. Kalau berbeda, percayai kode, lalu perbaiki catatannya.
 
 ## Wajib setiap selesai mengerjakan sesuatu
+Permintaan atau rencana baru dari pemilik langsung dicatat di `PERMINTAAN.md`, meskipun belum dikerjakan.
+
 Perbarui `PROGRES.md` **di commit yang sama** dengan kodenya:
 - status tahap dan daftar centang,
 - satu entri di "Catatan kerja" (terbaru di atas),
