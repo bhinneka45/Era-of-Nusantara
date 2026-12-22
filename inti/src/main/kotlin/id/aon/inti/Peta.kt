@@ -38,6 +38,11 @@ class Peta(
         for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) tertutup[(y + dy) * lebar + x + dx] = true
     }
 
+    /** Buka kembali petak bekas bangunan yang runtuh. */
+    internal fun lepas(x: Int, y: Int, setengahX: Int, setengahY: Int) {
+        for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) tertutup[(y + dy) * lebar + x + dx] = false
+    }
+
     fun adaBangunan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && tertutup[y * lebar + x]
 
     fun medan(x: Int, y: Int): Medan =

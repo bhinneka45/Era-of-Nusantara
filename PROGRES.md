@@ -105,7 +105,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pe
 - Ketuk lawan atau bangunannya untuk menyerang. Prajurit diam otomatis melawan musuh yang dekat.
 - Darah (bilah nyawa), mati, bangunan roboh menjadi puing dan jalannya terbuka.
 - Menang dan kalah belum (tahap 5).
-- [ ] `inti/`: pihak, nyawa, serang, balas, mati, roboh, simpan/pulihkan, uji
+- [x] `inti/`: pihak, nyawa, serang, balas, mati, roboh, simpan/pulihkan, uji
 - [ ] Sprite: serang, prajurit Melayu, jasad, puing
 - [ ] `app/`: ketuk untuk menyerang, bilah nyawa, tampilan lawan
 - [ ] Build PR berhasil; catatan diperbarui
