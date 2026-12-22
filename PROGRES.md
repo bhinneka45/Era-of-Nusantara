@@ -108,7 +108,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pe
 - [x] `inti/`: pihak, nyawa, serang, balas, mati, roboh, simpan/pulihkan, uji
 - [x] Sprite: serang, prajurit Melayu, jasad, puing
 - [x] `app/`: ketuk untuk menyerang, bilah nyawa, tampilan lawan
-- [ ] Build PR berhasil; catatan diperbarui
+- [x] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
