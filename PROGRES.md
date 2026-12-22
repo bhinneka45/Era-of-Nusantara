@@ -33,7 +33,7 @@ Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft 
 ### Daftar kerja
 - [x] Skrip uji lokal `tools/uji_lokal.sh`
 - [x] Workflow juga berjalan untuk PR (uji dan rakit saja, tanpa menerbitkan rilis)
-- [ ] `inti/`: sumber daya, tugas mengumpulkan, antar ke candi, simpan/pulihkan, beserta uji
+- [x] `inti/`: sumber daya, tugas mengumpulkan, antar ke candi, simpan/pulihkan, beserta uji
 - [ ] Sprite semak buah, emas, batu
 - [ ] `app/`: gambar sumber daya, ketuk untuk mengumpulkan, tampilan jumlah
 - [ ] Build PR berhasil; catatan diperbarui

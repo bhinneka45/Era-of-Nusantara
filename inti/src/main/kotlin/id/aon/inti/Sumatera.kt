@@ -72,7 +72,52 @@ object Sumatera {
             )
         }
         for (b in bangunan) for (dy in -1..1) for (dx in -1..1) petak[(b.y + dy) * UKURAN + b.x + dx] = Medan.DATARAN
-        return Peta(UKURAN, UKURAN, petak, KERAJAAN, bangunan)
+        return Peta(UKURAN, UKURAN, petak, KERAJAAN, bangunan, endapan(petak))
+    }
+
+    /** Letak endapan di sekitar tiap ibu kota, relatif terhadap petak ibu kota. */
+    private val DEKAT_KOTA = listOf(
+        Sumber.MAKANAN to listOf(-5 to -2, -6 to -2, -5 to -3, -6 to -3),
+        Sumber.EMAS to listOf(5 to 3, 6 to 3, 6 to 4),
+        Sumber.BATU to listOf(1 to -6, 2 to -6, 2 to -7),
+    )
+
+    private fun endapan(petak: Array<Medan>): Map<Int, Sumber> {
+        val hasil = HashMap<Int, Sumber>()
+        for (k in KERAJAAN) for ((jenis, letak) in DEKAT_KOTA) for ((dx, dy) in letak) {
+            val x = k.x.toInt() + dx
+            val y = k.y.toInt() + dy
+            val i = y * UKURAN + x
+            if (petak[i] == Medan.LAUT || petak[i] == Medan.SUNGAI) continue
+            // Tanah lapang di sekelilingnya agar bisa didatangi.
+            for (ty in -1..1) for (tx in -1..1) {
+                val j = (y + ty) * UKURAN + x + tx
+                if (petak[j] == Medan.HUTAN || petak[j] == Medan.GUNUNG) petak[j] = Medan.DATARAN
+            }
+            petak[i] = Medan.DATARAN
+            hasil[i] = jenis
+        }
+        // Tersebar: hanya di petak yang 8 tetangganya terbuka, supaya tidak menutup jalan.
+        for (y in 2 until UKURAN - 2) for (x in 2 until UKURAN - 2) {
+            if (petak[y * UKURAN + x] != Medan.DATARAN) continue
+            if (KERAJAAN.any { kotlin.math.abs(it.x.toInt() - x) <= 10 && kotlin.math.abs(it.y.toInt() - y) <= 10 }) continue
+            val terbuka = (-1..1).all { dy ->
+                (-1..1).all { dx ->
+                    val j = (y + dy) * UKURAN + x + dx
+                    (petak[j] == Medan.DATARAN || petak[j] == Medan.HUTAN) && j !in hasil
+                }
+            }
+            if (!terbuka) continue
+            val dekatGunung = jarak(BARISAN, x + 0.5f, y + 0.5f) < 6f
+            val n = Peta.acak(x + 31, y + 57) % 1000
+            hasil[y * UKURAN + x] = when {
+                n < 8 -> Sumber.MAKANAN
+                dekatGunung && n < 20 -> Sumber.EMAS
+                dekatGunung && n < 32 -> Sumber.BATU
+                else -> continue
+            }
+        }
+        return hasil
     }
 
     /** Jarak titik ke garis patah (bujur, lintang), dalam satuan petak. */

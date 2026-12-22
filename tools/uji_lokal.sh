@@ -7,6 +7,6 @@ CP="$(ls "$LIB"/*.jar | tr '\n' ':')"
 STD="$(ls "$LIB"/kotlin-stdlib-[0-9]*.jar | head -1)"
 KELUAR="$(mktemp -d)"
 trap 'rm -rf "$KELUAR"' EXIT
-java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -nowarn \
+java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -nowarn -Xallow-kotlin-package \
   -classpath "$STD" -d "$KELUAR" inti/src/main/kotlin inti/src/test/kotlin tools/uji_lokal
 java -cp "$KELUAR:$STD" JalankanKt "$KELUAR"
