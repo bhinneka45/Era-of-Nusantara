@@ -5,6 +5,8 @@ Terakhir diperbarui: 2026-12-22
 ## Status sekarang
 **Tahap 1 sampai 4 sudah di `main`** (PR #4 digabung 2026-12-22 20.04 WIB; rilis `uji` build 33). Pemilik melaporkan tahap 3 dan 4 sudah dicoba. Sedang dikerjakan: tahap 5 di cabang `tahap-5-lawan`.
 
+Dikerjakan juga: tumbuh ulang, gunung tak habis, dan bangunan pangan (cabang `tahap-4b-pangan`, lihat bagian 4b).
+
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
 ## Laporan rencana: Tahap 2b (sumber daya)
@@ -117,12 +119,23 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-la
 - Lawan komputer mulai setara dengan pemain: mengumpulkan sumber daya, membangun, melatih, lalu menyerang bergelombang (serangan pertama tidak sebelum 7 menit).
 - Menang bila candi lawan roboh, kalah bila candi sendiri roboh.
 - Pemain memilih Sriwijaya atau Melayu; lawannya yang satu lagi.
-- Pohon dan semak makanan yang habis tumbuh lagi setelah beberapa menit, dengan tunas sebagai penanda.
-- [ ] `inti/`: dua pihak setara, komputer, menang/kalah, tumbuh kembali, simpan/pulihkan, uji
-- [ ] Sprite: animasi kerja Melayu, lumbung dan barak Melayu, tunas
+- Pohon dan semak tumbuh lagi: **diambil alih tahap 4b** (akan masuk `main`), jangan dikerjakan ulang. Gabungkan `main` ke cabang tahap 5 sebelum menyentuh `inti/`.
+- [ ] `inti/`: dua pihak setara, komputer, menang/kalah, tumbuh kembali, simpan/pulihkan, uji (tumbuh kembali: lihat 4b)
+- [ ] Sprite: animasi kerja Melayu, lumbung dan barak Melayu
 - [ ] `app/`: pilih kerajaan, layar menang/kalah, gambar kedua pihak
 - [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
+
+## Sedang dikerjakan: tumbuh ulang dan pangan (tahap 4b)
+Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4b-pangan`. Pemilik sudah menyetujui push ke `main` sesudah selesai.
+
+- Semak buah dan pohon yang habis menjadi tunas, lalu tumbuh lagi di tempat yang sama (ditunda bila ada unit atau bangunan).
+- Gunung (emas dan batu) tidak pernah habis; tambang di luar gunung tetap bisa habis.
+- Kebun, sawah, peternakan: digarap warga (ketuk dengan warga terpilih), makanannya tidak habis, diantar ke candi atau lumbung.
+- [ ] `inti/`: tumbuh ulang, gunung tak habis, ladang, simpan/pulihkan, uji
+- [ ] Sprite: tunas, semak gundul, kebun, sawah, peternakan
+- [ ] `app/`: tombol bangunan dua baris, garap ladang, gambar tunas
+- [ ] Build berhasil, digabung ke `main`, catatan dirapikan
 
 ## Rencana
 
