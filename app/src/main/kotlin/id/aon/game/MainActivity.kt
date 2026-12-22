@@ -13,7 +13,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        nusantara = TampilanPeta(this) { bukaWilayah() }
+        nusantara = TampilanPeta(this, { bukaWilayah() }, { Pengaturan(this).tampilkan() })
         savedInstanceState?.getFloatArray("kamera")?.let { nusantara.pulihkan(it) }
         savedInstanceState?.getFloatArray("wilayah")?.let { data ->
             wilayah = TampilanWilayah(this) { bukaNusantara() }.also { it.pulihkan(data) }

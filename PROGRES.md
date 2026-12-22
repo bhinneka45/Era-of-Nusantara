@@ -47,8 +47,8 @@ Permintaan pemilik 2026-12-22; dikerjakan di cabang dan PR yang sama dengan taha
 - Layar Nusantara: tombol **Pengaturan** → periksa, unduh, lalu pasang lewat `PackageInstaller` (Android tetap meminta persetujuan pengguna).
 - Baru berfungsi penuh setelah PR digabung ke `main`, karena rilis `uji` hanya dibuat dari sana.
 
-- [ ] `inti/`: baca dan bandingkan versi, beserta uji
-- [ ] `app/`: Pengaturan, unduh, pasang, izin
+- [x] `inti/`: baca dan bandingkan versi, beserta uji
+- [x] `app/`: Pengaturan, unduh, pasang, izin
 - [ ] Workflow menerbitkan `versi.txt`; build PR berhasil
 - [ ] Dicoba di HP oleh pemilik
 

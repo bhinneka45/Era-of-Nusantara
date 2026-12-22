@@ -13,12 +13,17 @@ import id.aon.inti.Kamera
 import id.aon.inti.Medan
 import id.aon.inti.Peta
 
-class TampilanPeta(context: Context, private val mainkan: () -> Unit) : View(context) {
+class TampilanPeta(
+    context: Context,
+    private val mainkan: () -> Unit,
+    private val pengaturan: () -> Unit,
+) : View(context) {
     private val peta = Peta.nusantara()
     private val kamera = Kamera(peta.lebar, peta.tinggi)
     private val dp = resources.displayMetrics.density
     private val lukis = Lukis(dp)
     private val tombol = RectF()
+    private val tombolAtur = RectF()
     private var awal: FloatArray? = null
     private var sudahDiatur = false
     private var atasAman = 0f
@@ -44,6 +49,10 @@ class TampilanPeta(context: Context, private val mainkan: () -> Unit) : View(con
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             if (tombol.contains(e.x, e.y)) {
                 mainkan()
+                return true
+            }
+            if (tombolAtur.contains(e.x, e.y)) {
+                pengaturan()
                 return true
             }
             val x = kamera.kePetaX(e.x)
@@ -103,5 +112,10 @@ class TampilanPeta(context: Context, private val mainkan: () -> Unit) : View(con
         lukis.tulisan.textSize = 16 * dp
         lukis.tulisan.color = Color.WHITE
         c.drawText("Mainkan wilayah Sumatera", tombol.centerX(), tombol.centerY() + 6 * dp, lukis.tulisan)
+
+        tombolAtur.set((width - l) / 2, height - 136 * dp, (width + l) / 2, height - 92 * dp)
+        lukis.cat.color = Color.argb(200, 0, 0, 0)
+        c.drawRoundRect(tombolAtur, 12 * dp, 12 * dp, lukis.cat)
+        c.drawText("Pengaturan", tombolAtur.centerX(), tombolAtur.centerY() + 6 * dp, lukis.tulisan)
     }
 }
