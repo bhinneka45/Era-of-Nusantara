@@ -52,6 +52,26 @@ Permintaan pemilik 2026-12-22; dikerjakan di cabang dan PR yang sama dengan taha
 - [x] Workflow menerbitkan `versi.txt`; build PR berhasil
 - [ ] Dicoba di HP oleh pemilik
 
+## Laporan rencana: tahap 2c (perbaikan dari pemilik)
+Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2c-peta-animasi` (draft PR ke `main`). Cara melanjutkan sama seperti tahap 2b: kerjakan butir pertama yang belum dicentang, commit, push. Jangan gabungkan tanpa persetujuan pemilik.
+
+### Keadaan
+PR #1 sudah digabung; rilis `uji` build 19 berisi `versi.txt`, jadi tombol perbarui bisa dipakai.
+
+### Rancangan
+- **Peta:** 120 x 120 menjadi 180 x 180 petak; ibu kota Melayu dipindah ke Dharmasraya (hulu Batanghari). Jarak antar-ibu kota dari sekitar 18 menjadi sekitar 54 petak. Sungai, Toba, dan Bukit Barisan ikut diskalakan.
+- **Gunung:** tiap petak gunung berisi batu, sebagian emas (tampak berurat kuning). Ditambang dari tepinya; petak yang habis menjadi dataran dan bisa dilalui.
+- **Animasi:** menebang (kapak), menambang (beliung), memetik; berjalan memikul muatan sesuai jenisnya; menaruh di depan candi dengan tulisan "+10".
+- **Skala:** pohon dan kelapa dipertinggi, rumah dan candi diperkecil, sehingga pohon lebih tinggi daripada rumah.
+- **Keterlihatan:** warga yang tertutup pohon atau gunung tetap tampak sebagai bayangan tembus.
+
+### Daftar kerja
+- [ ] `inti/`: peta baru, gunung sebagai sumber, gabung daratan saat gunung terbuka, jeda menaruh, beserta uji
+- [ ] Sprite: animasi, gunung emas, skala baru
+- [ ] `app/`: pakai animasi, "+10", bayangan warga, ketuk gunung
+- [ ] Pratinjau visual diperiksa; build PR berhasil
+- [ ] Dicoba di HP oleh pemilik
+
 ## Rencana
 
 ### Tahap 1: peta dan kamera
