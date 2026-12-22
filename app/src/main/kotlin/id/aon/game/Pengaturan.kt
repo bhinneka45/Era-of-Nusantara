@@ -80,7 +80,7 @@ class Pengaturan(private val layar: Activity) {
         useCaches = false
     }
 
-    private fun periksa() = latar("Memeriksa...", {
+    private fun periksa(): Unit = latar("Memeriksa...", {
         val isi = buka("versi.txt").inputStream.bufferedReader().use { it.readText() }
         Pembaruan.nomor(isi) ?: error("versi.txt tidak terbaca")
     }) { rilis ->
