@@ -77,10 +77,10 @@ Mulai 2026-12-22 oleh Claude Sonnet 5.6. **Cabang:** `tahap-3-bangunan` (draft P
 
 ### Frame rate
 Dugaan penyebab (belum bisa diukur di HP): ratusan gambar tanah digambar ulang tiap bingkai, alokasi teks/daftar tiap bingkai, alokasi besar saat mencari jalur, waktu gerak tidak mengikuti vsync, animasi hanya 4 bingkai.
-- [ ] Tanah digambar ke potongan tersimpan, digambar ulang hanya bila berubah
-- [ ] Alokasi per bingkai dan per pencarian jalur dikurangi
-- [ ] Gerak memakai waktu `Choreographer`; minta refresh rate tertinggi
-- [ ] Animasi jalan dan kerja menjadi 8 bingkai
+- [x] Tanah digambar ke potongan tersimpan, digambar ulang hanya bila berubah
+- [x] Alokasi per bingkai dan per pencarian jalur dikurangi
+- [x] Gerak memakai waktu `Choreographer`; minta refresh rate tertinggi
+- [x] Animasi jalan dan kerja menjadi 8 bingkai
 
 ### Tahap 3 (angka adalah nilai awal)
 | Bangunan | Biaya | Fungsi |
@@ -92,8 +92,8 @@ Dugaan penyebab (belum bisa diukur di HP): ratusan gambar tanah digambar ulang t
 
 Stok awal 100 kayu dan 100 makanan. Prajurit bisa dipilih dan digerakkan; bertarung baru di tahap 4. Melayu tetap diam (tahap 5).
 - [x] `inti/`: bangunan, penempatan, pembangunan, antrean latih, batas penduduk, simpan/pulihkan, uji
-- [ ] Sprite: lumbung, barak, fondasi, prajurit, animasi membangun
-- [ ] `app/`: menu bangun dan latih, pratinjau letak, bilah kemajuan, penduduk
+- [x] Sprite: lumbung, barak, fondasi, prajurit, animasi membangun
+- [x] `app/`: menu bangun dan latih, pratinjau letak, bilah kemajuan, penduduk
 - [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 

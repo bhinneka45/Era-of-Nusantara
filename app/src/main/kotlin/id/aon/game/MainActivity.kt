@@ -13,12 +13,24 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pakaiRefreshTertinggi()
         nusantara = TampilanPeta(this, { bukaWilayah() }, { Pengaturan(this).tampilkan() })
         savedInstanceState?.getFloatArray("kamera")?.let { nusantara.pulihkan(it) }
         savedInstanceState?.getFloatArray("wilayah")?.let { data ->
             wilayah = TampilanWilayah(this) { bukaNusantara() }.also { it.pulihkan(data) }
         }
         if (savedInstanceState?.getBoolean("diWilayah") == true) bukaWilayah() else bukaNusantara()
+    }
+
+    /** Minta refresh rate tertinggi layar (mis. 120 Hz), pada resolusi yang sama. */
+    @Suppress("DEPRECATION")
+    private fun pakaiRefreshTertinggi() {
+        val layar = windowManager.defaultDisplay
+        val kini = layar.mode
+        val terbaik = layar.supportedModes
+            .filter { it.physicalWidth == kini.physicalWidth && it.physicalHeight == kini.physicalHeight }
+            .maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = terbaik.modeId }
     }
 
     // Layar wilayah disimpan, sehingga permainan tidak hilang saat kembali ke peta.
