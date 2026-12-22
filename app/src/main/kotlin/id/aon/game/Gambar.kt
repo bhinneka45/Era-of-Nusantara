@@ -30,12 +30,29 @@ class Gambar(private val aset: AssetManager) {
 
     /** [fase][arah]; fase 0 = diam, 1..8 = melangkah. */
     fun warga(kerajaan: String) = pakaian.getValue(kerajaan.lowercase())
-    val prajurit = deret(9) { f, a -> "prajurit_${f}_$a" }
+    private val tombak = mapOf(
+        "sriwijaya" to deret(9) { f, a -> "prajurit_${f}_$a" },
+        "melayu" to deret(9) { f, a -> "prajurit_melayu_${f}_$a" },
+    )
+    fun prajurit(kerajaan: String) = tombak.getValue(kerajaan.lowercase())
+
+    private val tusukan = listOf("sriwijaya", "melayu").associateWith { k -> deret(4) { f, a -> "serang_${k}_${f}_$a" } }
+    /** [fase][arah] prajurit menusukkan tombak. */
+    fun serang(kerajaan: String) = tusukan.getValue(kerajaan.lowercase())
+
+    private val ayunan = mapOf(
+        "sriwijaya" to deret(8) { f, a -> "kerja_tebang_${f}_$a" },
+        "melayu" to deret(8) { f, a -> "kerja_tebang_melayu_${f}_$a" },
+    )
+    /** Warga mengayun kapak: menebang atau berkelahi. */
+    fun tebang(kerajaan: String) = ayunan.getValue(kerajaan.lowercase())
+
+    private val gugur = listOf("sriwijaya", "melayu").associateWith { k -> Array(8) { this["jasad_${k}_$it"] } }
+    fun jasad(kerajaan: String) = gugur.getValue(kerajaan.lowercase())
 
     /** Menurut urutan [Sumber]. */
     val bawa = Sumber.values().map { s -> deret(9) { f, a -> "bawa_${s.name.lowercase()}_${f}_$a" } }
     val taruh = Sumber.values().map { s -> deret(3) { f, a -> "taruh_${s.name.lowercase()}_${f}_$a" } }
-    val tebang = deret(8) { f, a -> "kerja_tebang_${f}_$a" }
     val petik = deret(8) { f, a -> "kerja_petik_${f}_$a" }
     val tambang = deret(8) { f, a -> "kerja_tambang_${f}_$a" }
     val bangun = deret(8) { f, a -> "kerja_bangun_${f}_$a" }

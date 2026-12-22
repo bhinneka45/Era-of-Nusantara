@@ -106,8 +106,8 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pe
 - Darah (bilah nyawa), mati, bangunan roboh menjadi puing dan jalannya terbuka.
 - Menang dan kalah belum (tahap 5).
 - [x] `inti/`: pihak, nyawa, serang, balas, mati, roboh, simpan/pulihkan, uji
-- [ ] Sprite: serang, prajurit Melayu, jasad, puing
-- [ ] `app/`: ketuk untuk menyerang, bilah nyawa, tampilan lawan
+- [x] Sprite: serang, prajurit Melayu, jasad, puing
+- [x] `app/`: ketuk untuk menyerang, bilah nyawa, tampilan lawan
 - [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
@@ -153,7 +153,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pe
 - [ ] Melatih warga dan prajurit
 
 ### Tahap 4: pertempuran
-- [ ] Menyerang, darah, mati, merobohkan bangunan
+- [x] Menyerang, darah, mati, merobohkan bangunan (di cabang `tahap-4-pertempuran`, belum digabung)
 
 ### Tahap 5: lawan komputer
 - [ ] AI membangun dan menyerang
@@ -183,6 +183,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pe
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): Tahap 4 di cabang `tahap-4-pertempuran` (PR draf). Melayu punya 5 warga, 4 prajurit, candi, dan 2 rumah yang bisa diserang; hanya membalas. Belum ada menang/kalah (tahap 5). 44 uji `inti` lulus. Belum dicoba di HP. Jangan digabung tanpa persetujuan pemilik.
 - **2026-12-22** (Claude Sonnet 5.6): Perbaikan sungai dan posisi ibu kota, catatan dirapikan, PR #3 digabung atas persetujuan pemilik. 36 uji `inti` lulus.
 - **2026-12-22** (Claude Sonnet 5.6): PR #2 digabung atas persetujuan pemilik; rilis `uji` terbit. Berikutnya: tunggu hasil coba di HP, lalu konfirmasi tahap 3.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 2c selesai di PR #2. 26 uji `inti` lulus, build PR berhasil. Tampilan belum dicoba di HP. Langkah berikut: tunggu persetujuan pemilik untuk menggabungkan, lalu cek build `main`.
