@@ -42,6 +42,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          # Tanpa ini gh gagal ("no git remotes found"), karena kode diambil tanpa remote.
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release delete uji --yes --cleanup-tag || true
           # Dibaca tombol pembaruan di dalam game; nilainya sama dengan versionCode.

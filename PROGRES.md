@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 2b (sumber daya) selesai dibangun di cabang `tahap-2b-sumber-daya` (PR #1), belum digabung, menunggu pemilik mencoba di HP.** Revisi grafis sudah di `main`, belum dicoba pemilik.
+**Tahap 2b (sumber daya) dan tombol perbarui sudah digabung ke `main` (PR #1), menunggu pemilik mencoba di HP.** Revisi grafis sudah di `main`, belum dicoba pemilik.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -115,6 +115,7 @@ Permintaan pemilik 2026-12-22; dikerjakan di cabang dan PR yang sama dengan taha
 |---|---|
 | Repositori memakai SHA-256, `actions/checkout@v4` gagal ("couldn't find remote ref") | Clone manual di workflow. Jangan diganti kembali ke `actions/checkout`. |
 | Lingkungan kerja AI tidak punya Android SDK dan tidak bisa mengunduh paket | APK dibangun di GitHub Actions. Logika `inti/` bisa diuji lokal dengan `kotlin-compiler-embeddable` dari folder `lib` Gradle. |
+| Rilis gagal di `main`: "no git remotes found" (kode diambil lewat `git fetch` tanpa remote) | `GH_REPO` diisi pada langkah penerbitan. Langkah ini tidak diuji oleh build PR; cek hasil build `main` setelah menggabungkan. |
 | `gh release view` (GraphQL) ditolak di sesi Claude Code | Pakai `gh api repos/bhinneka45/era-of-nusantara/releases/tags/uji`. |
 
 ## Keterbatasan yang diketahui
