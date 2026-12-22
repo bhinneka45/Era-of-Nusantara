@@ -4,20 +4,30 @@ enum class Medan { LAUT, PANTAI, DATARAN, HUTAN, GUNUNG, SUNGAI }
 
 data class Kerajaan(val nama: String, val x: Float, val y: Float)
 
+/** Bangunan di petak (x, y) yang menutup petak di sekitarnya sejauh setengahX dan setengahY. */
+data class Benda(val gambar: String, val x: Int, val y: Int, val setengahX: Int, val setengahY: Int)
+
 /** Peta petak. Dipakai untuk peta Nusantara maupun peta wilayah. */
 class Peta(
     val lebar: Int,
     val tinggi: Int,
     private val petak: Array<Medan>,
     val kerajaan: List<Kerajaan>,
+    val benda: List<Benda> = emptyList(),
 ) {
+    private val tertutup = benda.flatMap { b ->
+        (-b.setengahY..b.setengahY).flatMap { dy ->
+            (-b.setengahX..b.setengahX).map { dx -> (b.y + dy) * lebar + b.x + dx }
+        }
+    }.toSet()
+
     fun medan(x: Int, y: Int): Medan =
         if (x in 0 until lebar && y in 0 until tinggi) petak[y * lebar + x] else Medan.LAUT
 
     fun bisaDilalui(x: Int, y: Int): Boolean {
         if (x !in 0 until lebar || y !in 0 until tinggi) return false
         val m = medan(x, y)
-        return m != Medan.LAUT && m != Medan.GUNUNG
+        return m != Medan.LAUT && m != Medan.GUNUNG && y * lebar + x !in tertutup
     }
 
     companion object {

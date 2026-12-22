@@ -11,8 +11,10 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
-import id.aon.inti.Kamera
+import id.aon.inti.KameraIso
+import id.aon.inti.Medan
 import id.aon.inti.Permainan
+import id.aon.inti.Peta
 import id.aon.inti.Sumatera
 import id.aon.inti.Warga
 import kotlin.math.hypot
@@ -22,11 +24,29 @@ import kotlin.math.hypot
  * Ketuk tanah, atau seret dari warga terpilih = suruh berjalan. Dua jari = geser dan zoom.
  */
 class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(context) {
+    private companion object {
+        val SISI_X = intArrayOf(-1, 1, 0, 0) // urutan sama dengan Gambar.tepi: xm, xp, ym, yp
+        val SISI_Y = intArrayOf(0, 0, -1, 1)
+        val URUTAN = Medan.values().map {
+            when (it) {
+                Medan.LAUT -> 0
+                Medan.SUNGAI -> 1
+                Medan.PANTAI -> 2
+                Medan.DATARAN -> 3
+                Medan.HUTAN -> 4
+                Medan.GUNUNG -> 5
+            }
+        }.toIntArray()
+    }
+
     private enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, DUA, TOMBOL }
 
     private val permainan = Permainan(Sumatera.buat())
     private val peta = permainan.peta
-    private val kamera = Kamera(peta.lebar, peta.tinggi)
+    private val kamera = KameraIso(peta.lebar, peta.tinggi)
+    private val gambar = Gambar(context.assets)
+    private val catGambar = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val kotak = RectF()
     private val dp = resources.displayMetrics.density
     private val lukis = Lukis(dp)
     private val geserMin = ViewConfiguration.get(context).scaledTouchSlop
@@ -63,11 +83,11 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         if (w == 0 || h == 0) return
-        kamera.aturLayar(w.toFloat(), h.toFloat(), 80 * dp)
+        kamera.aturLayar(w.toFloat(), h.toFloat(), 16 * dp, 80 * dp)
         if (!sudahDiatur) {
             val a = kameraAwal
             val kota = peta.kerajaan.first()
-            if (a != null) kamera.atur(a[0], a[1], a[2]) else kamera.atur(kota.x, kota.y, 34 * dp)
+            if (a != null) kamera.atur(a[0], a[1], a[2]) else kamera.atur(kota.x, kota.y + 1f, 40 * dp)
             sudahDiatur = true
         }
     }
@@ -86,10 +106,15 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         permainan.pulihkan(data.copyOfRange(3, data.size))
     }
 
+    private fun layarX(w: Warga) = kamera.keLayarX(w.x, w.y)
+
+    /** Tengah badan warga di layar, sedikit di atas titik kakinya. */
+    private fun badanY(w: Warga) = kamera.keLayarY(w.x, w.y) - kamera.skala * 0.22f
+
     private fun wargaDi(x: Float, y: Float): Warga? =
         permainan.warga
-            .minByOrNull { hypot(kamera.keLayarX(it.x) - x, kamera.keLayarY(it.y) - y) }
-            ?.takeIf { hypot(kamera.keLayarX(it.x) - x, kamera.keLayarY(it.y) - y) < 28 * dp }
+            .minByOrNull { hypot(layarX(it) - x, badanY(it) - y) }
+            ?.takeIf { hypot(layarX(it) - x, badanY(it) - y) < 24 * dp }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         cubit.onTouchEvent(e)
@@ -167,12 +192,9 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             }
             Sentuhan.TUNGGU -> ketuk(x, y)
             Sentuhan.KOTAK -> if (hypot(x - awalX, y - awalY) <= geserMin) ketuk(x, y) else {
-                // Kotak diukur dari badan warga yang tampak, sedikit di atas titik kakinya.
-                val badan = badan()
-                permainan.pilihKotak(
-                    kamera.kePetaX(awalX), kamera.kePetaY(awalY + badan),
-                    kamera.kePetaX(x), kamera.kePetaY(y + badan),
-                )
+                val kiri = minOf(awalX, x); val kanan = maxOf(awalX, x)
+                val atas = minOf(awalY, y); val bawah = maxOf(awalY, y)
+                permainan.pilihYang { layarX(it) in kiri..kanan && badanY(it) in atas..bawah }
                 pesanPilihan()
             }
             Sentuhan.TARIK -> jalan(x, y)
@@ -186,7 +208,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
     }
 
     private fun jalan(x: Float, y: Float) {
-        val n = permainan.perintahkan(kamera.kePetaX(x), kamera.kePetaY(y))
+        val n = permainan.perintahkan(kamera.kePetaX(x, y), kamera.kePetaY(x, y))
         if (n > 0) {
             pesan = "$n warga berjalan"
             waktu = System.nanoTime()
@@ -198,10 +220,6 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         pesan = if (n == 0) "Tidak ada warga terpilih" else "$n warga terpilih. Ketuk atau seret ke tujuan"
     }
 
-    private fun ukuranWarga() = (kamera.skala * 0.9f).coerceIn(14 * dp, 48 * dp)
-
-    private fun badan() = ukuranWarga() * 0.4f
-
     override fun onDraw(c: Canvas) {
         val kini = System.nanoTime()
         if (permainan.adaYangBerjalan) {
@@ -209,9 +227,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         }
         waktu = kini
 
-        lukis.medan(c, peta, kamera)
-        for (k in peta.kerajaan) lukis.kota(c, kamera, k.x, k.y, k.nama)
-        for (w in permainan.warga.sortedBy { it.y }) gambarWarga(c, w)
+        gambarDunia(c)
 
         if (sentuhan == Sentuhan.KOTAK) {
             lukis.cat.color = Color.argb(60, 255, 255, 255)
@@ -226,7 +242,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             lukis.cat.color = Color.rgb(255, 230, 120)
             lukis.cat.strokeWidth = 2 * dp
             for (w in permainan.warga) if (w.terpilih) {
-                c.drawLine(kamera.keLayarX(w.x), kamera.keLayarY(w.y), kiniX, kiniY, lukis.cat)
+                c.drawLine(layarX(w), badanY(w), kiniX, kiniY, lukis.cat)
             }
             c.drawCircle(kiniX, kiniY, 8 * dp, lukis.cat)
         }
@@ -237,24 +253,106 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         if (permainan.adaYangBerjalan) postInvalidateOnAnimation()
     }
 
-    private fun gambarWarga(c: Canvas, w: Warga) {
-        val s = ukuranWarga()
-        val x = kamera.keLayarX(w.x)
-        val y = kamera.keLayarY(w.y)
-        val cat = lukis.cat
-        if (w.terpilih) {
-            cat.style = Paint.Style.STROKE
-            cat.strokeWidth = 2 * dp
-            cat.color = Color.rgb(255, 230, 120)
-            c.drawOval(x - s * 0.45f, y - s * 0.18f, x + s * 0.45f, y + s * 0.18f, cat)
-            cat.style = Paint.Style.FILL
+    /**
+     * Digambar per diagonal dari belakang ke depan (x + y naik), sehingga benda
+     * di depan menutupi yang di belakangnya.
+     */
+    private fun gambarDunia(c: Canvas) {
+        c.drawColor(Color.rgb(38, 104, 142))
+        val sk = kamera.skala
+        val zoom = sk / 64f // sprite dibuat untuk petak selebar 128 piksel
+        // Rentang diagonal (x+y) dan selisih (x-y) yang terlihat, dengan ruang untuk benda tinggi.
+        val tengahD = kamera.pusatX + kamera.pusatY
+        val tengahS = kamera.pusatX - kamera.pusatY
+        val dAwal = (tengahD - height / sk - 3).toInt().coerceAtLeast(0)
+        val dAkhir = (tengahD + height / sk + 5).toInt().coerceAtMost(peta.lebar + peta.tinggi - 2)
+        val sAwal = tengahS - width / 2f / sk - 3
+        val sAkhir = tengahS + width / 2f / sk + 3
+        fun xAwal(d: Int) = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
+        fun xAkhir(d: Int) = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
+
+        for (d in dAwal..dAkhir) for (x in xAwal(d)..xAkhir(d)) tanah(c, x, d - x, zoom)
+
+        // Lingkaran pilihan digambar di tanah.
+        for (w in permainan.warga) if (w.terpilih) {
+            val px = layarX(w)
+            val py = kamera.keLayarY(w.x, w.y)
+            lukis.cat.style = Paint.Style.STROKE
+            lukis.cat.strokeWidth = 2 * dp
+            lukis.cat.color = Color.rgb(255, 230, 120)
+            c.drawOval(px - sk * 0.25f, py - sk * 0.12f, px + sk * 0.25f, py + sk * 0.12f, lukis.cat)
+            lukis.cat.style = Paint.Style.FILL
         }
-        cat.color = Color.rgb(200, 85, 61) // baju
-        lukis.segitiga(c, x - s * 0.28f, y, x, y - s * 0.75f, x + s * 0.28f, y)
-        cat.color = Color.rgb(196, 140, 100) // kepala
-        c.drawCircle(x, y - s * 0.72f, s * 0.18f, cat)
-        cat.color = Color.rgb(233, 196, 106) // ikat kepala
-        c.drawRect(x - s * 0.18f, y - s * 0.9f, x + s * 0.18f, y - s * 0.8f, cat)
+
+        val warga = permainan.warga.sortedBy { it.x + it.y }
+        val bangunan = peta.benda.sortedBy { it.x + it.y }
+        var iw = 0
+        var ib = 0
+        for (d in 0..peta.lebar + peta.tinggi - 2) {
+            while (ib < bangunan.size && bangunan[ib].x + bangunan[ib].y == d) {
+                val b = bangunan[ib++]
+                sprite(c, gambar[b.gambar], b.x + 0.5f, b.y + 0.5f, zoom)
+            }
+            if (d in dAwal..dAkhir) for (x in xAwal(d)..xAkhir(d)) tumbuhan(c, x, d - x, zoom)
+            while (iw < warga.size && warga[iw].x + warga[iw].y < d + 2f) {
+                val w = warga[iw++]
+                val fase = if (w.berjalan) 1 + (w.tempuh * 7f).toInt() % 4 else 0
+                sprite(c, gambar.warga[w.arah][fase], w.x, w.y, zoom)
+            }
+        }
+
+        // Penanda kecil di atas warga terpilih, terlihat walau tertutup pohon.
+        lukis.cat.color = Color.rgb(255, 230, 120)
+        for (w in permainan.warga) if (w.terpilih) {
+            val px = layarX(w)
+            val py = kamera.keLayarY(w.x, w.y) - sk * 0.68f
+            lukis.segitiga(c, px - 4 * dp, py - 6 * dp, px + 4 * dp, py - 6 * dp, px, py)
+        }
+        for (k in peta.kerajaan) {
+            val px = kamera.keLayarX(k.x, k.y)
+            val py = kamera.keLayarY(k.x, k.y) - sk * 2.6f
+            lukis.tulisan.textSize = 13 * dp
+            lukis.tulisan.color = Color.WHITE
+            lukis.tulisan.setShadowLayer(3 * dp, 0f, 0f, Color.BLACK)
+            c.drawText(k.nama, px, py, lukis.tulisan)
+            lukis.tulisan.clearShadowLayer()
+        }
+    }
+
+    private fun tanah(c: Canvas, x: Int, y: Int, zoom: Float) {
+        val m = peta.medan(x, y)
+        val px = kamera.keLayarX(x.toFloat(), y.toFloat())
+        val py = kamera.keLayarY(x.toFloat(), y.toFloat())
+        kotak.set(px - 65 * zoom, py - zoom, px + 65 * zoom, py + 65 * zoom)
+        if (kotak.right < 0 || kotak.left > width || kotak.bottom < 0 || kotak.top > height) return
+        c.drawBitmap(gambar.petak[m.ordinal][Peta.acak(x, y) % 3], null, kotak, catGambar)
+        // Tepian halus: medan yang lebih "tinggi" meluber ke petak ini.
+        for (i in 0 until 4) {
+            val nx = x + SISI_X[i]
+            val ny = y + SISI_Y[i]
+            if (nx !in 0 until peta.lebar || ny !in 0 until peta.tinggi) continue
+            val n = peta.medan(nx, ny)
+            if (URUTAN[n.ordinal] > URUTAN[m.ordinal]) c.drawBitmap(gambar.tepi[n.ordinal][i], null, kotak, catGambar)
+        }
+    }
+
+    private fun tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
+        val acak = Peta.acak(x + 7, y + 13)
+        val nama = when (peta.medan(x, y)) {
+            Medan.HUTAN -> if (acak % 100 < 70) "pohon_${acak / 100 % 3}" else return
+            Medan.GUNUNG -> "gunung_${acak % 3}"
+            Medan.PANTAI -> if (acak % 100 < 18) "kelapa_${acak / 100 % 3}" else return
+            else -> return
+        }
+        sprite(c, gambar[nama], x + 0.5f, y + 0.5f, zoom)
+    }
+
+    private fun sprite(c: Canvas, s: Gambar.Sprite, x: Float, y: Float, zoom: Float) {
+        val kiri = kamera.keLayarX(x, y) - s.jangkarX * zoom
+        val atas = kamera.keLayarY(x, y) - s.jangkarY * zoom
+        kotak.set(kiri, atas, kiri + s.bitmap.width * zoom, atas + s.bitmap.height * zoom)
+        if (kotak.right < 0 || kotak.left > width || kotak.bottom < 0 || kotak.top > height) return
+        c.drawBitmap(s.bitmap, null, kotak, catGambar)
     }
 
     private fun gambarTombol(c: Canvas) {

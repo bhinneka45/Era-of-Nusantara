@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 1 dan 2a sudah dicoba pemilik di HP: semua berfungsi.** Masukan: skala orang terlalu besar dan grafis terlalu sederhana. Usulan: tahap grafis sebelum 2b, menunggu konfirmasi.
+**Tahap grafis selesai dibangun, menunggu pemilik mencoba di HP.** Tahap 2b menunggu konfirmasi.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -24,6 +24,13 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - [x] 6 warga: pilih satu, blok banyak, pilih semua, seret ke tujuan
 - [x] Cari jalur A*; sungai dan hutan memperlambat
 - [x] Dicoba di HP oleh pemilik
+
+### Tahap grafis
+- [x] Tampilan isometrik di layar wilayah (peta Nusantara masih gaya lama)
+- [x] Sprite warga 8 arah dengan animasi jalan; pohon, kelapa, gunung, rumah panggung, candi
+- [x] Tekstur tanah dan tepian halus; skala orang simbolis
+- [ ] Dicoba di HP oleh pemilik
+- Belum: air bergerak, grafis layar Nusantara
 
 ### Tahap 2b: sumber daya
 - [ ] Kumpulkan kayu, makanan, emas, batu
@@ -63,6 +70,7 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): Tahap grafis. Bangunan ibu kota kini menghalangi jalan. 15 uji `inti` lulus secara lokal.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 2a. Uji `inti` lulus secara lokal. Belum ada warga Melayu maupun AI.
 - **2026-12-22** (Claude Sonnet 5.6): menambah `PERMINTAAN.md`; mencatat keputusan peta per wilayah. Belum ada perubahan kode.
 - **2026-12-22** (Claude Sonnet 5.6): menambah `AGENTS.md` dan `PROGRES.md`.

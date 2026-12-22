@@ -24,7 +24,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 
 ## Aturan proyek
 - Game strategi real-time orisinal bertema kerajaan Nusantara, nama: **Age of Nusantara**.
-- Bernuansa seperti Age of Empires II, tetapi gambar, suara, dan nama buatan sendiri. Jangan menyalin aset game lain.
+- Bernuansa seperti Age of Empires II, tetapi jangan menyalin aset game lain. Gambar dan suara diutamakan buatan sendiri; aset berlisensi bebas (utamakan CC0) boleh bila hasilnya jauh lebih bagus, dengan sumber dan lisensi dicatat di `ASET.md`.
 - Semua teks di game berbahasa Indonesia.
 - Harus jalan di portrait dan landscape. Offline, melawan komputer.
 - Perangkat uji pemilik: Poco X8 Pro Max (HyperOS).
@@ -32,9 +32,11 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 ## Struktur kode
 | Lokasi | Isi |
 |---|---|
-| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera`, `Jalur`, `Permainan`) |
+| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`) |
 | `inti/src/test/` | Uji logika |
-| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan), `Lukis` |
+| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `Gambar`, `Lukis` |
+| `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow). Ubah skrip lalu jalankan; jangan sunting PNG dengan tangan |
+| `app/src/main/assets/gambar/` | PNG hasil skrip dan `jangkar.txt` (titik kaki sprite) |
 | `.github/workflows/apk.yml` | Uji, rakit APK, terbitkan ke Releases |
 
 ## Gaya kode

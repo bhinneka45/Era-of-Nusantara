@@ -71,3 +71,10 @@ class PermainanTest {
         assertTrue(p.warga[0].x < Sumatera.keX(102.8f), "berhenti di ${p.warga[0].x}")
     }
 }
+
+class BangunanTest {
+    @Test fun bangunanTidakBisaDilalui() {
+        val peta = Sumatera.buat()
+        for (b in peta.benda) assertTrue(!peta.bisaDilalui(b.x, b.y), "${b.gambar} bisa ditembus")
+    }
+}

@@ -61,7 +61,17 @@ object Sumatera {
             val i = (k.y.toInt() + dy) * UKURAN + k.x.toInt() + dx
             if (petak[i] != Medan.LAUT && petak[i] != Medan.SUNGAI) petak[i] = Medan.DATARAN
         }
-        return Peta(UKURAN, UKURAN, petak, KERAJAAN)
+        val bangunan = KERAJAAN.flatMap { k ->
+            val x = k.x.toInt()
+            val y = k.y.toInt()
+            listOf(
+                Benda("candi", x, y - 1, 1, 1),
+                Benda("rumah_0", x + 3, y - 1, 1, 0),
+                Benda("rumah_1", x - 3, y + 1, 1, 0),
+            )
+        }
+        for (b in bangunan) for (dy in -1..1) for (dx in -1..1) petak[(b.y + dy) * UKURAN + b.x + dx] = Medan.DATARAN
+        return Peta(UKURAN, UKURAN, petak, KERAJAAN, bangunan)
     }
 
     /** Jarak titik ke garis patah (bujur, lintang), dalam satuan petak. */

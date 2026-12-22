@@ -2,9 +2,16 @@ package id.aon.inti
 
 import kotlin.math.floor
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 class Warga(var x: Float, var y: Float) {
     var terpilih = false
+    /** Arah hadap 0..7: 0 = +x peta, berputar 45 derajat ke arah +y. */
+    var arah = 1
+        internal set
+    /** Jarak yang sudah ditempuh, untuk animasi langkah. */
+    var tempuh = 0f
+        internal set
     internal val jalur = ArrayDeque<Pair<Float, Float>>()
     val berjalan get() = jalur.isNotEmpty()
 }
@@ -16,7 +23,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
     val warga: List<Warga> = peta.kerajaan.first().let { kota ->
         val x = kota.x.toInt()
         val y = kota.y.toInt() + 2
-        val nomor = pencari.nomorDaratan(kota.y.toInt() * peta.lebar + kota.x.toInt())
+        val nomor = pencari.nomorDaratan(y * peta.lebar + x)
         pencari.tujuanSekitar(x, y, nomor, jumlahWarga)
             .map { Warga(it % peta.lebar + 0.5f, it / peta.lebar + 0.5f) }
     }
@@ -26,6 +33,9 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
 
     /** Pilih hanya warga ini. */
     fun pilih(w: Warga) { warga.forEach { it.terpilih = it === w } }
+
+    /** Pilih semua warga yang memenuhi syarat (mis. berada di dalam kotak pada layar). */
+    fun pilihYang(syarat: (Warga) -> Boolean) { warga.forEach { it.terpilih = syarat(it) } }
 
     fun pilihSemua() { warga.forEach { it.terpilih = true } }
 
@@ -62,6 +72,10 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
             while (sisa > 0f && w.jalur.isNotEmpty()) {
                 val (tx, ty) = w.jalur.first()
                 val jarak = hypot(tx - w.x, ty - w.y)
+                if (jarak > 0.001f) {
+                    w.arah = (kotlin.math.atan2(ty - w.y, tx - w.x) / (Math.PI / 4)).roundToInt().mod(8)
+                    w.tempuh += minOf(jarak, sisa)
+                }
                 if (jarak <= sisa) {
                     w.x = tx; w.y = ty
                     w.jalur.removeFirst()
@@ -76,9 +90,9 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
     }
 
     private fun laju(w: Warga) = when (peta.medan(w.x.toInt(), w.y.toInt())) {
-        Medan.SUNGAI -> 1.2f
-        Medan.HUTAN -> 2.2f
-        else -> 3f
+        Medan.SUNGAI -> 0.8f
+        Medan.HUTAN -> 1.3f
+        else -> 1.8f
     }
 
     /** Posisi semua warga, untuk disimpan saat aplikasi dihentikan sistem. */

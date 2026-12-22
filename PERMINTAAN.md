@@ -12,8 +12,8 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Semua permintaan dan rencana pemilik juga dicatat di repositori | Berlaku terus |
 | 2026-12-22 | Wilayah tahap awal: peta Sumatera, dengan kerajaan Sriwijaya dan kerajaan sekitarnya (Singasari dan Majapahit sebelumnya hanya contoh) | Dikerjakan di tahap 2a |
 | 2026-12-22 | Warga bisa dipilih satu-satu maupun sekaligus (blok lalu lepas, atau drag and drop) untuk dipindahkan | Dikerjakan di tahap 2a, sudah dicoba pemilik, berfungsi |
-| 2026-12-22 | Skala orang terhadap peta diperbaiki (orang terlihat terlalu besar) | Belum dikerjakan |
-| 2026-12-22 | Grafis ditingkatkan; sekarang lebih sederhana daripada game HP Java jadul | Belum dikerjakan |
+| 2026-12-22 | Skala orang terhadap peta diperbaiki (orang terlihat terlalu besar); skala dibuat simbolis | Dikerjakan di tahap grafis, menunggu dicoba |
+| 2026-12-22 | Grafis ditingkatkan; sekarang lebih sederhana daripada game HP Java jadul. Aset gratis berlisensi bebas boleh bila buatan sendiri tidak cukup bagus | Dikerjakan di tahap grafis, menunggu dicoba |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
