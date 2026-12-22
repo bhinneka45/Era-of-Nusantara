@@ -215,12 +215,13 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
      * titik ketuk juga diperiksa (pohon lebih tinggi daripada semak dan batu).
      */
     private fun sumberKena(x: Float, y: Float): Pair<Int, Int>? {
-        for (turun in floatArrayOf(0f, 0.3f, 0.7f, 1.1f)) {
+        for (turun in floatArrayOf(0f, 0.3f, 0.7f, 1.2f, 1.8f, 2.5f)) {
             val py = y + turun * kamera.skala
             val px = floor(kamera.kePetaX(x, py)).toInt()
             val ppy = floor(kamera.kePetaY(x, py)).toInt()
             val s = peta.sumberDi(px, ppy) ?: continue
-            if (turun <= 0.3f || s == Sumber.KAYU) return px to ppy
+            val gunung = peta.medan(px, ppy) == Medan.GUNUNG
+            if (turun <= 0.3f || (s == Sumber.KAYU && turun <= 1.8f) || gunung) return px to ppy
         }
         return null
     }
@@ -317,7 +318,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         val tengahD = kamera.pusatX + kamera.pusatY
         val tengahS = kamera.pusatX - kamera.pusatY
         val dAwal = (tengahD - height / sk - 5).toInt().coerceAtLeast(0)
-        val dAkhir = (tengahD + height / sk + 9).toInt().coerceAtMost(peta.lebar + peta.tinggi - 2)
+        val dAkhir = (tengahD + height / sk + 11).toInt().coerceAtMost(peta.lebar + peta.tinggi - 2)
         val sAwal = tengahS - width / 2f / sk - 5
         val sAkhir = tengahS + width / 2f / sk + 5
         fun xAwal(d: Int) = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
@@ -349,13 +350,24 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             if (d in dAwal..dAkhir) for (x in xAwal(d)..xAkhir(d)) tumbuhan(c, x, d - x, zoom)
             while (iw < warga.size && warga[iw].second.x + warga[iw].second.y < d + 2f) {
                 val (kerajaan, w) = warga[iw++]
-                val fase = when {
-                    w.berjalan -> 1 + (w.tempuh * 7f).toInt() % 4
-                    w.bekerja -> (w.lamaKerja * 4f).toInt() % 2
-                    else -> 0
-                }
-                sprite(c, gambar.warga(kerajaan.nama)[w.arah][fase], w.x, w.y, zoom)
+                sprite(c, rupa(kerajaan.nama, w), w.x, w.y, zoom)
             }
+        }
+
+        // Bayangan tembus: warga sendiri tetap terlihat di balik pohon, gunung, atau bangunan.
+        catGambar.alpha = 100
+        for (w in permainan.warga.sortedBy { it.x + it.y }) sprite(c, rupa(sendiri.nama, w), w.x, w.y, zoom)
+        catGambar.alpha = 255
+
+        // Tulisan hasil yang naik saat muatan ditaruh di candi.
+        for (w in permainan.warga) if (w.lamaTaruh > 0f) {
+            val jenis = w.jenisMuatan ?: continue
+            val naik = 0.9f + w.lamaTaruh / Permainan.DETIK_TARUH * 0.7f
+            lukis.tulisan.textSize = 13 * dp
+            lukis.tulisan.color = Color.rgb(255, 230, 120)
+            lukis.tulisan.setShadowLayer(3 * dp, 0f, 0f, Color.BLACK)
+            c.drawText("+${w.muatan} ${namaSumber(jenis)}", layarX(w), kamera.keLayarY(w.x, w.y) - sk * naik, lukis.tulisan)
+            lukis.tulisan.clearShadowLayer()
         }
 
         // Penanda kecil di atas warga terpilih, terlihat walau tertutup pohon.
@@ -367,12 +379,34 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         }
         for (k in peta.kerajaan) {
             val px = kamera.keLayarX(k.x, k.y)
-            val py = kamera.keLayarY(k.x, k.y) - sk * 5.2f
+            val py = kamera.keLayarY(k.x, k.y) - sk * 3.8f
             lukis.tulisan.textSize = 13 * dp
             lukis.tulisan.color = Color.WHITE
             lukis.tulisan.setShadowLayer(3 * dp, 0f, 0f, Color.BLACK)
             c.drawText(k.nama, px, py, lukis.tulisan)
             lukis.tulisan.clearShadowLayer()
+        }
+    }
+
+    /** Gambar warga menurut yang sedang dilakukannya. */
+    private fun rupa(kerajaan: String, w: Warga): Gambar.Sprite {
+        val jalan = if (w.berjalan) 1 + (w.tempuh * 7f).toInt() % 4 else 0
+        val muatan = w.jenisMuatan?.takeIf { w.muatan > 0 }?.name?.lowercase()
+        return when {
+            muatan != null && w.lamaTaruh > 0f -> {
+                val t = (w.lamaTaruh / Permainan.DETIK_TARUH * 3).toInt().coerceIn(0, 2)
+                gambar["taruh_${muatan}_${t}_${w.arah}"]
+            }
+            w.bekerja -> {
+                val aksi = when (w.tugas) {
+                    Sumber.KAYU -> "tebang"
+                    Sumber.MAKANAN -> "petik"
+                    else -> "tambang"
+                }
+                gambar["kerja_${aksi}_${(w.lamaKerja * 6f).toInt() % 4}_${w.arah}"]
+            }
+            muatan != null -> gambar["bawa_${muatan}_${jalan}_${w.arah}"]
+            else -> gambar.warga(kerajaan)[w.arah][jalan]
         }
     }
 
@@ -395,17 +429,21 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
 
     private fun tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
         val acak = Peta.acak(x + 7, y + 13)
+        val medan = peta.medan(x, y)
         val sumber = peta.sumberDi(x, y)
-        val nama = if (sumber != null && sumber != Sumber.KAYU) {
-            when (sumber) {
-                Sumber.MAKANAN -> "semak"
-                Sumber.EMAS -> "emas"
-                else -> "batu"
+        val nama = when {
+            // Tiap petak gunung tampak sebagai sumber: puncak besar berselang-seling bongkahan.
+            medan == Medan.GUNUNG -> {
+                val emas = sumber == Sumber.EMAS
+                if ((x + y) % 2 == 0 && acak % 100 < 80) {
+                    if (emas) "gunung_emas_${acak % 3}" else "gunung_${acak % 3}"
+                } else if (emas) "emas" else "batu"
             }
-        } else when (peta.medan(x, y)) {
-            Medan.HUTAN -> if (peta.adaPohon(x, y)) "pohon_${acak / 100 % 3}" else return
-            Medan.GUNUNG -> if ((x + y) % 2 == 0 && acak % 100 < 80) "gunung_${acak % 3}" else return
-            Medan.PANTAI -> if (acak % 100 < 18) "kelapa_${acak / 100 % 3}" else return
+            sumber == Sumber.MAKANAN -> "semak"
+            sumber == Sumber.EMAS -> "emas"
+            sumber == Sumber.BATU -> "batu"
+            sumber == Sumber.KAYU -> "pohon_${acak / 100 % 3}"
+            medan == Medan.PANTAI && acak % 100 < 18 -> "kelapa_${acak / 100 % 3}"
             else -> return
         }
         sprite(c, gambar[nama], x + 0.5f, y + 0.5f, zoom)
