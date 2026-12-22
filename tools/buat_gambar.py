@@ -134,15 +134,56 @@ PAKAIAN = {
     'melayu': ((36, 104, 92), (232, 224, 204), (206, 206, 214), (240, 236, 224)),
 }
 
-def warga(fase, kerajaan):
+# Warna muatan yang dipikul, menurut jenis sumber daya.
+MUATAN = ('kayu', 'makanan', 'emas', 'batu')
+KERJA = ('tebang', 'petik', 'tambang')
+
+def pikulan(m, jenis, x, z):
+    """Muatan berpusat di (x, 0, z)."""
+    if jenis == 'kayu':
+        for dz, dx in ((0, -0.035), (0, 0.035), (0.055, 0)):
+            m.batang((x + dx, -0.15, z + dz), (x + dx, 0.15, z + dz), 0.034, (150, 100, 58))
+        return
+    # keranjang anyaman berisi
+    m.kerucut(x, 0, z - 0.04, 0.07, 0.11, 0.09, (170, 130, 76), 8)
+    isi = {'makanan': (206, 40, 52), 'emas': (255, 208, 52), 'batu': (170, 172, 176)}[jenis]
+    for dx, dy, dz in ((0, 0, 0.075), (-0.045, 0.035, 0.06), (0.045, -0.03, 0.06), (0.03, 0.05, 0.055), (-0.03, -0.05, 0.055)):
+        m.bola(x + dx, dy, z + dz, 0.038, 0.038, 0.038, isi, 6, 4)
+
+def alat(m, aksi, tangan, sudut):
+    """Kapak atau beliung dari titik tangan; sudut 0 = tegak, makin besar makin ke depan."""
+    hx, hz = tangan
+    u = (hx + 0.2 * math.sin(sudut), 0, hz + 0.2 * math.cos(sudut))
+    m.batang((hx - 0.03 * math.sin(sudut), 0, hz - 0.03 * math.cos(sudut)), u, 0.014, (112, 78, 46))
+    maju = (math.cos(sudut), 0, -math.sin(sudut))
+    besi = (190, 192, 200)
+    if aksi == 'tebang':
+        a = (u[0] + maju[0] * 0.09, 0, u[2] + maju[2] * 0.09)
+        m.batang(u, a, 0.028, besi)
+    else:
+        for arah in (1, -1):
+            m.batang(u, (u[0] + arah * maju[0] * 0.09, 0, u[2] + arah * maju[2] * 0.09 - 0.025), 0.018, besi)
+
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None):
+    """bawa = muatan yang dipikul; aksi = pekerjaan (fase 0..3); taruh = 0..2 saat menaruh di candi."""
     m = Model()
     kulit, hitam, emas = (188, 128, 88), (30, 22, 18), (236, 188, 70)
     kain, selempang, sabuk, ikat = PAKAIAN[kerajaan]
     ayun = 0 if fase == 0 else [0.07, 0.0, -0.07, 0.0][fase - 1]
     naik = 0.012 if fase in (2, 4) else 0
+    if aksi:
+        ayun, naik = 0, 0
+    # Membungkuk saat memetik dan menaruh: badan turun dan condong ke depan.
+    bungkuk = 0
+    if aksi == 'petik':
+        bungkuk = (0.4, 1.0, 0.7, 1.0)[fase]
+    if taruh is not None:
+        ayun, naik, bungkuk = 0, 0, (0.3, 0.8, 1.0)[taruh]
+    mulai = len(m.tri)
     for sisi, a in ((-0.045, ayun), (0.045, -ayun)):
         m.batang((0, sisi, 0.17 + naik), (a, sisi, 0.015), 0.03, kulit)
         m.kotak(a - 0.02, sisi - 0.028, 0, a + 0.05, sisi + 0.028, 0.025, hitam)
+    pinggang = len(m.tri)
     if kerajaan == 'sriwijaya':
         m.kerucut(0, 0, 0.11 + naik, 0.1, 0.076, 0.12, kain, 10)        # kain selutut berbenang emas
         m.kerucut(0, 0, 0.13 + naik, 0.1, 0.097, 0.018, emas, 10)
@@ -155,8 +196,22 @@ def warga(fase, kerajaan):
     m.batang((-0.082, -0.06, 0.32 + naik), (-0.08, 0.06, 0.23 + naik), 0.022, selempang)
     if kerajaan == 'sriwijaya':
         m.kerucut(0, 0, 0.318 + naik, 0.078, 0.052, 0.022, emas, 12)    # kalung emas lebar
+    # Letak tangan (x, z) menurut yang sedang dilakukan.
+    tangan = None
+    if aksi in ('tebang', 'tambang'):
+        tangan = ((-0.04, 0.46), (0.06, 0.44), (0.17, 0.27), (0.1, 0.36))[fase]
+    elif aksi == 'petik':
+        tangan = ((0.14, 0.26), (0.19, 0.2), (0.11, 0.3), (0.19, 0.18))[fase]
     for sisi, a in ((-0.11, -ayun), (0.11, ayun)):
-        m.batang((0, sisi * 0.85, 0.31 + naik), (a, sisi, 0.18 + naik), 0.024, kulit)
+        if tangan:
+            ujung = (tangan[0], sisi * 0.35, tangan[1])
+        elif taruh is not None:
+            ujung = (0.19, sisi * 0.6, 0.24)
+        elif bawa:
+            ujung = (0.01, sisi * 0.9, (0.45 if bawa == 'kayu' else 0.5) + naik)
+        else:
+            ujung = (a, sisi, 0.18 + naik)
+        m.batang((0, sisi * 0.85, 0.31 + naik), ujung, 0.024, kulit)
     m.bola(0, 0, 0.395 + naik, 0.064, 0.064, 0.064, kulit)
     m.bola(-0.012, 0, 0.415 + naik, 0.07, 0.07, 0.052, hitam)
     if kerajaan == 'sriwijaya':                                         # ikat kepala runcing
@@ -166,6 +221,18 @@ def warga(fase, kerajaan):
     else:                                                               # destar putih berbuntut
         m.kerucut(0, 0, 0.41 + naik, 0.074, 0.06, 0.05, ikat, 12)
         m.batang((-0.06, 0, 0.43 + naik), (-0.1, 0.02, 0.33 + naik), 0.018, ikat)
+    if aksi in ('tebang', 'tambang'):
+        alat(m, aksi, tangan, (-0.9, 0.0, 1.9, 1.0)[fase])
+    if bawa and taruh is None:
+        # Kayu dipikul, keranjang dijunjung di kepala.
+        pikulan(m, bawa, 0.0, (0.5 if bawa == 'kayu' else 0.57) + naik)
+    if bungkuk:
+        badan = lambda p: p + np.array([1, 0, 0]) * (p[:, 2:3] - 0.17).clip(0) * 0.7 * bungkuk \
+            - np.array([0, 0, 1]) * (p[:, 2:3] - 0.17).clip(0) * 0.3 * bungkuk
+        m.tri = m.tri[:pinggang] + [(badan(p), w) for p, w in m.tri[pinggang:]]
+    if taruh is not None and bawa:
+        x, z = ((0.2, 0.26), (0.24, 0.13), (0.27, 0.05))[taruh]
+        pikulan(m, bawa, x, z)
     return m
 
 
@@ -215,7 +282,7 @@ def pohon(acak):
         m.bola(r * math.cos(a), r * math.sin(a), z, u, u, u * 0.85, tuple(int(min(255, v * f)) for v in hijau), 9, 6)
     return m
 
-def gunung(acak):
+def gunung(acak, emas=False):
     m = Model()
     n = 11
     cincin = []
@@ -232,6 +299,13 @@ def gunung(acak):
     puncak = (acak.uniform(-0.05, 0.05), acak.uniform(-0.05, 0.05), acak.uniform(1.08, 1.25))
     for i in range(n):
         m.segitiga(cincin[3][i], cincin[3][(i + 1) % n], puncak, (168, 156, 140))
+    if emas:
+        # urat emas di lereng yang menghadap kamera (+x, +y)
+        for _ in range(34):
+            a, t = acak.uniform(-0.6, 2.2), acak.uniform(0.08, 0.7)
+            r = np.interp(t, (0, 0.28, 0.6, 0.95), (0.74, 0.52, 0.3, 0.13)) * 1.02
+            u = acak.uniform(0.025, 0.045)
+            m.bola(r * math.cos(a), r * math.sin(a), t, u, u, u, (255, 206, 40), 5, 3)
     return m.skala(2.1, 2.3)
 
 
@@ -304,7 +378,7 @@ def rumah_sriwijaya(atap):
     m.batang((-0.3, 0, 1.35), (0.3, 0, 1.35), 0.03, emas)
     for x in (-0.3, 0.3):
         m.kerucut(x, 0, 1.35, 0.045, 0, 0.18, emas, 6)
-    return m.skala(1.3, 1.5)
+    return m.skala(1.1, 1.15)
 
 def rumah_melayu(atap):
     """Rumah panggung beratap lengkung seperti perahu dengan silang di ujung."""
@@ -325,7 +399,7 @@ def rumah_melayu(atap):
         m.segitiga((x, -0.5, 0.79), (x, 0.5, 0.79), u, (128, 92, 56))
         for sisi in (-1, 1):
             m.batang((u[0], sisi * 0.14, u[2] - 0.12), (u[0] * 1.06, -sisi * 0.18, u[2] + 0.2), 0.024, (214, 190, 130))
-    return m.skala(1.3, 1.5)
+    return m.skala(1.1, 1.15)
 
 def tangga(m, tepi, n, tinggi, w):
     for i in range(n):
@@ -350,7 +424,7 @@ def candi_sriwijaya():
     for x in (-0.76, 0.76):
         for y in (-0.76, 0.76):
             m.kerucut(x, y, 0.16, 0.1, 0.02, 0.3, bata, 8)
-    return m.skala(1.3, 1.45)
+    return m.skala(1.15, 1.15)
 
 def candi_melayu():
     """Candi bata berteras lebar dengan bilik beratap ijuk, terinspirasi Muaro Jambi (atapnya rekaan)."""
@@ -370,7 +444,7 @@ def candi_melayu():
     m.kerucut(0, 0, 1.94, 0.08, 0, 0.3, (236, 188, 70), 8)
     for y in (-0.34, 0.34):
         m.bola(1.0, y, 0.3, 0.11, 0.09, 0.12, (196, 176, 148), 8, 5)
-    return m.skala(1.3, 1.45)
+    return m.skala(1.15, 1.15)
 
 
 # ---------- petak tanah ----------
@@ -432,10 +506,24 @@ def main():
             for fase in range(5):
                 m = warga(fase, kerajaan); m.putar(arah * math.pi / 4)
                 simpan(f'warga_{kerajaan}_{arah}_{fase}', m, 48, 64, 24, 52, bayang=0.28, derau=4)
+    # Animasi kerja dan angkut hanya untuk kerajaan pemain (Melayu belum bekerja).
+    def pose(nama, arah, **k):
+        m = warga(k.pop('fase', 0), 'sriwijaya', **k); m.putar(arah * math.pi / 4)
+        simpan(f'{nama}_{arah}', m, 80, 80, 40, 66, bayang=0.28, derau=4)
+    for arah in range(8):
+        for aksi in KERJA:
+            for fase in range(4):
+                pose(f'kerja_{aksi}_{fase}', arah, fase=fase, aksi=aksi)
+        for jenis in MUATAN:
+            for fase in range(5):
+                pose(f'bawa_{jenis}_{fase}', arah, fase=fase, bawa=jenis)
+            for t in range(3):
+                pose(f'taruh_{jenis}_{t}', arah, bawa=jenis, taruh=t)
     for i in range(3):
-        simpan(f'kelapa_{i}', kelapa(random.Random(10 + i)).skala(1.2, 1.65), 190, 240, 95, 215, bayang=0.55, benih=i)
-        simpan(f'pohon_{i}', pohon(random.Random(20 + i)).skala(1.15, 1.7), 150, 190, 75, 165, bayang=0.75, derau=11, benih=i)
+        simpan(f'kelapa_{i}', kelapa(random.Random(10 + i)).skala(1.45, 2.5), 240, 360, 120, 325, bayang=0.55, benih=i)
+        simpan(f'pohon_{i}', pohon(random.Random(20 + i)).skala(1.8, 2.4), 240, 300, 120, 262, bayang=0.75, derau=11, benih=i)
         simpan(f'gunung_{i}', gunung(random.Random(30 + i)), 440, 400, 220, 290, derau=10, benih=i)
+        simpan(f'gunung_emas_{i}', gunung(random.Random(30 + i), emas=True), 440, 400, 220, 290, derau=10, benih=i)
     simpan('semak', semak(random.Random(40)).skala(1.1, 1.2), 140, 120, 70, 82, bayang=0.7, benih=4)
     simpan('emas', bongkah(random.Random(41), (128, 108, 82), (255, 208, 52)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=5)
     simpan('batu', bongkah(random.Random(42), (156, 158, 162)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=6)

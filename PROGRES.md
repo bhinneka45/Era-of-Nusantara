@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 2b (sumber daya) dan tombol perbarui sudah digabung ke `main` (PR #1), menunggu pemilik mencoba di HP.** Revisi grafis sudah di `main`, belum dicoba pemilik.
+**Tahap 2b dan tombol perbarui ada di `main`. Tahap 2c (perbaikan dari pemilik) selesai dibangun di PR #2, belum digabung.**
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -50,6 +50,26 @@ Permintaan pemilik 2026-12-22; dikerjakan di cabang dan PR yang sama dengan taha
 - [x] `inti/`: baca dan bandingkan versi, beserta uji
 - [x] `app/`: Pengaturan, unduh, pasang, izin
 - [x] Workflow menerbitkan `versi.txt`; build PR berhasil
+- [ ] Dicoba di HP oleh pemilik
+
+## Laporan rencana: tahap 2c (perbaikan dari pemilik)
+Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2c-peta-animasi` (draft PR ke `main`). Cara melanjutkan sama seperti tahap 2b: kerjakan butir pertama yang belum dicentang, commit, push. Jangan gabungkan tanpa persetujuan pemilik.
+
+### Keadaan
+PR #1 sudah digabung; rilis `uji` build 19 berisi `versi.txt`, jadi tombol perbarui bisa dipakai.
+
+### Rancangan
+- **Peta:** 120 x 120 menjadi 180 x 180 petak; ibu kota Melayu dipindah ke Dharmasraya (hulu Batanghari). Jarak antar-ibu kota dari sekitar 18 menjadi sekitar 54 petak. Sungai, Toba, dan Bukit Barisan ikut diskalakan.
+- **Gunung:** tiap petak gunung berisi batu, sebagian emas (tampak berurat kuning). Ditambang dari tepinya; petak yang habis menjadi dataran dan bisa dilalui.
+- **Animasi:** menebang (kapak), menambang (beliung), memetik; berjalan memikul muatan sesuai jenisnya; menaruh di depan candi dengan tulisan "+10".
+- **Skala:** pohon dan kelapa dipertinggi, rumah dan candi diperkecil, sehingga pohon lebih tinggi daripada rumah.
+- **Keterlihatan:** warga yang tertutup pohon atau gunung tetap tampak sebagai bayangan tembus.
+
+### Daftar kerja
+- [x] `inti/`: peta baru, gunung sebagai sumber, gabung daratan saat gunung terbuka, jeda menaruh, beserta uji
+- [x] Sprite: animasi, gunung emas, skala baru
+- [x] `app/`: pakai animasi, "+10", bayangan warga, ketuk gunung
+- [x] Pratinjau sprite diperiksa; build PR berhasil
 - [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
@@ -124,6 +144,7 @@ Permintaan pemilik 2026-12-22; dikerjakan di cabang dan PR yang sama dengan taha
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): Tahap 2c selesai di PR #2. 26 uji `inti` lulus, build PR berhasil. Tampilan belum dicoba di HP. Langkah berikut: tunggu persetujuan pemilik untuk menggabungkan, lalu cek build `main`.
 - **2026-12-22** (Claude Sonnet 5.6): Tombol perbarui di Pengaturan, di PR #1. 23 uji `inti` lulus, build PR berhasil. Uji coba: pasang APK PR, gabungkan, lalu tekan "Periksa pembaruan" (build `main` bernomor lebih tinggi). Catatan untuk rilis resmi: perlu kunci tanda tangan baru, karena sandi kunci uji ada di repo publik.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 2b selesai di PR #1. 21 uji `inti` lulus; uji dan rakit APK di GitHub Actions berhasil. Langkah berikut: pemilik mencoba APK dari artefak Actions PR; bila setuju, gabungkan (menimpa rilis `uji`), lalu minta konfirmasi tahap 3.
 - **2026-12-22** (Claude Sonnet 5.6): Menulis laporan rencana tahap 2b. Belum ada perubahan kode.

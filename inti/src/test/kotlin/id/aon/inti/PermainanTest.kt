@@ -30,7 +30,7 @@ class PermainanTest {
         p.pilihSemua()
         assertTrue(p.jumlahTerpilih == 6)
         p.batalPilih()
-        p.pilihKotak(120f, 120f, 0f, 0f)
+        p.pilihKotak(180f, 180f, 0f, 0f)
         assertTrue(p.jumlahTerpilih == 6)
         p.pilihKotak(0f, 0f, 1f, 1f)
         assertTrue(p.jumlahTerpilih == 0)

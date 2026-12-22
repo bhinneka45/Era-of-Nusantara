@@ -98,4 +98,36 @@ class SumberTest {
         maju(q, 300)
         assertEquals(p.stok(Sumber.MAKANAN), q.stok(Sumber.MAKANAN))
     }
+
+    @Test fun ibuKotaBerjauhan() {
+        val (a, b) = Sumatera.KERAJAAN
+        assertTrue(kotlin.math.hypot(a.x - b.x, a.y - b.y) > 45f)
+    }
+
+    @Test fun gunungBisaDitambangDanTerbuka() {
+        val p = baru()
+        val peta = p.peta
+        // Petak gunung yang punya tetangga terbuka.
+        val (x, y) = (1 until peta.lebar - 1).flatMap { x -> (1 until peta.tinggi - 1).map { x to it } }
+            .first { (x, y) -> peta.medan(x, y) == Medan.GUNUNG && peta.bisaDilalui(x - 1, y) }
+        val jenis = peta.sumberDi(x, y)!!
+        assertTrue(jenis == Sumber.BATU || jenis == Sumber.EMAS)
+        assertTrue(!peta.bisaDilalui(x, y))
+        repeat(jenis.isi) { peta.ambil(x, y) }
+        assertTrue(peta.bisaDilalui(x, y))
+        assertEquals(Medan.DATARAN, peta.medan(x, y))
+    }
+
+    @Test fun menaruhButuhWaktuSebelumMasukStok() {
+        val p = baru()
+        p.pilih(p.warga[0])
+        val (x, y) = terdekat(p, Sumber.MAKANAN)
+        p.kumpulkan(x, y)
+        var n = 0
+        while (p.warga[0].lamaTaruh == 0f && n++ < 2000) p.perbarui(0.05f)
+        assertEquals(0, p.stok(Sumber.MAKANAN))
+        assertEquals(Permainan.MUATAN_MAKS, p.warga[0].muatan)
+        maju(p, 2)
+        assertEquals(Permainan.MUATAN_MAKS, p.stok(Sumber.MAKANAN))
+    }
 }

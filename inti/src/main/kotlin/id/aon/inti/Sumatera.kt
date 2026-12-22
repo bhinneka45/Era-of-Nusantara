@@ -1,11 +1,12 @@
 package id.aon.inti
 
-/** Peta wilayah Sumatera (95 BT sampai 107 BT, 6 LU sampai 6 LS), 1 petak = 0,1 derajat. */
+/** Peta wilayah Sumatera (95 BT sampai 107 BT, 6 LU sampai 6 LS), 1 petak = 1/15 derajat. */
 object Sumatera {
-    const val UKURAN = 120
+    const val UKURAN = 180
+    private const val PER_DERAJAT = 15f
 
-    fun keX(bujur: Float) = (bujur - 95f) * 10f
-    fun keY(lintang: Float) = (6f - lintang) * 10f
+    fun keX(bujur: Float) = (bujur - 95f) * PER_DERAJAT
+    fun keY(lintang: Float) = (6f - lintang) * PER_DERAJAT
 
     private fun p(vararg t: Float) = t
 
@@ -29,7 +30,8 @@ object Sumatera {
 
     val KERAJAAN = listOf(
         Kerajaan("Sriwijaya", keX(104.7f), keY(-2.9f)),
-        Kerajaan("Melayu", keX(103.5f), keY(-1.5f)),
+        // Dharmasraya, hulu Batanghari: pusat Melayu pada abad ke-13.
+        Kerajaan("Melayu", keX(101.6f), keY(-1.3f)),
     )
 
     fun buat(): Peta {
@@ -43,10 +45,10 @@ object Sumatera {
             when {
                 !darat[i] -> Medan.LAUT
                 laut(x + 1, y) || laut(x - 1, y) || laut(x, y + 1) || laut(x, y - 1) -> Medan.PANTAI
-                SUNGAI.any { jarak(it, x + 0.5f, y + 0.5f) < 0.75f } -> Medan.SUNGAI
-                // Setiap 14 petak ada celah, supaya pantai barat bisa dicapai lewat darat.
-                gunung < 2.2f && y % 14 > 2 && Peta.acak(x, y) % 100 < 75 -> Medan.GUNUNG
-                Peta.acak(x / 4, y / 4) % 100 < 45 && Peta.acak(x, y) % 100 < 85 -> Medan.HUTAN
+                SUNGAI.any { jarak(it, x + 0.5f, y + 0.5f) < 0.9f } -> Medan.SUNGAI
+                // Setiap 21 petak ada celah, supaya pantai barat bisa dicapai lewat darat.
+                gunung < 3.3f && y % 21 > 4 && Peta.acak(x, y) % 100 < 75 -> Medan.GUNUNG
+                Peta.acak(x / 6, y / 6) % 100 < 45 && Peta.acak(x, y) % 100 < 85 -> Medan.HUTAN
                 else -> Medan.DATARAN
             }
         }
@@ -54,7 +56,7 @@ object Sumatera {
         for (y in 0 until UKURAN) for (x in 0 until UKURAN) {
             val dx = x + 0.5f - keX(98.85f)
             val dy = y + 0.5f - keY(2.65f)
-            if (dx * dx / 9f + dy * dy / 20f < 1f) petak[y * UKURAN + x] = Medan.LAUT
+            if (dx * dx / 20f + dy * dy / 45f < 1f) petak[y * UKURAN + x] = Medan.LAUT
         }
         // Tanah lapang di sekitar ibu kota.
         for (k in KERAJAAN) for (dy in -3..3) for (dx in -3..3) {
@@ -108,7 +110,7 @@ object Sumatera {
                 }
             }
             if (!terbuka) continue
-            val dekatGunung = jarak(BARISAN, x + 0.5f, y + 0.5f) < 6f
+            val dekatGunung = jarak(BARISAN, x + 0.5f, y + 0.5f) < 9f
             val n = Peta.acak(x + 31, y + 57) % 1000
             hasil[y * UKURAN + x] = when {
                 n < 8 -> Sumber.MAKANAN

@@ -29,6 +29,9 @@ class Warga(var x: Float, var y: Float) {
     /** Waktu kerja terkumpul, untuk laju pengambilan dan animasi. */
     var lamaKerja = 0f
         internal set
+    /** Lama sedang menaruh muatan di candi; 0 = tidak sedang menaruh. */
+    var lamaTaruh = 0f
+        internal set
     internal var sasaran = 0
     internal var mengantar = false
 }
@@ -83,7 +86,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
     fun perintahkan(x: Float, y: Float): Int {
         val terpilih = warga.filter { it.terpilih }
         if (terpilih.isEmpty()) return 0
-        terpilih.forEach { it.tugas = null; it.bekerja = false }
+        terpilih.forEach { it.tugas = null; it.bekerja = false; it.lamaTaruh = 0f }
         var berangkat = 0
         for ((nomor, rombongan) in terpilih.groupBy { pencari.nomorDaratan(petak(it)) }) {
             val tujuan = pencari.tujuanSekitar(floor(x).toInt(), floor(y).toInt(), nomor, rombongan.size)
@@ -105,6 +108,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
             w.sasaran = y * peta.lebar + x
             w.mengantar = false
             w.bekerja = false
+            w.lamaTaruh = 0f
             w.jalur.clear()
             if (w.muatan >= MUATAN_MAKS) { antar(w); berangkat++ }
             else if (datangi(w, jenis, w.sasaran)) berangkat++
@@ -123,7 +127,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
     }
 
     /** Petak kosong di sekeliling persegi berpusat (x, y) berjari [r] yang bisa dicapai [w], terdekat dulu. */
-    private fun tempatBerdiri(w: Warga, x: Int, y: Int, r: Int): Int? {
+    private fun tempatBerdiri(w: Warga, x: Int, y: Int, r: Int, tambahan: (Int, Int) -> Float = { _, _ -> 0f }): Int? {
         val nomor = pencari.nomorDaratan(petak(w))
         val dipakai = warga.filter { it !== w }.map { o ->
             o.jalur.lastOrNull()?.let { (tx, ty) -> ty.toInt() * peta.lebar + tx.toInt() } ?: petak(o)
@@ -134,7 +138,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
             if (maxOf(abs(dx), abs(dy)) != r + 1 || !peta.bisaDilalui(x + dx, y + dy)) continue
             val t = (y + dy) * peta.lebar + x + dx
             if (pencari.nomorDaratan(t) != nomor || t in dipakai) continue
-            val jarak = hypot(x + dx + 0.5f - w.x, y + dy + 0.5f - w.y)
+            val jarak = hypot(x + dx + 0.5f - w.x, y + dy + 0.5f - w.y) + tambahan(dx, dy)
             if (jarak < nilai) { nilai = jarak; terbaik = t }
         }
         return terbaik
@@ -168,7 +172,9 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
     private fun antar(w: Warga) {
         w.mengantar = true
         w.bekerja = false
-        val t = tempatBerdiri(w, candi.x, candi.y, candi.setengahX)
+        w.lamaTaruh = 0f
+        // Sisi depan candi (tangga, arah +x) diutamakan.
+        val t = tempatBerdiri(w, candi.x, candi.y, candi.setengahX) { dx, _ -> if (dx == candi.setengahX + 1) 0f else 6f }
         if (t == null) w.tugas = null else tuju(w, t)
     }
 
@@ -177,6 +183,10 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
         val jenis = w.tugas ?: return
         if (w.mengantar) {
             if (!bersebelahan(w, candi.x, candi.y, candi.setengahX)) return antar(w)
+            w.arah = arahKe(candi.x + 0.5f - w.x, candi.y + 0.5f - w.y)
+            w.lamaTaruh += detik
+            if (w.lamaTaruh < DETIK_TARUH) return
+            w.lamaTaruh = 0f
             w.jenisMuatan?.let { stok[it.ordinal] += w.muatan }
             w.muatan = 0
             w.jenisMuatan = null
@@ -274,6 +284,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
             w.sasaran = data[j++].toInt()
             w.mengantar = data[j] == 1f
             w.bekerja = false
+            w.lamaTaruh = 0f
             w.jalur.clear()
         }
     }
@@ -281,6 +292,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6) {
     companion object {
         const val MUATAN_MAKS = 10
         const val DETIK_PER_SATUAN = 0.6f
+        const val DETIK_TARUH = 1f
         private const val JARI_CARI = 8
         private const val PER_WARGA = 7
     }
