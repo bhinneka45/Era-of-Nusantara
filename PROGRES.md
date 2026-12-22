@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 1 selesai dibangun, menunggu pemilik mencoba di HP.** Tahap 2 belum dimulai dan menunggu konfirmasi.
+**Tahap 2a selesai dibangun, menunggu pemilik mencoba di HP.** Tahap 2b belum dimulai dan menunggu konfirmasi.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -17,10 +17,15 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - [x] APK otomatis lewat GitHub Actions
 - [ ] Dicoba di HP oleh pemilik
 
-### Tahap 2: warga dan sumber daya
-- [ ] Layar pilih wilayah di peta Nusantara (wilayah pertama: Sumatera)
-- [ ] Peta Sumatera yang rinci: Sriwijaya dan kerajaan sekitarnya
-- [ ] Pilih warga, perintahkan jalan (cari jalur, hindari laut dan gunung)
+### Tahap 2a: wilayah Sumatera dan warga
+- [x] Peta Nusantara punya tombol untuk bermain di Sumatera
+- [x] Peta Sumatera 120 x 120 petak: Bukit Barisan, Danau Toba, sungai Musi, Batanghari, Kampar
+- [x] Ibu kota Sriwijaya (pemain) dan Melayu (calon lawan)
+- [x] 6 warga: pilih satu, blok banyak, pilih semua, seret ke tujuan
+- [x] Cari jalur A*; sungai dan hutan memperlambat
+- [ ] Dicoba di HP oleh pemilik
+
+### Tahap 2b: sumber daya
 - [ ] Kumpulkan kayu, makanan, emas, batu
 - [ ] Tampilan jumlah sumber daya
 
@@ -58,6 +63,7 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): Tahap 2a. Uji `inti` lulus secara lokal. Belum ada warga Melayu maupun AI.
 - **2026-12-22** (Claude Sonnet 5.6): menambah `PERMINTAAN.md`; mencatat keputusan peta per wilayah. Belum ada perubahan kode.
 - **2026-12-22** (Claude Sonnet 5.6): menambah `AGENTS.md` dan `PROGRES.md`.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 1. Uji `inti` lulus secara lokal, build APK di GitHub berhasil.

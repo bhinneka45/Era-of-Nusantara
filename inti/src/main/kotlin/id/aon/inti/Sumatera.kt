@@ -1,0 +1,78 @@
+package id.aon.inti
+
+/** Peta wilayah Sumatera (95 BT sampai 107 BT, 6 LU sampai 6 LS), 1 petak = 0,1 derajat. */
+object Sumatera {
+    const val UKURAN = 120
+
+    fun keX(bujur: Float) = (bujur - 95f) * 10f
+    fun keY(lintang: Float) = (6f - lintang) * 10f
+
+    private fun p(vararg t: Float) = t
+
+    private val DARATAN = listOf(
+        p(95.2f,5.6f, 96.2f,5.3f, 97.5f,5.25f, 98.3f,4.4f, 99.2f,3.5f, 100.1f,2.8f, 100.8f,2.2f, 101.4f,2.3f,
+            102.2f,1.4f, 103.0f,0.7f, 103.5f,0.2f, 103.4f,-0.7f, 104.3f,-1.0f, 104.6f,-1.9f, 105.0f,-2.3f,
+            106.0f,-2.9f, 105.9f,-3.9f, 105.9f,-5.7f, 105.3f,-5.5f, 104.6f,-5.9f, 103.7f,-5.0f, 102.3f,-4.0f,
+            101.3f,-3.0f, 100.8f,-2.0f, 100.3f,-1.0f, 99.6f,0.1f, 98.8f,1.6f, 97.8f,2.3f, 96.8f,3.6f, 95.6f,4.8f),
+        p(105.2f,-1.5f, 106.0f,-1.5f, 106.9f,-3.1f, 105.9f,-2.8f), // Bangka
+        p(97.1f,1.5f, 97.9f,1.2f, 97.9f,0.6f, 97.4f,0.7f), // Nias
+        p(98.9f,-0.9f, 99.3f,-1.2f, 99.8f,-2.2f, 99.4f,-2.1f), // Siberut
+    )
+
+    private val SUNGAI = listOf(
+        p(104.9f,-2.3f, 104.75f,-2.95f, 104.1f,-3.0f, 103.4f,-2.9f, 102.9f,-3.5f), // Musi
+        p(104.3f,-1.1f, 103.6f,-1.6f, 103.0f,-1.6f, 102.4f,-1.5f, 101.7f,-1.1f), // Batanghari
+        p(102.8f,0.7f, 102.0f,0.6f, 101.4f,0.55f, 100.8f,0.3f), // Kampar
+    )
+
+    private val BARISAN = p(95.7f,5.0f, 97.2f,3.8f, 98.6f,2.4f, 100.2f,0.2f, 101.3f,-1.7f, 102.6f,-3.4f, 104.0f,-4.6f, 104.8f,-5.3f)
+
+    val KERAJAAN = listOf(
+        Kerajaan("Sriwijaya", keX(104.7f), keY(-2.9f)),
+        Kerajaan("Melayu", keX(103.5f), keY(-1.5f)),
+    )
+
+    fun buat(): Peta {
+        val darat = BooleanArray(UKURAN * UKURAN)
+        for (d in DARATAN) Peta.isiPoligon(darat, UKURAN, UKURAN, d, ::keX, ::keY)
+        fun laut(x: Int, y: Int) = x in 0 until UKURAN && y in 0 until UKURAN && !darat[y * UKURAN + x]
+        val petak = Array(UKURAN * UKURAN) { i ->
+            val x = i % UKURAN
+            val y = i / UKURAN
+            val gunung = jarak(BARISAN, x + 0.5f, y + 0.5f)
+            when {
+                !darat[i] -> Medan.LAUT
+                laut(x + 1, y) || laut(x - 1, y) || laut(x, y + 1) || laut(x, y - 1) -> Medan.PANTAI
+                SUNGAI.any { jarak(it, x + 0.5f, y + 0.5f) < 0.75f } -> Medan.SUNGAI
+                // Setiap 14 petak ada celah, supaya pantai barat bisa dicapai lewat darat.
+                gunung < 2.2f && y % 14 > 2 && Peta.acak(x, y) % 100 < 75 -> Medan.GUNUNG
+                Peta.acak(x / 4, y / 4) % 100 < 45 && Peta.acak(x, y) % 100 < 85 -> Medan.HUTAN
+                else -> Medan.DATARAN
+            }
+        }
+        // Danau Toba
+        for (y in 0 until UKURAN) for (x in 0 until UKURAN) {
+            val dx = x + 0.5f - keX(98.85f)
+            val dy = y + 0.5f - keY(2.65f)
+            if (dx * dx / 9f + dy * dy / 20f < 1f) petak[y * UKURAN + x] = Medan.LAUT
+        }
+        // Tanah lapang di sekitar ibu kota.
+        for (k in KERAJAAN) for (dy in -3..3) for (dx in -3..3) {
+            val i = (k.y.toInt() + dy) * UKURAN + k.x.toInt() + dx
+            if (petak[i] != Medan.LAUT && petak[i] != Medan.SUNGAI) petak[i] = Medan.DATARAN
+        }
+        return Peta(UKURAN, UKURAN, petak, KERAJAAN)
+    }
+
+    /** Jarak titik ke garis patah (bujur, lintang), dalam satuan petak. */
+    private fun jarak(garis: FloatArray, x: Float, y: Float): Float {
+        var terdekat = Float.MAX_VALUE
+        for (i in 0 until garis.size / 2 - 1) {
+            val ax = keX(garis[i * 2]); val ay = keY(garis[i * 2 + 1])
+            val dx = keX(garis[i * 2 + 2]) - ax; val dy = keY(garis[i * 2 + 3]) - ay
+            val t = (((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)).coerceIn(0f, 1f)
+            terdekat = minOf(terdekat, kotlin.math.hypot(x - ax - t * dx, y - ay - t * dy))
+        }
+        return terdekat
+    }
+}

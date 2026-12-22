@@ -3,8 +3,7 @@ package id.aon.game
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
+import android.graphics.RectF
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -14,17 +13,16 @@ import id.aon.inti.Kamera
 import id.aon.inti.Medan
 import id.aon.inti.Peta
 
-class TampilanPeta(context: Context) : View(context) {
+class TampilanPeta(context: Context, private val mainkan: () -> Unit) : View(context) {
     private val peta = Peta.nusantara()
     private val kamera = Kamera(peta.lebar, peta.tinggi)
     private val dp = resources.displayMetrics.density
-    private val cat = Paint()
-    private val tulisan = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-    private val bentuk = Path()
+    private val lukis = Lukis(dp)
+    private val tombol = RectF()
     private var awal: FloatArray? = null
     private var sudahDiatur = false
     private var atasAman = 0f
-    private var pesan = "Geser untuk menjelajah, cubit untuk memperbesar"
+    private var pesan = "Ketuk tombol di bawah untuk bermain"
 
     private val cubit = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScale(d: ScaleGestureDetector): Boolean {
@@ -44,9 +42,13 @@ class TampilanPeta(context: Context) : View(context) {
             return true
         }
         override fun onSingleTapUp(e: MotionEvent): Boolean {
+            if (tombol.contains(e.x, e.y)) {
+                mainkan()
+                return true
+            }
             val x = kamera.kePetaX(e.x)
             val y = kamera.kePetaY(e.y)
-            val kota = Peta.KERAJAAN.firstOrNull {
+            val kota = peta.kerajaan.firstOrNull {
                 kotlin.math.hypot(kamera.keLayarX(it.x) - e.x, kamera.keLayarY(it.y) - e.y) < 28 * dp
             }
             pesan = kota?.let { "Kerajaan ${it.nama}" } ?: namaMedan(peta.medan(x.toInt(), y.toInt()))
@@ -61,6 +63,7 @@ class TampilanPeta(context: Context) : View(context) {
         Medan.DATARAN -> "Dataran"
         Medan.HUTAN -> "Hutan"
         Medan.GUNUNG -> "Gunung"
+        Medan.SUNGAI -> "Sungai"
     }
 
     fun simpan() = floatArrayOf(kamera.pusatX, kamera.pusatY, kamera.skala)
@@ -89,96 +92,16 @@ class TampilanPeta(context: Context) : View(context) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(warna(Medan.LAUT))
-        val x0 = kamera.kePetaX(0f).toInt().coerceAtLeast(0)
-        val x1 = kamera.kePetaX(width.toFloat()).toInt().coerceAtMost(peta.lebar - 1)
-        val y0 = kamera.kePetaY(0f).toInt().coerceAtLeast(0)
-        val y1 = kamera.kePetaY(height.toFloat()).toInt().coerceAtMost(peta.tinggi - 1)
+        lukis.medan(c, peta, kamera)
+        for (k in peta.kerajaan) lukis.kota(c, kamera, k.x, k.y, k.nama)
+        lukis.kepala(c, atasAman, "Age of Nusantara", pesan)
 
-        // Petak sejenis yang berderet digambar sekali jalan.
-        for (y in y0..y1) {
-            var x = x0
-            while (x <= x1) {
-                val m = peta.medan(x, y)
-                var akhir = x + 1
-                while (akhir <= x1 && peta.medan(akhir, y) == m) akhir++
-                if (m != Medan.LAUT) {
-                    cat.color = warna(m)
-                    c.drawRect(
-                        kamera.keLayarX(x.toFloat()), kamera.keLayarY(y.toFloat()),
-                        kamera.keLayarX(akhir.toFloat()) + 1, kamera.keLayarY(y + 1f) + 1, cat,
-                    )
-                }
-                x = akhir
-            }
-        }
-        if (kamera.skala >= 14 * dp) {
-            for (y in y0..y1) for (x in x0..x1) hiasan(c, x, y)
-        }
-        for (k in Peta.KERAJAAN) kota(c, kamera.keLayarX(k.x), kamera.keLayarY(k.y), k.nama)
-
-        tulisan.textSize = 16 * dp
-        cat.color = Color.argb(170, 0, 0, 0)
-        val atas = atasAman + 8 * dp
-        c.drawRect(0f, atas, width.toFloat(), atas + 52 * dp, cat)
-        tulisan.color = Color.rgb(233, 196, 106)
-        c.drawText("Age of Nusantara", width / 2f, atas + 20 * dp, tulisan)
-        tulisan.textSize = 13 * dp
-        tulisan.color = Color.WHITE
-        c.drawText(pesan, width / 2f, atas + 41 * dp, tulisan)
-    }
-
-    private fun warna(m: Medan) = when (m) {
-        Medan.LAUT -> Color.rgb(30, 78, 110)
-        Medan.PANTAI -> Color.rgb(214, 196, 140)
-        Medan.DATARAN -> Color.rgb(112, 160, 76)
-        Medan.HUTAN -> Color.rgb(66, 122, 62)
-        Medan.GUNUNG -> Color.rgb(122, 112, 92)
-    }
-
-    private fun hiasan(c: Canvas, x: Int, y: Int) {
-        val m = peta.medan(x, y)
-        val s = kamera.skala
-        val px = kamera.keLayarX(x + 0.5f)
-        val py = kamera.keLayarY(y + 0.8f)
-        when (m) {
-            Medan.HUTAN -> {
-                cat.color = Color.rgb(96, 66, 40)
-                c.drawRect(px - s * 0.05f, py - s * 0.25f, px + s * 0.05f, py, cat)
-                cat.color = Color.rgb(36, 92, 46)
-                c.drawCircle(px, py - s * 0.4f, s * 0.27f, cat)
-            }
-            Medan.GUNUNG -> {
-                cat.color = Color.rgb(86, 78, 66)
-                segitiga(c, px - s * 0.5f, py, px, py - s * 0.85f, px + s * 0.5f, py)
-                cat.color = Color.rgb(220, 214, 200)
-                segitiga(c, px - s * 0.14f, py - s * 0.61f, px, py - s * 0.85f, px + s * 0.14f, py - s * 0.61f)
-            }
-            else -> {}
-        }
-    }
-
-    private fun segitiga(c: Canvas, ax: Float, ay: Float, bx: Float, by: Float, cx: Float, cy: Float) {
-        bentuk.rewind()
-        bentuk.moveTo(ax, ay)
-        bentuk.lineTo(bx, by)
-        bentuk.lineTo(cx, cy)
-        bentuk.close()
-        c.drawPath(bentuk, cat)
-    }
-
-    /** Penanda ibu kota: gapura merah bata, dengan nama bila cukup besar. */
-    private fun kota(c: Canvas, x: Float, y: Float, nama: String) {
-        val s = (kamera.skala * 1.1f).coerceAtLeast(8 * dp)
-        cat.color = Color.rgb(200, 85, 61)
-        segitiga(c, x - s * 0.6f, y + s * 0.3f, x - s * 0.12f, y - s * 0.8f, x - s * 0.12f, y + s * 0.3f)
-        segitiga(c, x + s * 0.6f, y + s * 0.3f, x + s * 0.12f, y - s * 0.8f, x + s * 0.12f, y + s * 0.3f)
-        if (kamera.skala >= 6 * dp) {
-            tulisan.textSize = 12 * dp
-            tulisan.color = Color.WHITE
-            tulisan.setShadowLayer(3 * dp, 0f, 0f, Color.BLACK)
-            c.drawText(nama, x, y + s * 0.3f + 14 * dp, tulisan)
-            tulisan.clearShadowLayer()
-        }
+        val l = minOf(280 * dp, width - 32 * dp)
+        tombol.set((width - l) / 2, height - 80 * dp, (width + l) / 2, height - 28 * dp)
+        lukis.cat.color = Color.rgb(200, 85, 61)
+        c.drawRoundRect(tombol, 12 * dp, 12 * dp, lukis.cat)
+        lukis.tulisan.textSize = 16 * dp
+        lukis.tulisan.color = Color.WHITE
+        c.drawText("Mainkan wilayah Sumatera", tombol.centerX(), tombol.centerY() + 6 * dp, lukis.tulisan)
     }
 }

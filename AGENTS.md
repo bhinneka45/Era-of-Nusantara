@@ -32,9 +32,9 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 ## Struktur kode
 | Lokasi | Isi |
 |---|---|
-| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Kamera`) |
+| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera`, `Jalur`, `Permainan`) |
 | `inti/src/test/` | Uji logika |
-| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (Canvas) |
+| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan), `Lukis` |
 | `.github/workflows/apk.yml` | Uji, rakit APK, terbitkan ke Releases |
 
 ## Gaya kode

@@ -1,16 +1,24 @@
 package id.aon.inti
 
-enum class Medan { LAUT, PANTAI, DATARAN, HUTAN, GUNUNG }
+enum class Medan { LAUT, PANTAI, DATARAN, HUTAN, GUNUNG, SUNGAI }
 
 data class Kerajaan(val nama: String, val x: Float, val y: Float)
 
-/** Peta petak Nusantara, disusun dari garis pantai yang disederhanakan (bujur, lintang). */
-class Peta private constructor(private val petak: Array<Medan>) {
-    val lebar = LEBAR
-    val tinggi = TINGGI
-
+/** Peta petak. Dipakai untuk peta Nusantara maupun peta wilayah. */
+class Peta(
+    val lebar: Int,
+    val tinggi: Int,
+    private val petak: Array<Medan>,
+    val kerajaan: List<Kerajaan>,
+) {
     fun medan(x: Int, y: Int): Medan =
         if (x in 0 until lebar && y in 0 until tinggi) petak[y * lebar + x] else Medan.LAUT
+
+    fun bisaDilalui(x: Int, y: Int): Boolean {
+        if (x !in 0 until lebar || y !in 0 until tinggi) return false
+        val m = medan(x, y)
+        return m != Medan.LAUT && m != Medan.GUNUNG
+    }
 
     companion object {
         private const val BARAT = 94f
@@ -37,7 +45,7 @@ class Peta private constructor(private val petak: Array<Medan>) {
 
         fun nusantara(): Peta {
             val daratan = BooleanArray(LEBAR * TINGGI)
-            for (pulau in PULAU) isiPoligon(daratan, pulau)
+            for (pulau in PULAU) isiPoligon(daratan, LEBAR, TINGGI, pulau, ::keX, ::keY)
             val petak = Array(LEBAR * TINGGI) { i ->
                 val x = i % LEBAR
                 val y = i / LEBAR
@@ -60,7 +68,7 @@ class Peta private constructor(private val petak: Array<Medan>) {
                 val y = k.y.toInt() + dy
                 if (x in 0 until LEBAR && y in 0 until TINGGI) petak[y * LEBAR + x] = Medan.DATARAN
             }
-            return Peta(petak)
+            return Peta(LEBAR, TINGGI, petak, KERAJAAN)
         }
 
         /** Angka semu-acak yang selalu sama untuk petak yang sama. */
@@ -70,11 +78,14 @@ class Peta private constructor(private val petak: Array<Medan>) {
             return (h xor (h ushr 16)) and 0x7fffffff
         }
 
-        private fun isiPoligon(daratan: BooleanArray, titik: FloatArray) {
+        internal fun isiPoligon(
+            daratan: BooleanArray, lebar: Int, tinggi: Int, titik: FloatArray,
+            keX: (Float) -> Float, keY: (Float) -> Float,
+        ) {
             val n = titik.size / 2
             val px = FloatArray(n) { keX(titik[it * 2]) }
             val py = FloatArray(n) { keY(titik[it * 2 + 1]) }
-            for (y in 0 until TINGGI) for (x in 0 until LEBAR) {
+            for (y in 0 until tinggi) for (x in 0 until lebar) {
                 val cx = x + 0.5f
                 val cy = y + 0.5f
                 var dalam = false
@@ -85,7 +96,7 @@ class Peta private constructor(private val petak: Array<Medan>) {
                     ) dalam = !dalam
                     j = i
                 }
-                if (dalam) daratan[y * LEBAR + x] = true
+                if (dalam) daratan[y * lebar + x] = true
             }
         }
 

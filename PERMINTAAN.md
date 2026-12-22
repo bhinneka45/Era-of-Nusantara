@@ -7,10 +7,11 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Game mirip Age of Empires 2 atau 3 (tidak harus sama persis) untuk nostalgia, jalan di HP, bisa portrait maupun landscape | Berjalan |
 | 2026-12-22 | Tema kerajaan Nusantara, bahasa Indonesia, peta Nusantara, nama **Age of Nusantara** | Berjalan |
 | 2026-12-22 | Ada file rencana, progres, kendala, dan panduan agar bisa dilanjutkan akun atau model AI lain; AI lain wajib membaca dan menulis setiap progres | Selesai |
-| 2026-12-22 | Jangan main di satu peta Nusantara penuh (terlalu besar). Pecah menjadi beberapa wilayah kerajaan, misalnya Sriwijaya, Majapahit, Singasari | Disepakati, belum dikerjakan |
+| 2026-12-22 | Jangan main di satu peta Nusantara penuh (terlalu besar). Pecah menjadi beberapa wilayah kerajaan, misalnya Sriwijaya, Majapahit, Singasari | Dikerjakan di tahap 2a |
 | 2026-12-22 | Peta yang lebih besar dicoba nanti, setelah semua beres | Ditunda |
 | 2026-12-22 | Semua permintaan dan rencana pemilik juga dicatat di repositori | Berlaku terus |
-| 2026-12-22 | Wilayah tahap awal: peta Sumatera, dengan kerajaan Sriwijaya dan kerajaan sekitarnya (Singasari dan Majapahit sebelumnya hanya contoh) | Disepakati, belum dikerjakan |
+| 2026-12-22 | Wilayah tahap awal: peta Sumatera, dengan kerajaan Sriwijaya dan kerajaan sekitarnya (Singasari dan Majapahit sebelumnya hanya contoh) | Dikerjakan di tahap 2a |
+| 2026-12-22 | Warga bisa dipilih satu-satu maupun sekaligus (blok lalu lepas, atau drag and drop) untuk dipindahkan | Dikerjakan di tahap 2a, menunggu dicoba |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
