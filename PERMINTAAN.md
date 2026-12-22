@@ -10,6 +10,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Jangan main di satu peta Nusantara penuh (terlalu besar). Pecah menjadi beberapa wilayah kerajaan, misalnya Sriwijaya, Majapahit, Singasari | Disepakati, belum dikerjakan |
 | 2026-12-22 | Peta yang lebih besar dicoba nanti, setelah semua beres | Ditunda |
 | 2026-12-22 | Semua permintaan dan rencana pemilik juga dicatat di repositori | Berlaku terus |
+| 2026-12-22 | Wilayah tahap awal: peta Sumatera, dengan kerajaan Sriwijaya dan kerajaan sekitarnya (Singasari dan Majapahit sebelumnya hanya contoh) | Disepakati, belum dikerjakan |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

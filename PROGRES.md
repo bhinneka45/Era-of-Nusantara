@@ -18,8 +18,8 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - [ ] Dicoba di HP oleh pemilik
 
 ### Tahap 2: warga dan sumber daya
-- [ ] Layar pilih wilayah di peta Nusantara (Sriwijaya, Majapahit, Singasari, dan lainnya)
-- [ ] Peta wilayah yang rinci, mulai dari satu wilayah dulu
+- [ ] Layar pilih wilayah di peta Nusantara (wilayah pertama: Sumatera)
+- [ ] Peta Sumatera yang rinci: Sriwijaya dan kerajaan sekitarnya
 - [ ] Pilih warga, perintahkan jalan (cari jalur, hindari laut dan gunung)
 - [ ] Kumpulkan kayu, makanan, emas, batu
 - [ ] Tampilan jumlah sumber daya
