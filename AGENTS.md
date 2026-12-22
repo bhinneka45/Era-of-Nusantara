@@ -1,0 +1,49 @@
+# Panduan untuk AI dan pengembang
+
+Berlaku untuk model atau akun apa pun yang melanjutkan proyek ini.
+
+## Wajib sebelum mulai
+1. Baca file ini, lalu `PROGRES.md` (rencana, status, kendala).
+2. Cek `git log` dan cocokkan dengan `PROGRES.md`. Kalau berbeda, percayai kode, lalu perbaiki catatannya.
+
+## Wajib setiap selesai mengerjakan sesuatu
+Perbarui `PROGRES.md` **di commit yang sama** dengan kodenya:
+- status tahap dan daftar centang,
+- satu entri di "Catatan kerja" (terbaru di atas),
+- kendala baru, atau tandai yang sudah beres.
+
+Kalau pekerjaan terputus di tengah, tulis apa yang belum selesai dan langkah berikutnya.
+Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
+
+## Cara bekerja dengan pemilik proyek
+- Berbahasa Indonesia.
+- Satu tahap dalam satu waktu; selesai lalu berhenti dan minta konfirmasi (hemat token).
+- Jangan menambah fitur di luar tahap yang disepakati tanpa bertanya.
+
+## Aturan proyek
+- Game strategi real-time orisinal bertema kerajaan Nusantara, nama: **Age of Nusantara**.
+- Bernuansa seperti Age of Empires II, tetapi gambar, suara, dan nama buatan sendiri. Jangan menyalin aset game lain.
+- Semua teks di game berbahasa Indonesia.
+- Harus jalan di portrait dan landscape. Offline, melawan komputer.
+- Perangkat uji pemilik: Poco X8 Pro Max (HyperOS).
+
+## Struktur kode
+| Lokasi | Isi |
+|---|---|
+| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Kamera`) |
+| `inti/src/test/` | Uji logika |
+| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (Canvas) |
+| `.github/workflows/apk.yml` | Uji, rakit APK, terbitkan ke Releases |
+
+## Gaya kode
+- Nama kelas, fungsi, dan variabel berbahasa Indonesia, mengikuti kode yang ada.
+- Logika baru ditaruh di `inti/` dan diberi uji; `app/` hanya menggambar dan menerima sentuhan.
+- Koordinat logika dalam satuan petak; ubah ke piksel lewat `Kamera`.
+- Hindari pustaka tambahan bila tidak perlu.
+- Jangan menyimpan token atau kata sandi di repositori (kecuali kunci uji di bawah).
+
+## Uji dan build
+- Perintah: `gradle :inti:test :app:assembleDebug` (JDK 17, Gradle 8.11.1, Android SDK 35).
+- Belum ada Gradle wrapper di repositori.
+- Setiap push ke `main` membangun APK dan menimpa rilis `uji`. Cek hasilnya sebelum melapor selesai.
+- `app/uji.keystore` (sandi `android`) hanya untuk build uji, bukan rilis resmi.

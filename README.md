@@ -2,12 +2,7 @@
 
 Game strategi real-time bertema kerajaan Nusantara untuk Android.
 
-## Tahapan
-- [x] 1. Peta Nusantara, geser dan cubit zoom, rotasi layar, APK
-- [ ] 2. Warga: pilih, jalan, kumpulkan kayu, makanan, emas, batu
-- [ ] 3. Bangunan dan melatih unit
-- [ ] 4. Pertempuran
-- [ ] 5. AI lawan, menang dan kalah
-- [ ] 6. Naik zaman, simpan game, suara, polesan
+## Untuk yang melanjutkan (manusia atau AI)
+Baca [AGENTS.md](AGENTS.md) (panduan) dan [PROGRES.md](PROGRES.md) (rencana, status, kendala), lalu catat setiap progres di `PROGRES.md`.
 
 Unduh APK: halaman Releases, rilis `uji`.

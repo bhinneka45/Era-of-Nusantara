@@ -1,5 +1,9 @@
 # Age of Nusantara
 
+**Baca `AGENTS.md` dan `PROGRES.md` sebelum mulai, dan perbarui `PROGRES.md` setiap ada perubahan.**
+
+@AGENTS.md
+
 Game strategi real-time orisinal untuk Android, bertema kerajaan Nusantara.
 
 ## Aturan
