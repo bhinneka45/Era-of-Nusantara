@@ -30,7 +30,7 @@ import kotlin.math.hypot
 /**
  * Layar permainan. Ketuk warga = pilih satu. Tahan lalu seret (atau mode Blok) = pilih banyak.
  * Ketuk tanah, atau seret dari warga terpilih = suruh berjalan. Ke pohon, semak, atau tambang =
- * suruh mengumpulkan. Dua jari = geser dan zoom. Saat warga terpilih, tombol bangunan muncul:
+ * suruh mengumpulkan; ke kebun, sawah, atau peternakan = suruh menggarap. Dua jari = geser dan zoom. Saat warga terpilih, tombol bangunan muncul:
  * ketuk tanah untuk memindah letaknya, lalu "Letakkan". Ketuk candi atau barak untuk melatih.
  * Dengan unit terpilih, ketuk unit atau bangunan lawan untuk menyerang.
  */
@@ -91,8 +91,24 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             permainan.perbarui(if (waktu == 0L) 0f else ((nanos - waktu) / 1e9f).coerceIn(0f, 0.1f))
             waktu = nanos
             invalidate()
-            if (permainan.adaKegiatan) Choreographer.getInstance().postFrameCallback(this) else berputar = false
+            if (permainan.adaKegiatan) Choreographer.getInstance().postFrameCallback(this) else {
+                berputar = false
+                jadwalkanTunas()
+            }
         }
+    }
+
+    // Saat tidak ada yang bergerak, tunas cukup dimajukan sekali per detik.
+    private val detakTunas: Runnable = Runnable {
+        if (berputar) return@Runnable
+        permainan.tumbuh(1f)
+        invalidate()
+        jadwalkanTunas()
+    }
+
+    private fun jadwalkanTunas() {
+        removeCallbacks(detakTunas)
+        if (isAttachedToWindow && peta.adaTunas) postDelayed(detakTunas, 1000L)
     }
 
     private fun mulaiGerak() {
@@ -105,11 +121,13 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         mulaiGerak()
+        if (!berputar) jadwalkanTunas()
     }
 
     override fun onDetachedFromWindow() {
         berputar = false
         Choreographer.getInstance().removeFrameCallback(putaran)
+        removeCallbacks(detakTunas)
         super.onDetachedFromWindow()
     }
 
@@ -271,7 +289,9 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         for (turun in floatArrayOf(0f, 0.7f, 1.4f, 2.1f, 2.8f)) {
             val (px, py) = petakDi(x, y + turun * kamera.skala)
             val b = cari(px, py)
-            if (b != null && (turun <= 1.4f || b.jenis == JenisBangunan.CANDI)) return b
+            // Ladang rendah, jadi hanya kena bila diketuk dekat tapaknya.
+            val batas = if (b != null && b.jenis.panen > 0f) 0.7f else 1.4f
+            if (b != null && (turun <= batas || b.jenis == JenisBangunan.CANDI)) return b
             // Sumber tepat di titik ketuk didahulukan daripada bangunan di bawahnya.
             if (turun == 0f && peta.sumberDi(px, py) != null) return null
         }
@@ -321,16 +341,24 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             jalan(x, y)
         } else if (!b.selesai && permainan.lanjutkanBangun(b) > 0) {
             pesan = "Melanjutkan ${b.jenis.nama.lowercase()}"
-        } else {
+        } else if (!garap(b)) {
             permainan.batalPilih()
             gedungPilihan = b
             pesan = when {
                 !b.selesai -> "${b.jenis.nama}: ${(b.kemajuan / b.jenis.lamaBangun * 100).toInt()}% (pilih warga untuk melanjutkan)"
                 b.jenis == JenisBangunan.RUMAH -> "Rumah: menambah ${Permainan.PER_RUMAH} penduduk"
                 b.jenis == JenisBangunan.LUMBUNG -> "Lumbung: tempat mengantar hasil"
+                b.jenis.panen > 0f -> "${b.jenis.nama}: pilih warga, lalu ketuk untuk menggarap"
                 else -> b.jenis.nama
             }
         }
+    }
+
+    /** Suruh warga terpilih menggarap [b]. false bila tidak ada yang berangkat. */
+    private fun garap(b: Bangunan): Boolean {
+        val n = permainan.garap(b)
+        if (n > 0) pesan = "$n warga menggarap ${b.jenis.nama.lowercase()}"
+        return n > 0
     }
 
     private fun pilihRencana(jenis: JenisBangunan) {
@@ -402,6 +430,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
     private fun jalan(x: Float, y: Float) {
         gedungPilihan = null
         val sumber = sumberKena(x, y)
+        if (sumber == null) gedungKena(x, y)?.let { if (garap(it)) return }
         if (sumber != null) {
             val (sx, sy) = sumber
             val jenis = peta.sumberDi(sx, sy)!!
@@ -410,7 +439,8 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
                     permainan.perintahkan(kamera.kePetaX(x, y), kamera.kePetaY(x, y))
                     return
                 }
-                pesan = "${namaSumber(jenis)}: ${peta.sisaDi(sx, sy)} tersisa"
+                pesan = if (peta.takHabis(sx, sy)) "${namaSumber(jenis)}: tidak pernah habis"
+                else "${namaSumber(jenis)}: ${peta.sisaDi(sx, sy)} tersisa"
                 return
             }
             val n = permainan.kumpulkan(sx, sy)
@@ -497,8 +527,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
     private fun gambarGedung(b: Bangunan) = when {
         !b.selesai -> gambar["fondasi"]
         b.jenis == JenisBangunan.RUMAH -> gambar["rumah_sriwijaya_${(b.x + b.y) and 1}"]
-        b.jenis == JenisBangunan.LUMBUNG -> gambar["lumbung"]
-        else -> gambar["barak"]
+        else -> gambar[b.jenis.name.lowercase()] // lumbung, barak, kebun, sawah, peternakan
     }
 
     /**
@@ -684,7 +713,16 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
     private fun tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
         val medan = peta.medan(x, y)
         val sumber = peta.sumberDi(x, y)
-        if (sumber == null && medan != Medan.PANTAI) return
+        if (sumber == null) {
+            val tunas = peta.tunasDi(x, y)
+            if (tunas != null) {
+                if (!peta.adaBangunan(x, y)) {
+                    sprite(c, gambar[if (tunas == Sumber.KAYU) "tunas" else "semak_kosong"], x + 0.5f, y + 0.5f, zoom)
+                }
+                return
+            }
+            if (medan != Medan.PANTAI) return
+        }
         val acak = Peta.acak(x + 7, y + 13)
         val s = when {
             // Tiap petak gunung tampak sebagai sumber: puncak besar berselang-seling bongkahan.
@@ -749,10 +787,14 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         // Saat tombol sedang ditekan, daftar lama dipertahankan supaya lepasnya kena tombol yang sama.
         if (sentuhan != Sentuhan.TOMBOL) aksi = susunAksi()
         if (aksi.isEmpty()) return
-        val la = minOf((width - celah * (aksi.size + 1)) / aksi.size, 150 * dp)
-        var xa = (width - la * aksi.size - celah * (aksi.size - 1)) / 2
-        for (a in aksi) {
-            a.kotak.set(xa, height - 136 * dp, xa + la, height - 84 * dp)
+        // Paling banyak tiga per baris; baris berikutnya di atas.
+        val baris = aksi.chunked(3)
+        for ((i, a) in aksi.withIndex()) {
+            val isi = baris[i / 3].size
+            val la = minOf((width - celah * (isi + 1)) / isi, 150 * dp)
+            val xa = (width - la * isi - celah * (isi - 1)) / 2 + (i % 3) * (la + celah)
+            val atas = height - 136 * dp - (baris.size - 1 - i / 3) * 58 * dp
+            a.kotak.set(xa, atas, xa + la, atas + 52 * dp)
             lukis.cat.color = if (a.aktif) Color.argb(230, 150, 62, 40) else Color.argb(200, 70, 70, 70)
             c.drawRoundRect(a.kotak, 10 * dp, 10 * dp, lukis.cat)
             lukis.tulisan.textSize = 14 * dp
@@ -760,7 +802,6 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             c.drawText(a.judul, a.kotak.centerX(), a.kotak.top + 22 * dp, lukis.tulisan)
             lukis.tulisan.textSize = 10 * dp
             c.drawText(a.rincian, a.kotak.centerX(), a.kotak.top + 40 * dp, lukis.tulisan)
-            xa += la + celah
         }
     }
 }
