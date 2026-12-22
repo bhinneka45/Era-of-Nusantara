@@ -235,6 +235,30 @@ def gunung(acak):
     return m.skala(2.1, 2.3)
 
 
+# ---------- endapan sumber daya ----------
+def semak(acak):
+    """Semak buah berbuah merah."""
+    m = Model()
+    for x, y, r in ((0, 0, 0.24), (-0.2, 0.08, 0.17), (0.18, -0.1, 0.18), (0.06, 0.2, 0.16), (-0.08, -0.18, 0.15)):
+        m.bola(x, y, r * 0.75, r, r, r * 0.85, (52, 116, 48), 9, 6)
+    for _ in range(26):
+        a, r = acak.uniform(0, 6.3), acak.uniform(0.08, 0.3)
+        m.bola(r * math.cos(a), r * math.sin(a), acak.uniform(0.2, 0.4) - r * 0.3, 0.032, 0.032, 0.032, (206, 40, 52), 6, 4)
+    return m
+
+def bongkah(acak, batu, kilau=None):
+    """Tumpukan batu; kilau = warna butir bijih di atasnya."""
+    m = Model()
+    for x, y, r in ((0, 0, 0.24), (-0.22, 0.12, 0.16), (0.2, -0.14, 0.17), (0.12, 0.22, 0.13)):
+        f = acak.uniform(0.85, 1.12)
+        m.bola(x, y, r * 0.4, r, r * acak.uniform(0.8, 1.1), r * 0.9, tuple(int(min(255, v * f)) for v in batu), 6, 4)
+        if kilau:
+            for _ in range(5):
+                a, j = acak.uniform(0, 6.3), acak.uniform(0, r * 0.8)
+                m.bola(x + j * math.cos(a), y + j * math.sin(a), r * 1.2 - j * 0.45, 0.045, 0.045, 0.045, kilau, 5, 3)
+    return m
+
+
 # ---------- bangunan ----------
 def atap_pelana(m, x0, y0, x1, y1, z, tinggi, w, lebih=0.14):
     ym = (y0 + y1) / 2
@@ -412,6 +436,9 @@ def main():
         simpan(f'kelapa_{i}', kelapa(random.Random(10 + i)).skala(1.2, 1.65), 190, 240, 95, 215, bayang=0.55, benih=i)
         simpan(f'pohon_{i}', pohon(random.Random(20 + i)).skala(1.15, 1.7), 150, 190, 75, 165, bayang=0.75, derau=11, benih=i)
         simpan(f'gunung_{i}', gunung(random.Random(30 + i)), 440, 400, 220, 290, derau=10, benih=i)
+    simpan('semak', semak(random.Random(40)).skala(1.1, 1.2), 140, 120, 70, 82, bayang=0.7, benih=4)
+    simpan('emas', bongkah(random.Random(41), (128, 108, 82), (255, 208, 52)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=5)
+    simpan('batu', bongkah(random.Random(42), (156, 158, 162)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=6)
     simpan('rumah_sriwijaya_0', rumah_sriwijaya((150, 92, 50)), 300, 290, 142, 215, bayang=1.7)
     simpan('rumah_sriwijaya_1', rumah_sriwijaya((172, 66, 48)), 300, 290, 142, 215, bayang=1.7)
     simpan('rumah_melayu_0', rumah_melayu((72, 58, 46)), 320, 290, 152, 215, bayang=1.7)
