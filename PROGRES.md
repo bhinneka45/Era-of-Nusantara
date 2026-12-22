@@ -66,7 +66,7 @@ PR #1 sudah digabung; rilis `uji` build 19 berisi `versi.txt`, jadi tombol perba
 - **Keterlihatan:** warga yang tertutup pohon atau gunung tetap tampak sebagai bayangan tembus.
 
 ### Daftar kerja
-- [ ] `inti/`: peta baru, gunung sebagai sumber, gabung daratan saat gunung terbuka, jeda menaruh, beserta uji
+- [x] `inti/`: peta baru, gunung sebagai sumber, gabung daratan saat gunung terbuka, jeda menaruh, beserta uji
 - [ ] Sprite: animasi, gunung emas, skala baru
 - [ ] `app/`: pakai animasi, "+10", bayangan warga, ketuk gunung
 - [ ] Pratinjau visual diperiksa; build PR berhasil

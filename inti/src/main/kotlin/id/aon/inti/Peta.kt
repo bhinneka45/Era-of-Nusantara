@@ -5,6 +5,9 @@ enum class Medan { LAUT, PANTAI, DATARAN, HUTAN, GUNUNG, SUNGAI }
 /** Sumber daya; [isi] = jumlah awal di satu petak. */
 enum class Sumber(val isi: Int) { KAYU(60), MAKANAN(150), EMAS(400), BATU(300) }
 
+/** Gunung berurat emas berkelompok; gunung lain berisi batu. */
+fun gunungEmas(x: Int, y: Int) = Peta.acak(x / 3 + 91, y / 3 + 17) % 100 < 25
+
 data class Kerajaan(val nama: String, val x: Float, val y: Float)
 
 /** Bangunan di petak (x, y) yang menutup petak di sekitarnya sejauh setengahX dan setengahY. */
@@ -43,7 +46,13 @@ class Peta(
 
     fun sumberDi(x: Int, y: Int): Sumber? {
         if (x !in 0 until lebar || y !in 0 until tinggi) return null
-        return endapan[y * lebar + x] ?: if (adaPohon(x, y) && y * lebar + x !in tertutup) Sumber.KAYU else null
+        endapan[y * lebar + x]?.let { return it }
+        if (y * lebar + x in tertutup) return null
+        return when {
+            medan(x, y) == Medan.GUNUNG -> if (gunungEmas(x, y)) Sumber.EMAS else Sumber.BATU
+            adaPohon(x, y) -> Sumber.KAYU
+            else -> null
+        }
     }
 
     fun sisaDi(x: Int, y: Int): Int = sumberDi(x, y)?.let { sisa[y * lebar + x] ?: it.isi } ?: 0
@@ -60,7 +69,7 @@ class Peta(
         if (p !in petak.indices) return
         sisa[p] = n
         if (n > 0) return
-        if (endapan.remove(p) == null && petak[p] == Medan.HUTAN) petak[p] = Medan.DATARAN
+        if (endapan.remove(p) == null && (petak[p] == Medan.HUTAN || petak[p] == Medan.GUNUNG)) petak[p] = Medan.DATARAN
     }
 
     /** Pasangan (petak, sisa) yang berubah dari keadaan awal, untuk disimpan. */

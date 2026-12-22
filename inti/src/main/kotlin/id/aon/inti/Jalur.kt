@@ -25,12 +25,17 @@ class Jalur(private val peta: Peta) {
 
     fun nomorDaratan(petak: Int) = daratan[petak]
 
-    /** Masukkan petak yang baru terbuka (endapan habis) ke daratan tetangganya. */
+    /**
+     * Masukkan petak yang baru terbuka (sumber habis) ke daratan tetangganya. Bila petak itu
+     * menghubungkan dua daratan (mis. menembus gunung), keduanya disatukan.
+     */
     fun buka(petak: Int) {
         if (daratan[petak] >= 0 || !peta.bisaDilalui(petak % peta.lebar, petak / peta.lebar)) return
-        var nomor = -1
-        tetangga(petak) { t, _ -> if (nomor < 0) nomor = daratan[t] }
+        val sekitar = mutableSetOf<Int>()
+        tetangga(petak) { t, _ -> if (daratan[t] >= 0) sekitar.add(daratan[t]) }
+        val nomor = sekitar.minOrNull() ?: return
         daratan[petak] = nomor
+        if (sekitar.size > 1) for (i in 0 until n) if (daratan[i] in sekitar) daratan[i] = nomor
     }
 
     private inline fun tetangga(p: Int, aksi: (Int, Float) -> Unit) {
