@@ -31,8 +31,8 @@ Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft 
 - Angka (muatan, laju, isi sumber) adalah nilai awal; pemilik boleh minta diubah.
 
 ### Daftar kerja
-- [ ] Skrip uji lokal `tools/uji_lokal.sh`
-- [ ] Workflow juga berjalan untuk PR (uji dan rakit saja, tanpa menerbitkan rilis)
+- [x] Skrip uji lokal `tools/uji_lokal.sh`
+- [x] Workflow juga berjalan untuk PR (uji dan rakit saja, tanpa menerbitkan rilis)
 - [ ] `inti/`: sumber daya, tugas mengumpulkan, antar ke candi, simpan/pulihkan, beserta uji
 - [ ] Sprite semak buah, emas, batu
 - [ ] `app/`: gambar sumber daya, ketuk untuk mengumpulkan, tampilan jumlah

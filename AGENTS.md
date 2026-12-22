@@ -49,5 +49,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 ## Uji dan build
 - Perintah: `gradle :inti:test :app:assembleDebug` (JDK 17, Gradle 8.11.1, Android SDK 35).
 - Belum ada Gradle wrapper di repositori.
+- Tanpa Android SDK/Maven, uji `inti/` dengan `bash tools/uji_lokal.sh`.
+- PR juga diuji dan dirakit oleh GitHub Actions, tanpa menerbitkan rilis.
 - Setiap push ke `main` membangun APK dan menimpa rilis `uji`. Cek hasilnya sebelum melapor selesai.
 - `app/uji.keystore` (sandi `android`) hanya untuk build uji, bukan rilis resmi.
