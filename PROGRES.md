@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 1 sampai 4 sudah di `main`** (PR #4 digabung 2026-12-22 20.04 WIB; rilis `uji` build 33). Tahap 3 dan 4 belum dilaporkan dicoba di HP. Tidak ada PR terbuka. Berikutnya: tahap 5 (lawan komputer), menunggu konfirmasi pemilik.
+**Tahap 1 sampai 4 sudah di `main`** (PR #4 digabung 2026-12-22 20.04 WIB; rilis `uji` build 33). Pemilik melaporkan tahap 3 dan 4 sudah dicoba. Sedang dikerjakan: tahap 5 di cabang `tahap-5-lawan`.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -96,7 +96,7 @@ Stok awal 100 kayu dan 100 makanan. Prajurit bisa dipilih dan digerakkan; bertar
 - [x] `app/`: menu bangun dan latih, pratinjau letak, bilah kemajuan, penduduk
 - [x] Build PR berhasil; catatan diperbarui
 - [x] Sungai: tidak menimpa bangunan ibu kota, tersambung sampai laut (ada uji)
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ## Selesai (PR #4): tahap 4 (pertempuran)
 Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pertempuran` (sudah digabung).
@@ -109,6 +109,19 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pe
 - [x] Sprite: serang, prajurit Melayu, jasad, puing
 - [x] `app/`: ketuk untuk menyerang, bilah nyawa, tampilan lawan
 - [x] Build PR berhasil; catatan diperbarui
+- [x] Dicoba di HP oleh pemilik
+
+## Sedang dikerjakan: tahap 5 (lawan komputer) dan tumbuh kembali
+Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-lawan` (draft PR ke `main`). Agent lain: lanjutkan di cabang itu. Jangan gabungkan tanpa persetujuan pemilik.
+
+- Lawan komputer mulai setara dengan pemain: mengumpulkan sumber daya, membangun, melatih, lalu menyerang bergelombang (serangan pertama tidak sebelum 7 menit).
+- Menang bila candi lawan roboh, kalah bila candi sendiri roboh.
+- Pemain memilih Sriwijaya atau Melayu; lawannya yang satu lagi.
+- Pohon dan semak makanan yang habis tumbuh lagi setelah beberapa menit, dengan tunas sebagai penanda.
+- [ ] `inti/`: dua pihak setara, komputer, menang/kalah, tumbuh kembali, simpan/pulihkan, uji
+- [ ] Sprite: animasi kerja Melayu, lumbung dan barak Melayu, tunas
+- [ ] `app/`: pilih kerajaan, layar menang/kalah, gambar kedua pihak
+- [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
 ## Rencana

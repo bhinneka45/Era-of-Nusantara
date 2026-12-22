@@ -31,6 +31,8 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Bangunan awal tidak boleh ada sungai di tengahnya (geser sedikit bila perlu); sungai harus tersambung, tidak putus | Di `main` (PR #3), menunggu dicoba |
 | 2026-12-22 | Selebihnya sudah oke; lanjut ke tahap 4 (pertempuran) | Di `main` (PR #4), menunggu dicoba |
 | 2026-12-22 | Gabungkan PR #4 ke `main` | Selesai |
+| 2026-12-22 | Tahap 3 dan 4 sudah dilakukan (dicoba); lanjut ke tahap 5 | Dikerjakan, cabang `tahap-5-lawan` |
+| 2026-12-22 | Pohon dan semak makanan bisa tumbuh lagi | Dikerjakan, cabang `tahap-5-lawan` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
