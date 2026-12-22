@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 3, perbaikan frame rate, dan perbaikan sungai digabung ke `main` atas persetujuan pemilik; belum dicoba di HP.** Berikutnya: tahap 4 di cabang `tahap-4-pertempuran`.
+**Tahap 1 sampai 4 sudah di `main`** (PR #4 digabung 2026-12-22 20.04 WIB; rilis `uji` build 33). Tahap 3 dan 4 belum dilaporkan dicoba di HP. Tidak ada PR terbuka. Berikutnya: tahap 5 (lawan komputer), menunggu konfirmasi pemilik.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -72,8 +72,8 @@ PR #1 sudah digabung; rilis `uji` build 19 berisi `versi.txt`, jadi tombol perba
 - [x] Pratinjau sprite diperiksa; build PR berhasil
 - [ ] Dicoba di HP oleh pemilik
 
-## Sedang dikerjakan: frame rate dan tahap 3
-Mulai 2026-12-22 oleh Claude Sonnet 5.6. **Cabang:** `tahap-3-bangunan` (draft PR ke `main`). **Agent lain: lanjutkan di cabang itu; daftar centang terbaru ada di sana.** Jangan gabungkan tanpa persetujuan pemilik.
+## Selesai (PR #3): frame rate dan tahap 3
+Mulai 2026-12-22 oleh Claude Sonnet 5.6. **Cabang:** `tahap-3-bangunan` (sudah digabung).
 
 ### Frame rate
 Dugaan penyebab (belum bisa diukur di HP): ratusan gambar tanah digambar ulang tiap bingkai, alokasi teks/daftar tiap bingkai, alokasi besar saat mencari jalur, waktu gerak tidak mengikuti vsync, animasi hanya 4 bingkai.
@@ -98,8 +98,8 @@ Stok awal 100 kayu dan 100 makanan. Prajurit bisa dipilih dan digerakkan; bertar
 - [x] Sungai: tidak menimpa bangunan ibu kota, tersambung sampai laut (ada uji)
 - [ ] Dicoba di HP oleh pemilik
 
-## Sedang dikerjakan: tahap 4 (pertempuran)
-Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pertempuran` (draft PR ke `main`). Agent lain: lanjutkan di cabang itu. Jangan gabungkan tanpa persetujuan pemilik.
+## Selesai (PR #4): tahap 4 (pertempuran)
+Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pertempuran` (sudah digabung).
 
 - Melayu mendapat warga, prajurit, candi, dan rumah yang bisa diserang. Mereka hanya membalas bila diserang atau didekati prajurit; membangun dan menyerang sendiri baru di tahap 5.
 - Ketuk lawan atau bangunannya untuk menyerang. Prajurit diam otomatis melawan musuh yang dekat.
@@ -149,11 +149,11 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pe
 - [ ] Dicoba di HP oleh pemilik
 
 ### Tahap 3: bangunan
-- [ ] Rumah (batas penduduk), barak, lumbung
-- [ ] Melatih warga dan prajurit
+- [x] Rumah (batas penduduk), barak, lumbung
+- [x] Melatih warga dan prajurit
 
 ### Tahap 4: pertempuran
-- [x] Menyerang, darah, mati, merobohkan bangunan (di cabang `tahap-4-pertempuran`, belum digabung)
+- [x] Menyerang, darah, mati, merobohkan bangunan
 
 ### Tahap 5: lawan komputer
 - [ ] AI membangun dan menyerang
@@ -183,6 +183,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pe
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): Memeriksa perubahan dari sesi lain: hanya penggabungan PR #4, tanpa perubahan kode tambahan. Build `main` berhasil, rilis `uji` build 33. Catatan disamakan dengan kode.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 4 di cabang `tahap-4-pertempuran` (PR draf). Melayu punya 5 warga, 4 prajurit, candi, dan 2 rumah yang bisa diserang; hanya membalas. Belum ada menang/kalah (tahap 5). 44 uji `inti` lulus. Belum dicoba di HP. Jangan digabung tanpa persetujuan pemilik.
 - **2026-12-22** (Claude Sonnet 5.6): Perbaikan sungai dan posisi ibu kota, catatan dirapikan, PR #3 digabung atas persetujuan pemilik. 36 uji `inti` lulus.
 - **2026-12-22** (Claude Sonnet 5.6): PR #2 digabung atas persetujuan pemilik; rilis `uji` terbit. Berikutnya: tunggu hasil coba di HP, lalu konfirmasi tahap 3.
