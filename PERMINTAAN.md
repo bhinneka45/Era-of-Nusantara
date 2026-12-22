@@ -27,6 +27,9 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Frame rate dioptimalkan supaya tidak patah-patah | Dikerjakan |
 | 2026-12-22 | Lanjut ke tahap 3 | Dikerjakan |
 | 2026-12-22 | Selalu catat di repositori SEBELUM mengerjakan, dan tandai yang sudah selesai, agar AI lain bisa meneruskan tanpa mengulang | Berlaku terus (lihat `AGENTS.md`) |
+| 2026-12-22 | Rapikan catatan dan gabungkan PR #3 (frame rate dan tahap 3) ke `main` | Disetujui pemilik, dikerjakan |
+| 2026-12-22 | Bangunan awal tidak boleh ada sungai di tengahnya (geser sedikit bila perlu); sungai harus tersambung, tidak putus | Dikerjakan (ikut PR #3) |
+| 2026-12-22 | Selebihnya sudah oke; lanjut ke tahap 4 (pertempuran) | Dikerjakan setelah PR #3, cabang `tahap-4-pertempuran` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
