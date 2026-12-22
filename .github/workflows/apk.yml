@@ -12,7 +12,13 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Repositori ini memakai SHA-256, yang belum didukung actions/checkout@v4.
+      - name: Ambil kode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
