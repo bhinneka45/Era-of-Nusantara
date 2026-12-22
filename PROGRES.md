@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 2a selesai dibangun, menunggu pemilik mencoba di HP.** Tahap 2b belum dimulai dan menunggu konfirmasi.
+**Tahap 1 dan 2a sudah dicoba pemilik di HP: semua berfungsi.** Masukan: skala orang terlalu besar dan grafis terlalu sederhana. Usulan: tahap grafis sebelum 2b, menunggu konfirmasi.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -15,7 +15,7 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - [x] Geser, cubit zoom, ketuk untuk info
 - [x] Portrait dan landscape
 - [x] APK otomatis lewat GitHub Actions
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ### Tahap 2a: wilayah Sumatera dan warga
 - [x] Peta Nusantara punya tombol untuk bermain di Sumatera
@@ -23,7 +23,7 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - [x] Ibu kota Sriwijaya (pemain) dan Melayu (calon lawan)
 - [x] 6 warga: pilih satu, blok banyak, pilih semua, seret ke tujuan
 - [x] Cari jalur A*; sungai dan hutan memperlambat
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ### Tahap 2b: sumber daya
 - [ ] Kumpulkan kayu, makanan, emas, batu
@@ -58,7 +58,7 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 | `gh release view` (GraphQL) ditolak di sesi Claude Code | Pakai `gh api repos/bhinneka45/era-of-nusantara/releases/tags/uji`. |
 
 ## Keterbatasan yang diketahui
-- Tampilan belum pernah dijalankan di HP atau emulator oleh AI.
+- AI belum bisa menjalankan tampilan di HP atau emulator; pengujian tampilan dilakukan pemilik.
 - Garis pantai disederhanakan; pulau kecil banyak yang tidak ada.
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
