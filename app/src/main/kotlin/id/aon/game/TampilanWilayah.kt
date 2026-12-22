@@ -15,13 +15,16 @@ import id.aon.inti.KameraIso
 import id.aon.inti.Medan
 import id.aon.inti.Permainan
 import id.aon.inti.Peta
+import id.aon.inti.Sumber
 import id.aon.inti.Sumatera
 import id.aon.inti.Warga
+import kotlin.math.floor
 import kotlin.math.hypot
 
 /**
  * Layar permainan. Ketuk warga = pilih satu. Tahan lalu seret (atau mode Blok) = pilih banyak.
- * Ketuk tanah, atau seret dari warga terpilih = suruh berjalan. Dua jari = geser dan zoom.
+ * Ketuk tanah, atau seret dari warga terpilih = suruh berjalan. Ke pohon, semak, atau tambang =
+ * suruh mengumpulkan. Dua jari = geser dan zoom.
  */
 class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(context) {
     private companion object {
@@ -207,11 +210,59 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         if (w != null) { permainan.pilih(w); pesanPilihan() } else jalan(x, y)
     }
 
+    /**
+     * Petak sumber yang kena ketuk. Gambarnya berdiri di atas petaknya, jadi petak di bawah
+     * titik ketuk juga diperiksa (pohon lebih tinggi daripada semak dan batu).
+     */
+    private fun sumberKena(x: Float, y: Float): Pair<Int, Int>? {
+        for (turun in floatArrayOf(0f, 0.3f, 0.7f, 1.1f)) {
+            val py = y + turun * kamera.skala
+            val px = floor(kamera.kePetaX(x, py)).toInt()
+            val ppy = floor(kamera.kePetaY(x, py)).toInt()
+            val s = peta.sumberDi(px, ppy) ?: continue
+            if (turun <= 0.3f || s == Sumber.KAYU) return px to ppy
+        }
+        return null
+    }
+
     private fun jalan(x: Float, y: Float) {
+        val sumber = sumberKena(x, y)
+        if (sumber != null) {
+            val (sx, sy) = sumber
+            val jenis = peta.sumberDi(sx, sy)!!
+            if (permainan.jumlahTerpilih == 0) {
+                pesan = "${namaSumber(jenis)}: ${peta.sisaDi(sx, sy)} tersisa"
+                return
+            }
+            val n = permainan.kumpulkan(sx, sy)
+            pesan = if (n > 0) "$n warga mengumpulkan ${namaSumber(jenis).lowercase()}" else "Tidak bisa dicapai"
+            waktu = System.nanoTime()
+            return
+        }
         val n = permainan.perintahkan(kamera.kePetaX(x, y), kamera.kePetaY(x, y))
         if (n > 0) {
             pesan = "$n warga berjalan"
             waktu = System.nanoTime()
+        }
+    }
+
+    private fun namaSumber(s: Sumber) = when (s) {
+        Sumber.KAYU -> "Kayu"
+        Sumber.MAKANAN -> "Makanan"
+        Sumber.EMAS -> "Emas"
+        Sumber.BATU -> "Batu"
+    }
+
+    private fun gambarStok(c: Canvas) {
+        val atas = atasAman + 62 * dp
+        lukis.cat.color = Color.argb(170, 0, 0, 0)
+        c.drawRect(0f, atas, width.toFloat(), atas + 26 * dp, lukis.cat)
+        lukis.tulisan.textSize = 13 * dp
+        lukis.tulisan.color = Color.WHITE
+        val lebar = minOf(width.toFloat(), 420 * dp) / 4
+        val mulai = (width - lebar * 4) / 2
+        for ((i, s) in Sumber.values().withIndex()) {
+            c.drawText("${namaSumber(s)} ${permainan.stok(s)}", mulai + lebar * (i + 0.5f), atas + 18 * dp, lukis.tulisan)
         }
     }
 
@@ -222,7 +273,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
 
     override fun onDraw(c: Canvas) {
         val kini = System.nanoTime()
-        if (permainan.adaYangBerjalan) {
+        if (permainan.adaKegiatan) {
             permainan.perbarui(((kini - waktu) / 1e9f).coerceIn(0f, 0.1f))
         }
         waktu = kini
@@ -248,9 +299,10 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         }
 
         lukis.kepala(c, atasAman, "Sriwijaya", pesan)
+        gambarStok(c)
         gambarTombol(c)
 
-        if (permainan.adaYangBerjalan) postInvalidateOnAnimation()
+        if (permainan.adaKegiatan) postInvalidateOnAnimation()
     }
 
     /**
@@ -297,7 +349,11 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             if (d in dAwal..dAkhir) for (x in xAwal(d)..xAkhir(d)) tumbuhan(c, x, d - x, zoom)
             while (iw < warga.size && warga[iw].second.x + warga[iw].second.y < d + 2f) {
                 val (kerajaan, w) = warga[iw++]
-                val fase = if (w.berjalan) 1 + (w.tempuh * 7f).toInt() % 4 else 0
+                val fase = when {
+                    w.berjalan -> 1 + (w.tempuh * 7f).toInt() % 4
+                    w.bekerja -> (w.lamaKerja * 4f).toInt() % 2
+                    else -> 0
+                }
                 sprite(c, gambar.warga(kerajaan.nama)[w.arah][fase], w.x, w.y, zoom)
             }
         }
@@ -339,8 +395,15 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
 
     private fun tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
         val acak = Peta.acak(x + 7, y + 13)
-        val nama = when (peta.medan(x, y)) {
-            Medan.HUTAN -> if (acak % 100 < 70) "pohon_${acak / 100 % 3}" else return
+        val sumber = peta.sumberDi(x, y)
+        val nama = if (sumber != null && sumber != Sumber.KAYU) {
+            when (sumber) {
+                Sumber.MAKANAN -> "semak"
+                Sumber.EMAS -> "emas"
+                else -> "batu"
+            }
+        } else when (peta.medan(x, y)) {
+            Medan.HUTAN -> if (peta.adaPohon(x, y)) "pohon_${acak / 100 % 3}" else return
             Medan.GUNUNG -> if ((x + y) % 2 == 0 && acak % 100 < 80) "gunung_${acak % 3}" else return
             Medan.PANTAI -> if (acak % 100 < 18) "kelapa_${acak / 100 % 3}" else return
             else -> return

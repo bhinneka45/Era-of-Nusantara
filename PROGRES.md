@@ -3,9 +3,54 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Revisi grafis (skala dan ciri kerajaan) selesai dibangun, menunggu pemilik mencoba di HP.** Tahap 2b menunggu konfirmasi.
+**Tahap 2b (sumber daya) selesai dibangun di cabang `tahap-2b-sumber-daya` (PR #1), belum digabung, menunggu pemilik mencoba di HP.** Revisi grafis sudah di `main`, belum dicoba pemilik.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
+
+## Laporan rencana: Tahap 2b (sumber daya)
+Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft PR ke `main`).
+
+### Cara melanjutkan (untuk agent lain)
+1. `git fetch && git checkout tahap-2b-sumber-daya`, baca bagian ini.
+2. Kerjakan butir pertama yang belum dicentang. Setiap butir selesai: centang, commit, push.
+3. Jangan gabungkan ke `main` sebelum pemilik setuju (push ke `main` menimpa rilis `uji`).
+
+### Hasil penelitian
+- Tahap 1, 2a, dan revisi grafis sudah ada di `main`; build terakhir (`9b8d8cf`) berhasil. Revisi grafis belum dicoba pemilik.
+- Tahap berikutnya menurut rencana: 2b. Permintaan "lanjutkan" ditafsirkan sebagai konfirmasi untuk 2b saja.
+- Workflow hanya berjalan di `main`, jadi kode PR tidak bisa dibuktikan terkompilasi.
+- Gradle tidak bisa mengunduh plugin di lingkungan AI (Maven ditolak), jadi uji `inti/` perlu cara lokal sendiri.
+- Simpan keadaan hanya memuat kamera dan posisi warga; harus diperluas untuk sumber daya.
+
+### Rancangan
+- **Kayu:** petak hutan yang berpohon. Habis: petak menjadi dataran.
+- **Makanan, emas, batu:** semak buah, tambang emas, tambang batu. Ada di dekat kedua ibu kota dan tersebar di peta. Menghalangi jalan sampai habis.
+- **Alur:** pilih warga, ketuk sumber daya; warga berjalan ke sebelahnya, mengumpulkan sampai muatan 10, mengantar ke candi ibu kota, lalu kembali. Sumber habis: cari sejenis di dekatnya. Ketuk tanah: berhenti dan berjalan (muatan tetap dibawa; dibuang bila ganti jenis).
+- **Tampilan:** jumlah kayu, makanan, emas, batu di bagian atas; sprite baru dari `tools/buat_gambar.py`.
+- **Di luar tahap ini:** bangunan baru, melatih unit, AI Melayu, air bergerak, suara.
+- Angka (muatan, laju, isi sumber) adalah nilai awal; pemilik boleh minta diubah.
+
+### Daftar kerja
+- [x] Skrip uji lokal `tools/uji_lokal.sh`
+- [x] Workflow juga berjalan untuk PR (uji dan rakit saja, tanpa menerbitkan rilis)
+- [x] `inti/`: sumber daya, tugas mengumpulkan, antar ke candi, simpan/pulihkan, beserta uji
+- [x] Sprite semak buah, emas, batu
+- [x] `app/`: gambar sumber daya, ketuk untuk mengumpulkan, tampilan jumlah
+- [x] Build PR berhasil; catatan diperbarui
+- [ ] Dicoba di HP oleh pemilik
+
+## Laporan rencana: tombol perbarui di dalam game
+Permintaan pemilik 2026-12-22; dikerjakan di cabang dan PR yang sama dengan tahap 2b.
+
+- Repo publik, jadi aplikasi mengunduh langsung dari rilis `uji` **tanpa token** (jangan pernah menanam token di APK).
+- Workflow menambahkan `versi.txt` (nomor build = `versionCode`) ke rilis.
+- Layar Nusantara: tombol **Pengaturan** → periksa, unduh, lalu pasang lewat `PackageInstaller` (Android tetap meminta persetujuan pengguna).
+- Baru berfungsi penuh setelah PR digabung ke `main`, karena rilis `uji` hanya dibuat dari sana.
+
+- [x] `inti/`: baca dan bandingkan versi, beserta uji
+- [x] `app/`: Pengaturan, unduh, pasang, izin
+- [x] Workflow menerbitkan `versi.txt`; build PR berhasil
+- [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
 
@@ -40,8 +85,9 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Bukti pakaian dan rumah abad ke-7 sampai 13 sangat terbatas.
 
 ### Tahap 2b: sumber daya
-- [ ] Kumpulkan kayu, makanan, emas, batu
-- [ ] Tampilan jumlah sumber daya
+- [x] Kumpulkan kayu, makanan, emas, batu (antar ke candi, pindah otomatis bila sumber habis)
+- [x] Tampilan jumlah sumber daya
+- [ ] Dicoba di HP oleh pemilik
 
 ### Tahap 3: bangunan
 - [ ] Rumah (batas penduduk), barak, lumbung
@@ -77,6 +123,9 @@ APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): Tombol perbarui di Pengaturan, di PR #1. 23 uji `inti` lulus, build PR berhasil. Uji coba: pasang APK PR, gabungkan, lalu tekan "Periksa pembaruan" (build `main` bernomor lebih tinggi). Catatan untuk rilis resmi: perlu kunci tanda tangan baru, karena sandi kunci uji ada di repo publik.
+- **2026-12-22** (Claude Sonnet 5.6): Tahap 2b selesai di PR #1. 21 uji `inti` lulus; uji dan rakit APK di GitHub Actions berhasil. Langkah berikut: pemilik mencoba APK dari artefak Actions PR; bila setuju, gabungkan (menimpa rilis `uji`), lalu minta konfirmasi tahap 3.
+- **2026-12-22** (Claude Sonnet 5.6): Menulis laporan rencana tahap 2b. Belum ada perubahan kode.
 - **2026-12-22** (Claude Sonnet 5.6): Revisi skala dan ciri kerajaan. Uji `inti` lulus secara lokal.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap grafis. Bangunan ibu kota kini menghalangi jalan. 15 uji `inti` lulus secara lokal.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 2a. Uji `inti` lulus secara lokal. Belum ada warga Melayu maupun AI.

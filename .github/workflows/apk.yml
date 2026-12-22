@@ -3,6 +3,7 @@ name: APK
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -17,8 +18,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --depth 1 --branch "$GITHUB_REF_NAME" \
-            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git init -q --object-format=sha256 .
+          git fetch -q --depth 1 \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -34,10 +37,14 @@ jobs:
         with:
           name: AgeOfNusantara
           path: AgeOfNusantara.apk
+      # Rilis uji hanya ditimpa dari main, bukan dari PR.
       - name: Terbitkan di Releases
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete uji --yes --cleanup-tag || true
-          gh release create uji AgeOfNusantara.apk --prerelease --target "$GITHUB_SHA" \
+          # Dibaca tombol pembaruan di dalam game; nilainya sama dengan versionCode.
+          echo "$GITHUB_RUN_NUMBER" > versi.txt
+          gh release create uji AgeOfNusantara.apk versi.txt --prerelease --target "$GITHUB_SHA" \
             --title "Age of Nusantara (versi uji)" --notes "Build otomatis dari commit $GITHUB_SHA"

@@ -87,6 +87,9 @@ gunung_1 220 290
 kelapa_2 95 215
 pohon_2 75 165
 gunung_2 220 290
+semak 70 82
+emas 70 82
+batu 70 82
 rumah_sriwijaya_0 142 215
 rumah_sriwijaya_1 142 215
 rumah_melayu_0 152 215

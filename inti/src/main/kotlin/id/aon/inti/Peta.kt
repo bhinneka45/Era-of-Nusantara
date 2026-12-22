@@ -2,6 +2,9 @@ package id.aon.inti
 
 enum class Medan { LAUT, PANTAI, DATARAN, HUTAN, GUNUNG, SUNGAI }
 
+/** Sumber daya; [isi] = jumlah awal di satu petak. */
+enum class Sumber(val isi: Int) { KAYU(60), MAKANAN(150), EMAS(400), BATU(300) }
+
 data class Kerajaan(val nama: String, val x: Float, val y: Float)
 
 /** Bangunan di petak (x, y) yang menutup petak di sekitarnya sejauh setengahX dan setengahY. */
@@ -14,7 +17,12 @@ class Peta(
     private val petak: Array<Medan>,
     val kerajaan: List<Kerajaan>,
     val benda: List<Benda> = emptyList(),
+    /** Endapan selain kayu (semak, tambang), menurut nomor petak. */
+    endapan: Map<Int, Sumber> = emptyMap(),
 ) {
+    private val endapan = HashMap(endapan)
+    /** Sisa isi petak sumber yang sudah pernah diambil. */
+    private val sisa = HashMap<Int, Int>()
     private val tertutup = benda.flatMap { b ->
         (-b.setengahY..b.setengahY).flatMap { dy ->
             (-b.setengahX..b.setengahX).map { dx -> (b.y + dy) * lebar + b.x + dx }
@@ -27,8 +35,36 @@ class Peta(
     fun bisaDilalui(x: Int, y: Int): Boolean {
         if (x !in 0 until lebar || y !in 0 until tinggi) return false
         val m = medan(x, y)
-        return m != Medan.LAUT && m != Medan.GUNUNG && y * lebar + x !in tertutup
+        return m != Medan.LAUT && m != Medan.GUNUNG && y * lebar + x !in tertutup && y * lebar + x !in endapan
     }
+
+    /** Petak hutan yang benar-benar berpohon (yang lain semak rendah tanpa kayu). */
+    fun adaPohon(x: Int, y: Int) = medan(x, y) == Medan.HUTAN && acak(x + 7, y + 13) % 100 < 70
+
+    fun sumberDi(x: Int, y: Int): Sumber? {
+        if (x !in 0 until lebar || y !in 0 until tinggi) return null
+        return endapan[y * lebar + x] ?: if (adaPohon(x, y) && y * lebar + x !in tertutup) Sumber.KAYU else null
+    }
+
+    fun sisaDi(x: Int, y: Int): Int = sumberDi(x, y)?.let { sisa[y * lebar + x] ?: it.isi } ?: 0
+
+    /** Ambil satu satuan. Petak yang habis menjadi tanah kosong. */
+    fun ambil(x: Int, y: Int): Boolean {
+        val n = sisaDi(x, y)
+        if (n <= 0) return false
+        aturSisa(y * lebar + x, n - 1)
+        return true
+    }
+
+    internal fun aturSisa(p: Int, n: Int) {
+        if (p !in petak.indices) return
+        sisa[p] = n
+        if (n > 0) return
+        if (endapan.remove(p) == null && petak[p] == Medan.HUTAN) petak[p] = Medan.DATARAN
+    }
+
+    /** Pasangan (petak, sisa) yang berubah dari keadaan awal, untuk disimpan. */
+    internal fun perubahan(): List<Pair<Int, Int>> = sisa.map { it.key to it.value }
 
     companion object {
         private const val BARAT = 94f
