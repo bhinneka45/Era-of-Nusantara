@@ -19,10 +19,10 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Desain bangunan dan pakaian adat tiap kerajaan sesuai kondisi sejarah, sekaligus membedakan kerajaan. Berlaku juga untuk kerajaan baru | Sriwijaya dan Melayu dikerjakan, menunggu dicoba |
 | 2026-12-22 | Lanjutkan pengembangan; sebelum eksekusi tulis laporan rencana di repositori supaya pull request bisa dilanjutkan agent AI lain | Tahap 2b dibangun di PR #1, menunggu dicoba |
 | 2026-12-22 | Tombol perbarui di dalam game (di Pengaturan), supaya tidak bolak-balik ke GitHub | Sudah di `main` (PR #1), menunggu dicoba |
-| 2026-12-22 | Jarak Sriwijaya dan Melayu terlalu dekat: posisikan ulang atau perbesar peta | Dibangun di PR #2, menunggu dicoba |
-| 2026-12-22 | Gunung menjadi sumber daya (batu atau lainnya), bukan sekadar hiasan | Dibangun di PR #2, menunggu dicoba |
-| 2026-12-22 | Animasi saat mengumpulkan sumber daya, saat berjalan membawanya, dan saat menaruhnya ke candi | Dibangun di PR #2, menunggu dicoba |
-| 2026-12-22 | Skala bangunan terhadap pohon disesuaikan (bangunan terlihat lebih besar daripada pohon) | Dibangun di PR #2, menunggu dicoba |
+| 2026-12-22 | Jarak Sriwijaya dan Melayu terlalu dekat: posisikan ulang atau perbesar peta | Sudah di `main` (PR #2), menunggu dicoba |
+| 2026-12-22 | Gunung menjadi sumber daya (batu atau lainnya), bukan sekadar hiasan | Sudah di `main` (PR #2), menunggu dicoba |
+| 2026-12-22 | Animasi saat mengumpulkan sumber daya, saat berjalan membawanya, dan saat menaruhnya ke candi | Sudah di `main` (PR #2), menunggu dicoba |
+| 2026-12-22 | Skala bangunan terhadap pohon disesuaikan (bangunan terlihat lebih besar daripada pohon) | Sudah di `main` (PR #2), menunggu dicoba |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

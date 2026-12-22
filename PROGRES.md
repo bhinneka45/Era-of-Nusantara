@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 2b dan tombol perbarui ada di `main`. Tahap 2c (perbaikan dari pemilik) selesai dibangun di PR #2, belum digabung.**
+**Tahap 2b, 2c, dan tombol perbarui sudah di `main`, menunggu pemilik mencoba di HP.** Tahap 3 (bangunan) menunggu konfirmasi.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -144,6 +144,7 @@ PR #1 sudah digabung; rilis `uji` build 19 berisi `versi.txt`, jadi tombol perba
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): PR #2 digabung atas persetujuan pemilik; rilis `uji` terbit. Berikutnya: tunggu hasil coba di HP, lalu konfirmasi tahap 3.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 2c selesai di PR #2. 26 uji `inti` lulus, build PR berhasil. Tampilan belum dicoba di HP. Langkah berikut: tunggu persetujuan pemilik untuk menggabungkan, lalu cek build `main`.
 - **2026-12-22** (Claude Sonnet 5.6): Tombol perbarui di Pengaturan, di PR #1. 23 uji `inti` lulus, build PR berhasil. Uji coba: pasang APK PR, gabungkan, lalu tekan "Periksa pembaruan" (build `main` bernomor lebih tinggi). Catatan untuk rilis resmi: perlu kunci tanda tangan baru, karena sandi kunci uji ada di repo publik.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 2b selesai di PR #1. 21 uji `inti` lulus; uji dan rakit APK di GitHub Actions berhasil. Langkah berikut: pemilik mencoba APK dari artefak Actions PR; bila setuju, gabungkan (menimpa rilis `uji`), lalu minta konfirmasi tahap 3.
