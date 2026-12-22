@@ -98,6 +98,19 @@ Stok awal 100 kayu dan 100 makanan. Prajurit bisa dipilih dan digerakkan; bertar
 - [x] Sungai: tidak menimpa bangunan ibu kota, tersambung sampai laut (ada uji)
 - [ ] Dicoba di HP oleh pemilik
 
+## Sedang dikerjakan: tahap 4 (pertempuran)
+Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pertempuran` (draft PR ke `main`). Agent lain: lanjutkan di cabang itu. Jangan gabungkan tanpa persetujuan pemilik.
+
+- Melayu mendapat warga, prajurit, candi, dan rumah yang bisa diserang. Mereka hanya membalas bila diserang atau didekati prajurit; membangun dan menyerang sendiri baru di tahap 5.
+- Ketuk lawan atau bangunannya untuk menyerang. Prajurit diam otomatis melawan musuh yang dekat.
+- Darah (bilah nyawa), mati, bangunan roboh menjadi puing dan jalannya terbuka.
+- Menang dan kalah belum (tahap 5).
+- [ ] `inti/`: pihak, nyawa, serang, balas, mati, roboh, simpan/pulihkan, uji
+- [ ] Sprite: serang, prajurit Melayu, jasad, puing
+- [ ] `app/`: ketuk untuk menyerang, bilah nyawa, tampilan lawan
+- [ ] Build PR berhasil; catatan diperbarui
+- [ ] Dicoba di HP oleh pemilik
+
 ## Rencana
 
 ### Tahap 1: peta dan kamera
