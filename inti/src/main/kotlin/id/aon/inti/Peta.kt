@@ -1,0 +1,146 @@
+package id.aon.inti
+
+enum class Medan { LAUT, PANTAI, DATARAN, HUTAN, GUNUNG }
+
+data class Kerajaan(val nama: String, val x: Float, val y: Float)
+
+/** Peta petak Nusantara, disusun dari garis pantai yang disederhanakan (bujur, lintang). */
+class Peta private constructor(private val petak: Array<Medan>) {
+    val lebar = LEBAR
+    val tinggi = TINGGI
+
+    fun medan(x: Int, y: Int): Medan =
+        if (x in 0 until lebar && y in 0 until tinggi) petak[y * lebar + x] else Medan.LAUT
+
+    companion object {
+        private const val BARAT = 94f
+        private const val UTARA = 7f
+        private const val DERAJAT_PER_PETAK = 0.25f
+        const val LEBAR = 192 // 94 BT sampai 142 BT
+        const val TINGGI = 74 // 7 LU sampai 11,5 LS
+
+        fun keX(bujur: Float) = (bujur - BARAT) / DERAJAT_PER_PETAK
+        fun keY(lintang: Float) = (UTARA - lintang) / DERAJAT_PER_PETAK
+
+        val KERAJAAN = listOf(
+            kerajaan("Samudera Pasai", 97.2f, 5.0f),
+            kerajaan("Sriwijaya", 104.7f, -3.0f),
+            kerajaan("Pajajaran", 106.8f, -6.6f),
+            kerajaan("Majapahit", 112.4f, -7.6f),
+            kerajaan("Kutai", 116.9f, -0.4f),
+            kerajaan("Gowa", 119.6f, -5.2f),
+            kerajaan("Ternate", 127.6f, 0.9f),
+        )
+
+        private fun kerajaan(nama: String, bujur: Float, lintang: Float) =
+            Kerajaan(nama, keX(bujur), keY(lintang))
+
+        fun nusantara(): Peta {
+            val daratan = BooleanArray(LEBAR * TINGGI)
+            for (pulau in PULAU) isiPoligon(daratan, pulau)
+            val petak = Array(LEBAR * TINGGI) { i ->
+                val x = i % LEBAR
+                val y = i / LEBAR
+                fun darat(dx: Int, dy: Int): Boolean {
+                    val nx = x + dx
+                    val ny = y + dy
+                    return nx !in 0 until LEBAR || ny !in 0 until TINGGI || daratan[ny * LEBAR + nx]
+                }
+                when {
+                    !daratan[i] -> Medan.LAUT
+                    diPegunungan(x, y) -> Medan.GUNUNG
+                    !darat(1, 0) || !darat(-1, 0) || !darat(0, 1) || !darat(0, -1) -> Medan.PANTAI
+                    acak(x / 3, y / 3) % 100 < 55 -> Medan.HUTAN
+                    else -> Medan.DATARAN
+                }
+            }
+            // Ibu kota selalu berada di tanah lapang.
+            for (k in KERAJAAN) for (dy in -1..1) for (dx in -1..1) {
+                val x = k.x.toInt() + dx
+                val y = k.y.toInt() + dy
+                if (x in 0 until LEBAR && y in 0 until TINGGI) petak[y * LEBAR + x] = Medan.DATARAN
+            }
+            return Peta(petak)
+        }
+
+        /** Angka semu-acak yang selalu sama untuk petak yang sama. */
+        fun acak(x: Int, y: Int): Int {
+            var h = x * 374761393 + y * 668265263
+            h = (h xor (h ushr 13)) * 1274126177
+            return (h xor (h ushr 16)) and 0x7fffffff
+        }
+
+        private fun isiPoligon(daratan: BooleanArray, titik: FloatArray) {
+            val n = titik.size / 2
+            val px = FloatArray(n) { keX(titik[it * 2]) }
+            val py = FloatArray(n) { keY(titik[it * 2 + 1]) }
+            for (y in 0 until TINGGI) for (x in 0 until LEBAR) {
+                val cx = x + 0.5f
+                val cy = y + 0.5f
+                var dalam = false
+                var j = n - 1
+                for (i in 0 until n) {
+                    if ((py[i] > cy) != (py[j] > cy) &&
+                        cx < (px[j] - px[i]) * (cy - py[i]) / (py[j] - py[i]) + px[i]
+                    ) dalam = !dalam
+                    j = i
+                }
+                if (dalam) daratan[y * LEBAR + x] = true
+            }
+        }
+
+        private fun diPegunungan(x: Int, y: Int): Boolean {
+            val cx = x + 0.5f
+            val cy = y + 0.5f
+            return PEGUNUNGAN.any { g ->
+                val ax = keX(g[0]); val ay = keY(g[1])
+                val dx = keX(g[2]) - ax; val dy = keY(g[3]) - ay
+                val t = (((cx - ax) * dx + (cy - ay) * dy) / (dx * dx + dy * dy)).coerceIn(0f, 1f)
+                val jx = cx - ax - t * dx
+                val jy = cy - ay - t * dy
+                jx * jx + jy * jy < 1f && acak(x, y) % 100 < 70
+            }
+        }
+
+        private fun p(vararg t: Float) = t
+
+        private val PEGUNUNGAN = listOf(
+            p(96f, 4.6f, 99f, 2f), p(99f, 1.5f, 104f, -4.8f),  // Bukit Barisan
+            p(106.8f, -6.9f, 108.5f, -7.2f), p(110f, -7.4f, 114f, -8f),  // Jawa
+            p(113.5f, 0.5f, 116f, 2.5f),  // Kalimantan
+            p(120f, -1.2f, 120.3f, -3.2f),  // Sulawesi
+            p(134.5f, -3.5f, 141.5f, -4.8f),  // Jayawijaya
+        )
+
+        private val PULAU = listOf(
+            // Sumatra
+            p(95.2f,5.6f, 97.5f,5.3f, 100f,2.8f, 103.3f,0.6f, 104.5f,-1f, 106f,-3f, 106f,-5.8f, 104.6f,-5.9f, 102.3f,-4f, 100.3f,-1f, 98.7f,1.7f, 96.5f,3.5f),
+            // Jawa dan Madura
+            p(105.2f,-6.7f, 106f,-5.9f, 108.5f,-6.3f, 110.5f,-6.5f, 112.6f,-6.9f, 114.5f,-7.8f, 114.4f,-8.7f, 111f,-8.3f, 108f,-7.8f, 106.4f,-7.4f),
+            p(112.7f,-6.9f, 114.1f,-6.9f, 113.9f,-7.3f, 112.7f,-7.2f),
+            // Kalimantan
+            p(109f,1.5f, 111.3f,2.7f, 113f,3.2f, 115.5f,5.5f, 117f,7f, 119.2f,5.2f, 117.7f,3.5f, 118.9f,1f, 117.5f,0f, 116.5f,-2f, 116f,-3.8f, 114.6f,-4.2f, 111.5f,-3f, 110.2f,-2.8f, 109f,-0.3f),
+            // Sulawesi
+            p(119.4f,-5.6f, 120.4f,-5.5f, 120.4f,-3.5f, 121f,-2.7f, 122f,-4.2f, 122f,-5f, 123.2f,-4.5f, 122.3f,-3f, 121.6f,-2f, 123.3f,-0.9f, 121.5f,-0.9f, 120.7f,-1.3f, 120.2f,0.3f, 121f,0.6f, 124f,0.6f, 125.2f,1.7f, 124.6f,1.3f, 123f,1f, 120.8f,1.3f, 119.7f,0f, 118.8f,-2.7f, 119.6f,-3.6f),
+            // Bali sampai Timor
+            p(114.5f,-8.1f, 115.7f,-8.3f, 115.2f,-8.9f),
+            p(115.9f,-8.3f, 116.8f,-8.3f, 116.6f,-8.9f, 115.9f,-8.8f),
+            p(116.9f,-8.4f, 119.1f,-8.3f, 119f,-8.9f, 117f,-9.1f),
+            p(119.8f,-8.3f, 123f,-8.1f, 122.8f,-8.7f, 120f,-9f),
+            p(119f,-9.3f, 120.8f,-9.7f, 120.4f,-10.3f, 119f,-9.8f),
+            p(123.4f,-10.4f, 124f,-9.3f, 127.3f,-8.3f, 126f,-9.2f, 124f,-10.4f),
+            // Maluku
+            p(127.4f,2.2f, 128.2f,1.5f, 128.9f,0.3f, 127.9f,0.7f, 128.4f,-0.8f, 127.6f,0.2f, 127.4f,1f),
+            p(127.9f,-3f, 129.5f,-2.8f, 130.9f,-3.6f, 129f,-3.4f, 128f,-3.5f),
+            p(126f,-3.1f, 127.2f,-3.2f, 126.9f,-3.8f, 126f,-3.6f),
+            // Papua
+            p(131f,-1.3f, 132.5f,-0.4f, 134f,-0.8f, 135f,-3.3f, 137f,-1.8f, 141f,-2.6f, 143f,-3.4f, 143f,-9f, 141f,-9.1f, 139f,-8f, 138f,-5.5f, 135f,-4.4f, 133f,-4f, 133.7f,-2.8f, 132f,-2.8f),
+            // Semenanjung Malaya
+            p(99.7f,7f, 101.5f,7f, 103.4f,5f, 104.3f,1.4f, 103.4f,1.3f, 101.3f,2.8f, 100.3f,5.5f),
+            // Bangka, Belitung, Nias
+            p(105.2f,-1.6f, 106.1f,-1.6f, 106.8f,-3.1f, 105.8f,-2.8f),
+            p(107.6f,-2.6f, 108.3f,-2.6f, 108.2f,-3.2f, 107.6f,-3.2f),
+            p(97.1f,1.5f, 97.9f,1.3f, 97.9f,0.6f, 97.5f,0.6f),
+        )
+    }
+}
