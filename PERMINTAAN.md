@@ -23,6 +23,10 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Gunung menjadi sumber daya (batu atau lainnya), bukan sekadar hiasan | Sudah di `main` (PR #2), menunggu dicoba |
 | 2026-12-22 | Animasi saat mengumpulkan sumber daya, saat berjalan membawanya, dan saat menaruhnya ke candi | Sudah di `main` (PR #2), menunggu dicoba |
 | 2026-12-22 | Skala bangunan terhadap pohon disesuaikan (bangunan terlihat lebih besar daripada pohon) | Sudah di `main` (PR #2), menunggu dicoba |
+| 2026-12-22 | Hasil coba tahap 2c: jarak kerajaan, tinggi pohon, animasi kerja/angkut, dan tambang gunung sudah oke | Diterima |
+| 2026-12-22 | Frame rate dioptimalkan supaya tidak patah-patah | Dikerjakan |
+| 2026-12-22 | Lanjut ke tahap 3 | Dikerjakan |
+| 2026-12-22 | Selalu catat di repositori SEBELUM mengerjakan, dan tandai yang sudah selesai, agar AI lain bisa meneruskan tanpa mengulang | Berlaku terus (lihat `AGENTS.md`) |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

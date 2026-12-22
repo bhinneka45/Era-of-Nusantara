@@ -3,6 +3,8 @@ name: APK
 on:
   push:
     branches: [main]
+    # Perubahan catatan saja tidak membangun ulang dan tidak menimpa rilis.
+    paths-ignore: ['**.md']
   pull_request:
   workflow_dispatch:
 

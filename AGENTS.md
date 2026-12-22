@@ -6,6 +6,12 @@ Berlaku untuk model atau akun apa pun yang melanjutkan proyek ini.
 1. Baca file ini, lalu `PERMINTAAN.md` (permintaan pemilik) dan `PROGRES.md` (rencana, status, kendala).
 2. Cek `git log` dan cocokkan dengan `PROGRES.md`. Kalau berbeda, percayai kode, lalu perbaiki catatannya.
 
+## Wajib SEBELUM mengerjakan apa pun (permintaan pemilik, 2026-12-22)
+1. Catat permintaannya di `PERMINTAAN.md` dan rencana serta daftar kerjanya di `PROGRES.md`, termasuk nama cabang.
+2. Dorong catatan itu ke `main` (hanya berkas `.md`, tidak memicu build), baru mulai bekerja.
+3. Sebelum memulai, cek PR terbuka dan cabang lain supaya tidak mengerjakan hal yang sama dua kali.
+4. Tiap butir selesai: centang di `PROGRES.md` pada cabang kerja, commit, dan push.
+
 ## Wajib setiap selesai mengerjakan sesuatu
 Permintaan atau rencana baru dari pemilik langsung dicatat di `PERMINTAAN.md`, meskipun belum dikerjakan.
 

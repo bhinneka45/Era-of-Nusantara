@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 2b, 2c, dan tombol perbarui sudah di `main`, menunggu pemilik mencoba di HP.** Tahap 3 (bangunan) menunggu konfirmasi.
+**Tahap 2b, 2c, dan tombol perbarui sudah di `main`, sudah dicoba pemilik dan diterima.** Sedang dikerjakan: frame rate dan tahap 3 (lihat di bawah).
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -70,6 +70,31 @@ PR #1 sudah digabung; rilis `uji` build 19 berisi `versi.txt`, jadi tombol perba
 - [x] Sprite: animasi, gunung emas, skala baru
 - [x] `app/`: pakai animasi, "+10", bayangan warga, ketuk gunung
 - [x] Pratinjau sprite diperiksa; build PR berhasil
+- [ ] Dicoba di HP oleh pemilik
+
+## Sedang dikerjakan: frame rate dan tahap 3
+Mulai 2026-12-22 oleh Claude Sonnet 5.6. **Cabang:** `tahap-3-bangunan` (draft PR ke `main`). **Agent lain: lanjutkan di cabang itu; daftar centang terbaru ada di sana.** Jangan gabungkan tanpa persetujuan pemilik.
+
+### Frame rate
+Dugaan penyebab (belum bisa diukur di HP): ratusan gambar tanah digambar ulang tiap bingkai, alokasi teks/daftar tiap bingkai, alokasi besar saat mencari jalur, waktu gerak tidak mengikuti vsync, animasi hanya 4 bingkai.
+- [ ] Tanah digambar ke potongan tersimpan, digambar ulang hanya bila berubah
+- [ ] Alokasi per bingkai dan per pencarian jalur dikurangi
+- [ ] Gerak memakai waktu `Choreographer`; minta refresh rate tertinggi
+- [ ] Animasi jalan dan kerja menjadi 8 bingkai
+
+### Tahap 3 (angka adalah nilai awal)
+| Bangunan | Biaya | Fungsi |
+|---|---|---|
+| Candi (sudah ada) | - | melatih warga (50 makanan); menampung 10 penduduk |
+| Rumah | 30 kayu | +5 penduduk (maksimum 50) |
+| Lumbung | 60 kayu | tempat antar hasil tambahan |
+| Barak | 100 kayu, 50 batu | melatih prajurit (60 makanan, 20 emas) |
+
+Stok awal 100 kayu dan 100 makanan. Prajurit bisa dipilih dan digerakkan; bertarung baru di tahap 4. Melayu tetap diam (tahap 5).
+- [ ] `inti/`: bangunan, penempatan, pembangunan, antrean latih, batas penduduk, simpan/pulihkan, uji
+- [ ] Sprite: lumbung, barak, fondasi, prajurit, animasi membangun
+- [ ] `app/`: menu bangun dan latih, pratinjau letak, bilah kemajuan, penduduk
+- [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
