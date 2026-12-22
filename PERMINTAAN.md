@@ -19,16 +19,16 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Desain bangunan dan pakaian adat tiap kerajaan sesuai kondisi sejarah, sekaligus membedakan kerajaan. Berlaku juga untuk kerajaan baru | Sriwijaya dan Melayu dikerjakan, menunggu dicoba |
 | 2026-12-22 | Lanjutkan pengembangan; sebelum eksekusi tulis laporan rencana di repositori supaya pull request bisa dilanjutkan agent AI lain | Tahap 2b dibangun di PR #1, menunggu dicoba |
 | 2026-12-22 | Tombol perbarui di dalam game (di Pengaturan), supaya tidak bolak-balik ke GitHub | Sudah di `main` (PR #1), menunggu dicoba |
-| 2026-12-22 | Jarak Sriwijaya dan Melayu terlalu dekat: posisikan ulang atau perbesar peta | Sudah di `main` (PR #2), menunggu dicoba |
-| 2026-12-22 | Gunung menjadi sumber daya (batu atau lainnya), bukan sekadar hiasan | Sudah di `main` (PR #2), menunggu dicoba |
-| 2026-12-22 | Animasi saat mengumpulkan sumber daya, saat berjalan membawanya, dan saat menaruhnya ke candi | Sudah di `main` (PR #2), menunggu dicoba |
-| 2026-12-22 | Skala bangunan terhadap pohon disesuaikan (bangunan terlihat lebih besar daripada pohon) | Sudah di `main` (PR #2), menunggu dicoba |
+| 2026-12-22 | Jarak Sriwijaya dan Melayu terlalu dekat: posisikan ulang atau perbesar peta | Diterima pemilik |
+| 2026-12-22 | Gunung menjadi sumber daya (batu atau lainnya), bukan sekadar hiasan | Diterima pemilik |
+| 2026-12-22 | Animasi saat mengumpulkan sumber daya, saat berjalan membawanya, dan saat menaruhnya ke candi | Diterima pemilik |
+| 2026-12-22 | Skala bangunan terhadap pohon disesuaikan (bangunan terlihat lebih besar daripada pohon) | Diterima pemilik |
 | 2026-12-22 | Hasil coba tahap 2c: jarak kerajaan, tinggi pohon, animasi kerja/angkut, dan tambang gunung sudah oke | Diterima |
-| 2026-12-22 | Frame rate dioptimalkan supaya tidak patah-patah | Dikerjakan |
-| 2026-12-22 | Lanjut ke tahap 3 | Dikerjakan |
+| 2026-12-22 | Frame rate dioptimalkan supaya tidak patah-patah | Di `main` (PR #3), menunggu dicoba |
+| 2026-12-22 | Lanjut ke tahap 3 | Di `main` (PR #3), menunggu dicoba |
 | 2026-12-22 | Selalu catat di repositori SEBELUM mengerjakan, dan tandai yang sudah selesai, agar AI lain bisa meneruskan tanpa mengulang | Berlaku terus (lihat `AGENTS.md`) |
-| 2026-12-22 | Rapikan catatan dan gabungkan PR #3 (frame rate dan tahap 3) ke `main` | Disetujui pemilik, dikerjakan |
-| 2026-12-22 | Bangunan awal tidak boleh ada sungai di tengahnya (geser sedikit bila perlu); sungai harus tersambung, tidak putus | Dikerjakan (ikut PR #3) |
+| 2026-12-22 | Rapikan catatan dan gabungkan PR #3 (frame rate dan tahap 3) ke `main` | Selesai |
+| 2026-12-22 | Bangunan awal tidak boleh ada sungai di tengahnya (geser sedikit bila perlu); sungai harus tersambung, tidak putus | Di `main` (PR #3), menunggu dicoba |
 | 2026-12-22 | Selebihnya sudah oke; lanjut ke tahap 4 (pertempuran) | Dikerjakan setelah PR #3, cabang `tahap-4-pertempuran` |
 
 ## Cara kerja yang diminta

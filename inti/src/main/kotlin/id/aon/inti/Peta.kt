@@ -23,14 +23,22 @@ class Peta(
     /** Endapan selain kayu (semak, tambang), menurut nomor petak. */
     endapan: Map<Int, Sumber> = emptyMap(),
 ) {
-    private val endapan = HashMap(endapan)
+    // Larik (bukan HashMap/Set) karena diperiksa ribuan kali tiap bingkai.
+    private val endapan = arrayOfNulls<Sumber>(lebar * tinggi).also { for ((p, s) in endapan) it[p] = s }
+    /** Petak yang jenis medannya berubah sejak terakhir diambil, untuk menggambar ulang tanah. */
+    val berubah = ArrayList<Int>()
     /** Sisa isi petak sumber yang sudah pernah diambil. */
     private val sisa = HashMap<Int, Int>()
-    private val tertutup = benda.flatMap { b ->
-        (-b.setengahY..b.setengahY).flatMap { dy ->
-            (-b.setengahX..b.setengahX).map { dx -> (b.y + dy) * lebar + b.x + dx }
-        }
-    }.toSet()
+    private val tertutup = BooleanArray(lebar * tinggi)
+
+    init { for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY) }
+
+    /** Tandai petak-petak yang ditempati bangunan. */
+    internal fun tutup(x: Int, y: Int, setengahX: Int, setengahY: Int) {
+        for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) tertutup[(y + dy) * lebar + x + dx] = true
+    }
+
+    fun adaBangunan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && tertutup[y * lebar + x]
 
     fun medan(x: Int, y: Int): Medan =
         if (x in 0 until lebar && y in 0 until tinggi) petak[y * lebar + x] else Medan.LAUT
@@ -38,7 +46,8 @@ class Peta(
     fun bisaDilalui(x: Int, y: Int): Boolean {
         if (x !in 0 until lebar || y !in 0 until tinggi) return false
         val m = medan(x, y)
-        return m != Medan.LAUT && m != Medan.GUNUNG && y * lebar + x !in tertutup && y * lebar + x !in endapan
+        val i = y * lebar + x
+        return m != Medan.LAUT && m != Medan.GUNUNG && !tertutup[i] && endapan[i] == null
     }
 
     /** Petak hutan yang benar-benar berpohon (yang lain semak rendah tanpa kayu). */
@@ -47,7 +56,7 @@ class Peta(
     fun sumberDi(x: Int, y: Int): Sumber? {
         if (x !in 0 until lebar || y !in 0 until tinggi) return null
         endapan[y * lebar + x]?.let { return it }
-        if (y * lebar + x in tertutup) return null
+        if (tertutup[y * lebar + x]) return null
         return when {
             medan(x, y) == Medan.GUNUNG -> if (gunungEmas(x, y)) Sumber.EMAS else Sumber.BATU
             adaPohon(x, y) -> Sumber.KAYU
@@ -69,7 +78,11 @@ class Peta(
         if (p !in petak.indices) return
         sisa[p] = n
         if (n > 0) return
-        if (endapan.remove(p) == null && (petak[p] == Medan.HUTAN || petak[p] == Medan.GUNUNG)) petak[p] = Medan.DATARAN
+        if (endapan[p] != null) endapan[p] = null
+        else if (petak[p] == Medan.HUTAN || petak[p] == Medan.GUNUNG) {
+            petak[p] = Medan.DATARAN
+            berubah.add(p)
+        }
     }
 
     /** Pasangan (petak, sisa) yang berubah dari keadaan awal, untuk disimpan. */

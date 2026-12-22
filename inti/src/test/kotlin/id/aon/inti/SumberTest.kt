@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class SumberTest {
-    private fun baru() = Permainan(Sumatera.buat())
+    private fun baru() = Permainan(Sumatera.buat(), modalKayu = 0, modalMakanan = 0)
 
     private fun maju(p: Permainan, detik: Int) = repeat(detik * 20) {
         p.perbarui(0.05f)

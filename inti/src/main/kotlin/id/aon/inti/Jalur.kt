@@ -1,6 +1,5 @@
 package id.aon.inti
 
-import java.util.PriorityQueue
 import kotlin.math.abs
 
 /** Pencarian jalur A* delapan arah, tanpa memotong sudut laut atau gunung. */
@@ -8,19 +7,67 @@ class Jalur(private val peta: Peta) {
     private val n = peta.lebar * peta.tinggi
 
     /** Nomor daratan tiap petak; petak bernomor sama bisa saling dicapai. -1 = tidak bisa dilalui. */
-    private val daratan = IntArray(n) { -1 }.also { nomor ->
+    private val daratan = IntArray(n) { -1 }
+
+    // Ruang kerja A* dipakai ulang, supaya tiap pencarian tidak membuat larik besar baru.
+    private val biaya = FloatArray(n)
+    private val asal = IntArray(n)
+    private val cap = IntArray(n)
+    private var pencarian = 0
+    private var tumpukan = IntArray(1024)
+    private var kunci = FloatArray(1024)
+    private var isi = 0
+
+    init { hitungDaratan() }
+
+    /** Hitung ulang daratan, mis. setelah bangunan baru menutup petak. */
+    fun hitungDaratan() {
+        daratan.fill(-1)
+        val antre = IntArray(n)
         var berikut = 0
         for (awal in 0 until n) {
-            if (nomor[awal] >= 0 || !peta.bisaDilalui(awal % peta.lebar, awal / peta.lebar)) continue
-            val antre = ArrayDeque(listOf(awal))
-            nomor[awal] = berikut
-            while (antre.isNotEmpty()) {
-                tetangga(antre.removeFirst()) { t, _ ->
-                    if (nomor[t] < 0) { nomor[t] = berikut; antre.add(t) }
+            if (daratan[awal] >= 0 || !peta.bisaDilalui(awal % peta.lebar, awal / peta.lebar)) continue
+            var depan = 0
+            var belakang = 0
+            antre[belakang++] = awal
+            daratan[awal] = berikut
+            while (depan < belakang) {
+                tetangga(antre[depan++]) { t, _ ->
+                    if (daratan[t] < 0) { daratan[t] = berikut; antre[belakang++] = t }
                 }
             }
             berikut++
         }
+    }
+
+    private fun masukkan(p: Int, k: Float) {
+        if (isi == tumpukan.size) {
+            tumpukan = tumpukan.copyOf(isi * 2)
+            kunci = kunci.copyOf(isi * 2)
+        }
+        var i = isi++
+        while (i > 0 && kunci[(i - 1) / 2] > k) {
+            val induk = (i - 1) / 2
+            tumpukan[i] = tumpukan[induk]; kunci[i] = kunci[induk]
+            i = induk
+        }
+        tumpukan[i] = p; kunci[i] = k
+    }
+
+    private fun ambil(): Int {
+        val hasil = tumpukan[0]
+        val p = tumpukan[--isi]
+        val k = kunci[isi]
+        var i = 0
+        while (2 * i + 1 < isi) {
+            var anak = 2 * i + 1
+            if (anak + 1 < isi && kunci[anak + 1] < kunci[anak]) anak++
+            if (kunci[anak] >= k) break
+            tumpukan[i] = tumpukan[anak]; kunci[i] = kunci[anak]
+            i = anak
+        }
+        tumpukan[i] = p; kunci[i] = k
+        return hasil
     }
 
     fun nomorDaratan(petak: Int) = daratan[petak]
@@ -74,22 +121,24 @@ class Jalur(private val peta: Peta) {
     /** Daftar petak dari [awal] (tidak termasuk) sampai [tujuan]; kosong bila tidak ada jalan. */
     fun cari(awal: Int, tujuan: Int): List<Int> {
         if (awal == tujuan || daratan[awal] < 0 || daratan[awal] != daratan[tujuan]) return emptyList()
-        val biaya = FloatArray(n) { Float.MAX_VALUE }
-        val asal = IntArray(n) { -1 }
-        val antre = PriorityQueue<Pair<Float, Int>>(compareBy { it.first })
+        pencarian++
+        isi = 0
+        cap[awal] = pencarian
         biaya[awal] = 0f
-        antre.add(0f to awal)
-        while (antre.isNotEmpty()) {
-            val p = antre.poll().second
+        asal[awal] = -1
+        masukkan(awal, 0f)
+        while (isi > 0) {
+            val p = ambil()
             if (p == tujuan) break
             tetangga(p) { t, jarak ->
                 val baru = biaya[p] + jarak
-                if (baru < biaya[t]) {
+                if (cap[t] != pencarian || baru < biaya[t]) {
+                    cap[t] = pencarian
                     biaya[t] = baru
                     asal[t] = p
                     val dx = abs(t % peta.lebar - tujuan % peta.lebar)
                     val dy = abs(t / peta.lebar - tujuan / peta.lebar)
-                    antre.add(baru + maxOf(dx, dy) + 0.414f * minOf(dx, dy) to t)
+                    masukkan(t, baru + maxOf(dx, dy) + 0.414f * minOf(dx, dy))
                 }
             }
         }
