@@ -20,18 +20,20 @@ object Sumatera {
         p(98.9f,-0.9f, 99.3f,-1.2f, 99.8f,-2.2f, 99.4f,-2.1f), // Siberut
     )
 
-    private val SUNGAI = listOf(
-        p(104.9f,-2.3f, 104.75f,-2.95f, 104.1f,-3.0f, 103.4f,-2.9f, 102.9f,-3.5f), // Musi
-        p(104.3f,-1.1f, 103.6f,-1.6f, 103.0f,-1.6f, 102.4f,-1.5f, 101.7f,-1.1f), // Batanghari
-        p(102.8f,0.7f, 102.0f,0.6f, 101.4f,0.55f, 100.8f,0.3f), // Kampar
+    /** Tiap sungai ditulis dari muara (titik pertama, di laut) ke hulu. */
+    internal val SUNGAI = listOf(
+        p(105.3f,-2.2f, 104.9f,-2.3f, 104.75f,-2.95f, 104.1f,-3.0f, 103.4f,-2.9f, 102.9f,-3.5f), // Musi
+        p(104.5f,-0.8f, 104.3f,-1.1f, 103.6f,-1.6f, 103.0f,-1.6f, 102.4f,-1.5f, 101.7f,-1.1f), // Batanghari
+        p(103.3f,0.8f, 102.8f,0.7f, 102.0f,0.6f, 101.4f,0.55f, 100.8f,0.3f), // Kampar
     )
 
     private val BARISAN = p(95.7f,5.0f, 97.2f,3.8f, 98.6f,2.4f, 100.2f,0.2f, 101.3f,-1.7f, 102.6f,-3.4f, 104.0f,-4.6f, 104.8f,-5.3f)
 
     val KERAJAAN = listOf(
-        Kerajaan("Sriwijaya", keX(104.7f), keY(-2.9f)),
-        // Dharmasraya, hulu Batanghari: pusat Melayu pada abad ke-13.
-        Kerajaan("Melayu", keX(101.6f), keY(-1.3f)),
+        // Di selatan Sungai Musi, agar bangunan tidak menimpa sungai.
+        Kerajaan("Sriwijaya", keX(104.8f), keY(-3.7f)),
+        // Dekat Dharmasraya di hulu Batanghari, pusat Melayu pada abad ke-13.
+        Kerajaan("Melayu", keX(102.1f), keY(-2.15f)),
     )
 
     fun buat(): Peta {
@@ -42,10 +44,14 @@ object Sumatera {
             val x = i % UKURAN
             val y = i / UKURAN
             val gunung = jarak(BARISAN, x + 0.5f, y + 0.5f)
+            val sungai = SUNGAI.minOf { jarak(it, x + 0.5f, y + 0.5f) }
             when {
                 !darat[i] -> Medan.LAUT
+                // Sungai didahulukan dari pantai, agar muaranya tidak terputus.
+                sungai < 1.1f -> Medan.SUNGAI
                 laut(x + 1, y) || laut(x - 1, y) || laut(x, y + 1) || laut(x, y - 1) -> Medan.PANTAI
-                SUNGAI.any { jarak(it, x + 0.5f, y + 0.5f) < 0.9f } -> Medan.SUNGAI
+                // Tepian sungai lapang, supaya pohon dan gunung tidak menutupi alirannya.
+                sungai < 2.6f -> Medan.DATARAN
                 // Setiap 21 petak ada celah, supaya pantai barat bisa dicapai lewat darat.
                 gunung < 3.3f && y % 21 > 4 && Peta.acak(x, y) % 100 < 75 -> Medan.GUNUNG
                 Peta.acak(x / 6, y / 6) % 100 < 45 && Peta.acak(x, y) % 100 < 85 -> Medan.HUTAN

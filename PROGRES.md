@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 2b, 2c, dan tombol perbarui sudah di `main`, sudah dicoba pemilik dan diterima.** Sedang dikerjakan: frame rate dan tahap 3 (lihat di bawah).
+**Tahap 3, perbaikan frame rate, dan perbaikan sungai digabung ke `main` atas persetujuan pemilik; belum dicoba di HP.** Berikutnya: tahap 4 di cabang `tahap-4-pertempuran`.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -94,7 +94,8 @@ Stok awal 100 kayu dan 100 makanan. Prajurit bisa dipilih dan digerakkan; bertar
 - [x] `inti/`: bangunan, penempatan, pembangunan, antrean latih, batas penduduk, simpan/pulihkan, uji
 - [x] Sprite: lumbung, barak, fondasi, prajurit, animasi membangun
 - [x] `app/`: menu bangun dan latih, pratinjau letak, bilah kemajuan, penduduk
-- [ ] Build PR berhasil; catatan diperbarui
+- [x] Build PR berhasil; catatan diperbarui
+- [x] Sungai: tidak menimpa bangunan ibu kota, tersambung sampai laut (ada uji)
 - [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
@@ -169,6 +170,7 @@ Stok awal 100 kayu dan 100 makanan. Prajurit bisa dipilih dan digerakkan; bertar
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): Perbaikan sungai dan posisi ibu kota, catatan dirapikan, PR #3 digabung atas persetujuan pemilik. 36 uji `inti` lulus.
 - **2026-12-22** (Claude Sonnet 5.6): PR #2 digabung atas persetujuan pemilik; rilis `uji` terbit. Berikutnya: tunggu hasil coba di HP, lalu konfirmasi tahap 3.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 2c selesai di PR #2. 26 uji `inti` lulus, build PR berhasil. Tampilan belum dicoba di HP. Langkah berikut: tunggu persetujuan pemilik untuk menggabungkan, lalu cek build `main`.
 - **2026-12-22** (Claude Sonnet 5.6): Tombol perbarui di Pengaturan, di PR #1. 23 uji `inti` lulus, build PR berhasil. Uji coba: pasang APK PR, gabungkan, lalu tekan "Periksa pembaruan" (build `main` bernomor lebih tinggi). Catatan untuk rilis resmi: perlu kunci tanda tangan baru, karena sandi kunci uji ada di repo publik.
