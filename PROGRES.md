@@ -39,6 +39,19 @@ Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft 
 - [x] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
+## Laporan rencana: tombol perbarui di dalam game
+Permintaan pemilik 2026-12-22; dikerjakan di cabang dan PR yang sama dengan tahap 2b.
+
+- Repo publik, jadi aplikasi mengunduh langsung dari rilis `uji` **tanpa token** (jangan pernah menanam token di APK).
+- Workflow menambahkan `versi.txt` (nomor build = `versionCode`) ke rilis.
+- Layar Nusantara: tombol **Pengaturan** → periksa, unduh, lalu pasang lewat `PackageInstaller` (Android tetap meminta persetujuan pengguna).
+- Baru berfungsi penuh setelah PR digabung ke `main`, karena rilis `uji` hanya dibuat dari sana.
+
+- [ ] `inti/`: baca dan bandingkan versi, beserta uji
+- [ ] `app/`: Pengaturan, unduh, pasang, izin
+- [ ] Workflow menerbitkan `versi.txt`; build PR berhasil
+- [ ] Dicoba di HP oleh pemilik
+
 ## Rencana
 
 ### Tahap 1: peta dan kamera
