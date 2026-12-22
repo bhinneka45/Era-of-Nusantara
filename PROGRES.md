@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-22
 
 ## Status sekarang
-**Tahap 2b (sumber daya) sedang dikerjakan di cabang `tahap-2b-sumber-daya`.** Revisi grafis sudah di `main`, belum dicoba pemilik.
+**Tahap 2b (sumber daya) selesai dibangun di cabang `tahap-2b-sumber-daya` (PR #1), belum digabung, menunggu pemilik mencoba di HP.** Revisi grafis sudah di `main`, belum dicoba pemilik.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -36,7 +36,7 @@ Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft 
 - [x] `inti/`: sumber daya, tugas mengumpulkan, antar ke candi, simpan/pulihkan, beserta uji
 - [x] Sprite semak buah, emas, batu
 - [x] `app/`: gambar sumber daya, ketuk untuk mengumpulkan, tampilan jumlah
-- [ ] Build PR berhasil; catatan diperbarui
+- [x] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
@@ -72,8 +72,9 @@ Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft 
 - Bukti pakaian dan rumah abad ke-7 sampai 13 sangat terbatas.
 
 ### Tahap 2b: sumber daya
-- [ ] Kumpulkan kayu, makanan, emas, batu
-- [ ] Tampilan jumlah sumber daya
+- [x] Kumpulkan kayu, makanan, emas, batu (antar ke candi, pindah otomatis bila sumber habis)
+- [x] Tampilan jumlah sumber daya
+- [ ] Dicoba di HP oleh pemilik
 
 ### Tahap 3: bangunan
 - [ ] Rumah (batas penduduk), barak, lumbung
@@ -109,6 +110,7 @@ Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft 
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-22** (Claude Sonnet 5.6): Tahap 2b selesai di PR #1. 21 uji `inti` lulus; uji dan rakit APK di GitHub Actions berhasil. Langkah berikut: pemilik mencoba APK dari artefak Actions PR; bila setuju, gabungkan (menimpa rilis `uji`), lalu minta konfirmasi tahap 3.
 - **2026-12-22** (Claude Sonnet 5.6): Menulis laporan rencana tahap 2b. Belum ada perubahan kode.
 - **2026-12-22** (Claude Sonnet 5.6): Revisi skala dan ciri kerajaan. Uji `inti` lulus secara lokal.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap grafis. Bangunan ibu kota kini menghalangi jalan. 15 uji `inti` lulus secara lokal.
