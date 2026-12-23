@@ -161,7 +161,8 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-l
 - [x] `inti/` dan uji
 - [x] Teduhan peternakan sebagai gambar terpisah
 - [x] `app/`
-- [ ] Build PR berhasil; catatan diperbarui
+- [x] Build PR berhasil (PR #7); catatan diperbarui
+- [ ] Digabung ke `main` (menunggu persetujuan pemilik)
 
 ## Rencana
 
