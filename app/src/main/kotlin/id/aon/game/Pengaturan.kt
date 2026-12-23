@@ -26,7 +26,7 @@ import java.net.URL
 import kotlin.concurrent.thread
 
 /** Dialog Pengaturan: memeriksa, mengunduh, dan memasang APK terbaru dari rilis uji di GitHub. */
-class Pengaturan(private val layar: Activity, private val permainan: () -> Permainan) {
+class Pengaturan(private val layar: Activity, private val permainan: () -> Permainan?) {
     private companion object {
         const val RILIS = "https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji"
         // Kode cheat permintaan pemilik; bukan rahasia keamanan.
@@ -73,7 +73,10 @@ class Pengaturan(private val layar: Activity, private val permainan: () -> Perma
     }
 
     private fun menuCheat() {
-        val p = permainan()
+        val p = permainan() ?: run {
+            Toast.makeText(layar, "Mulai permainan dulu", Toast.LENGTH_SHORT).show()
+            return
+        }
         val isi = LinearLayout(layar).apply {
             orientation = LinearLayout.VERTICAL
             val tepi = (20 * resources.displayMetrics.density).toInt()

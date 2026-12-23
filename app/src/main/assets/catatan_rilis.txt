@@ -1,6 +1,10 @@
 YANG BARU
 
 23 Desember 2026
+- Lawan komputer: mengumpulkan, membangun, lalu menyerang bergelombang (paling cepat setelah 7 menit).
+- Pilih kerajaan: Sriwijaya atau Melayu.
+- Menang bila candi lawan roboh, kalah bila candi sendiri roboh.
+- Animasi pertempuran lebih mulus, unit jatuh saat gugur, ada peringatan saat diserang.
 - Menu Cheat di Pengaturan: sumber daya tak terbatas, bangun gratis, tambah warga dan prajurit.
 - Catatan rilis tampil di Pengaturan.
 - Warga bekerja di dalam kebun, sawah, dan peternakan. Isi ulang gratis.

@@ -121,8 +121,8 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-la
 - Pemain memilih Sriwijaya atau Melayu; lawannya yang satu lagi.
 - Pohon dan semak tumbuh lagi: **diambil alih tahap 4b** (akan masuk `main`), jangan dikerjakan ulang. Gabungkan `main` ke cabang tahap 5 sebelum menyentuh `inti/`.
 - [x] `inti/`: dua pihak setara, komputer, menang/kalah, pengejaran tidak tersentak, simpan/pulihkan, 62 uji lulus
-- [ ] Sprite: animasi kerja Melayu, lumbung dan barak Melayu
-- [ ] `app/`: pilih kerajaan, layar menang/kalah, gambar kedua pihak
+- [x] Sprite: animasi kerja Melayu, lumbung dan barak Melayu, tempur 12 bingkai, jatuh
+- [x] `app/`: pilih kerajaan, layar menang/kalah, gambar kedua pihak, peringatan diserang, kilatan kena pukul; komputer berhenti saat aplikasi tidak tampak
 - [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
