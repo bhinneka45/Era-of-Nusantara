@@ -48,6 +48,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Catatan rilis: tampil di Pengaturan dan saat memeriksa pembaruan | Di `main` (PR #8), menunggu dicoba |
 | 2026-12-23 | Lanjutkan tahap 5 di sesi ini; pastikan tidak bentrok dengan pekerjaan akun AI lain | Dikerjakan, cabang `tahap-5-lawan` |
 | 2026-12-23 | Animasi pertempuran harus mulus (smooth) | Dikerjakan, cabang `tahap-5-lawan` |
+| 2026-12-23 | Ke sesi `session_01LWUWLY...`: lanjutkan apa saja yang bisa diteruskan | Tahap 5 dipegang sesi lain, jadi kode tidak diubah; menunggu arahan pemilik |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
