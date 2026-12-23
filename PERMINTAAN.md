@@ -53,6 +53,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Gabungkan PR #9; mulai sekarang tiap build baru punya arsip di Releases lengkap dengan changelog | Di `main` (PR #9) |
 | 2026-12-23 | Tahap 5 sudah dites pemilik; lanjut ke tahap 6 | Dibagi 6a (menu, simpan game), 6b (suara), 6c (naik zaman); 6a dikerjakan |
 | 2026-12-23 | Kerjakan 6b dan 6c sekalian supaya dites bersama 6a | Dikerjakan di cabang `tahap-6a-simpan-menu` (PR #10) |
+| 2026-12-23 | Gabungkan PR #10 ke `main`, mau langsung dicoba | Selesai |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
