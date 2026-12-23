@@ -31,7 +31,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Bangunan awal tidak boleh ada sungai di tengahnya (geser sedikit bila perlu); sungai harus tersambung, tidak putus | Di `main` (PR #3), menunggu dicoba |
 | 2026-12-22 | Selebihnya sudah oke; lanjut ke tahap 4 (pertempuran) | Di `main` (PR #4), menunggu dicoba |
 | 2026-12-22 | Gabungkan PR #4 ke `main` | Selesai |
-| 2026-12-22 | Tahap 3 dan 4 sudah dilakukan (dicoba); lanjut ke tahap 5 | Dikerjakan, cabang `tahap-5-lawan` |
+| 2026-12-22 | Tahap 3 dan 4 sudah dilakukan (dicoba); lanjut ke tahap 5 | Selesai dikerjakan, PR #9, menunggu digabung |
 | 2026-12-22 | Pohon dan semak makanan bisa tumbuh lagi | Di `main` (PR #5, tahap 4b), menunggu dicoba |
 | 2026-12-22 | Hasil coba: pertempuran (serang, nyawa, puing), frame rate, dan posisi sungai sudah oke | Diterima |
 | 2026-12-22 | Semak buah tumbuh lagi sesudah dipetik (tampak gundul dulu); pohon juga tumbuh lagi | Di `main` (PR #5), menunggu dicoba |
@@ -46,10 +46,10 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Warga bekerja DI DALAM kebun, sawah, dan peternakan, bukan di luar | Di `main` (PR #7), menunggu dicoba |
 | 2026-12-23 | Cheat di Pengaturan, kata sandi 1234: sumber daya tak terbatas, tambah warga dan prajurit, bangun gratis | Di `main` (PR #8), menunggu dicoba |
 | 2026-12-23 | Catatan rilis: tampil di Pengaturan dan saat memeriksa pembaruan | Di `main` (PR #8), menunggu dicoba |
-| 2026-12-23 | Lanjutkan tahap 5 di sesi ini; pastikan tidak bentrok dengan pekerjaan akun AI lain | Dikerjakan, cabang `tahap-5-lawan` |
-| 2026-12-23 | Animasi pertempuran harus mulus (smooth) | Dikerjakan, cabang `tahap-5-lawan` |
+| 2026-12-23 | Lanjutkan tahap 5 di sesi ini; pastikan tidak bentrok dengan pekerjaan akun AI lain | Selesai dikerjakan, PR #9, menunggu digabung |
+| 2026-12-23 | Animasi pertempuran harus mulus (smooth) | Selesai dikerjakan, PR #9, menunggu digabung |
 | 2026-12-23 | Ke sesi `session_01LWUWLY...`: lanjutkan apa saja yang bisa diteruskan | Tahap 5 dipegang sesi lain, jadi kode tidak diubah; menunggu arahan pemilik |
-| 2026-12-23 | Ambil alih tahap 5 karena token sesi lain habis | Dikerjakan, cabang `tahap-5-lawan` |
+| 2026-12-23 | Ambil alih tahap 5 karena token sesi lain habis | Selesai dikerjakan, PR #9, menunggu digabung |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
