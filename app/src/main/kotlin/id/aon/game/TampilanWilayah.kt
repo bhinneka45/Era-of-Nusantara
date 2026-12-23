@@ -348,8 +348,8 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
                 !b.selesai -> "${b.jenis.nama}: ${(b.kemajuan / b.jenis.lamaBangun * 100).toInt()}% (pilih warga untuk melanjutkan)"
                 b.jenis == JenisBangunan.RUMAH -> "Rumah: menambah ${Permainan.PER_RUMAH} penduduk"
                 b.jenis == JenisBangunan.LUMBUNG -> "Lumbung: tempat mengantar hasil"
-                b.sedangDiisi -> "${b.jenis.nama} sedang diisi ulang: pilih warga untuk melanjutkan"
-                b.kosong -> "${b.jenis.nama} kosong: pilih warga, ketuk untuk isi ulang (${b.jenis.kayuIsiUlang} kayu)"
+                b.sedangDiisi -> "${b.jenis.nama} sedang diisi ulang"
+                b.kosong -> "${b.jenis.nama} kosong: pilih warga, ketuk untuk menggarap (isi ulang ${b.jenis.kayuIsiUlang} kayu)"
                 b.jenis.panen > 0f -> "${b.jenis.nama}: isi ${b.isi}/${b.jenis.isi}"
                 else -> b.jenis.nama
             }
@@ -358,14 +358,8 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
 
     /** Suruh warga terpilih menggarap [b]. false bila perintahnya bukan untuk ladang itu. */
     private fun garap(b: Bangunan): Boolean {
-        val alasan = permainan.alasanTidakBisaIsiUlang(b)
-        if (b.selesai && alasan != null && permainan.warga.any { it.terpilih && !it.prajurit }) {
-            pesan = alasan
-            return true
-        }
-        val mengisi = b.kosong
         val n = permainan.garap(b)
-        if (n > 0) pesan = "$n warga ${if (mengisi) "mengisi ulang" else "menggarap"} ${b.jenis.nama.lowercase()}"
+        if (n > 0) pesan = permainan.alasanTidakBisaIsiUlang(b) ?: "$n warga menggarap ${b.jenis.nama.lowercase()}"
         return n > 0
     }
 
@@ -645,7 +639,10 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             val py = kamera.keLayarY(b.x + 0.5f, b.y + 0.5f) - sk * 2f
             if (!b.selesai) bilah(c, px, py, b.kemajuan / b.jenis.lamaBangun)
             if (b.sedangDiisi) bilah(c, px, py, b.kemajuanIsi / b.jenis.lamaIsiUlang)
-            else if (b.selesai && b.kosong) teks(c, "Kosong", px, py, Color.rgb(255, 230, 120))
+            else if (b.selesai && b.kosong) {
+                val tunggu = permainan.alasanTidakBisaIsiUlang(b) != null
+                teks(c, if (tunggu) "Kurang kayu" else "Kosong", px, py, Color.rgb(255, 230, 120))
+            }
             val l = b.latihan
             if (l != null && b.antrean > 0) {
                 bilah(c, px, py, b.lamaLatih / l.lama)

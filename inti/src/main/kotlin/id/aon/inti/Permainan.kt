@@ -297,21 +297,14 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
         lepasIncaran()
     }
 
-    /** null bila [b] tidak perlu diisi ulang atau bisa dibayar; selain itu alasannya. */
+    /** null kecuali ladang kosong dan kayu untuk mengisinya ulang belum cukup. */
     fun alasanTidakBisaIsiUlang(b: Bangunan): String? =
         if (b.kosong && !b.sedangDiisi && stok(Sumber.KAYU) < b.jenis.kayuIsiUlang)
             "Kayu kurang untuk isi ulang (perlu ${b.jenis.kayuIsiUlang})" else null
 
-    /**
-     * Suruh warga terpilih menggarap [b]; ladang yang kosong dibayar dulu lalu diisi ulang.
-     * Mengembalikan jumlah yang berangkat.
-     */
+    /** Suruh warga terpilih menggarap [b]. Mengembalikan jumlah yang berangkat. */
     fun garap(b: Bangunan): Int {
-        if (!b.selesai || b.jenis.panen <= 0f || alasanTidakBisaIsiUlang(b) != null) return 0
-        if (b.kosong && !b.sedangDiisi && unit.any { it.terpilih && !it.prajurit }) {
-            stok[Sumber.KAYU.ordinal] -= b.jenis.kayuIsiUlang
-            b.sedangDiisi = true
-        }
+        if (!b.selesai || b.jenis.panen <= 0f) return 0
         var berangkat = 0
         for (w in unit) if (w.terpilih && !w.prajurit) {
             w.berhenti()
@@ -617,10 +610,12 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
     private fun isiUlang(w: Warga, b: Bangunan, detik: Float) {
         w.bekerja = false
         if (!b.sedangDiisi) {
-            // Ladang habis: antar sisa panen, lalu menganggur sampai disuruh mengisi ulang.
+            // Ladang habis: antar sisa panen dulu, lalu isi ulang sendiri. Tunggu bila kayu kurang.
             w.membangun = false
-            if (w.muatan > 0) antar(w) else { w.tugas = null; w.ladang = null }
-            return
+            if (w.muatan > 0) return antar(w)
+            if (stok(Sumber.KAYU) < b.jenis.kayuIsiUlang) return
+            stok[Sumber.KAYU.ordinal] -= b.jenis.kayuIsiUlang
+            b.sedangDiisi = true
         }
         w.membangun = true
         w.lamaKerja += detik

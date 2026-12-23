@@ -57,34 +57,33 @@ class PanganTest {
         assertEquals(420f, Sumber.MAKANAN.tumbuh)
     }
 
-    @Test fun ladangHabisLaluDiisiUlang() {
+    @Test fun ladangHabisDiisiUlangSendiri() {
         val p = baru()
         val b = dirikan(p, JenisBangunan.KEBUN)
-        maju(p, 300)
-        assertEquals(0, b.isi)
-        assertTrue(p.warga.all { it.ladang == null && it.tugas == null && it.muatan == 0 })
-        val panen = p.stok(Sumber.MAKANAN)
-        assertEquals(100 + JenisBangunan.KEBUN.isi, panen)
-        maju(p, 30)
-        assertEquals(panen, p.stok(Sumber.MAKANAN))
-
         val kayu = p.stok(Sumber.KAYU)
-        p.pilihSemua()
-        assertEquals(p.warga.size, p.garap(b))
-        assertEquals(kayu - 20, p.stok(Sumber.KAYU))
-        p.garap(b)
-        assertEquals(kayu - 20, p.stok(Sumber.KAYU), "tidak boleh dibayar dua kali")
-        maju(p, 60)
-        assertTrue(p.stok(Sumber.MAKANAN) > panen)
+        maju(p, 400)
+        // Sudah melewati lebih dari satu musim, tiap isi ulang dibayar sekali.
+        val panen = p.stok(Sumber.MAKANAN) - 100
+        assertTrue(panen > JenisBangunan.KEBUN.isi, "tidak diisi ulang: $panen")
+        val bayar = kayu - p.stok(Sumber.KAYU)
+        assertTrue(bayar > 0 && bayar % 20 == 0, "bayar $bayar")
+        assertTrue(bayar / 20 <= panen / JenisBangunan.KEBUN.isi + 1, "dibayar ganda")
+        assertTrue(p.warga.all { it.ladang === b })
     }
 
-    @Test fun isiUlangButuhKayu() {
+    @Test fun isiUlangMenungguKayu() {
         val p = Permainan(Sumatera.buat(), modalKayu = 40)
         val b = dirikan(p, JenisBangunan.KEBUN)
-        maju(p, 300)
-        p.pilihSemua()
-        assertEquals(0, p.garap(b))
+        maju(p, 400)
+        assertEquals(0, b.isi)
+        assertEquals(100 + JenisBangunan.KEBUN.isi, p.stok(Sumber.MAKANAN))
         assertTrue(p.alasanTidakBisaIsiUlang(b) != null)
+        assertTrue(p.warga.all { it.ladang === b })
+        val q = Permainan(Sumatera.buat())
+        q.pulihkan(p.simpan().also { it[Sumber.KAYU.ordinal] = 20f })
+        maju(q, 60)
+        assertEquals(0, q.stok(Sumber.KAYU))
+        assertTrue(q.stok(Sumber.MAKANAN) > p.stok(Sumber.MAKANAN))
     }
 
     @Test fun pembangunLangsungMenggarapLadang() {
