@@ -5,7 +5,15 @@ Terakhir diperbarui: 2026-12-23
 ## Status sekarang
 **Tahap 1 sampai 4 dan 4b sampai 4e ada di `main`** (PR #8; rilis `uji` build 46). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4e **belum**.
 
-**Tahap 5, animasi tempur, dan arsip rilis per build ada di `main`** (PR #9), belum dicoba pemilik. Tiap build di `main` kini diarsipkan sebagai rilis `build-N`. Tidak ada cabang yang sedang dikerjakan.
+**Tahap 5, animasi tempur, dan arsip rilis per build ada di `main`** (PR #9), sudah dites pemilik (laporan 2026-12-23). Tiap build di `main` kini diarsipkan sebagai rilis `build-N`.
+
+**Sedang dikerjakan: tahap 6a (menu dan simpan game)** di cabang `tahap-6a-simpan-menu`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Agent lain: jangan mengerjakan 6a dan jangan mengubah `inti/` atau `app/` sampai cabang ini digabung.
+
+## Sedang dikerjakan: tahap 6a (menu dan simpan game)
+- [ ] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
+- [ ] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
+- [ ] Build PR berhasil; catatan diperbarui
+- [ ] Dicoba di HP oleh pemilik
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -221,11 +229,13 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - [x] Menyerang, darah, mati, merobohkan bangunan
 
 ### Tahap 5: lawan komputer
-- [ ] AI membangun dan menyerang
-- [ ] Menang dan kalah, pilih kerajaan
+- [x] AI membangun dan menyerang
+- [x] Menang dan kalah, pilih kerajaan
 
 ### Tahap 6: polesan
-- [ ] Naik zaman, simpan game, suara, menu
+- [ ] 6a: menu dan simpan game
+- [ ] 6b: suara
+- [ ] 6c: naik zaman
 
 ## Keputusan
 - Permainan berlangsung di peta per wilayah kerajaan, bukan di seluruh Nusantara. Peta Nusantara menjadi layar pemilihan wilayah. Peta yang lebih besar dipertimbangkan setelah semua tahap selesai.

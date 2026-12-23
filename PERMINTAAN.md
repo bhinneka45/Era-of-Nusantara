@@ -51,6 +51,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Ke sesi `session_01LWUWLY...`: lanjutkan apa saja yang bisa diteruskan | Tahap 5 dipegang sesi lain, jadi kode tidak diubah; menunggu arahan pemilik |
 | 2026-12-23 | Ambil alih tahap 5 karena token sesi lain habis | Di `main` (PR #9), menunggu dicoba |
 | 2026-12-23 | Gabungkan PR #9; mulai sekarang tiap build baru punya arsip di Releases lengkap dengan changelog | Di `main` (PR #9) |
+| 2026-12-23 | Tahap 5 sudah dites pemilik; lanjut ke tahap 6 | Dibagi 6a (menu, simpan game), 6b (suara), 6c (naik zaman); 6a dikerjakan |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
