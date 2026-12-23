@@ -26,6 +26,14 @@ Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `s
 - [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
+## Sedang dikerjakan: tahap 8 (grafis lebih tajam dan detail)
+Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Permintaan: cari aset bebas lisensi dulu dan pakai yang cocok; sisanya digambar ulang; bertahap. Tidak menyentuh suara. PR #11 (tahap 7) masih menunggu persetujuan.
+
+- [ ] Cari aset bebas lisensi (CC0 atau setara), catat sumber dan lisensinya, laporkan ke pemilik
+- [ ] 8a: pertajam (resolusi 2x, cara muat gambar hemat memori, batas zoom)
+- [ ] 8b: detail tanah (rumput, kerikil, bunga) dan variasi pohon serta batu
+- [ ] 8c: detail bangunan (kayu, atap, bata) dan unit; contoh sebelum-sesudah dulu
+
 ## Selesai (PR #10): tahap 6
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
 - [x] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
