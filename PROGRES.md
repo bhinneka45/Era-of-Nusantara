@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-23
 
 ## Status sekarang
-**Tahap 1 sampai 4 dan 4b ada di `main`** (PR #5; rilis `uji` build 35). Tahap 1 sampai 4 sudah dicoba pemilik; 4b **belum dicoba di HP**.
+**Tahap 1 sampai 4, 4b, dan revisinya (4c) ada di `main`** (PR #6; rilis `uji` build 40). Tahap 1 sampai 4 sudah dicoba pemilik; 4b dan 4c **belum**.
 
 Berikutnya: tahap 5 (lawan komputer). Rencananya ada di bawah, dicatat sesi lain untuk cabang `tahap-5-lawan`; per 2026-12-23 cabang itu belum ada di GitHub. Periksa dulu sebelum memulai.
 
@@ -140,8 +140,8 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4b-p
 
 Angka awal: semak tumbuh lagi 90 detik, pohon 150 detik. Kebun 40 kayu (laju 1x), sawah 70 kayu (1,4x), peternakan 100 kayu dan 20 batu (1,8x). Karena gunung tidak habis, gunung juga tidak bisa lagi dibuka menjadi jalan.
 
-## Sedang dikerjakan: revisi 4b (tahap 4c)
-Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-revisi`.
+## Selesai (PR #6): revisi 4b (tahap 4c)
+Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-revisi` (sudah digabung).
 
 - Tunas semak dan pohon: 420 detik.
 - Petak gunung (emas, batu): 2500, lalu habis dan terbuka jadi dataran.
@@ -150,7 +150,8 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-r
 - [x] Sprite ladang kosong
 - [x] `app/`
 - [x] Build PR berhasil (PR #6); catatan diperbarui
-- [ ] Digabung ke `main` (menunggu persetujuan pemilik)
+- [x] Isi ulang otomatis; digabung ke `main`
+- [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
 
@@ -224,6 +225,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-r
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-23** (Claude Sonnet 5.6): Revisi 4c digabung ke `main` (PR #6), rilis `uji` build 40. 52 uji `inti` lulus. Belum dicoba di HP. Angka 4b di bagian bawah yang soal waktu tumbuh dan gunung sudah diganti oleh 4c.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 4b digabung ke `main` (PR #5), rilis `uji` build 35. 50 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-22** (Claude Sonnet 5.6): Memeriksa perubahan dari sesi lain: hanya penggabungan PR #4, tanpa perubahan kode tambahan. Build `main` berhasil, rilis `uji` build 33. Catatan disamakan dengan kode.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 4 di cabang `tahap-4-pertempuran` (PR draf). Melayu punya 5 warga, 4 prajurit, candi, dan 2 rumah yang bisa diserang; hanya membalas. Belum ada menang/kalah (tahap 5). 44 uji `inti` lulus. Belum dicoba di HP. Jangan digabung tanpa persetujuan pemilik.

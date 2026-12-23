@@ -38,10 +38,10 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Emas dan batu di gunung tidak pernah habis (yang di luar gunung boleh habis) | Di `main` (PR #5), menunggu dicoba |
 | 2026-12-22 | Bangunan penghasil makanan: kebun, sawah, peternakan | Di `main` (PR #5), menunggu dicoba |
 | 2026-12-22 | Sesudah selesai langsung push ke `main`, sekaligus rapikan catatan | Selesai |
-| 2026-12-23 | Revisi: semak dan pohon tumbuh lagi sesudah sekitar 7 menit | Dikerjakan, cabang `tahap-4c-revisi` |
-| 2026-12-23 | Revisi: emas dan batu gunung bukan tak habis, tetapi stok banyak (sekitar 2500) | Dikerjakan, cabang `tahap-4c-revisi` |
-| 2026-12-23 | Revisi: kebun, sawah, peternakan bisa habis sesudah beberapa kali panen dan perlu diisi ulang | Dikerjakan, cabang `tahap-4c-revisi` |
-| 2026-12-23 | Isi ulang ladang dibuat otomatis; gabungkan PR #6 ke `main` | Dikerjakan |
+| 2026-12-23 | Revisi: semak dan pohon tumbuh lagi sesudah sekitar 7 menit | Di `main` (PR #6), menunggu dicoba |
+| 2026-12-23 | Revisi: emas dan batu gunung bukan tak habis, tetapi stok banyak (sekitar 2500) | Di `main` (PR #6), menunggu dicoba |
+| 2026-12-23 | Revisi: kebun, sawah, peternakan bisa habis sesudah beberapa kali panen dan perlu diisi ulang | Di `main` (PR #6), menunggu dicoba |
+| 2026-12-23 | Isi ulang ladang dibuat otomatis; gabungkan PR #6 ke `main` | Selesai |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
