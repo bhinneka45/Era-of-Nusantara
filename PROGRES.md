@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-23
 
 ## Status sekarang
-**Tahap 1 sampai 4, 4b, dan revisinya (4c) ada di `main`** (PR #6; rilis `uji` build 40). Tahap 1 sampai 4 sudah dicoba pemilik; 4b dan 4c **belum**.
+**Tahap 1 sampai 4 dan 4b sampai 4d ada di `main`** (PR #7; rilis `uji` build 43). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4d **belum**.
 
 Berikutnya: tahap 5 (lawan komputer). Rencananya ada di bawah, dicatat sesi lain untuk cabang `tahap-5-lawan`; per 2026-12-23 cabang itu belum ada di GitHub. Periksa dulu sebelum memulai.
 
@@ -153,8 +153,8 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-r
 - [x] Isi ulang otomatis; digabung ke `main`
 - [ ] Dicoba di HP oleh pemilik
 
-## Sedang dikerjakan: kerja di dalam ladang (tahap 4d)
-Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-ladang`.
+## Selesai (PR #7): kerja di dalam ladang (tahap 4d)
+Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-ladang` (sudah digabung).
 
 - Ladang tidak lagi menghalangi jalan (tetap tidak bisa ditimpa bangunan); penggarap berdiri di petak dalam ladang.
 - Isi ulang gratis, lamanya tetap (kebun 20, sawah 25, peternakan 30 detik) selama ada yang mengurus; warga tampak mencangkul atau memberi pakan.
@@ -162,7 +162,8 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-l
 - [x] Teduhan peternakan sebagai gambar terpisah
 - [x] `app/`
 - [x] Build PR berhasil (PR #7); catatan diperbarui
-- [ ] Digabung ke `main` (menunggu persetujuan pemilik)
+- [x] Digabung ke `main`
+- [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
 
@@ -236,6 +237,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-l
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-23** (Claude Sonnet 5.6): Tahap 4d digabung ke `main` (PR #7), rilis `uji` build 43. 52 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Revisi 4c digabung ke `main` (PR #6), rilis `uji` build 40. 52 uji `inti` lulus. Belum dicoba di HP. Angka 4b di bagian bawah yang soal waktu tumbuh dan gunung sudah diganti oleh 4c.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 4b digabung ke `main` (PR #5), rilis `uji` build 35. 50 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-22** (Claude Sonnet 5.6): Memeriksa perubahan dari sesi lain: hanya penggabungan PR #4, tanpa perubahan kode tambahan. Build `main` berhasil, rilis `uji` build 33. Catatan disamakan dengan kode.
