@@ -132,9 +132,9 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4b-p
 - Semak buah dan pohon yang habis menjadi tunas, lalu tumbuh lagi di tempat yang sama (ditunda bila ada unit atau bangunan).
 - Gunung (emas dan batu) tidak pernah habis; tambang di luar gunung tetap bisa habis.
 - Kebun, sawah, peternakan: digarap warga (ketuk dengan warga terpilih), makanannya tidak habis, diantar ke candi atau lumbung.
-- [ ] `inti/`: tumbuh ulang, gunung tak habis, ladang, simpan/pulihkan, uji
-- [ ] Sprite: tunas, semak gundul, kebun, sawah, peternakan
-- [ ] `app/`: tombol bangunan dua baris, garap ladang, gambar tunas
+- [x] `inti/`: tumbuh ulang, gunung tak habis, ladang, simpan/pulihkan, uji
+- [x] Sprite: tunas, semak gundul, kebun, sawah, peternakan
+- [x] `app/`: tombol bangunan dua baris, garap ladang, gambar tunas
 - [ ] Build berhasil, digabung ke `main`, catatan dirapikan
 
 ## Rencana

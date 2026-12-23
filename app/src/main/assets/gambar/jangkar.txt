@@ -1085,6 +1085,11 @@ pohon_2 120 262
 gunung_2 220 290
 gunung_emas_2 220 290
 semak 70 82
+semak_kosong 70 82
+tunas 70 82
+kebun 180 130
+sawah 180 130
+peternakan 180 170
 emas 70 82
 batu 70 82
 rumah_sriwijaya_0 142 215
