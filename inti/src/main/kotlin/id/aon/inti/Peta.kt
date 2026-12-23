@@ -144,6 +144,14 @@ class Peta(
     /** Pasangan (petak, sisa) yang berubah dari keadaan awal, untuk disimpan. */
     internal fun perubahan(): List<Pair<Int, Int>> = sisa.map { it.key to it.value }
 
+    /** Pasangan (petak, sisa detik) tunas, untuk disimpan. */
+    internal fun waktuTunas(): List<Pair<Int, Float>> = tunas.map { it.key to it.value.second }
+
+    internal fun aturWaktuTunas(p: Int, detik: Float) {
+        val t = tunas[p] ?: return
+        tunas[p] = t.first to detik
+    }
+
     companion object {
         private const val JEDA_TUNAS = 5f
         const val ISI_GUNUNG = 2500

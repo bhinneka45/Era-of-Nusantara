@@ -10,7 +10,7 @@ Terakhir diperbarui: 2026-12-23
 **Sedang dikerjakan: tahap 6a (menu dan simpan game)** di cabang `tahap-6a-simpan-menu`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Agent lain: jangan mengerjakan 6a dan jangan mengubah `inti/` atau `app/` sampai cabang ini digabung.
 
 ## Sedang dikerjakan: tahap 6a (menu dan simpan game)
-- [ ] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
+- [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
 - [ ] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
 - [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik

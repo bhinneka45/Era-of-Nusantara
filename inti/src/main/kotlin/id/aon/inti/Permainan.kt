@@ -970,7 +970,10 @@ class Permainan(
                 w.ladang?.let { s.gedung.indexOf(it) } ?: -1, w.posX, w.posY, if (w.menyerbu) 1 else 0,
             )
         }
-        for ((p, n) in peta.perubahan()) tulis(p, n)
+        val perubahan = peta.perubahan()
+        tulis(perubahan.size)
+        for ((p, n) in perubahan) tulis(p, n)
+        for ((p, detik) in peta.waktuTunas()) tulis(p, detik)
         return data.toFloatArray()
     }
 
@@ -1030,7 +1033,8 @@ class Permainan(
             w.incaran = pihak[1 - w.pihak].unit.getOrNull(u)
             w.incaranGedung = pihak[1 - w.pihak].gedung.getOrNull(g)
         }
-        while (i + 1 < data.size) peta.aturSisa(angka(), angka())
+        repeat(angka()) { peta.aturSisa(angka(), angka()) }
+        while (i + 1 < data.size) peta.aturWaktuTunas(angka(), baca())
         // Yang runtuh membuka petaknya dulu; yang masih berdiri (bisa di atas puing) menutupnya lagi.
         val semua = pihak.flatMap { it.gedung }
         for (b in semua) if (b.runtuh) peta.lepas(b.x, b.y, b.setengahX, b.setengahY)
@@ -1068,7 +1072,7 @@ class Permainan(
         const val KAPASITAS_MAKS = 50
         const val ANTREAN_MAKS = 5
         private const val JARI_CARI = 8
-        private const val VERSI_SIMPAN = 5
+        const val VERSI_SIMPAN = 6
         private const val JARI_KOMPUTER = 60
         const val DETIK_PERINGATAN = 5f
         const val DETIK_KEDIP = 0.2f
