@@ -348,16 +348,18 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
                 !b.selesai -> "${b.jenis.nama}: ${(b.kemajuan / b.jenis.lamaBangun * 100).toInt()}% (pilih warga untuk melanjutkan)"
                 b.jenis == JenisBangunan.RUMAH -> "Rumah: menambah ${Permainan.PER_RUMAH} penduduk"
                 b.jenis == JenisBangunan.LUMBUNG -> "Lumbung: tempat mengantar hasil"
-                b.jenis.panen > 0f -> "${b.jenis.nama}: pilih warga, lalu ketuk untuk menggarap"
+                b.sedangDiisi -> "${b.jenis.nama} sedang diisi ulang"
+                b.kosong -> "${b.jenis.nama} kosong: pilih warga, ketuk untuk menggarap (isi ulang ${b.jenis.kayuIsiUlang} kayu)"
+                b.jenis.panen > 0f -> "${b.jenis.nama}: isi ${b.isi}/${b.jenis.isi}"
                 else -> b.jenis.nama
             }
         }
     }
 
-    /** Suruh warga terpilih menggarap [b]. false bila tidak ada yang berangkat. */
+    /** Suruh warga terpilih menggarap [b]. false bila perintahnya bukan untuk ladang itu. */
     private fun garap(b: Bangunan): Boolean {
         val n = permainan.garap(b)
-        if (n > 0) pesan = "$n warga menggarap ${b.jenis.nama.lowercase()}"
+        if (n > 0) pesan = permainan.alasanTidakBisaIsiUlang(b) ?: "$n warga menggarap ${b.jenis.nama.lowercase()}"
         return n > 0
     }
 
@@ -439,8 +441,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
                     permainan.perintahkan(kamera.kePetaX(x, y), kamera.kePetaY(x, y))
                     return
                 }
-                pesan = if (peta.takHabis(sx, sy)) "${namaSumber(jenis)}: tidak pernah habis"
-                else "${namaSumber(jenis)}: ${peta.sisaDi(sx, sy)} tersisa"
+                pesan = "${namaSumber(jenis)}: ${peta.sisaDi(sx, sy)} tersisa"
                 return
             }
             val n = permainan.kumpulkan(sx, sy)
@@ -527,6 +528,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
     private fun gambarGedung(b: Bangunan) = when {
         !b.selesai -> gambar["fondasi"]
         b.jenis == JenisBangunan.RUMAH -> gambar["rumah_sriwijaya_${(b.x + b.y) and 1}"]
+        b.kosong -> gambar["${b.jenis.name.lowercase()}_kosong"]
         else -> gambar[b.jenis.name.lowercase()] // lumbung, barak, kebun, sawah, peternakan
     }
 
@@ -636,6 +638,11 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             val px = kamera.keLayarX(b.x + 0.5f, b.y + 0.5f)
             val py = kamera.keLayarY(b.x + 0.5f, b.y + 0.5f) - sk * 2f
             if (!b.selesai) bilah(c, px, py, b.kemajuan / b.jenis.lamaBangun)
+            if (b.sedangDiisi) bilah(c, px, py, b.kemajuanIsi / b.jenis.lamaIsiUlang)
+            else if (b.selesai && b.kosong) {
+                val tunggu = permainan.alasanTidakBisaIsiUlang(b) != null
+                teks(c, if (tunggu) "Kurang kayu" else "Kosong", px, py, Color.rgb(255, 230, 120))
+            }
             val l = b.latihan
             if (l != null && b.antrean > 0) {
                 bilah(c, px, py, b.lamaLatih / l.lama)

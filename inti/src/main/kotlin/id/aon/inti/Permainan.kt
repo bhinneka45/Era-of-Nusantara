@@ -16,6 +16,10 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     PETERNAKAN("Peternakan", 100, 20, 30f, 150);
 
     val setengah get() = 1
+    /** Makanan yang bisa dipanen sebelum ladang harus diisi ulang. */
+    val isi get() = when (this) { KEBUN -> 200; SAWAH -> 350; PETERNAKAN -> 500; else -> 0 }
+    val kayuIsiUlang get() = kayu / 2
+    val lamaIsiUlang get() = lamaBangun / 2
     /** Kecepatan panen dibanding memetik semak; 0 = bukan penghasil makanan. */
     val panen get() = when (this) { KEBUN -> 1f; SAWAH -> 1.4f; PETERNAKAN -> 1.8f; else -> 0f }
 }
@@ -47,6 +51,14 @@ class Bangunan(
     val selesai get() = kemajuan >= jenis.lamaBangun
     var antrean = 0
         internal set
+    /** Sisa makanan di ladang. */
+    var isi = jenis.isi
+        internal set
+    var sedangDiisi = false
+        internal set
+    var kemajuanIsi = 0f
+        internal set
+    val kosong get() = jenis.panen > 0f && isi <= 0
     var lamaLatih = 0f
         internal set
     val latihan get() = Latihan.values().firstOrNull { it.tempat == jenis }
@@ -284,6 +296,11 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
         lamaTaruh = 0f
         lepasIncaran()
     }
+
+    /** null kecuali ladang kosong dan kayu untuk mengisinya ulang belum cukup. */
+    fun alasanTidakBisaIsiUlang(b: Bangunan): String? =
+        if (b.kosong && !b.sedangDiisi && stok(Sumber.KAYU) < b.jenis.kayuIsiUlang)
+            "Kayu kurang untuk isi ulang (perlu ${b.jenis.kayuIsiUlang})" else null
 
     /** Suruh warga terpilih menggarap [b]. Mengembalikan jumlah yang berangkat. */
     fun garap(b: Bangunan): Int {
@@ -575,16 +592,39 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
             keLadang(w, b)
             return
         }
-        w.bekerja = true
         w.arah = arahKe(b.x + 0.5f - w.x, b.y + 0.5f - w.y)
+        if (b.kosong) return isiUlang(w, b, detik)
+        w.membangun = false
+        w.bekerja = true
         val per = DETIK_PER_SATUAN / b.jenis.panen
         val sebelum = (w.lamaKerja / per).toInt()
         w.lamaKerja += detik
         if ((w.lamaKerja / per).toInt() > sebelum) {
             w.jenisMuatan = Sumber.MAKANAN
             w.muatan++
+            b.isi--
             if (w.muatan >= MUATAN_MAKS) antar(w)
         }
+    }
+
+    private fun isiUlang(w: Warga, b: Bangunan, detik: Float) {
+        w.bekerja = false
+        if (!b.sedangDiisi) {
+            // Ladang habis: antar sisa panen dulu, lalu isi ulang sendiri. Tunggu bila kayu kurang.
+            w.membangun = false
+            if (w.muatan > 0) return antar(w)
+            if (stok(Sumber.KAYU) < b.jenis.kayuIsiUlang) return
+            stok[Sumber.KAYU.ordinal] -= b.jenis.kayuIsiUlang
+            b.sedangDiisi = true
+        }
+        w.membangun = true
+        w.lamaKerja += detik
+        b.kemajuanIsi += detik
+        if (b.kemajuanIsi < b.jenis.lamaIsiUlang) return
+        b.isi = b.jenis.isi
+        b.sedangDiisi = false
+        b.kemajuanIsi = 0f
+        w.membangun = false
     }
 
     private fun arahKe(dx: Float, dy: Float) = (kotlin.math.atan2(dy, dx) / (Math.PI / 4)).roundToInt().mod(8)
@@ -762,7 +802,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
         fun tulis(vararg nilai: Number) = nilai.forEach { data.add(it.toFloat()) }
         stok.forEach { tulis(it) }
         tulis(gedung.size)
-        for (b in gedung) tulis(b.jenis.ordinal, b.x, b.y, b.kemajuan, b.antrean, b.lamaLatih)
+        for (b in gedung) tulis(b.jenis.ordinal, b.x, b.y, b.kemajuan, b.antrean, b.lamaLatih, b.isi, if (b.sedangDiisi) 1 else 0, b.kemajuanIsi)
         tulis(unit.size)
         for (w in unit) tulis(
             if (w.prajurit) 1 else 0, w.x, w.y, w.muatan, w.jenisMuatan?.ordinal ?: -1,
@@ -811,7 +851,10 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
             }
             b.kemajuan = data[j++]
             b.antrean = data[j++].toInt()
-            b.lamaLatih = data[j]
+            b.lamaLatih = data[j++]
+            b.isi = data[j++].toInt()
+            b.sedangDiisi = data[j++] == 1f
+            b.kemajuanIsi = data[j]
         }
         for ((k, b) in gedungLawan.withIndex()) {
             b.nyawa = data[awalRuntuh + k].toInt()
@@ -872,6 +915,6 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
         private const val JARAK_JAGA = 5f
         private const val JARAK_BANTU = 8f
         private const val JARAK_KEJAR = 14f
-        private const val PER_BANGUNAN = 6
+        private const val PER_BANGUNAN = 9
     }
 }
