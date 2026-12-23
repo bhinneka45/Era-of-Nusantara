@@ -18,6 +18,7 @@ Permintaan atau rencana baru dari pemilik langsung dicatat di `PERMINTAAN.md`, m
 Perbarui `PROGRES.md` **di commit yang sama** dengan kodenya:
 - status tahap dan daftar centang,
 - satu entri di "Catatan kerja" (terbaru di atas),
+- bila terasa oleh pemain, satu baris di bagian atas `app/src/main/assets/catatan_rilis.txt` (tampil di game),
 - kendala baru, atau tandai yang sudah beres.
 
 Kalau pekerjaan terputus di tengah, tulis apa yang belum selesai dan langkah berikutnya.
@@ -50,7 +51,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Logika baru ditaruh di `inti/` dan diberi uji; `app/` hanya menggambar dan menerima sentuhan.
 - Koordinat logika dalam satuan petak; ubah ke piksel lewat `Kamera`.
 - Hindari pustaka tambahan bila tidak perlu.
-- Jangan menyimpan token atau kata sandi di repositori (kecuali kunci uji di bawah).
+- Jangan menyimpan token atau kata sandi di repositori (kecuali kunci uji di bawah dan kode cheat di `Pengaturan.kt`).
 
 ## Uji dan build
 - Perintah: `gradle :inti:test :app:assembleDebug` (JDK 17, Gradle 8.11.1, Android SDK 35).

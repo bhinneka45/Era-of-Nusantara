@@ -37,7 +37,7 @@ import kotlin.math.hypot
 class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(context) {
     private enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, DUA, TOMBOL }
 
-    private val permainan = Permainan(Sumatera.buat())
+    val permainan = Permainan(Sumatera.buat())
     private val peta = permainan.peta
     private val kamera = KameraIso(peta.lebar, peta.tinggi)
     private val gambar = Gambar(context.assets)
@@ -408,7 +408,8 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         }
         if (permainan.warga.none { it.terpilih && !it.prajurit }) return emptyList()
         return JenisBangunan.values().filter { it != JenisBangunan.CANDI }.map { j ->
-            val biaya = "${j.kayu} kayu" + if (j.batu > 0) ", ${j.batu} batu" else ""
+            val biaya = if (permainan.bangunGratis) "gratis"
+            else "${j.kayu} kayu" + if (j.batu > 0) ", ${j.batu} batu" else ""
             Aksi(j.nama, biaya, permainan.alasanTidakBisaBangun(j) == null) { pilihRencana(j) }
         }
     }
@@ -782,7 +783,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             lukis.tulisan.color = Color.WHITE
             c.drawText(nilai, x, atas + 30 * dp, lukis.tulisan)
         }
-        for ((i, s) in Sumber.values().withIndex()) kolom(i, namaSumber(s), permainan.stok(s).toString())
+        for ((i, s) in Sumber.values().withIndex()) kolom(i, namaSumber(s), if (permainan.sumberTakTerbatas) "∞" else permainan.stok(s).toString())
         kolom(4, "Penduduk", "${permainan.penduduknya}/${permainan.kapasitas}")
     }
 

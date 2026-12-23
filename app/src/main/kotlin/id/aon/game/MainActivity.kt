@@ -14,7 +14,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pakaiRefreshTertinggi()
-        nusantara = TampilanPeta(this, { bukaWilayah() }, { Pengaturan(this).tampilkan() })
+        nusantara = TampilanPeta(this, { bukaWilayah() }, { Pengaturan(this) { layarWilayah().permainan }.tampilkan() })
         savedInstanceState?.getFloatArray("kamera")?.let { nusantara.pulihkan(it) }
         savedInstanceState?.getFloatArray("wilayah")?.let { data ->
             wilayah = TampilanWilayah(this) { bukaNusantara() }.also { it.pulihkan(data) }
@@ -34,8 +34,10 @@ class MainActivity : Activity() {
     }
 
     // Layar wilayah disimpan, sehingga permainan tidak hilang saat kembali ke peta.
+    private fun layarWilayah() = wilayah ?: TampilanWilayah(this) { bukaNusantara() }.also { wilayah = it }
+
     private fun bukaWilayah() {
-        val layar = wilayah ?: TampilanWilayah(this) { bukaNusantara() }.also { wilayah = it }
+        val layar = layarWilayah()
         diWilayah = true
         setContentView(layar)
     }
