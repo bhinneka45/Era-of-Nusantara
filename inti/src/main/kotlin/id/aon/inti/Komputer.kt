@@ -21,7 +21,7 @@ internal class Komputer(private val permainan: Permainan) {
         dirikan()
         garapLadang()
         pekerjakan()
-        latih()
+        if (!menabung()) latih()
         serbu()
     }
 
@@ -92,6 +92,20 @@ internal class Komputer(private val permainan: Permainan) {
         Sumber.BATU -> if (berdiri(JenisBangunan.BARAK) == 0 && s.stok[Sumber.BATU.ordinal] < 50) 2f else 0.3f
     }
 
+    /**
+     * Naik zaman begitu waktunya tiba dan uangnya cukup. true = latihan ditahan dulu supaya
+     * terkumpul, hanya bila pasukan sudah cukup untuk bertahan.
+     */
+    private fun menabung(): Boolean {
+        val saatnya = when (s.zaman) {
+            Zaman.WANUA -> permainan.waktu >= SAAT_KEDATUAN
+            Zaman.KEDATUAN -> permainan.waktu >= SAAT_KEMAHARAJAAN
+            Zaman.KEMAHARAJAAN -> false
+        }
+        if (!saatnya || s.naik >= 0f) return false
+        return !permainan.naikZaman(s) && s.unit.count { it.prajurit } >= PENJAGA_SAAT_MENABUNG
+    }
+
     private fun latih() {
         val jumlahWarga = s.unit.count { !it.prajurit } + s.candi.antrean
         if (jumlahWarga < WARGA_DICARI && s.candi.antrean == 0) permainan.latih(s.candi)
@@ -121,5 +135,8 @@ internal class Komputer(private val permainan: Permainan) {
         const val GELOMBANG_TERBESAR = 12
         const val WARGA_DICARI = 12
         const val KEBUN_DICARI = 3
+        const val SAAT_KEDATUAN = 480f
+        const val SAAT_KEMAHARAJAAN = 900f
+        const val PENJAGA_SAAT_MENABUNG = 6
     }
 }
