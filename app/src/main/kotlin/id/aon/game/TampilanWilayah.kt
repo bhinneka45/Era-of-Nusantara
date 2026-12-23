@@ -349,7 +349,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
                 b.jenis == JenisBangunan.RUMAH -> "Rumah: menambah ${Permainan.PER_RUMAH} penduduk"
                 b.jenis == JenisBangunan.LUMBUNG -> "Lumbung: tempat mengantar hasil"
                 b.sedangDiisi -> "${b.jenis.nama} sedang diisi ulang"
-                b.kosong -> "${b.jenis.nama} kosong: pilih warga, ketuk untuk menggarap (isi ulang ${b.jenis.kayuIsiUlang} kayu)"
+                b.kosong -> "${b.jenis.nama} kosong: pilih warga, ketuk untuk mengisi ulang"
                 b.jenis.panen > 0f -> "${b.jenis.nama}: isi ${b.isi}/${b.jenis.isi}"
                 else -> b.jenis.nama
             }
@@ -359,7 +359,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
     /** Suruh warga terpilih menggarap [b]. false bila perintahnya bukan untuk ladang itu. */
     private fun garap(b: Bangunan): Boolean {
         val n = permainan.garap(b)
-        if (n > 0) pesan = permainan.alasanTidakBisaIsiUlang(b) ?: "$n warga menggarap ${b.jenis.nama.lowercase()}"
+        if (n > 0) pesan = "$n warga menggarap ${b.jenis.nama.lowercase()}"
         return n > 0
     }
 
@@ -551,6 +551,11 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         val sAwal = tengahS - width / 2f / sk - 5
         val sAkhir = tengahS + width / 2f / sk + 5
 
+        // Ladang rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
+        for (b in permainan.bangunan) if (b.selesai && b.jenis.panen > 0f) {
+            sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom)
+        }
+
         // Lingkaran pilihan dan tapak bangunan digambar di tanah.
         for (w in permainan.warga) if (w.terpilih) {
             val px = layarX(w)
@@ -599,7 +604,11 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             urutanBenda.add((b.x + b.y) to { sprite(c, gambar[b.gambar], b.x + 0.5f, b.y + 0.5f, zoom) })
         }
         for (b in permainan.bangunan) if (b !== permainan.candi) {
-            urutanBenda.add((b.x + b.y) to { sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom) })
+            if (!b.selesai || b.jenis.panen <= 0f) {
+                urutanBenda.add((b.x + b.y) to { sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom) })
+            } else if (b.jenis == JenisBangunan.PETERNAKAN) {
+                urutanBenda.add((b.x + b.y - 2) to { sprite(c, gambar["teduhan"], b.x + 0.5f, b.y + 0.5f, zoom) })
+            }
         }
         urutanBenda.sortBy { it.first }
 
@@ -630,6 +639,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             catGambar.alpha = 150
             val s = gambar[if (j == JenisBangunan.RUMAH) "rumah_sriwijaya_0" else j.name.lowercase()]
             sprite(c, s, rencanaX + 0.5f, rencanaY + 0.5f, zoom)
+            if (j == JenisBangunan.PETERNAKAN) sprite(c, gambar["teduhan"], rencanaX + 0.5f, rencanaY + 0.5f, zoom)
             catGambar.alpha = 255
         }
 
@@ -639,10 +649,7 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
             val py = kamera.keLayarY(b.x + 0.5f, b.y + 0.5f) - sk * 2f
             if (!b.selesai) bilah(c, px, py, b.kemajuan / b.jenis.lamaBangun)
             if (b.sedangDiisi) bilah(c, px, py, b.kemajuanIsi / b.jenis.lamaIsiUlang)
-            else if (b.selesai && b.kosong) {
-                val tunggu = permainan.alasanTidakBisaIsiUlang(b) != null
-                teks(c, if (tunggu) "Kurang kayu" else "Kosong", px, py, Color.rgb(255, 230, 120))
-            }
+            else if (b.selesai && b.kosong) teks(c, "Kosong", px, py, Color.rgb(255, 230, 120))
             val l = b.latihan
             if (l != null && b.antrean > 0) {
                 bilah(c, px, py, b.lamaLatih / l.lama)
@@ -706,6 +713,9 @@ class TampilanWilayah(context: Context, private val keluar: () -> Unit) : View(c
         return when {
             muatan != null && w.lamaTaruh > 0f ->
                 gambar.taruh[muatan.ordinal][(w.lamaTaruh / Permainan.DETIK_TARUH * 3).toInt().coerceIn(0, 2)][w.arah]
+            // Mengisi ulang: mencangkul kebun dan sawah, memberi pakan di peternakan.
+            w.membangun && w.ladang?.kosong == true ->
+                if (w.ladang?.jenis == JenisBangunan.PETERNAKAN) gambar.petik[kerja][w.arah] else gambar.tambang[kerja][w.arah]
             w.membangun -> gambar.bangun[kerja][w.arah]
             w.bekerja -> when (w.tugas) {
                 Sumber.KAYU -> gambar.tebang(kerajaan)

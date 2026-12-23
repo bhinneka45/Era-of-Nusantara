@@ -1090,6 +1090,7 @@ tunas 70 82
 kebun 180 130
 sawah 180 130
 peternakan 180 170
+teduhan 180 170
 kebun_kosong 180 130
 sawah_kosong 180 130
 peternakan_kosong 180 170

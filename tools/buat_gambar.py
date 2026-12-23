@@ -411,15 +411,19 @@ def sawah(isi=True):
         m.batang((-1.3, a, 0.05), (1.3, a, 0.05), 0.055, (150, 118, 78))
     return m
 
+def teduhan():
+    """Atap peternakan, terpisah agar warga di kandang tergambar dengan urutan yang benar."""
+    m = Model()
+    for x in (-1.15, -0.25):
+        for y in (-1.15, -0.45):
+            m.batang((x, y, 0), (x, y, 0.75), 0.05, (112, 78, 46))
+    atap_pelana(m, -1.18, -1.18, -0.22, -0.42, 0.75, 0.35, (176, 142, 72))
+    return m
+
 def peternakan(isi=True):
     """Kandang berpagar dengan teduhan, kerbau, dan ayam; isi=False: kandang kosong."""
     m = Model()
     m.kotak(-1.3, -1.3, 0, 1.3, 1.3, 0.03, (166, 134, 88))
-    kayu = (112, 78, 46)
-    for x in (-1.15, -0.25):
-        for y in (-1.15, -0.45):
-            m.batang((x, y, 0), (x, y, 0.75), 0.05, kayu)
-    atap_pelana(m, -1.18, -1.18, -0.22, -0.42, 0.75, 0.35, (176, 142, 72))
     if isi:
       m.bola(-0.7, -0.8, 0.14, 0.26, 0.2, 0.15, (206, 176, 84), 9, 6)   # jerami
     for x, y, arah in ((0.35, -0.35, 1), (-0.35, 0.5, -1)) if isi else ():
@@ -731,6 +735,7 @@ def main():
     simpan('kebun', kebun(), 360, 260, 180, 130)
     simpan('sawah', sawah(), 360, 260, 180, 130)
     simpan('peternakan', peternakan(), 360, 300, 180, 170, bayang=0.6)
+    simpan('teduhan', teduhan(), 360, 300, 180, 170)
     simpan('kebun_kosong', kebun(False), 360, 260, 180, 130)
     simpan('sawah_kosong', sawah(False), 360, 260, 180, 130)
     simpan('peternakan_kosong', peternakan(False), 360, 300, 180, 170, bayang=0.6)

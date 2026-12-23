@@ -57,33 +57,42 @@ class PanganTest {
         assertEquals(420f, Sumber.MAKANAN.tumbuh)
     }
 
-    @Test fun ladangHabisDiisiUlangSendiri() {
+    private fun diDalam(w: Warga, b: Bangunan) =
+        kotlin.math.abs(w.x.toInt() - b.x) <= 1 && kotlin.math.abs(w.y.toInt() - b.y) <= 1
+
+    @Test fun penggarapBekerjaDiDalamLadang() {
+        for (jenis in listOf(JenisBangunan.KEBUN, JenisBangunan.SAWAH, JenisBangunan.PETERNAKAN)) {
+            val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.muatBatu() }
+            val b = dirikan(p, jenis)
+            assertTrue(p.peta.bisaDilalui(b.x, b.y))
+            assertTrue(!p.bisaBangun(JenisBangunan.RUMAH, b.x, b.y))
+            var kerja = 0
+            repeat(2000) {
+                p.perbarui(0.05f)
+                for (w in p.warga) if (w.proyek == null && (w.bekerja || w.membangun)) {
+                    assertTrue(diDalam(w, b), "${jenis.nama}: bekerja di luar ${w.x},${w.y}")
+                    kerja++
+                }
+            }
+            assertTrue(kerja > 0)
+        }
+    }
+
+    @Test fun isiUlangGratisDanTampakBekerja() {
         val p = baru()
         val b = dirikan(p, JenisBangunan.KEBUN)
         val kayu = p.stok(Sumber.KAYU)
-        maju(p, 400)
-        // Sudah melewati lebih dari satu musim, tiap isi ulang dibayar sekali.
-        val panen = p.stok(Sumber.MAKANAN) - 100
-        assertTrue(panen > JenisBangunan.KEBUN.isi, "tidak diisi ulang: $panen")
-        val bayar = kayu - p.stok(Sumber.KAYU)
-        assertTrue(bayar > 0 && bayar % 20 == 0, "bayar $bayar")
-        assertTrue(bayar / 20 <= panen / JenisBangunan.KEBUN.isi + 1, "dibayar ganda")
-        assertTrue(p.warga.all { it.ladang === b })
-    }
-
-    @Test fun isiUlangMenungguKayu() {
-        val p = Permainan(Sumatera.buat(), modalKayu = 40)
-        val b = dirikan(p, JenisBangunan.KEBUN)
-        maju(p, 400)
-        assertEquals(0, b.isi)
-        assertEquals(100 + JenisBangunan.KEBUN.isi, p.stok(Sumber.MAKANAN))
-        assertTrue(p.alasanTidakBisaIsiUlang(b) != null)
-        assertTrue(p.warga.all { it.ladang === b })
-        val q = Permainan(Sumatera.buat())
-        q.pulihkan(p.simpan().also { it[Sumber.KAYU.ordinal] = 20f })
-        maju(q, 60)
-        assertEquals(0, q.stok(Sumber.KAYU))
-        assertTrue(q.stok(Sumber.MAKANAN) > p.stok(Sumber.MAKANAN))
+        var n = 0
+        while (!b.sedangDiisi && n++ < 2000) p.perbarui(0.1f)
+        assertTrue(b.sedangDiisi)
+        maju(p, 5)
+        assertEquals(0, b.isi, "isi ulang tidak boleh instan walau banyak warga")
+        assertTrue(p.warga.any { it.membangun && diDalam(it, b) })
+        maju(p, 20)
+        assertTrue(b.isi > 0)
+        assertEquals(kayu, p.stok(Sumber.KAYU))
+        maju(p, 30)
+        assertTrue(p.stok(Sumber.MAKANAN) > 100 + JenisBangunan.KEBUN.isi)
     }
 
     @Test fun pembangunLangsungMenggarapLadang() {
