@@ -15,7 +15,8 @@ import id.aon.inti.Peta
 
 class TampilanPeta(
     context: Context,
-    private val mainkan: () -> Unit,
+    private val lanjutkan: () -> Unit,
+    private val baru: () -> Unit,
     private val pengaturan: () -> Unit,
 ) : View(context) {
     private val peta = Peta.nusantara()
@@ -23,7 +24,15 @@ class TampilanPeta(
     private val dp = resources.displayMetrics.density
     private val lukis = Lukis(dp)
     private val tombol = RectF()
+    private val tombolLanjut = RectF()
     private val tombolAtur = RectF()
+    /** Keterangan permainan yang bisa dilanjutkan; null bila tidak ada. */
+    var lanjutan: String? = null
+        set(nilai) {
+            field = nilai
+            tombolLanjut.setEmpty()
+            invalidate()
+        }
     private var awal: FloatArray? = null
     private var sudahDiatur = false
     private var atasAman = 0f
@@ -47,8 +56,12 @@ class TampilanPeta(
             return true
         }
         override fun onSingleTapUp(e: MotionEvent): Boolean {
+            if (lanjutan != null && tombolLanjut.contains(e.x, e.y)) {
+                lanjutkan()
+                return true
+            }
             if (tombol.contains(e.x, e.y)) {
-                mainkan()
+                baru()
                 return true
             }
             if (tombolAtur.contains(e.x, e.y)) {
@@ -111,11 +124,20 @@ class TampilanPeta(
         c.drawRoundRect(tombol, 12 * dp, 12 * dp, lukis.cat)
         lukis.tulisan.textSize = 16 * dp
         lukis.tulisan.color = Color.WHITE
-        c.drawText("Mainkan wilayah Sumatera", tombol.centerX(), tombol.centerY() + 6 * dp, lukis.tulisan)
+        c.drawText(if (lanjutan == null) "Mainkan wilayah Sumatera" else "Permainan baru", tombol.centerX(), tombol.centerY() + 6 * dp, lukis.tulisan)
 
         tombolAtur.set((width - l) / 2, height - 136 * dp, (width + l) / 2, height - 92 * dp)
         lukis.cat.color = Color.argb(200, 0, 0, 0)
         c.drawRoundRect(tombolAtur, 12 * dp, 12 * dp, lukis.cat)
         c.drawText("Pengaturan", tombolAtur.centerX(), tombolAtur.centerY() + 6 * dp, lukis.tulisan)
+
+        val keterangan = lanjutan ?: return
+        tombolLanjut.set((width - l) / 2, height - 200 * dp, (width + l) / 2, height - 148 * dp)
+        lukis.cat.color = Color.rgb(46, 125, 80)
+        c.drawRoundRect(tombolLanjut, 12 * dp, 12 * dp, lukis.cat)
+        lukis.tulisan.textSize = 16 * dp
+        c.drawText("Lanjutkan permainan", tombolLanjut.centerX(), tombolLanjut.top + 23 * dp, lukis.tulisan)
+        lukis.tulisan.textSize = 11 * dp
+        c.drawText(keterangan, tombolLanjut.centerX(), tombolLanjut.top + 41 * dp, lukis.tulisan)
     }
 }

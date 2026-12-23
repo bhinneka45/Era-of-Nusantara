@@ -65,6 +65,21 @@ class Bangunan(
     val latihan get() = Latihan.values().firstOrNull { it.tempat == jenis }
 }
 
+/** Zaman diteliti di candi; tiap naik, warga bekerja lebih cepat dan unit lebih kuat. */
+enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Float) {
+    WANUA("Wanua", 0, 0, 0f),
+    KEDATUAN("Kedatuan", 300, 100, 40f),
+    KEMAHARAJAAN("Kemaharajaan", 600, 300, 60f);
+
+    /** Pengali kecepatan mengumpulkan, bertani, dan membangun. */
+    val lajuKerja get() = 1f + 0.2f * ordinal
+}
+
+/** Hal yang baru terjadi dan perlu terdengar. */
+enum class Bunyi { TEBANG, TAMBANG, PETIK, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH }
+
+class Kejadian(val bunyi: Bunyi, val x: Float, val y: Float, val pihak: Int)
+
 /** Unit yang gugur, tampak sebentar lalu hilang. */
 class Jenazah(val x: Float, val y: Float, val pihak: Int, val arah: Int) {
     var sisa = Permainan.DETIK_JENAZAH
@@ -72,8 +87,10 @@ class Jenazah(val x: Float, val y: Float, val pihak: Int, val arah: Int) {
 }
 
 class Warga(var x: Float, var y: Float, val prajurit: Boolean = false, val pihak: Int = PEMAIN) {
-    val nyawaPenuh get() = if (prajurit) 60 else 25
-    val daya get() = if (prajurit) 8 else 2
+    /** Nomor zaman kerajaannya; menentukan nyawa dan daya serang. */
+    internal var tingkat = 0
+    val nyawaPenuh get() = if (prajurit) 60 + 20 * tingkat else 25 + 5 * tingkat
+    val daya get() = if (prajurit) 8 + 3 * tingkat else 2 + tingkat
     var nyawa = nyawaPenuh
         internal set
     /** Sisa waktu kedip sesudah terkena pukulan, untuk tampilan. */
@@ -142,6 +159,9 @@ internal class Pihak(val nomor: Int, val kerajaan: Kerajaan) {
     val gedung = ArrayList<Bangunan>()
     val stok = IntArray(Sumber.values().size)
     val candi get() = gedung[0]
+    var zaman = Zaman.WANUA
+    /** Detik penelitian zaman berikutnya; kurang dari nol bila tidak sedang diteliti. */
+    var naik = -1f
 
     /** Ibu kota menampung [Permainan.KAPASITAS_AWAL]; tiap rumah yang didirikan menambah. */
     val kapasitas get() = minOf(
@@ -229,6 +249,78 @@ class Permainan(
     val jenazah: List<Jenazah> get() = gugur
 
     fun stok(s: Sumber) = if (sumberTakTerbatas) STOK_CHEAT else saya.stok[s.ordinal]
+
+    val zaman get() = saya.zaman
+    val zamanLawan get() = dia.zaman
+    val sedangNaikZaman get() = saya.naik >= 0f
+    /** 0..1 selama penelitian zaman berlangsung. */
+    val kemajuanZaman get() = zamanBerikut(saya)?.let { saya.naik.coerceAtLeast(0f) / it.lama } ?: 0f
+    val zamanBerikutnya get() = zamanBerikut(saya)
+
+    private fun zamanBerikut(s: Pihak) = Zaman.values().getOrNull(s.zaman.ordinal + 1)
+
+    /** null bila bisa mulai naik zaman; selain itu alasannya. */
+    fun alasanTidakBisaNaik(): String? = alasanTidakBisaNaik(saya)
+
+    private fun alasanTidakBisaNaik(s: Pihak): String? {
+        val z = zamanBerikut(s) ?: return "Sudah zaman tertinggi"
+        return when {
+            s.naik >= 0f -> "Sedang menuju Zaman ${z.nama}"
+            punya(s, Sumber.MAKANAN) < z.makanan -> "Makanan kurang (perlu ${z.makanan})"
+            punya(s, Sumber.EMAS) < z.emas -> "Emas kurang (perlu ${z.emas})"
+            else -> null
+        }
+    }
+
+    fun naikZaman(): Boolean = naikZaman(saya)
+
+    internal fun naikZaman(s: Pihak): Boolean {
+        if (hasil != null || alasanTidakBisaNaik(s) != null) return false
+        val z = zamanBerikut(s)!!
+        bayar(s, Sumber.MAKANAN, z.makanan)
+        bayar(s, Sumber.EMAS, z.emas)
+        s.naik = 0f
+        return true
+    }
+
+    private fun majukanZaman(detik: Float) {
+        for (s in pihak) {
+            val z = zamanBerikut(s) ?: continue
+            if (s.naik < 0f) continue
+            s.naik += detik
+            if (s.naik < z.lama) continue
+            s.naik = -1f
+            s.zaman = z
+            catat(Bunyi.ZAMAN, s.candi.x.toFloat(), s.candi.y.toFloat(), s.nomor)
+        }
+    }
+
+    /** Unit lama maupun baru mengikuti zaman kerajaannya; nyawanya bertambah sebesar kenaikan. */
+    private fun samakanTingkat() {
+        for (s in pihak) for (w in s.unit) if (w.tingkat != s.zaman.ordinal) {
+            val lama = w.nyawaPenuh
+            w.tingkat = s.zaman.ordinal
+            w.nyawa += w.nyawaPenuh - lama
+        }
+    }
+
+    private val baruTerjadi = ArrayList<Kejadian>()
+    /** Kejadian pada [perbarui] terakhir, untuk suara. */
+    val kejadian: List<Kejadian> get() = baruTerjadi
+
+    private fun catat(bunyi: Bunyi, x: Float, y: Float, pihak: Int) {
+        baruTerjadi.add(Kejadian(bunyi, x, y, pihak))
+    }
+
+    /** Catat bunyi kerja tiap kali [w] melewati satu [selang] waktu kerja. */
+    private fun ketukan(w: Warga, sebelum: Float, selang: Float, bunyi: Bunyi) {
+        if ((w.lamaKerja / selang).toInt() > (sebelum / selang).toInt()) catat(bunyi, w.x, w.y, w.pihak)
+    }
+
+    private fun peringatkan(x: Float, y: Float) {
+        if (diserang <= 0f) catat(Bunyi.DISERANG, x, y, PEMAIN)
+        diserang = DETIK_PERINGATAN
+    }
 
     /** Cheat: semua biaya tidak memotong stok. */
     var sumberTakTerbatas = false
@@ -491,6 +583,7 @@ class Permainan(
             s.unit.add(Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l == Latihan.PRAJURIT, s.nomor))
             b.antrean--
             b.lamaLatih = 0f
+            catat(Bunyi.UNIT_JADI, b.x.toFloat(), b.y.toFloat(), s.nomor)
         }
     }
 
@@ -659,9 +752,13 @@ class Permainan(
         }
         w.membangun = true
         w.arah = arahKe(b.x + 0.5f - w.x, b.y + 0.5f - w.y)
-        w.lamaKerja += detik
-        b.kemajuan = minOf(b.jenis.lamaBangun, b.kemajuan + detik)
+        val kerja = detik * pihak[w.pihak].zaman.lajuKerja
+        val tadi = w.lamaKerja
+        w.lamaKerja += kerja
+        ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
+        b.kemajuan = minOf(b.jenis.lamaBangun, b.kemajuan + kerja)
         if (b.selesai) {
+            catat(Bunyi.BANGUNAN_SELESAI, b.x.toFloat(), b.y.toFloat(), b.pihak)
             w.proyek = null
             w.membangun = false
             // Pembangun kebun, sawah, atau peternakan langsung menggarapnya.
@@ -708,7 +805,13 @@ class Permainan(
         w.bekerja = true
         w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
         val sebelum = (w.lamaKerja / DETIK_PER_SATUAN).toInt()
-        w.lamaKerja += detik
+        val tadi = w.lamaKerja
+        w.lamaKerja += detik * pihak[w.pihak].zaman.lajuKerja
+        ketukan(w, tadi, DETIK_PER_SATUAN, when (jenis) {
+            Sumber.KAYU -> Bunyi.TEBANG
+            Sumber.MAKANAN -> Bunyi.PETIK
+            else -> Bunyi.TAMBANG
+        })
         if ((w.lamaKerja / DETIK_PER_SATUAN).toInt() > sebelum && peta.ambil(x, y)) {
             w.jenisMuatan = jenis
             w.muatan++
@@ -729,7 +832,9 @@ class Permainan(
         w.bekerja = true
         val per = DETIK_PER_SATUAN / b.jenis.panen
         val sebelum = (w.lamaKerja / per).toInt()
-        w.lamaKerja += detik
+        val tadi = w.lamaKerja
+        w.lamaKerja += detik * pihak[w.pihak].zaman.lajuKerja
+        ketukan(w, tadi, per, Bunyi.PETIK)
         if ((w.lamaKerja / per).toInt() > sebelum) {
             w.jenisMuatan = Sumber.MAKANAN
             w.muatan++
@@ -762,6 +867,7 @@ class Permainan(
     private fun arahKe(dx: Float, dy: Float) = (kotlin.math.atan2(dy, dx) / (Math.PI / 4)).roundToInt().mod(8)
 
     fun perbarui(detik: Float) {
+        baruTerjadi.clear()
         if (hasil != null) return
         waktu += detik
         diserang = maxOf(0f, diserang - detik)
@@ -771,6 +877,8 @@ class Permainan(
         for (s in pihak) s.unit.removeAll { it.nyawa <= 0 }
         majukanLatihan(detik)
         majukanIsiUlang(detik)
+        majukanZaman(detik)
+        samakanTingkat()
         tumbuh(detik)
         komputer?.pikir(detik)
     }
@@ -876,12 +984,14 @@ class Permainan(
 
     private fun lukai(korban: Warga, penyerang: Warga) {
         if (korban.nyawa <= 0) return
-        if (korban.pihak == PEMAIN) diserang = DETIK_PERINGATAN
+        if (korban.pihak == PEMAIN) peringatkan(korban.x, korban.y)
+        catat(Bunyi.PUKUL, korban.x, korban.y, korban.pihak)
         korban.kena = DETIK_KEDIP
         korban.nyawa -= penyerang.daya
         if (korban.nyawa <= 0) {
             korban.jalur.clear()
             gugur.add(Jenazah(korban.x, korban.y, korban.pihak, korban.arah))
+            catat(Bunyi.GUGUR, korban.x, korban.y, korban.pihak)
             return
         }
         // Balas: lawan selalu; unit pemain hanya bila tidak sedang diperintah mengerjakan hal lain.
@@ -892,7 +1002,8 @@ class Permainan(
 
     private fun gempur(b: Bangunan, penyerang: Warga) {
         if (b.runtuh) return
-        if (b.pihak == PEMAIN) diserang = DETIK_PERINGATAN
+        if (b.pihak == PEMAIN) peringatkan(b.x.toFloat(), b.y.toFloat())
+        catat(Bunyi.PUKUL, b.x.toFloat(), b.y.toFloat(), b.pihak)
         b.nyawa = maxOf(0, b.nyawa - penyerang.daya)
         if (b.pihak == MUSUH) panggil(b.x + 0.5f, b.y + 0.5f, penyerang)
         if (b.runtuh) runtuhkan(b)
@@ -903,7 +1014,11 @@ class Permainan(
         pencari.hitungDaratan()
         b.antrean = 0
         b.sedangDiisi = false
-        if (b.jenis == JenisBangunan.CANDI && hasil == null) hasil = 1 - b.pihak
+        catat(Bunyi.ROBOH, b.x.toFloat(), b.y.toFloat(), b.pihak)
+        if (b.jenis == JenisBangunan.CANDI && hasil == null) {
+            hasil = 1 - b.pihak
+            catat(if (hasil == PEMAIN) Bunyi.MENANG else Bunyi.KALAH, b.x.toFloat(), b.y.toFloat(), PEMAIN)
+        }
     }
 
     /** Prajurit lawan di sekitar (x, y) datang membantu. */
@@ -956,6 +1071,7 @@ class Permainan(
         for (s in pihak) {
             val lawan = pihak[1 - s.nomor]
             s.stok.forEach { tulis(it) }
+            tulis(s.zaman.ordinal, s.naik)
             tulis(s.gedung.size)
             for (b in s.gedung) tulis(
                 b.jenis.ordinal, b.x, b.y, b.kemajuan, b.antrean, b.lamaLatih,
@@ -970,7 +1086,10 @@ class Permainan(
                 w.ladang?.let { s.gedung.indexOf(it) } ?: -1, w.posX, w.posY, if (w.menyerbu) 1 else 0,
             )
         }
-        for ((p, n) in peta.perubahan()) tulis(p, n)
+        val perubahan = peta.perubahan()
+        tulis(perubahan.size)
+        for ((p, n) in perubahan) tulis(p, n)
+        for ((p, detik) in peta.waktuTunas()) tulis(p, detik)
         return data.toFloatArray()
     }
 
@@ -991,6 +1110,8 @@ class Permainan(
         val sasaran = ArrayList<Triple<Warga, Int, Int>>()
         for (s in pihak) {
             for (k in s.stok.indices) s.stok[k] = angka()
+            s.zaman = Zaman.values()[angka()]
+            s.naik = baca()
             val jumlahGedung = angka()
             for (k in 0 until jumlahGedung) {
                 val jenis = jenisBangunan[angka()]
@@ -1010,6 +1131,7 @@ class Permainan(
             repeat(angka()) {
                 val prajurit = angka() == 1
                 val w = Warga(baca(), baca(), prajurit, s.nomor)
+                w.tingkat = s.zaman.ordinal
                 w.muatan = angka()
                 w.jenisMuatan = sumber.getOrNull(angka())
                 w.tugas = sumber.getOrNull(angka())
@@ -1030,7 +1152,8 @@ class Permainan(
             w.incaran = pihak[1 - w.pihak].unit.getOrNull(u)
             w.incaranGedung = pihak[1 - w.pihak].gedung.getOrNull(g)
         }
-        while (i + 1 < data.size) peta.aturSisa(angka(), angka())
+        repeat(angka()) { peta.aturSisa(angka(), angka()) }
+        while (i + 1 < data.size) peta.aturWaktuTunas(angka(), baca())
         // Yang runtuh membuka petaknya dulu; yang masih berdiri (bisa di atas puing) menutupnya lagi.
         val semua = pihak.flatMap { it.gedung }
         for (b in semua) if (b.runtuh) peta.lepas(b.x, b.y, b.setengahX, b.setengahY)
@@ -1068,7 +1191,8 @@ class Permainan(
         const val KAPASITAS_MAKS = 50
         const val ANTREAN_MAKS = 5
         private const val JARI_CARI = 8
-        private const val VERSI_SIMPAN = 5
+        const val VERSI_SIMPAN = 7
+        private const val SELANG_PALU = 0.7f
         private const val JARI_KOMPUTER = 60
         const val DETIK_PERINGATAN = 5f
         const val DETIK_KEDIP = 0.2f

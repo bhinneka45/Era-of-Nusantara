@@ -1,6 +1,10 @@
 YANG BARU
 
 23 Desember 2026
+- Tiga zaman (Wanua, Kedatuan, Kemaharajaan): naik zaman di candi, unit lebih kuat dan warga lebih cepat. Lawan juga naik zaman.
+- Suara kerja dan pertempuran serta musik latar bergaya gamelan; bisa dimatikan lewat Menu.
+- Permainan tersimpan otomatis dan bisa dilanjutkan setelah aplikasi ditutup.
+- Menu jeda di dalam permainan: lanjutkan, simpan, permainan baru, keluar ke peta.
 - Lawan komputer: mengumpulkan, membangun, lalu menyerang bergelombang (paling cepat setelah 7 menit).
 - Pilih kerajaan: Sriwijaya atau Melayu.
 - Menang bila candi lawan roboh, kalah bila candi sendiri roboh.
