@@ -7,6 +7,7 @@ import android.graphics.LightingColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.os.SystemClock
 import android.view.Choreographer
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -19,6 +20,7 @@ import id.aon.inti.Bunyi
 import id.aon.inti.Kejadian
 import id.aon.inti.JenisBangunan
 import id.aon.inti.KameraIso
+import id.aon.inti.Kesulitan
 import id.aon.inti.Medan
 import id.aon.inti.PEMAIN
 import id.aon.inti.Permainan
@@ -43,13 +45,14 @@ class TampilanWilayah(
     private val gambar: Gambar,
     private val suara: Suara,
     pilihan: Int,
+    kesulitan: Kesulitan,
     private val menu: () -> Unit,
     private val keluar: () -> Unit,
     private val mainLagi: () -> Unit,
 ) : View(context) {
-    private enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, DUA, TOMBOL }
+    private enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, DUA, TOMBOL, MINIMAP }
 
-    val permainan = Permainan(Sumatera.buat(), pilihan = pilihan, cerdas = true)
+    val permainan = Permainan(Sumatera.buat(), pilihan = pilihan, cerdas = true, kesulitan = kesulitan)
     private val peta = permainan.peta
     private val kamera = KameraIso(peta.lebar, peta.tinggi)
     private val rupaSaya = gambar.rupa(permainan.kerajaan.nama)
@@ -65,6 +68,8 @@ class TampilanWilayah(
     private val jalurTapak = Path()
     private val dp = resources.displayMetrics.density
     private val lukis = Lukis(dp)
+    private val minimap = Minimap(permainan, dp, lukis)
+    private val riak = Riak(dp)
     private val geserMin = ViewConfiguration.get(context).scaledTouchSlop
 
     private var sentuhan = Sentuhan.TIDAK
@@ -128,7 +133,11 @@ class TampilanWilayah(
     private fun dengar(k: Kejadian) {
         val milikku = k.pihak == PEMAIN
         when (k.bunyi) {
-            Bunyi.DISERANG, Bunyi.MENANG, Bunyi.KALAH -> suara.bunyikan(k.bunyi)
+            Bunyi.DISERANG -> {
+                suara.bunyikan(k.bunyi)
+                minimap.diserang(k.x, k.y)
+            }
+            Bunyi.MENANG, Bunyi.KALAH -> suara.bunyikan(k.bunyi)
             Bunyi.BANGUNAN_SELESAI, Bunyi.UNIT_JADI -> if (milikku) suara.bunyikan(k.bunyi)
             Bunyi.ZAMAN -> {
                 suara.bunyikan(k.bunyi)
@@ -238,7 +247,10 @@ class TampilanWilayah(
                 awalX = e.x; awalY = e.y; kiniX = e.x; kiniY = e.y
                 val t = tombol.indexOfFirst { it.contains(e.x, e.y) }
                 aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) }
-                if (t >= 0 || aksiDitekan != null) {
+                if (t < 0 && aksiDitekan == null && minimap.kotak.contains(e.x, e.y)) {
+                    sentuhan = Sentuhan.MINIMAP
+                    minimap.pindah(e.x, e.y, kamera)
+                } else if (t >= 0 || aksiDitekan != null) {
                     sentuhan = Sentuhan.TOMBOL
                 } else {
                     sentuhan = Sentuhan.TUNGGU
@@ -266,6 +278,7 @@ class TampilanWilayah(
                     }
                 }
                 if (sentuhan == Sentuhan.GESER || sentuhan == Sentuhan.DUA) kamera.geser(x - kiniX, y - kiniY)
+                if (sentuhan == Sentuhan.MINIMAP) minimap.pindah(x, y, kamera)
                 kiniX = x; kiniY = y
             }
             MotionEvent.ACTION_UP -> {
@@ -575,6 +588,8 @@ class TampilanWilayah(
             gambarHasil(c, pemenang == PEMAIN)
             return
         }
+        minimap.atur(width - 8 * dp, atasAman + 104 * dp)
+        minimap.gambar(c, kamera, width, height)
         if (permainan.diserang > 0f) gambarPeringatan(c)
         gambarTombol(c)
     }
@@ -582,10 +597,10 @@ class TampilanWilayah(
     private fun gambarPeringatan(c: Canvas) {
         val atas = atasAman + 104 * dp
         lukis.cat.color = Color.argb(210, 170, 40, 30)
-        c.drawRoundRect(width / 2f - 90 * dp, atas, width / 2f + 90 * dp, atas + 28 * dp, 8 * dp, 8 * dp, lukis.cat)
+        c.drawRoundRect(8 * dp, atas, 148 * dp, atas + 28 * dp, 8 * dp, 8 * dp, lukis.cat)
         lukis.tulisan.textSize = 14 * dp
         lukis.tulisan.color = Color.WHITE
-        c.drawText("Kita diserang!", width / 2f, atas + 19 * dp, lukis.tulisan)
+        c.drawText("Kita diserang!", 78 * dp, atas + 19 * dp, lukis.tulisan)
     }
 
     private fun gambarHasil(c: Canvas, menang: Boolean) {
@@ -677,6 +692,26 @@ class TampilanWilayah(
         val dAkhir = (tengahD + height / sk + 11).toInt().coerceAtMost(peta.lebar + peta.tinggi - 2)
         val sAwal = tengahS - width / 2f / sk - 5
         val sAkhir = tengahS + width / 2f / sk + 5
+
+        // Riak di laut dan sungai.
+        val jam = SystemClock.uptimeMillis()
+        for (d in dAwal..dAkhir) {
+            val xAwal = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
+            val xAkhir = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
+            for (x in xAwal..xAkhir) {
+                val y = d - x
+                val m = peta.medan(x, y)
+                if (m != Medan.LAUT && m != Medan.SUNGAI) continue
+                val acak = Peta.acak(x + 3, y + 5)
+                if (m == Medan.LAUT && acak % 3 != 0) continue
+                val dx = 0.3f + (acak / 100 % 5) * 0.1f
+                riak.tambah(
+                    kamera.keLayarX(x + dx, y + 0.5f), kamera.keLayarY(x + dx, y + 0.5f),
+                    acak, jam, sk * 0.22f, sk * 0.35f,
+                )
+            }
+        }
+        riak.gambar(c)
 
         // Ladang rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
         val semuaGedung = permainan.bangunan + permainan.bangunanMusuh

@@ -1,9 +1,12 @@
 package id.aon.game
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.RectF
+import android.os.SystemClock
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -23,6 +26,10 @@ class TampilanPeta(
     private val kamera = Kamera(peta.lebar, peta.tinggi)
     private val dp = resources.displayMetrics.density
     private val lukis = Lukis(dp)
+    private val riak = Riak(dp)
+    private val lukisanPeta = context.assets.open("gambar/nusantara.png").use { BitmapFactory.decodeStream(it)!! }
+    private val catPeta = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
+    private val bidang = RectF()
     private val tombol = RectF()
     private val tombolLanjut = RectF()
     private val tombolAtur = RectF()
@@ -92,11 +99,11 @@ class TampilanPeta(
     fun pulihkan(data: FloatArray) { awal = data }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        kamera.aturLayar(w.toFloat(), h.toFloat(), 64 * dp)
+        kamera.aturLayar(w.toFloat(), h.toFloat(), 28 * dp)
         if (!sudahDiatur && w > 0 && h > 0) {
             val a = awal
             if (a != null) kamera.atur(a[0], a[1], a[2])
-            else Peta.KERAJAAN.first { it.nama == "Majapahit" }.let { kamera.atur(it.x, it.y, 20 * dp) }
+            else Peta.KERAJAAN.first { it.nama == "Majapahit" }.let { kamera.atur(it.x, it.y, 14 * dp) }
             sudahDiatur = true
         }
     }
@@ -113,9 +120,33 @@ class TampilanPeta(
         return true
     }
 
+    /** Riak hanya di laut lepas, jauh dari garis pantai. */
+    private fun gambarRiak(c: Canvas, jam: Long) {
+        val x0 = kamera.kePetaX(0f).toInt().coerceAtLeast(0)
+        val x1 = kamera.kePetaX(width.toFloat()).toInt().coerceAtMost(peta.lebar - 1)
+        val y0 = kamera.kePetaY(0f).toInt().coerceAtLeast(0)
+        val y1 = kamera.kePetaY(height.toFloat()).toInt().coerceAtMost(peta.tinggi - 1)
+        val jarang = if (kamera.skala < 9 * dp) 13 else 5
+        for (y in y0..y1) for (x in x0..x1) {
+            val acak = Peta.acak(x + 3, y + 5)
+            if (acak % jarang != 0 || peta.medan(x, y) != Medan.LAUT) continue
+            if (peta.medan(x - 1, y) != Medan.LAUT || peta.medan(x + 1, y) != Medan.LAUT) continue
+            riak.tambah(
+                kamera.keLayarX(x + 0.5f), kamera.keLayarY(y + 0.5f),
+                acak / 7, jam, kamera.skala * 0.3f, kamera.skala * 0.4f,
+            )
+        }
+        riak.gambar(c)
+    }
+
     override fun onDraw(c: Canvas) {
-        lukis.medan(c, peta, kamera)
-        for (k in peta.kerajaan) lukis.kota(c, kamera, k.x, k.y, k.nama)
+        c.drawColor(Color.rgb(24, 78, 116))
+        bidang.set(kamera.keLayarX(0f), kamera.keLayarY(0f), kamera.keLayarX(peta.lebar.toFloat()), kamera.keLayarY(peta.tinggi.toFloat()))
+        c.drawBitmap(lukisanPeta, null, bidang, catPeta)
+        val jam = SystemClock.uptimeMillis()
+        gambarRiak(c, jam)
+        // Sriwijaya menandai wilayah yang sudah bisa dimainkan.
+        for (k in peta.kerajaan) lukis.kota(c, kamera, k.x, k.y, k.nama, k.nama == "Sriwijaya", jam)
         lukis.kepala(c, atasAman, "Age of Nusantara", pesan)
 
         val l = minOf(280 * dp, width - 32 * dp)
@@ -130,6 +161,9 @@ class TampilanPeta(
         lukis.cat.color = Color.argb(200, 0, 0, 0)
         c.drawRoundRect(tombolAtur, 12 * dp, 12 * dp, lukis.cat)
         c.drawText("Pengaturan", tombolAtur.centerX(), tombolAtur.centerY() + 6 * dp, lukis.tulisan)
+
+        // Air dan penanda terus bergerak selama layar ini tampak.
+        postInvalidateDelayed(80L)
 
         val keterangan = lanjutan ?: return
         tombolLanjut.set((width - l) / 2, height - 200 * dp, (width + l) / 2, height - 148 * dp)

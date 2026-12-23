@@ -19,10 +19,10 @@ Status: 6a sampai 6c selesai, build PR berhasil (run 55). Digabung atas persetuj
 ## Sedang dikerjakan: tahap 7 (minimap, air, tingkat kesulitan, peta Nusantara)
 Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara (dipegang sesi `01HjhGdT`, cabang `suara-asli`). Jangan gabungkan tanpa persetujuan pemilik.
 
-- [ ] Tingkat kesulitan lawan: Mudah, Sedang, Sulit; dipilih saat permainan baru, ikut tersimpan
-- [ ] Minimap di layar wilayah: medan, bangunan, unit, kotak pandangan; ketuk untuk pindah
-- [ ] Animasi air (laut dan sungai)
-- [ ] Grafis layar peta Nusantara
+- [x] Tingkat kesulitan lawan: Mudah, Sedang, Sulit; dipilih saat permainan baru, ikut tersimpan
+- [x] Minimap di layar wilayah: medan, bangunan, unit, kotak pandangan; ketuk untuk pindah
+- [x] Animasi air (laut dan sungai)
+- [x] Grafis layar peta Nusantara
 - [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 

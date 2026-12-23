@@ -1,6 +1,10 @@
 YANG BARU
 
 23 Desember 2026
+- Pilih tingkat kesulitan lawan: Mudah, Sedang, Sulit.
+- Minimap di pojok kanan atas: ketuk untuk pindah, lingkaran merah menandai serangan.
+- Air laut dan sungai kini bergerak.
+- Peta Nusantara digambar ulang.
 - Tiga zaman (Wanua, Kedatuan, Kemaharajaan): naik zaman di candi, unit lebih kuat dan warga lebih cepat. Lawan juga naik zaman.
 - Suara kerja dan pertempuran serta musik latar bergaya gamelan; bisa dimatikan lewat Menu.
 - Permainan tersimpan otomatis dan bisa dilanjutkan setelah aplikasi ditutup.

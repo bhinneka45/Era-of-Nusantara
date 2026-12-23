@@ -8,6 +8,7 @@ import android.os.Looper
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.os.Build
+import id.aon.inti.Kesulitan
 import id.aon.inti.Sumatera
 
 class MainActivity : Activity() {
@@ -60,8 +61,8 @@ class MainActivity : Activity() {
         window.attributes = window.attributes.apply { preferredDisplayModeId = terbaik.modeId }
     }
 
-    private fun buatWilayah(pilihan: Int) = TampilanWilayah(
-        this, gambar, suara, pilihan,
+    private fun buatWilayah(pilihan: Int, kesulitan: Kesulitan) = TampilanWilayah(
+        this, gambar, suara, pilihan, kesulitan,
         menu = { bukaMenu() }, keluar = { bukaNusantara() }, mainLagi = { pilihKerajaan() },
     )
 
@@ -69,7 +70,7 @@ class MainActivity : Activity() {
     private fun muatWilayah(): TampilanWilayah? {
         wilayah?.let { return it }
         val isi = simpanan.baca() ?: return null
-        return buatWilayah(isi.pilihan).also {
+        return buatWilayah(isi.pilihan, isi.kesulitan).also {
             it.pulihkan(isi.kamera + isi.data)
             wilayah = it
         }
@@ -142,9 +143,20 @@ class MainActivity : Activity() {
         val adaLama = judulLanjutan() != null
         AlertDialog.Builder(this)
             .setTitle(if (adaLama) "Kerajaan baru (simpanan lama diganti)" else "Pilih kerajaan")
-            .setItems(nama) { _, i ->
+            .setItems(nama) { _, i -> pilihKesulitan(i) }
+            .setNegativeButton("Batal") { _, _ -> wilayah?.dijeda = false }
+            .setOnCancelListener { wilayah?.dijeda = false }
+            .show()
+    }
+
+    private fun pilihKesulitan(pilihan: Int) {
+        val tingkat = arrayOf(Kesulitan.MUDAH, Kesulitan.SEDANG, Kesulitan.SULIT)
+        val isi = tingkat.map { "${it.nama} (serangan pertama setelah ${(it.seranganPertama / 60).toInt()} menit)" }
+        AlertDialog.Builder(this)
+            .setTitle("Tingkat kesulitan")
+            .setItems(isi.toTypedArray()) { _, i ->
                 simpanan.hapus()
-                bukaWilayah(buatWilayah(i).also { wilayah = it })
+                bukaWilayah(buatWilayah(pilihan, tingkat[i]).also { wilayah = it })
             }
             .setNegativeButton("Batal") { _, _ -> wilayah?.dijeda = false }
             .setOnCancelListener { wilayah?.dijeda = false }
@@ -156,13 +168,14 @@ class MainActivity : Activity() {
         val layar = wilayah
         if (layar != null) {
             val p = layar.permainan
-            return if (p.hasil == null && p.waktu > 0f) keterangan(p.kerajaan.nama, p.waktu) else null
+            return if (p.hasil == null && p.waktu > 0f) keterangan(p.kerajaan.nama, p.kesulitan, p.waktu) else null
         }
         val isi = simpanan.baca() ?: return null
-        return keterangan(Sumatera.buat().kerajaan[isi.pilihan].nama, isi.waktu)
+        return keterangan(Sumatera.buat().kerajaan[isi.pilihan].nama, isi.kesulitan, isi.waktu)
     }
 
-    private fun keterangan(kerajaan: String, detik: Float) = "$kerajaan, ${(detik / 60).toInt()} menit"
+    private fun keterangan(kerajaan: String, kesulitan: Kesulitan, detik: Float) =
+        "$kerajaan, ${kesulitan.nama}, ${(detik / 60).toInt()} menit"
 
     private fun bukaNusantara() {
         diWilayah = false
