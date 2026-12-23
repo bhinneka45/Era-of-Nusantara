@@ -29,7 +29,7 @@ import kotlin.concurrent.thread
 class Pengaturan(private val layar: Activity, private val permainan: () -> Permainan?) {
     private companion object {
         const val RILIS = "https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji"
-        const val KREDIT = "Rekaman gamelan: Digitopia, Casa da Música (Artistic License 2.0). " +
+        const val KREDIT = "Rekaman gong kecil: Digitopia, Casa da Música (Artistic License 2.0). " +
             "Alat musik dan efek suara lain: rekaman CC0 (VCSL, Kenney, dan kawan-kawan)."
         // Kode cheat permintaan pemilik; bukan rahasia keamanan.
         const val SANDI_CHEAT = "1234"
