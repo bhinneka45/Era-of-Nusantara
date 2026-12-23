@@ -59,6 +59,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Tambah minimap, animasi air bergerak, pilihan tingkat kesulitan lawan, dan perbaiki grafis peta Nusantara; jangan sentuh musik | Di `main` (PR #11), menunggu dicoba |
 | 2026-12-23 | Grafis lebih detail dan tidak buram; cari aset bebas lisensi dulu (pakai yang cocok), tanah berumput; bertahap | Disetujui; tahap 8a dikerjakan |
 | 2026-12-24 | Musik Melayu sudah cocok. Musik Sriwijaya jangan gamelan: kerajaan Sumatera berpusat di Sumatera Selatan, mestinya bernuansa Melayu | Dikerjakan di cabang `musik-sriwijaya` |
+| 2026-12-24 | Musik Sriwijaya: irama Melayu seperti kerajaan Melayu tapi lagunya beda, tanpa harmonika dan gema, ditambah alat musik zaman itu. Contoh versi 5 cocok, gabungkan ke `main` | Di `main` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
