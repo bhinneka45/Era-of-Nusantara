@@ -149,7 +149,8 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-r
 - [x] `inti/` dan uji
 - [x] Sprite ladang kosong
 - [x] `app/`
-- [ ] Build PR berhasil; catatan diperbarui
+- [x] Build PR berhasil (PR #6); catatan diperbarui
+- [ ] Digabung ke `main` (menunggu persetujuan pemilik)
 
 ## Rencana
 
