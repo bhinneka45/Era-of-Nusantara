@@ -158,9 +158,9 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-l
 
 - Ladang tidak lagi menghalangi jalan (tetap tidak bisa ditimpa bangunan); penggarap berdiri di petak dalam ladang.
 - Isi ulang gratis, lamanya tetap (kebun 20, sawah 25, peternakan 30 detik) selama ada yang mengurus; warga tampak mencangkul atau memberi pakan.
-- [ ] `inti/` dan uji
-- [ ] Teduhan peternakan sebagai gambar terpisah
-- [ ] `app/`
+- [x] `inti/` dan uji
+- [x] Teduhan peternakan sebagai gambar terpisah
+- [x] `app/`
 - [ ] Build PR berhasil; catatan diperbarui
 
 ## Rencana

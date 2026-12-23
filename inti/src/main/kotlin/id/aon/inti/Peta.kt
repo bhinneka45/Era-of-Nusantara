@@ -36,6 +36,12 @@ class Peta(
     fun tunasDi(x: Int, y: Int): Sumber? =
         if (x in 0 until lebar && y in 0 until tinggi) tunas[y * lebar + x]?.first else null
     private val tertutup = BooleanArray(lebar * tinggi)
+    /** Kebun, sawah, peternakan: tidak bisa ditimpa bangunan, tetapi bisa dimasuki. */
+    private val lahan = BooleanArray(lebar * tinggi)
+
+    internal fun tandaiLahan(x: Int, y: Int, setengahX: Int, setengahY: Int) {
+        for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) lahan[(y + dy) * lebar + x + dx] = true
+    }
 
     init { for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY) }
 
@@ -49,7 +55,8 @@ class Peta(
         for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) tertutup[(y + dy) * lebar + x + dx] = false
     }
 
-    fun adaBangunan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && tertutup[y * lebar + x]
+    fun adaBangunan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi &&
+        (tertutup[y * lebar + x] || lahan[y * lebar + x])
 
     fun medan(x: Int, y: Int): Medan =
         if (x in 0 until lebar && y in 0 until tinggi) petak[y * lebar + x] else Medan.LAUT
@@ -119,7 +126,7 @@ class Peta(
             val y = p / lebar
             when {
                 waktu > detik -> e.setValue(jenis to waktu - detik)
-                tertutup[p] || !lapang(x, y) -> e.setValue(jenis to JEDA_TUNAS)
+                adaBangunan(x, y) || !lapang(x, y) -> e.setValue(jenis to JEDA_TUNAS)
                 else -> {
                     iter.remove()
                     sisa.remove(p)
