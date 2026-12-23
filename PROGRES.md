@@ -140,6 +140,17 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4b-p
 
 Angka awal: semak tumbuh lagi 90 detik, pohon 150 detik. Kebun 40 kayu (laju 1x), sawah 70 kayu (1,4x), peternakan 100 kayu dan 20 batu (1,8x). Karena gunung tidak habis, gunung juga tidak bisa lagi dibuka menjadi jalan.
 
+## Sedang dikerjakan: revisi 4b (tahap 4c)
+Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-revisi`.
+
+- Tunas semak dan pohon: 420 detik.
+- Petak gunung (emas, batu): 2500, lalu habis dan terbuka jadi dataran.
+- Ladang punya persediaan (kebun 80, sawah 150, peternakan 250). Kosong: ketuk dengan warga terpilih untuk mengisi ulang (setengah biaya kayu, warga bekerja dulu), lalu panen lagi.
+- [ ] `inti/` dan uji
+- [ ] Sprite ladang kosong
+- [ ] `app/`
+- [ ] Build PR berhasil; catatan diperbarui
+
 ## Rencana
 
 ### Tahap 1: peta dan kamera
