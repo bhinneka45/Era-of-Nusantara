@@ -29,6 +29,8 @@ import kotlin.concurrent.thread
 class Pengaturan(private val layar: Activity, private val permainan: () -> Permainan?) {
     private companion object {
         const val RILIS = "https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji"
+        const val KREDIT = "Rekaman gamelan: Digitopia, Casa da Música (Artistic License 2.0). " +
+            "Alat musik dan efek suara lain: rekaman CC0 (VCSL, Kenney, dan kawan-kawan)."
         // Kode cheat permintaan pemilik; bukan rahasia keamanan.
         const val SANDI_CHEAT = "1234"
     }
@@ -47,7 +49,7 @@ class Pengaturan(private val layar: Activity, private val permainan: () -> Perma
     fun tampilkan() {
         dialog = AlertDialog.Builder(layar)
             .setTitle("Pengaturan")
-            .setMessage("Versi terpasang: build $terpasang\n\n$catatan")
+            .setMessage("Versi terpasang: build $terpasang\n\n$catatan\n\n$KREDIT")
             .setPositiveButton("Periksa pembaruan", null)
             .setNegativeButton("Tutup", null)
             .setNeutralButton("Cheat") { _, _ -> mintaSandi() }

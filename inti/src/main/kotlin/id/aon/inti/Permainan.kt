@@ -76,7 +76,7 @@ enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Fl
 }
 
 /** Hal yang baru terjadi dan perlu terdengar. */
-enum class Bunyi { TEBANG, TAMBANG, PETIK, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH }
+enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH }
 
 class Kejadian(val bunyi: Bunyi, val x: Float, val y: Float, val pihak: Int)
 
@@ -834,7 +834,7 @@ class Permainan(
         val sebelum = (w.lamaKerja / per).toInt()
         val tadi = w.lamaKerja
         w.lamaKerja += detik * pihak[w.pihak].zaman.lajuKerja
-        ketukan(w, tadi, per, Bunyi.PETIK)
+        ketukan(w, tadi, per, bunyiLadang(b))
         if ((w.lamaKerja / per).toInt() > sebelum) {
             w.jenisMuatan = Sumber.MAKANAN
             w.muatan++
@@ -847,10 +847,15 @@ class Permainan(
     private fun isiUlang(w: Warga, b: Bangunan, detik: Float) {
         w.bekerja = false
         w.membangun = true
+        val tadi = w.lamaKerja
         w.lamaKerja += detik
+        ketukan(w, tadi, SELANG_PALU, bunyiLadang(b))
         b.sedangDiisi = true
         b.diurus = true
     }
+
+    private fun bunyiLadang(b: Bangunan) =
+        if (b.jenis == JenisBangunan.PETERNAKAN) Bunyi.TERNAK else Bunyi.PETIK
 
     private fun majukanIsiUlang(detik: Float) {
         for (s in pihak) for (b in s.gedung) {
