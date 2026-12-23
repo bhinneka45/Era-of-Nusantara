@@ -197,7 +197,7 @@ class TampilanWilayah(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         if (w == 0 || h == 0) return
-        kamera.aturLayar(w.toFloat(), h.toFloat(), 16 * dp, 80 * dp)
+        kamera.aturLayar(w.toFloat(), h.toFloat(), 16 * dp, 64 * dp)
         if (!sudahDiatur) {
             val a = kameraAwal
             val kota = permainan.kerajaan
@@ -681,7 +681,7 @@ class TampilanWilayah(
     private fun gambarDunia(c: Canvas) {
         c.drawColor(Color.rgb(38, 104, 142))
         val sk = kamera.skala
-        val zoom = sk / 64f // sprite dibuat untuk petak selebar 128 piksel
+        val zoom = sk * 2 / Gambar.PETAK // dari piksel gambar ke layar
         // Masih ada potongan tanah yang belum dibuat: lanjutkan di bingkai berikutnya.
         if (tanah.gambar(c, kamera)) postInvalidateOnAnimation()
 
@@ -948,7 +948,7 @@ class TampilanWilayah(
     private fun sprite(c: Canvas, s: Gambar.Sprite, x: Float, y: Float, zoom: Float) {
         val kiri = kamera.keLayarX(x, y) - s.jangkarX * zoom
         val atas = kamera.keLayarY(x, y) - s.jangkarY * zoom
-        kotak.set(kiri, atas, kiri + s.bitmap.width * zoom, atas + s.bitmap.height * zoom)
+        kotak.set(kiri, atas, kiri + s.lebar * zoom, atas + s.tinggi * zoom)
         if (kotak.right < 0 || kotak.left > width || kotak.bottom < 0 || kotak.top > height) return
         c.drawBitmap(s.bitmap, null, kotak, catGambar)
     }

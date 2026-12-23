@@ -14,11 +14,14 @@ import kotlin.math.floor
 
 /**
  * Tanah disimpan sebagai potongan gambar, sehingga ratusan petak tidak digambar ulang tiap bingkai.
- * Koordinat "dunia" = piksel pada ukuran asli sprite (petak selebar 128).
+ * Koordinat "dunia" = petak selebar 128. Saat kamera dekat, potongan dibuat dua kali lebih rapat supaya tajam.
  */
 class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
     private companion object {
+        /** Sisi bitmap potongan, dalam piksel. */
         const val SISI = 512
+        /** Di atas zoom ini potongan dibuat dengan kerapatan 2. */
+        const val AMBANG_TAJAM = 1.1f
         /** Potongan baru per bingkai; sisanya digambar langsung dulu supaya tidak tersendat. */
         const val JATAH = 2
         val SISI_X = intArrayOf(-1, 1, 0, 0) // urutan sama dengan Gambar.tepi: xm, xp, ym, yp
@@ -43,7 +46,8 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
     private val kotak = RectF()
     private val tujuan = RectF()
 
-    private fun kunci(i: Int, j: Int) = (i.toLong() shl 32) or (j.toLong() and 0xffffffffL)
+    private fun kunci(rapat: Int, i: Int, j: Int) =
+        (rapat.toLong() shl 48) or ((i.toLong() and 0xffffffL) shl 24) or (j.toLong() and 0xffffffL)
 
     /** Gambar tanah ke layar. Mengembalikan true bila masih ada potongan yang perlu dibuat. */
     fun gambar(c: Canvas, kamera: KameraIso): Boolean {
@@ -53,18 +57,20 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
         val nolX = kamera.keLayarX(0f, 0f)
         val nolY = kamera.keLayarY(0f, 0f)
         var jatah = JATAH
+        val rapat = if (zoom > AMBANG_TAJAM) 2 else 1
+        val sisi = SISI / rapat // luas dunia yang dimuat satu potongan
         var kurang = false
-        for (j in floor(-nolY / zoom / SISI).toInt()..floor((c.height - nolY) / zoom / SISI).toInt()) {
-            for (i in floor(-nolX / zoom / SISI).toInt()..floor((c.width - nolX) / zoom / SISI).toInt()) {
+        for (j in floor(-nolY / zoom / sisi).toInt()..floor((c.height - nolY) / zoom / sisi).toInt()) {
+            for (i in floor(-nolX / zoom / sisi).toInt()..floor((c.width - nolX) / zoom / sisi).toInt()) {
                 tujuan.set(
-                    nolX + i * SISI * zoom, nolY + j * SISI * zoom,
-                    nolX + (i + 1) * SISI * zoom, nolY + (j + 1) * SISI * zoom,
+                    nolX + i * sisi * zoom, nolY + j * sisi * zoom,
+                    nolX + (i + 1) * sisi * zoom, nolY + (j + 1) * sisi * zoom,
                 )
-                var potongan = simpanan[kunci(i, j)]
+                var potongan = simpanan[kunci(rapat, i, j)]
                 if (potongan == null && jatah > 0) {
                     jatah--
-                    potongan = buat(i, j)
-                    simpanan.put(kunci(i, j), potongan)
+                    potongan = buat(rapat, i, j)
+                    simpanan.put(kunci(rapat, i, j), potongan)
                 }
                 if (potongan != null) {
                     c.drawBitmap(potongan, null, tujuan, cat)
@@ -74,7 +80,7 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
                     c.clipRect(tujuan)
                     c.translate(nolX, nolY)
                     c.scale(zoom, zoom)
-                    petakDalam(c, i * SISI, j * SISI)
+                    petakDalam(c, i * sisi, j * sisi, sisi)
                     c.restore()
                 }
             }
@@ -82,27 +88,58 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
         return kurang
     }
 
-    private fun buat(i: Int, j: Int): Bitmap {
+    private fun buat(rapat: Int, i: Int, j: Int): Bitmap {
         val hasil = Bitmap.createBitmap(SISI, SISI, Bitmap.Config.RGB_565)
         val c = Canvas(hasil)
         c.drawColor(LAUT)
-        c.translate(-i * SISI.toFloat(), -j * SISI.toFloat())
-        petakDalam(c, i * SISI, j * SISI)
+        val sisi = SISI / rapat
+        c.scale(rapat.toFloat(), rapat.toFloat())
+        c.translate(-i * sisi.toFloat(), -j * sisi.toFloat())
+        petakDalam(c, i * sisi, j * sisi, sisi)
         return hasil
     }
 
     /** Gambar semua petak yang menyentuh persegi dunia mulai (kiri, atas), dari belakang ke depan. */
-    private fun petakDalam(c: Canvas, kiri: Int, atas: Int) {
+    private fun petakDalam(c: Canvas, kiri: Int, atas: Int, sisi: Int) {
         val dAwal = maxOf(0, floor((atas - 65) / 32f).toInt())
-        val dAkhir = minOf(peta.lebar + peta.tinggi - 2, ceil((atas + SISI + 1) / 32f).toInt())
+        val dAkhir = minOf(peta.lebar + peta.tinggi - 2, ceil((atas + sisi + 1) / 32f).toInt())
         val sAwal = floor((kiri - 65) / 64f).toInt()
-        val sAkhir = ceil((kiri + SISI + 65) / 64f).toInt()
-        for (d in dAwal..dAkhir) for (s in sAwal..sAkhir) {
+        val sAkhir = ceil((kiri + sisi + 65) / 64f).toInt()
+        // Dua lintasan: semua petak dulu, baru hiasannya, supaya rumput tidak tertimpa petak di depannya.
+        for (lintasan in 0..1) for (d in dAwal..dAkhir) for (s in sAwal..sAkhir) {
             if ((d + s) and 1 != 0) continue
             val x = (d + s) / 2
             val y = (d - s) / 2
-            if (x in 0 until peta.lebar && y in 0 until peta.tinggi) petak(c, x, y)
+            if (x !in 0 until peta.lebar || y !in 0 until peta.tinggi) continue
+            if (lintasan == 0) petak(c, x, y) else hiasi(c, x, y)
         }
+    }
+
+    /** Rumpun rumput, bunga, dan kerikil; letaknya tetap untuk petak yang sama. */
+    private fun hiasi(c: Canvas, x: Int, y: Int) {
+        val m = peta.medan(x, y)
+        if (m != Medan.DATARAN && m != Medan.HUTAN) return
+        var acak = Peta.acak(x * 3 + 1, y * 5 + 2)
+        val banyak = 2 + acak % 3
+        for (i in 0 until banyak) {
+            acak = Peta.acak(acak, i)
+            tempel(c, gambar.rumput[acak % 6], x, y, acak / 7)
+        }
+        acak = Peta.acak(acak, 11)
+        if (acak % 3 == 0) tempel(c, gambar.kerikil[acak / 3 % 3], x, y, acak / 11)
+        acak = Peta.acak(acak, 13)
+        if (m == Medan.DATARAN && acak % 4 == 0) tempel(c, gambar.bunga[acak / 4 % 3], x, y, acak / 13)
+    }
+
+    private fun tempel(c: Canvas, s: Gambar.Sprite, x: Int, y: Int, acak: Int) {
+        // Posisi di dalam petak, menjauhi tepinya.
+        val u = 0.12f + acak % 77 / 100f
+        val v = 0.12f + acak / 77 % 77 / 100f
+        val skala = 128f / Gambar.PETAK
+        val kiri = (x + u - y - v) * 64f - s.jangkarX * skala
+        val atas = (x + u + y + v) * 32f - s.jangkarY * skala
+        kotak.set(kiri, atas, kiri + s.lebar * skala, atas + s.tinggi * skala)
+        c.drawBitmap(s.bitmap, null, kotak, cat)
     }
 
     private fun petak(c: Canvas, x: Int, y: Int) {
@@ -110,7 +147,9 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
         val px = (x - y) * 64f
         val py = (x + y) * 32f
         kotak.set(px - 65, py - 1, px + 65, py + 65)
-        c.drawBitmap(gambar.petak[m.ordinal][Peta.acak(x, y) % 3], null, kotak, cat)
+        val ragam = gambar.petak[m.ordinal]
+        val pilih = if (ragam.size == 16) x % 4 + 4 * (y % 4) else Peta.acak(x, y) % ragam.size
+        c.drawBitmap(ragam[pilih], null, kotak, cat)
         // Tepian halus: medan yang lebih "tinggi" meluber ke petak ini.
         for (i in 0 until 4) {
             val nx = x + SISI_X[i]
@@ -128,8 +167,11 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
             val y = p / peta.lebar
             val px = (x - y) * 64
             val py = (x + y) * 32
-            for (j in Math.floorDiv(py - 40, SISI)..Math.floorDiv(py + 100, SISI)) {
-                for (i in Math.floorDiv(px - 130, SISI)..Math.floorDiv(px + 130, SISI)) simpanan.remove(kunci(i, j))
+            for (rapat in 1..2) {
+                val sisi = SISI / rapat
+                for (j in Math.floorDiv(py - 40, sisi)..Math.floorDiv(py + 100, sisi)) {
+                    for (i in Math.floorDiv(px - 130, sisi)..Math.floorDiv(px + 130, sisi)) simpanan.remove(kunci(rapat, i, j))
+                }
             }
         }
         peta.berubah.clear()

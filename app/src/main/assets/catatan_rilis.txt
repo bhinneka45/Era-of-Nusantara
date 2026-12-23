@@ -1,6 +1,8 @@
 YANG BARU
 
 23 Desember 2026
+- Gambar unit, bangunan, dan alam dua kali lebih tajam saat diperbesar.
+- Tanah kini berumput, dengan bunga dan kerikil.
 - Pilih tingkat kesulitan lawan: Mudah, Sedang, Sulit.
 - Minimap di pojok kanan atas: ketuk untuk pindah, lingkaran merah menandai serangan.
 - Air laut dan sungai kini bergerak.

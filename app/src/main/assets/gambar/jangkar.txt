@@ -1,2053 +1,2065 @@
-warga_sriwijaya_0_0 24 52
-warga_sriwijaya_0_1 24 52
-warga_sriwijaya_0_2 24 52
-warga_sriwijaya_0_3 24 52
-warga_sriwijaya_0_4 24 52
-warga_sriwijaya_0_5 24 52
-warga_sriwijaya_0_6 24 52
-warga_sriwijaya_0_7 24 52
-warga_sriwijaya_0_8 24 52
-warga_sriwijaya_1_0 24 52
-warga_sriwijaya_1_1 24 52
-warga_sriwijaya_1_2 24 52
-warga_sriwijaya_1_3 24 52
-warga_sriwijaya_1_4 24 52
-warga_sriwijaya_1_5 24 52
-warga_sriwijaya_1_6 24 52
-warga_sriwijaya_1_7 24 52
-warga_sriwijaya_1_8 24 52
-warga_sriwijaya_2_0 24 52
-warga_sriwijaya_2_1 24 52
-warga_sriwijaya_2_2 24 52
-warga_sriwijaya_2_3 24 52
-warga_sriwijaya_2_4 24 52
-warga_sriwijaya_2_5 24 52
-warga_sriwijaya_2_6 24 52
-warga_sriwijaya_2_7 24 52
-warga_sriwijaya_2_8 24 52
-warga_sriwijaya_3_0 24 52
-warga_sriwijaya_3_1 24 52
-warga_sriwijaya_3_2 24 52
-warga_sriwijaya_3_3 24 52
-warga_sriwijaya_3_4 24 52
-warga_sriwijaya_3_5 24 52
-warga_sriwijaya_3_6 24 52
-warga_sriwijaya_3_7 24 52
-warga_sriwijaya_3_8 24 52
-warga_sriwijaya_4_0 24 52
-warga_sriwijaya_4_1 24 52
-warga_sriwijaya_4_2 24 52
-warga_sriwijaya_4_3 24 52
-warga_sriwijaya_4_4 24 52
-warga_sriwijaya_4_5 24 52
-warga_sriwijaya_4_6 24 52
-warga_sriwijaya_4_7 24 52
-warga_sriwijaya_4_8 24 52
-warga_sriwijaya_5_0 24 52
-warga_sriwijaya_5_1 24 52
-warga_sriwijaya_5_2 24 52
-warga_sriwijaya_5_3 24 52
-warga_sriwijaya_5_4 24 52
-warga_sriwijaya_5_5 24 52
-warga_sriwijaya_5_6 24 52
-warga_sriwijaya_5_7 24 52
-warga_sriwijaya_5_8 24 52
-warga_sriwijaya_6_0 24 52
-warga_sriwijaya_6_1 24 52
-warga_sriwijaya_6_2 24 52
-warga_sriwijaya_6_3 24 52
-warga_sriwijaya_6_4 24 52
-warga_sriwijaya_6_5 24 52
-warga_sriwijaya_6_6 24 52
-warga_sriwijaya_6_7 24 52
-warga_sriwijaya_6_8 24 52
-warga_sriwijaya_7_0 24 52
-warga_sriwijaya_7_1 24 52
-warga_sriwijaya_7_2 24 52
-warga_sriwijaya_7_3 24 52
-warga_sriwijaya_7_4 24 52
-warga_sriwijaya_7_5 24 52
-warga_sriwijaya_7_6 24 52
-warga_sriwijaya_7_7 24 52
-warga_sriwijaya_7_8 24 52
-warga_melayu_0_0 24 52
-warga_melayu_0_1 24 52
-warga_melayu_0_2 24 52
-warga_melayu_0_3 24 52
-warga_melayu_0_4 24 52
-warga_melayu_0_5 24 52
-warga_melayu_0_6 24 52
-warga_melayu_0_7 24 52
-warga_melayu_0_8 24 52
-warga_melayu_1_0 24 52
-warga_melayu_1_1 24 52
-warga_melayu_1_2 24 52
-warga_melayu_1_3 24 52
-warga_melayu_1_4 24 52
-warga_melayu_1_5 24 52
-warga_melayu_1_6 24 52
-warga_melayu_1_7 24 52
-warga_melayu_1_8 24 52
-warga_melayu_2_0 24 52
-warga_melayu_2_1 24 52
-warga_melayu_2_2 24 52
-warga_melayu_2_3 24 52
-warga_melayu_2_4 24 52
-warga_melayu_2_5 24 52
-warga_melayu_2_6 24 52
-warga_melayu_2_7 24 52
-warga_melayu_2_8 24 52
-warga_melayu_3_0 24 52
-warga_melayu_3_1 24 52
-warga_melayu_3_2 24 52
-warga_melayu_3_3 24 52
-warga_melayu_3_4 24 52
-warga_melayu_3_5 24 52
-warga_melayu_3_6 24 52
-warga_melayu_3_7 24 52
-warga_melayu_3_8 24 52
-warga_melayu_4_0 24 52
-warga_melayu_4_1 24 52
-warga_melayu_4_2 24 52
-warga_melayu_4_3 24 52
-warga_melayu_4_4 24 52
-warga_melayu_4_5 24 52
-warga_melayu_4_6 24 52
-warga_melayu_4_7 24 52
-warga_melayu_4_8 24 52
-warga_melayu_5_0 24 52
-warga_melayu_5_1 24 52
-warga_melayu_5_2 24 52
-warga_melayu_5_3 24 52
-warga_melayu_5_4 24 52
-warga_melayu_5_5 24 52
-warga_melayu_5_6 24 52
-warga_melayu_5_7 24 52
-warga_melayu_5_8 24 52
-warga_melayu_6_0 24 52
-warga_melayu_6_1 24 52
-warga_melayu_6_2 24 52
-warga_melayu_6_3 24 52
-warga_melayu_6_4 24 52
-warga_melayu_6_5 24 52
-warga_melayu_6_6 24 52
-warga_melayu_6_7 24 52
-warga_melayu_6_8 24 52
-warga_melayu_7_0 24 52
-warga_melayu_7_1 24 52
-warga_melayu_7_2 24 52
-warga_melayu_7_3 24 52
-warga_melayu_7_4 24 52
-warga_melayu_7_5 24 52
-warga_melayu_7_6 24 52
-warga_melayu_7_7 24 52
-warga_melayu_7_8 24 52
-prajurit_0_0 40 66
-prajurit_1_0 40 66
-prajurit_2_0 40 66
-prajurit_3_0 40 66
-prajurit_4_0 40 66
-prajurit_5_0 40 66
-prajurit_6_0 40 66
-prajurit_7_0 40 66
-prajurit_8_0 40 66
-kerja_tebang_0_0 40 66
-kerja_tebang_1_0 40 66
-kerja_tebang_2_0 40 66
-kerja_tebang_3_0 40 66
-kerja_tebang_4_0 40 66
-kerja_tebang_5_0 40 66
-kerja_tebang_6_0 40 66
-kerja_tebang_7_0 40 66
-kerja_petik_0_0 40 66
-kerja_petik_1_0 40 66
-kerja_petik_2_0 40 66
-kerja_petik_3_0 40 66
-kerja_petik_4_0 40 66
-kerja_petik_5_0 40 66
-kerja_petik_6_0 40 66
-kerja_petik_7_0 40 66
-kerja_tambang_0_0 40 66
-kerja_tambang_1_0 40 66
-kerja_tambang_2_0 40 66
-kerja_tambang_3_0 40 66
-kerja_tambang_4_0 40 66
-kerja_tambang_5_0 40 66
-kerja_tambang_6_0 40 66
-kerja_tambang_7_0 40 66
-kerja_bangun_0_0 40 66
-kerja_bangun_1_0 40 66
-kerja_bangun_2_0 40 66
-kerja_bangun_3_0 40 66
-kerja_bangun_4_0 40 66
-kerja_bangun_5_0 40 66
-kerja_bangun_6_0 40 66
-kerja_bangun_7_0 40 66
-bawa_kayu_0_0 40 66
-bawa_kayu_1_0 40 66
-bawa_kayu_2_0 40 66
-bawa_kayu_3_0 40 66
-bawa_kayu_4_0 40 66
-bawa_kayu_5_0 40 66
-bawa_kayu_6_0 40 66
-bawa_kayu_7_0 40 66
-bawa_kayu_8_0 40 66
-taruh_kayu_0_0 40 66
-taruh_kayu_1_0 40 66
-taruh_kayu_2_0 40 66
-bawa_makanan_0_0 40 66
-bawa_makanan_1_0 40 66
-bawa_makanan_2_0 40 66
-bawa_makanan_3_0 40 66
-bawa_makanan_4_0 40 66
-bawa_makanan_5_0 40 66
-bawa_makanan_6_0 40 66
-bawa_makanan_7_0 40 66
-bawa_makanan_8_0 40 66
-taruh_makanan_0_0 40 66
-taruh_makanan_1_0 40 66
-taruh_makanan_2_0 40 66
-bawa_emas_0_0 40 66
-bawa_emas_1_0 40 66
-bawa_emas_2_0 40 66
-bawa_emas_3_0 40 66
-bawa_emas_4_0 40 66
-bawa_emas_5_0 40 66
-bawa_emas_6_0 40 66
-bawa_emas_7_0 40 66
-bawa_emas_8_0 40 66
-taruh_emas_0_0 40 66
-taruh_emas_1_0 40 66
-taruh_emas_2_0 40 66
-bawa_batu_0_0 40 66
-bawa_batu_1_0 40 66
-bawa_batu_2_0 40 66
-bawa_batu_3_0 40 66
-bawa_batu_4_0 40 66
-bawa_batu_5_0 40 66
-bawa_batu_6_0 40 66
-bawa_batu_7_0 40 66
-bawa_batu_8_0 40 66
-taruh_batu_0_0 40 66
-taruh_batu_1_0 40 66
-taruh_batu_2_0 40 66
-kerja_petik_melayu_0_0 40 66
-kerja_petik_melayu_1_0 40 66
-kerja_petik_melayu_2_0 40 66
-kerja_petik_melayu_3_0 40 66
-kerja_petik_melayu_4_0 40 66
-kerja_petik_melayu_5_0 40 66
-kerja_petik_melayu_6_0 40 66
-kerja_petik_melayu_7_0 40 66
-kerja_tambang_melayu_0_0 40 66
-kerja_tambang_melayu_1_0 40 66
-kerja_tambang_melayu_2_0 40 66
-kerja_tambang_melayu_3_0 40 66
-kerja_tambang_melayu_4_0 40 66
-kerja_tambang_melayu_5_0 40 66
-kerja_tambang_melayu_6_0 40 66
-kerja_tambang_melayu_7_0 40 66
-kerja_bangun_melayu_0_0 40 66
-kerja_bangun_melayu_1_0 40 66
-kerja_bangun_melayu_2_0 40 66
-kerja_bangun_melayu_3_0 40 66
-kerja_bangun_melayu_4_0 40 66
-kerja_bangun_melayu_5_0 40 66
-kerja_bangun_melayu_6_0 40 66
-kerja_bangun_melayu_7_0 40 66
-bawa_kayu_melayu_0_0 40 66
-bawa_kayu_melayu_1_0 40 66
-bawa_kayu_melayu_2_0 40 66
-bawa_kayu_melayu_3_0 40 66
-bawa_kayu_melayu_4_0 40 66
-bawa_kayu_melayu_5_0 40 66
-bawa_kayu_melayu_6_0 40 66
-bawa_kayu_melayu_7_0 40 66
-bawa_kayu_melayu_8_0 40 66
-taruh_kayu_melayu_0_0 40 66
-taruh_kayu_melayu_1_0 40 66
-taruh_kayu_melayu_2_0 40 66
-bawa_makanan_melayu_0_0 40 66
-bawa_makanan_melayu_1_0 40 66
-bawa_makanan_melayu_2_0 40 66
-bawa_makanan_melayu_3_0 40 66
-bawa_makanan_melayu_4_0 40 66
-bawa_makanan_melayu_5_0 40 66
-bawa_makanan_melayu_6_0 40 66
-bawa_makanan_melayu_7_0 40 66
-bawa_makanan_melayu_8_0 40 66
-taruh_makanan_melayu_0_0 40 66
-taruh_makanan_melayu_1_0 40 66
-taruh_makanan_melayu_2_0 40 66
-bawa_emas_melayu_0_0 40 66
-bawa_emas_melayu_1_0 40 66
-bawa_emas_melayu_2_0 40 66
-bawa_emas_melayu_3_0 40 66
-bawa_emas_melayu_4_0 40 66
-bawa_emas_melayu_5_0 40 66
-bawa_emas_melayu_6_0 40 66
-bawa_emas_melayu_7_0 40 66
-bawa_emas_melayu_8_0 40 66
-taruh_emas_melayu_0_0 40 66
-taruh_emas_melayu_1_0 40 66
-taruh_emas_melayu_2_0 40 66
-bawa_batu_melayu_0_0 40 66
-bawa_batu_melayu_1_0 40 66
-bawa_batu_melayu_2_0 40 66
-bawa_batu_melayu_3_0 40 66
-bawa_batu_melayu_4_0 40 66
-bawa_batu_melayu_5_0 40 66
-bawa_batu_melayu_6_0 40 66
-bawa_batu_melayu_7_0 40 66
-bawa_batu_melayu_8_0 40 66
-taruh_batu_melayu_0_0 40 66
-taruh_batu_melayu_1_0 40 66
-taruh_batu_melayu_2_0 40 66
-prajurit_0_1 40 66
-prajurit_1_1 40 66
-prajurit_2_1 40 66
-prajurit_3_1 40 66
-prajurit_4_1 40 66
-prajurit_5_1 40 66
-prajurit_6_1 40 66
-prajurit_7_1 40 66
-prajurit_8_1 40 66
-kerja_tebang_0_1 40 66
-kerja_tebang_1_1 40 66
-kerja_tebang_2_1 40 66
-kerja_tebang_3_1 40 66
-kerja_tebang_4_1 40 66
-kerja_tebang_5_1 40 66
-kerja_tebang_6_1 40 66
-kerja_tebang_7_1 40 66
-kerja_petik_0_1 40 66
-kerja_petik_1_1 40 66
-kerja_petik_2_1 40 66
-kerja_petik_3_1 40 66
-kerja_petik_4_1 40 66
-kerja_petik_5_1 40 66
-kerja_petik_6_1 40 66
-kerja_petik_7_1 40 66
-kerja_tambang_0_1 40 66
-kerja_tambang_1_1 40 66
-kerja_tambang_2_1 40 66
-kerja_tambang_3_1 40 66
-kerja_tambang_4_1 40 66
-kerja_tambang_5_1 40 66
-kerja_tambang_6_1 40 66
-kerja_tambang_7_1 40 66
-kerja_bangun_0_1 40 66
-kerja_bangun_1_1 40 66
-kerja_bangun_2_1 40 66
-kerja_bangun_3_1 40 66
-kerja_bangun_4_1 40 66
-kerja_bangun_5_1 40 66
-kerja_bangun_6_1 40 66
-kerja_bangun_7_1 40 66
-bawa_kayu_0_1 40 66
-bawa_kayu_1_1 40 66
-bawa_kayu_2_1 40 66
-bawa_kayu_3_1 40 66
-bawa_kayu_4_1 40 66
-bawa_kayu_5_1 40 66
-bawa_kayu_6_1 40 66
-bawa_kayu_7_1 40 66
-bawa_kayu_8_1 40 66
-taruh_kayu_0_1 40 66
-taruh_kayu_1_1 40 66
-taruh_kayu_2_1 40 66
-bawa_makanan_0_1 40 66
-bawa_makanan_1_1 40 66
-bawa_makanan_2_1 40 66
-bawa_makanan_3_1 40 66
-bawa_makanan_4_1 40 66
-bawa_makanan_5_1 40 66
-bawa_makanan_6_1 40 66
-bawa_makanan_7_1 40 66
-bawa_makanan_8_1 40 66
-taruh_makanan_0_1 40 66
-taruh_makanan_1_1 40 66
-taruh_makanan_2_1 40 66
-bawa_emas_0_1 40 66
-bawa_emas_1_1 40 66
-bawa_emas_2_1 40 66
-bawa_emas_3_1 40 66
-bawa_emas_4_1 40 66
-bawa_emas_5_1 40 66
-bawa_emas_6_1 40 66
-bawa_emas_7_1 40 66
-bawa_emas_8_1 40 66
-taruh_emas_0_1 40 66
-taruh_emas_1_1 40 66
-taruh_emas_2_1 40 66
-bawa_batu_0_1 40 66
-bawa_batu_1_1 40 66
-bawa_batu_2_1 40 66
-bawa_batu_3_1 40 66
-bawa_batu_4_1 40 66
-bawa_batu_5_1 40 66
-bawa_batu_6_1 40 66
-bawa_batu_7_1 40 66
-bawa_batu_8_1 40 66
-taruh_batu_0_1 40 66
-taruh_batu_1_1 40 66
-taruh_batu_2_1 40 66
-kerja_petik_melayu_0_1 40 66
-kerja_petik_melayu_1_1 40 66
-kerja_petik_melayu_2_1 40 66
-kerja_petik_melayu_3_1 40 66
-kerja_petik_melayu_4_1 40 66
-kerja_petik_melayu_5_1 40 66
-kerja_petik_melayu_6_1 40 66
-kerja_petik_melayu_7_1 40 66
-kerja_tambang_melayu_0_1 40 66
-kerja_tambang_melayu_1_1 40 66
-kerja_tambang_melayu_2_1 40 66
-kerja_tambang_melayu_3_1 40 66
-kerja_tambang_melayu_4_1 40 66
-kerja_tambang_melayu_5_1 40 66
-kerja_tambang_melayu_6_1 40 66
-kerja_tambang_melayu_7_1 40 66
-kerja_bangun_melayu_0_1 40 66
-kerja_bangun_melayu_1_1 40 66
-kerja_bangun_melayu_2_1 40 66
-kerja_bangun_melayu_3_1 40 66
-kerja_bangun_melayu_4_1 40 66
-kerja_bangun_melayu_5_1 40 66
-kerja_bangun_melayu_6_1 40 66
-kerja_bangun_melayu_7_1 40 66
-bawa_kayu_melayu_0_1 40 66
-bawa_kayu_melayu_1_1 40 66
-bawa_kayu_melayu_2_1 40 66
-bawa_kayu_melayu_3_1 40 66
-bawa_kayu_melayu_4_1 40 66
-bawa_kayu_melayu_5_1 40 66
-bawa_kayu_melayu_6_1 40 66
-bawa_kayu_melayu_7_1 40 66
-bawa_kayu_melayu_8_1 40 66
-taruh_kayu_melayu_0_1 40 66
-taruh_kayu_melayu_1_1 40 66
-taruh_kayu_melayu_2_1 40 66
-bawa_makanan_melayu_0_1 40 66
-bawa_makanan_melayu_1_1 40 66
-bawa_makanan_melayu_2_1 40 66
-bawa_makanan_melayu_3_1 40 66
-bawa_makanan_melayu_4_1 40 66
-bawa_makanan_melayu_5_1 40 66
-bawa_makanan_melayu_6_1 40 66
-bawa_makanan_melayu_7_1 40 66
-bawa_makanan_melayu_8_1 40 66
-taruh_makanan_melayu_0_1 40 66
-taruh_makanan_melayu_1_1 40 66
-taruh_makanan_melayu_2_1 40 66
-bawa_emas_melayu_0_1 40 66
-bawa_emas_melayu_1_1 40 66
-bawa_emas_melayu_2_1 40 66
-bawa_emas_melayu_3_1 40 66
-bawa_emas_melayu_4_1 40 66
-bawa_emas_melayu_5_1 40 66
-bawa_emas_melayu_6_1 40 66
-bawa_emas_melayu_7_1 40 66
-bawa_emas_melayu_8_1 40 66
-taruh_emas_melayu_0_1 40 66
-taruh_emas_melayu_1_1 40 66
-taruh_emas_melayu_2_1 40 66
-bawa_batu_melayu_0_1 40 66
-bawa_batu_melayu_1_1 40 66
-bawa_batu_melayu_2_1 40 66
-bawa_batu_melayu_3_1 40 66
-bawa_batu_melayu_4_1 40 66
-bawa_batu_melayu_5_1 40 66
-bawa_batu_melayu_6_1 40 66
-bawa_batu_melayu_7_1 40 66
-bawa_batu_melayu_8_1 40 66
-taruh_batu_melayu_0_1 40 66
-taruh_batu_melayu_1_1 40 66
-taruh_batu_melayu_2_1 40 66
-prajurit_0_2 40 66
-prajurit_1_2 40 66
-prajurit_2_2 40 66
-prajurit_3_2 40 66
-prajurit_4_2 40 66
-prajurit_5_2 40 66
-prajurit_6_2 40 66
-prajurit_7_2 40 66
-prajurit_8_2 40 66
-kerja_tebang_0_2 40 66
-kerja_tebang_1_2 40 66
-kerja_tebang_2_2 40 66
-kerja_tebang_3_2 40 66
-kerja_tebang_4_2 40 66
-kerja_tebang_5_2 40 66
-kerja_tebang_6_2 40 66
-kerja_tebang_7_2 40 66
-kerja_petik_0_2 40 66
-kerja_petik_1_2 40 66
-kerja_petik_2_2 40 66
-kerja_petik_3_2 40 66
-kerja_petik_4_2 40 66
-kerja_petik_5_2 40 66
-kerja_petik_6_2 40 66
-kerja_petik_7_2 40 66
-kerja_tambang_0_2 40 66
-kerja_tambang_1_2 40 66
-kerja_tambang_2_2 40 66
-kerja_tambang_3_2 40 66
-kerja_tambang_4_2 40 66
-kerja_tambang_5_2 40 66
-kerja_tambang_6_2 40 66
-kerja_tambang_7_2 40 66
-kerja_bangun_0_2 40 66
-kerja_bangun_1_2 40 66
-kerja_bangun_2_2 40 66
-kerja_bangun_3_2 40 66
-kerja_bangun_4_2 40 66
-kerja_bangun_5_2 40 66
-kerja_bangun_6_2 40 66
-kerja_bangun_7_2 40 66
-bawa_kayu_0_2 40 66
-bawa_kayu_1_2 40 66
-bawa_kayu_2_2 40 66
-bawa_kayu_3_2 40 66
-bawa_kayu_4_2 40 66
-bawa_kayu_5_2 40 66
-bawa_kayu_6_2 40 66
-bawa_kayu_7_2 40 66
-bawa_kayu_8_2 40 66
-taruh_kayu_0_2 40 66
-taruh_kayu_1_2 40 66
-taruh_kayu_2_2 40 66
-bawa_makanan_0_2 40 66
-bawa_makanan_1_2 40 66
-bawa_makanan_2_2 40 66
-bawa_makanan_3_2 40 66
-bawa_makanan_4_2 40 66
-bawa_makanan_5_2 40 66
-bawa_makanan_6_2 40 66
-bawa_makanan_7_2 40 66
-bawa_makanan_8_2 40 66
-taruh_makanan_0_2 40 66
-taruh_makanan_1_2 40 66
-taruh_makanan_2_2 40 66
-bawa_emas_0_2 40 66
-bawa_emas_1_2 40 66
-bawa_emas_2_2 40 66
-bawa_emas_3_2 40 66
-bawa_emas_4_2 40 66
-bawa_emas_5_2 40 66
-bawa_emas_6_2 40 66
-bawa_emas_7_2 40 66
-bawa_emas_8_2 40 66
-taruh_emas_0_2 40 66
-taruh_emas_1_2 40 66
-taruh_emas_2_2 40 66
-bawa_batu_0_2 40 66
-bawa_batu_1_2 40 66
-bawa_batu_2_2 40 66
-bawa_batu_3_2 40 66
-bawa_batu_4_2 40 66
-bawa_batu_5_2 40 66
-bawa_batu_6_2 40 66
-bawa_batu_7_2 40 66
-bawa_batu_8_2 40 66
-taruh_batu_0_2 40 66
-taruh_batu_1_2 40 66
-taruh_batu_2_2 40 66
-kerja_petik_melayu_0_2 40 66
-kerja_petik_melayu_1_2 40 66
-kerja_petik_melayu_2_2 40 66
-kerja_petik_melayu_3_2 40 66
-kerja_petik_melayu_4_2 40 66
-kerja_petik_melayu_5_2 40 66
-kerja_petik_melayu_6_2 40 66
-kerja_petik_melayu_7_2 40 66
-kerja_tambang_melayu_0_2 40 66
-kerja_tambang_melayu_1_2 40 66
-kerja_tambang_melayu_2_2 40 66
-kerja_tambang_melayu_3_2 40 66
-kerja_tambang_melayu_4_2 40 66
-kerja_tambang_melayu_5_2 40 66
-kerja_tambang_melayu_6_2 40 66
-kerja_tambang_melayu_7_2 40 66
-kerja_bangun_melayu_0_2 40 66
-kerja_bangun_melayu_1_2 40 66
-kerja_bangun_melayu_2_2 40 66
-kerja_bangun_melayu_3_2 40 66
-kerja_bangun_melayu_4_2 40 66
-kerja_bangun_melayu_5_2 40 66
-kerja_bangun_melayu_6_2 40 66
-kerja_bangun_melayu_7_2 40 66
-bawa_kayu_melayu_0_2 40 66
-bawa_kayu_melayu_1_2 40 66
-bawa_kayu_melayu_2_2 40 66
-bawa_kayu_melayu_3_2 40 66
-bawa_kayu_melayu_4_2 40 66
-bawa_kayu_melayu_5_2 40 66
-bawa_kayu_melayu_6_2 40 66
-bawa_kayu_melayu_7_2 40 66
-bawa_kayu_melayu_8_2 40 66
-taruh_kayu_melayu_0_2 40 66
-taruh_kayu_melayu_1_2 40 66
-taruh_kayu_melayu_2_2 40 66
-bawa_makanan_melayu_0_2 40 66
-bawa_makanan_melayu_1_2 40 66
-bawa_makanan_melayu_2_2 40 66
-bawa_makanan_melayu_3_2 40 66
-bawa_makanan_melayu_4_2 40 66
-bawa_makanan_melayu_5_2 40 66
-bawa_makanan_melayu_6_2 40 66
-bawa_makanan_melayu_7_2 40 66
-bawa_makanan_melayu_8_2 40 66
-taruh_makanan_melayu_0_2 40 66
-taruh_makanan_melayu_1_2 40 66
-taruh_makanan_melayu_2_2 40 66
-bawa_emas_melayu_0_2 40 66
-bawa_emas_melayu_1_2 40 66
-bawa_emas_melayu_2_2 40 66
-bawa_emas_melayu_3_2 40 66
-bawa_emas_melayu_4_2 40 66
-bawa_emas_melayu_5_2 40 66
-bawa_emas_melayu_6_2 40 66
-bawa_emas_melayu_7_2 40 66
-bawa_emas_melayu_8_2 40 66
-taruh_emas_melayu_0_2 40 66
-taruh_emas_melayu_1_2 40 66
-taruh_emas_melayu_2_2 40 66
-bawa_batu_melayu_0_2 40 66
-bawa_batu_melayu_1_2 40 66
-bawa_batu_melayu_2_2 40 66
-bawa_batu_melayu_3_2 40 66
-bawa_batu_melayu_4_2 40 66
-bawa_batu_melayu_5_2 40 66
-bawa_batu_melayu_6_2 40 66
-bawa_batu_melayu_7_2 40 66
-bawa_batu_melayu_8_2 40 66
-taruh_batu_melayu_0_2 40 66
-taruh_batu_melayu_1_2 40 66
-taruh_batu_melayu_2_2 40 66
-prajurit_0_3 40 66
-prajurit_1_3 40 66
-prajurit_2_3 40 66
-prajurit_3_3 40 66
-prajurit_4_3 40 66
-prajurit_5_3 40 66
-prajurit_6_3 40 66
-prajurit_7_3 40 66
-prajurit_8_3 40 66
-kerja_tebang_0_3 40 66
-kerja_tebang_1_3 40 66
-kerja_tebang_2_3 40 66
-kerja_tebang_3_3 40 66
-kerja_tebang_4_3 40 66
-kerja_tebang_5_3 40 66
-kerja_tebang_6_3 40 66
-kerja_tebang_7_3 40 66
-kerja_petik_0_3 40 66
-kerja_petik_1_3 40 66
-kerja_petik_2_3 40 66
-kerja_petik_3_3 40 66
-kerja_petik_4_3 40 66
-kerja_petik_5_3 40 66
-kerja_petik_6_3 40 66
-kerja_petik_7_3 40 66
-kerja_tambang_0_3 40 66
-kerja_tambang_1_3 40 66
-kerja_tambang_2_3 40 66
-kerja_tambang_3_3 40 66
-kerja_tambang_4_3 40 66
-kerja_tambang_5_3 40 66
-kerja_tambang_6_3 40 66
-kerja_tambang_7_3 40 66
-kerja_bangun_0_3 40 66
-kerja_bangun_1_3 40 66
-kerja_bangun_2_3 40 66
-kerja_bangun_3_3 40 66
-kerja_bangun_4_3 40 66
-kerja_bangun_5_3 40 66
-kerja_bangun_6_3 40 66
-kerja_bangun_7_3 40 66
-bawa_kayu_0_3 40 66
-bawa_kayu_1_3 40 66
-bawa_kayu_2_3 40 66
-bawa_kayu_3_3 40 66
-bawa_kayu_4_3 40 66
-bawa_kayu_5_3 40 66
-bawa_kayu_6_3 40 66
-bawa_kayu_7_3 40 66
-bawa_kayu_8_3 40 66
-taruh_kayu_0_3 40 66
-taruh_kayu_1_3 40 66
-taruh_kayu_2_3 40 66
-bawa_makanan_0_3 40 66
-bawa_makanan_1_3 40 66
-bawa_makanan_2_3 40 66
-bawa_makanan_3_3 40 66
-bawa_makanan_4_3 40 66
-bawa_makanan_5_3 40 66
-bawa_makanan_6_3 40 66
-bawa_makanan_7_3 40 66
-bawa_makanan_8_3 40 66
-taruh_makanan_0_3 40 66
-taruh_makanan_1_3 40 66
-taruh_makanan_2_3 40 66
-bawa_emas_0_3 40 66
-bawa_emas_1_3 40 66
-bawa_emas_2_3 40 66
-bawa_emas_3_3 40 66
-bawa_emas_4_3 40 66
-bawa_emas_5_3 40 66
-bawa_emas_6_3 40 66
-bawa_emas_7_3 40 66
-bawa_emas_8_3 40 66
-taruh_emas_0_3 40 66
-taruh_emas_1_3 40 66
-taruh_emas_2_3 40 66
-bawa_batu_0_3 40 66
-bawa_batu_1_3 40 66
-bawa_batu_2_3 40 66
-bawa_batu_3_3 40 66
-bawa_batu_4_3 40 66
-bawa_batu_5_3 40 66
-bawa_batu_6_3 40 66
-bawa_batu_7_3 40 66
-bawa_batu_8_3 40 66
-taruh_batu_0_3 40 66
-taruh_batu_1_3 40 66
-taruh_batu_2_3 40 66
-kerja_petik_melayu_0_3 40 66
-kerja_petik_melayu_1_3 40 66
-kerja_petik_melayu_2_3 40 66
-kerja_petik_melayu_3_3 40 66
-kerja_petik_melayu_4_3 40 66
-kerja_petik_melayu_5_3 40 66
-kerja_petik_melayu_6_3 40 66
-kerja_petik_melayu_7_3 40 66
-kerja_tambang_melayu_0_3 40 66
-kerja_tambang_melayu_1_3 40 66
-kerja_tambang_melayu_2_3 40 66
-kerja_tambang_melayu_3_3 40 66
-kerja_tambang_melayu_4_3 40 66
-kerja_tambang_melayu_5_3 40 66
-kerja_tambang_melayu_6_3 40 66
-kerja_tambang_melayu_7_3 40 66
-kerja_bangun_melayu_0_3 40 66
-kerja_bangun_melayu_1_3 40 66
-kerja_bangun_melayu_2_3 40 66
-kerja_bangun_melayu_3_3 40 66
-kerja_bangun_melayu_4_3 40 66
-kerja_bangun_melayu_5_3 40 66
-kerja_bangun_melayu_6_3 40 66
-kerja_bangun_melayu_7_3 40 66
-bawa_kayu_melayu_0_3 40 66
-bawa_kayu_melayu_1_3 40 66
-bawa_kayu_melayu_2_3 40 66
-bawa_kayu_melayu_3_3 40 66
-bawa_kayu_melayu_4_3 40 66
-bawa_kayu_melayu_5_3 40 66
-bawa_kayu_melayu_6_3 40 66
-bawa_kayu_melayu_7_3 40 66
-bawa_kayu_melayu_8_3 40 66
-taruh_kayu_melayu_0_3 40 66
-taruh_kayu_melayu_1_3 40 66
-taruh_kayu_melayu_2_3 40 66
-bawa_makanan_melayu_0_3 40 66
-bawa_makanan_melayu_1_3 40 66
-bawa_makanan_melayu_2_3 40 66
-bawa_makanan_melayu_3_3 40 66
-bawa_makanan_melayu_4_3 40 66
-bawa_makanan_melayu_5_3 40 66
-bawa_makanan_melayu_6_3 40 66
-bawa_makanan_melayu_7_3 40 66
-bawa_makanan_melayu_8_3 40 66
-taruh_makanan_melayu_0_3 40 66
-taruh_makanan_melayu_1_3 40 66
-taruh_makanan_melayu_2_3 40 66
-bawa_emas_melayu_0_3 40 66
-bawa_emas_melayu_1_3 40 66
-bawa_emas_melayu_2_3 40 66
-bawa_emas_melayu_3_3 40 66
-bawa_emas_melayu_4_3 40 66
-bawa_emas_melayu_5_3 40 66
-bawa_emas_melayu_6_3 40 66
-bawa_emas_melayu_7_3 40 66
-bawa_emas_melayu_8_3 40 66
-taruh_emas_melayu_0_3 40 66
-taruh_emas_melayu_1_3 40 66
-taruh_emas_melayu_2_3 40 66
-bawa_batu_melayu_0_3 40 66
-bawa_batu_melayu_1_3 40 66
-bawa_batu_melayu_2_3 40 66
-bawa_batu_melayu_3_3 40 66
-bawa_batu_melayu_4_3 40 66
-bawa_batu_melayu_5_3 40 66
-bawa_batu_melayu_6_3 40 66
-bawa_batu_melayu_7_3 40 66
-bawa_batu_melayu_8_3 40 66
-taruh_batu_melayu_0_3 40 66
-taruh_batu_melayu_1_3 40 66
-taruh_batu_melayu_2_3 40 66
-prajurit_0_4 40 66
-prajurit_1_4 40 66
-prajurit_2_4 40 66
-prajurit_3_4 40 66
-prajurit_4_4 40 66
-prajurit_5_4 40 66
-prajurit_6_4 40 66
-prajurit_7_4 40 66
-prajurit_8_4 40 66
-kerja_tebang_0_4 40 66
-kerja_tebang_1_4 40 66
-kerja_tebang_2_4 40 66
-kerja_tebang_3_4 40 66
-kerja_tebang_4_4 40 66
-kerja_tebang_5_4 40 66
-kerja_tebang_6_4 40 66
-kerja_tebang_7_4 40 66
-kerja_petik_0_4 40 66
-kerja_petik_1_4 40 66
-kerja_petik_2_4 40 66
-kerja_petik_3_4 40 66
-kerja_petik_4_4 40 66
-kerja_petik_5_4 40 66
-kerja_petik_6_4 40 66
-kerja_petik_7_4 40 66
-kerja_tambang_0_4 40 66
-kerja_tambang_1_4 40 66
-kerja_tambang_2_4 40 66
-kerja_tambang_3_4 40 66
-kerja_tambang_4_4 40 66
-kerja_tambang_5_4 40 66
-kerja_tambang_6_4 40 66
-kerja_tambang_7_4 40 66
-kerja_bangun_0_4 40 66
-kerja_bangun_1_4 40 66
-kerja_bangun_2_4 40 66
-kerja_bangun_3_4 40 66
-kerja_bangun_4_4 40 66
-kerja_bangun_5_4 40 66
-kerja_bangun_6_4 40 66
-kerja_bangun_7_4 40 66
-bawa_kayu_0_4 40 66
-bawa_kayu_1_4 40 66
-bawa_kayu_2_4 40 66
-bawa_kayu_3_4 40 66
-bawa_kayu_4_4 40 66
-bawa_kayu_5_4 40 66
-bawa_kayu_6_4 40 66
-bawa_kayu_7_4 40 66
-bawa_kayu_8_4 40 66
-taruh_kayu_0_4 40 66
-taruh_kayu_1_4 40 66
-taruh_kayu_2_4 40 66
-bawa_makanan_0_4 40 66
-bawa_makanan_1_4 40 66
-bawa_makanan_2_4 40 66
-bawa_makanan_3_4 40 66
-bawa_makanan_4_4 40 66
-bawa_makanan_5_4 40 66
-bawa_makanan_6_4 40 66
-bawa_makanan_7_4 40 66
-bawa_makanan_8_4 40 66
-taruh_makanan_0_4 40 66
-taruh_makanan_1_4 40 66
-taruh_makanan_2_4 40 66
-bawa_emas_0_4 40 66
-bawa_emas_1_4 40 66
-bawa_emas_2_4 40 66
-bawa_emas_3_4 40 66
-bawa_emas_4_4 40 66
-bawa_emas_5_4 40 66
-bawa_emas_6_4 40 66
-bawa_emas_7_4 40 66
-bawa_emas_8_4 40 66
-taruh_emas_0_4 40 66
-taruh_emas_1_4 40 66
-taruh_emas_2_4 40 66
-bawa_batu_0_4 40 66
-bawa_batu_1_4 40 66
-bawa_batu_2_4 40 66
-bawa_batu_3_4 40 66
-bawa_batu_4_4 40 66
-bawa_batu_5_4 40 66
-bawa_batu_6_4 40 66
-bawa_batu_7_4 40 66
-bawa_batu_8_4 40 66
-taruh_batu_0_4 40 66
-taruh_batu_1_4 40 66
-taruh_batu_2_4 40 66
-kerja_petik_melayu_0_4 40 66
-kerja_petik_melayu_1_4 40 66
-kerja_petik_melayu_2_4 40 66
-kerja_petik_melayu_3_4 40 66
-kerja_petik_melayu_4_4 40 66
-kerja_petik_melayu_5_4 40 66
-kerja_petik_melayu_6_4 40 66
-kerja_petik_melayu_7_4 40 66
-kerja_tambang_melayu_0_4 40 66
-kerja_tambang_melayu_1_4 40 66
-kerja_tambang_melayu_2_4 40 66
-kerja_tambang_melayu_3_4 40 66
-kerja_tambang_melayu_4_4 40 66
-kerja_tambang_melayu_5_4 40 66
-kerja_tambang_melayu_6_4 40 66
-kerja_tambang_melayu_7_4 40 66
-kerja_bangun_melayu_0_4 40 66
-kerja_bangun_melayu_1_4 40 66
-kerja_bangun_melayu_2_4 40 66
-kerja_bangun_melayu_3_4 40 66
-kerja_bangun_melayu_4_4 40 66
-kerja_bangun_melayu_5_4 40 66
-kerja_bangun_melayu_6_4 40 66
-kerja_bangun_melayu_7_4 40 66
-bawa_kayu_melayu_0_4 40 66
-bawa_kayu_melayu_1_4 40 66
-bawa_kayu_melayu_2_4 40 66
-bawa_kayu_melayu_3_4 40 66
-bawa_kayu_melayu_4_4 40 66
-bawa_kayu_melayu_5_4 40 66
-bawa_kayu_melayu_6_4 40 66
-bawa_kayu_melayu_7_4 40 66
-bawa_kayu_melayu_8_4 40 66
-taruh_kayu_melayu_0_4 40 66
-taruh_kayu_melayu_1_4 40 66
-taruh_kayu_melayu_2_4 40 66
-bawa_makanan_melayu_0_4 40 66
-bawa_makanan_melayu_1_4 40 66
-bawa_makanan_melayu_2_4 40 66
-bawa_makanan_melayu_3_4 40 66
-bawa_makanan_melayu_4_4 40 66
-bawa_makanan_melayu_5_4 40 66
-bawa_makanan_melayu_6_4 40 66
-bawa_makanan_melayu_7_4 40 66
-bawa_makanan_melayu_8_4 40 66
-taruh_makanan_melayu_0_4 40 66
-taruh_makanan_melayu_1_4 40 66
-taruh_makanan_melayu_2_4 40 66
-bawa_emas_melayu_0_4 40 66
-bawa_emas_melayu_1_4 40 66
-bawa_emas_melayu_2_4 40 66
-bawa_emas_melayu_3_4 40 66
-bawa_emas_melayu_4_4 40 66
-bawa_emas_melayu_5_4 40 66
-bawa_emas_melayu_6_4 40 66
-bawa_emas_melayu_7_4 40 66
-bawa_emas_melayu_8_4 40 66
-taruh_emas_melayu_0_4 40 66
-taruh_emas_melayu_1_4 40 66
-taruh_emas_melayu_2_4 40 66
-bawa_batu_melayu_0_4 40 66
-bawa_batu_melayu_1_4 40 66
-bawa_batu_melayu_2_4 40 66
-bawa_batu_melayu_3_4 40 66
-bawa_batu_melayu_4_4 40 66
-bawa_batu_melayu_5_4 40 66
-bawa_batu_melayu_6_4 40 66
-bawa_batu_melayu_7_4 40 66
-bawa_batu_melayu_8_4 40 66
-taruh_batu_melayu_0_4 40 66
-taruh_batu_melayu_1_4 40 66
-taruh_batu_melayu_2_4 40 66
-prajurit_0_5 40 66
-prajurit_1_5 40 66
-prajurit_2_5 40 66
-prajurit_3_5 40 66
-prajurit_4_5 40 66
-prajurit_5_5 40 66
-prajurit_6_5 40 66
-prajurit_7_5 40 66
-prajurit_8_5 40 66
-kerja_tebang_0_5 40 66
-kerja_tebang_1_5 40 66
-kerja_tebang_2_5 40 66
-kerja_tebang_3_5 40 66
-kerja_tebang_4_5 40 66
-kerja_tebang_5_5 40 66
-kerja_tebang_6_5 40 66
-kerja_tebang_7_5 40 66
-kerja_petik_0_5 40 66
-kerja_petik_1_5 40 66
-kerja_petik_2_5 40 66
-kerja_petik_3_5 40 66
-kerja_petik_4_5 40 66
-kerja_petik_5_5 40 66
-kerja_petik_6_5 40 66
-kerja_petik_7_5 40 66
-kerja_tambang_0_5 40 66
-kerja_tambang_1_5 40 66
-kerja_tambang_2_5 40 66
-kerja_tambang_3_5 40 66
-kerja_tambang_4_5 40 66
-kerja_tambang_5_5 40 66
-kerja_tambang_6_5 40 66
-kerja_tambang_7_5 40 66
-kerja_bangun_0_5 40 66
-kerja_bangun_1_5 40 66
-kerja_bangun_2_5 40 66
-kerja_bangun_3_5 40 66
-kerja_bangun_4_5 40 66
-kerja_bangun_5_5 40 66
-kerja_bangun_6_5 40 66
-kerja_bangun_7_5 40 66
-bawa_kayu_0_5 40 66
-bawa_kayu_1_5 40 66
-bawa_kayu_2_5 40 66
-bawa_kayu_3_5 40 66
-bawa_kayu_4_5 40 66
-bawa_kayu_5_5 40 66
-bawa_kayu_6_5 40 66
-bawa_kayu_7_5 40 66
-bawa_kayu_8_5 40 66
-taruh_kayu_0_5 40 66
-taruh_kayu_1_5 40 66
-taruh_kayu_2_5 40 66
-bawa_makanan_0_5 40 66
-bawa_makanan_1_5 40 66
-bawa_makanan_2_5 40 66
-bawa_makanan_3_5 40 66
-bawa_makanan_4_5 40 66
-bawa_makanan_5_5 40 66
-bawa_makanan_6_5 40 66
-bawa_makanan_7_5 40 66
-bawa_makanan_8_5 40 66
-taruh_makanan_0_5 40 66
-taruh_makanan_1_5 40 66
-taruh_makanan_2_5 40 66
-bawa_emas_0_5 40 66
-bawa_emas_1_5 40 66
-bawa_emas_2_5 40 66
-bawa_emas_3_5 40 66
-bawa_emas_4_5 40 66
-bawa_emas_5_5 40 66
-bawa_emas_6_5 40 66
-bawa_emas_7_5 40 66
-bawa_emas_8_5 40 66
-taruh_emas_0_5 40 66
-taruh_emas_1_5 40 66
-taruh_emas_2_5 40 66
-bawa_batu_0_5 40 66
-bawa_batu_1_5 40 66
-bawa_batu_2_5 40 66
-bawa_batu_3_5 40 66
-bawa_batu_4_5 40 66
-bawa_batu_5_5 40 66
-bawa_batu_6_5 40 66
-bawa_batu_7_5 40 66
-bawa_batu_8_5 40 66
-taruh_batu_0_5 40 66
-taruh_batu_1_5 40 66
-taruh_batu_2_5 40 66
-kerja_petik_melayu_0_5 40 66
-kerja_petik_melayu_1_5 40 66
-kerja_petik_melayu_2_5 40 66
-kerja_petik_melayu_3_5 40 66
-kerja_petik_melayu_4_5 40 66
-kerja_petik_melayu_5_5 40 66
-kerja_petik_melayu_6_5 40 66
-kerja_petik_melayu_7_5 40 66
-kerja_tambang_melayu_0_5 40 66
-kerja_tambang_melayu_1_5 40 66
-kerja_tambang_melayu_2_5 40 66
-kerja_tambang_melayu_3_5 40 66
-kerja_tambang_melayu_4_5 40 66
-kerja_tambang_melayu_5_5 40 66
-kerja_tambang_melayu_6_5 40 66
-kerja_tambang_melayu_7_5 40 66
-kerja_bangun_melayu_0_5 40 66
-kerja_bangun_melayu_1_5 40 66
-kerja_bangun_melayu_2_5 40 66
-kerja_bangun_melayu_3_5 40 66
-kerja_bangun_melayu_4_5 40 66
-kerja_bangun_melayu_5_5 40 66
-kerja_bangun_melayu_6_5 40 66
-kerja_bangun_melayu_7_5 40 66
-bawa_kayu_melayu_0_5 40 66
-bawa_kayu_melayu_1_5 40 66
-bawa_kayu_melayu_2_5 40 66
-bawa_kayu_melayu_3_5 40 66
-bawa_kayu_melayu_4_5 40 66
-bawa_kayu_melayu_5_5 40 66
-bawa_kayu_melayu_6_5 40 66
-bawa_kayu_melayu_7_5 40 66
-bawa_kayu_melayu_8_5 40 66
-taruh_kayu_melayu_0_5 40 66
-taruh_kayu_melayu_1_5 40 66
-taruh_kayu_melayu_2_5 40 66
-bawa_makanan_melayu_0_5 40 66
-bawa_makanan_melayu_1_5 40 66
-bawa_makanan_melayu_2_5 40 66
-bawa_makanan_melayu_3_5 40 66
-bawa_makanan_melayu_4_5 40 66
-bawa_makanan_melayu_5_5 40 66
-bawa_makanan_melayu_6_5 40 66
-bawa_makanan_melayu_7_5 40 66
-bawa_makanan_melayu_8_5 40 66
-taruh_makanan_melayu_0_5 40 66
-taruh_makanan_melayu_1_5 40 66
-taruh_makanan_melayu_2_5 40 66
-bawa_emas_melayu_0_5 40 66
-bawa_emas_melayu_1_5 40 66
-bawa_emas_melayu_2_5 40 66
-bawa_emas_melayu_3_5 40 66
-bawa_emas_melayu_4_5 40 66
-bawa_emas_melayu_5_5 40 66
-bawa_emas_melayu_6_5 40 66
-bawa_emas_melayu_7_5 40 66
-bawa_emas_melayu_8_5 40 66
-taruh_emas_melayu_0_5 40 66
-taruh_emas_melayu_1_5 40 66
-taruh_emas_melayu_2_5 40 66
-bawa_batu_melayu_0_5 40 66
-bawa_batu_melayu_1_5 40 66
-bawa_batu_melayu_2_5 40 66
-bawa_batu_melayu_3_5 40 66
-bawa_batu_melayu_4_5 40 66
-bawa_batu_melayu_5_5 40 66
-bawa_batu_melayu_6_5 40 66
-bawa_batu_melayu_7_5 40 66
-bawa_batu_melayu_8_5 40 66
-taruh_batu_melayu_0_5 40 66
-taruh_batu_melayu_1_5 40 66
-taruh_batu_melayu_2_5 40 66
-prajurit_0_6 40 66
-prajurit_1_6 40 66
-prajurit_2_6 40 66
-prajurit_3_6 40 66
-prajurit_4_6 40 66
-prajurit_5_6 40 66
-prajurit_6_6 40 66
-prajurit_7_6 40 66
-prajurit_8_6 40 66
-kerja_tebang_0_6 40 66
-kerja_tebang_1_6 40 66
-kerja_tebang_2_6 40 66
-kerja_tebang_3_6 40 66
-kerja_tebang_4_6 40 66
-kerja_tebang_5_6 40 66
-kerja_tebang_6_6 40 66
-kerja_tebang_7_6 40 66
-kerja_petik_0_6 40 66
-kerja_petik_1_6 40 66
-kerja_petik_2_6 40 66
-kerja_petik_3_6 40 66
-kerja_petik_4_6 40 66
-kerja_petik_5_6 40 66
-kerja_petik_6_6 40 66
-kerja_petik_7_6 40 66
-kerja_tambang_0_6 40 66
-kerja_tambang_1_6 40 66
-kerja_tambang_2_6 40 66
-kerja_tambang_3_6 40 66
-kerja_tambang_4_6 40 66
-kerja_tambang_5_6 40 66
-kerja_tambang_6_6 40 66
-kerja_tambang_7_6 40 66
-kerja_bangun_0_6 40 66
-kerja_bangun_1_6 40 66
-kerja_bangun_2_6 40 66
-kerja_bangun_3_6 40 66
-kerja_bangun_4_6 40 66
-kerja_bangun_5_6 40 66
-kerja_bangun_6_6 40 66
-kerja_bangun_7_6 40 66
-bawa_kayu_0_6 40 66
-bawa_kayu_1_6 40 66
-bawa_kayu_2_6 40 66
-bawa_kayu_3_6 40 66
-bawa_kayu_4_6 40 66
-bawa_kayu_5_6 40 66
-bawa_kayu_6_6 40 66
-bawa_kayu_7_6 40 66
-bawa_kayu_8_6 40 66
-taruh_kayu_0_6 40 66
-taruh_kayu_1_6 40 66
-taruh_kayu_2_6 40 66
-bawa_makanan_0_6 40 66
-bawa_makanan_1_6 40 66
-bawa_makanan_2_6 40 66
-bawa_makanan_3_6 40 66
-bawa_makanan_4_6 40 66
-bawa_makanan_5_6 40 66
-bawa_makanan_6_6 40 66
-bawa_makanan_7_6 40 66
-bawa_makanan_8_6 40 66
-taruh_makanan_0_6 40 66
-taruh_makanan_1_6 40 66
-taruh_makanan_2_6 40 66
-bawa_emas_0_6 40 66
-bawa_emas_1_6 40 66
-bawa_emas_2_6 40 66
-bawa_emas_3_6 40 66
-bawa_emas_4_6 40 66
-bawa_emas_5_6 40 66
-bawa_emas_6_6 40 66
-bawa_emas_7_6 40 66
-bawa_emas_8_6 40 66
-taruh_emas_0_6 40 66
-taruh_emas_1_6 40 66
-taruh_emas_2_6 40 66
-bawa_batu_0_6 40 66
-bawa_batu_1_6 40 66
-bawa_batu_2_6 40 66
-bawa_batu_3_6 40 66
-bawa_batu_4_6 40 66
-bawa_batu_5_6 40 66
-bawa_batu_6_6 40 66
-bawa_batu_7_6 40 66
-bawa_batu_8_6 40 66
-taruh_batu_0_6 40 66
-taruh_batu_1_6 40 66
-taruh_batu_2_6 40 66
-kerja_petik_melayu_0_6 40 66
-kerja_petik_melayu_1_6 40 66
-kerja_petik_melayu_2_6 40 66
-kerja_petik_melayu_3_6 40 66
-kerja_petik_melayu_4_6 40 66
-kerja_petik_melayu_5_6 40 66
-kerja_petik_melayu_6_6 40 66
-kerja_petik_melayu_7_6 40 66
-kerja_tambang_melayu_0_6 40 66
-kerja_tambang_melayu_1_6 40 66
-kerja_tambang_melayu_2_6 40 66
-kerja_tambang_melayu_3_6 40 66
-kerja_tambang_melayu_4_6 40 66
-kerja_tambang_melayu_5_6 40 66
-kerja_tambang_melayu_6_6 40 66
-kerja_tambang_melayu_7_6 40 66
-kerja_bangun_melayu_0_6 40 66
-kerja_bangun_melayu_1_6 40 66
-kerja_bangun_melayu_2_6 40 66
-kerja_bangun_melayu_3_6 40 66
-kerja_bangun_melayu_4_6 40 66
-kerja_bangun_melayu_5_6 40 66
-kerja_bangun_melayu_6_6 40 66
-kerja_bangun_melayu_7_6 40 66
-bawa_kayu_melayu_0_6 40 66
-bawa_kayu_melayu_1_6 40 66
-bawa_kayu_melayu_2_6 40 66
-bawa_kayu_melayu_3_6 40 66
-bawa_kayu_melayu_4_6 40 66
-bawa_kayu_melayu_5_6 40 66
-bawa_kayu_melayu_6_6 40 66
-bawa_kayu_melayu_7_6 40 66
-bawa_kayu_melayu_8_6 40 66
-taruh_kayu_melayu_0_6 40 66
-taruh_kayu_melayu_1_6 40 66
-taruh_kayu_melayu_2_6 40 66
-bawa_makanan_melayu_0_6 40 66
-bawa_makanan_melayu_1_6 40 66
-bawa_makanan_melayu_2_6 40 66
-bawa_makanan_melayu_3_6 40 66
-bawa_makanan_melayu_4_6 40 66
-bawa_makanan_melayu_5_6 40 66
-bawa_makanan_melayu_6_6 40 66
-bawa_makanan_melayu_7_6 40 66
-bawa_makanan_melayu_8_6 40 66
-taruh_makanan_melayu_0_6 40 66
-taruh_makanan_melayu_1_6 40 66
-taruh_makanan_melayu_2_6 40 66
-bawa_emas_melayu_0_6 40 66
-bawa_emas_melayu_1_6 40 66
-bawa_emas_melayu_2_6 40 66
-bawa_emas_melayu_3_6 40 66
-bawa_emas_melayu_4_6 40 66
-bawa_emas_melayu_5_6 40 66
-bawa_emas_melayu_6_6 40 66
-bawa_emas_melayu_7_6 40 66
-bawa_emas_melayu_8_6 40 66
-taruh_emas_melayu_0_6 40 66
-taruh_emas_melayu_1_6 40 66
-taruh_emas_melayu_2_6 40 66
-bawa_batu_melayu_0_6 40 66
-bawa_batu_melayu_1_6 40 66
-bawa_batu_melayu_2_6 40 66
-bawa_batu_melayu_3_6 40 66
-bawa_batu_melayu_4_6 40 66
-bawa_batu_melayu_5_6 40 66
-bawa_batu_melayu_6_6 40 66
-bawa_batu_melayu_7_6 40 66
-bawa_batu_melayu_8_6 40 66
-taruh_batu_melayu_0_6 40 66
-taruh_batu_melayu_1_6 40 66
-taruh_batu_melayu_2_6 40 66
-prajurit_0_7 40 66
-prajurit_1_7 40 66
-prajurit_2_7 40 66
-prajurit_3_7 40 66
-prajurit_4_7 40 66
-prajurit_5_7 40 66
-prajurit_6_7 40 66
-prajurit_7_7 40 66
-prajurit_8_7 40 66
-kerja_tebang_0_7 40 66
-kerja_tebang_1_7 40 66
-kerja_tebang_2_7 40 66
-kerja_tebang_3_7 40 66
-kerja_tebang_4_7 40 66
-kerja_tebang_5_7 40 66
-kerja_tebang_6_7 40 66
-kerja_tebang_7_7 40 66
-kerja_petik_0_7 40 66
-kerja_petik_1_7 40 66
-kerja_petik_2_7 40 66
-kerja_petik_3_7 40 66
-kerja_petik_4_7 40 66
-kerja_petik_5_7 40 66
-kerja_petik_6_7 40 66
-kerja_petik_7_7 40 66
-kerja_tambang_0_7 40 66
-kerja_tambang_1_7 40 66
-kerja_tambang_2_7 40 66
-kerja_tambang_3_7 40 66
-kerja_tambang_4_7 40 66
-kerja_tambang_5_7 40 66
-kerja_tambang_6_7 40 66
-kerja_tambang_7_7 40 66
-kerja_bangun_0_7 40 66
-kerja_bangun_1_7 40 66
-kerja_bangun_2_7 40 66
-kerja_bangun_3_7 40 66
-kerja_bangun_4_7 40 66
-kerja_bangun_5_7 40 66
-kerja_bangun_6_7 40 66
-kerja_bangun_7_7 40 66
-bawa_kayu_0_7 40 66
-bawa_kayu_1_7 40 66
-bawa_kayu_2_7 40 66
-bawa_kayu_3_7 40 66
-bawa_kayu_4_7 40 66
-bawa_kayu_5_7 40 66
-bawa_kayu_6_7 40 66
-bawa_kayu_7_7 40 66
-bawa_kayu_8_7 40 66
-taruh_kayu_0_7 40 66
-taruh_kayu_1_7 40 66
-taruh_kayu_2_7 40 66
-bawa_makanan_0_7 40 66
-bawa_makanan_1_7 40 66
-bawa_makanan_2_7 40 66
-bawa_makanan_3_7 40 66
-bawa_makanan_4_7 40 66
-bawa_makanan_5_7 40 66
-bawa_makanan_6_7 40 66
-bawa_makanan_7_7 40 66
-bawa_makanan_8_7 40 66
-taruh_makanan_0_7 40 66
-taruh_makanan_1_7 40 66
-taruh_makanan_2_7 40 66
-bawa_emas_0_7 40 66
-bawa_emas_1_7 40 66
-bawa_emas_2_7 40 66
-bawa_emas_3_7 40 66
-bawa_emas_4_7 40 66
-bawa_emas_5_7 40 66
-bawa_emas_6_7 40 66
-bawa_emas_7_7 40 66
-bawa_emas_8_7 40 66
-taruh_emas_0_7 40 66
-taruh_emas_1_7 40 66
-taruh_emas_2_7 40 66
-bawa_batu_0_7 40 66
-bawa_batu_1_7 40 66
-bawa_batu_2_7 40 66
-bawa_batu_3_7 40 66
-bawa_batu_4_7 40 66
-bawa_batu_5_7 40 66
-bawa_batu_6_7 40 66
-bawa_batu_7_7 40 66
-bawa_batu_8_7 40 66
-taruh_batu_0_7 40 66
-taruh_batu_1_7 40 66
-taruh_batu_2_7 40 66
-kerja_petik_melayu_0_7 40 66
-kerja_petik_melayu_1_7 40 66
-kerja_petik_melayu_2_7 40 66
-kerja_petik_melayu_3_7 40 66
-kerja_petik_melayu_4_7 40 66
-kerja_petik_melayu_5_7 40 66
-kerja_petik_melayu_6_7 40 66
-kerja_petik_melayu_7_7 40 66
-kerja_tambang_melayu_0_7 40 66
-kerja_tambang_melayu_1_7 40 66
-kerja_tambang_melayu_2_7 40 66
-kerja_tambang_melayu_3_7 40 66
-kerja_tambang_melayu_4_7 40 66
-kerja_tambang_melayu_5_7 40 66
-kerja_tambang_melayu_6_7 40 66
-kerja_tambang_melayu_7_7 40 66
-kerja_bangun_melayu_0_7 40 66
-kerja_bangun_melayu_1_7 40 66
-kerja_bangun_melayu_2_7 40 66
-kerja_bangun_melayu_3_7 40 66
-kerja_bangun_melayu_4_7 40 66
-kerja_bangun_melayu_5_7 40 66
-kerja_bangun_melayu_6_7 40 66
-kerja_bangun_melayu_7_7 40 66
-bawa_kayu_melayu_0_7 40 66
-bawa_kayu_melayu_1_7 40 66
-bawa_kayu_melayu_2_7 40 66
-bawa_kayu_melayu_3_7 40 66
-bawa_kayu_melayu_4_7 40 66
-bawa_kayu_melayu_5_7 40 66
-bawa_kayu_melayu_6_7 40 66
-bawa_kayu_melayu_7_7 40 66
-bawa_kayu_melayu_8_7 40 66
-taruh_kayu_melayu_0_7 40 66
-taruh_kayu_melayu_1_7 40 66
-taruh_kayu_melayu_2_7 40 66
-bawa_makanan_melayu_0_7 40 66
-bawa_makanan_melayu_1_7 40 66
-bawa_makanan_melayu_2_7 40 66
-bawa_makanan_melayu_3_7 40 66
-bawa_makanan_melayu_4_7 40 66
-bawa_makanan_melayu_5_7 40 66
-bawa_makanan_melayu_6_7 40 66
-bawa_makanan_melayu_7_7 40 66
-bawa_makanan_melayu_8_7 40 66
-taruh_makanan_melayu_0_7 40 66
-taruh_makanan_melayu_1_7 40 66
-taruh_makanan_melayu_2_7 40 66
-bawa_emas_melayu_0_7 40 66
-bawa_emas_melayu_1_7 40 66
-bawa_emas_melayu_2_7 40 66
-bawa_emas_melayu_3_7 40 66
-bawa_emas_melayu_4_7 40 66
-bawa_emas_melayu_5_7 40 66
-bawa_emas_melayu_6_7 40 66
-bawa_emas_melayu_7_7 40 66
-bawa_emas_melayu_8_7 40 66
-taruh_emas_melayu_0_7 40 66
-taruh_emas_melayu_1_7 40 66
-taruh_emas_melayu_2_7 40 66
-bawa_batu_melayu_0_7 40 66
-bawa_batu_melayu_1_7 40 66
-bawa_batu_melayu_2_7 40 66
-bawa_batu_melayu_3_7 40 66
-bawa_batu_melayu_4_7 40 66
-bawa_batu_melayu_5_7 40 66
-bawa_batu_melayu_6_7 40 66
-bawa_batu_melayu_7_7 40 66
-bawa_batu_melayu_8_7 40 66
-taruh_batu_melayu_0_7 40 66
-taruh_batu_melayu_1_7 40 66
-taruh_batu_melayu_2_7 40 66
-serang_sriwijaya_0_0 50 62
-pukul_sriwijaya_0_0 50 62
-serang_sriwijaya_1_0 50 62
-pukul_sriwijaya_1_0 50 62
-serang_sriwijaya_2_0 50 62
-pukul_sriwijaya_2_0 50 62
-serang_sriwijaya_3_0 50 62
-pukul_sriwijaya_3_0 50 62
-serang_sriwijaya_4_0 50 62
-pukul_sriwijaya_4_0 50 62
-serang_sriwijaya_5_0 50 62
-pukul_sriwijaya_5_0 50 62
-serang_sriwijaya_6_0 50 62
-pukul_sriwijaya_6_0 50 62
-serang_sriwijaya_7_0 50 62
-pukul_sriwijaya_7_0 50 62
-serang_sriwijaya_8_0 50 62
-pukul_sriwijaya_8_0 50 62
-serang_sriwijaya_9_0 50 62
-pukul_sriwijaya_9_0 50 62
-serang_sriwijaya_10_0 50 62
-pukul_sriwijaya_10_0 50 62
-serang_sriwijaya_11_0 50 62
-pukul_sriwijaya_11_0 50 62
-rebah_sriwijaya_0_0 50 62
-rebah_sriwijaya_1_0 50 62
-rebah_sriwijaya_2_0 50 62
-jasad_sriwijaya_0 50 62
-serang_sriwijaya_0_1 50 62
-pukul_sriwijaya_0_1 50 62
-serang_sriwijaya_1_1 50 62
-pukul_sriwijaya_1_1 50 62
-serang_sriwijaya_2_1 50 62
-pukul_sriwijaya_2_1 50 62
-serang_sriwijaya_3_1 50 62
-pukul_sriwijaya_3_1 50 62
-serang_sriwijaya_4_1 50 62
-pukul_sriwijaya_4_1 50 62
-serang_sriwijaya_5_1 50 62
-pukul_sriwijaya_5_1 50 62
-serang_sriwijaya_6_1 50 62
-pukul_sriwijaya_6_1 50 62
-serang_sriwijaya_7_1 50 62
-pukul_sriwijaya_7_1 50 62
-serang_sriwijaya_8_1 50 62
-pukul_sriwijaya_8_1 50 62
-serang_sriwijaya_9_1 50 62
-pukul_sriwijaya_9_1 50 62
-serang_sriwijaya_10_1 50 62
-pukul_sriwijaya_10_1 50 62
-serang_sriwijaya_11_1 50 62
-pukul_sriwijaya_11_1 50 62
-rebah_sriwijaya_0_1 50 62
-rebah_sriwijaya_1_1 50 62
-rebah_sriwijaya_2_1 50 62
-jasad_sriwijaya_1 50 62
-serang_sriwijaya_0_2 50 62
-pukul_sriwijaya_0_2 50 62
-serang_sriwijaya_1_2 50 62
-pukul_sriwijaya_1_2 50 62
-serang_sriwijaya_2_2 50 62
-pukul_sriwijaya_2_2 50 62
-serang_sriwijaya_3_2 50 62
-pukul_sriwijaya_3_2 50 62
-serang_sriwijaya_4_2 50 62
-pukul_sriwijaya_4_2 50 62
-serang_sriwijaya_5_2 50 62
-pukul_sriwijaya_5_2 50 62
-serang_sriwijaya_6_2 50 62
-pukul_sriwijaya_6_2 50 62
-serang_sriwijaya_7_2 50 62
-pukul_sriwijaya_7_2 50 62
-serang_sriwijaya_8_2 50 62
-pukul_sriwijaya_8_2 50 62
-serang_sriwijaya_9_2 50 62
-pukul_sriwijaya_9_2 50 62
-serang_sriwijaya_10_2 50 62
-pukul_sriwijaya_10_2 50 62
-serang_sriwijaya_11_2 50 62
-pukul_sriwijaya_11_2 50 62
-rebah_sriwijaya_0_2 50 62
-rebah_sriwijaya_1_2 50 62
-rebah_sriwijaya_2_2 50 62
-jasad_sriwijaya_2 50 62
-serang_sriwijaya_0_3 50 62
-pukul_sriwijaya_0_3 50 62
-serang_sriwijaya_1_3 50 62
-pukul_sriwijaya_1_3 50 62
-serang_sriwijaya_2_3 50 62
-pukul_sriwijaya_2_3 50 62
-serang_sriwijaya_3_3 50 62
-pukul_sriwijaya_3_3 50 62
-serang_sriwijaya_4_3 50 62
-pukul_sriwijaya_4_3 50 62
-serang_sriwijaya_5_3 50 62
-pukul_sriwijaya_5_3 50 62
-serang_sriwijaya_6_3 50 62
-pukul_sriwijaya_6_3 50 62
-serang_sriwijaya_7_3 50 62
-pukul_sriwijaya_7_3 50 62
-serang_sriwijaya_8_3 50 62
-pukul_sriwijaya_8_3 50 62
-serang_sriwijaya_9_3 50 62
-pukul_sriwijaya_9_3 50 62
-serang_sriwijaya_10_3 50 62
-pukul_sriwijaya_10_3 50 62
-serang_sriwijaya_11_3 50 62
-pukul_sriwijaya_11_3 50 62
-rebah_sriwijaya_0_3 50 62
-rebah_sriwijaya_1_3 50 62
-rebah_sriwijaya_2_3 50 62
-jasad_sriwijaya_3 50 62
-serang_sriwijaya_0_4 50 62
-pukul_sriwijaya_0_4 50 62
-serang_sriwijaya_1_4 50 62
-pukul_sriwijaya_1_4 50 62
-serang_sriwijaya_2_4 50 62
-pukul_sriwijaya_2_4 50 62
-serang_sriwijaya_3_4 50 62
-pukul_sriwijaya_3_4 50 62
-serang_sriwijaya_4_4 50 62
-pukul_sriwijaya_4_4 50 62
-serang_sriwijaya_5_4 50 62
-pukul_sriwijaya_5_4 50 62
-serang_sriwijaya_6_4 50 62
-pukul_sriwijaya_6_4 50 62
-serang_sriwijaya_7_4 50 62
-pukul_sriwijaya_7_4 50 62
-serang_sriwijaya_8_4 50 62
-pukul_sriwijaya_8_4 50 62
-serang_sriwijaya_9_4 50 62
-pukul_sriwijaya_9_4 50 62
-serang_sriwijaya_10_4 50 62
-pukul_sriwijaya_10_4 50 62
-serang_sriwijaya_11_4 50 62
-pukul_sriwijaya_11_4 50 62
-rebah_sriwijaya_0_4 50 62
-rebah_sriwijaya_1_4 50 62
-rebah_sriwijaya_2_4 50 62
-jasad_sriwijaya_4 50 62
-serang_sriwijaya_0_5 50 62
-pukul_sriwijaya_0_5 50 62
-serang_sriwijaya_1_5 50 62
-pukul_sriwijaya_1_5 50 62
-serang_sriwijaya_2_5 50 62
-pukul_sriwijaya_2_5 50 62
-serang_sriwijaya_3_5 50 62
-pukul_sriwijaya_3_5 50 62
-serang_sriwijaya_4_5 50 62
-pukul_sriwijaya_4_5 50 62
-serang_sriwijaya_5_5 50 62
-pukul_sriwijaya_5_5 50 62
-serang_sriwijaya_6_5 50 62
-pukul_sriwijaya_6_5 50 62
-serang_sriwijaya_7_5 50 62
-pukul_sriwijaya_7_5 50 62
-serang_sriwijaya_8_5 50 62
-pukul_sriwijaya_8_5 50 62
-serang_sriwijaya_9_5 50 62
-pukul_sriwijaya_9_5 50 62
-serang_sriwijaya_10_5 50 62
-pukul_sriwijaya_10_5 50 62
-serang_sriwijaya_11_5 50 62
-pukul_sriwijaya_11_5 50 62
-rebah_sriwijaya_0_5 50 62
-rebah_sriwijaya_1_5 50 62
-rebah_sriwijaya_2_5 50 62
-jasad_sriwijaya_5 50 62
-serang_sriwijaya_0_6 50 62
-pukul_sriwijaya_0_6 50 62
-serang_sriwijaya_1_6 50 62
-pukul_sriwijaya_1_6 50 62
-serang_sriwijaya_2_6 50 62
-pukul_sriwijaya_2_6 50 62
-serang_sriwijaya_3_6 50 62
-pukul_sriwijaya_3_6 50 62
-serang_sriwijaya_4_6 50 62
-pukul_sriwijaya_4_6 50 62
-serang_sriwijaya_5_6 50 62
-pukul_sriwijaya_5_6 50 62
-serang_sriwijaya_6_6 50 62
-pukul_sriwijaya_6_6 50 62
-serang_sriwijaya_7_6 50 62
-pukul_sriwijaya_7_6 50 62
-serang_sriwijaya_8_6 50 62
-pukul_sriwijaya_8_6 50 62
-serang_sriwijaya_9_6 50 62
-pukul_sriwijaya_9_6 50 62
-serang_sriwijaya_10_6 50 62
-pukul_sriwijaya_10_6 50 62
-serang_sriwijaya_11_6 50 62
-pukul_sriwijaya_11_6 50 62
-rebah_sriwijaya_0_6 50 62
-rebah_sriwijaya_1_6 50 62
-rebah_sriwijaya_2_6 50 62
-jasad_sriwijaya_6 50 62
-serang_sriwijaya_0_7 50 62
-pukul_sriwijaya_0_7 50 62
-serang_sriwijaya_1_7 50 62
-pukul_sriwijaya_1_7 50 62
-serang_sriwijaya_2_7 50 62
-pukul_sriwijaya_2_7 50 62
-serang_sriwijaya_3_7 50 62
-pukul_sriwijaya_3_7 50 62
-serang_sriwijaya_4_7 50 62
-pukul_sriwijaya_4_7 50 62
-serang_sriwijaya_5_7 50 62
-pukul_sriwijaya_5_7 50 62
-serang_sriwijaya_6_7 50 62
-pukul_sriwijaya_6_7 50 62
-serang_sriwijaya_7_7 50 62
-pukul_sriwijaya_7_7 50 62
-serang_sriwijaya_8_7 50 62
-pukul_sriwijaya_8_7 50 62
-serang_sriwijaya_9_7 50 62
-pukul_sriwijaya_9_7 50 62
-serang_sriwijaya_10_7 50 62
-pukul_sriwijaya_10_7 50 62
-serang_sriwijaya_11_7 50 62
-pukul_sriwijaya_11_7 50 62
-rebah_sriwijaya_0_7 50 62
-rebah_sriwijaya_1_7 50 62
-rebah_sriwijaya_2_7 50 62
-jasad_sriwijaya_7 50 62
-serang_melayu_0_0 50 62
-pukul_melayu_0_0 50 62
-serang_melayu_1_0 50 62
-pukul_melayu_1_0 50 62
-serang_melayu_2_0 50 62
-pukul_melayu_2_0 50 62
-serang_melayu_3_0 50 62
-pukul_melayu_3_0 50 62
-serang_melayu_4_0 50 62
-pukul_melayu_4_0 50 62
-serang_melayu_5_0 50 62
-pukul_melayu_5_0 50 62
-serang_melayu_6_0 50 62
-pukul_melayu_6_0 50 62
-serang_melayu_7_0 50 62
-pukul_melayu_7_0 50 62
-serang_melayu_8_0 50 62
-pukul_melayu_8_0 50 62
-serang_melayu_9_0 50 62
-pukul_melayu_9_0 50 62
-serang_melayu_10_0 50 62
-pukul_melayu_10_0 50 62
-serang_melayu_11_0 50 62
-pukul_melayu_11_0 50 62
-rebah_melayu_0_0 50 62
-rebah_melayu_1_0 50 62
-rebah_melayu_2_0 50 62
-jasad_melayu_0 50 62
-serang_melayu_0_1 50 62
-pukul_melayu_0_1 50 62
-serang_melayu_1_1 50 62
-pukul_melayu_1_1 50 62
-serang_melayu_2_1 50 62
-pukul_melayu_2_1 50 62
-serang_melayu_3_1 50 62
-pukul_melayu_3_1 50 62
-serang_melayu_4_1 50 62
-pukul_melayu_4_1 50 62
-serang_melayu_5_1 50 62
-pukul_melayu_5_1 50 62
-serang_melayu_6_1 50 62
-pukul_melayu_6_1 50 62
-serang_melayu_7_1 50 62
-pukul_melayu_7_1 50 62
-serang_melayu_8_1 50 62
-pukul_melayu_8_1 50 62
-serang_melayu_9_1 50 62
-pukul_melayu_9_1 50 62
-serang_melayu_10_1 50 62
-pukul_melayu_10_1 50 62
-serang_melayu_11_1 50 62
-pukul_melayu_11_1 50 62
-rebah_melayu_0_1 50 62
-rebah_melayu_1_1 50 62
-rebah_melayu_2_1 50 62
-jasad_melayu_1 50 62
-serang_melayu_0_2 50 62
-pukul_melayu_0_2 50 62
-serang_melayu_1_2 50 62
-pukul_melayu_1_2 50 62
-serang_melayu_2_2 50 62
-pukul_melayu_2_2 50 62
-serang_melayu_3_2 50 62
-pukul_melayu_3_2 50 62
-serang_melayu_4_2 50 62
-pukul_melayu_4_2 50 62
-serang_melayu_5_2 50 62
-pukul_melayu_5_2 50 62
-serang_melayu_6_2 50 62
-pukul_melayu_6_2 50 62
-serang_melayu_7_2 50 62
-pukul_melayu_7_2 50 62
-serang_melayu_8_2 50 62
-pukul_melayu_8_2 50 62
-serang_melayu_9_2 50 62
-pukul_melayu_9_2 50 62
-serang_melayu_10_2 50 62
-pukul_melayu_10_2 50 62
-serang_melayu_11_2 50 62
-pukul_melayu_11_2 50 62
-rebah_melayu_0_2 50 62
-rebah_melayu_1_2 50 62
-rebah_melayu_2_2 50 62
-jasad_melayu_2 50 62
-serang_melayu_0_3 50 62
-pukul_melayu_0_3 50 62
-serang_melayu_1_3 50 62
-pukul_melayu_1_3 50 62
-serang_melayu_2_3 50 62
-pukul_melayu_2_3 50 62
-serang_melayu_3_3 50 62
-pukul_melayu_3_3 50 62
-serang_melayu_4_3 50 62
-pukul_melayu_4_3 50 62
-serang_melayu_5_3 50 62
-pukul_melayu_5_3 50 62
-serang_melayu_6_3 50 62
-pukul_melayu_6_3 50 62
-serang_melayu_7_3 50 62
-pukul_melayu_7_3 50 62
-serang_melayu_8_3 50 62
-pukul_melayu_8_3 50 62
-serang_melayu_9_3 50 62
-pukul_melayu_9_3 50 62
-serang_melayu_10_3 50 62
-pukul_melayu_10_3 50 62
-serang_melayu_11_3 50 62
-pukul_melayu_11_3 50 62
-rebah_melayu_0_3 50 62
-rebah_melayu_1_3 50 62
-rebah_melayu_2_3 50 62
-jasad_melayu_3 50 62
-serang_melayu_0_4 50 62
-pukul_melayu_0_4 50 62
-serang_melayu_1_4 50 62
-pukul_melayu_1_4 50 62
-serang_melayu_2_4 50 62
-pukul_melayu_2_4 50 62
-serang_melayu_3_4 50 62
-pukul_melayu_3_4 50 62
-serang_melayu_4_4 50 62
-pukul_melayu_4_4 50 62
-serang_melayu_5_4 50 62
-pukul_melayu_5_4 50 62
-serang_melayu_6_4 50 62
-pukul_melayu_6_4 50 62
-serang_melayu_7_4 50 62
-pukul_melayu_7_4 50 62
-serang_melayu_8_4 50 62
-pukul_melayu_8_4 50 62
-serang_melayu_9_4 50 62
-pukul_melayu_9_4 50 62
-serang_melayu_10_4 50 62
-pukul_melayu_10_4 50 62
-serang_melayu_11_4 50 62
-pukul_melayu_11_4 50 62
-rebah_melayu_0_4 50 62
-rebah_melayu_1_4 50 62
-rebah_melayu_2_4 50 62
-jasad_melayu_4 50 62
-serang_melayu_0_5 50 62
-pukul_melayu_0_5 50 62
-serang_melayu_1_5 50 62
-pukul_melayu_1_5 50 62
-serang_melayu_2_5 50 62
-pukul_melayu_2_5 50 62
-serang_melayu_3_5 50 62
-pukul_melayu_3_5 50 62
-serang_melayu_4_5 50 62
-pukul_melayu_4_5 50 62
-serang_melayu_5_5 50 62
-pukul_melayu_5_5 50 62
-serang_melayu_6_5 50 62
-pukul_melayu_6_5 50 62
-serang_melayu_7_5 50 62
-pukul_melayu_7_5 50 62
-serang_melayu_8_5 50 62
-pukul_melayu_8_5 50 62
-serang_melayu_9_5 50 62
-pukul_melayu_9_5 50 62
-serang_melayu_10_5 50 62
-pukul_melayu_10_5 50 62
-serang_melayu_11_5 50 62
-pukul_melayu_11_5 50 62
-rebah_melayu_0_5 50 62
-rebah_melayu_1_5 50 62
-rebah_melayu_2_5 50 62
-jasad_melayu_5 50 62
-serang_melayu_0_6 50 62
-pukul_melayu_0_6 50 62
-serang_melayu_1_6 50 62
-pukul_melayu_1_6 50 62
-serang_melayu_2_6 50 62
-pukul_melayu_2_6 50 62
-serang_melayu_3_6 50 62
-pukul_melayu_3_6 50 62
-serang_melayu_4_6 50 62
-pukul_melayu_4_6 50 62
-serang_melayu_5_6 50 62
-pukul_melayu_5_6 50 62
-serang_melayu_6_6 50 62
-pukul_melayu_6_6 50 62
-serang_melayu_7_6 50 62
-pukul_melayu_7_6 50 62
-serang_melayu_8_6 50 62
-pukul_melayu_8_6 50 62
-serang_melayu_9_6 50 62
-pukul_melayu_9_6 50 62
-serang_melayu_10_6 50 62
-pukul_melayu_10_6 50 62
-serang_melayu_11_6 50 62
-pukul_melayu_11_6 50 62
-rebah_melayu_0_6 50 62
-rebah_melayu_1_6 50 62
-rebah_melayu_2_6 50 62
-jasad_melayu_6 50 62
-serang_melayu_0_7 50 62
-pukul_melayu_0_7 50 62
-serang_melayu_1_7 50 62
-pukul_melayu_1_7 50 62
-serang_melayu_2_7 50 62
-pukul_melayu_2_7 50 62
-serang_melayu_3_7 50 62
-pukul_melayu_3_7 50 62
-serang_melayu_4_7 50 62
-pukul_melayu_4_7 50 62
-serang_melayu_5_7 50 62
-pukul_melayu_5_7 50 62
-serang_melayu_6_7 50 62
-pukul_melayu_6_7 50 62
-serang_melayu_7_7 50 62
-pukul_melayu_7_7 50 62
-serang_melayu_8_7 50 62
-pukul_melayu_8_7 50 62
-serang_melayu_9_7 50 62
-pukul_melayu_9_7 50 62
-serang_melayu_10_7 50 62
-pukul_melayu_10_7 50 62
-serang_melayu_11_7 50 62
-pukul_melayu_11_7 50 62
-rebah_melayu_0_7 50 62
-rebah_melayu_1_7 50 62
-rebah_melayu_2_7 50 62
-jasad_melayu_7 50 62
-prajurit_melayu_0_0 50 62
-prajurit_melayu_1_0 50 62
-prajurit_melayu_2_0 50 62
-prajurit_melayu_3_0 50 62
-prajurit_melayu_4_0 50 62
-prajurit_melayu_5_0 50 62
-prajurit_melayu_6_0 50 62
-prajurit_melayu_7_0 50 62
-prajurit_melayu_8_0 50 62
-kerja_tebang_melayu_0_0 50 62
-kerja_tebang_melayu_1_0 50 62
-kerja_tebang_melayu_2_0 50 62
-kerja_tebang_melayu_3_0 50 62
-kerja_tebang_melayu_4_0 50 62
-kerja_tebang_melayu_5_0 50 62
-kerja_tebang_melayu_6_0 50 62
-kerja_tebang_melayu_7_0 50 62
-prajurit_melayu_0_1 50 62
-prajurit_melayu_1_1 50 62
-prajurit_melayu_2_1 50 62
-prajurit_melayu_3_1 50 62
-prajurit_melayu_4_1 50 62
-prajurit_melayu_5_1 50 62
-prajurit_melayu_6_1 50 62
-prajurit_melayu_7_1 50 62
-prajurit_melayu_8_1 50 62
-kerja_tebang_melayu_0_1 50 62
-kerja_tebang_melayu_1_1 50 62
-kerja_tebang_melayu_2_1 50 62
-kerja_tebang_melayu_3_1 50 62
-kerja_tebang_melayu_4_1 50 62
-kerja_tebang_melayu_5_1 50 62
-kerja_tebang_melayu_6_1 50 62
-kerja_tebang_melayu_7_1 50 62
-prajurit_melayu_0_2 50 62
-prajurit_melayu_1_2 50 62
-prajurit_melayu_2_2 50 62
-prajurit_melayu_3_2 50 62
-prajurit_melayu_4_2 50 62
-prajurit_melayu_5_2 50 62
-prajurit_melayu_6_2 50 62
-prajurit_melayu_7_2 50 62
-prajurit_melayu_8_2 50 62
-kerja_tebang_melayu_0_2 50 62
-kerja_tebang_melayu_1_2 50 62
-kerja_tebang_melayu_2_2 50 62
-kerja_tebang_melayu_3_2 50 62
-kerja_tebang_melayu_4_2 50 62
-kerja_tebang_melayu_5_2 50 62
-kerja_tebang_melayu_6_2 50 62
-kerja_tebang_melayu_7_2 50 62
-prajurit_melayu_0_3 50 62
-prajurit_melayu_1_3 50 62
-prajurit_melayu_2_3 50 62
-prajurit_melayu_3_3 50 62
-prajurit_melayu_4_3 50 62
-prajurit_melayu_5_3 50 62
-prajurit_melayu_6_3 50 62
-prajurit_melayu_7_3 50 62
-prajurit_melayu_8_3 50 62
-kerja_tebang_melayu_0_3 50 62
-kerja_tebang_melayu_1_3 50 62
-kerja_tebang_melayu_2_3 50 62
-kerja_tebang_melayu_3_3 50 62
-kerja_tebang_melayu_4_3 50 62
-kerja_tebang_melayu_5_3 50 62
-kerja_tebang_melayu_6_3 50 62
-kerja_tebang_melayu_7_3 50 62
-prajurit_melayu_0_4 50 62
-prajurit_melayu_1_4 50 62
-prajurit_melayu_2_4 50 62
-prajurit_melayu_3_4 50 62
-prajurit_melayu_4_4 50 62
-prajurit_melayu_5_4 50 62
-prajurit_melayu_6_4 50 62
-prajurit_melayu_7_4 50 62
-prajurit_melayu_8_4 50 62
-kerja_tebang_melayu_0_4 50 62
-kerja_tebang_melayu_1_4 50 62
-kerja_tebang_melayu_2_4 50 62
-kerja_tebang_melayu_3_4 50 62
-kerja_tebang_melayu_4_4 50 62
-kerja_tebang_melayu_5_4 50 62
-kerja_tebang_melayu_6_4 50 62
-kerja_tebang_melayu_7_4 50 62
-prajurit_melayu_0_5 50 62
-prajurit_melayu_1_5 50 62
-prajurit_melayu_2_5 50 62
-prajurit_melayu_3_5 50 62
-prajurit_melayu_4_5 50 62
-prajurit_melayu_5_5 50 62
-prajurit_melayu_6_5 50 62
-prajurit_melayu_7_5 50 62
-prajurit_melayu_8_5 50 62
-kerja_tebang_melayu_0_5 50 62
-kerja_tebang_melayu_1_5 50 62
-kerja_tebang_melayu_2_5 50 62
-kerja_tebang_melayu_3_5 50 62
-kerja_tebang_melayu_4_5 50 62
-kerja_tebang_melayu_5_5 50 62
-kerja_tebang_melayu_6_5 50 62
-kerja_tebang_melayu_7_5 50 62
-prajurit_melayu_0_6 50 62
-prajurit_melayu_1_6 50 62
-prajurit_melayu_2_6 50 62
-prajurit_melayu_3_6 50 62
-prajurit_melayu_4_6 50 62
-prajurit_melayu_5_6 50 62
-prajurit_melayu_6_6 50 62
-prajurit_melayu_7_6 50 62
-prajurit_melayu_8_6 50 62
-kerja_tebang_melayu_0_6 50 62
-kerja_tebang_melayu_1_6 50 62
-kerja_tebang_melayu_2_6 50 62
-kerja_tebang_melayu_3_6 50 62
-kerja_tebang_melayu_4_6 50 62
-kerja_tebang_melayu_5_6 50 62
-kerja_tebang_melayu_6_6 50 62
-kerja_tebang_melayu_7_6 50 62
-prajurit_melayu_0_7 50 62
-prajurit_melayu_1_7 50 62
-prajurit_melayu_2_7 50 62
-prajurit_melayu_3_7 50 62
-prajurit_melayu_4_7 50 62
-prajurit_melayu_5_7 50 62
-prajurit_melayu_6_7 50 62
-prajurit_melayu_7_7 50 62
-prajurit_melayu_8_7 50 62
-kerja_tebang_melayu_0_7 50 62
-kerja_tebang_melayu_1_7 50 62
-kerja_tebang_melayu_2_7 50 62
-kerja_tebang_melayu_3_7 50 62
-kerja_tebang_melayu_4_7 50 62
-kerja_tebang_melayu_5_7 50 62
-kerja_tebang_melayu_6_7 50 62
-kerja_tebang_melayu_7_7 50 62
-puing 180 150
-puing_rumah 130 115
-kelapa_0 120 325
-pohon_0 120 262
-gunung_0 220 290
-gunung_emas_0 220 290
-kelapa_1 120 325
-pohon_1 120 262
-gunung_1 220 290
-gunung_emas_1 220 290
-kelapa_2 120 325
-pohon_2 120 262
-gunung_2 220 290
-gunung_emas_2 220 290
-semak 70 82
-semak_kosong 70 82
-tunas 70 82
-kebun 180 130
-sawah 180 130
-peternakan 180 170
-teduhan 180 170
-kebun_kosong 180 130
-sawah_kosong 180 130
-peternakan_kosong 180 170
-emas 70 82
-batu 70 82
-rumah_sriwijaya_0 142 215
-rumah_sriwijaya_1 142 215
-rumah_melayu_0 152 215
-rumah_melayu_1 152 215
-lumbung 152 210
-barak 170 225
-lumbung_melayu 152 210
-barak_melayu 170 225
-fondasi 170 180
-candi_sriwijaya 180 320
-candi_melayu 180 320
+warga_sriwijaya_0_0 48 104 96 128
+warga_sriwijaya_0_1 48 104 96 128
+warga_sriwijaya_0_2 48 104 96 128
+warga_sriwijaya_0_3 48 104 96 128
+warga_sriwijaya_0_4 48 104 96 128
+warga_sriwijaya_0_5 48 104 96 128
+warga_sriwijaya_0_6 48 104 96 128
+warga_sriwijaya_0_7 48 104 96 128
+warga_sriwijaya_0_8 48 104 96 128
+warga_sriwijaya_1_0 48 104 96 128
+warga_sriwijaya_1_1 48 104 96 128
+warga_sriwijaya_1_2 48 104 96 128
+warga_sriwijaya_1_3 48 104 96 128
+warga_sriwijaya_1_4 48 104 96 128
+warga_sriwijaya_1_5 48 104 96 128
+warga_sriwijaya_1_6 48 104 96 128
+warga_sriwijaya_1_7 48 104 96 128
+warga_sriwijaya_1_8 48 104 96 128
+warga_sriwijaya_2_0 48 104 96 128
+warga_sriwijaya_2_1 48 104 96 128
+warga_sriwijaya_2_2 48 104 96 128
+warga_sriwijaya_2_3 48 104 96 128
+warga_sriwijaya_2_4 48 104 96 128
+warga_sriwijaya_2_5 48 104 96 128
+warga_sriwijaya_2_6 48 104 96 128
+warga_sriwijaya_2_7 48 104 96 128
+warga_sriwijaya_2_8 48 104 96 128
+warga_sriwijaya_3_0 48 104 96 128
+warga_sriwijaya_3_1 48 104 96 128
+warga_sriwijaya_3_2 48 104 96 128
+warga_sriwijaya_3_3 48 104 96 128
+warga_sriwijaya_3_4 48 104 96 128
+warga_sriwijaya_3_5 48 104 96 128
+warga_sriwijaya_3_6 48 104 96 128
+warga_sriwijaya_3_7 48 104 96 128
+warga_sriwijaya_3_8 48 104 96 128
+warga_sriwijaya_4_0 48 104 96 128
+warga_sriwijaya_4_1 48 104 96 128
+warga_sriwijaya_4_2 48 104 96 128
+warga_sriwijaya_4_3 48 104 96 128
+warga_sriwijaya_4_4 48 104 96 128
+warga_sriwijaya_4_5 48 104 96 128
+warga_sriwijaya_4_6 48 104 96 128
+warga_sriwijaya_4_7 48 104 96 128
+warga_sriwijaya_4_8 48 104 96 128
+warga_sriwijaya_5_0 48 104 96 128
+warga_sriwijaya_5_1 48 104 96 128
+warga_sriwijaya_5_2 48 104 96 128
+warga_sriwijaya_5_3 48 104 96 128
+warga_sriwijaya_5_4 48 104 96 128
+warga_sriwijaya_5_5 48 104 96 128
+warga_sriwijaya_5_6 48 104 96 128
+warga_sriwijaya_5_7 48 104 96 128
+warga_sriwijaya_5_8 48 104 96 128
+warga_sriwijaya_6_0 48 104 96 128
+warga_sriwijaya_6_1 48 104 96 128
+warga_sriwijaya_6_2 48 104 96 128
+warga_sriwijaya_6_3 48 104 96 128
+warga_sriwijaya_6_4 48 104 96 128
+warga_sriwijaya_6_5 48 104 96 128
+warga_sriwijaya_6_6 48 104 96 128
+warga_sriwijaya_6_7 48 104 96 128
+warga_sriwijaya_6_8 48 104 96 128
+warga_sriwijaya_7_0 48 104 96 128
+warga_sriwijaya_7_1 48 104 96 128
+warga_sriwijaya_7_2 48 104 96 128
+warga_sriwijaya_7_3 48 104 96 128
+warga_sriwijaya_7_4 48 104 96 128
+warga_sriwijaya_7_5 48 104 96 128
+warga_sriwijaya_7_6 48 104 96 128
+warga_sriwijaya_7_7 48 104 96 128
+warga_sriwijaya_7_8 48 104 96 128
+warga_melayu_0_0 48 104 96 128
+warga_melayu_0_1 48 104 96 128
+warga_melayu_0_2 48 104 96 128
+warga_melayu_0_3 48 104 96 128
+warga_melayu_0_4 48 104 96 128
+warga_melayu_0_5 48 104 96 128
+warga_melayu_0_6 48 104 96 128
+warga_melayu_0_7 48 104 96 128
+warga_melayu_0_8 48 104 96 128
+warga_melayu_1_0 48 104 96 128
+warga_melayu_1_1 48 104 96 128
+warga_melayu_1_2 48 104 96 128
+warga_melayu_1_3 48 104 96 128
+warga_melayu_1_4 48 104 96 128
+warga_melayu_1_5 48 104 96 128
+warga_melayu_1_6 48 104 96 128
+warga_melayu_1_7 48 104 96 128
+warga_melayu_1_8 48 104 96 128
+warga_melayu_2_0 48 104 96 128
+warga_melayu_2_1 48 104 96 128
+warga_melayu_2_2 48 104 96 128
+warga_melayu_2_3 48 104 96 128
+warga_melayu_2_4 48 104 96 128
+warga_melayu_2_5 48 104 96 128
+warga_melayu_2_6 48 104 96 128
+warga_melayu_2_7 48 104 96 128
+warga_melayu_2_8 48 104 96 128
+warga_melayu_3_0 48 104 96 128
+warga_melayu_3_1 48 104 96 128
+warga_melayu_3_2 48 104 96 128
+warga_melayu_3_3 48 104 96 128
+warga_melayu_3_4 48 104 96 128
+warga_melayu_3_5 48 104 96 128
+warga_melayu_3_6 48 104 96 128
+warga_melayu_3_7 48 104 96 128
+warga_melayu_3_8 48 104 96 128
+warga_melayu_4_0 48 104 96 128
+warga_melayu_4_1 48 104 96 128
+warga_melayu_4_2 48 104 96 128
+warga_melayu_4_3 48 104 96 128
+warga_melayu_4_4 48 104 96 128
+warga_melayu_4_5 48 104 96 128
+warga_melayu_4_6 48 104 96 128
+warga_melayu_4_7 48 104 96 128
+warga_melayu_4_8 48 104 96 128
+warga_melayu_5_0 48 104 96 128
+warga_melayu_5_1 48 104 96 128
+warga_melayu_5_2 48 104 96 128
+warga_melayu_5_3 48 104 96 128
+warga_melayu_5_4 48 104 96 128
+warga_melayu_5_5 48 104 96 128
+warga_melayu_5_6 48 104 96 128
+warga_melayu_5_7 48 104 96 128
+warga_melayu_5_8 48 104 96 128
+warga_melayu_6_0 48 104 96 128
+warga_melayu_6_1 48 104 96 128
+warga_melayu_6_2 48 104 96 128
+warga_melayu_6_3 48 104 96 128
+warga_melayu_6_4 48 104 96 128
+warga_melayu_6_5 48 104 96 128
+warga_melayu_6_6 48 104 96 128
+warga_melayu_6_7 48 104 96 128
+warga_melayu_6_8 48 104 96 128
+warga_melayu_7_0 48 104 96 128
+warga_melayu_7_1 48 104 96 128
+warga_melayu_7_2 48 104 96 128
+warga_melayu_7_3 48 104 96 128
+warga_melayu_7_4 48 104 96 128
+warga_melayu_7_5 48 104 96 128
+warga_melayu_7_6 48 104 96 128
+warga_melayu_7_7 48 104 96 128
+warga_melayu_7_8 48 104 96 128
+prajurit_0_0 80 132 160 160
+prajurit_1_0 80 132 160 160
+prajurit_2_0 80 132 160 160
+prajurit_3_0 80 132 160 160
+prajurit_4_0 80 132 160 160
+prajurit_5_0 80 132 160 160
+prajurit_6_0 80 132 160 160
+prajurit_7_0 80 132 160 160
+prajurit_8_0 80 132 160 160
+kerja_tebang_0_0 80 132 160 160
+kerja_tebang_1_0 80 132 160 160
+kerja_tebang_2_0 80 132 160 160
+kerja_tebang_3_0 80 132 160 160
+kerja_tebang_4_0 80 132 160 160
+kerja_tebang_5_0 80 132 160 160
+kerja_tebang_6_0 80 132 160 160
+kerja_tebang_7_0 80 132 160 160
+kerja_petik_0_0 80 132 160 160
+kerja_petik_1_0 80 132 160 160
+kerja_petik_2_0 80 132 160 160
+kerja_petik_3_0 80 132 160 160
+kerja_petik_4_0 80 132 160 160
+kerja_petik_5_0 80 132 160 160
+kerja_petik_6_0 80 132 160 160
+kerja_petik_7_0 80 132 160 160
+kerja_tambang_0_0 80 132 160 160
+kerja_tambang_1_0 80 132 160 160
+kerja_tambang_2_0 80 132 160 160
+kerja_tambang_3_0 80 132 160 160
+kerja_tambang_4_0 80 132 160 160
+kerja_tambang_5_0 80 132 160 160
+kerja_tambang_6_0 80 132 160 160
+kerja_tambang_7_0 80 132 160 160
+kerja_bangun_0_0 80 132 160 160
+kerja_bangun_1_0 80 132 160 160
+kerja_bangun_2_0 80 132 160 160
+kerja_bangun_3_0 80 132 160 160
+kerja_bangun_4_0 80 132 160 160
+kerja_bangun_5_0 80 132 160 160
+kerja_bangun_6_0 80 132 160 160
+kerja_bangun_7_0 80 132 160 160
+bawa_kayu_0_0 80 132 160 160
+bawa_kayu_1_0 80 132 160 160
+bawa_kayu_2_0 80 132 160 160
+bawa_kayu_3_0 80 132 160 160
+bawa_kayu_4_0 80 132 160 160
+bawa_kayu_5_0 80 132 160 160
+bawa_kayu_6_0 80 132 160 160
+bawa_kayu_7_0 80 132 160 160
+bawa_kayu_8_0 80 132 160 160
+taruh_kayu_0_0 80 132 160 160
+taruh_kayu_1_0 80 132 160 160
+taruh_kayu_2_0 80 132 160 160
+bawa_makanan_0_0 80 132 160 160
+bawa_makanan_1_0 80 132 160 160
+bawa_makanan_2_0 80 132 160 160
+bawa_makanan_3_0 80 132 160 160
+bawa_makanan_4_0 80 132 160 160
+bawa_makanan_5_0 80 132 160 160
+bawa_makanan_6_0 80 132 160 160
+bawa_makanan_7_0 80 132 160 160
+bawa_makanan_8_0 80 132 160 160
+taruh_makanan_0_0 80 132 160 160
+taruh_makanan_1_0 80 132 160 160
+taruh_makanan_2_0 80 132 160 160
+bawa_emas_0_0 80 132 160 160
+bawa_emas_1_0 80 132 160 160
+bawa_emas_2_0 80 132 160 160
+bawa_emas_3_0 80 132 160 160
+bawa_emas_4_0 80 132 160 160
+bawa_emas_5_0 80 132 160 160
+bawa_emas_6_0 80 132 160 160
+bawa_emas_7_0 80 132 160 160
+bawa_emas_8_0 80 132 160 160
+taruh_emas_0_0 80 132 160 160
+taruh_emas_1_0 80 132 160 160
+taruh_emas_2_0 80 132 160 160
+bawa_batu_0_0 80 132 160 160
+bawa_batu_1_0 80 132 160 160
+bawa_batu_2_0 80 132 160 160
+bawa_batu_3_0 80 132 160 160
+bawa_batu_4_0 80 132 160 160
+bawa_batu_5_0 80 132 160 160
+bawa_batu_6_0 80 132 160 160
+bawa_batu_7_0 80 132 160 160
+bawa_batu_8_0 80 132 160 160
+taruh_batu_0_0 80 132 160 160
+taruh_batu_1_0 80 132 160 160
+taruh_batu_2_0 80 132 160 160
+kerja_petik_melayu_0_0 80 132 160 160
+kerja_petik_melayu_1_0 80 132 160 160
+kerja_petik_melayu_2_0 80 132 160 160
+kerja_petik_melayu_3_0 80 132 160 160
+kerja_petik_melayu_4_0 80 132 160 160
+kerja_petik_melayu_5_0 80 132 160 160
+kerja_petik_melayu_6_0 80 132 160 160
+kerja_petik_melayu_7_0 80 132 160 160
+kerja_tambang_melayu_0_0 80 132 160 160
+kerja_tambang_melayu_1_0 80 132 160 160
+kerja_tambang_melayu_2_0 80 132 160 160
+kerja_tambang_melayu_3_0 80 132 160 160
+kerja_tambang_melayu_4_0 80 132 160 160
+kerja_tambang_melayu_5_0 80 132 160 160
+kerja_tambang_melayu_6_0 80 132 160 160
+kerja_tambang_melayu_7_0 80 132 160 160
+kerja_bangun_melayu_0_0 80 132 160 160
+kerja_bangun_melayu_1_0 80 132 160 160
+kerja_bangun_melayu_2_0 80 132 160 160
+kerja_bangun_melayu_3_0 80 132 160 160
+kerja_bangun_melayu_4_0 80 132 160 160
+kerja_bangun_melayu_5_0 80 132 160 160
+kerja_bangun_melayu_6_0 80 132 160 160
+kerja_bangun_melayu_7_0 80 132 160 160
+bawa_kayu_melayu_0_0 80 132 160 160
+bawa_kayu_melayu_1_0 80 132 160 160
+bawa_kayu_melayu_2_0 80 132 160 160
+bawa_kayu_melayu_3_0 80 132 160 160
+bawa_kayu_melayu_4_0 80 132 160 160
+bawa_kayu_melayu_5_0 80 132 160 160
+bawa_kayu_melayu_6_0 80 132 160 160
+bawa_kayu_melayu_7_0 80 132 160 160
+bawa_kayu_melayu_8_0 80 132 160 160
+taruh_kayu_melayu_0_0 80 132 160 160
+taruh_kayu_melayu_1_0 80 132 160 160
+taruh_kayu_melayu_2_0 80 132 160 160
+bawa_makanan_melayu_0_0 80 132 160 160
+bawa_makanan_melayu_1_0 80 132 160 160
+bawa_makanan_melayu_2_0 80 132 160 160
+bawa_makanan_melayu_3_0 80 132 160 160
+bawa_makanan_melayu_4_0 80 132 160 160
+bawa_makanan_melayu_5_0 80 132 160 160
+bawa_makanan_melayu_6_0 80 132 160 160
+bawa_makanan_melayu_7_0 80 132 160 160
+bawa_makanan_melayu_8_0 80 132 160 160
+taruh_makanan_melayu_0_0 80 132 160 160
+taruh_makanan_melayu_1_0 80 132 160 160
+taruh_makanan_melayu_2_0 80 132 160 160
+bawa_emas_melayu_0_0 80 132 160 160
+bawa_emas_melayu_1_0 80 132 160 160
+bawa_emas_melayu_2_0 80 132 160 160
+bawa_emas_melayu_3_0 80 132 160 160
+bawa_emas_melayu_4_0 80 132 160 160
+bawa_emas_melayu_5_0 80 132 160 160
+bawa_emas_melayu_6_0 80 132 160 160
+bawa_emas_melayu_7_0 80 132 160 160
+bawa_emas_melayu_8_0 80 132 160 160
+taruh_emas_melayu_0_0 80 132 160 160
+taruh_emas_melayu_1_0 80 132 160 160
+taruh_emas_melayu_2_0 80 132 160 160
+bawa_batu_melayu_0_0 80 132 160 160
+bawa_batu_melayu_1_0 80 132 160 160
+bawa_batu_melayu_2_0 80 132 160 160
+bawa_batu_melayu_3_0 80 132 160 160
+bawa_batu_melayu_4_0 80 132 160 160
+bawa_batu_melayu_5_0 80 132 160 160
+bawa_batu_melayu_6_0 80 132 160 160
+bawa_batu_melayu_7_0 80 132 160 160
+bawa_batu_melayu_8_0 80 132 160 160
+taruh_batu_melayu_0_0 80 132 160 160
+taruh_batu_melayu_1_0 80 132 160 160
+taruh_batu_melayu_2_0 80 132 160 160
+prajurit_0_1 80 132 160 160
+prajurit_1_1 80 132 160 160
+prajurit_2_1 80 132 160 160
+prajurit_3_1 80 132 160 160
+prajurit_4_1 80 132 160 160
+prajurit_5_1 80 132 160 160
+prajurit_6_1 80 132 160 160
+prajurit_7_1 80 132 160 160
+prajurit_8_1 80 132 160 160
+kerja_tebang_0_1 80 132 160 160
+kerja_tebang_1_1 80 132 160 160
+kerja_tebang_2_1 80 132 160 160
+kerja_tebang_3_1 80 132 160 160
+kerja_tebang_4_1 80 132 160 160
+kerja_tebang_5_1 80 132 160 160
+kerja_tebang_6_1 80 132 160 160
+kerja_tebang_7_1 80 132 160 160
+kerja_petik_0_1 80 132 160 160
+kerja_petik_1_1 80 132 160 160
+kerja_petik_2_1 80 132 160 160
+kerja_petik_3_1 80 132 160 160
+kerja_petik_4_1 80 132 160 160
+kerja_petik_5_1 80 132 160 160
+kerja_petik_6_1 80 132 160 160
+kerja_petik_7_1 80 132 160 160
+kerja_tambang_0_1 80 132 160 160
+kerja_tambang_1_1 80 132 160 160
+kerja_tambang_2_1 80 132 160 160
+kerja_tambang_3_1 80 132 160 160
+kerja_tambang_4_1 80 132 160 160
+kerja_tambang_5_1 80 132 160 160
+kerja_tambang_6_1 80 132 160 160
+kerja_tambang_7_1 80 132 160 160
+kerja_bangun_0_1 80 132 160 160
+kerja_bangun_1_1 80 132 160 160
+kerja_bangun_2_1 80 132 160 160
+kerja_bangun_3_1 80 132 160 160
+kerja_bangun_4_1 80 132 160 160
+kerja_bangun_5_1 80 132 160 160
+kerja_bangun_6_1 80 132 160 160
+kerja_bangun_7_1 80 132 160 160
+bawa_kayu_0_1 80 132 160 160
+bawa_kayu_1_1 80 132 160 160
+bawa_kayu_2_1 80 132 160 160
+bawa_kayu_3_1 80 132 160 160
+bawa_kayu_4_1 80 132 160 160
+bawa_kayu_5_1 80 132 160 160
+bawa_kayu_6_1 80 132 160 160
+bawa_kayu_7_1 80 132 160 160
+bawa_kayu_8_1 80 132 160 160
+taruh_kayu_0_1 80 132 160 160
+taruh_kayu_1_1 80 132 160 160
+taruh_kayu_2_1 80 132 160 160
+bawa_makanan_0_1 80 132 160 160
+bawa_makanan_1_1 80 132 160 160
+bawa_makanan_2_1 80 132 160 160
+bawa_makanan_3_1 80 132 160 160
+bawa_makanan_4_1 80 132 160 160
+bawa_makanan_5_1 80 132 160 160
+bawa_makanan_6_1 80 132 160 160
+bawa_makanan_7_1 80 132 160 160
+bawa_makanan_8_1 80 132 160 160
+taruh_makanan_0_1 80 132 160 160
+taruh_makanan_1_1 80 132 160 160
+taruh_makanan_2_1 80 132 160 160
+bawa_emas_0_1 80 132 160 160
+bawa_emas_1_1 80 132 160 160
+bawa_emas_2_1 80 132 160 160
+bawa_emas_3_1 80 132 160 160
+bawa_emas_4_1 80 132 160 160
+bawa_emas_5_1 80 132 160 160
+bawa_emas_6_1 80 132 160 160
+bawa_emas_7_1 80 132 160 160
+bawa_emas_8_1 80 132 160 160
+taruh_emas_0_1 80 132 160 160
+taruh_emas_1_1 80 132 160 160
+taruh_emas_2_1 80 132 160 160
+bawa_batu_0_1 80 132 160 160
+bawa_batu_1_1 80 132 160 160
+bawa_batu_2_1 80 132 160 160
+bawa_batu_3_1 80 132 160 160
+bawa_batu_4_1 80 132 160 160
+bawa_batu_5_1 80 132 160 160
+bawa_batu_6_1 80 132 160 160
+bawa_batu_7_1 80 132 160 160
+bawa_batu_8_1 80 132 160 160
+taruh_batu_0_1 80 132 160 160
+taruh_batu_1_1 80 132 160 160
+taruh_batu_2_1 80 132 160 160
+kerja_petik_melayu_0_1 80 132 160 160
+kerja_petik_melayu_1_1 80 132 160 160
+kerja_petik_melayu_2_1 80 132 160 160
+kerja_petik_melayu_3_1 80 132 160 160
+kerja_petik_melayu_4_1 80 132 160 160
+kerja_petik_melayu_5_1 80 132 160 160
+kerja_petik_melayu_6_1 80 132 160 160
+kerja_petik_melayu_7_1 80 132 160 160
+kerja_tambang_melayu_0_1 80 132 160 160
+kerja_tambang_melayu_1_1 80 132 160 160
+kerja_tambang_melayu_2_1 80 132 160 160
+kerja_tambang_melayu_3_1 80 132 160 160
+kerja_tambang_melayu_4_1 80 132 160 160
+kerja_tambang_melayu_5_1 80 132 160 160
+kerja_tambang_melayu_6_1 80 132 160 160
+kerja_tambang_melayu_7_1 80 132 160 160
+kerja_bangun_melayu_0_1 80 132 160 160
+kerja_bangun_melayu_1_1 80 132 160 160
+kerja_bangun_melayu_2_1 80 132 160 160
+kerja_bangun_melayu_3_1 80 132 160 160
+kerja_bangun_melayu_4_1 80 132 160 160
+kerja_bangun_melayu_5_1 80 132 160 160
+kerja_bangun_melayu_6_1 80 132 160 160
+kerja_bangun_melayu_7_1 80 132 160 160
+bawa_kayu_melayu_0_1 80 132 160 160
+bawa_kayu_melayu_1_1 80 132 160 160
+bawa_kayu_melayu_2_1 80 132 160 160
+bawa_kayu_melayu_3_1 80 132 160 160
+bawa_kayu_melayu_4_1 80 132 160 160
+bawa_kayu_melayu_5_1 80 132 160 160
+bawa_kayu_melayu_6_1 80 132 160 160
+bawa_kayu_melayu_7_1 80 132 160 160
+bawa_kayu_melayu_8_1 80 132 160 160
+taruh_kayu_melayu_0_1 80 132 160 160
+taruh_kayu_melayu_1_1 80 132 160 160
+taruh_kayu_melayu_2_1 80 132 160 160
+bawa_makanan_melayu_0_1 80 132 160 160
+bawa_makanan_melayu_1_1 80 132 160 160
+bawa_makanan_melayu_2_1 80 132 160 160
+bawa_makanan_melayu_3_1 80 132 160 160
+bawa_makanan_melayu_4_1 80 132 160 160
+bawa_makanan_melayu_5_1 80 132 160 160
+bawa_makanan_melayu_6_1 80 132 160 160
+bawa_makanan_melayu_7_1 80 132 160 160
+bawa_makanan_melayu_8_1 80 132 160 160
+taruh_makanan_melayu_0_1 80 132 160 160
+taruh_makanan_melayu_1_1 80 132 160 160
+taruh_makanan_melayu_2_1 80 132 160 160
+bawa_emas_melayu_0_1 80 132 160 160
+bawa_emas_melayu_1_1 80 132 160 160
+bawa_emas_melayu_2_1 80 132 160 160
+bawa_emas_melayu_3_1 80 132 160 160
+bawa_emas_melayu_4_1 80 132 160 160
+bawa_emas_melayu_5_1 80 132 160 160
+bawa_emas_melayu_6_1 80 132 160 160
+bawa_emas_melayu_7_1 80 132 160 160
+bawa_emas_melayu_8_1 80 132 160 160
+taruh_emas_melayu_0_1 80 132 160 160
+taruh_emas_melayu_1_1 80 132 160 160
+taruh_emas_melayu_2_1 80 132 160 160
+bawa_batu_melayu_0_1 80 132 160 160
+bawa_batu_melayu_1_1 80 132 160 160
+bawa_batu_melayu_2_1 80 132 160 160
+bawa_batu_melayu_3_1 80 132 160 160
+bawa_batu_melayu_4_1 80 132 160 160
+bawa_batu_melayu_5_1 80 132 160 160
+bawa_batu_melayu_6_1 80 132 160 160
+bawa_batu_melayu_7_1 80 132 160 160
+bawa_batu_melayu_8_1 80 132 160 160
+taruh_batu_melayu_0_1 80 132 160 160
+taruh_batu_melayu_1_1 80 132 160 160
+taruh_batu_melayu_2_1 80 132 160 160
+prajurit_0_2 80 132 160 160
+prajurit_1_2 80 132 160 160
+prajurit_2_2 80 132 160 160
+prajurit_3_2 80 132 160 160
+prajurit_4_2 80 132 160 160
+prajurit_5_2 80 132 160 160
+prajurit_6_2 80 132 160 160
+prajurit_7_2 80 132 160 160
+prajurit_8_2 80 132 160 160
+kerja_tebang_0_2 80 132 160 160
+kerja_tebang_1_2 80 132 160 160
+kerja_tebang_2_2 80 132 160 160
+kerja_tebang_3_2 80 132 160 160
+kerja_tebang_4_2 80 132 160 160
+kerja_tebang_5_2 80 132 160 160
+kerja_tebang_6_2 80 132 160 160
+kerja_tebang_7_2 80 132 160 160
+kerja_petik_0_2 80 132 160 160
+kerja_petik_1_2 80 132 160 160
+kerja_petik_2_2 80 132 160 160
+kerja_petik_3_2 80 132 160 160
+kerja_petik_4_2 80 132 160 160
+kerja_petik_5_2 80 132 160 160
+kerja_petik_6_2 80 132 160 160
+kerja_petik_7_2 80 132 160 160
+kerja_tambang_0_2 80 132 160 160
+kerja_tambang_1_2 80 132 160 160
+kerja_tambang_2_2 80 132 160 160
+kerja_tambang_3_2 80 132 160 160
+kerja_tambang_4_2 80 132 160 160
+kerja_tambang_5_2 80 132 160 160
+kerja_tambang_6_2 80 132 160 160
+kerja_tambang_7_2 80 132 160 160
+kerja_bangun_0_2 80 132 160 160
+kerja_bangun_1_2 80 132 160 160
+kerja_bangun_2_2 80 132 160 160
+kerja_bangun_3_2 80 132 160 160
+kerja_bangun_4_2 80 132 160 160
+kerja_bangun_5_2 80 132 160 160
+kerja_bangun_6_2 80 132 160 160
+kerja_bangun_7_2 80 132 160 160
+bawa_kayu_0_2 80 132 160 160
+bawa_kayu_1_2 80 132 160 160
+bawa_kayu_2_2 80 132 160 160
+bawa_kayu_3_2 80 132 160 160
+bawa_kayu_4_2 80 132 160 160
+bawa_kayu_5_2 80 132 160 160
+bawa_kayu_6_2 80 132 160 160
+bawa_kayu_7_2 80 132 160 160
+bawa_kayu_8_2 80 132 160 160
+taruh_kayu_0_2 80 132 160 160
+taruh_kayu_1_2 80 132 160 160
+taruh_kayu_2_2 80 132 160 160
+bawa_makanan_0_2 80 132 160 160
+bawa_makanan_1_2 80 132 160 160
+bawa_makanan_2_2 80 132 160 160
+bawa_makanan_3_2 80 132 160 160
+bawa_makanan_4_2 80 132 160 160
+bawa_makanan_5_2 80 132 160 160
+bawa_makanan_6_2 80 132 160 160
+bawa_makanan_7_2 80 132 160 160
+bawa_makanan_8_2 80 132 160 160
+taruh_makanan_0_2 80 132 160 160
+taruh_makanan_1_2 80 132 160 160
+taruh_makanan_2_2 80 132 160 160
+bawa_emas_0_2 80 132 160 160
+bawa_emas_1_2 80 132 160 160
+bawa_emas_2_2 80 132 160 160
+bawa_emas_3_2 80 132 160 160
+bawa_emas_4_2 80 132 160 160
+bawa_emas_5_2 80 132 160 160
+bawa_emas_6_2 80 132 160 160
+bawa_emas_7_2 80 132 160 160
+bawa_emas_8_2 80 132 160 160
+taruh_emas_0_2 80 132 160 160
+taruh_emas_1_2 80 132 160 160
+taruh_emas_2_2 80 132 160 160
+bawa_batu_0_2 80 132 160 160
+bawa_batu_1_2 80 132 160 160
+bawa_batu_2_2 80 132 160 160
+bawa_batu_3_2 80 132 160 160
+bawa_batu_4_2 80 132 160 160
+bawa_batu_5_2 80 132 160 160
+bawa_batu_6_2 80 132 160 160
+bawa_batu_7_2 80 132 160 160
+bawa_batu_8_2 80 132 160 160
+taruh_batu_0_2 80 132 160 160
+taruh_batu_1_2 80 132 160 160
+taruh_batu_2_2 80 132 160 160
+kerja_petik_melayu_0_2 80 132 160 160
+kerja_petik_melayu_1_2 80 132 160 160
+kerja_petik_melayu_2_2 80 132 160 160
+kerja_petik_melayu_3_2 80 132 160 160
+kerja_petik_melayu_4_2 80 132 160 160
+kerja_petik_melayu_5_2 80 132 160 160
+kerja_petik_melayu_6_2 80 132 160 160
+kerja_petik_melayu_7_2 80 132 160 160
+kerja_tambang_melayu_0_2 80 132 160 160
+kerja_tambang_melayu_1_2 80 132 160 160
+kerja_tambang_melayu_2_2 80 132 160 160
+kerja_tambang_melayu_3_2 80 132 160 160
+kerja_tambang_melayu_4_2 80 132 160 160
+kerja_tambang_melayu_5_2 80 132 160 160
+kerja_tambang_melayu_6_2 80 132 160 160
+kerja_tambang_melayu_7_2 80 132 160 160
+kerja_bangun_melayu_0_2 80 132 160 160
+kerja_bangun_melayu_1_2 80 132 160 160
+kerja_bangun_melayu_2_2 80 132 160 160
+kerja_bangun_melayu_3_2 80 132 160 160
+kerja_bangun_melayu_4_2 80 132 160 160
+kerja_bangun_melayu_5_2 80 132 160 160
+kerja_bangun_melayu_6_2 80 132 160 160
+kerja_bangun_melayu_7_2 80 132 160 160
+bawa_kayu_melayu_0_2 80 132 160 160
+bawa_kayu_melayu_1_2 80 132 160 160
+bawa_kayu_melayu_2_2 80 132 160 160
+bawa_kayu_melayu_3_2 80 132 160 160
+bawa_kayu_melayu_4_2 80 132 160 160
+bawa_kayu_melayu_5_2 80 132 160 160
+bawa_kayu_melayu_6_2 80 132 160 160
+bawa_kayu_melayu_7_2 80 132 160 160
+bawa_kayu_melayu_8_2 80 132 160 160
+taruh_kayu_melayu_0_2 80 132 160 160
+taruh_kayu_melayu_1_2 80 132 160 160
+taruh_kayu_melayu_2_2 80 132 160 160
+bawa_makanan_melayu_0_2 80 132 160 160
+bawa_makanan_melayu_1_2 80 132 160 160
+bawa_makanan_melayu_2_2 80 132 160 160
+bawa_makanan_melayu_3_2 80 132 160 160
+bawa_makanan_melayu_4_2 80 132 160 160
+bawa_makanan_melayu_5_2 80 132 160 160
+bawa_makanan_melayu_6_2 80 132 160 160
+bawa_makanan_melayu_7_2 80 132 160 160
+bawa_makanan_melayu_8_2 80 132 160 160
+taruh_makanan_melayu_0_2 80 132 160 160
+taruh_makanan_melayu_1_2 80 132 160 160
+taruh_makanan_melayu_2_2 80 132 160 160
+bawa_emas_melayu_0_2 80 132 160 160
+bawa_emas_melayu_1_2 80 132 160 160
+bawa_emas_melayu_2_2 80 132 160 160
+bawa_emas_melayu_3_2 80 132 160 160
+bawa_emas_melayu_4_2 80 132 160 160
+bawa_emas_melayu_5_2 80 132 160 160
+bawa_emas_melayu_6_2 80 132 160 160
+bawa_emas_melayu_7_2 80 132 160 160
+bawa_emas_melayu_8_2 80 132 160 160
+taruh_emas_melayu_0_2 80 132 160 160
+taruh_emas_melayu_1_2 80 132 160 160
+taruh_emas_melayu_2_2 80 132 160 160
+bawa_batu_melayu_0_2 80 132 160 160
+bawa_batu_melayu_1_2 80 132 160 160
+bawa_batu_melayu_2_2 80 132 160 160
+bawa_batu_melayu_3_2 80 132 160 160
+bawa_batu_melayu_4_2 80 132 160 160
+bawa_batu_melayu_5_2 80 132 160 160
+bawa_batu_melayu_6_2 80 132 160 160
+bawa_batu_melayu_7_2 80 132 160 160
+bawa_batu_melayu_8_2 80 132 160 160
+taruh_batu_melayu_0_2 80 132 160 160
+taruh_batu_melayu_1_2 80 132 160 160
+taruh_batu_melayu_2_2 80 132 160 160
+prajurit_0_3 80 132 160 160
+prajurit_1_3 80 132 160 160
+prajurit_2_3 80 132 160 160
+prajurit_3_3 80 132 160 160
+prajurit_4_3 80 132 160 160
+prajurit_5_3 80 132 160 160
+prajurit_6_3 80 132 160 160
+prajurit_7_3 80 132 160 160
+prajurit_8_3 80 132 160 160
+kerja_tebang_0_3 80 132 160 160
+kerja_tebang_1_3 80 132 160 160
+kerja_tebang_2_3 80 132 160 160
+kerja_tebang_3_3 80 132 160 160
+kerja_tebang_4_3 80 132 160 160
+kerja_tebang_5_3 80 132 160 160
+kerja_tebang_6_3 80 132 160 160
+kerja_tebang_7_3 80 132 160 160
+kerja_petik_0_3 80 132 160 160
+kerja_petik_1_3 80 132 160 160
+kerja_petik_2_3 80 132 160 160
+kerja_petik_3_3 80 132 160 160
+kerja_petik_4_3 80 132 160 160
+kerja_petik_5_3 80 132 160 160
+kerja_petik_6_3 80 132 160 160
+kerja_petik_7_3 80 132 160 160
+kerja_tambang_0_3 80 132 160 160
+kerja_tambang_1_3 80 132 160 160
+kerja_tambang_2_3 80 132 160 160
+kerja_tambang_3_3 80 132 160 160
+kerja_tambang_4_3 80 132 160 160
+kerja_tambang_5_3 80 132 160 160
+kerja_tambang_6_3 80 132 160 160
+kerja_tambang_7_3 80 132 160 160
+kerja_bangun_0_3 80 132 160 160
+kerja_bangun_1_3 80 132 160 160
+kerja_bangun_2_3 80 132 160 160
+kerja_bangun_3_3 80 132 160 160
+kerja_bangun_4_3 80 132 160 160
+kerja_bangun_5_3 80 132 160 160
+kerja_bangun_6_3 80 132 160 160
+kerja_bangun_7_3 80 132 160 160
+bawa_kayu_0_3 80 132 160 160
+bawa_kayu_1_3 80 132 160 160
+bawa_kayu_2_3 80 132 160 160
+bawa_kayu_3_3 80 132 160 160
+bawa_kayu_4_3 80 132 160 160
+bawa_kayu_5_3 80 132 160 160
+bawa_kayu_6_3 80 132 160 160
+bawa_kayu_7_3 80 132 160 160
+bawa_kayu_8_3 80 132 160 160
+taruh_kayu_0_3 80 132 160 160
+taruh_kayu_1_3 80 132 160 160
+taruh_kayu_2_3 80 132 160 160
+bawa_makanan_0_3 80 132 160 160
+bawa_makanan_1_3 80 132 160 160
+bawa_makanan_2_3 80 132 160 160
+bawa_makanan_3_3 80 132 160 160
+bawa_makanan_4_3 80 132 160 160
+bawa_makanan_5_3 80 132 160 160
+bawa_makanan_6_3 80 132 160 160
+bawa_makanan_7_3 80 132 160 160
+bawa_makanan_8_3 80 132 160 160
+taruh_makanan_0_3 80 132 160 160
+taruh_makanan_1_3 80 132 160 160
+taruh_makanan_2_3 80 132 160 160
+bawa_emas_0_3 80 132 160 160
+bawa_emas_1_3 80 132 160 160
+bawa_emas_2_3 80 132 160 160
+bawa_emas_3_3 80 132 160 160
+bawa_emas_4_3 80 132 160 160
+bawa_emas_5_3 80 132 160 160
+bawa_emas_6_3 80 132 160 160
+bawa_emas_7_3 80 132 160 160
+bawa_emas_8_3 80 132 160 160
+taruh_emas_0_3 80 132 160 160
+taruh_emas_1_3 80 132 160 160
+taruh_emas_2_3 80 132 160 160
+bawa_batu_0_3 80 132 160 160
+bawa_batu_1_3 80 132 160 160
+bawa_batu_2_3 80 132 160 160
+bawa_batu_3_3 80 132 160 160
+bawa_batu_4_3 80 132 160 160
+bawa_batu_5_3 80 132 160 160
+bawa_batu_6_3 80 132 160 160
+bawa_batu_7_3 80 132 160 160
+bawa_batu_8_3 80 132 160 160
+taruh_batu_0_3 80 132 160 160
+taruh_batu_1_3 80 132 160 160
+taruh_batu_2_3 80 132 160 160
+kerja_petik_melayu_0_3 80 132 160 160
+kerja_petik_melayu_1_3 80 132 160 160
+kerja_petik_melayu_2_3 80 132 160 160
+kerja_petik_melayu_3_3 80 132 160 160
+kerja_petik_melayu_4_3 80 132 160 160
+kerja_petik_melayu_5_3 80 132 160 160
+kerja_petik_melayu_6_3 80 132 160 160
+kerja_petik_melayu_7_3 80 132 160 160
+kerja_tambang_melayu_0_3 80 132 160 160
+kerja_tambang_melayu_1_3 80 132 160 160
+kerja_tambang_melayu_2_3 80 132 160 160
+kerja_tambang_melayu_3_3 80 132 160 160
+kerja_tambang_melayu_4_3 80 132 160 160
+kerja_tambang_melayu_5_3 80 132 160 160
+kerja_tambang_melayu_6_3 80 132 160 160
+kerja_tambang_melayu_7_3 80 132 160 160
+kerja_bangun_melayu_0_3 80 132 160 160
+kerja_bangun_melayu_1_3 80 132 160 160
+kerja_bangun_melayu_2_3 80 132 160 160
+kerja_bangun_melayu_3_3 80 132 160 160
+kerja_bangun_melayu_4_3 80 132 160 160
+kerja_bangun_melayu_5_3 80 132 160 160
+kerja_bangun_melayu_6_3 80 132 160 160
+kerja_bangun_melayu_7_3 80 132 160 160
+bawa_kayu_melayu_0_3 80 132 160 160
+bawa_kayu_melayu_1_3 80 132 160 160
+bawa_kayu_melayu_2_3 80 132 160 160
+bawa_kayu_melayu_3_3 80 132 160 160
+bawa_kayu_melayu_4_3 80 132 160 160
+bawa_kayu_melayu_5_3 80 132 160 160
+bawa_kayu_melayu_6_3 80 132 160 160
+bawa_kayu_melayu_7_3 80 132 160 160
+bawa_kayu_melayu_8_3 80 132 160 160
+taruh_kayu_melayu_0_3 80 132 160 160
+taruh_kayu_melayu_1_3 80 132 160 160
+taruh_kayu_melayu_2_3 80 132 160 160
+bawa_makanan_melayu_0_3 80 132 160 160
+bawa_makanan_melayu_1_3 80 132 160 160
+bawa_makanan_melayu_2_3 80 132 160 160
+bawa_makanan_melayu_3_3 80 132 160 160
+bawa_makanan_melayu_4_3 80 132 160 160
+bawa_makanan_melayu_5_3 80 132 160 160
+bawa_makanan_melayu_6_3 80 132 160 160
+bawa_makanan_melayu_7_3 80 132 160 160
+bawa_makanan_melayu_8_3 80 132 160 160
+taruh_makanan_melayu_0_3 80 132 160 160
+taruh_makanan_melayu_1_3 80 132 160 160
+taruh_makanan_melayu_2_3 80 132 160 160
+bawa_emas_melayu_0_3 80 132 160 160
+bawa_emas_melayu_1_3 80 132 160 160
+bawa_emas_melayu_2_3 80 132 160 160
+bawa_emas_melayu_3_3 80 132 160 160
+bawa_emas_melayu_4_3 80 132 160 160
+bawa_emas_melayu_5_3 80 132 160 160
+bawa_emas_melayu_6_3 80 132 160 160
+bawa_emas_melayu_7_3 80 132 160 160
+bawa_emas_melayu_8_3 80 132 160 160
+taruh_emas_melayu_0_3 80 132 160 160
+taruh_emas_melayu_1_3 80 132 160 160
+taruh_emas_melayu_2_3 80 132 160 160
+bawa_batu_melayu_0_3 80 132 160 160
+bawa_batu_melayu_1_3 80 132 160 160
+bawa_batu_melayu_2_3 80 132 160 160
+bawa_batu_melayu_3_3 80 132 160 160
+bawa_batu_melayu_4_3 80 132 160 160
+bawa_batu_melayu_5_3 80 132 160 160
+bawa_batu_melayu_6_3 80 132 160 160
+bawa_batu_melayu_7_3 80 132 160 160
+bawa_batu_melayu_8_3 80 132 160 160
+taruh_batu_melayu_0_3 80 132 160 160
+taruh_batu_melayu_1_3 80 132 160 160
+taruh_batu_melayu_2_3 80 132 160 160
+prajurit_0_4 80 132 160 160
+prajurit_1_4 80 132 160 160
+prajurit_2_4 80 132 160 160
+prajurit_3_4 80 132 160 160
+prajurit_4_4 80 132 160 160
+prajurit_5_4 80 132 160 160
+prajurit_6_4 80 132 160 160
+prajurit_7_4 80 132 160 160
+prajurit_8_4 80 132 160 160
+kerja_tebang_0_4 80 132 160 160
+kerja_tebang_1_4 80 132 160 160
+kerja_tebang_2_4 80 132 160 160
+kerja_tebang_3_4 80 132 160 160
+kerja_tebang_4_4 80 132 160 160
+kerja_tebang_5_4 80 132 160 160
+kerja_tebang_6_4 80 132 160 160
+kerja_tebang_7_4 80 132 160 160
+kerja_petik_0_4 80 132 160 160
+kerja_petik_1_4 80 132 160 160
+kerja_petik_2_4 80 132 160 160
+kerja_petik_3_4 80 132 160 160
+kerja_petik_4_4 80 132 160 160
+kerja_petik_5_4 80 132 160 160
+kerja_petik_6_4 80 132 160 160
+kerja_petik_7_4 80 132 160 160
+kerja_tambang_0_4 80 132 160 160
+kerja_tambang_1_4 80 132 160 160
+kerja_tambang_2_4 80 132 160 160
+kerja_tambang_3_4 80 132 160 160
+kerja_tambang_4_4 80 132 160 160
+kerja_tambang_5_4 80 132 160 160
+kerja_tambang_6_4 80 132 160 160
+kerja_tambang_7_4 80 132 160 160
+kerja_bangun_0_4 80 132 160 160
+kerja_bangun_1_4 80 132 160 160
+kerja_bangun_2_4 80 132 160 160
+kerja_bangun_3_4 80 132 160 160
+kerja_bangun_4_4 80 132 160 160
+kerja_bangun_5_4 80 132 160 160
+kerja_bangun_6_4 80 132 160 160
+kerja_bangun_7_4 80 132 160 160
+bawa_kayu_0_4 80 132 160 160
+bawa_kayu_1_4 80 132 160 160
+bawa_kayu_2_4 80 132 160 160
+bawa_kayu_3_4 80 132 160 160
+bawa_kayu_4_4 80 132 160 160
+bawa_kayu_5_4 80 132 160 160
+bawa_kayu_6_4 80 132 160 160
+bawa_kayu_7_4 80 132 160 160
+bawa_kayu_8_4 80 132 160 160
+taruh_kayu_0_4 80 132 160 160
+taruh_kayu_1_4 80 132 160 160
+taruh_kayu_2_4 80 132 160 160
+bawa_makanan_0_4 80 132 160 160
+bawa_makanan_1_4 80 132 160 160
+bawa_makanan_2_4 80 132 160 160
+bawa_makanan_3_4 80 132 160 160
+bawa_makanan_4_4 80 132 160 160
+bawa_makanan_5_4 80 132 160 160
+bawa_makanan_6_4 80 132 160 160
+bawa_makanan_7_4 80 132 160 160
+bawa_makanan_8_4 80 132 160 160
+taruh_makanan_0_4 80 132 160 160
+taruh_makanan_1_4 80 132 160 160
+taruh_makanan_2_4 80 132 160 160
+bawa_emas_0_4 80 132 160 160
+bawa_emas_1_4 80 132 160 160
+bawa_emas_2_4 80 132 160 160
+bawa_emas_3_4 80 132 160 160
+bawa_emas_4_4 80 132 160 160
+bawa_emas_5_4 80 132 160 160
+bawa_emas_6_4 80 132 160 160
+bawa_emas_7_4 80 132 160 160
+bawa_emas_8_4 80 132 160 160
+taruh_emas_0_4 80 132 160 160
+taruh_emas_1_4 80 132 160 160
+taruh_emas_2_4 80 132 160 160
+bawa_batu_0_4 80 132 160 160
+bawa_batu_1_4 80 132 160 160
+bawa_batu_2_4 80 132 160 160
+bawa_batu_3_4 80 132 160 160
+bawa_batu_4_4 80 132 160 160
+bawa_batu_5_4 80 132 160 160
+bawa_batu_6_4 80 132 160 160
+bawa_batu_7_4 80 132 160 160
+bawa_batu_8_4 80 132 160 160
+taruh_batu_0_4 80 132 160 160
+taruh_batu_1_4 80 132 160 160
+taruh_batu_2_4 80 132 160 160
+kerja_petik_melayu_0_4 80 132 160 160
+kerja_petik_melayu_1_4 80 132 160 160
+kerja_petik_melayu_2_4 80 132 160 160
+kerja_petik_melayu_3_4 80 132 160 160
+kerja_petik_melayu_4_4 80 132 160 160
+kerja_petik_melayu_5_4 80 132 160 160
+kerja_petik_melayu_6_4 80 132 160 160
+kerja_petik_melayu_7_4 80 132 160 160
+kerja_tambang_melayu_0_4 80 132 160 160
+kerja_tambang_melayu_1_4 80 132 160 160
+kerja_tambang_melayu_2_4 80 132 160 160
+kerja_tambang_melayu_3_4 80 132 160 160
+kerja_tambang_melayu_4_4 80 132 160 160
+kerja_tambang_melayu_5_4 80 132 160 160
+kerja_tambang_melayu_6_4 80 132 160 160
+kerja_tambang_melayu_7_4 80 132 160 160
+kerja_bangun_melayu_0_4 80 132 160 160
+kerja_bangun_melayu_1_4 80 132 160 160
+kerja_bangun_melayu_2_4 80 132 160 160
+kerja_bangun_melayu_3_4 80 132 160 160
+kerja_bangun_melayu_4_4 80 132 160 160
+kerja_bangun_melayu_5_4 80 132 160 160
+kerja_bangun_melayu_6_4 80 132 160 160
+kerja_bangun_melayu_7_4 80 132 160 160
+bawa_kayu_melayu_0_4 80 132 160 160
+bawa_kayu_melayu_1_4 80 132 160 160
+bawa_kayu_melayu_2_4 80 132 160 160
+bawa_kayu_melayu_3_4 80 132 160 160
+bawa_kayu_melayu_4_4 80 132 160 160
+bawa_kayu_melayu_5_4 80 132 160 160
+bawa_kayu_melayu_6_4 80 132 160 160
+bawa_kayu_melayu_7_4 80 132 160 160
+bawa_kayu_melayu_8_4 80 132 160 160
+taruh_kayu_melayu_0_4 80 132 160 160
+taruh_kayu_melayu_1_4 80 132 160 160
+taruh_kayu_melayu_2_4 80 132 160 160
+bawa_makanan_melayu_0_4 80 132 160 160
+bawa_makanan_melayu_1_4 80 132 160 160
+bawa_makanan_melayu_2_4 80 132 160 160
+bawa_makanan_melayu_3_4 80 132 160 160
+bawa_makanan_melayu_4_4 80 132 160 160
+bawa_makanan_melayu_5_4 80 132 160 160
+bawa_makanan_melayu_6_4 80 132 160 160
+bawa_makanan_melayu_7_4 80 132 160 160
+bawa_makanan_melayu_8_4 80 132 160 160
+taruh_makanan_melayu_0_4 80 132 160 160
+taruh_makanan_melayu_1_4 80 132 160 160
+taruh_makanan_melayu_2_4 80 132 160 160
+bawa_emas_melayu_0_4 80 132 160 160
+bawa_emas_melayu_1_4 80 132 160 160
+bawa_emas_melayu_2_4 80 132 160 160
+bawa_emas_melayu_3_4 80 132 160 160
+bawa_emas_melayu_4_4 80 132 160 160
+bawa_emas_melayu_5_4 80 132 160 160
+bawa_emas_melayu_6_4 80 132 160 160
+bawa_emas_melayu_7_4 80 132 160 160
+bawa_emas_melayu_8_4 80 132 160 160
+taruh_emas_melayu_0_4 80 132 160 160
+taruh_emas_melayu_1_4 80 132 160 160
+taruh_emas_melayu_2_4 80 132 160 160
+bawa_batu_melayu_0_4 80 132 160 160
+bawa_batu_melayu_1_4 80 132 160 160
+bawa_batu_melayu_2_4 80 132 160 160
+bawa_batu_melayu_3_4 80 132 160 160
+bawa_batu_melayu_4_4 80 132 160 160
+bawa_batu_melayu_5_4 80 132 160 160
+bawa_batu_melayu_6_4 80 132 160 160
+bawa_batu_melayu_7_4 80 132 160 160
+bawa_batu_melayu_8_4 80 132 160 160
+taruh_batu_melayu_0_4 80 132 160 160
+taruh_batu_melayu_1_4 80 132 160 160
+taruh_batu_melayu_2_4 80 132 160 160
+prajurit_0_5 80 132 160 160
+prajurit_1_5 80 132 160 160
+prajurit_2_5 80 132 160 160
+prajurit_3_5 80 132 160 160
+prajurit_4_5 80 132 160 160
+prajurit_5_5 80 132 160 160
+prajurit_6_5 80 132 160 160
+prajurit_7_5 80 132 160 160
+prajurit_8_5 80 132 160 160
+kerja_tebang_0_5 80 132 160 160
+kerja_tebang_1_5 80 132 160 160
+kerja_tebang_2_5 80 132 160 160
+kerja_tebang_3_5 80 132 160 160
+kerja_tebang_4_5 80 132 160 160
+kerja_tebang_5_5 80 132 160 160
+kerja_tebang_6_5 80 132 160 160
+kerja_tebang_7_5 80 132 160 160
+kerja_petik_0_5 80 132 160 160
+kerja_petik_1_5 80 132 160 160
+kerja_petik_2_5 80 132 160 160
+kerja_petik_3_5 80 132 160 160
+kerja_petik_4_5 80 132 160 160
+kerja_petik_5_5 80 132 160 160
+kerja_petik_6_5 80 132 160 160
+kerja_petik_7_5 80 132 160 160
+kerja_tambang_0_5 80 132 160 160
+kerja_tambang_1_5 80 132 160 160
+kerja_tambang_2_5 80 132 160 160
+kerja_tambang_3_5 80 132 160 160
+kerja_tambang_4_5 80 132 160 160
+kerja_tambang_5_5 80 132 160 160
+kerja_tambang_6_5 80 132 160 160
+kerja_tambang_7_5 80 132 160 160
+kerja_bangun_0_5 80 132 160 160
+kerja_bangun_1_5 80 132 160 160
+kerja_bangun_2_5 80 132 160 160
+kerja_bangun_3_5 80 132 160 160
+kerja_bangun_4_5 80 132 160 160
+kerja_bangun_5_5 80 132 160 160
+kerja_bangun_6_5 80 132 160 160
+kerja_bangun_7_5 80 132 160 160
+bawa_kayu_0_5 80 132 160 160
+bawa_kayu_1_5 80 132 160 160
+bawa_kayu_2_5 80 132 160 160
+bawa_kayu_3_5 80 132 160 160
+bawa_kayu_4_5 80 132 160 160
+bawa_kayu_5_5 80 132 160 160
+bawa_kayu_6_5 80 132 160 160
+bawa_kayu_7_5 80 132 160 160
+bawa_kayu_8_5 80 132 160 160
+taruh_kayu_0_5 80 132 160 160
+taruh_kayu_1_5 80 132 160 160
+taruh_kayu_2_5 80 132 160 160
+bawa_makanan_0_5 80 132 160 160
+bawa_makanan_1_5 80 132 160 160
+bawa_makanan_2_5 80 132 160 160
+bawa_makanan_3_5 80 132 160 160
+bawa_makanan_4_5 80 132 160 160
+bawa_makanan_5_5 80 132 160 160
+bawa_makanan_6_5 80 132 160 160
+bawa_makanan_7_5 80 132 160 160
+bawa_makanan_8_5 80 132 160 160
+taruh_makanan_0_5 80 132 160 160
+taruh_makanan_1_5 80 132 160 160
+taruh_makanan_2_5 80 132 160 160
+bawa_emas_0_5 80 132 160 160
+bawa_emas_1_5 80 132 160 160
+bawa_emas_2_5 80 132 160 160
+bawa_emas_3_5 80 132 160 160
+bawa_emas_4_5 80 132 160 160
+bawa_emas_5_5 80 132 160 160
+bawa_emas_6_5 80 132 160 160
+bawa_emas_7_5 80 132 160 160
+bawa_emas_8_5 80 132 160 160
+taruh_emas_0_5 80 132 160 160
+taruh_emas_1_5 80 132 160 160
+taruh_emas_2_5 80 132 160 160
+bawa_batu_0_5 80 132 160 160
+bawa_batu_1_5 80 132 160 160
+bawa_batu_2_5 80 132 160 160
+bawa_batu_3_5 80 132 160 160
+bawa_batu_4_5 80 132 160 160
+bawa_batu_5_5 80 132 160 160
+bawa_batu_6_5 80 132 160 160
+bawa_batu_7_5 80 132 160 160
+bawa_batu_8_5 80 132 160 160
+taruh_batu_0_5 80 132 160 160
+taruh_batu_1_5 80 132 160 160
+taruh_batu_2_5 80 132 160 160
+kerja_petik_melayu_0_5 80 132 160 160
+kerja_petik_melayu_1_5 80 132 160 160
+kerja_petik_melayu_2_5 80 132 160 160
+kerja_petik_melayu_3_5 80 132 160 160
+kerja_petik_melayu_4_5 80 132 160 160
+kerja_petik_melayu_5_5 80 132 160 160
+kerja_petik_melayu_6_5 80 132 160 160
+kerja_petik_melayu_7_5 80 132 160 160
+kerja_tambang_melayu_0_5 80 132 160 160
+kerja_tambang_melayu_1_5 80 132 160 160
+kerja_tambang_melayu_2_5 80 132 160 160
+kerja_tambang_melayu_3_5 80 132 160 160
+kerja_tambang_melayu_4_5 80 132 160 160
+kerja_tambang_melayu_5_5 80 132 160 160
+kerja_tambang_melayu_6_5 80 132 160 160
+kerja_tambang_melayu_7_5 80 132 160 160
+kerja_bangun_melayu_0_5 80 132 160 160
+kerja_bangun_melayu_1_5 80 132 160 160
+kerja_bangun_melayu_2_5 80 132 160 160
+kerja_bangun_melayu_3_5 80 132 160 160
+kerja_bangun_melayu_4_5 80 132 160 160
+kerja_bangun_melayu_5_5 80 132 160 160
+kerja_bangun_melayu_6_5 80 132 160 160
+kerja_bangun_melayu_7_5 80 132 160 160
+bawa_kayu_melayu_0_5 80 132 160 160
+bawa_kayu_melayu_1_5 80 132 160 160
+bawa_kayu_melayu_2_5 80 132 160 160
+bawa_kayu_melayu_3_5 80 132 160 160
+bawa_kayu_melayu_4_5 80 132 160 160
+bawa_kayu_melayu_5_5 80 132 160 160
+bawa_kayu_melayu_6_5 80 132 160 160
+bawa_kayu_melayu_7_5 80 132 160 160
+bawa_kayu_melayu_8_5 80 132 160 160
+taruh_kayu_melayu_0_5 80 132 160 160
+taruh_kayu_melayu_1_5 80 132 160 160
+taruh_kayu_melayu_2_5 80 132 160 160
+bawa_makanan_melayu_0_5 80 132 160 160
+bawa_makanan_melayu_1_5 80 132 160 160
+bawa_makanan_melayu_2_5 80 132 160 160
+bawa_makanan_melayu_3_5 80 132 160 160
+bawa_makanan_melayu_4_5 80 132 160 160
+bawa_makanan_melayu_5_5 80 132 160 160
+bawa_makanan_melayu_6_5 80 132 160 160
+bawa_makanan_melayu_7_5 80 132 160 160
+bawa_makanan_melayu_8_5 80 132 160 160
+taruh_makanan_melayu_0_5 80 132 160 160
+taruh_makanan_melayu_1_5 80 132 160 160
+taruh_makanan_melayu_2_5 80 132 160 160
+bawa_emas_melayu_0_5 80 132 160 160
+bawa_emas_melayu_1_5 80 132 160 160
+bawa_emas_melayu_2_5 80 132 160 160
+bawa_emas_melayu_3_5 80 132 160 160
+bawa_emas_melayu_4_5 80 132 160 160
+bawa_emas_melayu_5_5 80 132 160 160
+bawa_emas_melayu_6_5 80 132 160 160
+bawa_emas_melayu_7_5 80 132 160 160
+bawa_emas_melayu_8_5 80 132 160 160
+taruh_emas_melayu_0_5 80 132 160 160
+taruh_emas_melayu_1_5 80 132 160 160
+taruh_emas_melayu_2_5 80 132 160 160
+bawa_batu_melayu_0_5 80 132 160 160
+bawa_batu_melayu_1_5 80 132 160 160
+bawa_batu_melayu_2_5 80 132 160 160
+bawa_batu_melayu_3_5 80 132 160 160
+bawa_batu_melayu_4_5 80 132 160 160
+bawa_batu_melayu_5_5 80 132 160 160
+bawa_batu_melayu_6_5 80 132 160 160
+bawa_batu_melayu_7_5 80 132 160 160
+bawa_batu_melayu_8_5 80 132 160 160
+taruh_batu_melayu_0_5 80 132 160 160
+taruh_batu_melayu_1_5 80 132 160 160
+taruh_batu_melayu_2_5 80 132 160 160
+prajurit_0_6 80 132 160 160
+prajurit_1_6 80 132 160 160
+prajurit_2_6 80 132 160 160
+prajurit_3_6 80 132 160 160
+prajurit_4_6 80 132 160 160
+prajurit_5_6 80 132 160 160
+prajurit_6_6 80 132 160 160
+prajurit_7_6 80 132 160 160
+prajurit_8_6 80 132 160 160
+kerja_tebang_0_6 80 132 160 160
+kerja_tebang_1_6 80 132 160 160
+kerja_tebang_2_6 80 132 160 160
+kerja_tebang_3_6 80 132 160 160
+kerja_tebang_4_6 80 132 160 160
+kerja_tebang_5_6 80 132 160 160
+kerja_tebang_6_6 80 132 160 160
+kerja_tebang_7_6 80 132 160 160
+kerja_petik_0_6 80 132 160 160
+kerja_petik_1_6 80 132 160 160
+kerja_petik_2_6 80 132 160 160
+kerja_petik_3_6 80 132 160 160
+kerja_petik_4_6 80 132 160 160
+kerja_petik_5_6 80 132 160 160
+kerja_petik_6_6 80 132 160 160
+kerja_petik_7_6 80 132 160 160
+kerja_tambang_0_6 80 132 160 160
+kerja_tambang_1_6 80 132 160 160
+kerja_tambang_2_6 80 132 160 160
+kerja_tambang_3_6 80 132 160 160
+kerja_tambang_4_6 80 132 160 160
+kerja_tambang_5_6 80 132 160 160
+kerja_tambang_6_6 80 132 160 160
+kerja_tambang_7_6 80 132 160 160
+kerja_bangun_0_6 80 132 160 160
+kerja_bangun_1_6 80 132 160 160
+kerja_bangun_2_6 80 132 160 160
+kerja_bangun_3_6 80 132 160 160
+kerja_bangun_4_6 80 132 160 160
+kerja_bangun_5_6 80 132 160 160
+kerja_bangun_6_6 80 132 160 160
+kerja_bangun_7_6 80 132 160 160
+bawa_kayu_0_6 80 132 160 160
+bawa_kayu_1_6 80 132 160 160
+bawa_kayu_2_6 80 132 160 160
+bawa_kayu_3_6 80 132 160 160
+bawa_kayu_4_6 80 132 160 160
+bawa_kayu_5_6 80 132 160 160
+bawa_kayu_6_6 80 132 160 160
+bawa_kayu_7_6 80 132 160 160
+bawa_kayu_8_6 80 132 160 160
+taruh_kayu_0_6 80 132 160 160
+taruh_kayu_1_6 80 132 160 160
+taruh_kayu_2_6 80 132 160 160
+bawa_makanan_0_6 80 132 160 160
+bawa_makanan_1_6 80 132 160 160
+bawa_makanan_2_6 80 132 160 160
+bawa_makanan_3_6 80 132 160 160
+bawa_makanan_4_6 80 132 160 160
+bawa_makanan_5_6 80 132 160 160
+bawa_makanan_6_6 80 132 160 160
+bawa_makanan_7_6 80 132 160 160
+bawa_makanan_8_6 80 132 160 160
+taruh_makanan_0_6 80 132 160 160
+taruh_makanan_1_6 80 132 160 160
+taruh_makanan_2_6 80 132 160 160
+bawa_emas_0_6 80 132 160 160
+bawa_emas_1_6 80 132 160 160
+bawa_emas_2_6 80 132 160 160
+bawa_emas_3_6 80 132 160 160
+bawa_emas_4_6 80 132 160 160
+bawa_emas_5_6 80 132 160 160
+bawa_emas_6_6 80 132 160 160
+bawa_emas_7_6 80 132 160 160
+bawa_emas_8_6 80 132 160 160
+taruh_emas_0_6 80 132 160 160
+taruh_emas_1_6 80 132 160 160
+taruh_emas_2_6 80 132 160 160
+bawa_batu_0_6 80 132 160 160
+bawa_batu_1_6 80 132 160 160
+bawa_batu_2_6 80 132 160 160
+bawa_batu_3_6 80 132 160 160
+bawa_batu_4_6 80 132 160 160
+bawa_batu_5_6 80 132 160 160
+bawa_batu_6_6 80 132 160 160
+bawa_batu_7_6 80 132 160 160
+bawa_batu_8_6 80 132 160 160
+taruh_batu_0_6 80 132 160 160
+taruh_batu_1_6 80 132 160 160
+taruh_batu_2_6 80 132 160 160
+kerja_petik_melayu_0_6 80 132 160 160
+kerja_petik_melayu_1_6 80 132 160 160
+kerja_petik_melayu_2_6 80 132 160 160
+kerja_petik_melayu_3_6 80 132 160 160
+kerja_petik_melayu_4_6 80 132 160 160
+kerja_petik_melayu_5_6 80 132 160 160
+kerja_petik_melayu_6_6 80 132 160 160
+kerja_petik_melayu_7_6 80 132 160 160
+kerja_tambang_melayu_0_6 80 132 160 160
+kerja_tambang_melayu_1_6 80 132 160 160
+kerja_tambang_melayu_2_6 80 132 160 160
+kerja_tambang_melayu_3_6 80 132 160 160
+kerja_tambang_melayu_4_6 80 132 160 160
+kerja_tambang_melayu_5_6 80 132 160 160
+kerja_tambang_melayu_6_6 80 132 160 160
+kerja_tambang_melayu_7_6 80 132 160 160
+kerja_bangun_melayu_0_6 80 132 160 160
+kerja_bangun_melayu_1_6 80 132 160 160
+kerja_bangun_melayu_2_6 80 132 160 160
+kerja_bangun_melayu_3_6 80 132 160 160
+kerja_bangun_melayu_4_6 80 132 160 160
+kerja_bangun_melayu_5_6 80 132 160 160
+kerja_bangun_melayu_6_6 80 132 160 160
+kerja_bangun_melayu_7_6 80 132 160 160
+bawa_kayu_melayu_0_6 80 132 160 160
+bawa_kayu_melayu_1_6 80 132 160 160
+bawa_kayu_melayu_2_6 80 132 160 160
+bawa_kayu_melayu_3_6 80 132 160 160
+bawa_kayu_melayu_4_6 80 132 160 160
+bawa_kayu_melayu_5_6 80 132 160 160
+bawa_kayu_melayu_6_6 80 132 160 160
+bawa_kayu_melayu_7_6 80 132 160 160
+bawa_kayu_melayu_8_6 80 132 160 160
+taruh_kayu_melayu_0_6 80 132 160 160
+taruh_kayu_melayu_1_6 80 132 160 160
+taruh_kayu_melayu_2_6 80 132 160 160
+bawa_makanan_melayu_0_6 80 132 160 160
+bawa_makanan_melayu_1_6 80 132 160 160
+bawa_makanan_melayu_2_6 80 132 160 160
+bawa_makanan_melayu_3_6 80 132 160 160
+bawa_makanan_melayu_4_6 80 132 160 160
+bawa_makanan_melayu_5_6 80 132 160 160
+bawa_makanan_melayu_6_6 80 132 160 160
+bawa_makanan_melayu_7_6 80 132 160 160
+bawa_makanan_melayu_8_6 80 132 160 160
+taruh_makanan_melayu_0_6 80 132 160 160
+taruh_makanan_melayu_1_6 80 132 160 160
+taruh_makanan_melayu_2_6 80 132 160 160
+bawa_emas_melayu_0_6 80 132 160 160
+bawa_emas_melayu_1_6 80 132 160 160
+bawa_emas_melayu_2_6 80 132 160 160
+bawa_emas_melayu_3_6 80 132 160 160
+bawa_emas_melayu_4_6 80 132 160 160
+bawa_emas_melayu_5_6 80 132 160 160
+bawa_emas_melayu_6_6 80 132 160 160
+bawa_emas_melayu_7_6 80 132 160 160
+bawa_emas_melayu_8_6 80 132 160 160
+taruh_emas_melayu_0_6 80 132 160 160
+taruh_emas_melayu_1_6 80 132 160 160
+taruh_emas_melayu_2_6 80 132 160 160
+bawa_batu_melayu_0_6 80 132 160 160
+bawa_batu_melayu_1_6 80 132 160 160
+bawa_batu_melayu_2_6 80 132 160 160
+bawa_batu_melayu_3_6 80 132 160 160
+bawa_batu_melayu_4_6 80 132 160 160
+bawa_batu_melayu_5_6 80 132 160 160
+bawa_batu_melayu_6_6 80 132 160 160
+bawa_batu_melayu_7_6 80 132 160 160
+bawa_batu_melayu_8_6 80 132 160 160
+taruh_batu_melayu_0_6 80 132 160 160
+taruh_batu_melayu_1_6 80 132 160 160
+taruh_batu_melayu_2_6 80 132 160 160
+prajurit_0_7 80 132 160 160
+prajurit_1_7 80 132 160 160
+prajurit_2_7 80 132 160 160
+prajurit_3_7 80 132 160 160
+prajurit_4_7 80 132 160 160
+prajurit_5_7 80 132 160 160
+prajurit_6_7 80 132 160 160
+prajurit_7_7 80 132 160 160
+prajurit_8_7 80 132 160 160
+kerja_tebang_0_7 80 132 160 160
+kerja_tebang_1_7 80 132 160 160
+kerja_tebang_2_7 80 132 160 160
+kerja_tebang_3_7 80 132 160 160
+kerja_tebang_4_7 80 132 160 160
+kerja_tebang_5_7 80 132 160 160
+kerja_tebang_6_7 80 132 160 160
+kerja_tebang_7_7 80 132 160 160
+kerja_petik_0_7 80 132 160 160
+kerja_petik_1_7 80 132 160 160
+kerja_petik_2_7 80 132 160 160
+kerja_petik_3_7 80 132 160 160
+kerja_petik_4_7 80 132 160 160
+kerja_petik_5_7 80 132 160 160
+kerja_petik_6_7 80 132 160 160
+kerja_petik_7_7 80 132 160 160
+kerja_tambang_0_7 80 132 160 160
+kerja_tambang_1_7 80 132 160 160
+kerja_tambang_2_7 80 132 160 160
+kerja_tambang_3_7 80 132 160 160
+kerja_tambang_4_7 80 132 160 160
+kerja_tambang_5_7 80 132 160 160
+kerja_tambang_6_7 80 132 160 160
+kerja_tambang_7_7 80 132 160 160
+kerja_bangun_0_7 80 132 160 160
+kerja_bangun_1_7 80 132 160 160
+kerja_bangun_2_7 80 132 160 160
+kerja_bangun_3_7 80 132 160 160
+kerja_bangun_4_7 80 132 160 160
+kerja_bangun_5_7 80 132 160 160
+kerja_bangun_6_7 80 132 160 160
+kerja_bangun_7_7 80 132 160 160
+bawa_kayu_0_7 80 132 160 160
+bawa_kayu_1_7 80 132 160 160
+bawa_kayu_2_7 80 132 160 160
+bawa_kayu_3_7 80 132 160 160
+bawa_kayu_4_7 80 132 160 160
+bawa_kayu_5_7 80 132 160 160
+bawa_kayu_6_7 80 132 160 160
+bawa_kayu_7_7 80 132 160 160
+bawa_kayu_8_7 80 132 160 160
+taruh_kayu_0_7 80 132 160 160
+taruh_kayu_1_7 80 132 160 160
+taruh_kayu_2_7 80 132 160 160
+bawa_makanan_0_7 80 132 160 160
+bawa_makanan_1_7 80 132 160 160
+bawa_makanan_2_7 80 132 160 160
+bawa_makanan_3_7 80 132 160 160
+bawa_makanan_4_7 80 132 160 160
+bawa_makanan_5_7 80 132 160 160
+bawa_makanan_6_7 80 132 160 160
+bawa_makanan_7_7 80 132 160 160
+bawa_makanan_8_7 80 132 160 160
+taruh_makanan_0_7 80 132 160 160
+taruh_makanan_1_7 80 132 160 160
+taruh_makanan_2_7 80 132 160 160
+bawa_emas_0_7 80 132 160 160
+bawa_emas_1_7 80 132 160 160
+bawa_emas_2_7 80 132 160 160
+bawa_emas_3_7 80 132 160 160
+bawa_emas_4_7 80 132 160 160
+bawa_emas_5_7 80 132 160 160
+bawa_emas_6_7 80 132 160 160
+bawa_emas_7_7 80 132 160 160
+bawa_emas_8_7 80 132 160 160
+taruh_emas_0_7 80 132 160 160
+taruh_emas_1_7 80 132 160 160
+taruh_emas_2_7 80 132 160 160
+bawa_batu_0_7 80 132 160 160
+bawa_batu_1_7 80 132 160 160
+bawa_batu_2_7 80 132 160 160
+bawa_batu_3_7 80 132 160 160
+bawa_batu_4_7 80 132 160 160
+bawa_batu_5_7 80 132 160 160
+bawa_batu_6_7 80 132 160 160
+bawa_batu_7_7 80 132 160 160
+bawa_batu_8_7 80 132 160 160
+taruh_batu_0_7 80 132 160 160
+taruh_batu_1_7 80 132 160 160
+taruh_batu_2_7 80 132 160 160
+kerja_petik_melayu_0_7 80 132 160 160
+kerja_petik_melayu_1_7 80 132 160 160
+kerja_petik_melayu_2_7 80 132 160 160
+kerja_petik_melayu_3_7 80 132 160 160
+kerja_petik_melayu_4_7 80 132 160 160
+kerja_petik_melayu_5_7 80 132 160 160
+kerja_petik_melayu_6_7 80 132 160 160
+kerja_petik_melayu_7_7 80 132 160 160
+kerja_tambang_melayu_0_7 80 132 160 160
+kerja_tambang_melayu_1_7 80 132 160 160
+kerja_tambang_melayu_2_7 80 132 160 160
+kerja_tambang_melayu_3_7 80 132 160 160
+kerja_tambang_melayu_4_7 80 132 160 160
+kerja_tambang_melayu_5_7 80 132 160 160
+kerja_tambang_melayu_6_7 80 132 160 160
+kerja_tambang_melayu_7_7 80 132 160 160
+kerja_bangun_melayu_0_7 80 132 160 160
+kerja_bangun_melayu_1_7 80 132 160 160
+kerja_bangun_melayu_2_7 80 132 160 160
+kerja_bangun_melayu_3_7 80 132 160 160
+kerja_bangun_melayu_4_7 80 132 160 160
+kerja_bangun_melayu_5_7 80 132 160 160
+kerja_bangun_melayu_6_7 80 132 160 160
+kerja_bangun_melayu_7_7 80 132 160 160
+bawa_kayu_melayu_0_7 80 132 160 160
+bawa_kayu_melayu_1_7 80 132 160 160
+bawa_kayu_melayu_2_7 80 132 160 160
+bawa_kayu_melayu_3_7 80 132 160 160
+bawa_kayu_melayu_4_7 80 132 160 160
+bawa_kayu_melayu_5_7 80 132 160 160
+bawa_kayu_melayu_6_7 80 132 160 160
+bawa_kayu_melayu_7_7 80 132 160 160
+bawa_kayu_melayu_8_7 80 132 160 160
+taruh_kayu_melayu_0_7 80 132 160 160
+taruh_kayu_melayu_1_7 80 132 160 160
+taruh_kayu_melayu_2_7 80 132 160 160
+bawa_makanan_melayu_0_7 80 132 160 160
+bawa_makanan_melayu_1_7 80 132 160 160
+bawa_makanan_melayu_2_7 80 132 160 160
+bawa_makanan_melayu_3_7 80 132 160 160
+bawa_makanan_melayu_4_7 80 132 160 160
+bawa_makanan_melayu_5_7 80 132 160 160
+bawa_makanan_melayu_6_7 80 132 160 160
+bawa_makanan_melayu_7_7 80 132 160 160
+bawa_makanan_melayu_8_7 80 132 160 160
+taruh_makanan_melayu_0_7 80 132 160 160
+taruh_makanan_melayu_1_7 80 132 160 160
+taruh_makanan_melayu_2_7 80 132 160 160
+bawa_emas_melayu_0_7 80 132 160 160
+bawa_emas_melayu_1_7 80 132 160 160
+bawa_emas_melayu_2_7 80 132 160 160
+bawa_emas_melayu_3_7 80 132 160 160
+bawa_emas_melayu_4_7 80 132 160 160
+bawa_emas_melayu_5_7 80 132 160 160
+bawa_emas_melayu_6_7 80 132 160 160
+bawa_emas_melayu_7_7 80 132 160 160
+bawa_emas_melayu_8_7 80 132 160 160
+taruh_emas_melayu_0_7 80 132 160 160
+taruh_emas_melayu_1_7 80 132 160 160
+taruh_emas_melayu_2_7 80 132 160 160
+bawa_batu_melayu_0_7 80 132 160 160
+bawa_batu_melayu_1_7 80 132 160 160
+bawa_batu_melayu_2_7 80 132 160 160
+bawa_batu_melayu_3_7 80 132 160 160
+bawa_batu_melayu_4_7 80 132 160 160
+bawa_batu_melayu_5_7 80 132 160 160
+bawa_batu_melayu_6_7 80 132 160 160
+bawa_batu_melayu_7_7 80 132 160 160
+bawa_batu_melayu_8_7 80 132 160 160
+taruh_batu_melayu_0_7 80 132 160 160
+taruh_batu_melayu_1_7 80 132 160 160
+taruh_batu_melayu_2_7 80 132 160 160
+serang_sriwijaya_0_0 100 124 200 160
+pukul_sriwijaya_0_0 100 124 200 160
+serang_sriwijaya_1_0 100 124 200 160
+pukul_sriwijaya_1_0 100 124 200 160
+serang_sriwijaya_2_0 100 124 200 160
+pukul_sriwijaya_2_0 100 124 200 160
+serang_sriwijaya_3_0 100 124 200 160
+pukul_sriwijaya_3_0 100 124 200 160
+serang_sriwijaya_4_0 100 124 200 160
+pukul_sriwijaya_4_0 100 124 200 160
+serang_sriwijaya_5_0 100 124 200 160
+pukul_sriwijaya_5_0 100 124 200 160
+serang_sriwijaya_6_0 100 124 200 160
+pukul_sriwijaya_6_0 100 124 200 160
+serang_sriwijaya_7_0 100 124 200 160
+pukul_sriwijaya_7_0 100 124 200 160
+serang_sriwijaya_8_0 100 124 200 160
+pukul_sriwijaya_8_0 100 124 200 160
+serang_sriwijaya_9_0 100 124 200 160
+pukul_sriwijaya_9_0 100 124 200 160
+serang_sriwijaya_10_0 100 124 200 160
+pukul_sriwijaya_10_0 100 124 200 160
+serang_sriwijaya_11_0 100 124 200 160
+pukul_sriwijaya_11_0 100 124 200 160
+rebah_sriwijaya_0_0 100 124 200 160
+rebah_sriwijaya_1_0 100 124 200 160
+rebah_sriwijaya_2_0 100 124 200 160
+jasad_sriwijaya_0 100 124 200 160
+serang_sriwijaya_0_1 100 124 200 160
+pukul_sriwijaya_0_1 100 124 200 160
+serang_sriwijaya_1_1 100 124 200 160
+pukul_sriwijaya_1_1 100 124 200 160
+serang_sriwijaya_2_1 100 124 200 160
+pukul_sriwijaya_2_1 100 124 200 160
+serang_sriwijaya_3_1 100 124 200 160
+pukul_sriwijaya_3_1 100 124 200 160
+serang_sriwijaya_4_1 100 124 200 160
+pukul_sriwijaya_4_1 100 124 200 160
+serang_sriwijaya_5_1 100 124 200 160
+pukul_sriwijaya_5_1 100 124 200 160
+serang_sriwijaya_6_1 100 124 200 160
+pukul_sriwijaya_6_1 100 124 200 160
+serang_sriwijaya_7_1 100 124 200 160
+pukul_sriwijaya_7_1 100 124 200 160
+serang_sriwijaya_8_1 100 124 200 160
+pukul_sriwijaya_8_1 100 124 200 160
+serang_sriwijaya_9_1 100 124 200 160
+pukul_sriwijaya_9_1 100 124 200 160
+serang_sriwijaya_10_1 100 124 200 160
+pukul_sriwijaya_10_1 100 124 200 160
+serang_sriwijaya_11_1 100 124 200 160
+pukul_sriwijaya_11_1 100 124 200 160
+rebah_sriwijaya_0_1 100 124 200 160
+rebah_sriwijaya_1_1 100 124 200 160
+rebah_sriwijaya_2_1 100 124 200 160
+jasad_sriwijaya_1 100 124 200 160
+serang_sriwijaya_0_2 100 124 200 160
+pukul_sriwijaya_0_2 100 124 200 160
+serang_sriwijaya_1_2 100 124 200 160
+pukul_sriwijaya_1_2 100 124 200 160
+serang_sriwijaya_2_2 100 124 200 160
+pukul_sriwijaya_2_2 100 124 200 160
+serang_sriwijaya_3_2 100 124 200 160
+pukul_sriwijaya_3_2 100 124 200 160
+serang_sriwijaya_4_2 100 124 200 160
+pukul_sriwijaya_4_2 100 124 200 160
+serang_sriwijaya_5_2 100 124 200 160
+pukul_sriwijaya_5_2 100 124 200 160
+serang_sriwijaya_6_2 100 124 200 160
+pukul_sriwijaya_6_2 100 124 200 160
+serang_sriwijaya_7_2 100 124 200 160
+pukul_sriwijaya_7_2 100 124 200 160
+serang_sriwijaya_8_2 100 124 200 160
+pukul_sriwijaya_8_2 100 124 200 160
+serang_sriwijaya_9_2 100 124 200 160
+pukul_sriwijaya_9_2 100 124 200 160
+serang_sriwijaya_10_2 100 124 200 160
+pukul_sriwijaya_10_2 100 124 200 160
+serang_sriwijaya_11_2 100 124 200 160
+pukul_sriwijaya_11_2 100 124 200 160
+rebah_sriwijaya_0_2 100 124 200 160
+rebah_sriwijaya_1_2 100 124 200 160
+rebah_sriwijaya_2_2 100 124 200 160
+jasad_sriwijaya_2 100 124 200 160
+serang_sriwijaya_0_3 100 124 200 160
+pukul_sriwijaya_0_3 100 124 200 160
+serang_sriwijaya_1_3 100 124 200 160
+pukul_sriwijaya_1_3 100 124 200 160
+serang_sriwijaya_2_3 100 124 200 160
+pukul_sriwijaya_2_3 100 124 200 160
+serang_sriwijaya_3_3 100 124 200 160
+pukul_sriwijaya_3_3 100 124 200 160
+serang_sriwijaya_4_3 100 124 200 160
+pukul_sriwijaya_4_3 100 124 200 160
+serang_sriwijaya_5_3 100 124 200 160
+pukul_sriwijaya_5_3 100 124 200 160
+serang_sriwijaya_6_3 100 124 200 160
+pukul_sriwijaya_6_3 100 124 200 160
+serang_sriwijaya_7_3 100 124 200 160
+pukul_sriwijaya_7_3 100 124 200 160
+serang_sriwijaya_8_3 100 124 200 160
+pukul_sriwijaya_8_3 100 124 200 160
+serang_sriwijaya_9_3 100 124 200 160
+pukul_sriwijaya_9_3 100 124 200 160
+serang_sriwijaya_10_3 100 124 200 160
+pukul_sriwijaya_10_3 100 124 200 160
+serang_sriwijaya_11_3 100 124 200 160
+pukul_sriwijaya_11_3 100 124 200 160
+rebah_sriwijaya_0_3 100 124 200 160
+rebah_sriwijaya_1_3 100 124 200 160
+rebah_sriwijaya_2_3 100 124 200 160
+jasad_sriwijaya_3 100 124 200 160
+serang_sriwijaya_0_4 100 124 200 160
+pukul_sriwijaya_0_4 100 124 200 160
+serang_sriwijaya_1_4 100 124 200 160
+pukul_sriwijaya_1_4 100 124 200 160
+serang_sriwijaya_2_4 100 124 200 160
+pukul_sriwijaya_2_4 100 124 200 160
+serang_sriwijaya_3_4 100 124 200 160
+pukul_sriwijaya_3_4 100 124 200 160
+serang_sriwijaya_4_4 100 124 200 160
+pukul_sriwijaya_4_4 100 124 200 160
+serang_sriwijaya_5_4 100 124 200 160
+pukul_sriwijaya_5_4 100 124 200 160
+serang_sriwijaya_6_4 100 124 200 160
+pukul_sriwijaya_6_4 100 124 200 160
+serang_sriwijaya_7_4 100 124 200 160
+pukul_sriwijaya_7_4 100 124 200 160
+serang_sriwijaya_8_4 100 124 200 160
+pukul_sriwijaya_8_4 100 124 200 160
+serang_sriwijaya_9_4 100 124 200 160
+pukul_sriwijaya_9_4 100 124 200 160
+serang_sriwijaya_10_4 100 124 200 160
+pukul_sriwijaya_10_4 100 124 200 160
+serang_sriwijaya_11_4 100 124 200 160
+pukul_sriwijaya_11_4 100 124 200 160
+rebah_sriwijaya_0_4 100 124 200 160
+rebah_sriwijaya_1_4 100 124 200 160
+rebah_sriwijaya_2_4 100 124 200 160
+jasad_sriwijaya_4 100 124 200 160
+serang_sriwijaya_0_5 100 124 200 160
+pukul_sriwijaya_0_5 100 124 200 160
+serang_sriwijaya_1_5 100 124 200 160
+pukul_sriwijaya_1_5 100 124 200 160
+serang_sriwijaya_2_5 100 124 200 160
+pukul_sriwijaya_2_5 100 124 200 160
+serang_sriwijaya_3_5 100 124 200 160
+pukul_sriwijaya_3_5 100 124 200 160
+serang_sriwijaya_4_5 100 124 200 160
+pukul_sriwijaya_4_5 100 124 200 160
+serang_sriwijaya_5_5 100 124 200 160
+pukul_sriwijaya_5_5 100 124 200 160
+serang_sriwijaya_6_5 100 124 200 160
+pukul_sriwijaya_6_5 100 124 200 160
+serang_sriwijaya_7_5 100 124 200 160
+pukul_sriwijaya_7_5 100 124 200 160
+serang_sriwijaya_8_5 100 124 200 160
+pukul_sriwijaya_8_5 100 124 200 160
+serang_sriwijaya_9_5 100 124 200 160
+pukul_sriwijaya_9_5 100 124 200 160
+serang_sriwijaya_10_5 100 124 200 160
+pukul_sriwijaya_10_5 100 124 200 160
+serang_sriwijaya_11_5 100 124 200 160
+pukul_sriwijaya_11_5 100 124 200 160
+rebah_sriwijaya_0_5 100 124 200 160
+rebah_sriwijaya_1_5 100 124 200 160
+rebah_sriwijaya_2_5 100 124 200 160
+jasad_sriwijaya_5 100 124 200 160
+serang_sriwijaya_0_6 100 124 200 160
+pukul_sriwijaya_0_6 100 124 200 160
+serang_sriwijaya_1_6 100 124 200 160
+pukul_sriwijaya_1_6 100 124 200 160
+serang_sriwijaya_2_6 100 124 200 160
+pukul_sriwijaya_2_6 100 124 200 160
+serang_sriwijaya_3_6 100 124 200 160
+pukul_sriwijaya_3_6 100 124 200 160
+serang_sriwijaya_4_6 100 124 200 160
+pukul_sriwijaya_4_6 100 124 200 160
+serang_sriwijaya_5_6 100 124 200 160
+pukul_sriwijaya_5_6 100 124 200 160
+serang_sriwijaya_6_6 100 124 200 160
+pukul_sriwijaya_6_6 100 124 200 160
+serang_sriwijaya_7_6 100 124 200 160
+pukul_sriwijaya_7_6 100 124 200 160
+serang_sriwijaya_8_6 100 124 200 160
+pukul_sriwijaya_8_6 100 124 200 160
+serang_sriwijaya_9_6 100 124 200 160
+pukul_sriwijaya_9_6 100 124 200 160
+serang_sriwijaya_10_6 100 124 200 160
+pukul_sriwijaya_10_6 100 124 200 160
+serang_sriwijaya_11_6 100 124 200 160
+pukul_sriwijaya_11_6 100 124 200 160
+rebah_sriwijaya_0_6 100 124 200 160
+rebah_sriwijaya_1_6 100 124 200 160
+rebah_sriwijaya_2_6 100 124 200 160
+jasad_sriwijaya_6 100 124 200 160
+serang_sriwijaya_0_7 100 124 200 160
+pukul_sriwijaya_0_7 100 124 200 160
+serang_sriwijaya_1_7 100 124 200 160
+pukul_sriwijaya_1_7 100 124 200 160
+serang_sriwijaya_2_7 100 124 200 160
+pukul_sriwijaya_2_7 100 124 200 160
+serang_sriwijaya_3_7 100 124 200 160
+pukul_sriwijaya_3_7 100 124 200 160
+serang_sriwijaya_4_7 100 124 200 160
+pukul_sriwijaya_4_7 100 124 200 160
+serang_sriwijaya_5_7 100 124 200 160
+pukul_sriwijaya_5_7 100 124 200 160
+serang_sriwijaya_6_7 100 124 200 160
+pukul_sriwijaya_6_7 100 124 200 160
+serang_sriwijaya_7_7 100 124 200 160
+pukul_sriwijaya_7_7 100 124 200 160
+serang_sriwijaya_8_7 100 124 200 160
+pukul_sriwijaya_8_7 100 124 200 160
+serang_sriwijaya_9_7 100 124 200 160
+pukul_sriwijaya_9_7 100 124 200 160
+serang_sriwijaya_10_7 100 124 200 160
+pukul_sriwijaya_10_7 100 124 200 160
+serang_sriwijaya_11_7 100 124 200 160
+pukul_sriwijaya_11_7 100 124 200 160
+rebah_sriwijaya_0_7 100 124 200 160
+rebah_sriwijaya_1_7 100 124 200 160
+rebah_sriwijaya_2_7 100 124 200 160
+jasad_sriwijaya_7 100 124 200 160
+serang_melayu_0_0 100 124 200 160
+pukul_melayu_0_0 100 124 200 160
+serang_melayu_1_0 100 124 200 160
+pukul_melayu_1_0 100 124 200 160
+serang_melayu_2_0 100 124 200 160
+pukul_melayu_2_0 100 124 200 160
+serang_melayu_3_0 100 124 200 160
+pukul_melayu_3_0 100 124 200 160
+serang_melayu_4_0 100 124 200 160
+pukul_melayu_4_0 100 124 200 160
+serang_melayu_5_0 100 124 200 160
+pukul_melayu_5_0 100 124 200 160
+serang_melayu_6_0 100 124 200 160
+pukul_melayu_6_0 100 124 200 160
+serang_melayu_7_0 100 124 200 160
+pukul_melayu_7_0 100 124 200 160
+serang_melayu_8_0 100 124 200 160
+pukul_melayu_8_0 100 124 200 160
+serang_melayu_9_0 100 124 200 160
+pukul_melayu_9_0 100 124 200 160
+serang_melayu_10_0 100 124 200 160
+pukul_melayu_10_0 100 124 200 160
+serang_melayu_11_0 100 124 200 160
+pukul_melayu_11_0 100 124 200 160
+rebah_melayu_0_0 100 124 200 160
+rebah_melayu_1_0 100 124 200 160
+rebah_melayu_2_0 100 124 200 160
+jasad_melayu_0 100 124 200 160
+serang_melayu_0_1 100 124 200 160
+pukul_melayu_0_1 100 124 200 160
+serang_melayu_1_1 100 124 200 160
+pukul_melayu_1_1 100 124 200 160
+serang_melayu_2_1 100 124 200 160
+pukul_melayu_2_1 100 124 200 160
+serang_melayu_3_1 100 124 200 160
+pukul_melayu_3_1 100 124 200 160
+serang_melayu_4_1 100 124 200 160
+pukul_melayu_4_1 100 124 200 160
+serang_melayu_5_1 100 124 200 160
+pukul_melayu_5_1 100 124 200 160
+serang_melayu_6_1 100 124 200 160
+pukul_melayu_6_1 100 124 200 160
+serang_melayu_7_1 100 124 200 160
+pukul_melayu_7_1 100 124 200 160
+serang_melayu_8_1 100 124 200 160
+pukul_melayu_8_1 100 124 200 160
+serang_melayu_9_1 100 124 200 160
+pukul_melayu_9_1 100 124 200 160
+serang_melayu_10_1 100 124 200 160
+pukul_melayu_10_1 100 124 200 160
+serang_melayu_11_1 100 124 200 160
+pukul_melayu_11_1 100 124 200 160
+rebah_melayu_0_1 100 124 200 160
+rebah_melayu_1_1 100 124 200 160
+rebah_melayu_2_1 100 124 200 160
+jasad_melayu_1 100 124 200 160
+serang_melayu_0_2 100 124 200 160
+pukul_melayu_0_2 100 124 200 160
+serang_melayu_1_2 100 124 200 160
+pukul_melayu_1_2 100 124 200 160
+serang_melayu_2_2 100 124 200 160
+pukul_melayu_2_2 100 124 200 160
+serang_melayu_3_2 100 124 200 160
+pukul_melayu_3_2 100 124 200 160
+serang_melayu_4_2 100 124 200 160
+pukul_melayu_4_2 100 124 200 160
+serang_melayu_5_2 100 124 200 160
+pukul_melayu_5_2 100 124 200 160
+serang_melayu_6_2 100 124 200 160
+pukul_melayu_6_2 100 124 200 160
+serang_melayu_7_2 100 124 200 160
+pukul_melayu_7_2 100 124 200 160
+serang_melayu_8_2 100 124 200 160
+pukul_melayu_8_2 100 124 200 160
+serang_melayu_9_2 100 124 200 160
+pukul_melayu_9_2 100 124 200 160
+serang_melayu_10_2 100 124 200 160
+pukul_melayu_10_2 100 124 200 160
+serang_melayu_11_2 100 124 200 160
+pukul_melayu_11_2 100 124 200 160
+rebah_melayu_0_2 100 124 200 160
+rebah_melayu_1_2 100 124 200 160
+rebah_melayu_2_2 100 124 200 160
+jasad_melayu_2 100 124 200 160
+serang_melayu_0_3 100 124 200 160
+pukul_melayu_0_3 100 124 200 160
+serang_melayu_1_3 100 124 200 160
+pukul_melayu_1_3 100 124 200 160
+serang_melayu_2_3 100 124 200 160
+pukul_melayu_2_3 100 124 200 160
+serang_melayu_3_3 100 124 200 160
+pukul_melayu_3_3 100 124 200 160
+serang_melayu_4_3 100 124 200 160
+pukul_melayu_4_3 100 124 200 160
+serang_melayu_5_3 100 124 200 160
+pukul_melayu_5_3 100 124 200 160
+serang_melayu_6_3 100 124 200 160
+pukul_melayu_6_3 100 124 200 160
+serang_melayu_7_3 100 124 200 160
+pukul_melayu_7_3 100 124 200 160
+serang_melayu_8_3 100 124 200 160
+pukul_melayu_8_3 100 124 200 160
+serang_melayu_9_3 100 124 200 160
+pukul_melayu_9_3 100 124 200 160
+serang_melayu_10_3 100 124 200 160
+pukul_melayu_10_3 100 124 200 160
+serang_melayu_11_3 100 124 200 160
+pukul_melayu_11_3 100 124 200 160
+rebah_melayu_0_3 100 124 200 160
+rebah_melayu_1_3 100 124 200 160
+rebah_melayu_2_3 100 124 200 160
+jasad_melayu_3 100 124 200 160
+serang_melayu_0_4 100 124 200 160
+pukul_melayu_0_4 100 124 200 160
+serang_melayu_1_4 100 124 200 160
+pukul_melayu_1_4 100 124 200 160
+serang_melayu_2_4 100 124 200 160
+pukul_melayu_2_4 100 124 200 160
+serang_melayu_3_4 100 124 200 160
+pukul_melayu_3_4 100 124 200 160
+serang_melayu_4_4 100 124 200 160
+pukul_melayu_4_4 100 124 200 160
+serang_melayu_5_4 100 124 200 160
+pukul_melayu_5_4 100 124 200 160
+serang_melayu_6_4 100 124 200 160
+pukul_melayu_6_4 100 124 200 160
+serang_melayu_7_4 100 124 200 160
+pukul_melayu_7_4 100 124 200 160
+serang_melayu_8_4 100 124 200 160
+pukul_melayu_8_4 100 124 200 160
+serang_melayu_9_4 100 124 200 160
+pukul_melayu_9_4 100 124 200 160
+serang_melayu_10_4 100 124 200 160
+pukul_melayu_10_4 100 124 200 160
+serang_melayu_11_4 100 124 200 160
+pukul_melayu_11_4 100 124 200 160
+rebah_melayu_0_4 100 124 200 160
+rebah_melayu_1_4 100 124 200 160
+rebah_melayu_2_4 100 124 200 160
+jasad_melayu_4 100 124 200 160
+serang_melayu_0_5 100 124 200 160
+pukul_melayu_0_5 100 124 200 160
+serang_melayu_1_5 100 124 200 160
+pukul_melayu_1_5 100 124 200 160
+serang_melayu_2_5 100 124 200 160
+pukul_melayu_2_5 100 124 200 160
+serang_melayu_3_5 100 124 200 160
+pukul_melayu_3_5 100 124 200 160
+serang_melayu_4_5 100 124 200 160
+pukul_melayu_4_5 100 124 200 160
+serang_melayu_5_5 100 124 200 160
+pukul_melayu_5_5 100 124 200 160
+serang_melayu_6_5 100 124 200 160
+pukul_melayu_6_5 100 124 200 160
+serang_melayu_7_5 100 124 200 160
+pukul_melayu_7_5 100 124 200 160
+serang_melayu_8_5 100 124 200 160
+pukul_melayu_8_5 100 124 200 160
+serang_melayu_9_5 100 124 200 160
+pukul_melayu_9_5 100 124 200 160
+serang_melayu_10_5 100 124 200 160
+pukul_melayu_10_5 100 124 200 160
+serang_melayu_11_5 100 124 200 160
+pukul_melayu_11_5 100 124 200 160
+rebah_melayu_0_5 100 124 200 160
+rebah_melayu_1_5 100 124 200 160
+rebah_melayu_2_5 100 124 200 160
+jasad_melayu_5 100 124 200 160
+serang_melayu_0_6 100 124 200 160
+pukul_melayu_0_6 100 124 200 160
+serang_melayu_1_6 100 124 200 160
+pukul_melayu_1_6 100 124 200 160
+serang_melayu_2_6 100 124 200 160
+pukul_melayu_2_6 100 124 200 160
+serang_melayu_3_6 100 124 200 160
+pukul_melayu_3_6 100 124 200 160
+serang_melayu_4_6 100 124 200 160
+pukul_melayu_4_6 100 124 200 160
+serang_melayu_5_6 100 124 200 160
+pukul_melayu_5_6 100 124 200 160
+serang_melayu_6_6 100 124 200 160
+pukul_melayu_6_6 100 124 200 160
+serang_melayu_7_6 100 124 200 160
+pukul_melayu_7_6 100 124 200 160
+serang_melayu_8_6 100 124 200 160
+pukul_melayu_8_6 100 124 200 160
+serang_melayu_9_6 100 124 200 160
+pukul_melayu_9_6 100 124 200 160
+serang_melayu_10_6 100 124 200 160
+pukul_melayu_10_6 100 124 200 160
+serang_melayu_11_6 100 124 200 160
+pukul_melayu_11_6 100 124 200 160
+rebah_melayu_0_6 100 124 200 160
+rebah_melayu_1_6 100 124 200 160
+rebah_melayu_2_6 100 124 200 160
+jasad_melayu_6 100 124 200 160
+serang_melayu_0_7 100 124 200 160
+pukul_melayu_0_7 100 124 200 160
+serang_melayu_1_7 100 124 200 160
+pukul_melayu_1_7 100 124 200 160
+serang_melayu_2_7 100 124 200 160
+pukul_melayu_2_7 100 124 200 160
+serang_melayu_3_7 100 124 200 160
+pukul_melayu_3_7 100 124 200 160
+serang_melayu_4_7 100 124 200 160
+pukul_melayu_4_7 100 124 200 160
+serang_melayu_5_7 100 124 200 160
+pukul_melayu_5_7 100 124 200 160
+serang_melayu_6_7 100 124 200 160
+pukul_melayu_6_7 100 124 200 160
+serang_melayu_7_7 100 124 200 160
+pukul_melayu_7_7 100 124 200 160
+serang_melayu_8_7 100 124 200 160
+pukul_melayu_8_7 100 124 200 160
+serang_melayu_9_7 100 124 200 160
+pukul_melayu_9_7 100 124 200 160
+serang_melayu_10_7 100 124 200 160
+pukul_melayu_10_7 100 124 200 160
+serang_melayu_11_7 100 124 200 160
+pukul_melayu_11_7 100 124 200 160
+rebah_melayu_0_7 100 124 200 160
+rebah_melayu_1_7 100 124 200 160
+rebah_melayu_2_7 100 124 200 160
+jasad_melayu_7 100 124 200 160
+prajurit_melayu_0_0 100 124 200 160
+prajurit_melayu_1_0 100 124 200 160
+prajurit_melayu_2_0 100 124 200 160
+prajurit_melayu_3_0 100 124 200 160
+prajurit_melayu_4_0 100 124 200 160
+prajurit_melayu_5_0 100 124 200 160
+prajurit_melayu_6_0 100 124 200 160
+prajurit_melayu_7_0 100 124 200 160
+prajurit_melayu_8_0 100 124 200 160
+kerja_tebang_melayu_0_0 100 124 200 160
+kerja_tebang_melayu_1_0 100 124 200 160
+kerja_tebang_melayu_2_0 100 124 200 160
+kerja_tebang_melayu_3_0 100 124 200 160
+kerja_tebang_melayu_4_0 100 124 200 160
+kerja_tebang_melayu_5_0 100 124 200 160
+kerja_tebang_melayu_6_0 100 124 200 160
+kerja_tebang_melayu_7_0 100 124 200 160
+prajurit_melayu_0_1 100 124 200 160
+prajurit_melayu_1_1 100 124 200 160
+prajurit_melayu_2_1 100 124 200 160
+prajurit_melayu_3_1 100 124 200 160
+prajurit_melayu_4_1 100 124 200 160
+prajurit_melayu_5_1 100 124 200 160
+prajurit_melayu_6_1 100 124 200 160
+prajurit_melayu_7_1 100 124 200 160
+prajurit_melayu_8_1 100 124 200 160
+kerja_tebang_melayu_0_1 100 124 200 160
+kerja_tebang_melayu_1_1 100 124 200 160
+kerja_tebang_melayu_2_1 100 124 200 160
+kerja_tebang_melayu_3_1 100 124 200 160
+kerja_tebang_melayu_4_1 100 124 200 160
+kerja_tebang_melayu_5_1 100 124 200 160
+kerja_tebang_melayu_6_1 100 124 200 160
+kerja_tebang_melayu_7_1 100 124 200 160
+prajurit_melayu_0_2 100 124 200 160
+prajurit_melayu_1_2 100 124 200 160
+prajurit_melayu_2_2 100 124 200 160
+prajurit_melayu_3_2 100 124 200 160
+prajurit_melayu_4_2 100 124 200 160
+prajurit_melayu_5_2 100 124 200 160
+prajurit_melayu_6_2 100 124 200 160
+prajurit_melayu_7_2 100 124 200 160
+prajurit_melayu_8_2 100 124 200 160
+kerja_tebang_melayu_0_2 100 124 200 160
+kerja_tebang_melayu_1_2 100 124 200 160
+kerja_tebang_melayu_2_2 100 124 200 160
+kerja_tebang_melayu_3_2 100 124 200 160
+kerja_tebang_melayu_4_2 100 124 200 160
+kerja_tebang_melayu_5_2 100 124 200 160
+kerja_tebang_melayu_6_2 100 124 200 160
+kerja_tebang_melayu_7_2 100 124 200 160
+prajurit_melayu_0_3 100 124 200 160
+prajurit_melayu_1_3 100 124 200 160
+prajurit_melayu_2_3 100 124 200 160
+prajurit_melayu_3_3 100 124 200 160
+prajurit_melayu_4_3 100 124 200 160
+prajurit_melayu_5_3 100 124 200 160
+prajurit_melayu_6_3 100 124 200 160
+prajurit_melayu_7_3 100 124 200 160
+prajurit_melayu_8_3 100 124 200 160
+kerja_tebang_melayu_0_3 100 124 200 160
+kerja_tebang_melayu_1_3 100 124 200 160
+kerja_tebang_melayu_2_3 100 124 200 160
+kerja_tebang_melayu_3_3 100 124 200 160
+kerja_tebang_melayu_4_3 100 124 200 160
+kerja_tebang_melayu_5_3 100 124 200 160
+kerja_tebang_melayu_6_3 100 124 200 160
+kerja_tebang_melayu_7_3 100 124 200 160
+prajurit_melayu_0_4 100 124 200 160
+prajurit_melayu_1_4 100 124 200 160
+prajurit_melayu_2_4 100 124 200 160
+prajurit_melayu_3_4 100 124 200 160
+prajurit_melayu_4_4 100 124 200 160
+prajurit_melayu_5_4 100 124 200 160
+prajurit_melayu_6_4 100 124 200 160
+prajurit_melayu_7_4 100 124 200 160
+prajurit_melayu_8_4 100 124 200 160
+kerja_tebang_melayu_0_4 100 124 200 160
+kerja_tebang_melayu_1_4 100 124 200 160
+kerja_tebang_melayu_2_4 100 124 200 160
+kerja_tebang_melayu_3_4 100 124 200 160
+kerja_tebang_melayu_4_4 100 124 200 160
+kerja_tebang_melayu_5_4 100 124 200 160
+kerja_tebang_melayu_6_4 100 124 200 160
+kerja_tebang_melayu_7_4 100 124 200 160
+prajurit_melayu_0_5 100 124 200 160
+prajurit_melayu_1_5 100 124 200 160
+prajurit_melayu_2_5 100 124 200 160
+prajurit_melayu_3_5 100 124 200 160
+prajurit_melayu_4_5 100 124 200 160
+prajurit_melayu_5_5 100 124 200 160
+prajurit_melayu_6_5 100 124 200 160
+prajurit_melayu_7_5 100 124 200 160
+prajurit_melayu_8_5 100 124 200 160
+kerja_tebang_melayu_0_5 100 124 200 160
+kerja_tebang_melayu_1_5 100 124 200 160
+kerja_tebang_melayu_2_5 100 124 200 160
+kerja_tebang_melayu_3_5 100 124 200 160
+kerja_tebang_melayu_4_5 100 124 200 160
+kerja_tebang_melayu_5_5 100 124 200 160
+kerja_tebang_melayu_6_5 100 124 200 160
+kerja_tebang_melayu_7_5 100 124 200 160
+prajurit_melayu_0_6 100 124 200 160
+prajurit_melayu_1_6 100 124 200 160
+prajurit_melayu_2_6 100 124 200 160
+prajurit_melayu_3_6 100 124 200 160
+prajurit_melayu_4_6 100 124 200 160
+prajurit_melayu_5_6 100 124 200 160
+prajurit_melayu_6_6 100 124 200 160
+prajurit_melayu_7_6 100 124 200 160
+prajurit_melayu_8_6 100 124 200 160
+kerja_tebang_melayu_0_6 100 124 200 160
+kerja_tebang_melayu_1_6 100 124 200 160
+kerja_tebang_melayu_2_6 100 124 200 160
+kerja_tebang_melayu_3_6 100 124 200 160
+kerja_tebang_melayu_4_6 100 124 200 160
+kerja_tebang_melayu_5_6 100 124 200 160
+kerja_tebang_melayu_6_6 100 124 200 160
+kerja_tebang_melayu_7_6 100 124 200 160
+prajurit_melayu_0_7 100 124 200 160
+prajurit_melayu_1_7 100 124 200 160
+prajurit_melayu_2_7 100 124 200 160
+prajurit_melayu_3_7 100 124 200 160
+prajurit_melayu_4_7 100 124 200 160
+prajurit_melayu_5_7 100 124 200 160
+prajurit_melayu_6_7 100 124 200 160
+prajurit_melayu_7_7 100 124 200 160
+prajurit_melayu_8_7 100 124 200 160
+kerja_tebang_melayu_0_7 100 124 200 160
+kerja_tebang_melayu_1_7 100 124 200 160
+kerja_tebang_melayu_2_7 100 124 200 160
+kerja_tebang_melayu_3_7 100 124 200 160
+kerja_tebang_melayu_4_7 100 124 200 160
+kerja_tebang_melayu_5_7 100 124 200 160
+kerja_tebang_melayu_6_7 100 124 200 160
+kerja_tebang_melayu_7_7 100 124 200 160
+puing 360 300 720 520
+puing_rumah 260 230 520 400
+kelapa_0 240 650 480 720
+pohon_0 240 524 480 600
+gunung_0 440 580 880 800
+gunung_emas_0 440 580 880 800
+kelapa_1 240 650 480 720
+pohon_1 240 524 480 600
+gunung_1 440 580 880 800
+gunung_emas_1 440 580 880 800
+kelapa_2 240 650 480 720
+pohon_2 240 524 480 600
+gunung_2 440 580 880 800
+gunung_emas_2 440 580 880 800
+semak 140 164 280 240
+semak_kosong 140 164 280 240
+tunas 140 164 280 240
+kebun 360 260 720 520
+sawah 360 260 720 520
+peternakan 360 340 720 600
+teduhan 360 340 720 600
+kebun_kosong 360 260 720 520
+sawah_kosong 360 260 720 520
+peternakan_kosong 360 340 720 600
+emas 140 164 280 240
+batu 140 164 280 240
+rumah_sriwijaya_0 284 430 600 580
+rumah_sriwijaya_1 284 430 600 580
+rumah_melayu_0 304 430 640 580
+rumah_melayu_1 304 430 640 580
+lumbung 304 420 640 580
+barak 340 450 720 640
+lumbung_melayu 304 420 640 580
+barak_melayu 340 450 720 640
+fondasi 340 360 680 560
+candi_sriwijaya 360 640 720 840
+candi_melayu 360 640 720 840
+rumput_0 28 28 56 40
+rumput_1 28 28 56 40
+rumput_2 28 28 56 40
+rumput_3 28 28 56 40
+rumput_4 28 28 56 40
+rumput_5 28 28 56 40
+bunga_0 20 16 40 26
+bunga_1 20 16 40 26
+bunga_2 20 16 40 26
+kerikil_0 16 10 32 20
+kerikil_1 16 10 32 20
+kerikil_2 16 10 32 20

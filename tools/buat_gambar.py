@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Membuat semua sprite isometrik game (karya sendiri, tanpa aset luar).
+"""Membuat semua sprite isometrik game (karya sendiri, kecuali dasar rumput di tools/aset).
 
 Model 3D sederhana dirender dengan proyeksi isometrik 2:1.
 Jalankan dari akar repositori: python3 tools/buat_gambar.py
@@ -11,7 +11,8 @@ from PIL import Image, ImageDraw, ImageFilter
 KELUAR = 'app/src/main/assets/gambar'
 UBIN_L, UBIN_T = 128, 64   # ukuran petak belah ketupat
 TINGGI_Z = 78              # piksel per satuan tinggi
-S = 3                      # supersampling
+S = 2                      # supersampling
+R = 2                      # ketajaman: piksel gambar per piksel ukuran dasar
 CAHAYA = np.array([-0.35, 0.55, 0.76]); CAHAYA /= np.linalg.norm(CAHAYA)
 
 
@@ -71,7 +72,9 @@ class Model:
 
 
 def render(model, lebar, tinggi, ax, ay, garis=True, bayang=0.0, derau=7, benih=1):
-    """(ax, ay) = letak titik asal (kaki benda) di gambar."""
+    """(ax, ay) = letak titik asal (kaki benda) di gambar. Semua ukuran dalam piksel dasar."""
+    lebar, tinggi, ax, ay = lebar * R, tinggi * R, ax * R, ay * R
+    ubin_l, ubin_t, tinggi_z = UBIN_L * R, UBIN_T * R, TINGGI_Z * R
     W, H = lebar * S, tinggi * S
     warna = np.zeros((H, W, 4), np.float32)
     dalam = np.full((H, W), -1e9, np.float32)
@@ -82,8 +85,8 @@ def render(model, lebar, tinggi, ax, ay, garis=True, bayang=0.0, derau=7, benih=
         n /= ln
         if n @ np.array([1, 1, 0.82]) < 0: n = -n
         terang = 0.55 + 0.6 * max(0.0, n @ CAHAYA)
-        sx = (ax + (p[:, 0] - p[:, 1]) * UBIN_L / 2) * S
-        sy = (ay + (p[:, 0] + p[:, 1]) * UBIN_T / 2 - p[:, 2] * TINGGI_Z) * S
+        sx = (ax + (p[:, 0] - p[:, 1]) * ubin_l / 2) * S
+        sy = (ay + (p[:, 0] + p[:, 1]) * ubin_t / 2 - p[:, 2] * tinggi_z) * S
         d = p[:, 0] + p[:, 1] + 0.82 * p[:, 2]
         x0, x1 = max(int(sx.min()), 0), min(int(sx.max()) + 2, W)
         y0, y1 = max(int(sy.min()), 0), min(int(sy.max()) + 2, H)
@@ -102,19 +105,19 @@ def render(model, lebar, tinggi, ax, ay, garis=True, bayang=0.0, derau=7, benih=
     im = Image.fromarray(warna.astype(np.uint8), 'RGBA').resize((lebar, tinggi), Image.BOX)
     a = np.array(im, np.float32)
     rng = np.random.default_rng(benih)
-    a[..., :3] = np.clip(a[..., :3] + rng.normal(0, derau, a.shape[:2])[..., None], 0, 255)
+    a[..., :3] = np.clip(a[..., :3] + rng.normal(0, derau * 0.5, a.shape[:2])[..., None], 0, 255)
     a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
     im = Image.fromarray(a.astype(np.uint8), 'RGBA')
     hasil = Image.new('RGBA', im.size)
     if bayang:
         yy, xx = np.mgrid[0:tinggi, 0:lebar]
-        r = ((xx - ax - bayang * UBIN_L * 0.15) / (bayang * UBIN_L * 0.5)) ** 2 + ((yy - ay) / (bayang * UBIN_T * 0.5)) ** 2
+        r = ((xx - ax - bayang * ubin_l * 0.15) / (bayang * ubin_l * 0.5)) ** 2 + ((yy - ay) / (bayang * ubin_t * 0.5)) ** 2
         b = np.zeros((tinggi, lebar, 4), np.uint8)
         b[..., 3] = (np.clip(1 - r, 0, 1) ** 0.5 * 110).astype(np.uint8)
         hasil.alpha_composite(Image.fromarray(b, 'RGBA'))
     if garis:
         tepi = Image.new('RGBA', im.size, (30, 24, 16, 0))
-        tepi.putalpha(im.getchannel('A').filter(ImageFilter.MaxFilter(3)).point(lambda v: 190 if v else 0))
+        tepi.putalpha(im.getchannel('A').filter(ImageFilter.MaxFilter(5)).point(lambda v: 190 if v else 0))
         hasil.alpha_composite(tepi)
     hasil.alpha_composite(im)
     return hasil
@@ -122,9 +125,13 @@ def render(model, lebar, tinggi, ax, ay, garis=True, bayang=0.0, derau=7, benih=
 
 jangkar = []
 
+def daftar_gambar(nama, gambar, ax, ay):
+    """Jangkar dan ukuran dicatat supaya game bisa menata sprite sebelum berkasnya dimuat."""
+    gambar.save(f'{KELUAR}/{nama}.png', optimize=True)
+    jangkar.append(f'{nama} {ax} {ay} {gambar.width} {gambar.height}')
+
 def simpan(nama, model, lebar, tinggi, ax, ay, **k):
-    render(model, lebar, tinggi, ax, ay, **k).save(f'{KELUAR}/{nama}.png', optimize=True)
-    jangkar.append(f'{nama} {ax} {ay}')
+    daftar_gambar(nama, render(model, lebar, tinggi, ax, ay, **k), ax * R, ay * R)
 
 
 # ---------- warga: menghadap +x, lalu diputar ke 8 arah ----------
@@ -685,6 +692,7 @@ def puing(acak, jari, n):
 
 
 # ---------- petak tanah ----------
+N = 64 * R   # sisi tekstur petak
 def derau_halus(acak, n, sel):
     k = acak.random((sel, sel))
     return np.array(Image.fromarray((k * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC), np.float32) / 255 - 0.5
@@ -696,44 +704,106 @@ MEDAN = {  # nama: (warna dasar, warna bintik, jumlah bintik)
 }
 
 def tekstur(nama, benih):
-    """Tekstur persegi 64x64 sebelum diputar menjadi belah ketupat."""
+    """Tekstur persegi N x N sebelum diputar menjadi belah ketupat."""
     acak = np.random.default_rng(benih)
     dasar, bintik, n = MEDAN[nama]
-    a = np.ones((64, 64, 3), np.float32) * dasar
-    a += derau_halus(acak, 64, 6)[..., None] * 16 + acak.normal(0, 3.5, (64, 64))[..., None]
+    a = np.ones((N, N, 3), np.float32) * dasar
+    a += derau_halus(acak, N, 6 * R)[..., None] * 16 + acak.normal(0, 3.5, (N, N))[..., None]
     air = nama in ('laut', 'sungai')
-    for _ in range(n // (1 if not air else 2)):
-        x, y = acak.integers(2, 58), acak.integers(2, 60)
-        p, t = (int(acak.integers(3, 7)), 1) if air else (int(acak.integers(1, 3)), int(acak.integers(1, 4)))
+    for _ in range(n * R // (1 if not air else 2)):
+        x, y = acak.integers(2, N - 6 * R), acak.integers(2, N - 4)
+        p, t = (int(acak.integers(3, 7)) * R, R) if air else (int(acak.integers(1, 3)) * R, int(acak.integers(1, 4)) * R)
         f = acak.uniform(0.25, 0.8)
         a[y:y + t, x:x + p] = a[y:y + t, x:x + p] * (1 - f) + np.array(bintik) * f
     return np.clip(a, 0, 255)
 
-def ketupat(persegi, alfa):
-    """Petakkan tekstur persegi ke belah ketupat 130x66 (dilebihkan 1 piksel agar tanpa celah)."""
-    W, H = UBIN_L + 2, UBIN_T + 2
+# Dataran dan hutan memakai tekstur rumput yang menyambung sepanjang ULANG x ULANG petak.
+ULANG = 4
+RUMPUT = {'dataran': (1.0, 1.0, 1.0), 'hutan': (0.72, 0.79, 0.8)}   # pengali warna
+
+def rumput(nama, x, y):
+    """Potongan tekstur rumput untuk petak (x, y) dalam pola ULANG x ULANG."""
+    sisi = 256   # piksel tekstur per petak
+    t = Image.open('tools/aset/rumput.jpg').convert('RGB').resize((sisi * ULANG,) * 2, Image.LANCZOS)
+    t = np.array(t, np.float32) * RUMPUT[nama]
+    def ambil(u, v):
+        iu = np.floor((x + u) * sisi).astype(int) % (sisi * ULANG)
+        iv = np.floor((y + v) * sisi).astype(int) % (sisi * ULANG)
+        return np.clip(t[iv, iu], 0, 255)
+    return ambil
+
+def ketupat(ambil, alfa):
+    """Belah ketupat petak (dilebihkan 1 piksel dasar agar tanpa celah).
+
+    ambil(u, v) memberi warna, alfa(u, v) keburaman; u = arah +x peta, v = arah +y peta.
+    """
+    W, H = (UBIN_L + 2) * R, (UBIN_T + 2) * R
     yy, xx = np.mgrid[0:H, 0:W] + 0.5
-    u = ((xx - W / 2) / (W / 2) + yy / (H / 2)) / 2     # arah +x peta
-    v = (yy / (H / 2) - (xx - W / 2) / (W / 2)) / 2     # arah +y peta
+    u = ((xx - W / 2) / (W / 2) + yy / (H / 2)) / 2
+    v = (yy / (H / 2) - (xx - W / 2) / (W / 2)) / 2
     di = (u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)
-    iu = np.clip((u * 64).astype(int), 0, 63); iv = np.clip((v * 64).astype(int), 0, 63)
     r = np.zeros((H, W, 4), np.uint8)
-    r[..., :3] = persegi[iv, iu]
-    r[..., 3] = np.where(di, alfa[iv, iu], 0)
+    r[..., :3] = ambil(u, v)
+    r[..., 3] = np.where(di, alfa(u, v), 0)
     return Image.fromarray(r, 'RGBA')
+
+def indeks(u, v):
+    return np.clip((v * N).astype(int), 0, N - 1), np.clip((u * N).astype(int), 0, N - 1)
 
 def petak():
     for i, nama in enumerate(MEDAN):
-        for v in range(3):
-            ketupat(tekstur(nama, i * 10 + v), np.full((64, 64), 255)).save(f'{KELUAR}/petak_{nama}_{v}.png')
+        if nama in RUMPUT:
+            ragam = [rumput(nama, v % ULANG, v // ULANG) for v in range(ULANG * ULANG)]
+        else:
+            ragam = [lambda u, v, t=tekstur(nama, i * 10 + k): t[indeks(u, v)] for k in range(3)]
+        for k, ambil in enumerate(ragam):
+            ketupat(ambil, lambda u, v: 255).save(f'{KELUAR}/petak_{nama}_{k}.png', optimize=True)
         # tepian: medan ini meluber halus ke petak tetangga dari salah satu dari 4 sisi
         acak = np.random.default_rng(500 + i)
-        bergerigi = derau_halus(acak, 64, 9) * 16
-        t = tekstur(nama, i * 10)
-        rampa = np.arange(64)[None, :].repeat(64, 0).astype(float)   # 0 di sisi -x
+        bergerigi = derau_halus(acak, N, 9 * R) * 16
+        rampa = np.arange(64 * R)[None, :].repeat(N, 0) / R   # 0 di sisi -x
         for sisi, jarak in (('xm', rampa), ('xp', 63 - rampa), ('ym', rampa.T), ('yp', 63 - rampa.T)):
-            alfa = np.clip((22 - jarak - bergerigi) / 16, 0, 1) * 255
-            ketupat(t, alfa).save(f'{KELUAR}/tepi_{nama}_{sisi}.png')
+            a = np.clip((22 - jarak - bergerigi) / 16, 0, 1) * 255
+            ketupat(ragam[0], lambda u, v: a[indeks(u, v)]).save(f'{KELUAR}/tepi_{nama}_{sisi}.png', optimize=True)
+
+
+# ---------- hiasan tanah: rumpun rumput, bunga, kerikil (sudah dalam piksel tajam) ----------
+def kanvas_hiasan(lebar, tinggi, lukis):
+    s = 3
+    im = Image.new('RGBA', (lebar * s, tinggi * s))
+    d = ImageDraw.Draw(im)
+    lukis(d, lambda *p: [a * s for a in p])
+    return im.resize((lebar, tinggi), Image.LANCZOS)
+
+def hiasan():
+    for i in range(6):
+        acak = random.Random(60 + i)
+        def lukis(d, k):
+            for x, y in ((acak.uniform(17, 24), acak.uniform(23, 27)), (acak.uniform(29, 37), acak.uniform(30, 34))):
+                t = acak.uniform(11, 19)
+                d.ellipse(k(x - t * .6, y - t * .15, x + t * .7, y + t * .25), fill=(10, 40, 8, 70))
+                for _ in range(acak.randint(6, 9)):
+                    dx, tg = acak.uniform(-t * .45, t * .45), t * acak.uniform(.6, 1.1)
+                    warna = acak.choice([(70, 140, 38), (104, 168, 48), (146, 190, 66), (52, 112, 32)])
+                    d.polygon([tuple(k(x + dx - 2, y)), tuple(k(x + dx + 2, y)), tuple(k(x + dx * 1.8, y - tg))], fill=warna)
+        daftar_gambar(f'rumput_{i}', kanvas_hiasan(56, 40, lukis), 28, 28)
+    for i, warna in enumerate([(250, 246, 230), (245, 205, 70), (226, 110, 150)]):
+        acak = random.Random(70 + i)
+        def lukis(d, k):
+            for _ in range(acak.randint(3, 5)):
+                x, y = acak.uniform(6, 34), acak.uniform(5, 19)
+                d.line(k(x, y, x, y + 4), fill=(60, 120, 36), width=4)
+                d.ellipse(k(x - 3, y - 2, x + 3, y + 2), fill=warna)
+        daftar_gambar(f'bunga_{i}', kanvas_hiasan(40, 26, lukis), 20, 16)
+    for i in range(3):
+        acak = random.Random(80 + i)
+        def lukis(d, k):
+            for _ in range(acak.randint(1, 3)):
+                x, y, t = acak.uniform(9, 23), acak.uniform(7, 13), acak.uniform(3, 7)
+                g = acak.randint(125, 170)
+                d.ellipse(k(x - t, y - t * .5, x + t, y + t * .6), fill=(g - 40, g - 45, g - 60))
+                d.ellipse(k(x - t * .8, y - t * .6, x + t * .6, y + t * .2), fill=(g, g - 6, g - 20))
+        daftar_gambar(f'kerikil_{i}', kanvas_hiasan(32, 20, lukis), 16, 10)
 
 
 # ---------------------------------------------------------------- peta Nusantara
@@ -886,6 +956,7 @@ def main():
     simpan('candi_sriwijaya', candi_sriwijaya(), 360, 420, 180, 320, bayang=2.5)
     simpan('candi_melayu', candi_melayu(), 360, 420, 180, 320, bayang=2.5)
     petak()
+    hiasan()
     nusantara()
     open(f'{KELUAR}/jangkar.txt', 'w').write('\n'.join(jangkar) + '\n')
 
