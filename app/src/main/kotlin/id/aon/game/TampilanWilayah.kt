@@ -927,22 +927,26 @@ class TampilanWilayah(
             if (medan != Medan.PANTAI) return
         }
         val acak = Peta.acak(x + 7, y + 13)
+        val ragam = acak / 100
         val s = when {
             // Tiap petak gunung tampak sebagai sumber: puncak besar berselang-seling bongkahan.
             medan == Medan.GUNUNG -> {
                 val emas = sumber == Sumber.EMAS
                 if ((x + y) % 2 == 0 && acak % 100 < 80) {
-                    (if (emas) gambar.gunungEmas else gambar.gunung)[acak % 3]
-                } else gambar[if (emas) "emas" else "batu"]
+                    (if (emas) gambar.gunungEmas else gambar.gunung).let { it[ragam % it.size] }
+                } else (if (emas) gambar.emas else gambar.batu)[ragam % 3]
             }
-            sumber == Sumber.MAKANAN -> gambar["semak"]
-            sumber == Sumber.EMAS -> gambar["emas"]
-            sumber == Sumber.BATU -> gambar["batu"]
-            sumber == Sumber.KAYU -> gambar.pohon[acak / 100 % 3]
-            acak % 100 < 18 -> gambar.kelapa[acak / 100 % 3]
+            sumber == Sumber.MAKANAN -> gambar.semak[ragam % gambar.semak.size]
+            sumber == Sumber.EMAS -> gambar.emas[ragam % gambar.emas.size]
+            sumber == Sumber.BATU -> gambar.batu[ragam % gambar.batu.size]
+            sumber == Sumber.KAYU -> gambar.pohon[ragam % gambar.pohon.size]
+            acak % 100 < 18 -> gambar.kelapa[ragam % gambar.kelapa.size]
             else -> return
         }
-        sprite(c, s, x + 0.5f, y + 0.5f, zoom)
+        // Digeser sedikit dari tengah petak (tetap untuk petak yang sama) supaya tidak berbaris kaku.
+        val gx = if (medan == Medan.GUNUNG) 0f else (acak / 7 % 25 - 12) / 100f
+        val gy = if (medan == Medan.GUNUNG) 0f else (acak / 181 % 25 - 12) / 100f
+        sprite(c, s, x + 0.5f + gx, y + 0.5f + gy, zoom)
     }
 
     private fun sprite(c: Canvas, s: Gambar.Sprite, x: Float, y: Float, zoom: Float) {

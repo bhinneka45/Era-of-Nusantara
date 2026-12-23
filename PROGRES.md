@@ -34,7 +34,7 @@ Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. P
   - Tidak cocok: bangunan KayKit (Eropa), pohonnya (cemara), gunungnya (bentuk heksagon), tekstur foto rumput. Pohon tropis, bangunan, dan unit digambar sendiri.
   - Contoh tanah (dasar + rumpun rumput, bunga, kerikil) sudah ditunjukkan ke pemilik; disetujui pemilik.
 - [x] 8a (selesai, cabang `tahap-8a-tajam`, menunggu persetujuan digabung): pertajam (resolusi 2x, sprite dimuat saat dipakai, batas zoom) dan tanah berumput (dasar `Grass 5`, rumpun, bunga, kerikil)
-- [ ] 8b (dikerjakan, cabang `tahap-8b-alam`, lanjutan `tahap-8a-tajam`): variasi pohon tropis, kelapa, semak, batu, dan gunung
+- [x] 8b (selesai, cabang `tahap-8b-alam`, lanjutan `tahap-8a-tajam`, menunggu persetujuan digabung): variasi pohon tropis, kelapa, semak, batu, dan gunung
 - [ ] 8c: detail bangunan (kayu, atap, bata) dan unit; contoh sebelum-sesudah dulu
 
 ## Selesai (PR #10): tahap 6

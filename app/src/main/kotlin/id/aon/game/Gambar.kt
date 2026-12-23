@@ -70,10 +70,14 @@ class Gambar(private val aset: AssetManager) {
     private val rupa = listOf("sriwijaya", "melayu").associateWith { Rupa(it) }
     fun rupa(kerajaan: String) = rupa.getValue(kerajaan.lowercase())
 
-    val pohon = Array(3) { this["pohon_$it"] }
-    val kelapa = Array(3) { this["kelapa_$it"] }
-    val gunung = Array(3) { this["gunung_$it"] }
-    val gunungEmas = Array(3) { this["gunung_emas_$it"] }
+    /** Pohon tropis: 0-2 rimba, 3-4 peneduh, 5-6 meranti, 7 pisang. */
+    val pohon = Array(8) { this["pohon_$it"] }
+    val kelapa = Array(5) { this["kelapa_$it"] }
+    val gunung = Array(4) { this["gunung_$it"] }
+    val gunungEmas = Array(4) { this["gunung_emas_$it"] }
+    val semak = Array(3) { this["semak_$it"] }
+    val emas = Array(3) { this["emas_$it"] }
+    val batu = Array(3) { this["batu_$it"] }
 
     /** Dataran dan hutan punya 16 potongan yang menyambung (4 x 4), medan lain 3 ragam. */
     val petak = Medan.values().map { m ->

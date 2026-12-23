@@ -1,6 +1,7 @@
 YANG BARU
 
 23 Desember 2026
+- Pohon tropis, kelapa, semak, batu, dan gunung digambar ulang dengan lebih banyak ragam.
 - Gambar unit, bangunan, dan alam dua kali lebih tajam saat diperbesar.
 - Tanah kini berumput, dengan bunga dan kerikil.
 - Suara diganti dengan rekaman asli: kapak, palu, tambang, logam, reruntuhan, kentongan, dan hewan ternak.
