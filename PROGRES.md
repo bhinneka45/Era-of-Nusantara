@@ -1,6 +1,6 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-23
+Terakhir diperbarui: 2026-12-24
 
 ## Status sekarang
 **Tahap 1 sampai 4 dan 4b sampai 4e ada di `main`** (PR #8; rilis `uji` build 46). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4e **belum**.
@@ -9,7 +9,7 @@ Terakhir diperbarui: 2026-12-23
 
 **Tahap 6 (menu dan simpan game, suara, naik zaman) ada di `main`** (PR #10), lancar di HP (laporan pemilik), suaranya dinilai kurang realistis.
 
-**Sedang dikerjakan: suara asli** di cabang `suara-asli`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`: efek dari rekaman asli, musik gamelan untuk Sriwijaya, musik Melayu tersendiri, bunyi ternak. Agent lain: jangan mengubah suara.
+**Suara asli** selesai di cabang `suara-asli` (PR #12), sesi `session_01HjhGdTpkzErcG5YYHCnT59`, menunggu persetujuan pemilik. Agent lain: jangan mengubah suara sampai digabung.
 
 Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
 Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.
@@ -286,6 +286,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-23** (Claude Sonnet 5.6): Suara diganti rekaman asli (lihat `ASET.md`), bunyi ternak, musik gamelan pelog (Sriwijaya) dan zapin (Melayu; gambus, marwas, suling diwakili strumstick, darbuka, recorder) di cabang `suara-asli`. Komposisinya rekaan, bukan catatan sejarah. AI tidak bisa mendengar: mutu bunyi belum dinilai siapa pun. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): 6b (suara buatan sendiri dan musik) dan 6c (tiga zaman: +0,2 kecepatan kerja, warga +5 nyawa/+1 daya, prajurit +20 nyawa/+3 daya tiap zaman; komputer naik zaman mulai menit 8 dan 15) di cabang `tahap-6a-simpan-menu` (PR #10). 70 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 6a di cabang `tahap-6a-simpan-menu`: simpan otomatis (tiap 60 detik dan saat aplikasi ditinggalkan), tombol "Lanjutkan permainan", menu jeda, sisa waktu tunas tersimpan. 65 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 4e digabung ke `main` (PR #8), rilis `uji` build 46. 56 uji `inti` lulus. Belum dicoba di HP.

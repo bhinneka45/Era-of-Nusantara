@@ -1,6 +1,8 @@
 YANG BARU
 
 23 Desember 2026
+- Suara diganti dengan rekaman asli: kapak, palu, tambang, logam, reruntuhan, kentongan, dan hewan ternak.
+- Musik baru: gamelan asli untuk Sriwijaya, irama zapin untuk Melayu.
 - Pilih tingkat kesulitan lawan: Mudah, Sedang, Sulit.
 - Minimap di pojok kanan atas: ketuk untuk pindah, lingkaran merah menandai serangan.
 - Air laut dan sungai kini bergerak.
