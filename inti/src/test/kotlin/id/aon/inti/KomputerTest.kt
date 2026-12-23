@@ -58,6 +58,34 @@ class KomputerTest {
         maju(q, 30)
     }
 
+    private fun tingkat(k: Kesulitan) = Permainan(Sumatera.buat(), cerdas = true, kesulitan = k)
+
+    /** Detik permainan saat pemain yang diam pertama kali diserang. */
+    private fun saatDiserang(k: Kesulitan): Float {
+        val p = tingkat(k)
+        var n = 0
+        while (p.diserang <= 0f && n++ < 1800 * 10) p.perbarui(0.1f)
+        return p.waktu
+    }
+
+    @Test fun makinSulitMakinCepatMenyerang() {
+        val waktu = listOf(Kesulitan.SULIT, Kesulitan.SEDANG, Kesulitan.MUDAH).map { it to saatDiserang(it) }
+        for ((k, w) in waktu) assertTrue(w >= k.seranganPertama && w < 1500f, "${k.nama} menyerang pada $w")
+        assertTrue(waktu[0].second < waktu[1].second && waktu[1].second < waktu[2].second, "$waktu")
+    }
+
+    @Test fun kesulitanIkutTersimpan() {
+        for (k in Kesulitan.values()) {
+            val p = tingkat(k)
+            maju(p, 5)
+            val data = p.simpan()
+            val q = tingkat(Kesulitan.SEDANG)
+            q.pulihkan(data)
+            assertEquals(k, q.kesulitan)
+            assertEquals(k, Simpanan.baca(Simpanan.tulis(FloatArray(3), data))!!.kesulitan)
+        }
+    }
+
     @Test fun mengejarTidakPernahMundur() {
         val p = Permainan(Sumatera.buat())
         val c = p.candi

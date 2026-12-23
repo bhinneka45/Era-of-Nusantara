@@ -1,6 +1,6 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-23
+Terakhir diperbarui: 2026-12-24
 
 ## Status sekarang
 **Tahap 1 sampai 4 dan 4b sampai 4e ada di `main`** (PR #8; rilis `uji` build 46). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4e **belum**.
@@ -9,12 +9,33 @@ Terakhir diperbarui: 2026-12-23
 
 **Tahap 6 (menu dan simpan game, suara, naik zaman) ada di `main`** (PR #10), lancar di HP (laporan pemilik), suaranya dinilai kurang realistis.
 
-**Sedang dikerjakan: suara asli** di cabang `suara-asli`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`: efek dari rekaman asli, musik gamelan untuk Sriwijaya, musik Melayu tersendiri, bunyi ternak. Agent lain: jangan mengubah suara.
+**Suara asli** selesai di cabang `suara-asli` (PR #12), sesi `session_01HjhGdTpkzErcG5YYHCnT59`, menunggu persetujuan pemilik. Agent lain: jangan mengubah suara sampai digabung.
 
 Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
 Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.
 
 Status: 6a sampai 6c selesai, build PR berhasil (run 55). Digabung atas persetujuan pemilik; menunggu dicoba di HP.
+
+## Selesai (PR #11): tahap 7 (minimap, air, tingkat kesulitan, peta Nusantara)
+Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara (dipegang sesi `01HjhGdT`, cabang `suara-asli`). Digabung atas persetujuan pemilik; menunggu dicoba.
+
+- [x] Tingkat kesulitan lawan: Mudah, Sedang, Sulit; dipilih saat permainan baru, ikut tersimpan
+- [x] Minimap di layar wilayah: medan, bangunan, unit, kotak pandangan; ketuk untuk pindah
+- [x] Animasi air (laut dan sungai)
+- [x] Grafis layar peta Nusantara
+- [x] Build PR berhasil; catatan diperbarui
+- [ ] Dicoba di HP oleh pemilik
+
+## Sedang dikerjakan: tahap 8 (grafis lebih tajam dan detail)
+Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Permintaan: cari aset bebas lisensi dulu dan pakai yang cocok; sisanya digambar ulang; bertahap. Tidak menyentuh suara. PR #11 (tahap 7) sudah di `main`.
+
+- [x] Cari aset bebas lisensi (CC0 atau setara), catat sumber dan lisensinya, laporkan ke pemilik
+  - Cocok: tekstur dasar rumput `Grass 5.png` (LuminousDragonGames, CC0, github.com/zuujis-cc0/opengameart-texture-14, folder `10-seamless-grass-textures-that-are-2048-x-2048`); batu `decoration/nature/rock_single_*` dari KayKit Medieval Hexagon Pack (CC0, github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0).
+  - Tidak cocok: bangunan KayKit (Eropa), pohonnya (cemara), gunungnya (bentuk heksagon), tekstur foto rumput. Pohon tropis, bangunan, dan unit digambar sendiri.
+  - Contoh tanah (dasar + rumpun rumput, bunga, kerikil) sudah ditunjukkan ke pemilik; disetujui pemilik.
+- [ ] 8a (dikerjakan, cabang `tahap-8a-tajam`): pertajam (resolusi 2x, sprite dimuat saat dipakai, batas zoom) dan tanah berumput (dasar `Grass 5`, rumpun, bunga, kerikil)
+- [ ] 8b: detail tanah (rumput, kerikil, bunga) dan variasi pohon serta batu
+- [ ] 8c: detail bangunan (kayu, atap, bata) dan unit; contoh sebelum-sesudah dulu
 
 ## Selesai (PR #10): tahap 6
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan

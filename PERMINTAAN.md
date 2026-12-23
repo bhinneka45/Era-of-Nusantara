@@ -56,6 +56,8 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Gabungkan PR #10 ke `main`, mau langsung dicoba | Selesai |
 | 2026-12-23 | Build 57 lancar dan tidak tersendat | Laporan pemilik |
 | 2026-12-23 | Suara dan musik terasa seperti 8-bit; pakai sumber bebas hak cipta dari internet bila ada; gamelan harus terasa; musik Sriwijaya dan Melayu dibedakan | Dikerjakan di cabang `suara-asli` |
+| 2026-12-23 | Tambah minimap, animasi air bergerak, pilihan tingkat kesulitan lawan, dan perbaiki grafis peta Nusantara; jangan sentuh musik | Di `main` (PR #11), menunggu dicoba |
+| 2026-12-23 | Grafis lebih detail dan tidak buram; cari aset bebas lisensi dulu (pakai yang cocok), tanah berumput; bertahap | Disetujui; tahap 8a dikerjakan |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

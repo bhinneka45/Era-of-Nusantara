@@ -4,9 +4,9 @@
 Model 3D sederhana dirender dengan proyeksi isometrik 2:1.
 Jalankan dari akar repositori: python3 tools/buat_gambar.py
 """
-import math, os, random
+import math, os, random, re
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 KELUAR = 'app/src/main/assets/gambar'
 UBIN_L, UBIN_T = 128, 64   # ukuran petak belah ketupat
@@ -736,6 +736,82 @@ def petak():
             ketupat(t, alfa).save(f'{KELUAR}/tepi_{nama}_{sisi}.png')
 
 
+# ---------------------------------------------------------------- peta Nusantara
+
+def nusantara():
+    """Lukisan peta layar Nusantara. Garis pantai dan pegunungan dibaca dari Peta.kt."""
+    sumber = open('inti/src/main/kotlin/id/aon/inti/Peta.kt').read()
+    daftar = lambda nama: sumber.split(f'private val {nama} = listOf(')[1].split('\n        )')[0]
+    angka = lambda t: [float(a) for a in re.findall(r'(-?[\d.]+)f', t)]
+    pulau = [angka(t) for t in re.findall(r'p\(([^)]*)\)', daftar('PULAU'))]
+    gunung = [angka(t) for t in re.findall(r'p\(([^)]*)\)', daftar('PEGUNUNGAN'))]
+
+    lebar, tinggi, sx, sy = 192, 74, 12, 9   # 9/12 = kemiringan kamera
+    w, h = lebar * sx, tinggi * sy
+    titik = lambda bu, li: ((bu - 94) / 0.25 * sx, (7 - li) / 0.25 * sy)
+    rng = np.random.default_rng(7)
+    acak = random.Random(7)
+
+    def derau(sel):
+        kecil = rng.random((h // sel + 2, w // sel + 2)).astype(np.float32)
+        return np.array(Image.fromarray(kecil).resize((w, h), Image.BICUBIC))
+
+    topeng = Image.new('L', (w, h), 0)
+    gambar = ImageDraw.Draw(topeng)
+    for p in pulau:
+        gambar.polygon([titik(p[i], p[i + 1]) for i in range(0, len(p), 2)], fill=255)
+    # Garis pantai dibuat berkelok dengan menggeser tiap piksel sedikit.
+    yy, xx = np.mgrid[0:h, 0:w]
+    gx = np.clip(xx + (derau(22) - 0.5) * 16 + (derau(7) - 0.5) * 6, 0, w - 1).astype(int)
+    gy = np.clip(yy + (derau(22) - 0.5) * 16 + (derau(7) - 0.5) * 6, 0, h - 1).astype(int)
+    darat = Image.fromarray(np.array(topeng)[gy, gx])
+    m = np.array(darat) > 127
+    kabur = lambda r: np.array(darat.filter(ImageFilter.GaussianBlur(r)), np.float32)[..., None] / 255
+
+    warna = lambda *c: np.array(c, np.float32)
+    laut = warna(24, 78, 116) + (derau(90)[..., None] - 0.5) * 22 + (derau(6)[..., None] - 0.5) * 7
+    laut += (warna(52, 138, 158) - laut) * np.clip(kabur(26) * 1.6, 0, 1)
+    laut += (warna(104, 184, 182) - laut) * np.clip(kabur(8) * 1.5, 0, 1)
+    tanah = warna(98, 142, 68) + (derau(48)[..., None] - 0.5) * 46 + (derau(5)[..., None] - 0.5) * 22
+    pasir = kabur(4)
+    tanah += (warna(216, 196, 138) - tanah) * np.clip((0.86 - pasir) * 2.6, 0, 1)
+    hasil = np.where(m[..., None], tanah, laut)
+    buih = m & ~(np.array(darat.filter(ImageFilter.MinFilter(3))) > 127)
+    hasil[buih] = (232, 222, 180)
+    kanvas = Image.fromarray(np.clip(hasil, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(kanvas, 'RGBA')
+
+    dalam = np.array(darat.filter(ImageFilter.MinFilter(9))) > 127
+    hutan = derau(34)
+    pohon = []
+    for _ in range(9000):
+        x, y = acak.randrange(w), acak.randrange(h)
+        if dalam[y, x] and hutan[y, x] > 0.52:
+            pohon.append((y, x, acak.uniform(2.2, 4.2)))
+    for y, x, r in sorted(pohon):
+        d.ellipse((x - r + 2, y - r * 0.4 + 2, x + r + 2, y + r * 0.6 + 2), fill=(20, 40, 20, 90))
+        d.ellipse((x - r, y - r, x + r, y + r * 0.6), fill=(46, 98, 52))
+        d.ellipse((x - r * 0.7, y - r * 0.9, x + r * 0.2, y - r * 0.1), fill=(74, 128, 62))
+
+    puncak = []
+    for g in gunung:
+        a, b = titik(g[0], g[1]), titik(g[2], g[3])
+        banyak = max(2, int(math.dist(a, b) / 13))
+        for i in range(banyak + 1):
+            x = a[0] + (b[0] - a[0]) * i / banyak + acak.uniform(-7, 7)
+            y = a[1] + (b[1] - a[1]) * i / banyak + acak.uniform(-6, 6)
+            puncak.append((y, x, acak.uniform(9, 17)))
+    for y, x, r in sorted(puncak):
+        if not dalam[min(h - 1, max(0, int(y))), min(w - 1, max(0, int(x)))]:
+            continue
+        atas, kiri, tengah, kanan = (x, y - r * 1.25), (x - r, y + r * 0.35), (x + r * 0.15, y + r * 0.55), (x + r, y + r * 0.3)
+        d.polygon([kiri, (x + r * 1.7, y + r * 0.55), tengah], fill=(20, 40, 24, 80))
+        d.polygon([atas, kiri, tengah], fill=(150, 130, 96))
+        d.polygon([atas, tengah, kanan], fill=(96, 82, 66))
+        d.polygon([atas, (x - r * 0.3, y - r * 0.6), (x, y - r * 0.72), (x + r * 0.28, y - r * 0.68)], fill=(204, 192, 166))
+    kanvas.save(f'{KELUAR}/nusantara.png', optimize=True)
+
+
 def main():
     os.makedirs(KELUAR, exist_ok=True)
     for kerajaan in PAKAIAN:
@@ -810,6 +886,7 @@ def main():
     simpan('candi_sriwijaya', candi_sriwijaya(), 360, 420, 180, 320, bayang=2.5)
     simpan('candi_melayu', candi_melayu(), 360, 420, 180, 320, bayang=2.5)
     petak()
+    nusantara()
     open(f'{KELUAR}/jangkar.txt', 'w').write('\n'.join(jangkar) + '\n')
 
 

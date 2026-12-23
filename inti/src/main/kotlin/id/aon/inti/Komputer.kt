@@ -4,20 +4,46 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
- * Lawan komputer. Berpikir sekali sedetik, memakai perintah yang sama dengan pemain:
+ * Tingkat kesulitan lawan. [kode] ikut tersimpan; 0 = SEDANG supaya simpanan lama tetap terbaca.
+ * [seranganPertama] = detik permainan sebelum gelombang pertama boleh berangkat.
+ */
+enum class Kesulitan(
+    val kode: Int,
+    val nama: String,
+    val seranganPertama: Float,
+    val gelombangPertama: Int,
+    val gelombangTerbesar: Int,
+    val warga: Int,
+    val kebun: Int,
+    val barak: Int,
+    /** Detik antara dua keputusan komputer. */
+    val jedaPikir: Float,
+    /** Tambahan modal tiap sumber untuk komputer. */
+    val bonusModal: Int,
+    val saatKedatuan: Float,
+    val saatKemaharajaan: Float,
+) {
+    MUDAH(1, "Mudah", 720f, 3, 6, 9, 2, 1, 2f, 0, 780f, 1500f),
+    SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 1f, 0, 480f, 900f),
+    SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 0.5f, 150, 360f, 720f),
+}
+
+/**
+ * Lawan komputer. Berpikir berkala, memakai perintah yang sama dengan pemain:
  * mengumpulkan, membangun, bertani, melatih, lalu menyerang bergelombang.
  */
 internal class Komputer(private val permainan: Permainan) {
     private var jeda = 0f
     /** Prajurit yang dikumpulkan dulu sebelum menyerang; membesar tiap gelombang. */
-    var besarGelombang = GELOMBANG_PERTAMA
+    var besarGelombang = permainan.kesulitan.gelombangPertama
+    private val tingkat get() = permainan.kesulitan
 
     private val s get() = permainan.pihak[MUSUH]
 
     fun pikir(detik: Float) {
         jeda -= detik
         if (jeda > 0f) return
-        jeda = 1f
+        jeda = tingkat.jedaPikir
         dirikan()
         garapLadang()
         pekerjakan()
@@ -39,8 +65,8 @@ internal class Komputer(private val permainan: Permainan) {
         if (s.gedung.any { !it.selesai && !it.runtuh }) return
         val jenis = when {
             s.kapasitas - s.terisi <= 2 && s.kapasitas < Permainan.KAPASITAS_MAKS -> JenisBangunan.RUMAH
-            berdiri(JenisBangunan.BARAK) == 0 && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BARAK.batu -> JenisBangunan.BARAK
-            berdiri(JenisBangunan.KEBUN) < KEBUN_DICARI -> JenisBangunan.KEBUN
+            berdiri(JenisBangunan.BARAK) < tingkat.barak && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BARAK.batu -> JenisBangunan.BARAK
+            berdiri(JenisBangunan.KEBUN) < tingkat.kebun -> JenisBangunan.KEBUN
             else -> return
         }
         // Sisakan kayu untuk barak begitu batunya cukup.
@@ -86,10 +112,10 @@ internal class Komputer(private val permainan: Permainan) {
     }
 
     private fun butuh(j: Sumber) = when (j) {
-        Sumber.MAKANAN -> if (berdiri(JenisBangunan.KEBUN) < KEBUN_DICARI) 3f else 1f
+        Sumber.MAKANAN -> if (berdiri(JenisBangunan.KEBUN) < tingkat.kebun) 3f else 1f
         Sumber.KAYU -> 3f
         Sumber.EMAS -> 2f
-        Sumber.BATU -> if (berdiri(JenisBangunan.BARAK) == 0 && s.stok[Sumber.BATU.ordinal] < 50) 2f else 0.3f
+        Sumber.BATU -> if (berdiri(JenisBangunan.BARAK) < tingkat.barak && s.stok[Sumber.BATU.ordinal] < 50) 2f else 0.3f
     }
 
     /**
@@ -98,8 +124,8 @@ internal class Komputer(private val permainan: Permainan) {
      */
     private fun menabung(): Boolean {
         val saatnya = when (s.zaman) {
-            Zaman.WANUA -> permainan.waktu >= SAAT_KEDATUAN
-            Zaman.KEDATUAN -> permainan.waktu >= SAAT_KEMAHARAJAAN
+            Zaman.WANUA -> permainan.waktu >= tingkat.saatKedatuan
+            Zaman.KEDATUAN -> permainan.waktu >= tingkat.saatKemaharajaan
             Zaman.KEMAHARAJAAN -> false
         }
         if (!saatnya || s.naik >= 0f) return false
@@ -108,16 +134,16 @@ internal class Komputer(private val permainan: Permainan) {
 
     private fun latih() {
         val jumlahWarga = s.unit.count { !it.prajurit } + s.candi.antrean
-        if (jumlahWarga < WARGA_DICARI && s.candi.antrean == 0) permainan.latih(s.candi)
+        if (jumlahWarga < tingkat.warga && s.candi.antrean == 0) permainan.latih(s.candi)
         for (b in s.gedung) if (b.jenis == JenisBangunan.BARAK && b.antrean < 2) permainan.latih(b)
     }
 
     private fun serbu() {
         val pemain = permainan.pihak[PEMAIN]
         val siaga = s.unit.filter { it.prajurit && !it.menyerbu }
-        if (permainan.waktu >= SERANG_PERTAMA && siaga.size >= besarGelombang) {
+        if (permainan.waktu >= tingkat.seranganPertama && siaga.size >= besarGelombang) {
             siaga.forEach { it.menyerbu = true }
-            besarGelombang = minOf(GELOMBANG_TERBESAR, besarGelombang + 2)
+            besarGelombang = minOf(tingkat.gelombangTerbesar, besarGelombang + 2)
         }
         for (w in s.unit) {
             if (!w.menyerbu || w.incaran != null || w.incaranGedung != null) continue
@@ -129,14 +155,6 @@ internal class Komputer(private val permainan: Permainan) {
     }
 
     companion object {
-        /** Detik permainan sebelum serangan pertama boleh berangkat. */
-        const val SERANG_PERTAMA = 420f
-        const val GELOMBANG_PERTAMA = 5
-        const val GELOMBANG_TERBESAR = 12
-        const val WARGA_DICARI = 12
-        const val KEBUN_DICARI = 3
-        const val SAAT_KEDATUAN = 480f
-        const val SAAT_KEMAHARAJAAN = 900f
         const val PENJAGA_SAAT_MENABUNG = 6
     }
 }
