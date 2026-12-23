@@ -43,7 +43,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 | `inti/src/test/` | Uji logika |
 | `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `Gambar`, `Lukis` |
 | `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow). Ubah skrip lalu jalankan; jangan sunting PNG dengan tangan |
-| `tools/buat_suara.py` | Pembuat semua suara (perlu numpy dan ffmpeg), hasilnya di `app/src/main/assets/suara/` |
+| `tools/buat_suara.py` | Perakit semua suara dari rekaman berlisensi bebas (cara mengambil sumbernya ada di kepala berkas; perlu numpy dan ffmpeg), hasilnya di `app/src/main/assets/suara/` |
 | `app/src/main/assets/gambar/` | PNG hasil skrip dan `jangkar.txt` (titik kaki sprite) |
 | `.github/workflows/apk.yml` | Uji, rakit APK, terbitkan ke Releases |
 

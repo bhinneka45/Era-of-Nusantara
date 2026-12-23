@@ -39,13 +39,13 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        suara.putarMusik(diWilayah)
+        suara.putarMusik(wilayah?.permainan?.kerajaan?.nama?.takeIf { diWilayah })
         berkala.postDelayed(simpanBerkala, SELANG_SIMPAN)
     }
 
     override fun onPause() {
         berkala.removeCallbacks(simpanBerkala)
-        suara.putarMusik(false)
+        suara.putarMusik(null)
         simpanGame()
         super.onPause()
     }
@@ -103,7 +103,7 @@ class MainActivity : Activity() {
         diWilayah = true
         layar.dijeda = false
         setContentView(layar)
-        suara.putarMusik(true)
+        suara.putarMusik(layar.permainan.kerajaan.nama)
     }
 
     /** Menu jeda: permainan berhenti selama menu terbuka. */
@@ -179,7 +179,7 @@ class MainActivity : Activity() {
 
     private fun bukaNusantara() {
         diWilayah = false
-        suara.putarMusik(false)
+        suara.putarMusik(null)
         nusantara.lanjutan = judulLanjutan()
         setContentView(nusantara)
     }
