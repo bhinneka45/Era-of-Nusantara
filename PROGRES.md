@@ -153,6 +153,16 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-r
 - [x] Isi ulang otomatis; digabung ke `main`
 - [ ] Dicoba di HP oleh pemilik
 
+## Sedang dikerjakan: kerja di dalam ladang (tahap 4d)
+Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-ladang`.
+
+- Ladang tidak lagi menghalangi jalan (tetap tidak bisa ditimpa bangunan); penggarap berdiri di petak dalam ladang.
+- Isi ulang gratis, lamanya tetap (kebun 20, sawah 25, peternakan 30 detik) selama ada yang mengurus; warga tampak mencangkul atau memberi pakan.
+- [ ] `inti/` dan uji
+- [ ] Teduhan peternakan sebagai gambar terpisah
+- [ ] `app/`
+- [ ] Build PR berhasil; catatan diperbarui
+
 ## Rencana
 
 ### Tahap 1: peta dan kamera
