@@ -170,8 +170,8 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 
 - Pengaturan, tombol Cheat (sandi 1234, atas permintaan pemilik): saklar sumber tak terbatas dan bangun gratis; tombol +5 warga dan +5 prajurit (melewati batas rumah, maksimum 100 unit).
 - `app/src/main/assets/catatan_rilis.txt`: dibawa di APK dan diterbitkan sebagai `catatan.txt` di rilis.
-- [ ] `inti/` dan uji
-- [ ] `app/` dan workflow
+- [x] `inti/` dan uji
+- [x] `app/` dan workflow
 - [ ] Build PR berhasil; catatan diperbarui
 
 ## Rencana

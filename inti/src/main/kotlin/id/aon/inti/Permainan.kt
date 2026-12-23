@@ -173,7 +173,27 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
         it[Sumber.KAYU.ordinal] = modalKayu
         it[Sumber.MAKANAN.ordinal] = modalMakanan
     }
-    fun stok(s: Sumber) = stok[s.ordinal]
+    fun stok(s: Sumber) = if (sumberTakTerbatas) STOK_CHEAT else stok[s.ordinal]
+
+    /** Cheat: semua biaya tidak memotong stok. */
+    var sumberTakTerbatas = false
+    /** Cheat: bangunan tanpa biaya. */
+    var bangunGratis = false
+
+    private fun bayar(s: Sumber, n: Int) { if (!sumberTakTerbatas) stok[s.ordinal] -= n }
+
+    /** Cheat: munculkan unit di dekat candi tanpa biaya dan batas rumah. Mengembalikan jumlahnya. */
+    fun tambahPasukan(prajurit: Boolean, jumlah: Int): Int {
+        val n = minOf(jumlah, UNIT_CHEAT_MAKS - unit.size)
+        if (n <= 0) return 0
+        val x = candi.x
+        val y = candi.y + 2
+        val dipakai = (unit + lawan).mapTo(HashSet()) { petak(it) }
+        val petakKosong = pencari.tujuanSekitar(x, y, pencari.nomorDaratan(y * peta.lebar + x), n + dipakai.size)
+            .filter { it !in dipakai }.take(n)
+        for (t in petakKosong) unit.add(Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, prajurit))
+        return petakKosong.size
+    }
 
     private val gedung = ArrayList<Bangunan>()
     /** Candi (selalu pertama) dan bangunan yang didirikan pemain. */
@@ -241,6 +261,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
     /** null bila [jenis] bisa dibayar dan ada warga terpilih; selain itu alasannya. */
     fun alasanTidakBisaBangun(jenis: JenisBangunan): String? = when {
         unit.none { it.terpilih && !it.prajurit } -> "Pilih warga dulu"
+        bangunGratis -> null
         stok(Sumber.KAYU) < jenis.kayu -> "Kayu kurang (perlu ${jenis.kayu})"
         stok(Sumber.BATU) < jenis.batu -> "Batu kurang (perlu ${jenis.batu})"
         else -> null
@@ -249,8 +270,10 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
     /** Letakkan fondasi dan kirim warga terpilih membangunnya. */
     fun bangun(jenis: JenisBangunan, x: Int, y: Int): Bangunan? {
         if (jenis == JenisBangunan.CANDI || alasanTidakBisaBangun(jenis) != null || !bisaBangun(jenis, x, y)) return null
-        stok[Sumber.KAYU.ordinal] -= jenis.kayu
-        stok[Sumber.BATU.ordinal] -= jenis.batu
+        if (!bangunGratis) {
+            bayar(Sumber.KAYU, jenis.kayu)
+            bayar(Sumber.BATU, jenis.batu)
+        }
         val b = Bangunan(jenis, x, y).also { it.kemajuan = 0f }
         dirikan(b)
         alihkanJalur()
@@ -390,8 +413,8 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
     fun latih(b: Bangunan): Boolean {
         if (alasanTidakBisaLatih(b) != null) return false
         val l = b.latihan!!
-        stok[Sumber.MAKANAN.ordinal] -= l.makanan
-        stok[Sumber.EMAS.ordinal] -= l.emas
+        bayar(Sumber.MAKANAN, l.makanan)
+        bayar(Sumber.EMAS, l.emas)
         b.antrean++
         return true
     }
@@ -822,6 +845,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
         val data = mutableListOf<Float>()
         fun tulis(vararg nilai: Number) = nilai.forEach { data.add(it.toFloat()) }
         stok.forEach { tulis(it) }
+        tulis(if (sumberTakTerbatas) 1 else 0, if (bangunGratis) 1 else 0)
         tulis(gedung.size)
         for (b in gedung) tulis(b.jenis.ordinal, b.x, b.y, b.kemajuan, b.antrean, b.lamaLatih, b.isi, if (b.sedangDiisi) 1 else 0, b.kemajuanIsi)
         tulis(unit.size)
@@ -841,7 +865,7 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
 
     /** Hanya untuk permainan yang baru dibuat. */
     fun pulihkan(data: FloatArray) {
-        var i = stok.size
+        var i = stok.size + 2
         if (data.size <= i) return
         val jumlahGedung = data[i++].toInt()
         val awalGedung = i
@@ -861,6 +885,8 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
 
         for (j in i until data.size step 2) peta.aturSisa(data[j].toInt(), data[j + 1].toInt())
         for (k in stok.indices) stok[k] = data[k].toInt()
+        sumberTakTerbatas = data[stok.size] == 1f
+        bangunGratis = data[stok.size + 1] == 1f
         for (k in 0 until jumlahGedung) {
             var j = awalGedung + k * PER_BANGUNAN
             val jenis = JenisBangunan.values()[data[j++].toInt()]
@@ -919,6 +945,8 @@ class Permainan(val peta: Peta, jumlahWarga: Int = 6, modalKayu: Int = 100, moda
 
     companion object {
         const val MUATAN_MAKS = 10
+        const val STOK_CHEAT = 99999
+        const val UNIT_CHEAT_MAKS = 100
         const val DETIK_PER_SATUAN = 0.6f
         const val DETIK_TARUH = 1f
         const val KAPASITAS_AWAL = 10
