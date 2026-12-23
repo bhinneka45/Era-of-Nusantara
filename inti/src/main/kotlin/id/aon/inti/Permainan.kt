@@ -187,7 +187,11 @@ class Permainan(
     modalMakanan: Int = 100,
     val pilihan: Int = 0,
     cerdas: Boolean = false,
+    kesulitan: Kesulitan = Kesulitan.SEDANG,
 ) {
+    /** Tingkat lawan komputer; ikut dari simpanan saat dipulihkan. */
+    var kesulitan = kesulitan
+        private set
     private val pencari = Jalur(peta)
 
     internal val pihak = listOf(
@@ -217,6 +221,7 @@ class Permainan(
             }
             s.stok[Sumber.KAYU.ordinal] = modalKayu
             s.stok[Sumber.MAKANAN.ordinal] = modalMakanan
+            if (cerdas && s.nomor == MUSUH) for (i in s.stok.indices) s.stok[i] += kesulitan.bonusModal
         }
     }
     /** Jumlah bangunan tiap pihak yang sudah ada sejak awal. */
@@ -1065,7 +1070,7 @@ class Permainan(
         val data = mutableListOf<Float>()
         fun tulis(vararg nilai: Number) = nilai.forEach { data.add(it.toFloat()) }
         tulis(
-            VERSI_SIMPAN, pilihan, waktu, hasil ?: -1, komputer?.besarGelombang ?: 0,
+            VERSI_SIMPAN, pilihan, waktu, hasil ?: -1, kesulitan.kode * KODE_KESULITAN + (komputer?.besarGelombang ?: 0),
             if (sumberTakTerbatas) 1 else 0, if (bangunGratis) 1 else 0,
         )
         for (s in pihak) {
@@ -1161,7 +1166,8 @@ class Permainan(
         pencari.hitungDaratan()
         waktu = lama
         hasil = pemenang.takeIf { it >= 0 }
-        komputer?.besarGelombang = gelombang
+        kesulitan = Kesulitan.values().firstOrNull { it.kode == gelombang / KODE_KESULITAN } ?: Kesulitan.SEDANG
+        komputer?.besarGelombang = gelombang % KODE_KESULITAN
     }
 
     /** Petak sumber [jenis] terdekat dari candi [s] yang bisa didatangi; dipakai komputer. */
@@ -1191,6 +1197,7 @@ class Permainan(
         const val KAPASITAS_MAKS = 50
         const val ANTREAN_MAKS = 5
         private const val JARI_CARI = 8
+        internal const val KODE_KESULITAN = 1000
         const val VERSI_SIMPAN = 7
         private const val SELANG_PALU = 0.7f
         private const val JARI_KOMPUTER = 60

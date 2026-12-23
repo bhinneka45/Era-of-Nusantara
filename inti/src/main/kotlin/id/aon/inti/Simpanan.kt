@@ -15,6 +15,8 @@ object Simpanan {
         /** Lihat urutan di [Permainan.simpan]. */
         val pilihan get() = data[1].toInt()
         val waktu get() = data[2]
+        val kesulitan get() = Kesulitan.values()
+            .firstOrNull { it.kode == data[4].toInt() / Permainan.KODE_KESULITAN } ?: Kesulitan.SEDANG
     }
 
     fun tulis(kamera: FloatArray, data: FloatArray): ByteArray {
