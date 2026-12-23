@@ -16,6 +16,16 @@ Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap z
 
 Status: 6a sampai 6c selesai, build PR berhasil (run 55). Digabung atas persetujuan pemilik; menunggu dicoba di HP.
 
+## Sedang dikerjakan: tahap 7 (minimap, air, tingkat kesulitan, peta Nusantara)
+Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara (dipegang sesi `01HjhGdT`, cabang `suara-asli`). Jangan gabungkan tanpa persetujuan pemilik.
+
+- [ ] Tingkat kesulitan lawan: Mudah, Sedang, Sulit; dipilih saat permainan baru, ikut tersimpan
+- [ ] Minimap di layar wilayah: medan, bangunan, unit, kotak pandangan; ketuk untuk pindah
+- [ ] Animasi air (laut dan sungai)
+- [ ] Grafis layar peta Nusantara
+- [ ] Build PR berhasil; catatan diperbarui
+- [ ] Dicoba di HP oleh pemilik
+
 ## Selesai (PR #10): tahap 6
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
 - [x] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
