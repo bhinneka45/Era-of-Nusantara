@@ -1,0 +1,12 @@
+YANG BARU
+
+23 Desember 2026
+- Menu Cheat di Pengaturan: sumber daya tak terbatas, bangun gratis, tambah warga dan prajurit.
+- Catatan rilis tampil di Pengaturan.
+- Warga bekerja di dalam kebun, sawah, dan peternakan. Isi ulang gratis.
+- Semak dan pohon tumbuh lagi setelah 7 menit.
+- Tiap petak gunung berisi 2500 emas atau batu.
+
+22 Desember 2026
+- Bangunan penghasil makanan: kebun, sawah, peternakan.
+- Pertempuran: serang warga dan bangunan Melayu.

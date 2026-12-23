@@ -2,8 +2,8 @@ package id.aon.inti
 
 enum class Medan { LAUT, PANTAI, DATARAN, HUTAN, GUNUNG, SUNGAI }
 
-/** Sumber daya; [isi] = jumlah awal di satu petak. */
-enum class Sumber(val isi: Int) { KAYU(60), MAKANAN(150), EMAS(400), BATU(300) }
+/** Sumber daya; [isi] = jumlah awal di satu petak, [tumbuh] = detik untuk tumbuh lagi (0 = tidak). */
+enum class Sumber(val isi: Int, val tumbuh: Float = 0f) { KAYU(60, 420f), MAKANAN(150, 420f), EMAS(400), BATU(300) }
 
 /** Gunung berurat emas berkelompok; gunung lain berisi batu. */
 fun gunungEmas(x: Int, y: Int) = Peta.acak(x / 3 + 91, y / 3 + 17) % 100 < 25
@@ -29,7 +29,19 @@ class Peta(
     val berubah = ArrayList<Int>()
     /** Sisa isi petak sumber yang sudah pernah diambil. */
     private val sisa = HashMap<Int, Int>()
+    /** Pohon dan semak yang habis: petak ke (jenis, sisa detik sampai tumbuh lagi). */
+    private val tunas = HashMap<Int, Pair<Sumber, Float>>()
+    val adaTunas get() = tunas.isNotEmpty()
+    /** Jenis yang sedang tumbuh di petak itu, atau null. */
+    fun tunasDi(x: Int, y: Int): Sumber? =
+        if (x in 0 until lebar && y in 0 until tinggi) tunas[y * lebar + x]?.first else null
     private val tertutup = BooleanArray(lebar * tinggi)
+    /** Kebun, sawah, peternakan: tidak bisa ditimpa bangunan, tetapi bisa dimasuki. */
+    private val lahan = BooleanArray(lebar * tinggi)
+
+    internal fun tandaiLahan(x: Int, y: Int, setengahX: Int, setengahY: Int) {
+        for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) lahan[(y + dy) * lebar + x + dx] = true
+    }
 
     init { for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY) }
 
@@ -43,7 +55,8 @@ class Peta(
         for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) tertutup[(y + dy) * lebar + x + dx] = false
     }
 
-    fun adaBangunan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && tertutup[y * lebar + x]
+    fun adaBangunan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi &&
+        (tertutup[y * lebar + x] || lahan[y * lebar + x])
 
     fun medan(x: Int, y: Int): Medan =
         if (x in 0 until lebar && y in 0 until tinggi) petak[y * lebar + x] else Medan.LAUT
@@ -69,7 +82,12 @@ class Peta(
         }
     }
 
-    fun sisaDi(x: Int, y: Int): Int = sumberDi(x, y)?.let { sisa[y * lebar + x] ?: it.isi } ?: 0
+    fun sisaDi(x: Int, y: Int): Int {
+        val s = sumberDi(x, y) ?: return 0
+        val i = y * lebar + x
+        // Urat di gunung jauh lebih banyak isinya daripada tambang di tanah datar.
+        return sisa[i] ?: if (petak[i] == Medan.GUNUNG && endapan[i] == null) ISI_GUNUNG else s.isi
+    }
 
     /** Ambil satu satuan. Petak yang habis menjadi tanah kosong. */
     fun ambil(x: Int, y: Int): Boolean {
@@ -83,6 +101,8 @@ class Peta(
         if (p !in petak.indices) return
         sisa[p] = n
         if (n > 0) return
+        val jenis = endapan[p] ?: if (petak[p] == Medan.HUTAN) Sumber.KAYU else null
+        if (jenis != null && jenis.tumbuh > 0f) tunas[p] = jenis to jenis.tumbuh
         if (endapan[p] != null) endapan[p] = null
         else if (petak[p] == Medan.HUTAN || petak[p] == Medan.GUNUNG) {
             petak[p] = Medan.DATARAN
@@ -90,17 +110,40 @@ class Peta(
         }
     }
 
-    /** Pohon atau semak di petak [p] tumbuh lagi, penuh seperti semula. */
-    internal fun tumbuhkan(p: Int, jenis: Sumber) {
-        sisa.remove(p)
-        if (jenis == Sumber.KAYU) petak[p] = Medan.HUTAN else endapan[p] = jenis
-        berubah.add(p)
+    /**
+     * Majukan tunas. Yang sudah waktunya tumbuh bila [lapang] mengizinkan, selain itu dicoba
+     * lagi nanti. Mengembalikan true bila ada yang tumbuh (jalur perlu dihitung ulang).
+     */
+    internal fun tumbuhkan(detik: Float, lapang: (Int, Int) -> Boolean): Boolean {
+        if (tunas.isEmpty()) return false
+        var tumbuh = false
+        val iter = tunas.entries.iterator()
+        while (iter.hasNext()) {
+            val e = iter.next()
+            val (jenis, waktu) = e.value
+            val p = e.key
+            val x = p % lebar
+            val y = p / lebar
+            when {
+                waktu > detik -> e.setValue(jenis to waktu - detik)
+                adaBangunan(x, y) || !lapang(x, y) -> e.setValue(jenis to JEDA_TUNAS)
+                else -> {
+                    iter.remove()
+                    sisa.remove(p)
+                    if (jenis == Sumber.KAYU) { petak[p] = Medan.HUTAN; berubah.add(p) } else endapan[p] = jenis
+                    tumbuh = true
+                }
+            }
+        }
+        return tumbuh
     }
 
     /** Pasangan (petak, sisa) yang berubah dari keadaan awal, untuk disimpan. */
     internal fun perubahan(): List<Pair<Int, Int>> = sisa.map { it.key to it.value }
 
     companion object {
+        private const val JEDA_TUNAS = 5f
+        const val ISI_GUNUNG = 2500
         private const val BARAT = 94f
         private const val UTARA = 7f
         private const val DERAJAT_PER_PETAK = 0.25f

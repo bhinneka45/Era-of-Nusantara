@@ -341,14 +341,105 @@ def gunung(acak, emas=False):
 
 
 # ---------- endapan sumber daya ----------
-def semak(acak):
-    """Semak buah berbuah merah."""
+def semak(acak, buah=True):
+    """Semak buah berbuah merah; tanpa buah = baru saja dipetik."""
     m = Model()
     for x, y, r in ((0, 0, 0.24), (-0.2, 0.08, 0.17), (0.18, -0.1, 0.18), (0.06, 0.2, 0.16), (-0.08, -0.18, 0.15)):
         m.bola(x, y, r * 0.75, r, r, r * 0.85, (52, 116, 48), 9, 6)
-    for _ in range(26):
+    for _ in range(26 if buah else 0):
         a, r = acak.uniform(0, 6.3), acak.uniform(0.08, 0.3)
         m.bola(r * math.cos(a), r * math.sin(a), acak.uniform(0.2, 0.4) - r * 0.3, 0.032, 0.032, 0.032, (206, 40, 52), 6, 4)
+    return m
+
+def tunas():
+    """Tunggul pohon dengan tunas muda."""
+    m = Model()
+    m.batang((-0.12, -0.06, 0), (-0.12, -0.06, 0.16), 0.09, (112, 78, 46))
+    m.kerucut(-0.12, -0.06, 0.16, 0.09, 0.07, 0.012, (196, 160, 104), 9)
+    m.batang((0.12, 0.08, 0), (0.12, 0.08, 0.3), 0.018, (104, 120, 56))
+    for dx, dy, z in ((0, 0, 0.36), (-0.08, 0.04, 0.25), (0.08, -0.04, 0.27)):
+        m.bola(0.12 + dx, 0.08 + dy, z, 0.085, 0.085, 0.065, (108, 168, 62), 8, 5)
+    return m
+
+def pagar(m, r, z=0.24, celah=None):
+    """Pagar kayu keliling berjari r; sisi depan (+x) diberi pintu."""
+    kayu = (132, 94, 56)
+    titik = [-r + i * r / 3 for i in range(7)]
+    for t in titik:
+        for x, y in ((t, -r), (t, r), (-r, t), (r, t)):
+            if not (x == r and abs(y) < r / 3):
+                m.batang((x, y, 0), (x, y, z), 0.028, kayu)
+    for a, b in (((-r, -r), (r, -r)), ((-r, r), (r, r)), ((-r, -r), (-r, r)),
+                 ((r, -r), (r, -r / 3)), ((r, r / 3), (r, r))):
+        m.batang((*a, z * 0.75), (*b, z * 0.75), 0.016, kayu)
+
+def kebun(isi=True):
+    """Bedengan sayur berpagar (3 x 3 petak); isi=False: sudah dipanen habis."""
+    acak = random.Random(60)
+    m = Model()
+    m.kotak(-1.3, -1.3, 0, 1.3, 1.3, 0.03, (150, 114, 76))
+    for i, y in enumerate((-0.85, -0.28, 0.28, 0.85)):
+        m.kotak(-1.05, y - 0.17, 0.03, 1.05, y + 0.17, 0.11, (112, 78, 50))
+        for k in range(7 if isi else 0):
+            x = -0.9 + k * 0.3 + acak.uniform(-0.04, 0.04)
+            if i % 2 == 0:     # sayur daun
+                m.bola(x, y, 0.17, 0.12, 0.12, 0.09, (86, 158, 58), 8, 5)
+                m.bola(x, y, 0.23, 0.07, 0.07, 0.06, (142, 196, 78), 7, 4)
+            else:              # terung dan cabai
+                m.bola(x, y, 0.19, 0.1, 0.1, 0.12, (52, 118, 50), 8, 5)
+                m.bola(x + 0.08, y + 0.06, 0.18, 0.04, 0.04, 0.055,
+                       (206, 46, 40) if i == 1 else (124, 62, 140), 6, 4)
+    pagar(m, 1.25)
+    return m
+
+def sawah(isi=True):
+    """Petak padi berair dengan pematang (3 x 3 petak); isi=False: sudah dituai."""
+    acak = random.Random(61)
+    m = Model()
+    m.kotak(-1.35, -1.35, 0, 1.35, 1.35, 0.03, (132, 104, 68))
+    for x0, x1 in ((-1.25, -0.06), (0.06, 1.25)):
+        for y0, y1 in ((-1.25, -0.06), (0.06, 1.25)):
+            m.kotak(x0, y0, 0.03, x1, y1, 0.045, (96, 146, 160))
+            warna = (214, 188, 76) if x0 < 0 and y0 < 0 else (112, 176, 60)
+            for i in range(5 if isi else 0):
+                for k in range(5):
+                    x = x0 + 0.14 + i * 0.23 + acak.uniform(-0.03, 0.03)
+                    y = y0 + 0.14 + k * 0.23 + acak.uniform(-0.03, 0.03)
+                    m.kerucut(x, y, 0.045, 0.07, 0.0, acak.uniform(0.17, 0.25), warna, 6)
+    for a in (-1.3, 0.0, 1.3):
+        m.batang((a, -1.3, 0.05), (a, 1.3, 0.05), 0.055, (150, 118, 78))
+        m.batang((-1.3, a, 0.05), (1.3, a, 0.05), 0.055, (150, 118, 78))
+    return m
+
+def teduhan():
+    """Atap peternakan, terpisah agar warga di kandang tergambar dengan urutan yang benar."""
+    m = Model()
+    for x in (-1.15, -0.25):
+        for y in (-1.15, -0.45):
+            m.batang((x, y, 0), (x, y, 0.75), 0.05, (112, 78, 46))
+    atap_pelana(m, -1.18, -1.18, -0.22, -0.42, 0.75, 0.35, (176, 142, 72))
+    return m
+
+def peternakan(isi=True):
+    """Kandang berpagar dengan teduhan, kerbau, dan ayam; isi=False: kandang kosong."""
+    m = Model()
+    m.kotak(-1.3, -1.3, 0, 1.3, 1.3, 0.03, (166, 134, 88))
+    if isi:
+      m.bola(-0.7, -0.8, 0.14, 0.26, 0.2, 0.15, (206, 176, 84), 9, 6)   # jerami
+    for x, y, arah in ((0.35, -0.35, 1), (-0.35, 0.5, -1)) if isi else ():
+        kulit, gelap = (108, 100, 104), (58, 52, 56)
+        for dx in (-0.2, 0.2):
+            for dy in (-0.1, 0.1):
+                m.batang((x + dx, y + dy, 0), (x + dx, y + dy, 0.24), 0.045, gelap)
+        m.bola(x, y, 0.36, 0.34, 0.2, 0.19, kulit, 10, 7)
+        m.bola(x + 0.36 * arah, y, 0.45, 0.15, 0.13, 0.13, kulit, 9, 6)
+        for sisi in (-1, 1):   # tanduk
+            m.batang((x + 0.36 * arah, y + 0.1 * sisi, 0.54), (x + 0.3 * arah, y + 0.3 * sisi, 0.6), 0.022, (226, 214, 184))
+    for x, y in ((0.75, 0.55), (0.55, 0.85), (0.95, 0.2)) if isi else ():   # ayam
+        m.bola(x, y, 0.1, 0.09, 0.07, 0.07, (236, 230, 214), 8, 5)
+        m.bola(x + 0.08, y, 0.17, 0.045, 0.045, 0.045, (236, 230, 214), 7, 4)
+        m.bola(x + 0.08, y, 0.22, 0.02, 0.02, 0.025, (200, 46, 40), 5, 3)
+    pagar(m, 1.25, 0.34)
     return m
 
 def bongkah(acak, batu, kilau=None):
@@ -639,6 +730,15 @@ def main():
         simpan(f'gunung_{i}', gunung(random.Random(30 + i)), 440, 400, 220, 290, derau=10, benih=i)
         simpan(f'gunung_emas_{i}', gunung(random.Random(30 + i), emas=True), 440, 400, 220, 290, derau=10, benih=i)
     simpan('semak', semak(random.Random(40)).skala(1.1, 1.2), 140, 120, 70, 82, bayang=0.7, benih=4)
+    simpan('semak_kosong', semak(random.Random(40), buah=False).skala(0.75, 0.75), 140, 120, 70, 82, bayang=0.5, benih=4)
+    simpan('tunas', tunas().skala(1.2, 1.2), 140, 120, 70, 82, bayang=0.4, benih=7)
+    simpan('kebun', kebun(), 360, 260, 180, 130)
+    simpan('sawah', sawah(), 360, 260, 180, 130)
+    simpan('peternakan', peternakan(), 360, 300, 180, 170, bayang=0.6)
+    simpan('teduhan', teduhan(), 360, 300, 180, 170)
+    simpan('kebun_kosong', kebun(False), 360, 260, 180, 130)
+    simpan('sawah_kosong', sawah(False), 360, 260, 180, 130)
+    simpan('peternakan_kosong', peternakan(False), 360, 300, 180, 170, bayang=0.6)
     simpan('emas', bongkah(random.Random(41), (128, 108, 82), (255, 208, 52)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=5)
     simpan('batu', bongkah(random.Random(42), (156, 158, 162)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=6)
     simpan('rumah_sriwijaya_0', rumah_sriwijaya((150, 92, 50)), 300, 290, 142, 215, bayang=1.7)

@@ -32,7 +32,22 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Selebihnya sudah oke; lanjut ke tahap 4 (pertempuran) | Di `main` (PR #4), menunggu dicoba |
 | 2026-12-22 | Gabungkan PR #4 ke `main` | Selesai |
 | 2026-12-22 | Tahap 3 dan 4 sudah dilakukan (dicoba); lanjut ke tahap 5 | Dikerjakan, cabang `tahap-5-lawan` |
-| 2026-12-22 | Pohon dan semak makanan bisa tumbuh lagi | Dikerjakan, cabang `tahap-5-lawan` |
+| 2026-12-22 | Pohon dan semak makanan bisa tumbuh lagi | Di `main` (PR #5, tahap 4b), menunggu dicoba |
+| 2026-12-22 | Hasil coba: pertempuran (serang, nyawa, puing), frame rate, dan posisi sungai sudah oke | Diterima |
+| 2026-12-22 | Semak buah tumbuh lagi sesudah dipetik (tampak gundul dulu); pohon juga tumbuh lagi | Di `main` (PR #5), menunggu dicoba |
+| 2026-12-22 | Emas dan batu di gunung tidak pernah habis (yang di luar gunung boleh habis) | Di `main` (PR #5), menunggu dicoba |
+| 2026-12-22 | Bangunan penghasil makanan: kebun, sawah, peternakan | Di `main` (PR #5), menunggu dicoba |
+| 2026-12-22 | Sesudah selesai langsung push ke `main`, sekaligus rapikan catatan | Selesai |
+| 2026-12-23 | Revisi: semak dan pohon tumbuh lagi sesudah sekitar 7 menit | Di `main` (PR #6), menunggu dicoba |
+| 2026-12-23 | Revisi: emas dan batu gunung bukan tak habis, tetapi stok banyak (sekitar 2500) | Di `main` (PR #6), menunggu dicoba |
+| 2026-12-23 | Revisi: kebun, sawah, peternakan bisa habis sesudah beberapa kali panen dan perlu diisi ulang | Di `main` (PR #6), menunggu dicoba |
+| 2026-12-23 | Isi ulang ladang dibuat otomatis; gabungkan PR #6 ke `main` | Selesai |
+| 2026-12-23 | Isi ulang ladang gratis; selama menunggu, warga tampak bekerja | Di `main` (PR #7), menunggu dicoba |
+| 2026-12-23 | Warga bekerja DI DALAM kebun, sawah, dan peternakan, bukan di luar | Di `main` (PR #7), menunggu dicoba |
+| 2026-12-23 | Cheat di Pengaturan, kata sandi 1234: sumber daya tak terbatas, tambah warga dan prajurit, bangun gratis | Di `main` (PR #8), menunggu dicoba |
+| 2026-12-23 | Catatan rilis: tampil di Pengaturan dan saat memeriksa pembaruan | Di `main` (PR #8), menunggu dicoba |
+| 2026-12-23 | Lanjutkan tahap 5 di sesi ini; pastikan tidak bentrok dengan pekerjaan akun AI lain | Dikerjakan, cabang `tahap-5-lawan` |
+| 2026-12-23 | Animasi pertempuran harus mulus (smooth) | Dikerjakan, cabang `tahap-5-lawan` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

@@ -129,7 +129,7 @@ class BangunTest {
         assertEquals(1, q.candi.antrean)
         assertTrue(!q.peta.bisaDilalui(x, y))
         maju(q, 60)
-        assertTrue(q.bangunan.last().selesai)
+        assertTrue(q.bangunan[1].selesai)
         assertEquals(7, q.warga.size)
     }
 }

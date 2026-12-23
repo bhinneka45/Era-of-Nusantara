@@ -1,9 +1,11 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-22
+Terakhir diperbarui: 2026-12-23
 
 ## Status sekarang
-**Tahap 1 sampai 4 sudah di `main`** (PR #4 digabung 2026-12-22 20.04 WIB; rilis `uji` build 33). Pemilik melaporkan tahap 3 dan 4 sudah dicoba. Sedang dikerjakan: tahap 5 di cabang `tahap-5-lawan`.
+**Tahap 1 sampai 4 dan 4b sampai 4e ada di `main`** (PR #8; rilis `uji` build 46). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4e **belum**.
+
+**SEDANG DIKERJAKAN (mulai 2026-12-23 10.14 WIB): tahap 5 dan animasi tempur yang mulus, di cabang `tahap-5-lawan`, oleh sesi `session_01HjhGdTpkzErcG5YYHCnT59`.** Akun atau sesi lain: jangan mengerjakan tahap 5 dan jangan mengubah `inti/`, `app/`, atau `tools/` sampai cabang ini digabung, kecuali pemilik yang meminta; kalau terpaksa, kabari lewat catatan di sini.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -117,11 +119,61 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-la
 - Lawan komputer mulai setara dengan pemain: mengumpulkan sumber daya, membangun, melatih, lalu menyerang bergelombang (serangan pertama tidak sebelum 7 menit).
 - Menang bila candi lawan roboh, kalah bila candi sendiri roboh.
 - Pemain memilih Sriwijaya atau Melayu; lawannya yang satu lagi.
-- Pohon dan semak makanan yang habis tumbuh lagi setelah beberapa menit, dengan tunas sebagai penanda.
-- [ ] `inti/`: dua pihak setara, komputer, menang/kalah, tumbuh kembali, simpan/pulihkan, uji
-- [ ] Sprite: animasi kerja Melayu, lumbung dan barak Melayu, tunas
+- Pohon dan semak tumbuh lagi: **diambil alih tahap 4b** (akan masuk `main`), jangan dikerjakan ulang. Gabungkan `main` ke cabang tahap 5 sebelum menyentuh `inti/`.
+- [ ] `inti/`: dua pihak setara, komputer, menang/kalah, tumbuh kembali, simpan/pulihkan, uji (tumbuh kembali: lihat 4b)
+- [ ] Sprite: animasi kerja Melayu, lumbung dan barak Melayu
 - [ ] `app/`: pilih kerajaan, layar menang/kalah, gambar kedua pihak
 - [ ] Build PR berhasil; catatan diperbarui
+- [ ] Dicoba di HP oleh pemilik
+
+## Selesai (PR #5): tumbuh ulang dan pangan (tahap 4b)
+Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4b-pangan` (sudah digabung).
+
+- Semak buah dan pohon yang habis menjadi tunas, lalu tumbuh lagi di tempat yang sama (ditunda bila ada unit atau bangunan).
+- Gunung (emas dan batu) tidak pernah habis; tambang di luar gunung tetap bisa habis.
+- Kebun, sawah, peternakan: digarap warga (ketuk dengan warga terpilih), makanannya tidak habis, diantar ke candi atau lumbung.
+- [x] `inti/`: tumbuh ulang, gunung tak habis, ladang, simpan/pulihkan, uji
+- [x] Sprite: tunas, semak gundul, kebun, sawah, peternakan
+- [x] `app/`: tombol bangunan dua baris, garap ladang, gambar tunas
+- [x] Build berhasil, digabung ke `main`, catatan dirapikan
+- [ ] Dicoba di HP oleh pemilik
+
+Angka awal: semak tumbuh lagi 90 detik, pohon 150 detik. Kebun 40 kayu (laju 1x), sawah 70 kayu (1,4x), peternakan 100 kayu dan 20 batu (1,8x). Karena gunung tidak habis, gunung juga tidak bisa lagi dibuka menjadi jalan.
+
+## Selesai (PR #6): revisi 4b (tahap 4c)
+Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-revisi` (sudah digabung).
+
+- Tunas semak dan pohon: 420 detik.
+- Petak gunung (emas, batu): 2500, lalu habis dan terbuka jadi dataran.
+- Ladang punya persediaan (kebun 200, sawah 350, peternakan 500). Kosong: warga penggarap otomatis mengisi ulang (setengah biaya kayu dipotong sendiri; menunggu bila kayu kurang), lalu panen lagi.
+- [x] `inti/` dan uji
+- [x] Sprite ladang kosong
+- [x] `app/`
+- [x] Build PR berhasil (PR #6); catatan diperbarui
+- [x] Isi ulang otomatis; digabung ke `main`
+- [ ] Dicoba di HP oleh pemilik
+
+## Selesai (PR #7): kerja di dalam ladang (tahap 4d)
+Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-ladang` (sudah digabung).
+
+- Ladang tidak lagi menghalangi jalan (tetap tidak bisa ditimpa bangunan); penggarap berdiri di petak dalam ladang.
+- Isi ulang gratis, lamanya tetap (kebun 20, sawah 25, peternakan 30 detik) selama ada yang mengurus; warga tampak mencangkul atau memberi pakan.
+- [x] `inti/` dan uji
+- [x] Teduhan peternakan sebagai gambar terpisah
+- [x] `app/`
+- [x] Build PR berhasil (PR #7); catatan diperbarui
+- [x] Digabung ke `main`
+- [ ] Dicoba di HP oleh pemilik
+
+## Selesai (PR #8): cheat dan catatan rilis (tahap 4e)
+Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-cheat` (sudah digabung).
+
+- Pengaturan, tombol Cheat (sandi 1234, atas permintaan pemilik): saklar sumber tak terbatas dan bangun gratis; tombol +5 warga dan +5 prajurit (melewati batas rumah, maksimum 100 unit).
+- `app/src/main/assets/catatan_rilis.txt`: dibawa di APK dan diterbitkan sebagai `catatan.txt` di rilis.
+- [x] `inti/` dan uji
+- [x] `app/` dan workflow
+- [x] Build PR berhasil (PR #8); catatan diperbarui
+- [x] Digabung ke `main`; `catatan.txt` terbit di rilis
 - [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
@@ -196,7 +248,10 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-la
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
-- **2026-12-23** (Claude Sonnet 5.6): **BELUM SELESAI, jangan digabung apa adanya.** Cabang `tahap-5-lawan` hanya berisi logika awal lawan komputer di `inti/` (50 uji lulus, 1 gagal: `SumberTest.sumberHabisDibukaDanTidakAdaYangHilang`, karena tumbuh ulang). Sprite dan `app/` belum, jadi `app/` kemungkinan tidak terkompilasi dengan `inti/` ini. Dibuat sebelum PR #5-#8: sesuaikan dengan `main` terbaru, dan buang tumbuh ulang di cabang ini (`Tunas`, `TumbuhTest`, `Peta.tumbuhkan`) karena `main` sudah punya versinya.
+- **2026-12-23** (Claude Sonnet 5.6): Tahap 4e digabung ke `main` (PR #8), rilis `uji` build 46. 56 uji `inti` lulus. Belum dicoba di HP.
+- **2026-12-23** (Claude Sonnet 5.6): Tahap 4d digabung ke `main` (PR #7), rilis `uji` build 43. 52 uji `inti` lulus. Belum dicoba di HP.
+- **2026-12-23** (Claude Sonnet 5.6): Revisi 4c digabung ke `main` (PR #6), rilis `uji` build 40. 52 uji `inti` lulus. Belum dicoba di HP. Angka 4b di bagian bawah yang soal waktu tumbuh dan gunung sudah diganti oleh 4c.
+- **2026-12-23** (Claude Sonnet 5.6): Tahap 4b digabung ke `main` (PR #5), rilis `uji` build 35. 50 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-22** (Claude Sonnet 5.6): Memeriksa perubahan dari sesi lain: hanya penggabungan PR #4, tanpa perubahan kode tambahan. Build `main` berhasil, rilis `uji` build 33. Catatan disamakan dengan kode.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 4 di cabang `tahap-4-pertempuran` (PR draf). Melayu punya 5 warga, 4 prajurit, candi, dan 2 rumah yang bisa diserang; hanya membalas. Belum ada menang/kalah (tahap 5). 44 uji `inti` lulus. Belum dicoba di HP. Jangan digabung tanpa persetujuan pemilik.
 - **2026-12-22** (Claude Sonnet 5.6): Perbaikan sungai dan posisi ibu kota, catatan dirapikan, PR #3 digabung atas persetujuan pemilik. 36 uji `inti` lulus.

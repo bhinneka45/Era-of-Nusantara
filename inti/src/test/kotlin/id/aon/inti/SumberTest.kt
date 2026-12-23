@@ -112,8 +112,10 @@ class SumberTest {
             .first { (x, y) -> peta.medan(x, y) == Medan.GUNUNG && peta.bisaDilalui(x - 1, y) }
         val jenis = peta.sumberDi(x, y)!!
         assertTrue(jenis == Sumber.BATU || jenis == Sumber.EMAS)
+        assertEquals(2500, peta.sisaDi(x, y))
+        repeat(2499) { peta.ambil(x, y) }
         assertTrue(!peta.bisaDilalui(x, y))
-        repeat(jenis.isi) { peta.ambil(x, y) }
+        peta.ambil(x, y)
         assertTrue(peta.bisaDilalui(x, y))
         assertEquals(Medan.DATARAN, peta.medan(x, y))
     }

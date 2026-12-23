@@ -10,8 +10,15 @@ import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.text.InputType
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Toast
 import id.aon.inti.Pembaruan
+import id.aon.inti.Permainan
 import java.io.File
 import java.io.FileNotFoundException
 import java.net.HttpURLConnection
@@ -19,9 +26,11 @@ import java.net.URL
 import kotlin.concurrent.thread
 
 /** Dialog Pengaturan: memeriksa, mengunduh, dan memasang APK terbaru dari rilis uji di GitHub. */
-class Pengaturan(private val layar: Activity) {
+class Pengaturan(private val layar: Activity, private val permainan: () -> Permainan) {
     private companion object {
         const val RILIS = "https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji"
+        // Kode cheat permintaan pemilik; bukan rahasia keamanan.
+        const val SANDI_CHEAT = "1234"
     }
 
     private val terpasang: Long = layar.packageManager.getPackageInfo(layar.packageName, 0).let {
@@ -29,17 +38,74 @@ class Pengaturan(private val layar: Activity) {
         if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else it.versionCode.toLong()
     }
     private var sibuk = false
+    /** Catatan rilis yang dibawa APK ini. */
+    private val catatan: String by lazy {
+        layar.assets.open("catatan_rilis.txt").bufferedReader().use { it.readText() }.trim()
+    }
     private lateinit var dialog: AlertDialog
 
     fun tampilkan() {
         dialog = AlertDialog.Builder(layar)
             .setTitle("Pengaturan")
-            .setMessage("Versi terpasang: build $terpasang")
+            .setMessage("Versi terpasang: build $terpasang\n\n$catatan")
             .setPositiveButton("Periksa pembaruan", null)
             .setNegativeButton("Tutup", null)
+            .setNeutralButton("Cheat") { _, _ -> mintaSandi() }
             .show()
         // Dipasang setelah show() supaya tombol tidak menutup dialog.
         tombol("Periksa pembaruan") { periksa() }
+    }
+
+    private fun mintaSandi() {
+        val isian = EditText(layar).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            hint = "Kata sandi"
+        }
+        AlertDialog.Builder(layar)
+            .setTitle("Cheat")
+            .setView(isian)
+            .setPositiveButton("Masuk") { _, _ ->
+                if (isian.text.toString() == SANDI_CHEAT) menuCheat()
+                else Toast.makeText(layar, "Kata sandi salah", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun menuCheat() {
+        val p = permainan()
+        val isi = LinearLayout(layar).apply {
+            orientation = LinearLayout.VERTICAL
+            val tepi = (20 * resources.displayMetrics.density).toInt()
+            setPadding(tepi, tepi / 2, tepi, 0)
+        }
+        fun saklar(teks: String, nyala: Boolean, ubah: (Boolean) -> Unit) = isi.addView(
+            CheckBox(layar).apply {
+                text = teks
+                isChecked = nyala
+                setOnCheckedChangeListener { _, v -> ubah(v) }
+            },
+        )
+        fun tambah(teks: String, prajurit: Boolean) = isi.addView(
+            Button(layar).apply {
+                text = teks
+                setOnClickListener {
+                    val n = p.tambahPasukan(prajurit, 5)
+                    val apa = if (prajurit) "prajurit" else "warga"
+                    val pesan = if (n > 0) "+$n $apa (total ${p.penduduknya} unit)" else "Sudah maksimum"
+                    Toast.makeText(layar, pesan, Toast.LENGTH_SHORT).show()
+                }
+            },
+        )
+        saklar("Sumber daya tak terbatas", p.sumberTakTerbatas) { p.sumberTakTerbatas = it }
+        saklar("Bangun gratis", p.bangunGratis) { p.bangunGratis = it }
+        tambah("Tambah 5 warga", false)
+        tambah("Tambah 5 prajurit", true)
+        AlertDialog.Builder(layar)
+            .setTitle("Cheat")
+            .setView(ScrollView(layar).apply { addView(isi) })
+            .setPositiveButton("Selesai", null)
+            .show()
     }
 
     private fun tombol(teks: String, aksi: () -> Unit) {
@@ -82,13 +148,20 @@ class Pengaturan(private val layar: Activity) {
 
     private fun periksa(): Unit = latar("Memeriksa...", {
         val isi = buka("versi.txt").inputStream.bufferedReader().use { it.readText() }
-        Pembaruan.nomor(isi) ?: error("versi.txt tidak terbaca")
-    }) { rilis ->
+        val nomor = Pembaruan.nomor(isi) ?: error("versi.txt tidak terbaca")
+        // Rilis lama tidak punya catatan, jadi kegagalannya diabaikan.
+        nomor to runCatching {
+            buka("catatan.txt").inputStream.bufferedReader().use { it.readText() }.trim()
+        }.getOrNull()
+    }) { (rilis, baru) ->
         if (Pembaruan.adaBaru(terpasang, rilis)) {
-            tulis("Tersedia build $rilis.\nAplikasi akan ditutup saat dipasang, dan permainan yang sedang berjalan hilang.")
+            tulis(
+                "Tersedia build $rilis.\nAplikasi akan ditutup saat dipasang, dan permainan yang sedang berjalan hilang." +
+                    (baru?.let { "\n\n$it" } ?: ""),
+            )
             tombol("Unduh dan pasang") { unduh() }
         } else {
-            tulis("Sudah versi terbaru.")
+            tulis("Sudah versi terbaru.\n\n$catatan")
             tombol("Periksa lagi") { periksa() }
         }
     }

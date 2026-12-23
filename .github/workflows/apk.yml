@@ -50,5 +50,6 @@ jobs:
           gh release delete uji --yes --cleanup-tag || true
           # Dibaca tombol pembaruan di dalam game; nilainya sama dengan versionCode.
           echo "$GITHUB_RUN_NUMBER" > versi.txt
-          gh release create uji AgeOfNusantara.apk versi.txt --prerelease --target "$GITHUB_SHA" \
+          cp app/src/main/assets/catatan_rilis.txt catatan.txt
+          gh release create uji AgeOfNusantara.apk versi.txt catatan.txt --prerelease --target "$GITHUB_SHA" \
             --title "Age of Nusantara (versi uji)" --notes "Build otomatis dari commit $GITHUB_SHA"
