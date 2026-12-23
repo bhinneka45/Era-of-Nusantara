@@ -35,7 +35,7 @@ Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. P
   - Contoh tanah (dasar + rumpun rumput, bunga, kerikil) sudah ditunjukkan ke pemilik; disetujui pemilik.
 - [ ] 8a (dikerjakan, cabang `tahap-8a-tajam`): pertajam (resolusi 2x, sprite dimuat saat dipakai, batas zoom) dan tanah berumput (dasar `Grass 5`, rumpun, bunga, kerikil)
 - [ ] 8b (dikerjakan, cabang `tahap-8b-alam`, lanjutan `tahap-8a-tajam`): variasi pohon tropis, kelapa, semak, batu, dan gunung
-- [ ] 8c: detail bangunan (kayu, atap, bata) dan unit; contoh sebelum-sesudah dulu
+- [ ] 8c (dikerjakan, cabang `tahap-8c-detail`, lanjutan `tahap-8b-alam`): detail bangunan (atap, dinding, candi) dan unit; contoh sebelum-sesudah dulu
 
 ## Selesai (PR #10): tahap 6
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
