@@ -172,7 +172,8 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - `app/src/main/assets/catatan_rilis.txt`: dibawa di APK dan diterbitkan sebagai `catatan.txt` di rilis.
 - [x] `inti/` dan uji
 - [x] `app/` dan workflow
-- [ ] Build PR berhasil; catatan diperbarui
+- [x] Build PR berhasil (PR #8); catatan diperbarui
+- [ ] Digabung ke `main` (menunggu persetujuan pemilik)
 
 ## Rencana
 
