@@ -236,9 +236,9 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - [x] Menang dan kalah, pilih kerajaan
 
 ### Tahap 6: polesan
-- [ ] 6a: menu dan simpan game
-- [ ] 6b: suara
-- [ ] 6c: naik zaman
+- [x] 6a: menu dan simpan game
+- [x] 6b: suara
+- [x] 6c: naik zaman
 
 ## Keputusan
 - Permainan berlangsung di peta per wilayah kerajaan, bukan di seluruh Nusantara. Peta Nusantara menjadi layar pemilihan wilayah. Peta yang lebih besar dipertimbangkan setelah semua tahap selesai.
@@ -261,6 +261,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-23** (Claude Sonnet 5.6): 6b (suara buatan sendiri dan musik) dan 6c (tiga zaman: +0,2 kecepatan kerja, warga +5 nyawa/+1 daya, prajurit +20 nyawa/+3 daya tiap zaman; komputer naik zaman mulai menit 8 dan 15) di cabang `tahap-6a-simpan-menu` (PR #10). 70 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 6a di cabang `tahap-6a-simpan-menu`: simpan otomatis (tiap 60 detik dan saat aplikasi ditinggalkan), tombol "Lanjutkan permainan", menu jeda, sisa waktu tunas tersimpan. 65 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 4e digabung ke `main` (PR #8), rilis `uji` build 46. 56 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 4d digabung ke `main` (PR #7), rilis `uji` build 43. 52 uji `inti` lulus. Belum dicoba di HP.

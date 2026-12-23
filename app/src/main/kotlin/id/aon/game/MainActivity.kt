@@ -17,6 +17,7 @@ class MainActivity : Activity() {
     // Sprite dimuat sekali saja, juga saat memulai permainan baru.
     private val gambar by lazy { Gambar(assets) }
     private val simpanan by lazy { BerkasSimpan(this) }
+    private val suara by lazy { Suara(this) }
 
     // Simpan berkala, berjaga bila aplikasi mati mendadak.
     private val berkala = Handler(Looper.getMainLooper())
@@ -37,11 +38,13 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        suara.putarMusik(diWilayah)
         berkala.postDelayed(simpanBerkala, SELANG_SIMPAN)
     }
 
     override fun onPause() {
         berkala.removeCallbacks(simpanBerkala)
+        suara.putarMusik(false)
         simpanGame()
         super.onPause()
     }
@@ -58,7 +61,7 @@ class MainActivity : Activity() {
     }
 
     private fun buatWilayah(pilihan: Int) = TampilanWilayah(
-        this, gambar, pilihan,
+        this, gambar, suara, pilihan,
         menu = { bukaMenu() }, keluar = { bukaNusantara() }, mainLagi = { pilihKerajaan() },
     )
 
@@ -84,6 +87,11 @@ class MainActivity : Activity() {
         return simpanan.tulis(data.copyOfRange(0, 3), data.copyOfRange(3, data.size))
     }
 
+    override fun onDestroy() {
+        suara.lepas()
+        super.onDestroy()
+    }
+
     private fun lanjutkan() {
         val layar = muatWilayah()?.takeIf { it.permainan.hasil == null } ?: return pilihKerajaan()
         bukaWilayah(layar)
@@ -94,13 +102,18 @@ class MainActivity : Activity() {
         diWilayah = true
         layar.dijeda = false
         setContentView(layar)
+        suara.putarMusik(true)
     }
 
     /** Menu jeda: permainan berhenti selama menu terbuka. */
     private fun bukaMenu() {
         val layar = wilayah ?: return
         layar.dijeda = true
-        val isi = arrayOf("Lanjutkan", "Simpan permainan", "Permainan baru", "Simpan dan keluar ke peta")
+        fun nyala(v: Boolean) = if (v) "hidup" else "mati"
+        val isi = arrayOf(
+            "Lanjutkan", "Simpan permainan", "Permainan baru", "Simpan dan keluar ke peta",
+            "Musik: ${nyala(suara.musikHidup)}", "Efek suara: ${nyala(suara.efekHidup)}",
+        )
         AlertDialog.Builder(this)
             .setTitle("Permainan dijeda")
             .setItems(isi) { _, i ->
@@ -115,6 +128,8 @@ class MainActivity : Activity() {
                         simpanGame()
                         bukaNusantara()
                     }
+                    4 -> { suara.musikHidup = !suara.musikHidup; bukaMenu() }
+                    5 -> { suara.efekHidup = !suara.efekHidup; bukaMenu() }
                 }
             }
             .setOnCancelListener { layar.dijeda = false }
@@ -151,6 +166,7 @@ class MainActivity : Activity() {
 
     private fun bukaNusantara() {
         diWilayah = false
+        suara.putarMusik(false)
         nusantara.lanjutan = judulLanjutan()
         setContentView(nusantara)
     }
