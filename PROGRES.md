@@ -39,7 +39,8 @@ Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. P
 - [ ] 8b (dikerjakan, cabang `tahap-8b-alam`, lanjutan `tahap-8a-tajam`): variasi pohon tropis, kelapa, semak, batu, dan gunung
 - [ ] 8c (dikerjakan, cabang `tahap-8c-detail`, lanjutan `tahap-8b-alam`): detail bangunan (atap, dinding, candi) dan unit; contoh sebelum-sesudah dulu
   - Contoh rumah Sriwijaya dan prajurit sudah ditunjukkan, menunggu persetujuan pemilik. Gaya: atap sirap berbaris, dinding papan berukir, jendela berkisi, umpak batu; prajurit berwajah, kain songket, gelang, rumbai tombak.
-  - Permintaan pemilik: warga sipil harus jelas beda dari prajurit. Contoh: baju polos, sarung bergaris, caping berpita warna kerajaan, keranjang gendong, tanpa emas. Menunggu persetujuan.
+  - Permintaan pemilik: warga sipil harus jelas beda dari prajurit, dan pakaiannya sesuai sejarah. Contoh pertama (kemeja, sarung bergaris, caping) dinilai terlalu modern. Contoh kedua: bertelanjang dada, kain polos dililit dan disimpul, sanggul, ikat kepala warna kerajaan, tanpa emas. Menunggu persetujuan.
+  - Sumber: Zhu Fan Zhi (1225) menyebut raja Sanfoqi berbalut kain polos; Daoyi Zhilue (1349) menyebut laki-laki dan perempuan bersanggul, berbaju pendek biru, dan melilitkan kain.
 
 ## Selesai (PR #10): tahap 6
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
