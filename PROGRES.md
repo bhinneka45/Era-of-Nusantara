@@ -5,7 +5,7 @@ Terakhir diperbarui: 2026-12-23
 ## Status sekarang
 **Tahap 1 sampai 4 dan 4b sampai 4e ada di `main`** (PR #8; rilis `uji` build 46). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4e **belum**.
 
-**Tahap 5 dan animasi tempur selesai dikerjakan (PR #9, build PR berhasil), menunggu persetujuan pemilik untuk digabung.** Dipegang sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengubah `inti/`, `app/`, atau `tools/` sampai digabung.
+**Tahap 5, animasi tempur, dan arsip rilis per build ada di `main`** (PR #9), belum dicoba pemilik. Tiap build di `main` kini diarsipkan sebagai rilis `build-N`. Tidak ada cabang yang sedang dikerjakan.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 

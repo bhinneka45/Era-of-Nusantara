@@ -58,5 +58,5 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Belum ada Gradle wrapper di repositori.
 - Tanpa Android SDK/Maven, uji `inti/` dengan `bash tools/uji_lokal.sh`.
 - PR juga diuji dan dirakit oleh GitHub Actions, tanpa menerbitkan rilis.
-- Setiap push ke `main` membangun APK dan menimpa rilis `uji`. Cek hasilnya sebelum melapor selesai.
+- Setiap push ke `main` membangun APK, menimpa rilis `uji` (dipakai tombol pembaruan), dan membuat arsip permanen `build-N` berisi APK, kode sumber, dan changelog. Jangan hapus arsip. Cek hasilnya sebelum melapor selesai.
 - `app/uji.keystore` (sandi `android`) hanya untuk build uji, bukan rilis resmi.

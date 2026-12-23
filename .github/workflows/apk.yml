@@ -47,9 +47,25 @@ jobs:
           # Tanpa ini gh gagal ("no git remotes found"), karena kode diambil tanpa remote.
           GH_REPO: ${{ github.repository }}
         run: |
+          # Catatan build sebelumnya, diambil sebelum rilis uji ditimpa, untuk menyusun changelog.
+          mkdir -p lama
+          gh release download uji -p catatan.txt -D lama || touch lama/catatan.txt
           gh release delete uji --yes --cleanup-tag || true
           # Dibaca tombol pembaruan di dalam game; nilainya sama dengan versionCode.
           echo "$GITHUB_RUN_NUMBER" > versi.txt
           cp app/src/main/assets/catatan_rilis.txt catatan.txt
           gh release create uji AgeOfNusantara.apk versi.txt catatan.txt --prerelease --target "$GITHUB_SHA" \
             --title "Age of Nusantara (versi uji)" --notes "Build otomatis dari commit $GITHUB_SHA"
+          # Arsip permanen tiap build; GitHub menyertakan salinan kode sumbernya otomatis.
+          {
+            echo "## Perubahan di build $GITHUB_RUN_NUMBER"
+            grep '^- ' catatan.txt | grep -Fxv -f lama/catatan.txt || echo "Tidak ada perubahan yang terlihat oleh pemain."
+            printf '\n## Semua catatan rilis\n\n'
+            cat catatan.txt
+            printf '\nCommit: %s\n' "$GITHUB_SHA"
+          } > changelog.md
+          cp AgeOfNusantara.apk "AgeOfNusantara-build-$GITHUB_RUN_NUMBER.apk"
+          gh release view "build-$GITHUB_RUN_NUMBER" >/dev/null 2>&1 ||
+            gh release create "build-$GITHUB_RUN_NUMBER" "AgeOfNusantara-build-$GITHUB_RUN_NUMBER.apk" \
+              --latest --target "$GITHUB_SHA" \
+              --title "Age of Nusantara build $GITHUB_RUN_NUMBER" --notes-file changelog.md
