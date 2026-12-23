@@ -9,7 +9,7 @@ Terakhir diperbarui: 2026-12-24
 
 **Tahap 6 (menu dan simpan game, suara, naik zaman) ada di `main`** (PR #10), lancar di HP (laporan pemilik), suaranya dinilai kurang realistis.
 
-**Suara asli** selesai di cabang `suara-asli` (PR #12), sesi `session_01HjhGdTpkzErcG5YYHCnT59`, menunggu persetujuan pemilik. Agent lain: jangan mengubah suara sampai digabung.
+**Suara asli** (rekaman asli, musik per kerajaan, bunyi ternak) ada di `main` (PR #12, disetujui pemilik 2026-12-24); menunggu dicoba di HP.
 
 Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
 Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.
