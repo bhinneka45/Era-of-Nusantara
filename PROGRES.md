@@ -12,7 +12,7 @@ Terakhir diperbarui: 2026-12-23
 ## Sedang dikerjakan: tahap 6a (menu dan simpan game)
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
 - [x] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
-- [ ] Build PR berhasil; catatan diperbarui
+- [x] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
