@@ -20,14 +20,21 @@ class TempurTest {
         return petak.map { (x, y) -> Warga(x + 0.5f, y + 0.5f, true).also { p.tambah(it) } }
     }
 
-    @Test fun lawanPunyaPendudukDanBangunan() {
+    @Test fun tanpaKomputerLawanDiam() {
         val p = baru()
-        assertEquals(5, p.musuh.count { !it.prajurit })
-        assertEquals(4, p.musuh.count { it.prajurit })
+        assertEquals(6, p.musuh.size)
         assertEquals(3, p.bangunanMusuh.size)
         assertTrue(!p.adaKegiatan)
         maju(p, 5)
         assertTrue(!p.adaKegiatan, "lawan tidak boleh bergerak sendiri")
+    }
+
+    /** Empat prajurit lawan di dekat candinya. */
+    private fun penjaga(p: Permainan) {
+        val c = p.bangunanMusuh.first()
+        (-3..3).flatMap { dx -> (3..5).map { c.x + dx to c.y + it } }
+            .filter { p.peta.bisaDilalui(it.first, it.second) }.take(4)
+            .forEach { (x, y) -> p.tambah(Warga(x + 0.5f, y + 0.5f, true, MUSUH)) }
     }
 
     @Test fun wargaTidakBisaMenyerangPihakSendiri() {
@@ -39,6 +46,7 @@ class TempurTest {
 
     @Test fun seranganMelukaiDanDibalas() {
         val p = baru()
+        penjaga(p)
         val regu = pasukan(p, 1, 12)
         val sasaran = p.musuh.filter { it.prajurit }.minByOrNull { kotlin.math.hypot(it.x - regu[0].x, it.y - regu[0].y) }!!
         p.pilih(regu[0])
@@ -52,6 +60,7 @@ class TempurTest {
 
     @Test fun pasukanBesarMenghabisiLawanDanJenazahHilang() {
         val p = baru()
+        penjaga(p)
         p.pilihSemua()
         val regu = pasukan(p, 20)
         p.pilihYang { it in regu }
@@ -94,6 +103,7 @@ class TempurTest {
 
     @Test fun simpanDanPulihkanPertempuran() {
         val p = baru()
+        penjaga(p)
         val rumah = p.bangunanMusuh[1]
         p.pilihSemua()
         p.serang(rumah)

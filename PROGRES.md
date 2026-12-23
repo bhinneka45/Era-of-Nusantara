@@ -196,6 +196,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-la
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-23** (Claude Sonnet 5.6): **BELUM SELESAI, jangan digabung apa adanya.** Cabang `tahap-5-lawan` hanya berisi logika awal lawan komputer di `inti/` (50 uji lulus, 1 gagal: `SumberTest.sumberHabisDibukaDanTidakAdaYangHilang`, karena tumbuh ulang). Sprite dan `app/` belum, jadi `app/` kemungkinan tidak terkompilasi dengan `inti/` ini. Dibuat sebelum PR #5-#8: sesuaikan dengan `main` terbaru, dan buang tumbuh ulang di cabang ini (`Tunas`, `TumbuhTest`, `Peta.tumbuhkan`) karena `main` sudah punya versinya.
 - **2026-12-22** (Claude Sonnet 5.6): Memeriksa perubahan dari sesi lain: hanya penggabungan PR #4, tanpa perubahan kode tambahan. Build `main` berhasil, rilis `uji` build 33. Catatan disamakan dengan kode.
 - **2026-12-22** (Claude Sonnet 5.6): Tahap 4 di cabang `tahap-4-pertempuran` (PR draf). Melayu punya 5 warga, 4 prajurit, candi, dan 2 rumah yang bisa diserang; hanya membalas. Belum ada menang/kalah (tahap 5). 44 uji `inti` lulus. Belum dicoba di HP. Jangan digabung tanpa persetujuan pemilik.
 - **2026-12-22** (Claude Sonnet 5.6): Perbaikan sungai dan posisi ibu kota, catatan dirapikan, PR #3 digabung atas persetujuan pemilik. 36 uji `inti` lulus.

@@ -90,6 +90,13 @@ class Peta(
         }
     }
 
+    /** Pohon atau semak di petak [p] tumbuh lagi, penuh seperti semula. */
+    internal fun tumbuhkan(p: Int, jenis: Sumber) {
+        sisa.remove(p)
+        if (jenis == Sumber.KAYU) petak[p] = Medan.HUTAN else endapan[p] = jenis
+        berubah.add(p)
+    }
+
     /** Pasangan (petak, sisa) yang berubah dari keadaan awal, untuk disimpan. */
     internal fun perubahan(): List<Pair<Int, Int>> = sisa.map { it.key to it.value }
 
