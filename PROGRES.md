@@ -7,7 +7,9 @@ Terakhir diperbarui: 2026-12-23
 
 **Tahap 5, animasi tempur, dan arsip rilis per build ada di `main`** (PR #9), sudah dites pemilik (laporan 2026-12-23). Tiap build di `main` kini diarsipkan sebagai rilis `build-N`.
 
-**Tahap 6 (menu dan simpan game, suara, naik zaman) ada di `main`** (PR #10), belum dicoba pemilik. Tidak ada cabang yang sedang dikerjakan.
+**Tahap 6 (menu dan simpan game, suara, naik zaman) ada di `main`** (PR #10), lancar di HP (laporan pemilik), suaranya dinilai kurang realistis.
+
+**Sedang dikerjakan: suara asli** di cabang `suara-asli`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`: efek dari rekaman asli, musik gamelan untuk Sriwijaya, musik Melayu tersendiri, bunyi ternak. Agent lain: jangan mengubah suara.
 
 Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
 Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.

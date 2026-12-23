@@ -54,6 +54,8 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Tahap 5 sudah dites pemilik; lanjut ke tahap 6 | Dibagi 6a (menu, simpan game), 6b (suara), 6c (naik zaman); 6a dikerjakan |
 | 2026-12-23 | Kerjakan 6b dan 6c sekalian supaya dites bersama 6a | Dikerjakan di cabang `tahap-6a-simpan-menu` (PR #10) |
 | 2026-12-23 | Gabungkan PR #10 ke `main`, mau langsung dicoba | Selesai |
+| 2026-12-23 | Build 57 lancar dan tidak tersendat | Laporan pemilik |
+| 2026-12-23 | Suara dan musik terasa seperti 8-bit; pakai sumber bebas hak cipta dari internet bila ada; gamelan harus terasa; musik Sriwijaya dan Melayu dibedakan | Dikerjakan di cabang `suara-asli` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
