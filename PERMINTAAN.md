@@ -32,12 +32,12 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Selebihnya sudah oke; lanjut ke tahap 4 (pertempuran) | Di `main` (PR #4), menunggu dicoba |
 | 2026-12-22 | Gabungkan PR #4 ke `main` | Selesai |
 | 2026-12-22 | Tahap 3 dan 4 sudah dilakukan (dicoba); lanjut ke tahap 5 | Dikerjakan, cabang `tahap-5-lawan` |
-| 2026-12-22 | Pohon dan semak makanan bisa tumbuh lagi | Dikerjakan, cabang `tahap-5-lawan` |
+| 2026-12-22 | Pohon dan semak makanan bisa tumbuh lagi | Di `main` (PR #5, tahap 4b), menunggu dicoba |
 | 2026-12-22 | Hasil coba: pertempuran (serang, nyawa, puing), frame rate, dan posisi sungai sudah oke | Diterima |
-| 2026-12-22 | Semak buah tumbuh lagi sesudah dipetik (tampak gundul dulu); pohon juga tumbuh lagi | Dikerjakan, cabang `tahap-4b-pangan` |
-| 2026-12-22 | Emas dan batu di gunung tidak pernah habis (yang di luar gunung boleh habis) | Dikerjakan, cabang `tahap-4b-pangan` |
-| 2026-12-22 | Bangunan penghasil makanan: kebun, sawah, peternakan | Dikerjakan, cabang `tahap-4b-pangan` |
-| 2026-12-22 | Sesudah selesai langsung push ke `main`, sekaligus rapikan catatan | Dikerjakan |
+| 2026-12-22 | Semak buah tumbuh lagi sesudah dipetik (tampak gundul dulu); pohon juga tumbuh lagi | Di `main` (PR #5), menunggu dicoba |
+| 2026-12-22 | Emas dan batu di gunung tidak pernah habis (yang di luar gunung boleh habis) | Di `main` (PR #5), menunggu dicoba |
+| 2026-12-22 | Bangunan penghasil makanan: kebun, sawah, peternakan | Di `main` (PR #5), menunggu dicoba |
+| 2026-12-22 | Sesudah selesai langsung push ke `main`, sekaligus rapikan catatan | Selesai |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
