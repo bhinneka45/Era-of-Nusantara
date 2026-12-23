@@ -109,7 +109,7 @@ class PanganTest {
     }
 
     /** Peternakan butuh batu. */
-    private fun Permainan.muatBatu() = pulihkan(simpan().also { it[Sumber.BATU.ordinal] = 100f })
+    private fun Permainan.muatBatu() { pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
 
     @Test fun perintahJalanMenghentikanGarapanDanBisaDisuruhLagi() {
         val p = baru()

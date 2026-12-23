@@ -120,7 +120,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-la
 - Menang bila candi lawan roboh, kalah bila candi sendiri roboh.
 - Pemain memilih Sriwijaya atau Melayu; lawannya yang satu lagi.
 - Pohon dan semak tumbuh lagi: **diambil alih tahap 4b** (akan masuk `main`), jangan dikerjakan ulang. Gabungkan `main` ke cabang tahap 5 sebelum menyentuh `inti/`.
-- [ ] `inti/`: dua pihak setara, komputer, menang/kalah, tumbuh kembali, simpan/pulihkan, uji (tumbuh kembali: lihat 4b)
+- [x] `inti/`: dua pihak setara, komputer, menang/kalah, pengejaran tidak tersentak, simpan/pulihkan, 62 uji lulus
 - [ ] Sprite: animasi kerja Melayu, lumbung dan barak Melayu
 - [ ] `app/`: pilih kerajaan, layar menang/kalah, gambar kedua pihak
 - [ ] Build PR berhasil; catatan diperbarui
