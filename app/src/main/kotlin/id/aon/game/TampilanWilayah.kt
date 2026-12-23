@@ -180,7 +180,9 @@ class TampilanWilayah(
         return super.onApplyWindowInsets(insets)
     }
 
-    fun simpan() = floatArrayOf(kamera.pusatX, kamera.pusatY, kamera.skala) + permainan.simpan()
+    // Sebelum layar pernah tampil, kamera belum diatur: simpan posisi yang dipulihkan.
+    fun simpan() = (kameraAwal?.takeIf { !sudahDiatur }
+        ?: floatArrayOf(kamera.pusatX, kamera.pusatY, kamera.skala)) + permainan.simpan()
 
     fun pulihkan(data: FloatArray) {
         if (data.size < 3) return
