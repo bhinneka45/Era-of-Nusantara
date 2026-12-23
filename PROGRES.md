@@ -23,7 +23,7 @@ Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `s
 - [x] Minimap di layar wilayah: medan, bangunan, unit, kotak pandangan; ketuk untuk pindah
 - [x] Animasi air (laut dan sungai)
 - [x] Grafis layar peta Nusantara
-- [ ] Build PR berhasil; catatan diperbarui
+- [x] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
 ## Selesai (PR #10): tahap 6
