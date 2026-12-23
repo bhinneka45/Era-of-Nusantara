@@ -44,8 +44,8 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Isi ulang ladang dibuat otomatis; gabungkan PR #6 ke `main` | Selesai |
 | 2026-12-23 | Isi ulang ladang gratis; selama menunggu, warga tampak bekerja | Di `main` (PR #7), menunggu dicoba |
 | 2026-12-23 | Warga bekerja DI DALAM kebun, sawah, dan peternakan, bukan di luar | Di `main` (PR #7), menunggu dicoba |
-| 2026-12-23 | Cheat di Pengaturan, kata sandi 1234: sumber daya tak terbatas, tambah warga dan prajurit, bangun gratis | Dikerjakan, cabang `tahap-4e-cheat` |
-| 2026-12-23 | Catatan rilis: tampil di Pengaturan dan saat memeriksa pembaruan | Dikerjakan, cabang `tahap-4e-cheat` |
+| 2026-12-23 | Cheat di Pengaturan, kata sandi 1234: sumber daya tak terbatas, tambah warga dan prajurit, bangun gratis | Di `main` (PR #8), menunggu dicoba |
+| 2026-12-23 | Catatan rilis: tampil di Pengaturan dan saat memeriksa pembaruan | Di `main` (PR #8), menunggu dicoba |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

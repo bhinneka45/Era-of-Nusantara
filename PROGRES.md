@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-23
 
 ## Status sekarang
-**Tahap 1 sampai 4 dan 4b sampai 4d ada di `main`** (PR #7; rilis `uji` build 43). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4d **belum**.
+**Tahap 1 sampai 4 dan 4b sampai 4e ada di `main`** (PR #8; rilis `uji` build 46). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4e **belum**.
 
 Berikutnya: tahap 5 (lawan komputer). Rencananya ada di bawah, dicatat sesi lain untuk cabang `tahap-5-lawan`; per 2026-12-23 cabang itu belum ada di GitHub. Periksa dulu sebelum memulai.
 
@@ -165,15 +165,16 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-l
 - [x] Digabung ke `main`
 - [ ] Dicoba di HP oleh pemilik
 
-## Sedang dikerjakan: cheat dan catatan rilis (tahap 4e)
-Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-cheat`.
+## Selesai (PR #8): cheat dan catatan rilis (tahap 4e)
+Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-cheat` (sudah digabung).
 
 - Pengaturan, tombol Cheat (sandi 1234, atas permintaan pemilik): saklar sumber tak terbatas dan bangun gratis; tombol +5 warga dan +5 prajurit (melewati batas rumah, maksimum 100 unit).
 - `app/src/main/assets/catatan_rilis.txt`: dibawa di APK dan diterbitkan sebagai `catatan.txt` di rilis.
 - [x] `inti/` dan uji
 - [x] `app/` dan workflow
 - [x] Build PR berhasil (PR #8); catatan diperbarui
-- [ ] Digabung ke `main` (menunggu persetujuan pemilik)
+- [x] Digabung ke `main`; `catatan.txt` terbit di rilis
+- [ ] Dicoba di HP oleh pemilik
 
 ## Rencana
 
@@ -247,6 +248,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-23** (Claude Sonnet 5.6): Tahap 4e digabung ke `main` (PR #8), rilis `uji` build 46. 56 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 4d digabung ke `main` (PR #7), rilis `uji` build 43. 52 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Revisi 4c digabung ke `main` (PR #6), rilis `uji` build 40. 52 uji `inti` lulus. Belum dicoba di HP. Angka 4b di bagian bawah yang soal waktu tumbuh dan gunung sudah diganti oleh 4c.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 4b digabung ke `main` (PR #5), rilis `uji` build 35. 50 uji `inti` lulus. Belum dicoba di HP.
