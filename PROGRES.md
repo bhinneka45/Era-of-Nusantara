@@ -12,6 +12,8 @@ Terakhir diperbarui: 2026-12-23
 Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
 Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.
 
+Status: 6b dan 6c selesai di cabang, build PR berhasil (run 55). Menunggu persetujuan pemilik untuk digabung, lalu dicoba di HP.
+
 ## Sedang dikerjakan: tahap 6a (menu dan simpan game)
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
 - [x] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
