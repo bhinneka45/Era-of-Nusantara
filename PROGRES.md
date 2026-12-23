@@ -11,6 +11,8 @@ Terakhir diperbarui: 2026-12-24
 
 **Suara asli** (rekaman asli, musik per kerajaan, bunyi ternak) ada di `main` (PR #12, disetujui pemilik 2026-12-24); menunggu dicoba di HP.
 
+**Sedang dikerjakan: ganti musik Sriwijaya** (bernuansa Melayu Sumatera, bukan gamelan), cabang `musik-sriwijaya`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya menyentuh suara; musik Melayu tetap.
+
 Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
 Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.
 
