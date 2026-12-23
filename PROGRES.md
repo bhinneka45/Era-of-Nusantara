@@ -11,7 +11,7 @@ Terakhir diperbarui: 2026-12-23
 
 ## Sedang dikerjakan: tahap 6a (menu dan simpan game)
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
-- [ ] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
+- [x] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
 - [ ] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
@@ -255,9 +255,10 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 ## Keterbatasan yang diketahui
 - AI belum bisa menjalankan tampilan di HP atau emulator; pengujian tampilan dilakukan pemilik.
 - Garis pantai disederhanakan; pulau kecil banyak yang tidak ada.
-- Belum ada simpan game (hanya posisi kamera saat aplikasi dibuat ulang).
+- Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-23** (Claude Sonnet 5.6): Tahap 6a di cabang `tahap-6a-simpan-menu`: simpan otomatis (tiap 60 detik dan saat aplikasi ditinggalkan), tombol "Lanjutkan permainan", menu jeda, sisa waktu tunas tersimpan. 65 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 4e digabung ke `main` (PR #8), rilis `uji` build 46. 56 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Tahap 4d digabung ke `main` (PR #7), rilis `uji` build 43. 52 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Revisi 4c digabung ke `main` (PR #6), rilis `uji` build 40. 52 uji `inti` lulus. Belum dicoba di HP. Angka 4b di bagian bawah yang soal waktu tumbuh dan gunung sudah diganti oleh 4c.

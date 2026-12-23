@@ -40,6 +40,7 @@ class TampilanWilayah(
     context: Context,
     private val gambar: Gambar,
     pilihan: Int,
+    private val menu: () -> Unit,
     private val keluar: () -> Unit,
     private val mainLagi: () -> Unit,
 ) : View(context) {
@@ -75,7 +76,7 @@ class TampilanWilayah(
     private var atasAman = 0f
     private var pesan = "Ketuk warga, atau tahan lalu seret untuk memilih banyak"
 
-    private val namaTombol = listOf("Semua", "Blok", "Batal", "Peta")
+    private val namaTombol = listOf("Semua", "Blok", "Batal", "Menu")
     private val tombol = List(namaTombol.size) { RectF() }
 
     /** Tombol baris atas, isinya mengikuti yang sedang dipilih. */
@@ -107,8 +108,20 @@ class TampilanWilayah(
         }
     }
 
+    /** Permainan berhenti selama menu terbuka. */
+    var dijeda = false
+        set(nilai) {
+            field = nilai
+            if (nilai) hentikanGerak() else mulaiGerak()
+        }
+
+    fun beriTahu(teks: String) {
+        pesan = teks
+        invalidate()
+    }
+
     private fun mulaiGerak() {
-        if (berputar || !isAttachedToWindow || windowVisibility != VISIBLE || !permainan.adaKegiatan) return
+        if (dijeda || berputar || !isAttachedToWindow || windowVisibility != VISIBLE || !permainan.adaKegiatan) return
         berputar = true
         waktu = 0L
         Choreographer.getInstance().postFrameCallback(putaran)
@@ -272,7 +285,7 @@ class TampilanWilayah(
                         pesan = if (modeBlok) "Mode Blok: seret satu jari untuk memilih" else "Mode Blok mati"
                     }
                     2 -> { bersihkan(); permainan.batalPilih(); pesan = "Pilihan dibatalkan" }
-                    3 -> keluar()
+                    3 -> menu()
                 }
             }
             Sentuhan.TUNGGU -> ketuk(x, y)

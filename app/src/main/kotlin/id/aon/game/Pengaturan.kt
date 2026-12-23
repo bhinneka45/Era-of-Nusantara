@@ -159,7 +159,7 @@ class Pengaturan(private val layar: Activity, private val permainan: () -> Perma
     }) { (rilis, baru) ->
         if (Pembaruan.adaBaru(terpasang, rilis)) {
             tulis(
-                "Tersedia build $rilis.\nAplikasi akan ditutup saat dipasang, dan permainan yang sedang berjalan hilang." +
+                "Tersedia build $rilis.\nAplikasi akan ditutup saat dipasang, tetapi permainanmu disimpan dan bisa dilanjutkan." +
                     (baru?.let { "\n\n$it" } ?: ""),
             )
             tombol("Unduh dan pasang") { unduh() }
