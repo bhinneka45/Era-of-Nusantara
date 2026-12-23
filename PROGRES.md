@@ -7,7 +7,10 @@ Terakhir diperbarui: 2026-12-23
 
 **Tahap 5, animasi tempur, dan arsip rilis per build ada di `main`** (PR #9), sudah dites pemilik (laporan 2026-12-23). Tiap build di `main` kini diarsipkan sebagai rilis `build-N`.
 
-**Sedang dikerjakan: tahap 6a (menu dan simpan game)** di cabang `tahap-6a-simpan-menu`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Agent lain: jangan mengerjakan 6a dan jangan mengubah `inti/` atau `app/` sampai cabang ini digabung.
+**Sedang dikerjakan: tahap 6a, 6b (suara), dan 6c (naik zaman)** di cabang `tahap-6a-simpan-menu` (PR #10), sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Agent lain: jangan mengerjakan tahap 6 dan jangan mengubah `inti/` atau `app/` sampai cabang ini digabung.
+
+Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
+Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.
 
 ## Sedang dikerjakan: tahap 6a (menu dan simpan game)
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
