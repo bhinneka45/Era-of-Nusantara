@@ -3,7 +3,7 @@ package id.aon.inti
 enum class Medan { LAUT, PANTAI, DATARAN, HUTAN, GUNUNG, SUNGAI }
 
 /** Sumber daya; [isi] = jumlah awal di satu petak, [tumbuh] = detik untuk tumbuh lagi (0 = tidak). */
-enum class Sumber(val isi: Int, val tumbuh: Float = 0f) { KAYU(60, 150f), MAKANAN(150, 90f), EMAS(400), BATU(300) }
+enum class Sumber(val isi: Int, val tumbuh: Float = 0f) { KAYU(60, 420f), MAKANAN(150, 420f), EMAS(400), BATU(300) }
 
 /** Gunung berurat emas berkelompok; gunung lain berisi batu. */
 fun gunungEmas(x: Int, y: Int) = Peta.acak(x / 3 + 91, y / 3 + 17) % 100 < 25
@@ -75,15 +75,15 @@ class Peta(
         }
     }
 
-    fun sisaDi(x: Int, y: Int): Int = sumberDi(x, y)?.let { sisa[y * lebar + x] ?: it.isi } ?: 0
-
-    /** Emas dan batu di gunung tidak pernah habis. */
-    fun takHabis(x: Int, y: Int) = medan(x, y) == Medan.GUNUNG && sumberDi(x, y) != null &&
-        endapan[y * lebar + x] == null
+    fun sisaDi(x: Int, y: Int): Int {
+        val s = sumberDi(x, y) ?: return 0
+        val i = y * lebar + x
+        // Urat di gunung jauh lebih banyak isinya daripada tambang di tanah datar.
+        return sisa[i] ?: if (petak[i] == Medan.GUNUNG && endapan[i] == null) ISI_GUNUNG else s.isi
+    }
 
     /** Ambil satu satuan. Petak yang habis menjadi tanah kosong. */
     fun ambil(x: Int, y: Int): Boolean {
-        if (takHabis(x, y)) return true
         val n = sisaDi(x, y)
         if (n <= 0) return false
         aturSisa(y * lebar + x, n - 1)
@@ -136,6 +136,7 @@ class Peta(
 
     companion object {
         private const val JEDA_TUNAS = 5f
+        const val ISI_GUNUNG = 2500
         private const val BARAT = 94f
         private const val UTARA = 7f
         private const val DERAJAT_PER_PETAK = 0.25f

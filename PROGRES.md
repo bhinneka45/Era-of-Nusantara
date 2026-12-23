@@ -145,10 +145,10 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-r
 
 - Tunas semak dan pohon: 420 detik.
 - Petak gunung (emas, batu): 2500, lalu habis dan terbuka jadi dataran.
-- Ladang punya persediaan (kebun 80, sawah 150, peternakan 250). Kosong: ketuk dengan warga terpilih untuk mengisi ulang (setengah biaya kayu, warga bekerja dulu), lalu panen lagi.
-- [ ] `inti/` dan uji
-- [ ] Sprite ladang kosong
-- [ ] `app/`
+- Ladang punya persediaan (kebun 200, sawah 350, peternakan 500). Kosong: ketuk dengan warga terpilih untuk mengisi ulang (setengah biaya kayu, warga bekerja dulu), lalu panen lagi.
+- [x] `inti/` dan uji
+- [x] Sprite ladang kosong
+- [x] `app/`
 - [ ] Build PR berhasil; catatan diperbarui
 
 ## Rencana

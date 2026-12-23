@@ -1090,6 +1090,9 @@ tunas 70 82
 kebun 180 130
 sawah 180 130
 peternakan 180 170
+kebun_kosong 180 130
+sawah_kosong 180 130
+peternakan_kosong 180 170
 emas 70 82
 batu 70 82
 rumah_sriwijaya_0 142 215

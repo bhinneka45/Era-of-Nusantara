@@ -373,14 +373,14 @@ def pagar(m, r, z=0.24, celah=None):
                  ((r, -r), (r, -r / 3)), ((r, r / 3), (r, r))):
         m.batang((*a, z * 0.75), (*b, z * 0.75), 0.016, kayu)
 
-def kebun():
-    """Bedengan sayur berpagar (3 x 3 petak)."""
+def kebun(isi=True):
+    """Bedengan sayur berpagar (3 x 3 petak); isi=False: sudah dipanen habis."""
     acak = random.Random(60)
     m = Model()
     m.kotak(-1.3, -1.3, 0, 1.3, 1.3, 0.03, (150, 114, 76))
     for i, y in enumerate((-0.85, -0.28, 0.28, 0.85)):
         m.kotak(-1.05, y - 0.17, 0.03, 1.05, y + 0.17, 0.11, (112, 78, 50))
-        for k in range(7):
+        for k in range(7 if isi else 0):
             x = -0.9 + k * 0.3 + acak.uniform(-0.04, 0.04)
             if i % 2 == 0:     # sayur daun
                 m.bola(x, y, 0.17, 0.12, 0.12, 0.09, (86, 158, 58), 8, 5)
@@ -392,8 +392,8 @@ def kebun():
     pagar(m, 1.25)
     return m
 
-def sawah():
-    """Petak padi berair dengan pematang (3 x 3 petak)."""
+def sawah(isi=True):
+    """Petak padi berair dengan pematang (3 x 3 petak); isi=False: sudah dituai."""
     acak = random.Random(61)
     m = Model()
     m.kotak(-1.35, -1.35, 0, 1.35, 1.35, 0.03, (132, 104, 68))
@@ -401,7 +401,7 @@ def sawah():
         for y0, y1 in ((-1.25, -0.06), (0.06, 1.25)):
             m.kotak(x0, y0, 0.03, x1, y1, 0.045, (96, 146, 160))
             warna = (214, 188, 76) if x0 < 0 and y0 < 0 else (112, 176, 60)
-            for i in range(5):
+            for i in range(5 if isi else 0):
                 for k in range(5):
                     x = x0 + 0.14 + i * 0.23 + acak.uniform(-0.03, 0.03)
                     y = y0 + 0.14 + k * 0.23 + acak.uniform(-0.03, 0.03)
@@ -411,8 +411,8 @@ def sawah():
         m.batang((-1.3, a, 0.05), (1.3, a, 0.05), 0.055, (150, 118, 78))
     return m
 
-def peternakan():
-    """Kandang berpagar dengan teduhan, dua kerbau, dan ayam (3 x 3 petak)."""
+def peternakan(isi=True):
+    """Kandang berpagar dengan teduhan, kerbau, dan ayam; isi=False: kandang kosong."""
     m = Model()
     m.kotak(-1.3, -1.3, 0, 1.3, 1.3, 0.03, (166, 134, 88))
     kayu = (112, 78, 46)
@@ -420,8 +420,9 @@ def peternakan():
         for y in (-1.15, -0.45):
             m.batang((x, y, 0), (x, y, 0.75), 0.05, kayu)
     atap_pelana(m, -1.18, -1.18, -0.22, -0.42, 0.75, 0.35, (176, 142, 72))
-    m.bola(-0.7, -0.8, 0.14, 0.26, 0.2, 0.15, (206, 176, 84), 9, 6)   # jerami
-    for x, y, arah in ((0.35, -0.35, 1), (-0.35, 0.5, -1)):
+    if isi:
+      m.bola(-0.7, -0.8, 0.14, 0.26, 0.2, 0.15, (206, 176, 84), 9, 6)   # jerami
+    for x, y, arah in ((0.35, -0.35, 1), (-0.35, 0.5, -1)) if isi else ():
         kulit, gelap = (108, 100, 104), (58, 52, 56)
         for dx in (-0.2, 0.2):
             for dy in (-0.1, 0.1):
@@ -430,7 +431,7 @@ def peternakan():
         m.bola(x + 0.36 * arah, y, 0.45, 0.15, 0.13, 0.13, kulit, 9, 6)
         for sisi in (-1, 1):   # tanduk
             m.batang((x + 0.36 * arah, y + 0.1 * sisi, 0.54), (x + 0.3 * arah, y + 0.3 * sisi, 0.6), 0.022, (226, 214, 184))
-    for x, y in ((0.75, 0.55), (0.55, 0.85), (0.95, 0.2)):   # ayam
+    for x, y in ((0.75, 0.55), (0.55, 0.85), (0.95, 0.2)) if isi else ():   # ayam
         m.bola(x, y, 0.1, 0.09, 0.07, 0.07, (236, 230, 214), 8, 5)
         m.bola(x + 0.08, y, 0.17, 0.045, 0.045, 0.045, (236, 230, 214), 7, 4)
         m.bola(x + 0.08, y, 0.22, 0.02, 0.02, 0.025, (200, 46, 40), 5, 3)
@@ -730,6 +731,9 @@ def main():
     simpan('kebun', kebun(), 360, 260, 180, 130)
     simpan('sawah', sawah(), 360, 260, 180, 130)
     simpan('peternakan', peternakan(), 360, 300, 180, 170, bayang=0.6)
+    simpan('kebun_kosong', kebun(False), 360, 260, 180, 130)
+    simpan('sawah_kosong', sawah(False), 360, 260, 180, 130)
+    simpan('peternakan_kosong', peternakan(False), 360, 300, 180, 170, bayang=0.6)
     simpan('emas', bongkah(random.Random(41), (128, 108, 82), (255, 208, 52)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=5)
     simpan('batu', bongkah(random.Random(42), (156, 158, 162)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=6)
     simpan('rumah_sriwijaya_0', rumah_sriwijaya((150, 92, 50)), 300, 290, 142, 215, bayang=1.7)

@@ -104,7 +104,7 @@ class SumberTest {
         assertTrue(kotlin.math.hypot(a.x - b.x, a.y - b.y) > 45f)
     }
 
-    @Test fun gunungBisaDitambangDanTidakHabis() {
+    @Test fun gunungBisaDitambangDanTerbuka() {
         val p = baru()
         val peta = p.peta
         // Petak gunung yang punya tetangga terbuka.
@@ -112,9 +112,12 @@ class SumberTest {
             .first { (x, y) -> peta.medan(x, y) == Medan.GUNUNG && peta.bisaDilalui(x - 1, y) }
         val jenis = peta.sumberDi(x, y)!!
         assertTrue(jenis == Sumber.BATU || jenis == Sumber.EMAS)
-        repeat(jenis.isi + 1) { assertTrue(peta.ambil(x, y)) }
-        assertEquals(Medan.GUNUNG, peta.medan(x, y))
+        assertEquals(2500, peta.sisaDi(x, y))
+        repeat(2499) { peta.ambil(x, y) }
         assertTrue(!peta.bisaDilalui(x, y))
+        peta.ambil(x, y)
+        assertTrue(peta.bisaDilalui(x, y))
+        assertEquals(Medan.DATARAN, peta.medan(x, y))
     }
 
     @Test fun menaruhButuhWaktuSebelumMasukStok() {
