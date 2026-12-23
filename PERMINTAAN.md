@@ -46,6 +46,8 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Warga bekerja DI DALAM kebun, sawah, dan peternakan, bukan di luar | Di `main` (PR #7), menunggu dicoba |
 | 2026-12-23 | Cheat di Pengaturan, kata sandi 1234: sumber daya tak terbatas, tambah warga dan prajurit, bangun gratis | Di `main` (PR #8), menunggu dicoba |
 | 2026-12-23 | Catatan rilis: tampil di Pengaturan dan saat memeriksa pembaruan | Di `main` (PR #8), menunggu dicoba |
+| 2026-12-23 | Lanjutkan tahap 5 di sesi ini; pastikan tidak bentrok dengan pekerjaan akun AI lain | Dikerjakan, cabang `tahap-5-lawan` |
+| 2026-12-23 | Animasi pertempuran harus mulus (smooth) | Dikerjakan, cabang `tahap-5-lawan` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

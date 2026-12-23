@@ -5,7 +5,7 @@ Terakhir diperbarui: 2026-12-23
 ## Status sekarang
 **Tahap 1 sampai 4 dan 4b sampai 4e ada di `main`** (PR #8; rilis `uji` build 46). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4e **belum**.
 
-Berikutnya: tahap 5 (lawan komputer). Rencananya ada di bawah, dicatat sesi lain untuk cabang `tahap-5-lawan`; per 2026-12-23 cabang itu belum ada di GitHub. Periksa dulu sebelum memulai.
+**SEDANG DIKERJAKAN (mulai 2026-12-23 10.14 WIB): tahap 5 dan animasi tempur yang mulus, di cabang `tahap-5-lawan`, oleh sesi `session_01HjhGdTpkzErcG5YYHCnT59`.** Akun atau sesi lain: jangan mengerjakan tahap 5 dan jangan mengubah `inti/`, `app/`, atau `tools/` sampai cabang ini digabung, kecuali pemilik yang meminta; kalau terpaksa, kabari lewat catatan di sini.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
