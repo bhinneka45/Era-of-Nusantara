@@ -5,7 +5,7 @@ Terakhir diperbarui: 2026-12-23
 ## Status sekarang
 **Tahap 1 sampai 4 dan 4b sampai 4e ada di `main`** (PR #8; rilis `uji` build 46). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4e **belum**.
 
-**SEDANG DIKERJAKAN: tahap 5 dan animasi tempur, cabang `tahap-5-lawan`.** Diambil alih 2026-12-23 10.24 WIB oleh sesi `session_01LWUWLYgSe3X1puSGNN3BBs` atas perintah pemilik (token sesi `01HjhGdT...` habis). Sesi lain: jangan mengubah `inti/`, `app/`, atau `tools/` sampai cabang ini digabung.
+**Tahap 5, animasi tempur, dan arsip rilis per build ada di `main`** (PR #9), belum dicoba pemilik. Tiap build di `main` kini diarsipkan sebagai rilis `build-N`. Tidak ada cabang yang sedang dikerjakan.
 
 APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
@@ -120,10 +120,10 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-la
 - Menang bila candi lawan roboh, kalah bila candi sendiri roboh.
 - Pemain memilih Sriwijaya atau Melayu; lawannya yang satu lagi.
 - Pohon dan semak tumbuh lagi: **diambil alih tahap 4b** (akan masuk `main`), jangan dikerjakan ulang. Gabungkan `main` ke cabang tahap 5 sebelum menyentuh `inti/`.
-- [ ] `inti/`: dua pihak setara, komputer, menang/kalah, tumbuh kembali, simpan/pulihkan, uji (tumbuh kembali: lihat 4b)
-- [ ] Sprite: animasi kerja Melayu, lumbung dan barak Melayu
-- [ ] `app/`: pilih kerajaan, layar menang/kalah, gambar kedua pihak
-- [ ] Build PR berhasil; catatan diperbarui
+- [x] `inti/`: dua pihak setara, komputer, menang/kalah, pengejaran tidak tersentak, simpan/pulihkan, 62 uji lulus
+- [x] Sprite: animasi kerja Melayu, lumbung dan barak Melayu, tempur 12 bingkai, jatuh
+- [x] `app/`: pilih kerajaan, layar menang/kalah, gambar kedua pihak, peringatan diserang, kilatan kena pukul; komputer berhenti saat aplikasi tidak tampak
+- [x] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
 ## Selesai (PR #5): tumbuh ulang dan pangan (tahap 4b)
