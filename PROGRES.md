@@ -23,14 +23,21 @@ Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap z
 
 Status: 6a sampai 6c selesai, build PR berhasil (run 55). Digabung atas persetujuan pemilik; menunggu dicoba di HP.
 
-## Menunggu persetujuan: tahap 9 (ladang lebih hidup dan tahap pembangunan)
+## Sedang dikerjakan: tahap 10 (kandang ayam dan kandang domba)
+Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-10-kandang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Menyentuh suara hanya untuk bunyi kandang (atas permintaan pemilik).
+- [ ] Tombol Peternakan membuka pilihan: Kandang Kerbau, Kandang Ayam, Kandang Domba
+- [ ] Kandang ayam dan domba: bangunan terpisah, berpagar dan berpintu
+- [ ] Ayam dan domba bergerak dan beranimasi
+- [ ] Suara terpisah: kerbau (lenguhan), ayam, domba
+
+## Selesai (PR #18): tahap 9 (ladang lebih hidup dan tahap pembangunan)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-9-ladang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara.
 - [x] Sawah lebih realistis (petak tak seragam, pematang, air berlumpur, rumpun padi beberapa umur)
 - [x] Kebun didesain ulang; berpagar dengan pintu terbuka, warga keluar masuk lewat pintu (aturan jalur di `inti/`)
 - [x] Peternakan didesain ulang; berpintu, hanya kerbau (ayam dihapus), kerbau bergerak dan beranimasi
 - [x] Pembangunan tampil dalam 3 tahap
 
-Uji lokal inti 75 lulus. Build dicek lewat CI pada PR; jangan digabung sebelum pemilik setuju.
+Uji lokal inti 75 lulus. Build dicek lewat CI pada PR; digabung atas persetujuan pemilik; menunggu dicoba.
 
 ## Selesai (PR #11): tahap 7 (minimap, air, tingkat kesulitan, peta Nusantara)
 Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara (dipegang sesi `01HjhGdT`, cabang `suara-asli`). Digabung atas persetujuan pemilik; menunggu dicoba.
