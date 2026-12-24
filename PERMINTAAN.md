@@ -75,6 +75,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Menu bangun memakai gambar ikon dan nama (bukan tulisan biaya); ketuk ikon memunculkan manfaat dan biaya; sesudah selesai langsung push ke `main` tanpa menunggu konfirmasi | Di `main` (PR #22), menunggu dicoba |
 | 2026-12-24 | Tata antarmuka sebagai spesialis UI/UX game: Pengaturan di layar awal dan dalam permainan disamakan (termasuk cheat; pembaruan hanya di awal), menu bangun diperkecil, bar sumber daya dirapikan, penanda lama permainan, penanda kekuatan kerajaan sendiri dan lawan | Selesai di `main` (PR #24) |
 | 2026-12-24 | Tata ulang `README.md` dan buat website resmi dengan tombol unduh APK dari GitHub Releases serta penjelasan lengkap tentang gim | Selesai di `main` (`README.md`, `situs/`, `.github/workflows/pages.yml`) |
+| 2026-12-24 | Siang dan malam. Siang hewan keluar kandang (selalu ada satu di dalam); malam digiring masuk oleh warga yang membawa tongkat gembala. Warga tidak terhenti mengambil makanan walau ada hewan di luar. Yang dibawa: telur dari kandang ayam, daging dari kerbau dan domba. Tanpa teks "Ayo masuk": cukup diilustrasikan. Sisanya menyusul | Dikerjakan di cabang `tahap-13-siang-malam` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

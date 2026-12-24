@@ -10,6 +10,13 @@ Terakhir diperbarui: 2026-12-24
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
+## Sedang dikerjakan: tahap 13 (siang dan malam)
+Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-13-siang-malam`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
+- [ ] Siklus siang dan malam
+- [ ] Siang hewan keluar (satu tetap di dalam); malam warga bertongkat menggiring masuk
+- [ ] Warga tidak tertahan mengambil hasil saat hewan di luar
+- [ ] Muatan telur dan daging
+
 ## Selesai: penataan README dan website resmi
 Ditulis 2026-12-24. **Cabang:** `main` (tidak menyentuh kode game `inti/`, `app/`, atau workflow APK).
 - [x] Tata ulang `README.md` agar lengkap, rapi, dan mudah dibaca pemain maupun pengembang
