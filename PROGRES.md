@@ -10,8 +10,14 @@ Terakhir diperbarui: 2026-12-24
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
-## Tahap 12: penataan antarmuka (menunggu persetujuan gabung)
-Cabang `tahap-12-antarmuka`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. AI lain mohon tidak menyentuh tampilan sampai ini selesai.
+## Sedang dikerjakan: penataan README dan website resmi
+Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `main` (tidak menyentuh kode game `inti/`, `app/`, atau workflow APK).
+- [ ] Tata ulang `README.md` agar lengkap, rapi, dan mudah dibaca pemain maupun pengembang
+- [ ] Buat website statis di `situs/` dengan tombol unduh APK langsung dari GitHub Releases (`uji`), catatan rilis otomatis, dan penjelasan lengkap gim
+- [ ] Tambahkan workflow `.github/workflows/pages.yml` untuk menerbitkan `situs/` ke GitHub Pages
+
+## Selesai (PR #24): tahap 12 (penataan antarmuka)
+Cabang `tahap-12-antarmuka`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
 - [x] Satu panel Pengaturan untuk layar awal dan dalam permainan (audio dan cheat di keduanya, pembaruan hanya di layar awal); gaya dialog diseragamkan
 - [x] Bar sumber daya ringkas berikon, menu bangun kecil satu baris, tombol dan minimap lebih ringkas
 - [x] Penanda lama permainan

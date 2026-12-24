@@ -73,7 +73,8 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Laporan tes: agak lag saat zoom out | PR #23 sudah dicoba: masih lag, terutama saat digeser dalam keadaan zoom out. Ditunda, dibahas nanti |
 | 2026-12-24 | Revisi tahap 11: pintu kandang tidak boleh buka-tutup sendiri; wargalah yang membuka dan menutup, kadang ditinggalkan terbuka, kadang tertutup | Di `main` (PR #22), menunggu dicoba |
 | 2026-12-24 | Menu bangun memakai gambar ikon dan nama (bukan tulisan biaya); ketuk ikon memunculkan manfaat dan biaya; sesudah selesai langsung push ke `main` tanpa menunggu konfirmasi | Di `main` (PR #22), menunggu dicoba |
-| 2026-12-24 | Tata antarmuka sebagai spesialis UI/UX game: Pengaturan di layar awal dan dalam permainan disamakan (termasuk cheat; pembaruan hanya di awal), menu bangun diperkecil, bar sumber daya dirapikan, penanda lama permainan, penanda kekuatan kerajaan sendiri dan lawan | Selesai di cabang `tahap-12-antarmuka`, menunggu persetujuan gabung |
+| 2026-12-24 | Tata antarmuka sebagai spesialis UI/UX game: Pengaturan di layar awal dan dalam permainan disamakan (termasuk cheat; pembaruan hanya di awal), menu bangun diperkecil, bar sumber daya dirapikan, penanda lama permainan, penanda kekuatan kerajaan sendiri dan lawan | Selesai di `main` (PR #24) |
+| 2026-12-24 | Tata ulang `README.md` dan buat website resmi dengan tombol unduh APK dari GitHub Releases serta penjelasan lengkap tentang gim | Dikerjakan di `main` (`situs/` + workflow Pages) |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
