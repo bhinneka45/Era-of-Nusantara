@@ -10,12 +10,12 @@ Terakhir diperbarui: 2026-12-24
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
-## Sedang dikerjakan: tahap 12, penataan antarmuka
+## Tahap 12: penataan antarmuka (menunggu persetujuan gabung)
 Cabang `tahap-12-antarmuka`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. AI lain mohon tidak menyentuh tampilan sampai ini selesai.
-- [ ] Satu panel Pengaturan untuk layar awal dan dalam permainan (audio dan cheat di keduanya, pembaruan hanya di layar awal); gaya dialog diseragamkan
-- [ ] Bar sumber daya ringkas berikon, menu bangun kecil satu baris, tombol dan minimap lebih ringkas
-- [ ] Penanda lama permainan
-- [ ] Penanda kekuatan kedua kerajaan (hitungan di `inti/` dengan uji)
+- [x] Satu panel Pengaturan untuk layar awal dan dalam permainan (audio dan cheat di keduanya, pembaruan hanya di layar awal); gaya dialog diseragamkan
+- [x] Bar sumber daya ringkas berikon, menu bangun kecil satu baris, tombol dan minimap lebih ringkas
+- [x] Penanda lama permainan
+- [x] Penanda kekuatan kedua kerajaan (hitungan di `inti/` dengan uji)
 
 ## PR #23: lag saat zoom out, belum beres (ditunda)
 Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggambar.
@@ -322,6 +322,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-24** (Claude Sonnet 5.6): Tahap 12 di cabang `tahap-12-antarmuka`: `Gaya`, `Hud`, `Panel` baru; Pengaturan disatukan; menu bangun satu baris; lama permainan dan `Permainan.kekuatan` (unit: (nyawa + daya x 5) / 5, bangunan jadi: ketahanan / 50, zaman: 50). Tata letak hanya dicek lewat gambar tiruan di komputer; belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Perbaikan lag zoom out di cabang `lag-zoom`: sprite digambar sebatas bagian berisi, tanah meminjam potongan lama saat zoom berganti. Digabung ke `main` atas persetujuan pemilik; belum diukur atau dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Mencatat hasil tes pemilik (build 80): 15 butir oke, lag saat zoom out. Entri lama yang menyebut "belum dicoba di HP" adalah keadaan saat ditulis.
 - **2026-12-24** (Claude Sonnet 5.6): Logo baru (usulan 1, Jung Sriwijaya): ikon adaptif dan lambang di layar utama (`tools/buat_logo.py`), disetujui pemilik, di `main` (PR #20). Belum dicoba di HP.

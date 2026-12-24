@@ -24,6 +24,8 @@ import id.aon.inti.KameraIso
 import id.aon.inti.Pintu
 import id.aon.inti.Ternak
 import id.aon.inti.Kesulitan
+import id.aon.inti.MUSUH
+import id.aon.inti.lamaMain
 import id.aon.inti.Medan
 import id.aon.inti.PEMAIN
 import id.aon.inti.Permainan
@@ -85,9 +87,15 @@ class TampilanWilayah(
     private var kameraAwal: FloatArray? = null
     private var waktu = 0L
     private var atasAman = 0f
+    private var pesanSejak = SystemClock.uptimeMillis()
     private var pesan = "Ketuk warga, atau tahan lalu seret untuk memilih banyak"
+        set(nilai) {
+            field = nilai
+            pesanSejak = SystemClock.uptimeMillis()
+        }
 
-    private val namaTombol = listOf("Semua", "Blok", "Batal", "Menu")
+    private val hud = Hud(dp, lukis)
+    private val namaTombol = listOf("Semua", "Blok", "Batal")
     private val tombol = List(namaTombol.size) { RectF() }
 
     /** Tombol baris atas, isinya mengikuti yang sedang dipilih. */
@@ -263,7 +271,8 @@ class TampilanWilayah(
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 awalX = e.x; awalY = e.y; kiniX = e.x; kiniY = e.y
-                val t = tombol.indexOfFirst { it.contains(e.x, e.y) }
+                val t = if (hud.tombolMenu.contains(e.x, e.y)) namaTombol.size
+                else tombol.indexOfFirst { it.contains(e.x, e.y) }
                 aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) }
                 if (t < 0 && aksiDitekan == null && minimap.kotak.contains(e.x, e.y)) {
                     sentuhan = Sentuhan.MINIMAP
@@ -334,6 +343,8 @@ class TampilanWilayah(
                 val a = aksiDitekan
                 if (a != null) {
                     if (a.kotak.contains(x, y)) a.jalankan()
+                } else if (hud.tombolMenu.contains(x, y) && hud.tombolMenu.contains(awalX, awalY)) {
+                    menu()
                 } else when (tombol.indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }) {
                     0 -> { bersihkan(); permainan.pilihSemua(); pesanPilihan() }
                     1 -> {
@@ -341,7 +352,6 @@ class TampilanWilayah(
                         pesan = if (modeBlok) "Mode Blok: seret satu jari untuk memilih" else "Mode Blok mati"
                     }
                     2 -> { bersihkan(); permainan.batalPilih(); pesan = "Pilihan dibatalkan" }
-                    3 -> menu()
                 }
             }
             Sentuhan.TUNGGU -> ketuk(x, y)
@@ -411,6 +421,8 @@ class TampilanWilayah(
             return
         }
         if (kartu.contains(x, y)) return
+        // Ketukan di bar atas tidak diteruskan ke peta.
+        if (y < hud.bawah && x >= hud.kiri && x <= hud.kanan) return
         val w = wargaDi(x, y)
         if (w != null) {
             gedungPilihan = null
@@ -580,7 +592,7 @@ class TampilanWilayah(
         }
         if (permainan.warga.none { it.terpilih && !it.prajurit }) { pilihKandang = false; return emptyList() }
         val daftar = JenisBangunan.values().filter { it != JenisBangunan.CANDI && (it.ternak != null) == pilihKandang }.map { j ->
-            Aksi(j.nama, "", permainan.alasanTidakBisaBangun(j) == null, ikon(j)) { pilihRencana(j) }
+            Aksi(j.nama.removePrefix("Kandang "), "", permainan.alasanTidakBisaBangun(j) == null, ikon(j)) { pilihRencana(j) }
         }
         return daftar + if (pilihKandang) Aksi("Kembali", "bangunan lain", true) { pilihKandang = false }
         else Aksi("Peternakan", "", true, ikonHewan(Ternak.KERBAU, 0f, 0f)) { pilihKandang = true; pesan = "Pilih kandang" }
@@ -666,16 +678,17 @@ class TampilanWilayah(
             c.drawCircle(kiniX, kiniY, 8 * dp, lukis.cat)
         }
 
-        lukis.kepala(c, atasAman, "${permainan.kerajaan.nama} · Zaman ${permainan.zaman.nama}", pesan)
-        gambarStok(c)
+        gambarAtas(c)
         val pemenang = permainan.hasil
         if (pemenang != null) {
             gambarHasil(c, pemenang == PEMAIN)
             return
         }
-        minimap.atur(width - 8 * dp, atasAman + 104 * dp)
+        // Di layar lebar minimap muat di samping bar; selain itu di bawah pesan.
+        val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 32 * dp
+        minimap.atur(width - 6 * dp, atasMini)
         minimap.gambar(c, kamera, width, height)
-        if (permainan.diserang > 0f) gambarPeringatan(c)
+        if (permainan.diserang > 0f) gambarPeringatan(c, atasMini)
         gambarTombol(c)
         gambarKartu(c)
     }
@@ -697,33 +710,21 @@ class TampilanWilayah(
             }
             baris.add(if (b.kosong) "Sekarang kosong: pilih warga, ketuk untuk mengisi" else "Sisa ${b.isi} makanan$pintu")
         }
-        val lebar = minOf(width - 16 * dp, 420 * dp)
-        val tinggi = (34 + baris.size * 18) * dp
-        val bawah = (aksi.minOfOrNull { it.kotak.top } ?: (height - 76 * dp)) - 8 * dp
+        val lebar = minOf(width - 16 * dp, 360 * dp)
+        val tinggi = (30 + baris.size * 16) * dp
+        val bawah = (aksi.minOfOrNull { it.kotak.top } ?: tombol[0].top) - 8 * dp
         kartu.set((width - lebar) / 2, bawah - tinggi, (width + lebar) / 2, bawah)
-        lukis.cat.color = Color.argb(225, 30, 22, 16)
-        c.drawRoundRect(kartu, 10 * dp, 10 * dp, lukis.cat)
-        lukis.tulisan.textSize = 15 * dp
-        lukis.tulisan.color = Color.rgb(255, 230, 120)
-        c.drawText(jenis.nama, kartu.centerX(), kartu.top + 21 * dp, lukis.tulisan)
-        lukis.tulisan.color = Color.WHITE
+        Gaya.panel(c, lukis.cat, kartu, 10 * dp, dp)
+        hud.tulis(c, jenis.nama, kartu.centerX(), kartu.top + 19 * dp, 14f, Gaya.EMAS, tebal = true)
         for ((i, isi) in baris.withIndex()) {
-            lukis.tulisan.textSize = 12 * dp
-            // Layar sempit: kecilkan agar muat.
-            val muat = lebar - 16 * dp
-            val w = lukis.tulisan.measureText(isi)
-            if (w > muat) lukis.tulisan.textSize = 12 * dp * muat / w
-            c.drawText(isi, kartu.centerX(), kartu.top + (40 + i * 18) * dp, lukis.tulisan)
+            hud.tulis(c, isi, kartu.centerX(), kartu.top + (36 + i * 16) * dp, 11f, Gaya.TEKS, lebar = lebar - 16 * dp)
         }
     }
 
-    private fun gambarPeringatan(c: Canvas) {
-        val atas = atasAman + 104 * dp
-        lukis.cat.color = Color.argb(210, 170, 40, 30)
-        c.drawRoundRect(8 * dp, atas, 148 * dp, atas + 28 * dp, 8 * dp, 8 * dp, lukis.cat)
-        lukis.tulisan.textSize = 14 * dp
-        lukis.tulisan.color = Color.WHITE
-        c.drawText("Kita diserang!", 78 * dp, atas + 19 * dp, lukis.tulisan)
+    private fun gambarPeringatan(c: Canvas, atas: Float) {
+        lukis.cat.color = Color.argb(225, 170, 40, 30)
+        c.drawRoundRect(6 * dp, atas, 126 * dp, atas + 26 * dp, 13 * dp, 13 * dp, lukis.cat)
+        hud.tulis(c, "Kita diserang!", 66 * dp, atas + 17 * dp, 12f, Color.WHITE, tebal = true)
     }
 
     private fun gambarHasil(c: Canvas, menang: Boolean) {
@@ -733,20 +734,18 @@ class TampilanWilayah(
         val y = height / 2f
         val setengah = minOf(width / 2f - 16 * dp, 160 * dp)
         catHasil.set(x - setengah, y - 90 * dp, x + setengah, y + 90 * dp)
-        lukis.cat.color = Color.argb(235, 30, 24, 20)
-        c.drawRoundRect(catHasil, 14 * dp, 14 * dp, lukis.cat)
+        Gaya.panel(c, lukis.cat, catHasil, 14 * dp, dp, Gaya.DASAR)
         lukis.tulisan.textSize = 28 * dp
         lukis.tulisan.color = if (menang) Color.rgb(233, 196, 106) else Color.rgb(235, 80, 60)
         c.drawText(if (menang) "MENANG!" else "KALAH", x, y - 42 * dp, lukis.tulisan)
         lukis.tulisan.textSize = 13 * dp
         lukis.tulisan.color = Color.WHITE
         val roboh = if (menang) permainan.kerajaanLawan.nama else permainan.kerajaan.nama
-        c.drawText("Candi $roboh telah roboh", x, y - 12 * dp, lukis.tulisan)
+        c.drawText("Candi $roboh telah roboh · ${lamaMain(permainan.waktu)}", x, y - 12 * dp, lukis.tulisan)
         tombolLagi.set(x - setengah + 16 * dp, y + 16 * dp, x - 6 * dp, y + 66 * dp)
         tombolKePeta.set(x + 6 * dp, y + 16 * dp, x + setengah - 16 * dp, y + 66 * dp)
         for ((t, judul) in listOf(tombolLagi to "Main lagi", tombolKePeta to "Ke peta")) {
-            lukis.cat.color = Color.rgb(150, 62, 40)
-            c.drawRoundRect(t, 10 * dp, 10 * dp, lukis.cat)
+            hud.gambarTombol(c, t, Gaya.UTAMA)
             lukis.tulisan.textSize = 14 * dp
             c.drawText(judul, t.centerX(), t.centerY() + 5 * dp, lukis.tulisan)
         }
@@ -1148,68 +1147,49 @@ class TampilanWilayah(
         c.drawBitmap(bitmap, isi, kotak, catGambar)
     }
 
-    private fun gambarStok(c: Canvas) {
-        val atas = atasAman + 62 * dp
-        lukis.cat.color = Color.argb(170, 0, 0, 0)
-        c.drawRect(0f, atas, width.toFloat(), atas + 36 * dp, lukis.cat)
-        val lebar = minOf(width.toFloat(), 460 * dp) / 5
-        val mulai = (width - lebar * 5) / 2
-        fun kolom(i: Int, nama: String, nilai: String) {
-            val x = mulai + lebar * (i + 0.5f)
-            lukis.tulisan.textSize = 11 * dp
-            lukis.tulisan.color = Color.rgb(200, 200, 200)
-            c.drawText(nama, x, atas + 14 * dp, lukis.tulisan)
-            lukis.tulisan.textSize = 14 * dp
-            lukis.tulisan.color = Color.WHITE
-            c.drawText(nilai, x, atas + 30 * dp, lukis.tulisan)
-        }
-        for ((i, s) in Sumber.values().withIndex()) kolom(i, namaSumber(s), if (permainan.sumberTakTerbatas) "∞" else permainan.stok(s).toString())
-        kolom(4, "Penduduk", "${permainan.penduduknya}/${permainan.kapasitas}")
+    private fun gambarAtas(c: Canvas) {
+        val stok = Sumber.values().map { if (permainan.sumberTakTerbatas) "∞" else permainan.stok(it).toString() } +
+            "${permainan.penduduknya}/${permainan.kapasitas}"
+        hud.gambarAtas(
+            c, width.toFloat(), atasAman,
+            Hud.Isi(
+                stok, lamaMain(permainan.waktu),
+                permainan.kerajaan.nama, permainan.zaman.nama, permainan.kekuatan(PEMAIN),
+                permainan.kerajaanLawan.nama, permainan.zamanLawan.nama, permainan.kekuatan(MUSUH),
+            ),
+        )
+        // Pesan memudar sesudah beberapa detik, kecuali selagi menaruh bangunan.
+        val umur = SystemClock.uptimeMillis() - pesanSejak
+        val pekat = if (rencana != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)
+        hud.gambarPesan(c, width.toFloat(), pesan, pekat)
     }
 
     private fun gambarTombol(c: Canvas) {
-        val celah = 8 * dp
-        val l = minOf((width - celah * 5) / 4, 100 * dp)
-        var x = (width - l * 4 - celah * 3) / 2
-        for (i in namaTombol.indices) {
-            val t = tombol[i]
-            t.set(x, height - 76 * dp, x + l, height - 28 * dp)
-            lukis.cat.color = if (i == 1 && modeBlok) Color.rgb(200, 85, 61) else Color.argb(200, 0, 0, 0)
-            c.drawRoundRect(t, 10 * dp, 10 * dp, lukis.cat)
-            lukis.tulisan.textSize = 14 * dp
-            lukis.tulisan.color = Color.WHITE
-            c.drawText(namaTombol[i], t.centerX(), t.centerY() + 5 * dp, lukis.tulisan)
-            x += l + celah
-        }
-
         // Saat tombol sedang ditekan, daftar lama dipertahankan supaya lepasnya kena tombol yang sama.
         if (sentuhan != Sentuhan.TOMBOL) aksi = susunAksi()
-        if (aksi.isEmpty()) return
-        // Paling banyak tiga per baris; baris berikutnya di atas.
-        val baris = aksi.chunked(3)
-        // Menu bangun bergambar lebih tinggi daripada tombol tulisan.
-        val tinggi = (if (aksi.any { it.ikon.isNotEmpty() }) 76 else 52) * dp
-        for ((i, a) in aksi.withIndex()) {
-            val isi = baris[i / 3].size
-            val la = minOf((width - celah * (isi + 1)) / isi, 150 * dp)
-            val xa = (width - la * isi - celah * (isi - 1)) / 2 + (i % 3) * (la + celah)
-            val atas = height - 84 * dp - tinggi - (baris.size - 1 - i / 3) * (tinggi + 6 * dp)
-            a.kotak.set(xa, atas, xa + la, atas + tinggi)
-            lukis.cat.color = if (a.aktif) Color.argb(230, 150, 62, 40) else Color.argb(200, 70, 70, 70)
-            c.drawRoundRect(a.kotak, 10 * dp, 10 * dp, lukis.cat)
-            lukis.tulisan.color = Color.WHITE
-            if (a.ikon.isNotEmpty()) {
+        val bergambar = aksi.any { it.ikon.isNotEmpty() }
+        hud.tataTombol(width.toFloat(), height.toFloat(), tombol, aksi.map { it.kotak }, bergambar)
+        for (i in namaTombol.indices) {
+            val t = tombol[i]
+            hud.gambarTombol(c, t, if (i == 1 && modeBlok) Gaya.UTAMA else Gaya.PANEL)
+            hud.tulis(c, namaTombol[i], t.centerX(), t.centerY() + 4.5f * dp, 13f, Gaya.TEKS)
+        }
+        for (a in aksi) {
+            val r = a.kotak
+            val lebar = r.width() - 6 * dp
+            hud.gambarTombol(c, r, if (a.aktif) (if (bergambar) Gaya.TOMBOL else Gaya.UTAMA) else Gaya.MATI)
+            if (bergambar) {
                 // Pudar = bahannya belum cukup.
-                catGambar.alpha = if (a.aktif) 255 else 120
-                gambarIkon(c, a.ikon, RectF(a.kotak.left + 6 * dp, a.kotak.top + 4 * dp, a.kotak.right - 6 * dp, a.kotak.bottom - 20 * dp))
+                catGambar.alpha = if (a.aktif) 255 else 110
+                if (a.ikon.isNotEmpty()) {
+                    gambarIkon(c, a.ikon, RectF(r.left + 4 * dp, r.top + 3 * dp, r.right - 4 * dp, r.bottom - 15 * dp))
+                }
                 catGambar.alpha = 255
-                lukis.tulisan.textSize = 12 * dp
-                c.drawText(a.judul, a.kotak.centerX(), a.kotak.bottom - 7 * dp, lukis.tulisan)
+                val y = if (a.ikon.isEmpty()) r.centerY() + 4 * dp else r.bottom - 5 * dp
+                hud.tulis(c, a.judul, r.centerX(), y, 10f, if (a.aktif) Gaya.TEKS else Gaya.REDUP, lebar = lebar)
             } else {
-                lukis.tulisan.textSize = 14 * dp
-                c.drawText(a.judul, a.kotak.centerX(), a.kotak.centerY() - 4 * dp, lukis.tulisan)
-                lukis.tulisan.textSize = 10 * dp
-                c.drawText(a.rincian, a.kotak.centerX(), a.kotak.centerY() + 14 * dp, lukis.tulisan)
+                hud.tulis(c, a.judul, r.centerX(), r.centerY() - 2 * dp, 13f, Gaya.TEKS, lebar = lebar, tebal = true)
+                hud.tulis(c, a.rincian, r.centerX(), r.centerY() + 14 * dp, 10f, Gaya.TEKS, lebar = lebar)
             }
         }
     }

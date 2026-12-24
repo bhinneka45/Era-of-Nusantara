@@ -68,11 +68,11 @@ class Lukis(private val dp: Float) {
 
     /** Judul dan pesan di bagian atas layar. */
     fun kepala(c: Canvas, atasAman: Float, judul: String, pesan: String) {
-        cat.color = Color.argb(170, 0, 0, 0)
+        cat.color = Gaya.PANEL
         val atas = atasAman + 8 * dp
         c.drawRect(0f, atas, c.width.toFloat(), atas + 52 * dp, cat)
         tulisan.textSize = 16 * dp
-        tulisan.color = Color.rgb(233, 196, 106)
+        tulisan.color = Gaya.EMAS
         c.drawText(judul, c.width / 2f, atas + 20 * dp, tulisan)
         tulisan.textSize = 13 * dp
         tulisan.color = Color.WHITE

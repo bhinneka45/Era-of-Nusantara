@@ -1,13 +1,11 @@
 package id.aon.game
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.WindowInsets
 import android.view.WindowInsetsController
-import android.widget.ScrollView
 import android.os.Build
 import id.aon.inti.Kesulitan
 import id.aon.inti.Sumatera
@@ -32,7 +30,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         pakaiRefreshTertinggi()
         nusantara = TampilanPeta(this, { lanjutkan() }, { pilihKerajaan() }) {
-            Pengaturan(this, suara) { muatWilayah()?.permainan }.tampilkan()
+            Pengaturan(this, suara, diAwal = true, { muatWilayah()?.permainan }).tampilkan()
         }
         savedInstanceState?.getFloatArray("kamera")?.let { nusantara.pulihkan(it) }
         if (savedInstanceState?.getBoolean("diWilayah") == true && muatWilayah() != null) lanjutkan() else bukaNusantara()
@@ -112,66 +110,64 @@ class MainActivity : Activity() {
     private fun bukaMenu() {
         val layar = wilayah ?: return
         layar.dijeda = true
-        val isi = arrayOf(
-            "Lanjutkan", "Simpan permainan", "Permainan baru", "Simpan dan keluar ke peta",
-            "Audio",
-        )
-        AlertDialog.Builder(this)
-            .setTitle("Permainan dijeda")
-            .setItems(isi) { _, i ->
-                when (i) {
-                    0 -> layar.dijeda = false
-                    1 -> {
-                        layar.beriTahu(if (simpanGame()) "Permainan disimpan" else "Gagal menyimpan")
-                        layar.dijeda = false
-                    }
-                    2 -> pilihKerajaan()
-                    3 -> {
-                        simpanGame()
-                        bukaNusantara()
-                    }
-                    4 -> bukaAudio()
-                }
+        val panel = Panel(this, "Permainan dijeda")
+        fun pilihan(judul: String, utama: Boolean = false, aksi: () -> Unit) =
+            panel.tombol(judul, utama) {
+                panel.tutup()
+                aksi()
             }
-            .setOnCancelListener { layar.dijeda = false }
-            .show()
-    }
-
-    private fun bukaAudio() {
-        val tepi = (20 * resources.displayMetrics.density).toInt()
-        val isi = panelAudio(this, suara).apply { setPadding(tepi, tepi / 2, tepi, 0) }
-        AlertDialog.Builder(this)
-            .setTitle("Audio")
-            .setView(ScrollView(this).apply { addView(isi) })
-            .setPositiveButton("Selesai") { _, _ -> bukaMenu() }
-            .setOnCancelListener { bukaMenu() }
-            .show()
+        pilihan("Lanjutkan", utama = true) { layar.dijeda = false }
+        pilihan("Simpan permainan") {
+            layar.beriTahu(if (simpanGame()) "Permainan disimpan" else "Gagal menyimpan")
+            layar.dijeda = false
+        }
+        pilihan("Pengaturan") {
+            Pengaturan(this, suara, diAwal = false, { layar.permainan }, ditutup = { bukaMenu() }).tampilkan()
+        }
+        pilihan("Permainan baru") { pilihKerajaan() }
+        pilihan("Simpan dan keluar ke peta") {
+            simpanGame()
+            bukaNusantara()
+        }
+        panel.dialog.setOnCancelListener { layar.dijeda = false }
+        panel.tampil()
     }
 
     /** Mulai permainan baru dengan kerajaan pilihan; kerajaan lainnya dimainkan komputer. */
     private fun pilihKerajaan() {
-        val nama = Sumatera.buat().kerajaan.map { it.nama }.toTypedArray()
+        val nama = Sumatera.buat().kerajaan.map { it.nama }
         val adaLama = judulLanjutan() != null
-        AlertDialog.Builder(this)
-            .setTitle(if (adaLama) "Kerajaan baru (simpanan lama diganti)" else "Pilih kerajaan")
-            .setItems(nama) { _, i -> pilihKesulitan(i) }
-            .setNegativeButton("Batal") { _, _ -> wilayah?.dijeda = false }
-            .setOnCancelListener { wilayah?.dijeda = false }
-            .show()
+        val panel = Panel(this, "Pilih kerajaan")
+        if (adaLama) panel.isi.addView(panel.teks("Permainan yang tersimpan akan diganti.", 12f, Gaya.REDUP))
+        nama.forEachIndexed { i, n ->
+            panel.tombol(n) {
+                panel.tutup()
+                pilihKesulitan(i)
+            }
+        }
+        pasangBatal(panel)
+    }
+
+    private fun pasangBatal(panel: Panel) {
+        panel.tombol("Batal", utama = true) {
+            panel.tutup()
+            wilayah?.dijeda = false
+        }
+        panel.dialog.setOnCancelListener { wilayah?.dijeda = false }
+        panel.tampil()
     }
 
     private fun pilihKesulitan(pilihan: Int) {
-        val tingkat = arrayOf(Kesulitan.MUDAH, Kesulitan.SEDANG, Kesulitan.SULIT)
-        val isi = tingkat.map { "${it.nama} (serangan pertama setelah ${(it.seranganPertama / 60).toInt()} menit)" }
-        AlertDialog.Builder(this)
-            .setTitle("Tingkat kesulitan")
-            .setItems(isi.toTypedArray()) { _, i ->
+        val panel = Panel(this, "Tingkat kesulitan")
+        for (tingkat in arrayOf(Kesulitan.MUDAH, Kesulitan.SEDANG, Kesulitan.SULIT)) {
+            val menit = (tingkat.seranganPertama / 60).toInt()
+            panel.tombol("${tingkat.nama} · serangan pertama setelah $menit menit") {
+                panel.tutup()
                 simpanan.hapus()
-                bukaWilayah(buatWilayah(pilihan, tingkat[i]).also { wilayah = it })
+                bukaWilayah(buatWilayah(pilihan, tingkat).also { wilayah = it })
             }
-            .setNegativeButton("Batal") { _, _ -> wilayah?.dijeda = false }
-            .setOnCancelListener { wilayah?.dijeda = false }
-            .show()
+        }
+        pasangBatal(panel)
     }
 
     /** Keterangan permainan yang bisa dilanjutkan, atau null. */
