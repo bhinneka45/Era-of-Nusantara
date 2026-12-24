@@ -62,6 +62,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Musik Sriwijaya: irama Melayu seperti kerajaan Melayu tapi lagunya beda, tanpa harmonika dan gema, ditambah alat musik zaman itu. Contoh versi 5 cocok, gabungkan ke `main` | Di `main` |
 | 2026-12-24 | Tanda bunyi disesuaikan dan dibedakan tiap kerajaan; musik latar berhenti saat bunyi menang atau kalah; pengaturan volume musik dan efek dengan slider di bagian audio | Di `main` (PR #16), menunggu dicoba |
 | 2026-12-24 | Warga sipil dibedakan dari prajurit, pakaiannya sesuai sejarah; terapkan 8c dan langsung push ke `main` tanpa bertanya lagi | Di `main`, menunggu dicoba |
+| 2026-12-24 | Sawah, kebun, peternakan lebih realistis; kebun dan peternakan dimasuki lewat pintu; hanya kerbau dan harus bergerak; pembangunan 3 tahap | Dikerjakan di cabang `tahap-9-ladang` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
