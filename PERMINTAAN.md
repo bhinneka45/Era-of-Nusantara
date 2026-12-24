@@ -66,7 +66,8 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Di bagian peternakan tambah pilihan kandang ayam dan kandang domba, masing-masing bangunan sendiri dengan suara ayam dan domba terpisah (izin menyentuh suara untuk ini) | Dikerjakan di cabang `tahap-10-kandang` |
 | 2026-12-24 | Suara peternakan kerbau diganti (hanya kerbau, tanpa ayam dan domba) | Di `main` (PR #19), menunggu dicoba |
 | 2026-12-24 | Periksa rilis dan catatan; rapikan, dorong, atau tutup yang perlu | Selesai |
-| 2026-12-24 | Desain ulang logo game bertema kerajaan Nusantara: kirim sekitar 3 usulan untuk disetujui dulu | Usulan dibuat (belum masuk game) |
+| 2026-12-24 | Desain ulang logo game bertema kerajaan Nusantara: kirim sekitar 3 usulan untuk disetujui dulu | Usulan 1 (Jung Sriwijaya) dipilih; dipasang di cabang `logo-jung` |
+| 2026-12-24 | Rencana: menambahkan fitur kapal | Direncanakan, belum dijadwalkan |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

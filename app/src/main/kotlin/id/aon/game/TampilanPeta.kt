@@ -29,6 +29,8 @@ class TampilanPeta(
     private val riak = Riak(dp)
     private val lukisanPeta = context.assets.open("gambar/nusantara.png").use { BitmapFactory.decodeStream(it)!! }
     private val catPeta = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
+    private val lambang = context.assets.open("logo.png").use { BitmapFactory.decodeStream(it)!! }
+    private val kotakLambang = RectF()
     private val bidang = RectF()
     private val tombol = RectF()
     private val tombolLanjut = RectF()
@@ -148,6 +150,9 @@ class TampilanPeta(
         // Sriwijaya menandai wilayah yang sudah bisa dimainkan.
         for (k in peta.kerajaan) lukis.kota(c, kamera, k.x, k.y, k.nama, k.nama == "Sriwijaya", jam)
         lukis.kepala(c, atasAman, "Age of Nusantara", pesan)
+        // Lambang di kiri judul, setinggi pita kepala.
+        kotakLambang.set(8 * dp, atasAman + 12 * dp, 52 * dp, atasAman + 56 * dp)
+        c.drawBitmap(lambang, null, kotakLambang, catPeta)
 
         val l = minOf(280 * dp, width - 32 * dp)
         tombol.set((width - l) / 2, height - 80 * dp, (width + l) / 2, height - 28 * dp)
