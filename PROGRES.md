@@ -345,6 +345,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-24** (Claude Sonnet 5.6): Gambar pintu kandang tidak lagi terbuka karena orang di dekatnya; hanya saat dibuka, atau siang hari saat penggarap/pengurus pintunya lewat (`Permainan.pintuTampak`, ada uji). Cabang `pintu-malam`, menunggu persetujuan; belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Tahap 13 di `tahap-13-siang-malam`: `Permainan.malam/gelap`, pintu dibuka pagi dan digiring masuk malam (`jagaKandang`), `Warga.asalMuatan`, sprite `gembala_`, `halau_`, `bawa_telur/daging`. Jam tetap berjalan saat diam (bingkai 200 ms). Jam tidak disimpan terpisah: ikut `waktu`.
 - **2026-12-24** (Antigravity): Menata ulang `README.md`, membuat website resmi di `situs/` (penjelasan lengkap gim, perbandingan kerajaan interaktif, ensiklopedia 9 bangunan dengan sprite asli, tombol unduh APK & catatan rilis langsung dari GitHub Releases), serta menambahkan `.github/workflows/pages.yml` untuk deploy otomatis ke GitHub Pages.
 - **2026-12-24** (Claude Sonnet 5.6): Tahap 12 di cabang `tahap-12-antarmuka`: `Gaya`, `Hud`, `Panel` baru; Pengaturan disatukan; menu bangun satu baris; lama permainan dan `Permainan.kekuatan` (unit: (nyawa + daya x 5) / 5, bangunan jadi: ketahanan / 50, zaman: 50). Tata letak hanya dicek lewat gambar tiruan di komputer; belum dicoba di HP.
