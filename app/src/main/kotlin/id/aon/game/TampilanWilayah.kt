@@ -20,7 +20,7 @@ import id.aon.inti.Bunyi
 import id.aon.inti.Kejadian
 import id.aon.inti.JenisBangunan
 import id.aon.inti.KameraIso
-import id.aon.inti.Kerbau
+import id.aon.inti.Ternak
 import id.aon.inti.Kesulitan
 import id.aon.inti.Medan
 import id.aon.inti.PEMAIN
@@ -96,6 +96,8 @@ class TampilanWilayah(
     private var aksiDitekan: Aksi? = null
 
     private var rencana: JenisBangunan? = null
+    /** Tombol Peternakan sedang terbuka: tampilkan pilihan kandang. */
+    private var pilihKandang = false
     private var rencanaX = 0
     private var rencanaY = 0
     private var gedungPilihan: Bangunan? = null
@@ -344,6 +346,7 @@ class TampilanWilayah(
 
     private fun bersihkan() {
         rencana = null
+        pilihKandang = false
         gedungPilihan = null
     }
 
@@ -450,6 +453,7 @@ class TampilanWilayah(
         val jenis = rencana ?: return
         if (permainan.bangun(jenis, rencanaX, rencanaY) != null) {
             rencana = null
+            pilihKandang = false
             pesan = "${jenis.nama} mulai dibangun"
         } else {
             pesan = permainan.alasanTidakBisaBangun(jenis) ?: "Tidak bisa dibangun di sini"
@@ -496,12 +500,14 @@ class TampilanWilayah(
             }
             return daftar
         }
-        if (permainan.warga.none { it.terpilih && !it.prajurit }) return emptyList()
-        return JenisBangunan.values().filter { it != JenisBangunan.CANDI }.map { j ->
+        if (permainan.warga.none { it.terpilih && !it.prajurit }) { pilihKandang = false; return emptyList() }
+        val daftar = JenisBangunan.values().filter { it != JenisBangunan.CANDI && (it.ternak != null) == pilihKandang }.map { j ->
             val biaya = if (permainan.bangunGratis) "gratis"
             else "${j.kayu} kayu" + if (j.batu > 0) ", ${j.batu} batu" else ""
             Aksi(j.nama, biaya, permainan.alasanTidakBisaBangun(j) == null) { pilihRencana(j) }
         }
+        return daftar + if (pilihKandang) Aksi("Kembali", "bangunan lain", true) { pilihKandang = false }
+        else Aksi("Peternakan", "pilih hewan", true) { pilihKandang = true; pesan = "Pilih kandang" }
     }
 
     /**
@@ -669,13 +675,21 @@ class TampilanWilayah(
         else -> gambarJadi(b.jenis, b.pihak, (b.x + b.y) and 1)
     }
 
+    /** Bangunan kecil di sudut belakang kandang; null = bukan kandang. */
+    private fun teduhan(jenis: JenisBangunan) = when (jenis.ternak) {
+        Ternak.KERBAU -> gambar["teduhan"]
+        Ternak.AYAM -> gambar["rumah_unggas"]
+        Ternak.DOMBA -> gambar["teduh_domba"]
+        null -> null
+    }
+
     private fun gambarJadi(jenis: JenisBangunan, pihak: Int, ragam: Int): Gambar.Sprite {
         val kerajaan = (if (pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
         return when (jenis) {
             JenisBangunan.RUMAH -> gambar["rumah_${kerajaan}_$ragam"]
             JenisBangunan.LUMBUNG, JenisBangunan.BARAK ->
                 gambar[jenis.name.lowercase() + if (kerajaan == "sriwijaya") "" else "_$kerajaan"]
-            else -> gambar[jenis.name.lowercase()] // kebun, sawah, peternakan
+            else -> gambar[jenis.name.lowercase()] // kebun, sawah, kandang
         }
     }
 
@@ -783,8 +797,8 @@ class TampilanWilayah(
         for (b in didirikan) {
             if (b.jenis.panen <= 0f) {
                 urutanBenda.add((b.x + b.y) to { sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom) })
-            } else if (b.selesai && b.jenis == JenisBangunan.PETERNAKAN) {
-                urutanBenda.add((b.x + b.y - 2) to { sprite(c, gambar["teduhan"], b.x + 0.5f, b.y + 0.5f, zoom) })
+            } else if (b.selesai) teduhan(b.jenis)?.let { s ->
+                urutanBenda.add((b.x + b.y - 2) to { sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom) })
             }
         }
         urutanBenda.sortBy { it.first }
@@ -792,7 +806,7 @@ class TampilanWilayah(
         urutanSela.clear()
         for (b in didirikan) if (b.selesai && b.jenis.berpagar) {
             pagarDepan(b.x, b.y) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
-            if (b.jenis == JenisBangunan.PETERNAKAN && !b.kosong) kerbau(c, b, zoom)
+            if (!b.kosong) b.jenis.ternak?.let { ternak(c, b, it, zoom) }
         }
         urutanSela.sortBy { it.first }
         var sela = 0
@@ -833,7 +847,7 @@ class TampilanWilayah(
             catGambar.alpha = 150
             val s = gambarJadi(j, PEMAIN, 0)
             sprite(c, s, rencanaX + 0.5f, rencanaY + 0.5f, zoom)
-            if (j == JenisBangunan.PETERNAKAN) sprite(c, gambar["teduhan"], rencanaX + 0.5f, rencanaY + 0.5f, zoom)
+            teduhan(j)?.let { sprite(c, it, rencanaX + 0.5f, rencanaY + 0.5f, zoom) }
             if (j.berpagar) pagarDepan(rencanaX, rencanaY) { p, x, y -> sprite(c, p, x, y, zoom) }
             catGambar.alpha = 255
         }
@@ -916,13 +930,21 @@ class TampilanWilayah(
         }
     }
 
-    private fun kerbau(c: Canvas, b: Bangunan, zoom: Float) {
-        for (i in 0 until Kerbau.BANYAK) {
-            val k = Kerbau.keadaan(i, permainan.waktu, b.x * 31 + b.y)
+    private fun ternak(c: Canvas, b: Bangunan, hewan: Ternak, zoom: Float) {
+        val (jalan, makan) = when (hewan) {
+            Ternak.KERBAU -> gambar.kerbauJalan to gambar.kerbauMakan
+            Ternak.AYAM -> gambar.ayamJalan to gambar.ayamMakan
+            Ternak.DOMBA -> gambar.dombaJalan to gambar.dombaMakan
+        }
+        // Ayam mematuk lebih cepat daripada kerbau dan domba mengunyah.
+        val langkah = if (hewan == Ternak.AYAM) 10f else 7f
+        val suap = if (hewan == Ternak.AYAM) 7f else 3f
+        for (i in 0 until hewan.banyak) {
+            val k = hewan.keadaan(i, permainan.waktu, b.x * 31 + b.y)
             val x = b.x + 0.5f + k.dx
             val y = b.y + 0.5f + k.dy
-            val s = if (k.berjalan) gambar.kerbauJalan[(k.lama * 7f).toInt() % 8][k.arah]
-            else gambar.kerbauMakan[(k.lama * 3f).toInt() % 4][k.arah]
+            val deret = if (k.berjalan) jalan else makan
+            val s = deret[(k.lama * if (k.berjalan) langkah else suap).toInt() % deret.size][k.arah]
             urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
         }
     }
@@ -941,9 +963,9 @@ class TampilanWilayah(
         return when {
             muatan != null && w.lamaTaruh > 0f ->
                 r.taruh[muatan.ordinal][(w.lamaTaruh / Permainan.DETIK_TARUH * 3).toInt().coerceIn(0, 2)][w.arah]
-            // Mengisi ulang: mencangkul kebun dan sawah, memberi pakan di peternakan.
+            // Mengisi ulang: mencangkul kebun dan sawah, memberi pakan di kandang.
             w.membangun && w.ladang?.kosong == true ->
-                (if (w.ladang?.jenis == JenisBangunan.PETERNAKAN) r.petik else r.tambang)[kerja][w.arah]
+                (if (w.ladang?.jenis?.ternak != null) r.petik else r.tambang)[kerja][w.arah]
             w.membangun -> r.bangun[kerja][w.arah]
             w.bekerja -> when (w.tugas) {
                 Sumber.KAYU -> r.tebang

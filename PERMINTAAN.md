@@ -63,7 +63,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Tanda bunyi disesuaikan dan dibedakan tiap kerajaan; musik latar berhenti saat bunyi menang atau kalah; pengaturan volume musik dan efek dengan slider di bagian audio | Di `main` (PR #16), menunggu dicoba |
 | 2026-12-24 | Warga sipil dibedakan dari prajurit, pakaiannya sesuai sejarah; terapkan 8c dan langsung push ke `main` tanpa bertanya lagi | Di `main`, menunggu dicoba |
 | 2026-12-24 | Sawah, kebun, peternakan lebih realistis; kebun dan peternakan dimasuki lewat pintu; hanya kerbau dan harus bergerak; pembangunan 3 tahap | Selesai, digabung ke `main` (PR #18) atas persetujuan pemilik |
-| 2026-12-24 | Di bagian peternakan tambah pilihan kandang ayam dan kandang domba, masing-masing bangunan sendiri dengan suara ayam dan domba terpisah (izin menyentuh suara untuk ini) | Dikerjakan di cabang `tahap-10-kandang` |
+| 2026-12-24 | Di bagian peternakan tambah pilihan kandang ayam dan kandang domba, masing-masing bangunan sendiri dengan suara ayam dan domba terpisah (izin menyentuh suara untuk ini) | Selesai di cabang `tahap-10-kandang`, menunggu persetujuan gabung |
 | 2026-12-24 | Suara peternakan kerbau diganti (hanya kerbau, tanpa ayam dan domba) | Di `main` (PR #19), menunggu dicoba |
 | 2026-12-24 | Periksa rilis dan catatan; rapikan, dorong, atau tutup yang perlu | Selesai |
 | 2026-12-24 | Desain ulang logo game bertema kerajaan Nusantara: kirim sekitar 3 usulan untuk disetujui dulu | Usulan 1 (Jung Sriwijaya) dipilih; di `main` (PR #20), menunggu dicoba |

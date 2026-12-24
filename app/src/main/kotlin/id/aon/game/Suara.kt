@@ -84,7 +84,7 @@ class Suara(private val konteks: Context) {
         if (kini - terakhir[b.ordinal] < jeda(b)) return
         terakhir[b.ordinal] = kini
         val keras = when (b) {
-            Bunyi.TEBANG, Bunyi.TAMBANG, Bunyi.PETIK, Bunyi.TERNAK, Bunyi.BANGUN -> 0.5f
+            Bunyi.TEBANG, Bunyi.TAMBANG, Bunyi.PETIK, Bunyi.TERNAK, Bunyi.TERNAK_AYAM, Bunyi.TERNAK_DOMBA, Bunyi.BANGUN -> 0.5f
             Bunyi.PUKUL, Bunyi.GUGUR, Bunyi.UNIT_JADI -> 0.7f
             else -> 1f
         }
@@ -101,7 +101,7 @@ class Suara(private val konteks: Context) {
     private fun jeda(b: Bunyi) = when (b) {
         Bunyi.TEBANG, Bunyi.TAMBANG, Bunyi.PETIK, Bunyi.BANGUN -> 300L
         // Suara hewan panjang: sesekali saja.
-        Bunyi.TERNAK -> 4000L
+        Bunyi.TERNAK, Bunyi.TERNAK_AYAM, Bunyi.TERNAK_DOMBA -> 4000L
         Bunyi.PUKUL -> 140L
         Bunyi.GUGUR, Bunyi.ROBOH -> 250L
         else -> 0L

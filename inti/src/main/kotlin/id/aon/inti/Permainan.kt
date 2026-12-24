@@ -13,16 +13,26 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     BARAK("Barak", 100, 50, 40f, 250),
     KEBUN("Kebun", 40, 0, 15f, 100),
     SAWAH("Sawah", 70, 0, 25f, 100),
-    PETERNAKAN("Peternakan", 100, 20, 30f, 150);
+    PETERNAKAN("Kandang Kerbau", 100, 20, 30f, 150),
+    // Ditambahkan di akhir: simpanan lama memakai nomor urut.
+    KANDANG_AYAM("Kandang Ayam", 50, 0, 20f, 100),
+    KANDANG_DOMBA("Kandang Domba", 80, 10, 25f, 120);
 
     val setengah get() = 1
+    /** Hewan yang dipelihara di sini; null = bukan kandang. */
+    val ternak get() = when (this) {
+        PETERNAKAN -> Ternak.KERBAU
+        KANDANG_AYAM -> Ternak.AYAM
+        KANDANG_DOMBA -> Ternak.DOMBA
+        else -> null
+    }
     /** Ladang berpagar: dimasuki dan ditinggalkan hanya lewat pintunya. */
-    val berpagar get() = this == KEBUN || this == PETERNAKAN
+    val berpagar get() = this == KEBUN || ternak != null
     /** Makanan yang bisa dipanen sebelum ladang harus diisi ulang. */
-    val isi get() = when (this) { KEBUN -> 200; SAWAH -> 350; PETERNAKAN -> 500; else -> 0 }
-    val lamaIsiUlang get() = when (this) { KEBUN -> 20f; SAWAH -> 25f; PETERNAKAN -> 30f; else -> 0f }
+    val isi get() = when (this) { KEBUN -> 200; SAWAH -> 350; PETERNAKAN -> 500; KANDANG_AYAM -> 250; KANDANG_DOMBA -> 400; else -> 0 }
+    val lamaIsiUlang get() = when (this) { KEBUN -> 20f; SAWAH -> 25f; PETERNAKAN -> 30f; KANDANG_AYAM -> 20f; KANDANG_DOMBA -> 25f; else -> 0f }
     /** Kecepatan panen dibanding memetik semak; 0 = bukan penghasil makanan. */
-    val panen get() = when (this) { KEBUN -> 1f; SAWAH -> 1.4f; PETERNAKAN -> 1.8f; else -> 0f }
+    val panen get() = when (this) { KEBUN -> 1f; SAWAH -> 1.4f; PETERNAKAN -> 1.8f; KANDANG_AYAM -> 1.2f; KANDANG_DOMBA -> 1.5f; else -> 0f }
 }
 
 /** Unit yang bisa dilatih, di bangunan [tempat]. */
@@ -78,7 +88,7 @@ enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Fl
 }
 
 /** Hal yang baru terjadi dan perlu terdengar. */
-enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH }
+enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, TERNAK_AYAM, TERNAK_DOMBA, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH }
 
 class Kejadian(val bunyi: Bunyi, val x: Float, val y: Float, val pihak: Int)
 
@@ -356,8 +366,8 @@ class Permainan(
 
     val adaKegiatan get() = hasil == null && (
         komputer != null || gugur.isNotEmpty() ||
-            // Kerbau terus bergerak.
-            saya.gedung.any { it.jenis == JenisBangunan.PETERNAKAN && it.selesai && !it.runtuh && !it.kosong } ||
+            // Ternak terus bergerak.
+            saya.gedung.any { it.jenis.ternak != null && it.selesai && !it.runtuh && !it.kosong } ||
             saya.unit.any { it.berjalan || it.tugas != null || it.proyek != null || it.bertempur } ||
             dia.unit.any { it.berjalan || it.bertempur } || saya.gedung.any { it.antrean > 0 })
 
@@ -534,8 +544,8 @@ class Permainan(
         var terbaik = b.y * peta.lebar + b.x
         var nilai = Float.MAX_VALUE
         for (dy in -b.setengahY..b.setengahY) for (dx in -b.setengahX..b.setengahX) {
-            // Sudut belakang peternakan ditempati teduhan.
-            if (b.jenis == JenisBangunan.PETERNAKAN && dx < 0 && dy < 0) continue
+            // Sudut belakang kandang ditempati teduhan.
+            if (b.jenis.ternak != null && dx < 0 && dy < 0) continue
             val t = (b.y + dy) * peta.lebar + b.x + dx
             val jarak = hypot(b.x + dx + 0.5f - w.x, b.y + dy + 0.5f - w.y) + dipakai.count { it == t } * 100f
             if (jarak < nilai) { nilai = jarak; terbaik = t }
@@ -892,7 +902,7 @@ class Permainan(
     }
 
     private fun bunyiLadang(b: Bangunan) =
-        if (b.jenis == JenisBangunan.PETERNAKAN) Bunyi.TERNAK else Bunyi.PETIK
+        b.jenis.ternak?.bunyi ?: Bunyi.PETIK
 
     private fun majukanIsiUlang(detik: Float) {
         for (s in pihak) for (b in s.gedung) {

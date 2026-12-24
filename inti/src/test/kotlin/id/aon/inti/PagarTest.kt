@@ -32,7 +32,7 @@ class PagarTest {
     }
 
     @Test fun wargaKeluarMasukLewatPintu() {
-        for (jenis in listOf(JenisBangunan.KEBUN, JenisBangunan.PETERNAKAN)) {
+        for (jenis in JenisBangunan.values().filter { it.berpagar }) {
             val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
             val b = dirikan(p, jenis)
             fun dalam(x: Int, y: Int) = abs(x - b.x) <= 1 && abs(y - b.y) <= 1
@@ -55,18 +55,24 @@ class PagarTest {
         }
     }
 
-    @Test fun kerbauTetapDiDalamKandangDanTidakMelompat() {
-        for (ekor in 0 until Kerbau.BANYAK) {
-            var lalu = Kerbau.keadaan(ekor, 0f, 5)
+    @Test fun ternakTetapDiDalamKandangDanTidakMelompat() {
+        for (hewan in Ternak.values()) for (ekor in 0 until hewan.banyak) {
+            var lalu = hewan.keadaan(ekor, 0f, 5)
             var berjalan = false
             for (i in 1..2000) {
-                val k = Kerbau.keadaan(ekor, i * 0.05f, 5)
+                val k = hewan.keadaan(ekor, i * 0.05f, 5)
                 assertTrue(abs(k.dx) <= 0.85f && abs(k.dy) <= 0.85f)
+                assertTrue(k.dx > -0.2f || k.dy > -0.2f, "$hewan menembus teduhan")
                 assertTrue(hypot(k.dx - lalu.dx, k.dy - lalu.dy) < 0.05f)
                 berjalan = berjalan || k.berjalan
                 lalu = k
             }
             assertTrue(berjalan)
         }
+    }
+
+    @Test fun tiapKandangPunyaBunyiSendiri() {
+        val bunyi = JenisBangunan.values().mapNotNull { it.ternak?.bunyi }
+        assertEquals(3, bunyi.toSet().size)
     }
 }

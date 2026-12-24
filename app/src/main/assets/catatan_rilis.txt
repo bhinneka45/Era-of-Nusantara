@@ -1,8 +1,9 @@
 YANG BARU
 
 24 Desember 2026
+- Baru: Kandang Ayam dan Kandang Domba dengan hewan bergerak dan suaranya sendiri; pilih lewat tombol Peternakan.
+- Peternakan lama kini bernama Kandang Kerbau, bersuara lenguhan kerbau saja.
 - Logo baru: kapal jung Sriwijaya, sebagai ikon aplikasi dan lambang di layar utama.
-- Peternakan kerbau kini hanya bersuara lenguhan, tanpa suara ayam dan domba.
 - Sawah, kebun, dan peternakan digambar ulang; kebun dan peternakan kini dimasuki warga lewat pintu pagar.
 - Kerbau di peternakan berjalan dan merumput.
 - Pembangunan terlihat dalam 3 tahap.

@@ -4,17 +4,19 @@ Terakhir diperbarui: 2026-12-24
 
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, dan suara kerbau (rilis `uji` build 80; PR #1 sampai #20 sudah digabung), termasuk logo baru.
-- **Sedang dikerjakan:** tahap 10 (kandang ayam dan domba), sesi lain.
+- **Tahap 10** (kandang ayam dan domba): selesai di cabang `tahap-10-kandang` (PR #21), menunggu persetujuan gabung.
 - **Sudah dicoba pemilik:** tahap 1 sampai 5, dan build 57 (tahap 6) berjalan lancar. **Yang sesudahnya belum ada laporannya.**
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
-## Sedang dikerjakan: tahap 10 (kandang ayam dan kandang domba)
+## Menunggu persetujuan: tahap 10 (kandang ayam dan kandang domba)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-10-kandang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Menyentuh suara hanya untuk bunyi kandang (atas permintaan pemilik).
-- [ ] Tombol Peternakan membuka pilihan: Kandang Kerbau, Kandang Ayam, Kandang Domba
-- [ ] Kandang ayam dan domba: bangunan terpisah, berpagar dan berpintu
-- [ ] Ayam dan domba bergerak dan beranimasi
-- [ ] Suara terpisah: kerbau (lenguhan), ayam, domba
+- [x] Tombol Peternakan membuka pilihan: Kandang Kerbau, Kandang Ayam, Kandang Domba
+- [x] Kandang ayam dan domba: bangunan terpisah, berpagar dan berpintu
+- [x] Ayam dan domba bergerak dan beranimasi
+- [x] Suara terpisah: kerbau (lenguhan), ayam, domba
+
+Angka (pilihan AI, boleh diubah): ayam 50 kayu, 20 dtk, isi 250, panen 1.2; domba 80 kayu + 10 batu, 25 dtk, isi 400, panen 1.5. Uji lokal inti 76 lulus. Suara ayam dan domba memakai `ternak_ayam_0` dan `ternak_domba_0` dari PR #19.
 
 ## Selesai (PR #18): tahap 9 (ladang lebih hidup dan tahap pembangunan)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-9-ladang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara.
