@@ -58,6 +58,8 @@ class Gambar(private val aset: AssetManager) {
         val pukul = deret(12) { f, a -> "pukul_${kerajaan}_${f}_$a" }
         val rebah = deret(3) { f, a -> "rebah_${kerajaan}_${f}_$a" }
         val jasad = Array(8) { this@Gambar["jasad_${kerajaan}_$it"] }
+        val rebahPrajurit = deret(3) { f, a -> "rebah_prajurit_${kerajaan}_${f}_$a" }
+        val jasadPrajurit = Array(8) { this@Gambar["jasad_prajurit_${kerajaan}_$it"] }
         /** Menurut urutan [Sumber]. */
         val bawa = Sumber.values().map { s -> deret(9) { f, a -> "bawa_${s.name.lowercase()}${akhiran}_${f}_$a" } }
         val taruh = Sumber.values().map { s -> deret(3) { f, a -> "taruh_${s.name.lowercase()}${akhiran}_${f}_$a" } }

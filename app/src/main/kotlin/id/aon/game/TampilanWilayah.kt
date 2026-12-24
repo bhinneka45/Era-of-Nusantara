@@ -759,7 +759,9 @@ class TampilanWilayah(
             val bingkai = ((Permainan.DETIK_JENAZAH - j.sisa) / 0.12f).toInt()
             // Memudar pada detik terakhir.
             catGambar.alpha = (j.sisa * 255).toInt().coerceIn(0, 255)
-            sprite(c, if (bingkai < 3) r.rebah[bingkai.coerceAtLeast(0)][j.arah] else r.jasad[j.arah], j.x, j.y, zoom)
+            val rebah = if (j.prajurit) r.rebahPrajurit else r.rebah
+            val jasad = if (j.prajurit) r.jasadPrajurit else r.jasad
+            sprite(c, if (bingkai < 3) rebah[bingkai.coerceAtLeast(0)][j.arah] else jasad[j.arah], j.x, j.y, zoom)
         }
         catGambar.alpha = 255
 
