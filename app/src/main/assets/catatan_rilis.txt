@@ -1,6 +1,9 @@
 YANG BARU
 
 24 Desember 2026
+- Siang dan malam. Siang hewan keluar kandang (satu tetap tinggal); malam warga bertongkat gembala menggiringnya masuk.
+- Warga tidak lagi menunggu hewan di luar saat mengambil hasil kandang.
+- Keranjang dari kandang ayam berisi telur; dari kandang kerbau dan domba berisi daging.
 - Tampilan baru: bar sumber daya ringkas berikon, menu bangun kecil, lama permainan, dan angka kekuatan kedua kerajaan.
 - Pengaturan di layar awal dan di dalam permainan disamakan; cheat bisa dibuka saat bermain.
 - Lebih ringan saat tampilan diperkecil (zoom out).

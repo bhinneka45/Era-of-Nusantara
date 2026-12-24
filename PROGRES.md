@@ -12,10 +12,12 @@ Terakhir diperbarui: 2026-12-24
 
 ## Sedang dikerjakan: tahap 13 (siang dan malam)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-13-siang-malam`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
-- [ ] Siklus siang dan malam
-- [ ] Siang hewan keluar (satu tetap di dalam); malam warga bertongkat menggiring masuk
-- [ ] Warga tidak tertahan mengambil hasil saat hewan di luar
-- [ ] Muatan telur dan daging
+- [x] Siklus siang dan malam
+- [x] Siang hewan keluar (satu tetap di dalam); malam warga bertongkat menggiring masuk
+- [x] Warga tidak tertahan mengambil hasil saat hewan di luar
+- [x] Muatan telur dan daging
+
+Siang 150 detik, malam 90 detik. Tanpa teks "Ayo masuk" (permintaan pemilik). Lulus 85 uji lokal; menunggu persetujuan gabung; belum dicoba di HP.
 
 ## Selesai: penataan README dan website resmi
 Ditulis 2026-12-24. **Cabang:** `main` (tidak menyentuh kode game `inti/`, `app/`, atau workflow APK).
@@ -335,6 +337,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-24** (Claude Sonnet 5.6): Tahap 13 di `tahap-13-siang-malam`: `Permainan.malam/gelap`, pintu dibuka pagi dan digiring masuk malam (`jagaKandang`), `Warga.asalMuatan`, sprite `gembala_`, `halau_`, `bawa_telur/daging`. Jam tetap berjalan saat diam (bingkai 200 ms). Jam tidak disimpan terpisah: ikut `waktu`.
 - **2026-12-24** (Antigravity): Menata ulang `README.md`, membuat website resmi di `situs/` (penjelasan lengkap gim, perbandingan kerajaan interaktif, ensiklopedia 9 bangunan dengan sprite asli, tombol unduh APK & catatan rilis langsung dari GitHub Releases), serta menambahkan `.github/workflows/pages.yml` untuk deploy otomatis ke GitHub Pages.
 - **2026-12-24** (Claude Sonnet 5.6): Tahap 12 di cabang `tahap-12-antarmuka`: `Gaya`, `Hud`, `Panel` baru; Pengaturan disatukan; menu bangun satu baris; lama permainan dan `Permainan.kekuatan` (unit: (nyawa + daya x 5) / 5, bangunan jadi: ketahanan / 50, zaman: 50). Tata letak hanya dicek lewat gambar tiruan di komputer; belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Perbaikan lag zoom out di cabang `lag-zoom`: sprite digambar sebatas bagian berisi, tanah meminjam potongan lama saat zoom berganti. Digabung ke `main` atas persetujuan pemilik; belum diukur atau dicoba di HP.
