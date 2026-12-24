@@ -10,6 +10,13 @@ Terakhir diperbarui: 2026-12-24
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
+## Sedang dikerjakan: tahap 12, penataan antarmuka
+Cabang `tahap-12-antarmuka`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. AI lain mohon tidak menyentuh tampilan sampai ini selesai.
+- [ ] Satu panel Pengaturan untuk layar awal dan dalam permainan (audio dan cheat di keduanya, pembaruan hanya di layar awal); gaya dialog diseragamkan
+- [ ] Bar sumber daya ringkas berikon, menu bangun kecil satu baris, tombol dan minimap lebih ringkas
+- [ ] Penanda lama permainan
+- [ ] Penanda kekuatan kedua kerajaan (hitungan di `inti/` dengan uji)
+
 ## PR #23: lag saat zoom out, belum beres (ditunda)
 Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggambar.
 - [x] Sprite digambar sebatas bagian yang berisi (tepi tembus pandang dilewati)
