@@ -132,14 +132,19 @@ class TampilanWilayah(
 
     // Permainan dimajukan seirama layar (vsync), bukan saat menggambar.
     private var berputar = false
+    private var santai = false
     private val putaran = object : Choreographer.FrameCallback {
         override fun doFrame(nanos: Long) {
             if (!berputar) return
-            permainan.perbarui(if (waktu == 0L) 0f else ((nanos - waktu) / 1e9f).coerceIn(0f, 0.1f))
+            val maks = if (santai) 0.3f else 0.1f
+            permainan.perbarui(if (waktu == 0L) 0f else ((nanos - waktu) / 1e9f).coerceIn(0f, maks))
             waktu = nanos
             permainan.kejadian.forEach(::dengar)
             invalidate()
-            if (permainan.adaKegiatan) Choreographer.getInstance().postFrameCallback(this) else berputar = false
+            // Tanpa kegiatan, jam siang-malam tetap berjalan dengan bingkai jarang.
+            santai = !permainan.adaKegiatan
+            if (permainan.hasil != null) berputar = false
+            else Choreographer.getInstance().postFrameCallbackDelayed(this, if (santai) 200L else 0L)
         }
     }
 
@@ -179,8 +184,18 @@ class TampilanWilayah(
     }
 
     private fun mulaiGerak() {
-        if (dijeda || berputar || !isAttachedToWindow || windowVisibility != VISIBLE || !permainan.adaKegiatan) return
+        if (dijeda || !isAttachedToWindow || windowVisibility != VISIBLE || permainan.hasil != null) return
+        if (berputar) {
+            // Ada perintah baru saat santai: jangan tunggu bingkai berikutnya.
+            if (santai && permainan.adaKegiatan) {
+                santai = false
+                Choreographer.getInstance().removeFrameCallback(putaran)
+                Choreographer.getInstance().postFrameCallback(putaran)
+            }
+            return
+        }
         berputar = true
+        santai = false
         waktu = 0L
         Choreographer.getInstance().postFrameCallback(putaran)
     }
@@ -953,6 +968,10 @@ class TampilanWilayah(
         for (w in permainan.warga) sprite(c, rupa(w), w.x, w.y, zoom)
         catGambar.alpha = 255
 
+        // Malam: dunia diredupkan; tulisan dan bilah di atasnya tetap terang.
+        val gelap = permainan.gelap
+        if (gelap > 0f) c.drawColor(Color.argb((gelap * 125).toInt(), 8, 16, 58))
+
         // Letak bangunan yang sedang direncanakan.
         rencana?.let { j ->
             val boleh = permainan.bisaBangun(j, rencanaX, rencanaY)
@@ -1011,7 +1030,7 @@ class TampilanWilayah(
         for (w in permainan.warga) if (w.lamaTaruh > 0f) {
             val jenis = w.jenisMuatan ?: continue
             val naik = 0.9f + w.lamaTaruh / Permainan.DETIK_TARUH * 0.7f
-            teks(c, "+${w.muatan} ${namaSumber(jenis)}", layarX(w), kamera.keLayarY(w.x, w.y) - sk * naik, Color.rgb(255, 230, 120))
+            teks(c, "+${w.muatan} ${when (asal(w)?.ternak) { null -> namaSumber(jenis); Ternak.AYAM -> "Telur"; else -> "Daging" }}", layarX(w), kamera.keLayarY(w.x, w.y) - sk * naik, Color.rgb(255, 230, 120))
         }
 
         // Penanda kecil di atas unit terpilih.
@@ -1033,6 +1052,10 @@ class TampilanWilayah(
         c.drawText(isi, x, y, lukis.tulisan)
         lukis.tulisan.clearShadowLayer()
     }
+
+    /** Asal muatan makanan; muatan dari simpanan lama dikira dari ladang yang digarap. */
+    private fun asal(w: Warga) =
+        if (w.jenisMuatan == Sumber.MAKANAN) w.asalMuatan ?: w.ladang?.jenis else null
 
     /** Gambar unit menurut yang sedang dilakukannya. */
     /** Potongan pagar di sisi depan ladang; pintunya di tengah sisi +x. */
@@ -1081,9 +1104,19 @@ class TampilanWilayah(
         if (w.prajurit) return r.prajurit[jalan][w.arah]
         val muatan = w.jenisMuatan?.takeIf { w.muatan > 0 }
         val kerja = (w.lamaKerja * 12f).toInt() % 8
+        if (w.urusPintu != null && !w.inginBuka) {
+            return if (w.berjalan) r.gembala[jalan][w.arah]
+            else r.halau[(SystemClock.uptimeMillis() / 170 % 4).toInt()][w.arah]
+        }
+        // Isi keranjang mengikuti asal muatannya.
+        val ternak = asal(w)?.ternak
+        val bawa = if (ternak == null) muatan?.let { r.bawa[it.ordinal] }
+        else if (ternak == Ternak.AYAM) r.bawaTelur else r.bawaDaging
+        val taruh = if (ternak == null) muatan?.let { r.taruh[it.ordinal] }
+        else if (ternak == Ternak.AYAM) r.taruhTelur else r.taruhDaging
         return when {
             muatan != null && w.lamaTaruh > 0f ->
-                r.taruh[muatan.ordinal][(w.lamaTaruh / Permainan.DETIK_TARUH * 3).toInt().coerceIn(0, 2)][w.arah]
+                taruh!![(w.lamaTaruh / Permainan.DETIK_TARUH * 3).toInt().coerceIn(0, 2)][w.arah]
             // Mengisi ulang: mencangkul kebun dan sawah, memberi pakan di kandang.
             w.membangun && w.ladang?.kosong == true ->
                 (if (w.ladang?.jenis?.ternak != null) r.petik else r.tambang)[kerja][w.arah]
@@ -1093,7 +1126,7 @@ class TampilanWilayah(
                 Sumber.MAKANAN -> r.petik
                 else -> r.tambang
             }[kerja][w.arah]
-            muatan != null -> r.bawa[muatan.ordinal][jalan][w.arah]
+            muatan != null -> bawa!![jalan][w.arah]
             else -> r.warga[jalan][w.arah]
         }
     }
@@ -1153,7 +1186,7 @@ class TampilanWilayah(
         hud.gambarAtas(
             c, width.toFloat(), atasAman,
             Hud.Isi(
-                stok, lamaMain(permainan.waktu),
+                stok, lamaMain(permainan.waktu), if (permainan.malam) "malam" else "siang",
                 permainan.kerajaan.nama, permainan.zaman.nama, permainan.kekuatan(PEMAIN),
                 permainan.kerajaanLawan.nama, permainan.zamanLawan.nama, permainan.kekuatan(MUSUH),
             ),

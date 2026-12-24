@@ -92,6 +92,13 @@ class Gambar(private val aset: AssetManager) {
         /** Menurut urutan [Sumber]. */
         val bawa = Sumber.values().map { s -> deret(9) { f, a -> "bawa_${s.name.lowercase()}${akhiran}_${f}_$a" } }
         val taruh = Sumber.values().map { s -> deret(3) { f, a -> "taruh_${s.name.lowercase()}${akhiran}_${f}_$a" } }
+        val bawaTelur = deret(9) { f, a -> "bawa_telur${akhiran}_${f}_$a" }
+        val taruhTelur = deret(3) { f, a -> "taruh_telur${akhiran}_${f}_$a" }
+        val bawaDaging = deret(9) { f, a -> "bawa_daging${akhiran}_${f}_$a" }
+        val taruhDaging = deret(3) { f, a -> "taruh_daging${akhiran}_${f}_$a" }
+        /** Penggembala bertongkat: berjalan (bingkai seperti [warga]) dan menghalau. */
+        val gembala = deret(9) { f, a -> "gembala_${kerajaan}_${f}_$a" }
+        val halau = deret(4) { f, a -> "halau_${kerajaan}_${f}_$a" }
         val tebang = deret(8) { f, a -> "kerja_tebang${akhiran}_${f}_$a" }
         val petik = deret(8) { f, a -> "kerja_petik${akhiran}_${f}_$a" }
         val tambang = deret(8) { f, a -> "kerja_tambang${akhiran}_${f}_$a" }

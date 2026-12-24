@@ -117,7 +117,7 @@ class PagarTest {
     @Test fun wargaMembukaDanMenutupPintu() {
         val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
         val b = dirikan(p, JenisBangunan.KANDANG_AYAM)
-        repeat(3000) { p.perbarui(0.05f) }
+        repeat(1200) { p.perbarui(0.05f) }
         assertTrue(b.selesai)
         for (kali in 0..1) {
             val ingin = b.kawanan!!.pintu != Pintu.TERBUKA
@@ -127,6 +127,55 @@ class PagarTest {
             while (w.urusPintu === b && n++ < 4000) p.perbarui(0.05f)
             assertEquals(ingin, b.kawanan!!.pintu == Pintu.TERBUKA)
         }
+    }
+
+    @Test fun siangSelaluAdaYangTinggalDanMalamTidakKeluar() {
+        for (jenis in Ternak.values()) {
+            val k = Kawanan(jenis, 11)
+            k.buka()
+            var terbanyak = 0
+            repeat(4000) {
+                k.perbarui(0.05f) { _, _, _, _ -> true }
+                terbanyak = maxOf(terbanyak, k.ekor.count { it.diLuar })
+            }
+            assertEquals(jenis.banyak - 1, terbanyak, "$jenis")
+            k.malam = true
+            repeat(2400) { k.perbarui(0.05f) { _, _, _, _ -> true } }
+            assertTrue(k.semuaDiDalam, "$jenis masih di luar")
+        }
+    }
+
+    @Test fun pagiPintuDibukaDanMalamDigiringMasuk() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
+        val b = dirikan(p, JenisBangunan.KANDANG_DOMBA)
+        fun sampai(detik: Float) { while (p.waktu < detik) p.perbarui(0.05f) }
+        val sehari = Permainan.DETIK_SIANG + Permainan.DETIK_MALAM
+        sampai(Permainan.DETIK_SIANG - 20f)
+        assertTrue(!p.malam && p.gelap == 0f)
+        sampai(sehari - 20f)
+        assertTrue(p.malam && p.gelap == 1f)
+        assertEquals(Pintu.TERTUTUP, b.kawanan!!.pintu)
+        assertTrue(b.kawanan!!.semuaDiDalam)
+        var terbuka = false
+        while (p.waktu < sehari + 40f) {
+            p.perbarui(0.05f)
+            terbuka = terbuka || b.kawanan!!.pintu == Pintu.TERBUKA
+        }
+        assertTrue(terbuka, "pintu tidak dibuka pagi hari")
+    }
+
+    @Test fun muatanDariKandangTercatatAsalnya() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500)
+        val b = dirikan(p, JenisBangunan.KANDANG_AYAM)
+        repeat(2000) { p.perbarui(0.05f) }
+        p.pilihSemua()
+        assertTrue(p.garap(b) > 0)
+        var tercatat = false
+        repeat(1200) {
+            p.perbarui(0.05f)
+            tercatat = tercatat || p.warga.any { it.muatan > 0 && it.asalMuatan == JenisBangunan.KANDANG_AYAM }
+        }
+        assertTrue(tercatat)
     }
 
     @Test fun tiapBangunanPunyaKeterangan() {

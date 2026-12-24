@@ -15,6 +15,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         /** Kayu, makanan, emas, batu (urutan [id.aon.inti.Sumber]), lalu penduduk. */
         val stok: List<String>,
         val waktu: String,
+        /** "siang" atau "malam", di bawah waktu. */
+        val paruhHari: String,
         val kita: String,
         val zamanKita: String,
         val kekuatanKita: Int,
@@ -63,7 +65,7 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         pihak(c, isi.kita, isi.zamanKita, isi.kekuatanKita, adu.left + 9 * dp, Paint.Align.LEFT, Gaya.KITA, sisi)
         pihak(c, isi.lawan, isi.zamanLawan, isi.kekuatanLawan, adu.right - 9 * dp, Paint.Align.RIGHT, Gaya.LAWAN, sisi)
         tulis(c, isi.waktu, adu.centerX(), adu.top + 22 * dp, 16f, Gaya.EMAS, Paint.Align.CENTER, 72 * dp, true)
-        tulis(c, "waktu", adu.centerX(), adu.top + 33 * dp, 9f, Gaya.REDUP, Paint.Align.CENTER, 72 * dp)
+        tulis(c, isi.paruhHari, adu.centerX(), adu.top + 33 * dp, 9f, Gaya.REDUP, Paint.Align.CENTER, 72 * dp)
         // Perbandingan kekuatan: biru milik kita, merah lawan.
         val jumlah = (isi.kekuatanKita + isi.kekuatanLawan).coerceAtLeast(1)
         val a = adu.left + 9 * dp

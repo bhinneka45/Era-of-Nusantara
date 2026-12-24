@@ -154,7 +154,11 @@ class Warga(var x: Float, var y: Float, val prajurit: Boolean = false, val pihak
     /** Kandang yang pintunya akan dibuka atau ditutup warga ini. */
     var urusPintu: Bangunan? = null
         internal set
-    internal var inginBuka = false
+    var inginBuka = false
+        internal set
+    /** Ladang atau kandang asal muatan makanan; null bila dipetik dari alam. */
+    var asalMuatan: JenisBangunan? = null
+        internal set
     /** Bangunan yang sedang didirikan warga ini. */
     var proyek: Bangunan? = null
         internal set
@@ -394,6 +398,24 @@ class Permainan(
         return petakKosong.size
     }
 
+    private val jam get() = waktu.mod(DETIK_SIANG + DETIK_MALAM)
+    val malam get() = jam >= DETIK_SIANG
+    private val hari get() = (waktu / (DETIK_SIANG + DETIK_MALAM)).toInt()
+    /** Paruh hari: genap siang, ganjil malam. */
+    private val fase get() = hari * 2 + if (malam) 1 else 0
+
+    /** Kegelapan 0 (siang) sampai 1 (malam), berubah perlahan menjelang pergantian. */
+    val gelap: Float get() {
+        val j = jam
+        val akhir = DETIK_SIANG + DETIK_MALAM
+        return when {
+            j < DETIK_SIANG - DETIK_SENJA -> 0f
+            j < DETIK_SIANG -> (j - (DETIK_SIANG - DETIK_SENJA)) / DETIK_SENJA
+            j < akhir - DETIK_SENJA -> 1f
+            else -> (akhir - j) / DETIK_SENJA
+        }
+    }
+
     val adaKegiatan get() = hasil == null && (
         komputer != null || gugur.isNotEmpty() ||
             // Ternak terus bergerak.
@@ -556,10 +578,18 @@ class Permainan(
     fun suruhPintu(b: Bangunan): Boolean {
         val k = b.kawanan ?: return false
         if (b.pihak != PEMAIN || b.runtuh) return false
+        if (!kirimKePintu(b, k, false)) return false
+        k.fasePerintah = fase
+        return true
+    }
+
+    /** [otomatis] = pergantian hari; tidak mengganggu warga yang sedang disuruh berjalan. */
+    private fun kirimKePintu(b: Bangunan, k: Kawanan, otomatis: Boolean): Boolean {
         val tujuan = b.y * peta.lebar + b.x + b.setengahX + 1
         val daratan = pencari.nomorDaratan(tujuan)
         val calon = saya.unit
-            .filter { !it.prajurit && it.proyek == null && !it.bertempur && pencari.nomorDaratan(petak(it)) == daratan }
+            .filter { !it.prajurit && it.proyek == null && !it.bertempur &&
+                (!otomatis || it.urusPintu == null && !(it.tugas == null && it.berjalan)) && pencari.nomorDaratan(petak(it)) == daratan }
             .sortedWith(
                 compareBy<Warga>({ if (it.ladang === b) 0 else if (it.tugas == null) 1 else 2 })
                     .thenBy { hypot(it.x - b.x, it.y - b.y) },
@@ -595,7 +625,7 @@ class Permainan(
 
     /**
      * Warga yang keluar dari kandang kadang meninggalkan pintunya terbuka, kadang menutupnya.
-     * Bila hewan masih di luar, hanya penggarapnya yang menunggu mereka pulang untuk menutup.
+     * Ia tidak menunggu hewan yang masih di luar. Malam hari pintu selalu dirapatkan bila bisa.
      */
     private fun lewatPintu(w: Warga, dari: Int) {
         if (w.prajurit || w.urusPintu != null || dari == petak(w)) return
@@ -605,12 +635,20 @@ class Permainan(
                 !diDalam(w, it)
         } ?: return
         val k = b.kawanan!!
-        if (acakPintu.nextBoolean()) k.buka()
-        else if (!k.rapatkan() && w.ladang === b) {
-            w.urusPintu = b
-            w.inginBuka = false
-            w.jalur.clear()
-        }
+        if (!malam && acakPintu.nextInt(4) > 0) k.buka() else k.rapatkan()
+    }
+
+    /**
+     * Pagi: pintu dibuka bila belum ada yang membukanya hari itu. Malam: seorang warga datang
+     * menggiring hewan masuk. Hanya sekali tiap paruh hari, supaya perintah pemain tidak dibatalkan.
+     */
+    private fun jagaKandang(b: Bangunan, k: Kawanan, detik: Float) {
+        k.tunda -= detik
+        if (!malam && k.pintu != Pintu.TERTUTUP) k.hariBuka = hari
+        val perlu = if (malam) k.pintu != Pintu.TERTUTUP else k.pintu == Pintu.TERTUTUP && k.hariBuka != hari
+        if (!perlu || k.tunda > 0f || k.fasePerintah == fase || saya.unit.any { it.urusPintu === b }) return
+        k.tunda = 3f
+        if (kirimKePintu(b, k, true)) k.fasePerintah = fase
     }
 
     private fun majukanKawanan(detik: Float) {
@@ -620,6 +658,9 @@ class Permainan(
             val k = b.kawanan ?: Kawanan(jenis, b.x * 31 + b.y).also { b.kawanan = it }
             // Yang hendak menutup disuruh pergi sebelum selesai: pintunya tertinggal terbuka.
             if (k.pintu == Pintu.PULANG && s.unit.none { it.urusPintu === b }) k.buka()
+            if (s.nomor == PEMAIN) jagaKandang(b, k, detik)
+            k.malam = malam
+            k.ditunggu = s.unit.any { it.urusPintu === b && !it.inginBuka }
             k.perbarui(detik) { x0, y0, x1, y1 -> bebasTernak(b, x0, y0, x1, y1) }
         }
     }
@@ -994,6 +1035,7 @@ class Permainan(
         })
         if ((w.lamaKerja / DETIK_PER_SATUAN).toInt() > sebelum && peta.ambil(x, y)) {
             w.jenisMuatan = jenis
+            w.asalMuatan = null
             w.muatan++
             if (peta.sumberDi(x, y) == null) pencari.buka(w.sasaran)
             if (w.muatan >= MUATAN_MAKS) antar(w)
@@ -1017,6 +1059,7 @@ class Permainan(
         ketukan(w, tadi, per, bunyiLadang(b))
         if ((w.lamaKerja / per).toInt() > sebelum) {
             w.jenisMuatan = Sumber.MAKANAN
+            w.asalMuatan = b.jenis
             w.muatan++
             b.isi--
             if (w.muatan >= MUATAN_MAKS) antar(w)
@@ -1393,6 +1436,10 @@ class Permainan(
         const val PRAJURIT_LAWAN = 4
         const val JEDA_SERANG = 1f
         const val DETIK_JENAZAH = 8f
+        const val DETIK_SIANG = 150f
+        const val DETIK_MALAM = 90f
+        /** Lama peralihan terang ke gelap dan sebaliknya. */
+        const val DETIK_SENJA = 8f
         private const val JANGKAUAN = 1.5f
         private const val JARAK_JAGA = 5f
         private const val JARAK_BANTU = 8f

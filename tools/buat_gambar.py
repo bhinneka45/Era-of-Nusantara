@@ -142,7 +142,7 @@ PAKAIAN = {
 }
 
 # Warna muatan yang dipikul, menurut jenis sumber daya.
-MUATAN = ('kayu', 'makanan', 'emas', 'batu')
+MUATAN = ('kayu', 'makanan', 'emas', 'batu', 'telur', 'daging')
 KERJA = ('tebang', 'petik', 'tambang', 'bangun')
 JALAN, GERAK = 8, 8   # jumlah bingkai jalan dan kerja
 
@@ -159,6 +159,17 @@ def pikulan(m, jenis, x, z):
         return
     # keranjang anyaman berisi
     m.kerucut(x, 0, z - 0.04, 0.07, 0.11, 0.09, (170, 130, 76), 8)
+    if jenis == 'telur':
+        for dx, dy, dz in ((0, 0, 0.09), (-0.055, 0.04, 0.065), (0.055, -0.035, 0.065), (0.035, 0.055, 0.062), (-0.035, -0.055, 0.062)):
+            m.bola(x + dx, dy, z + dz, 0.031, 0.031, 0.042, (248, 236, 208), 8, 5)
+        return
+    if jenis == 'daging':   # dua paha bertulang di atas alas daun
+        m.kerucut(x, 0, z + 0.045, 0.105, 0.115, 0.014, (74, 128, 52), 10)
+        for sisi in (-1, 1):
+            m.bola(x - sisi * 0.025, sisi * 0.042, z + 0.09, 0.062, 0.042, 0.038, (176, 62, 58), 8, 5)
+            m.batang((x + sisi * 0.02, sisi * 0.045, z + 0.095), (x + sisi * 0.095, sisi * 0.055, z + 0.125), 0.012, (240, 232, 214))
+            m.bola(x + sisi * 0.1, sisi * 0.056, z + 0.128, 0.022, 0.022, 0.022, (240, 232, 214), 6, 4)
+        return
     isi = {'makanan': (206, 40, 52), 'emas': (255, 208, 52), 'batu': (170, 172, 176)}[jenis]
     for dx, dy, dz in ((0, 0, 0.075), (-0.045, 0.035, 0.06), (0.045, -0.03, 0.06), (0.03, 0.05, 0.055), (-0.03, -0.05, 0.055)):
         m.bola(x + dx, dy, z + dz, 0.038, 0.038, 0.038, isi, 6, 4)
@@ -195,9 +206,10 @@ TUSUK = ((0, 0.19, 1.0), (0.12, 0.17, 0.9), (0.4, 0.03, 0.35), (0.6, -0.01, 0.2)
 PUKUL = ((0, 0.17, 0.27, 1.9, 1.0), (0.15, 0.13, 0.31, 1.6, 0.8), (0.45, 0.04, 0.4, 0.3, 0.25),
          (0.8, -0.06, 0.47, -1.1, 0.0), (1, 0.17, 0.27, 1.9, 1.0))
 
-def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None):
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None):
     """fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
-    serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak."""
+    serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak.
+    tongkat = membawa kayu gembala; halau = saat (0..1) mengayunkannya untuk memanggil hewan."""
     m = Model()
     kulit, hitam, emas = (188, 128, 88), (30, 22, 18), (236, 188, 70)
     kain, selempang, sabuk, ikat = PAKAIAN[kerajaan]
@@ -275,6 +287,11 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             ujung = (tusuk, sisi, 0.27)
         elif tangan:
             ujung = (tangan[0], sisi * 0.35, tangan[1])
+        elif halau is not None:
+            g = math.sin(halau * math.tau)
+            ujung = (0.13, -0.13 - 0.03 * g, 0.31 + 0.03 * g) if sisi < 0 else (0.08 + 0.05 * g, 0.15, 0.4 + 0.05 * g)
+        elif tongkat and sisi < 0:
+            ujung = (a * 0.6 + 0.07, sisi * 1.15, 0.27 + naik)
         elif taruh is not None:
             ujung = (0.19, sisi * 0.6, 0.24)
         elif bawa:
@@ -283,6 +300,16 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             ujung = (a, sisi, 0.18 + naik)
         bahu = np.array((0, sisi * 0.85, 0.31 + naik))
         m.batang(bahu, ujung, 0.024, kulit)
+        if (tongkat or halau is not None) and sisi < 0:     # kayu gembala berujung lengkung
+            h = np.array(ujung)
+            condong_ = 0.1 if halau is None else 0.2 + 0.14 * math.sin(halau * math.tau)
+            arah_ = np.array((math.sin(condong_), -0.12, math.cos(condong_)))
+            puncak = h + arah_ * 0.34
+            kayu_ = (126, 88, 50)
+            m.batang(h - arah_ * 0.22, puncak, 0.017, kayu_)
+            lengkung = [puncak, puncak + (0.04, 0, 0.035), puncak + (0.085, 0, 0.02), puncak + (0.095, 0, -0.025)]
+            for p0, p1 in zip(lengkung, lengkung[1:]):
+                m.batang(p0, p1, 0.016, kayu_)
         if tentara:     # gelang lengan atas dan pergelangan
             for f, r_ in ((0.3, 0.031), (0.82, 0.029)):
                 titik = bahu + (np.array(ujung) - bahu) * f
@@ -1623,6 +1650,13 @@ def main():
                     pose(f'bawa_{jenis}{k}_{fase}', kerajaan, arah, fase=fase, bawa=jenis)
                 for t in range(3):
                     pose(f'taruh_{jenis}{k}_{t}', kerajaan, arah, bawa=jenis, taruh=t)
+    # Penggembala: berjalan membawa tongkat, lalu menghalau di depan pintu.
+    for kerajaan in PAKAIAN:
+        for arah in range(8):
+            for fase in range(JALAN + 1):
+                pose(f'gembala_{kerajaan}_{fase}', kerajaan, arah, fase=fase, tongkat=True)
+            for t in range(4):
+                pose(f'halau_{kerajaan}_{t}', kerajaan, arah, halau=t / 4)
     # Pertempuran, untuk kedua kerajaan.
     def adegan(nama, arah, m):
         m.putar(arah * math.pi / 4)

@@ -73,6 +73,17 @@ class Kawanan(val jenis: Ternak, benih: Int) {
         private set
     val ekor = jenis.titik.map { t -> Hewan(t[0], t[1]).also { it.rehat = acak.nextFloat() * jenis.detikMakan } }
 
+    /** Malam: hewan tidak keluar, dan yang di luar pulang. */
+    var malam = false
+    /** Penggiring sedang menuju pintu: hewan di luar diam menunggunya. */
+    var ditunggu = false
+    /** Hari terakhir pintu tampak terbuka di siang hari. */
+    internal var hariBuka = -1
+    /** Paruh hari terakhir seseorang disuruh ke pintu. */
+    internal var fasePerintah = -1
+    /** Jeda sebelum mencari penggembala lagi. */
+    internal var tunda = 0f
+
     val semuaDiDalam get() = ekor.none { it.diLuar }
 
     fun buka() {
@@ -147,9 +158,10 @@ class Kawanan(val jenis: Ternak, benih: Int) {
 
     private fun rencanakan(h: Hewan, bebas: (Float, Float, Float, Float) -> Boolean) {
         if (!h.diLuar) {
-            if (pintu == Pintu.TERBUKA && acak.nextFloat() < 0.5f) {
+            // Selalu ada satu ekor yang tinggal di kandang.
+            if (pintu == Pintu.TERBUKA && !malam && ekor.count { it.diLuar } < ekor.size - 1 && acak.nextFloat() < 0.7f) {
                 h.diLuar = true
-                h.singgah = 2 + acak.nextInt(4)
+                h.singgah = 3 + acak.nextInt(4)
                 h.jejak.clear()
                 h.jejak.add(PINTU_LUAR to 0f)
                 h.antrean.add(PINTU_DALAM to 0f)
@@ -161,7 +173,11 @@ class Kawanan(val jenis: Ternak, benih: Int) {
             }
             return
         }
-        if (h.singgah > 0) {
+        if (malam && ditunggu) {
+            h.rehat = 0.5f
+            return
+        }
+        if (h.singgah > 0 && !malam) {
             h.singgah--
             val (ax, ay) = h.jejak.last()
             repeat(10) {
