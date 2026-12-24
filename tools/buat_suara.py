@@ -90,8 +90,13 @@ def efek():
         simpan(f'gugur_{i}', potong(campur([(0, baca(f'{CC0}80-CC0-creature-sfx-2/human_0{i + 1}.ogg'), 0.5),
                                             (0.18, impak('impactSoft_heavy', i), 1.0),
                                             (0.18, impak('impactPunch_heavy', i), 0.5)]), 0.9), 0.75)
-    for i, hewan in enumerate(('cow-moo', 'chicken-cluck', 'sheep-baa')):
-        simpan(f'ternak_{i}', potong(baca(f'hewan/src/sounds/{hewan}.ogg'), 2.0, 0.4), 0.7)
+    # Kerbau: belum ada rekaman asli yang bisa diambil, jadi lenguhan sapi diturunkan nadanya (lebih berat dan panjang).
+    lenguh = baca('hewan/src/sounds/cow-moo.ogg')
+    for i, rasio in enumerate((0.72, 0.66, 0.79)):
+        simpan(f'ternak_{i}', potong(geser(lenguh, rasio), 2.6, 0.5), 0.7)
+    # Untuk kandang ayam dan domba (tahap 10).
+    for nama, hewan in (('ayam', 'chicken-cluck'), ('domba', 'sheep-baa')):
+        simpan(f'ternak_{nama}_0', potong(baca(f'hewan/src/sounds/{hewan}.ogg'), 2.0, 0.4), 0.7)
     for i in range(4):
         simpan(f'pukul_{i}', potong(campur([(0, baca(f'{CC0}80-CC0-RPG-SFX/blade_0{i % 3 + 1}.ogg'), 0.55),
                                             (0.03, impak('impactMetal_medium', i), 0.6),

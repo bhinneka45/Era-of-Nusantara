@@ -1,6 +1,7 @@
 YANG BARU
 
 24 Desember 2026
+- Peternakan kerbau kini hanya bersuara lenguhan, tanpa suara ayam dan domba.
 - Sawah, kebun, dan peternakan digambar ulang; kebun dan peternakan kini dimasuki warga lewat pintu pagar.
 - Kerbau di peternakan berjalan dan merumput.
 - Pembangunan terlihat dalam 3 tahap.
