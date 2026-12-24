@@ -10,14 +10,20 @@ Terakhir diperbarui: 2026-12-24
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
-## Sedang dikerjakan: tahap 13 (siang dan malam)
+## Sedang dikerjakan: tahap 14-16 (kehidupan kota)
+Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-14-kehidupan-kota`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
+- [ ] 14: kokok ayam pagi; warga ronda berobor lalu tidur
+- [ ] 15: perempuan dan anak-anak; anak tumbuh jadi warga tiap 4 menit
+- [ ] 16: jalan otomatis dari candi dan obor batu
+
+## Selesai (PR #25): tahap 13 (siang dan malam)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-13-siang-malam`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [x] Siklus siang dan malam
 - [x] Siang hewan keluar (satu tetap di dalam); malam warga bertongkat menggiring masuk
 - [x] Warga tidak tertahan mengambil hasil saat hewan di luar
 - [x] Muatan telur dan daging
 
-Siang 150 detik, malam 90 detik. Tanpa teks "Ayo masuk" (permintaan pemilik). Lulus 85 uji lokal; menunggu persetujuan gabung; belum dicoba di HP.
+Siang 150 detik, malam 90 detik. Tanpa teks "Ayo masuk" (permintaan pemilik). Lulus 85 uji lokal; digabung pemilik ke `main` (build 93); belum dicoba di HP.
 
 ## Selesai: penataan README dan website resmi
 Ditulis 2026-12-24. **Cabang:** `main` (tidak menyentuh kode game `inti/`, `app/`, atau workflow APK).
