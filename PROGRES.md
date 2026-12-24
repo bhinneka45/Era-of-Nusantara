@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-24
 
 ## Status sekarang
-- **Di `main`:** tahap 1 sampai 9, audio per kerajaan, dan suara kerbau (rilis `uji` build 78; PR #1 sampai #19 sudah digabung, tidak ada PR terbuka).
+- **Di `main`:** tahap 1 sampai 9, audio per kerajaan, dan suara kerbau (rilis `uji` build 80; PR #1 sampai #20 sudah digabung), termasuk logo baru.
 - **Sedang dikerjakan:** tahap 10 (kandang ayam dan domba), sesi lain.
 - **Sudah dicoba pemilik:** tahap 1 sampai 5, dan build 57 (tahap 6) berjalan lancar. **Yang sesudahnya belum ada laporannya.**
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji

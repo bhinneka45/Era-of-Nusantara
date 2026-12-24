@@ -68,6 +68,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Periksa rilis dan catatan; rapikan, dorong, atau tutup yang perlu | Selesai |
 | 2026-12-24 | Desain ulang logo game bertema kerajaan Nusantara: kirim sekitar 3 usulan untuk disetujui dulu | Usulan 1 (Jung Sriwijaya) dipilih; di `main` (PR #20), menunggu dicoba |
 | 2026-12-24 | Rencana: menambahkan fitur kapal | Direncanakan, belum dijadwalkan |
+| 2026-12-24 | Perbarui catatan pengetesan: beri daftar yang perlu dites, lalu catat hasilnya | Daftar sudah diberikan, menunggu hasil |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
