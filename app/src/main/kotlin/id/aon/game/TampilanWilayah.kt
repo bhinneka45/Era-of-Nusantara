@@ -20,6 +20,7 @@ import id.aon.inti.Bunyi
 import id.aon.inti.Kejadian
 import id.aon.inti.JenisBangunan
 import id.aon.inti.KameraIso
+import id.aon.inti.Kerbau
 import id.aon.inti.Kesulitan
 import id.aon.inti.Medan
 import id.aon.inti.PEMAIN
@@ -103,6 +104,8 @@ class TampilanWilayah(
     private val urutanUnit = ArrayList<Warga>()
     private val urutanBenda = ArrayList<Pair<Int, () -> Unit>>()
     private val menurutLetak = Comparator<Warga> { a, b -> (a.x + a.y).compareTo(b.x + b.y) }
+    /** Pagar depan dan kerbau, diurutkan bersama unit menurut x + y. */
+    private val urutanSela = ArrayList<Pair<Float, () -> Unit>>()
 
     // Permainan dimajukan seirama layar (vsync), bukan saat menggambar.
     private var berputar = false
@@ -659,7 +662,9 @@ class TampilanWilayah(
 
     /** Sprite bangunan yang didirikan selama permainan. */
     private fun gambarGedung(b: Bangunan) = when {
-        !b.selesai -> gambar["fondasi"]
+        !b.selesai -> (b.kemajuan / b.jenis.lamaBangun * 3).toInt().coerceIn(0, 2).let {
+            if (b.jenis.panen > 0f) gambar.lahan[it] else gambar.fondasi[it]
+        }
         b.kosong -> gambar["${b.jenis.name.lowercase()}_kosong"]
         else -> gambarJadi(b.jenis, b.pihak, (b.x + b.y) and 1)
     }
@@ -717,7 +722,7 @@ class TampilanWilayah(
         val semuaGedung = permainan.bangunan + permainan.bangunanMusuh
         // Yang didirikan selama permainan; bangunan awal digambar bersama benda peta.
         val didirikan = semuaGedung.filter { it.gambar == null && !it.runtuh }
-        for (b in didirikan) if (b.selesai && b.jenis.panen > 0f) {
+        for (b in didirikan) if (b.jenis.panen > 0f) {
             sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom)
         }
 
@@ -776,13 +781,21 @@ class TampilanWilayah(
             urutanBenda.add((b.x + b.y) to { sprite(c, gambar[b.gambar], b.x + 0.5f, b.y + 0.5f, zoom) })
         }
         for (b in didirikan) {
-            if (!b.selesai || b.jenis.panen <= 0f) {
+            if (b.jenis.panen <= 0f) {
                 urutanBenda.add((b.x + b.y) to { sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom) })
-            } else if (b.jenis == JenisBangunan.PETERNAKAN) {
+            } else if (b.selesai && b.jenis == JenisBangunan.PETERNAKAN) {
                 urutanBenda.add((b.x + b.y - 2) to { sprite(c, gambar["teduhan"], b.x + 0.5f, b.y + 0.5f, zoom) })
             }
         }
         urutanBenda.sortBy { it.first }
+
+        urutanSela.clear()
+        for (b in didirikan) if (b.selesai && b.jenis.berpagar) {
+            pagarDepan(b.x, b.y) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
+            if (b.jenis == JenisBangunan.PETERNAKAN && !b.kosong) kerbau(c, b, zoom)
+        }
+        urutanSela.sortBy { it.first }
+        var sela = 0
 
         var iu = 0
         var ib = 0
@@ -793,7 +806,14 @@ class TampilanWilayah(
                 val xAkhir = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
                 for (x in xAwal..xAkhir) tumbuhan(c, x, d - x, zoom)
             }
-            while (iu < urutanUnit.size && urutanUnit[iu].x + urutanUnit[iu].y < d + 2f) {
+            while (true) {
+                val unit = if (iu < urutanUnit.size) urutanUnit[iu].x + urutanUnit[iu].y else Float.MAX_VALUE
+                val lain = if (sela < urutanSela.size) urutanSela[sela].first else Float.MAX_VALUE
+                if (minOf(unit, lain) >= d + 2f) break
+                if (lain < unit) {
+                    urutanSela[sela++].second()
+                    continue
+                }
                 val w = urutanUnit[iu++]
                 if (w.kena > 0f) catGambar.colorFilter = kedip
                 sprite(c, rupa(w), w.x, w.y, zoom)
@@ -814,6 +834,7 @@ class TampilanWilayah(
             val s = gambarJadi(j, PEMAIN, 0)
             sprite(c, s, rencanaX + 0.5f, rencanaY + 0.5f, zoom)
             if (j == JenisBangunan.PETERNAKAN) sprite(c, gambar["teduhan"], rencanaX + 0.5f, rencanaY + 0.5f, zoom)
+            if (j.berpagar) pagarDepan(rencanaX, rencanaY) { p, x, y -> sprite(c, p, x, y, zoom) }
             catGambar.alpha = 255
         }
 
@@ -887,6 +908,25 @@ class TampilanWilayah(
     }
 
     /** Gambar unit menurut yang sedang dilakukannya. */
+    /** Potongan pagar di sisi depan ladang; pintunya di tengah sisi +x. */
+    private inline fun pagarDepan(bx: Int, by: Int, aksi: (Gambar.Sprite, Float, Float) -> Unit) {
+        for (i in -1..1) {
+            aksi(gambar[if (i == 0) "pagar_pintu" else "pagar_kx"], bx + 0.5f + 1.45f, by + 0.5f + i * 0.967f)
+            aksi(gambar["pagar_ky"], bx + 0.5f + i * 0.967f, by + 0.5f + 1.45f)
+        }
+    }
+
+    private fun kerbau(c: Canvas, b: Bangunan, zoom: Float) {
+        for (i in 0 until Kerbau.BANYAK) {
+            val k = Kerbau.keadaan(i, permainan.waktu, b.x * 31 + b.y)
+            val x = b.x + 0.5f + k.dx
+            val y = b.y + 0.5f + k.dy
+            val s = if (k.berjalan) gambar.kerbauJalan[(k.lama * 7f).toInt() % 8][k.arah]
+            else gambar.kerbauMakan[(k.lama * 3f).toInt() % 4][k.arah]
+            urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
+        }
+    }
+
     private fun rupa(w: Warga): Gambar.Sprite {
         val r = if (w.pihak == PEMAIN) rupaSaya else rupaLawan
         val jalan = if (w.berjalan) 1 + (w.tempuh * 14f).toInt() % 8 else 0

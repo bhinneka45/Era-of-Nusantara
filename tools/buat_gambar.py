@@ -550,55 +550,193 @@ def tunas():
         m.bola(0.12 + dx, 0.08 + dy, z, 0.085, 0.085, 0.065, (108, 168, 62), 8, 5)
     return m
 
-def pagar(m, r, z=0.24, celah=None):
-    """Pagar kayu keliling berjari r; sisi depan (+x) diberi pintu."""
-    kayu = (132, 94, 56)
-    titik = [-r + i * r / 3 for i in range(7)]
-    for t in titik:
-        for x, y in ((t, -r), (t, r), (-r, t), (r, t)):
-            if not (x == r and abs(y) < r / 3):
-                m.batang((x, y, 0), (x, y, z), 0.028, kayu)
-                m.kerucut(x, y, z, 0.034, 0, 0.06, (168, 126, 80), 6)
-    for a, b in (((-r, -r), (r, -r)), ((-r, r), (r, r)), ((-r, -r), (-r, r)),
-                 ((r, -r), (r, -r / 3)), ((r, r / 3), (r, r))):
-        m.batang((*a, z * 0.75), (*b, z * 0.75), 0.016, kayu)
+BAMBU, BAMBU_TUA = (186, 160, 92), (138, 112, 62)
+TEPI_PAGAR = 1.45
 
-def kebun(isi=True):
-    """Bedengan sayur berpagar (3 x 3 petak); isi=False: sudah dipanen habis."""
-    acak = random.Random(60)
+def ruas_pagar(m, a, b, z=0.3):
+    """Satu ruas pagar bambu dari a ke b (titik tanah)."""
+    a, b = np.array((*a, 0.0)), np.array((*b, 0.0))
+    for k in range(5):
+        p = a + (b - a) * k / 4
+        tinggi = z * (1.1 if k in (0, 4) else 0.95)
+        m.batang(p, p + (0, 0, tinggi), 0.022, BAMBU_TUA if k in (0, 4) else BAMBU)
+        m.kerucut(p[0], p[1], tinggi, 0.026, 0, 0.045, BAMBU, 6)
+    for f in (0.4, 0.78):
+        m.batang(a + (0, 0, z * f), b + (0, 0, z * f), 0.016, BAMBU_TUA)
+
+def pagar_belakang(m):
+    r = TEPI_PAGAR
+    for i in range(3):
+        a, b = -r + i * 2 * r / 3, -r + (i + 1) * 2 * r / 3
+        ruas_pagar(m, (-r, a), (-r, b))
+        ruas_pagar(m, (a, -r), (b, -r))
+
+def potongan_pagar(arah):
     m = Model()
-    m.kotak(-1.3, -1.3, 0, 1.3, 1.3, 0.03, (150, 114, 76))
-    for i, y in enumerate((-0.85, -0.28, 0.28, 0.85)):
-        m.kotak(-1.05, y - 0.17, 0.03, 1.05, y + 0.17, 0.11, (112, 78, 50))
-        for k in range(7 if isi else 0):
-            x = -0.9 + k * 0.3 + acak.uniform(-0.04, 0.04)
-            if i % 2 == 0:     # sayur daun
-                m.bola(x, y, 0.17, 0.12, 0.12, 0.09, (86, 158, 58), 8, 5)
-                m.bola(x, y, 0.23, 0.07, 0.07, 0.06, (142, 196, 78), 7, 4)
-            else:              # terung dan cabai
-                m.bola(x, y, 0.19, 0.1, 0.1, 0.12, (52, 118, 50), 8, 5)
-                m.bola(x + 0.08, y + 0.06, 0.18, 0.04, 0.04, 0.055,
-                       (206, 46, 40) if i == 1 else (124, 62, 140), 6, 4)
-    pagar(m, 1.25)
+    if arah == 'x':      # sisi +x, memanjang menurut y
+        ruas_pagar(m, (0, -0.483), (0, 0.483))
+    elif arah == 'y':    # sisi +y, memanjang menurut x
+        ruas_pagar(m, (-0.483, 0), (0.483, 0))
+    else:                # pintu terbuka di sisi +x
+        for s in (-1, 1):
+            m.batang((0, s * 0.45, 0), (0, s * 0.45, 0.5), 0.036, BAMBU_TUA)
+            m.bola(0, s * 0.45, 0.52, 0.045, 0.045, 0.045, (206, 180, 110), 8, 5)
+            ujung = (0.34, s * 0.66)
+            for z in (0.1, 0.22, 0.33):
+                m.batang((0, s * 0.45, z), (*ujung, z), 0.016, BAMBU)
+            for f in (0.35, 0.68, 1.0):
+                x, y = ujung[0] * f, s * (0.45 + 0.21 * f)
+                m.batang((x, y, 0.03), (x, y, 0.36), 0.018, BAMBU)
     return m
 
+def tanah(m, acak, w, jari=1.45, butir=260):
+    m.kotak(-jari, -jari, 0, jari, jari, 0.02, w)
+    for _ in range(butir):
+        x, y = acak.uniform(-jari, jari - 0.06), acak.uniform(-jari, jari - 0.06)
+        u = acak.uniform(0.015, 0.045)
+        m.kotak(x, y, 0.02, x + u, y + u, 0.022 + u * 0.2, warnai(w, acak.uniform(0.78, 1.22)))
+
+def helai(m, x, y, z, dx, dy, tinggi, lebar, w):
+    """Sehelai daun tipis yang melengkung."""
+    s = np.array((-dy, dx, 0.0))
+    s = s / (np.linalg.norm(s) or 1) * lebar
+    a = np.array((x, y, z))
+    b = a + (dx * 0.4, dy * 0.4, tinggi * 0.75)
+    c = a + (dx, dy, tinggi)
+    m.segiempat(a - s, a + s, b + s * 0.8, b - s * 0.8, w)
+    m.segitiga(b - s * 0.8, b + s * 0.8, c, warnai(w, 1.15))
+
+def rumpun_padi(m, acak, x, y, umur):
+    """umur 0 = bibit, 1 = hijau lebat, 2 = menguning berbulir, 3 = tunggul jerami."""
+    if umur == 3:
+        for _ in range(5):
+            m.batang((x + acak.uniform(-0.03, 0.03), y + acak.uniform(-0.03, 0.03), 0.03),
+                     (x + acak.uniform(-0.05, 0.05), y + acak.uniform(-0.05, 0.05), acak.uniform(0.07, 0.11)),
+                     0.008, (190, 166, 100), 4)
+        return
+    w = ((126, 186, 62), (76, 148, 46), (206, 176, 66))[umur]
+    for _ in range((5, 10, 9)[umur]):
+        a, r = acak.uniform(0, 6.3), acak.uniform(0.02, 0.075 if umur else 0.04)
+        tinggi = (0.1, 0.22, 0.21)[umur] * acak.uniform(0.75, 1.2)
+        helai(m, x, y, 0.035, r * math.cos(a), r * math.sin(a), tinggi, 0.009, warnai(w, acak.uniform(0.82, 1.18)))
+    if umur == 2:       # malai merunduk
+        for _ in range(5):
+            a, r = acak.uniform(0, 6.3), acak.uniform(0.04, 0.085)
+            px, py = x + r * math.cos(a), y + r * math.sin(a)
+            m.batang((px, py, 0.22), (px + 0.03 * math.cos(a), py + 0.03 * math.sin(a), 0.17), 0.012, (232, 198, 84), 4)
+
+def pematang(m, acak, a, b):
+    """Tanggul tanah berkelok dengan rumput liar di atasnya."""
+    n = max(2, int(math.dist(a, b) / 0.22))
+    titik = [(a[0] + (b[0] - a[0]) * i / n + (acak.uniform(-0.035, 0.035) if 0 < i < n else 0),
+              a[1] + (b[1] - a[1]) * i / n + (acak.uniform(-0.035, 0.035) if 0 < i < n else 0), 0.035) for i in range(n + 1)]
+    for p, q in zip(titik, titik[1:]):
+        m.batang(p, q, 0.052 * acak.uniform(0.85, 1.15), (138, 108, 72), 8)
+        m.bola(q[0], q[1], q[2], 0.055, 0.055, 0.05, (132, 104, 68), 8, 5)
+        for _ in range(4):
+            x, y = p[0] + (q[0] - p[0]) * acak.random(), p[1] + (q[1] - p[1]) * acak.random()
+            helai(m, x, y, 0.075, acak.uniform(-0.04, 0.04), acak.uniform(-0.04, 0.04), acak.uniform(0.04, 0.09), 0.01,
+                  acak.choice([(96, 146, 52), (122, 166, 60), (78, 124, 44)]))
+
 def sawah(isi=True):
-    """Petak padi berair dengan pematang (3 x 3 petak); isi=False: sudah dituai."""
+    """Petak padi berlumpur tak seragam dengan pematang (3 x 3 petak); isi=False: sudah dituai."""
     acak = random.Random(61)
     m = Model()
-    m.kotak(-1.35, -1.35, 0, 1.35, 1.35, 0.03, (132, 104, 68))
-    for x0, x1 in ((-1.25, -0.06), (0.06, 1.25)):
-        for y0, y1 in ((-1.25, -0.06), (0.06, 1.25)):
-            m.kotak(x0, y0, 0.03, x1, y1, 0.045, (96, 146, 160))
-            warna = (214, 188, 76) if x0 < 0 and y0 < 0 else (112, 176, 60)
-            for i in range(5 if isi else 0):
-                for k in range(5):
-                    x = x0 + 0.14 + i * 0.23 + acak.uniform(-0.03, 0.03)
-                    y = y0 + 0.14 + k * 0.23 + acak.uniform(-0.03, 0.03)
-                    m.kerucut(x, y, 0.045, 0.07, 0.0, acak.uniform(0.17, 0.25), warna, 6)
-    for a in (-1.3, 0.0, 1.3):
-        m.batang((a, -1.3, 0.05), (a, 1.3, 0.05), 0.055, (150, 118, 78))
-        m.batang((-1.3, a, 0.05), (1.3, a, 0.05), 0.055, (150, 118, 78))
+    m.kotak(-1.4, -1.4, 0, 1.4, 1.4, 0.025, (110, 92, 66))
+    # (x0, y0, x1, y1, umur)
+    petak_ = ((-1.33, -1.33, -0.12, 0.2, 2), (-0.12, -1.33, 1.33, -0.42, 1), (-0.12, -0.42, 1.33, 0.2, 0),
+              (-1.33, 0.2, 0.38, 1.33, 1), (0.38, 0.2, 1.33, 1.33, 0))
+    for x0, y0, x1, y1, umur in petak_:
+        air = (112, 122, 104) if isi else (128, 108, 78)
+        m.segiempat((x0, y0, 0.03), (x1, y0, 0.03), (x1, y1, 0.03), (x0, y1, 0.03), air)
+        for _ in range(int((x1 - x0) * (y1 - y0) * 16)):     # pantulan langit dan gumpal lumpur
+            x, y = acak.uniform(x0 + 0.06, x1 - 0.22), acak.uniform(y0 + 0.06, y1 - 0.08)
+            if isi and acak.random() < 0.65:
+                m.kotak(x, y, 0.03, x + acak.uniform(0.08, 0.18), y + 0.014, 0.032, (162, 190, 188))
+            else:
+                m.bola(x, y, 0.03, 0.04, 0.035, 0.012, (116, 94, 64), 6, 3)
+        jarak = 0.155 if umur else 0.17
+        nx, ny = int((x1 - x0 - 0.16) / jarak) + 1, int((y1 - y0 - 0.16) / jarak) + 1
+        for i in range(nx):
+            for k in range(ny):
+                x = x0 + 0.08 + i * (x1 - x0 - 0.16) / max(1, nx - 1) + acak.uniform(-0.02, 0.02)
+                y = y0 + 0.08 + k * (y1 - y0 - 0.16) / max(1, ny - 1) + acak.uniform(-0.02, 0.02)
+                rumpun_padi(m, acak, x, y, umur if isi else 3)
+    for a, b in (((-1.38, -1.38), (1.38, -1.38)), ((-1.38, -1.38), (-1.38, 1.38)), ((1.38, -1.38), (1.38, 1.38)),
+                 ((-1.38, 1.38), (1.38, 1.38)), ((-0.12, -1.38), (-0.12, 0.2)), ((-1.38, 0.2), (1.38, 0.2)),
+                 ((-0.12, -0.42), (1.38, -0.42)), ((0.38, 0.2), (0.38, 1.38))):
+        pematang(m, acak, a, b)
+    if isi:             # orang-orangan sawah
+        x, y = -0.75, -0.6
+        m.batang((x, y, 0), (x, y, 0.55), 0.018, BAMBU_TUA)
+        m.batang((x + 0.16, y - 0.16, 0.38), (x - 0.16, y + 0.16, 0.38), 0.014, BAMBU_TUA)
+        m.kerucut(x, y, 0.22, 0.11, 0.05, 0.2, (168, 96, 62), 8)
+        m.bola(x, y, 0.55, 0.055, 0.055, 0.055, (214, 188, 120), 8, 5)
+        m.kerucut(x, y, 0.57, 0.13, 0.0, 0.09, (196, 158, 90), 10)
+    return m
+
+def daun_lebar(m, x, y, z, arah, panjang, lebar, angkat, w):
+    """Selembar daun berbentuk hati pada tangkai (talas, labu)."""
+    c, s = math.cos(arah), math.sin(arah)
+    tx, ty, tz = x + c * panjang * 0.4, y + s * panjang * 0.4, z + angkat
+    m.batang((x, y, z), (tx, ty, tz), 0.008, warnai(w, 0.8), 4)
+    ujung = (tx + c * panjang * 0.6, ty + s * panjang * 0.6, tz - angkat * 0.35)
+    kiri = (tx + c * panjang * 0.2 - s * lebar, ty + s * panjang * 0.2 + c * lebar, tz)
+    kanan = (tx + c * panjang * 0.2 + s * lebar, ty + s * panjang * 0.2 - c * lebar, tz)
+    m.segitiga((tx, ty, tz), kiri, ujung, w)
+    m.segitiga((tx, ty, tz), ujung, kanan, warnai(w, 0.84))
+
+def tanaman(m, acak, x, y, jenis):
+    """Sayur yang sudah dikenal di Nusantara lama: talas, terung, sayur daun, labu."""
+    if jenis == 'talas':
+        for i in range(5):
+            daun_lebar(m, x, y, 0.1, i * 1.26 + acak.uniform(-0.3, 0.3), 0.2, 0.075, acak.uniform(0.1, 0.2),
+                       warnai((58, 132, 62), acak.uniform(0.88, 1.2)))
+    elif jenis == 'terung':
+        m.batang((x, y, 0.1), (x, y, 0.27), 0.012, (92, 104, 52))
+        rimbun(m, acak, x, y, 0.25, 0.11, 0.09, (60, 124, 52), 46, 0.036)
+        for _ in range(3):
+            a = acak.uniform(-0.6, 2.2)
+            px, py = x + 0.1 * math.cos(a), y + 0.1 * math.sin(a)
+            m.bola(px, py, 0.19, 0.03, 0.03, 0.055, (112, 52, 132), 8, 5)
+    elif jenis == 'sayur':
+        for i in range(8):
+            a = i * 0.79 + acak.uniform(-0.2, 0.2)
+            helai(m, x, y, 0.1, 0.1 * math.cos(a), 0.1 * math.sin(a), acak.uniform(0.07, 0.12), 0.035,
+                  warnai((118, 184, 66), acak.uniform(0.86, 1.18)))
+        m.bola(x, y, 0.14, 0.045, 0.045, 0.04, (168, 212, 98), 8, 5)
+    else:
+        for i in range(6):
+            a = i * 1.05 + acak.uniform(-0.3, 0.3)
+            daun_lebar(m, x + acak.uniform(-0.05, 0.05), y, 0.1, a, 0.16, 0.07, 0.05, warnai((72, 142, 50), acak.uniform(0.88, 1.15)))
+        m.bola(x + 0.08, y + 0.05, 0.15, 0.085, 0.085, 0.062, (214, 142, 48), 12, 7)
+        m.batang((x + 0.08, y + 0.05, 0.2), (x + 0.09, y + 0.05, 0.25), 0.012, (92, 104, 52), 4)
+
+def kebun(isi=True):
+    """Bedengan sayur berpagar bambu (3 x 3 petak), jalan setapak dari pintu; isi=False: habis dipanen."""
+    acak = random.Random(60)
+    m = Model()
+    tanah(m, acak, (156, 122, 82))
+    for i in range(9):   # batu pijakan di jalan setapak
+        m.kerucut(-1.1 + i * 0.3 + acak.uniform(-0.04, 0.04), acak.uniform(-0.04, 0.04), 0.015, 0.085, 0.075, 0.02,
+                  (150, 142, 126), 9)
+    pagar_belakang(m)
+    for y, jenis in ((-0.98, 'talas'), (-0.45, 'sayur'), (0.45, 'terung'), (0.98, 'labu')):
+        m.kotak(-1.15, y - 0.17, 0.02, 1.05, y + 0.17, 0.09, (104, 72, 46))
+        for _ in range(90):
+            x = acak.uniform(-1.15, 1.0)
+            v = acak.uniform(y - 0.17, y + 0.13)
+            m.kotak(x, v, 0.09, x + 0.04, v + 0.035, 0.105, warnai((104, 72, 46), acak.uniform(0.8, 1.35)))
+        for k in range(7 if jenis != 'labu' else 5):
+            x = -0.98 + k * (0.31 if jenis != 'labu' else 0.45) + acak.uniform(-0.03, 0.03)
+            if isi:
+                tanaman(m, acak, x, y, jenis)
+            else:
+                m.batang((x, y, 0.09), (x + 0.04, y + 0.02, 0.14), 0.01, (140, 128, 70), 4)
+    # keranjang panen dan kendi air di dekat pintu
+    for x, y, w in ((1.2, -0.45, (164, 124, 72)), (1.22, 0.45, (168, 96, 66))):
+        m.kerucut(x, y, 0.02, 0.07, 0.1, 0.13, w, 12)
+        m.kerucut(x, y, 0.15, 0.1, 0.06, 0.03, warnai(w, 0.75), 12)
     return m
 
 def teduhan():
@@ -611,28 +749,69 @@ def teduhan():
     return m
 
 def peternakan(isi=True):
-    """Kandang berpagar dengan teduhan, kerbau, dan ayam; isi=False: kandang kosong."""
+    """Kandang kerbau berpagar bambu dengan kubangan, palungan, dan jerami; kerbaunya sprite terpisah."""
+    acak = random.Random(62)
     m = Model()
-    m.kotak(-1.3, -1.3, 0, 1.3, 1.3, 0.03, (166, 134, 88))
-    if isi:
-      m.bola(-0.7, -0.8, 0.14, 0.26, 0.2, 0.15, (206, 176, 84), 9, 6)   # jerami
-    for x, y, arah in ((0.35, -0.35, 1), (-0.35, 0.5, -1)) if isi else ():
-        kulit, gelap = (108, 100, 104), (58, 52, 56)
-        for dx in (-0.2, 0.2):
-            for dy in (-0.1, 0.1):
-                m.batang((x + dx, y + dy, 0), (x + dx, y + dy, 0.24), 0.045, gelap)
-        m.bola(x, y, 0.36, 0.34, 0.2, 0.19, kulit, 10, 7)
-        m.bola(x + 0.36 * arah, y, 0.45, 0.15, 0.13, 0.13, kulit, 9, 6)
-        for sisi in (-1, 1):   # mata, telinga, dan tanduk
-            m.bola(x + 0.47 * arah, y + 0.07 * sisi, 0.49, 0.02, 0.02, 0.02, (20, 14, 12), 6, 4)
-            m.bola(x + 0.32 * arah, y + 0.15 * sisi, 0.49, 0.04, 0.06, 0.03, gelap, 6, 4)
-            m.batang((x + 0.36 * arah, y + 0.1 * sisi, 0.54), (x + 0.3 * arah, y + 0.3 * sisi, 0.6), 0.022, (226, 214, 184))
-    for x, y in ((0.75, 0.55), (0.55, 0.85), (0.95, 0.2)) if isi else ():   # ayam
-        m.bola(x, y, 0.1, 0.09, 0.07, 0.07, (236, 230, 214), 8, 5)
-        m.bola(x + 0.08, y, 0.17, 0.045, 0.045, 0.045, (236, 230, 214), 7, 4)
-        m.bola(x + 0.08, y, 0.22, 0.02, 0.02, 0.025, (200, 46, 40), 5, 3)
-    pagar(m, 1.25, 0.34)
+    tanah(m, acak, (166, 134, 90), butir=340)
+    for jari, w, z in ((0.5, (128, 100, 68), 0.024), (0.4, (104, 84, 62), 0.028), (0.27, (112, 116, 104), 0.032)):
+        m.kerucut(0.45, 0.4, 0.015, jari, jari, z - 0.015, w, 18)      # kubangan
+    for i in range(5):
+        m.kotak(0.3 + i * 0.05, 0.3 + i * 0.05, 0.032, 0.46 + i * 0.05, 0.315 + i * 0.05, 0.034, (168, 190, 186))
+    for _ in range(150):                                                # jerami berserak
+        x, y, a = acak.uniform(-1.3, 1.25), acak.uniform(-1.3, 1.25), acak.uniform(0, 3.2)
+        m.batang((x, y, 0.028), (x + 0.11 * math.cos(a), y + 0.11 * math.sin(a), 0.03), 0.006,
+                 warnai((208, 178, 90), acak.uniform(0.85, 1.15)), 4)
+    pagar_belakang(m)
+    # palungan berisi air di sisi belakang
+    m.kotak(0.2, -1.32, 0.02, 1.05, -1.05, 0.17, (112, 78, 46))
+    m.kotak(0.24, -1.28, 0.17, 1.01, -1.09, 0.175, (108, 142, 150) if isi else (84, 60, 38))
+    if isi:                                                             # tumpukan jerami
+        m.bola(-1.0, 0.95, 0.12, 0.28, 0.28, 0.2, (206, 174, 82), 12, 7)
+        for _ in range(130):
+            a, b_ = acak.uniform(0, 6.3), acak.uniform(0, 1.35)
+            q = (-1.0 + 0.28 * math.cos(a) * math.cos(b_), 0.95 + 0.28 * math.sin(a) * math.cos(b_), 0.12 + 0.2 * math.sin(b_))
+            m.batang(q, (q[0] + 0.07 * math.cos(a), q[1] + 0.07 * math.sin(a), q[2] + acak.uniform(-0.02, 0.05)), 0.006,
+                     warnai((226, 196, 100), acak.uniform(0.85, 1.12)), 4)
     return m
+
+def kerbau(jalan=None, makan=None):
+    """Kerbau menghadap +x. jalan/makan = saat (0..1) dalam satu putaran gerak."""
+    m = Model()
+    kulit, gelap, moncong, tanduk = (104, 96, 100), (62, 56, 60), (150, 128, 126), (222, 210, 180)
+    ayun = 0 if jalan is None else jalan * math.tau
+    naik = 0 if jalan is None else 0.012 * abs(math.sin(ayun))
+    kunyah = 0 if makan is None else math.sin(makan * math.tau)
+    for x, y, fase in ((0.2, 0.11, 0), (0.2, -0.11, math.pi), (-0.21, 0.11, math.pi * 1.5), (-0.21, -0.11, math.pi * 0.5)):
+        maju = 0 if jalan is None else 0.085 * math.sin(ayun + fase)
+        angkat = 0 if jalan is None else 0.055 * max(0, math.cos(ayun + fase))
+        lutut = (x + maju * 0.4, y, 0.15 + naik + angkat * 0.5)
+        kaki = (x + maju, y, 0.035 + angkat)
+        m.batang((x, y, 0.3 + naik), lutut, 0.055, kulit, 8)
+        m.batang(lutut, kaki, 0.036, gelap, 8)
+        m.kerucut(kaki[0], y, kaki[2] - 0.035, 0.046, 0.038, 0.045, (40, 34, 34), 8)
+    m.bola(0, 0, 0.36 + naik, 0.34, 0.19, 0.18, kulit, 16, 10)          # badan
+    m.bola(0.17, 0, 0.42 + naik, 0.19, 0.17, 0.17, kulit, 14, 8)        # punuk
+    m.bola(-0.2, 0, 0.37 + naik, 0.18, 0.18, 0.165, kulit, 14, 8)
+    # kepala: tegak saat berjalan, menunduk saat merumput
+    kepala = (0.5, 0.0, 0.43 + naik * 1.5) if makan is None else (0.52, 0.02 * kunyah, 0.17 + 0.012 * kunyah)
+    hx, hy, hz = kepala
+    m.batang((0.26, 0, 0.42 + naik), (hx - 0.03, hy, hz + 0.02), 0.095, kulit, 10)
+    m.bola(hx + 0.02, hy, hz, 0.105, 0.095, 0.095, kulit, 12, 8)
+    miring = 0.02 if makan is None else -0.05
+    m.bola(hx + 0.11, hy, hz - 0.03 + miring * 0.3, 0.07, 0.07, 0.058, moncong, 10, 7)
+    for s in (-1, 1):
+        m.bola(hx + 0.17, hy + s * 0.032, hz - 0.02, 0.012, 0.014, 0.012, (40, 30, 30), 6, 4)
+        m.bola(hx + 0.085, hy + s * 0.072, hz + 0.04, 0.016, 0.016, 0.016, (18, 12, 10), 6, 4)
+        m.bola(hx - 0.02, hy + s * 0.13, hz + 0.035, 0.03, 0.065, 0.03, gelap, 8, 5)    # telinga
+        # tanduk panjang melengkung ke belakang
+        titik = [(hx + 0.01, hy + s * 0.07, hz + 0.07), (hx - 0.01, hy + s * 0.19, hz + 0.11),
+                 (hx - 0.07, hy + s * 0.27, hz + 0.14), (hx - 0.15, hy + s * 0.27, hz + 0.17)]
+        for i, r in enumerate((0.03, 0.022, 0.012)):
+            m.batang(titik[i], titik[i + 1], r, tanduk, 8)
+    kibas = 0.06 * math.sin(ayun if jalan is not None else (makan or 0) * math.tau)
+    m.batang((-0.36, 0, 0.42 + naik), (-0.43, kibas, 0.24), 0.018, gelap)
+    m.bola(-0.44, kibas * 1.2, 0.2, 0.028, 0.028, 0.05, (30, 26, 28), 8, 5)
+    return m.skala(0.92, 0.92)
 
 def bongkah(acak, batu, kilau=None):
     """Tumpukan batu; kilau = warna butir bijih di atasnya."""
@@ -896,19 +1075,86 @@ def barak(kerajaan='sriwijaya'):
     m.segitiga((1.05, 0.55, 1.5), (1.05, 0.55, 1.08), (1.05, 1.0, 1.3), (36, 104, 92) if melayu else (190, 40, 46))
     return m.skala(1.1, 1.1)
 
-def fondasi():
-    """Tanah galian, tiang, dan bahan: bangunan yang belum selesai (3 x 3 petak)."""
+def patok_dan_tali(m, r):
+    for x in (-r, 0.0, r):
+        for y in (-r, 0.0, r):
+            if x or y:
+                m.batang((x, y, 0), (x, y, 0.2), 0.024, (168, 120, 72))
+    for a, b in (((-r, -r), (r, -r)), ((r, -r), (r, r)), ((r, r), (-r, r)), ((-r, r), (-r, -r))):
+        m.batang((*a, 0.17), (*b, 0.17), 0.007, (228, 214, 170), 4)
+
+def fondasi(tahap):
+    """Tiga tahap mendirikan gedung: patok dan bahan, tiang dan rangka, dinding dan kuda-kuda atap."""
+    acak = random.Random(12)
     m = Model()
-    m.kotak(-1.2, -1.2, 0, 1.2, 1.2, 0.04, (150, 116, 80))
-    kayu = (168, 120, 72)
-    for x in (-0.9, 0.9):
-        for y in (-0.9, 0.9):
-            m.batang((x, y, 0), (x, y, 0.75), 0.05, kayu)
-    for a, b in (((-0.9, -0.9), (0.9, -0.9)), ((-0.9, -0.9), (-0.9, 0.9)), ((0.9, -0.9), (0.9, 0.9))):
-        m.batang((*a, 0.65), (*b, 0.65), 0.03, kayu)
-    for i, y in enumerate((-0.25, -0.05, 0.15)):
-        m.batang((-0.45, y, 0.09), (0.45, y + 0.05, 0.09), 0.055, (150, 100, 58))
-    bata_kotak(m, 0.3, 0.45, 0.04, 0.65, 0.75, 0.22, (170, 90, 62), random.Random(12))
+    tanah(m, acak, (150, 116, 80), 1.2, 200)
+    kayu, tua = (176, 128, 78), (132, 92, 56)
+    if tahap == 0:
+        patok_dan_tali(m, 0.85)
+    else:
+        for x in (-0.72, 0.0, 0.72):
+            for y in (-0.55, 0.55):
+                m.kotak(x - 0.09, y - 0.09, 0.02, x + 0.09, y + 0.09, 0.07, (136, 128, 116))
+                m.batang((x, y, 0.05), (x, y, 0.95), 0.045, tua, 8)
+        for y in (-0.55, 0.55):
+            for z in (0.34, 0.95):
+                m.batang((-0.76, y, z), (0.76, y, z), 0.032, kayu)
+        for x in (-0.72, 0.0, 0.72):
+            for z in (0.34, 0.95):
+                m.batang((x, -0.57, z), (x, 0.57, z), 0.028, kayu)
+    if tahap == 1:        # tangga bambu
+        for s in (-0.1, 0.1):
+            m.batang((1.05, s, 0.02), (0.76, s, 0.9), 0.018, BAMBU)
+        for k in range(1, 6):
+            m.batang((1.05 - k * 0.048, -0.1, k * 0.147), (1.05 - k * 0.048, 0.1, k * 0.147), 0.012, BAMBU_TUA)
+    if tahap == 2:
+        m.kotak(-0.72, -0.55, 0.3, 0.72, 0.55, 0.36, tua)
+        x = -0.72
+        while x < 0.68:   # dinding belakang selesai, depan baru separuh
+            m.kotak(x, -0.55, 0.36, x + 0.068, -0.525, 0.92, warnai(kayu, acak.uniform(0.85, 1.12)))
+            if x < -0.05:
+                m.kotak(x, 0.525, 0.36, x + 0.068, 0.55, 0.92, warnai(kayu, acak.uniform(0.85, 1.12)))
+            x += 0.075
+        y = -0.52
+        while y < 0.5:
+            m.kotak(-0.72, y, 0.36, -0.695, y + 0.065, 0.92, warnai(kayu, acak.uniform(0.8, 1.05)))
+            y += 0.072
+        for x in (-0.72, -0.24, 0.24, 0.72):
+            for s in (-1, 1):
+                m.batang((x, s * 0.66, 0.92), (x, 0, 1.45), 0.028, kayu)
+            m.batang((x, 0, 0.95), (x, 0, 1.45), 0.022, tua)
+        m.batang((-0.82, 0, 1.45), (0.82, 0, 1.45), 0.035, tua)
+    # tumpukan balok, papan, dan bata yang makin berkurang
+    for k in range(5 - tahap * 2):
+        m.batang((-0.5, 0.86 + (k % 3) * 0.1, 0.07 + (k // 3) * 0.09), (0.35, 0.86 + (k % 3) * 0.1, 0.07 + (k // 3) * 0.09),
+                 0.047, warnai((150, 100, 58), acak.uniform(0.9, 1.15)), 8)
+    bata_kotak(m, 0.62, 0.78, 0.02, 0.98, 1.05, 0.22 - tahap * 0.06, (170, 90, 62), acak)
+    return m
+
+def lahan(tahap):
+    """Tiga tahap membuka ladang: patok, tanah dicangkul, lalu pematang dan tiang pagar."""
+    acak = random.Random(13)
+    m = Model()
+    tanah(m, acak, (150, 118, 80))
+    if tahap == 0:
+        patok_dan_tali(m, 1.35)
+        for _ in range(60):
+            x, y = acak.uniform(-1.3, 1.3), acak.uniform(-1.3, 1.3)
+            helai(m, x, y, 0.02, acak.uniform(-0.05, 0.05), acak.uniform(-0.05, 0.05), 0.1, 0.012, (104, 148, 56))
+        return m
+    for i in range(9 if tahap == 2 else 5):     # alur cangkul
+        y = -1.2 + i * 0.3
+        m.batang((-1.2, y, 0.02), (1.2 if tahap == 2 else 0.9 - i * 0.2, y, 0.02), 0.07, (110, 78, 52), 8)
+    if tahap == 2:
+        for a, b in (((-1.35, -1.35), (1.35, -1.35)), ((-1.35, -1.35), (-1.35, 1.35))):
+            pematang(m, acak, a, b)
+        for i in range(4):
+            x = -1.45 + i * 0.97
+            m.batang((x, -1.45, 0), (x, -1.45, 0.32), 0.024, BAMBU_TUA)
+            m.batang((-1.45, x, 0), (-1.45, x, 0.32), 0.024, BAMBU_TUA)
+    else:
+        m.batang((0.95, 0.75, 0.04), (1.2, 1.05, 0.3), 0.02, (132, 92, 56))    # cangkul
+        m.kotak(0.88, 0.66, 0.02, 1.02, 0.8, 0.06, (168, 170, 180))
     return m
 
 def candi_sriwijaya():
@@ -1239,13 +1485,26 @@ def main():
         simpan(f'semak_{i}', semak(random.Random(40 + i)).skala(1.1, 1.2), 140, 120, 70, 82, bayang=0.7, benih=4)
     simpan('semak_kosong', semak(random.Random(40), buah=False).skala(0.75, 0.75), 140, 120, 70, 82, bayang=0.5, benih=4)
     simpan('tunas', tunas().skala(1.2, 1.2), 140, 120, 70, 82, bayang=0.4, benih=7)
-    simpan('kebun', kebun(), 360, 260, 180, 130)
-    simpan('sawah', sawah(), 360, 260, 180, 130)
-    simpan('peternakan', peternakan(), 360, 300, 180, 170, bayang=0.6)
+    simpan('kebun', kebun(), 420, 300, 210, 160, derau=5)
+    simpan('sawah', sawah(), 420, 300, 210, 160, derau=5)
+    simpan('peternakan', peternakan(), 420, 320, 210, 180, derau=5)
     simpan('teduhan', teduhan(), 360, 300, 180, 170)
-    simpan('kebun_kosong', kebun(False), 360, 260, 180, 130)
-    simpan('sawah_kosong', sawah(False), 360, 260, 180, 130)
-    simpan('peternakan_kosong', peternakan(False), 360, 300, 180, 170, bayang=0.6)
+    simpan('kebun_kosong', kebun(False), 420, 300, 210, 160, derau=5)
+    simpan('sawah_kosong', sawah(False), 420, 300, 210, 160, derau=5)
+    simpan('peternakan_kosong', peternakan(False), 420, 320, 210, 180, derau=5)
+    simpan('pagar_kx', potongan_pagar('x'), 160, 120, 80, 70)
+    simpan('pagar_ky', potongan_pagar('y'), 160, 120, 80, 70)
+    simpan('pagar_pintu', potongan_pagar('pintu'), 180, 140, 90, 80)
+    for arah in range(8):
+        for f in range(8):
+            m = kerbau(jalan=f / 8); m.putar(arah * math.pi / 4)
+            simpan(f'kerbau_jalan_{f}_{arah}', m, 150, 130, 75, 90, bayang=0.55, derau=4)
+        for f in range(4):
+            m = kerbau(makan=f / 4); m.putar(arah * math.pi / 4)
+            simpan(f'kerbau_makan_{f}_{arah}', m, 150, 130, 75, 90, bayang=0.55, derau=4)
+    for i in range(3):
+        simpan(f'fondasi_{i}', fondasi(i), 340, 300, 170, 200, derau=5)
+        simpan(f'lahan_{i}', lahan(i), 420, 300, 210, 160, derau=5)
     for i in range(3):
         simpan(f'emas_{i}', bongkah(random.Random(41 + i * 7), (128, 108, 82), (255, 208, 52)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=5)
         simpan(f'batu_{i}', bongkah(random.Random(42 + i * 7), (156, 158, 162)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=6)
@@ -1257,7 +1516,6 @@ def main():
     simpan('barak', barak(), 360, 320, 170, 225, bayang=2.0)
     simpan('lumbung_melayu', lumbung('melayu'), 320, 290, 152, 210, bayang=1.7)
     simpan('barak_melayu', barak('melayu'), 360, 320, 170, 225, bayang=2.0)
-    simpan('fondasi', fondasi(), 340, 280, 170, 180)
     simpan('candi_sriwijaya', candi_sriwijaya(), 360, 420, 180, 320, bayang=2.5)
     simpan('candi_melayu', candi_melayu(), 360, 420, 180, 320, bayang=2.5)
     petak()

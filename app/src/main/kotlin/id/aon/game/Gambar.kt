@@ -86,6 +86,13 @@ class Gambar(private val aset: AssetManager) {
         val banyak = if (m == Medan.DATARAN || m == Medan.HUTAN) 16 else 3
         Array(banyak) { muat("petak_${m.name.lowercase()}_$it") }
     }
+    /** Indeks luar = bingkai, dalam = arah hadap. */
+    val kerbauJalan = deret(8) { f, a -> "kerbau_jalan_${f}_$a" }
+    val kerbauMakan = deret(4) { f, a -> "kerbau_makan_${f}_$a" }
+    /** Tiga tahap pembangunan: gedung, dan ladang. */
+    val fondasi = Array(3) { this["fondasi_$it"] }
+    val lahan = Array(3) { this["lahan_$it"] }
+
     val rumput = Array(6) { this["rumput_$it"] }
     val bunga = Array(3) { this["bunga_$it"] }
     val kerikil = Array(3) { this["kerikil_$it"] }

@@ -39,6 +39,38 @@ class Peta(
     /** Kebun, sawah, peternakan: tidak bisa ditimpa bangunan, tetapi bisa dimasuki. */
     private val lahan = BooleanArray(lebar * tinggi)
 
+    /** Nomor kandang (ladang berpagar) tiap petak; 0 = di luar pagar. */
+    private val kandang = IntArray(lebar * tinggi)
+    /** Petak di depan pintu pagar: semak dan tambang tidak boleh tumbuh di sana. */
+    private val depanPintu = HashSet<Int>()
+
+    /** Dirikan pagar keliling ladang berpusat (x, y). Pintunya di tengah sisi +x. */
+    internal fun pagari(x: Int, y: Int, setengahX: Int, setengahY: Int) {
+        for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX)
+            kandang[(y + dy) * lebar + x + dx] = y * lebar + x + 1
+    }
+
+    internal fun sisakanPintu(x: Int, y: Int, setengahX: Int) { depanPintu.add(y * lebar + x + setengahX + 1) }
+
+    /**
+     * Apakah unit boleh melangkah dari petak (x, y) ke petak tetangganya (nx, ny) menurut pagar.
+     * Pagar hanya bisa dilewati lurus lewat pintu.
+     */
+    fun tembusPagar(x: Int, y: Int, nx: Int, ny: Int): Boolean {
+        val a = kandangDi(x, y)
+        val b = kandangDi(nx, ny)
+        if (x != nx && y != ny) return a == b && a == kandangDi(nx, y) && a == kandangDi(x, ny)
+        if (a == b) return true
+        if (y != ny) return false
+        // Pintu: petak dalam paling kanan pada baris pusat, ke petak di kanannya.
+        val dalam = minOf(x, nx)
+        val k = kandangDi(dalam, y)
+        return k != 0 && kandangDi(dalam + 1, y) == 0 && (k - 1) / lebar == y
+    }
+
+    private fun kandangDi(x: Int, y: Int) =
+        if (x in 0 until lebar && y in 0 until tinggi) kandang[y * lebar + x] else 0
+
     internal fun tandaiLahan(x: Int, y: Int, setengahX: Int, setengahY: Int) {
         for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) lahan[(y + dy) * lebar + x + dx] = true
     }
@@ -55,7 +87,9 @@ class Peta(
         for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) {
             tertutup[(y + dy) * lebar + x + dx] = false
             lahan[(y + dy) * lebar + x + dx] = false
+            kandang[(y + dy) * lebar + x + dx] = 0
         }
+        depanPintu.remove(y * lebar + x + setengahX + 1)
     }
 
     fun adaBangunan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi &&
@@ -129,7 +163,7 @@ class Peta(
             val y = p / lebar
             when {
                 waktu > detik -> e.setValue(jenis to waktu - detik)
-                adaBangunan(x, y) || !lapang(x, y) -> e.setValue(jenis to JEDA_TUNAS)
+                adaBangunan(x, y) || p in depanPintu || !lapang(x, y) -> e.setValue(jenis to JEDA_TUNAS)
                 else -> {
                     iter.remove()
                     sisa.remove(p)

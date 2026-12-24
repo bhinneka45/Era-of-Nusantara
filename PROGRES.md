@@ -23,12 +23,14 @@ Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap z
 
 Status: 6a sampai 6c selesai, build PR berhasil (run 55). Digabung atas persetujuan pemilik; menunggu dicoba di HP.
 
-## Sedang dikerjakan: tahap 9 (ladang lebih hidup dan tahap pembangunan)
+## Menunggu persetujuan: tahap 9 (ladang lebih hidup dan tahap pembangunan)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-9-ladang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara.
-- [ ] Sawah lebih realistis (petak tak seragam, pematang, air berlumpur, rumpun padi beberapa umur)
-- [ ] Kebun didesain ulang; berpagar dengan pintu terbuka, warga keluar masuk lewat pintu (aturan jalur di `inti/`)
-- [ ] Peternakan didesain ulang; berpintu, hanya kerbau (ayam dihapus), kerbau bergerak dan beranimasi
-- [ ] Pembangunan tampil dalam 3 tahap
+- [x] Sawah lebih realistis (petak tak seragam, pematang, air berlumpur, rumpun padi beberapa umur)
+- [x] Kebun didesain ulang; berpagar dengan pintu terbuka, warga keluar masuk lewat pintu (aturan jalur di `inti/`)
+- [x] Peternakan didesain ulang; berpintu, hanya kerbau (ayam dihapus), kerbau bergerak dan beranimasi
+- [x] Pembangunan tampil dalam 3 tahap
+
+Uji lokal inti 75 lulus. Build dicek lewat CI pada PR; jangan digabung sebelum pemilik setuju.
 
 ## Selesai (PR #11): tahap 7 (minimap, air, tingkat kesulitan, peta Nusantara)
 Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara (dipegang sesi `01HjhGdT`, cabang `suara-asli`). Digabung atas persetujuan pemilik; menunggu dicoba.

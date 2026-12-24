@@ -1,6 +1,9 @@
 YANG BARU
 
 24 Desember 2026
+- Sawah, kebun, dan peternakan digambar ulang; kebun dan peternakan kini dimasuki warga lewat pintu pagar.
+- Kerbau di peternakan berjalan dan merumput.
+- Pembangunan terlihat dalam 3 tahap.
 - Bangunan lebih detail: atap sirap, dinding papan berukir, lumbung beranyaman, candi bata berelief dan berarca.
 - Warga kini berkain lilit dan bersanggul, jelas berbeda dari prajurit yang berperhiasan.
 - Tanda bunyi (selesai membangun, unit jadi, diserang, naik zaman, menang, kalah) berbeda untuk Sriwijaya dan Melayu.
