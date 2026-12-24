@@ -16,7 +16,7 @@ Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-14-kehidupan-kota`, ses
 - [x] 15: perempuan dan anak-anak; anak tumbuh jadi warga tiap 4 menit
 - [x] 16: jalan otomatis dari candi dan obor batu
 
-Lulus 90 uji lokal; menunggu persetujuan gabung; belum dicoba di HP.
+Lulus 91 uji lokal (termasuk warga melanjutkan pekerjaan sesudah pagi); menunggu persetujuan gabung; belum dicoba di HP.
 
 **Titipan untuk tahap 14 (permintaan pemilik, 2026-12-24 20:01, dicatat sesi `session_01HjhGdTpkzErcG5YYHCnT59`):** malam hari semua warga pulang ke rumah dan tidak ada yang beraktivitas di luar, kecuali prajurit. Sesi itu tidak mengerjakannya supaya tidak bentrok; hanya memperbaiki gambar pintu kandang di cabang `pintu-malam`.
 

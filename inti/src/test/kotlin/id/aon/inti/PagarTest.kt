@@ -236,6 +236,42 @@ class PagarTest {
         assertTrue(lagi.jalanTanah.isNotEmpty())
     }
 
+    @Test fun sesudahPagiWargaMelanjutkanPekerjaanSemula() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
+        val kebun = dirikan(p, JenisBangunan.KEBUN)
+        sampai(p, 100f)
+        val (penebang, petani, pembangun) = p.warga
+        p.pilih(penebang)
+        val pohon = (0 until p.peta.tinggi * p.peta.lebar)
+            .map { it % p.peta.lebar to it / p.peta.lebar }
+            .filter { (x, y) -> p.peta.sumberDi(x, y) == Sumber.KAYU }
+            .sortedBy { (x, y) -> hypot(x - penebang.x, y - penebang.y) }
+        assertTrue(pohon.take(200).any { (x, y) -> p.kumpulkan(x, y) > 0 }, "A")
+        p.pilih(petani)
+        assertTrue(p.garap(kebun) > 0, "B")
+        sampai(p, Permainan.DETIK_SIANG - 2f)
+        p.pilih(pembangun)
+        var barak: Bangunan? = null
+        for (r in 4..16) for (dy in -r..r) for (dx in -r..r) {
+            if (barak == null) barak = p.bangun(JenisBangunan.BARAK, p.candi.x + dx, p.candi.y + dy)
+        }
+        assertTrue(barak != null, "C " + p.alasanTidakBisaBangun(JenisBangunan.BARAK))
+        // Barak dibiarkan belum jadi sampai malam, supaya ada yang harus dilanjutkan.
+        barak!!.kemajuan = -200f
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        assertTrue(listOf(penebang, petani, pembangun).all { it.tidur }, "belum tidur")
+        val kayu = p.stok(Sumber.KAYU)
+        val makanan = p.stok(Sumber.MAKANAN)
+        val kemajuan = barak.kemajuan
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM + 60f)
+        assertEquals(Sumber.KAYU, penebang.tugas)
+        assertTrue(petani.ladang === kebun, "D")
+        assertTrue(pembangun.proyek === barak, "E")
+        assertTrue(p.stok(Sumber.KAYU) > kayu, "tidak menebang lagi")
+        assertTrue(p.stok(Sumber.MAKANAN) > makanan, "tidak menggarap lagi")
+        assertTrue(barak.kemajuan > kemajuan, "tidak membangun lagi")
+    }
+
     @Test fun tiapBangunanPunyaKeterangan() {
         for (j in JenisBangunan.values()) assertTrue(j.keterangan.size >= 2, j.nama)
         assertEquals("Biaya: 50 kayu · dibangun 20 detik", JenisBangunan.KANDANG_AYAM.keterangan[0])
