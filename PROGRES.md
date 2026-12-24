@@ -5,7 +5,8 @@ Terakhir diperbarui: 2026-12-24
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, dan suara kerbau (rilis `uji` build 80; PR #1 sampai #20 sudah digabung), termasuk logo baru.
 - **Sedang dikerjakan:** tahap 10 (kandang ayam dan domba), sesi lain.
-- **Sudah dicoba pemilik:** tahap 1 sampai 5, dan build 57 (tahap 6) berjalan lancar. **Yang sesudahnya belum ada laporannya.**
+- **Sudah dicoba pemilik (laporan 2026-12-24, build 80):** tampilan, grafis, ladang, pembangunan 3 tahap, minimap, semua suara dan slider volume, simpan dan lanjutkan, menu jeda, naik zaman, tingkat kesulitan, tumbuh ulang, dan tombol pembaruan: **oke**.
+- **Perlu diperbaiki:** agak lag saat tampilan diperkecil (zoom out).
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
@@ -29,17 +30,17 @@ Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-9-ladang`, sesi `sessio
 - [x] Peternakan didesain ulang; berpintu, hanya kerbau (ayam dihapus), kerbau bergerak dan beranimasi
 - [x] Pembangunan tampil dalam 3 tahap
 
-Uji lokal inti 75 lulus. Build dicek lewat CI pada PR; digabung atas persetujuan pemilik; menunggu dicoba.
+Uji lokal inti 75 lulus. Build dicek lewat CI pada PR; Digabung atas persetujuan pemilik; sudah dicoba (2026-12-24).
 
 ## Selesai (PR #11): tahap 7 (minimap, air, tingkat kesulitan, peta Nusantara)
-Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara (dipegang sesi `01HjhGdT`, cabang `suara-asli`). Digabung atas persetujuan pemilik; menunggu dicoba.
+Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Tidak menyentuh suara (dipegang sesi `01HjhGdT`, cabang `suara-asli`). Digabung atas persetujuan pemilik; sudah dicoba (2026-12-24).
 
 - [x] Tingkat kesulitan lawan: Mudah, Sedang, Sulit; dipilih saat permainan baru, ikut tersimpan
 - [x] Minimap di layar wilayah: medan, bangunan, unit, kotak pandangan; ketuk untuk pindah
 - [x] Animasi air (laut dan sungai)
 - [x] Grafis layar peta Nusantara
 - [x] Build PR berhasil; catatan diperbarui
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ## Selesai (PR #13, #14, #17): tahap 8 (grafis lebih tajam dan detail)
 Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Permintaan: cari aset bebas lisensi dulu dan pakai yang cocok; sisanya digambar ulang; bertahap. Tidak menyentuh suara. PR #11 (tahap 7) sudah di `main`.
@@ -50,7 +51,7 @@ Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. P
   - Contoh tanah (dasar + rumpun rumput, bunga, kerikil) sudah ditunjukkan ke pemilik; disetujui pemilik.
 - [x] 8a (selesai, cabang `tahap-8a-tajam`, di `main`): pertajam (resolusi 2x, sprite dimuat saat dipakai, batas zoom) dan tanah berumput (dasar `Grass 5`, rumpun, bunga, kerikil)
 - [x] 8b (selesai, cabang `tahap-8b-alam`, lanjutan `tahap-8a-tajam`, di `main`): variasi pohon tropis, kelapa, semak, batu, dan gunung
-- [x] 8c (selesai, di `main`): detail bangunan (atap sirap, dinding papan dan anyaman, candi bata, relief, arca) dan unit (wajah, warga sipil dibedakan dari prajurit, jasad prajurit tersendiri); disetujui pemilik, belum dicoba di HP
+- [x] 8c (selesai, di `main`): detail bangunan (atap sirap, dinding papan dan anyaman, candi bata, relief, arca) dan unit (wajah, warga sipil dibedakan dari prajurit, jasad prajurit tersendiri); disetujui pemilik, sudah dicoba (2026-12-24)
   - Contoh rumah Sriwijaya dan prajurit sudah ditunjukkan. Gaya: atap sirap berbaris, dinding papan berukir, jendela berkisi, umpak batu; prajurit berwajah, kain songket, gelang, rumbai tombak.
   - Permintaan pemilik: warga sipil harus jelas beda dari prajurit, dan pakaiannya sesuai sejarah. Contoh pertama (kemeja, sarung bergaris, caping) dinilai terlalu modern. Contoh kedua: bertelanjang dada, kain polos dililit dan disimpul, sanggul, ikat kepala warna kerajaan, tanpa emas.
   - Sumber: Zhu Fan Zhi (1225) menyebut raja Sanfoqi berbalut kain polos; Daoyi Zhilue (1349) menyebut laki-laki dan perempuan bersanggul, berbaju pendek biru, dan melilitkan kain.
@@ -59,7 +60,7 @@ Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. P
 - [x] `inti/`: berkas simpanan (dengan uji), sisa waktu tunas ikut tersimpan
 - [x] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
 - [x] Build PR berhasil; catatan diperbarui
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ## Laporan rencana: Tahap 2b (sumber daya)
 Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft PR ke `main`).
@@ -91,7 +92,7 @@ Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft 
 - [x] Sprite semak buah, emas, batu
 - [x] `app/`: gambar sumber daya, ketuk untuk mengumpulkan, tampilan jumlah
 - [x] Build PR berhasil; catatan diperbarui
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ## Laporan rencana: tombol perbarui di dalam game
 Permintaan pemilik 2026-12-22; dikerjakan di cabang dan PR yang sama dengan tahap 2b.
@@ -104,7 +105,7 @@ Permintaan pemilik 2026-12-22; dikerjakan di cabang dan PR yang sama dengan taha
 - [x] `inti/`: baca dan bandingkan versi, beserta uji
 - [x] `app/`: Pengaturan, unduh, pasang, izin
 - [x] Workflow menerbitkan `versi.txt`; build PR berhasil
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ## Laporan rencana: tahap 2c (perbaikan dari pemilik)
 Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2c-peta-animasi` (draft PR ke `main`). Cara melanjutkan sama seperti tahap 2b: kerjakan butir pertama yang belum dicentang, commit, push. Jangan gabungkan tanpa persetujuan pemilik.
@@ -124,7 +125,7 @@ PR #1 sudah digabung; rilis `uji` build 19 berisi `versi.txt`, jadi tombol perba
 - [x] Sprite: animasi, gunung emas, skala baru
 - [x] `app/`: pakai animasi, "+10", bayangan warga, ketuk gunung
 - [x] Pratinjau sprite diperiksa; build PR berhasil
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ## Selesai (PR #3): frame rate dan tahap 3
 Mulai 2026-12-22 oleh Claude Sonnet 5.6. **Cabang:** `tahap-3-bangunan` (sudah digabung).
@@ -176,7 +177,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-la
 - [x] Sprite: animasi kerja Melayu, lumbung dan barak Melayu, tempur 12 bingkai, jatuh
 - [x] `app/`: pilih kerajaan, layar menang/kalah, gambar kedua pihak, peringatan diserang, kilatan kena pukul; komputer berhenti saat aplikasi tidak tampak
 - [x] Build PR berhasil; catatan diperbarui
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ## Selesai (PR #5): tumbuh ulang dan pangan (tahap 4b)
 Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4b-pangan` (sudah digabung).
@@ -188,7 +189,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4b-p
 - [x] Sprite: tunas, semak gundul, kebun, sawah, peternakan
 - [x] `app/`: tombol bangunan dua baris, garap ladang, gambar tunas
 - [x] Build berhasil, digabung ke `main`, catatan dirapikan
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 Angka awal: semak tumbuh lagi 90 detik, pohon 150 detik. Kebun 40 kayu (laju 1x), sawah 70 kayu (1,4x), peternakan 100 kayu dan 20 batu (1,8x). Karena gunung tidak habis, gunung juga tidak bisa lagi dibuka menjadi jalan.
 
@@ -203,7 +204,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4c-r
 - [x] `app/`
 - [x] Build PR berhasil (PR #6); catatan diperbarui
 - [x] Isi ulang otomatis; digabung ke `main`
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ## Selesai (PR #7): kerja di dalam ladang (tahap 4d)
 Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-ladang` (sudah digabung).
@@ -215,7 +216,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4d-l
 - [x] `app/`
 - [x] Build PR berhasil (PR #7); catatan diperbarui
 - [x] Digabung ke `main`
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ## Selesai (PR #8): cheat dan catatan rilis (tahap 4e)
 Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-cheat` (sudah digabung).
@@ -250,7 +251,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - [x] Tampilan isometrik di layar wilayah (peta Nusantara masih gaya lama)
 - [x] Sprite warga 8 arah dengan animasi jalan; pohon, kelapa, gunung, rumah panggung, candi
 - [x] Tekstur tanah dan tepian halus; skala orang simbolis
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 - [x] Revisi: gunung, pohon, bangunan diperbesar
 - [x] Bangunan dan pakaian berbeda untuk Sriwijaya dan Melayu; 5 warga Melayu (diam, belum bisa diperintah)
 - Air bergerak dan grafis layar Nusantara: selesai di tahap 7
@@ -263,7 +264,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 ### Tahap 2b: sumber daya
 - [x] Kumpulkan kayu, makanan, emas, batu (antar ke candi, pindah otomatis bila sumber habis)
 - [x] Tampilan jumlah sumber daya
-- [ ] Dicoba di HP oleh pemilik
+- [x] Dicoba di HP oleh pemilik
 
 ### Tahap 3: bangunan
 - [x] Rumah (batas penduduk), barak, lumbung
@@ -298,11 +299,13 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 | `gh release view` (GraphQL) ditolak di sesi Claude Code | Pakai `gh api repos/bhinneka45/era-of-nusantara/releases/tags/uji`. |
 
 ## Keterbatasan yang diketahui
+- Agak lag saat zoom out (laporan pemilik 2026-12-24, Poco X8 Pro Max). Belum diperbaiki; penyebab belum diukur.
 - AI belum bisa menjalankan tampilan di HP atau emulator; pengujian tampilan dilakukan pemilik.
 - Garis pantai disederhanakan; pulau kecil banyak yang tidak ada.
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-24** (Claude Sonnet 5.6): Mencatat hasil tes pemilik (build 80): 15 butir oke, lag saat zoom out. Entri lama yang menyebut "belum dicoba di HP" adalah keadaan saat ditulis.
 - **2026-12-24** (Claude Sonnet 5.6): Logo baru (usulan 1, Jung Sriwijaya): ikon adaptif dan lambang di layar utama (`tools/buat_logo.py`), disetujui pemilik, di `main` (PR #20). Belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Bunyi ternak peternakan kini kerbau saja (lenguhan sapi diturunkan nadanya); rekaman ayam dan domba dipisah menjadi `ternak_ayam_0` dan `ternak_domba_0` untuk tahap 10. Disetujui pemilik, di `main` (PR #19). Belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Tanda bunyi per kerajaan (rekaman gamelan tidak dipakai lagi), musik berhenti saat menang/kalah, slider volume, di cabang `audio-kerajaan`; disetujui pemilik, di `main`. Belum didengar atau dicoba di HP.

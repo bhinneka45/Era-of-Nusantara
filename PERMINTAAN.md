@@ -12,64 +12,65 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-22 | Semua permintaan dan rencana pemilik juga dicatat di repositori | Berlaku terus |
 | 2026-12-22 | Wilayah tahap awal: peta Sumatera, dengan kerajaan Sriwijaya dan kerajaan sekitarnya (Singasari dan Majapahit sebelumnya hanya contoh) | Dikerjakan di tahap 2a |
 | 2026-12-22 | Warga bisa dipilih satu-satu maupun sekaligus (blok lalu lepas, atau drag and drop) untuk dipindahkan | Dikerjakan di tahap 2a, sudah dicoba pemilik, berfungsi |
-| 2026-12-22 | Skala orang terhadap peta diperbaiki (orang terlihat terlalu besar); skala dibuat simbolis | Dikerjakan di tahap grafis, menunggu dicoba |
-| 2026-12-22 | Grafis ditingkatkan; sekarang lebih sederhana daripada game HP Java jadul. Aset gratis berlisensi bebas boleh bila buatan sendiri tidak cukup bagus | Dikerjakan di tahap grafis, menunggu dicoba |
-| 2026-12-22 | Skala gunung disesuaikan (ditafsirkan: diperbesar) | Dikerjakan, menunggu dicoba |
-| 2026-12-22 | Pohon dan bangunan lebih tinggi; perbandingan dengan manusia harus lebih dari 1:2 | Dikerjakan, menunggu dicoba |
-| 2026-12-22 | Desain bangunan dan pakaian adat tiap kerajaan sesuai kondisi sejarah, sekaligus membedakan kerajaan. Berlaku juga untuk kerajaan baru | Sriwijaya dan Melayu dikerjakan, menunggu dicoba |
-| 2026-12-22 | Lanjutkan pengembangan; sebelum eksekusi tulis laporan rencana di repositori supaya pull request bisa dilanjutkan agent AI lain | Tahap 2b dibangun di PR #1, menunggu dicoba |
-| 2026-12-22 | Tombol perbarui di dalam game (di Pengaturan), supaya tidak bolak-balik ke GitHub | Sudah di `main` (PR #1), menunggu dicoba |
+| 2026-12-22 | Skala orang terhadap peta diperbaiki (orang terlihat terlalu besar); skala dibuat simbolis | Dikerjakan di tahap grafis, sudah dicoba (2026-12-24) |
+| 2026-12-22 | Grafis ditingkatkan; sekarang lebih sederhana daripada game HP Java jadul. Aset gratis berlisensi bebas boleh bila buatan sendiri tidak cukup bagus | Dikerjakan di tahap grafis, sudah dicoba (2026-12-24) |
+| 2026-12-22 | Skala gunung disesuaikan (ditafsirkan: diperbesar) | Dikerjakan, sudah dicoba (2026-12-24) |
+| 2026-12-22 | Pohon dan bangunan lebih tinggi; perbandingan dengan manusia harus lebih dari 1:2 | Dikerjakan, sudah dicoba (2026-12-24) |
+| 2026-12-22 | Desain bangunan dan pakaian adat tiap kerajaan sesuai kondisi sejarah, sekaligus membedakan kerajaan. Berlaku juga untuk kerajaan baru | Sriwijaya dan Melayu dikerjakan, sudah dicoba (2026-12-24) |
+| 2026-12-22 | Lanjutkan pengembangan; sebelum eksekusi tulis laporan rencana di repositori supaya pull request bisa dilanjutkan agent AI lain | Tahap 2b dibangun di PR #1, sudah dicoba (2026-12-24) |
+| 2026-12-22 | Tombol perbarui di dalam game (di Pengaturan), supaya tidak bolak-balik ke GitHub | Sudah di `main` (PR #1), sudah dicoba (2026-12-24) |
 | 2026-12-22 | Jarak Sriwijaya dan Melayu terlalu dekat: posisikan ulang atau perbesar peta | Diterima pemilik |
 | 2026-12-22 | Gunung menjadi sumber daya (batu atau lainnya), bukan sekadar hiasan | Diterima pemilik |
 | 2026-12-22 | Animasi saat mengumpulkan sumber daya, saat berjalan membawanya, dan saat menaruhnya ke candi | Diterima pemilik |
 | 2026-12-22 | Skala bangunan terhadap pohon disesuaikan (bangunan terlihat lebih besar daripada pohon) | Diterima pemilik |
 | 2026-12-22 | Hasil coba tahap 2c: jarak kerajaan, tinggi pohon, animasi kerja/angkut, dan tambang gunung sudah oke | Diterima |
-| 2026-12-22 | Frame rate dioptimalkan supaya tidak patah-patah | Di `main` (PR #3), menunggu dicoba |
-| 2026-12-22 | Lanjut ke tahap 3 | Di `main` (PR #3), menunggu dicoba |
+| 2026-12-22 | Frame rate dioptimalkan supaya tidak patah-patah | Di `main` (PR #3), sudah dicoba (2026-12-24) |
+| 2026-12-22 | Lanjut ke tahap 3 | Di `main` (PR #3), sudah dicoba (2026-12-24) |
 | 2026-12-22 | Selalu catat di repositori SEBELUM mengerjakan, dan tandai yang sudah selesai, agar AI lain bisa meneruskan tanpa mengulang | Berlaku terus (lihat `AGENTS.md`) |
 | 2026-12-22 | Rapikan catatan dan gabungkan PR #3 (frame rate dan tahap 3) ke `main` | Selesai |
-| 2026-12-22 | Bangunan awal tidak boleh ada sungai di tengahnya (geser sedikit bila perlu); sungai harus tersambung, tidak putus | Di `main` (PR #3), menunggu dicoba |
-| 2026-12-22 | Selebihnya sudah oke; lanjut ke tahap 4 (pertempuran) | Di `main` (PR #4), menunggu dicoba |
+| 2026-12-22 | Bangunan awal tidak boleh ada sungai di tengahnya (geser sedikit bila perlu); sungai harus tersambung, tidak putus | Di `main` (PR #3), sudah dicoba (2026-12-24) |
+| 2026-12-22 | Selebihnya sudah oke; lanjut ke tahap 4 (pertempuran) | Di `main` (PR #4), sudah dicoba (2026-12-24) |
 | 2026-12-22 | Gabungkan PR #4 ke `main` | Selesai |
-| 2026-12-22 | Tahap 3 dan 4 sudah dilakukan (dicoba); lanjut ke tahap 5 | Di `main` (PR #9), menunggu dicoba |
-| 2026-12-22 | Pohon dan semak makanan bisa tumbuh lagi | Di `main` (PR #5, tahap 4b), menunggu dicoba |
+| 2026-12-22 | Tahap 3 dan 4 sudah dilakukan (dicoba); lanjut ke tahap 5 | Di `main` (PR #9), sudah dicoba (2026-12-24) |
+| 2026-12-22 | Pohon dan semak makanan bisa tumbuh lagi | Di `main` (PR #5, tahap 4b), sudah dicoba (2026-12-24) |
 | 2026-12-22 | Hasil coba: pertempuran (serang, nyawa, puing), frame rate, dan posisi sungai sudah oke | Diterima |
-| 2026-12-22 | Semak buah tumbuh lagi sesudah dipetik (tampak gundul dulu); pohon juga tumbuh lagi | Di `main` (PR #5), menunggu dicoba |
-| 2026-12-22 | Emas dan batu di gunung tidak pernah habis (yang di luar gunung boleh habis) | Di `main` (PR #5), menunggu dicoba |
-| 2026-12-22 | Bangunan penghasil makanan: kebun, sawah, peternakan | Di `main` (PR #5), menunggu dicoba |
+| 2026-12-22 | Semak buah tumbuh lagi sesudah dipetik (tampak gundul dulu); pohon juga tumbuh lagi | Di `main` (PR #5), sudah dicoba (2026-12-24) |
+| 2026-12-22 | Emas dan batu di gunung tidak pernah habis (yang di luar gunung boleh habis) | Di `main` (PR #5), sudah dicoba (2026-12-24) |
+| 2026-12-22 | Bangunan penghasil makanan: kebun, sawah, peternakan | Di `main` (PR #5), sudah dicoba (2026-12-24) |
 | 2026-12-22 | Sesudah selesai langsung push ke `main`, sekaligus rapikan catatan | Selesai |
-| 2026-12-23 | Revisi: semak dan pohon tumbuh lagi sesudah sekitar 7 menit | Di `main` (PR #6), menunggu dicoba |
-| 2026-12-23 | Revisi: emas dan batu gunung bukan tak habis, tetapi stok banyak (sekitar 2500) | Di `main` (PR #6), menunggu dicoba |
-| 2026-12-23 | Revisi: kebun, sawah, peternakan bisa habis sesudah beberapa kali panen dan perlu diisi ulang | Di `main` (PR #6), menunggu dicoba |
+| 2026-12-23 | Revisi: semak dan pohon tumbuh lagi sesudah sekitar 7 menit | Di `main` (PR #6), sudah dicoba (2026-12-24) |
+| 2026-12-23 | Revisi: emas dan batu gunung bukan tak habis, tetapi stok banyak (sekitar 2500) | Di `main` (PR #6), sudah dicoba (2026-12-24) |
+| 2026-12-23 | Revisi: kebun, sawah, peternakan bisa habis sesudah beberapa kali panen dan perlu diisi ulang | Di `main` (PR #6), sudah dicoba (2026-12-24) |
 | 2026-12-23 | Isi ulang ladang dibuat otomatis; gabungkan PR #6 ke `main` | Selesai |
-| 2026-12-23 | Isi ulang ladang gratis; selama menunggu, warga tampak bekerja | Di `main` (PR #7), menunggu dicoba |
-| 2026-12-23 | Warga bekerja DI DALAM kebun, sawah, dan peternakan, bukan di luar | Di `main` (PR #7), menunggu dicoba |
-| 2026-12-23 | Cheat di Pengaturan, kata sandi 1234: sumber daya tak terbatas, tambah warga dan prajurit, bangun gratis | Di `main` (PR #8), menunggu dicoba |
-| 2026-12-23 | Catatan rilis: tampil di Pengaturan dan saat memeriksa pembaruan | Di `main` (PR #8), menunggu dicoba |
-| 2026-12-23 | Lanjutkan tahap 5 di sesi ini; pastikan tidak bentrok dengan pekerjaan akun AI lain | Di `main` (PR #9), menunggu dicoba |
-| 2026-12-23 | Animasi pertempuran harus mulus (smooth) | Di `main` (PR #9), menunggu dicoba |
+| 2026-12-23 | Isi ulang ladang gratis; selama menunggu, warga tampak bekerja | Di `main` (PR #7), sudah dicoba (2026-12-24) |
+| 2026-12-23 | Warga bekerja DI DALAM kebun, sawah, dan peternakan, bukan di luar | Di `main` (PR #7), sudah dicoba (2026-12-24) |
+| 2026-12-23 | Cheat di Pengaturan, kata sandi 1234: sumber daya tak terbatas, tambah warga dan prajurit, bangun gratis | Di `main` (PR #8), sudah dicoba (2026-12-24) |
+| 2026-12-23 | Catatan rilis: tampil di Pengaturan dan saat memeriksa pembaruan | Di `main` (PR #8), sudah dicoba (2026-12-24) |
+| 2026-12-23 | Lanjutkan tahap 5 di sesi ini; pastikan tidak bentrok dengan pekerjaan akun AI lain | Di `main` (PR #9), sudah dicoba (2026-12-24) |
+| 2026-12-23 | Animasi pertempuran harus mulus (smooth) | Di `main` (PR #9), sudah dicoba (2026-12-24) |
 | 2026-12-23 | Ke sesi `session_01LWUWLY...`: lanjutkan apa saja yang bisa diteruskan | Tahap 5 dipegang sesi lain, jadi kode tidak diubah; menunggu arahan pemilik |
-| 2026-12-23 | Ambil alih tahap 5 karena token sesi lain habis | Di `main` (PR #9), menunggu dicoba |
+| 2026-12-23 | Ambil alih tahap 5 karena token sesi lain habis | Di `main` (PR #9), sudah dicoba (2026-12-24) |
 | 2026-12-23 | Gabungkan PR #9; mulai sekarang tiap build baru punya arsip di Releases lengkap dengan changelog | Di `main` (PR #9) |
 | 2026-12-23 | Tahap 5 sudah dites pemilik; lanjut ke tahap 6 | Dibagi 6a, 6b, 6c; di `main` (PR #10) |
 | 2026-12-23 | Kerjakan 6b dan 6c sekalian supaya dites bersama 6a | Di `main` (PR #10) |
 | 2026-12-23 | Gabungkan PR #10 ke `main`, mau langsung dicoba | Selesai |
 | 2026-12-23 | Build 57 lancar dan tidak tersendat | Laporan pemilik |
 | 2026-12-23 | Suara dan musik terasa seperti 8-bit; pakai sumber bebas hak cipta dari internet bila ada; gamelan harus terasa; musik Sriwijaya dan Melayu dibedakan | Di `main` (PR #12), lalu musik dan tanda bunyi diganti (PR #15, #16) |
-| 2026-12-23 | Tambah minimap, animasi air bergerak, pilihan tingkat kesulitan lawan, dan perbaiki grafis peta Nusantara; jangan sentuh musik | Di `main` (PR #11), menunggu dicoba |
-| 2026-12-23 | Grafis lebih detail dan tidak buram; cari aset bebas lisensi dulu (pakai yang cocok), tanah berumput; bertahap | Tahap 8a, 8b, 8c di `main`, menunggu dicoba |
-| 2026-12-24 | Musik Melayu sudah cocok. Musik Sriwijaya jangan gamelan: kerajaan Sumatera berpusat di Sumatera Selatan, mestinya bernuansa Melayu | Di `main` (PR #15), menunggu dicoba |
+| 2026-12-23 | Tambah minimap, animasi air bergerak, pilihan tingkat kesulitan lawan, dan perbaiki grafis peta Nusantara; jangan sentuh musik | Di `main` (PR #11), sudah dicoba (2026-12-24) |
+| 2026-12-23 | Grafis lebih detail dan tidak buram; cari aset bebas lisensi dulu (pakai yang cocok), tanah berumput; bertahap | Tahap 8a, 8b, 8c di `main`, sudah dicoba (2026-12-24) |
+| 2026-12-24 | Musik Melayu sudah cocok. Musik Sriwijaya jangan gamelan: kerajaan Sumatera berpusat di Sumatera Selatan, mestinya bernuansa Melayu | Di `main` (PR #15), sudah dicoba (2026-12-24) |
 | 2026-12-24 | Musik Sriwijaya: irama Melayu seperti kerajaan Melayu tapi lagunya beda, tanpa harmonika dan gema, ditambah alat musik zaman itu. Contoh versi 5 cocok, gabungkan ke `main` | Di `main` |
-| 2026-12-24 | Tanda bunyi disesuaikan dan dibedakan tiap kerajaan; musik latar berhenti saat bunyi menang atau kalah; pengaturan volume musik dan efek dengan slider di bagian audio | Di `main` (PR #16), menunggu dicoba |
-| 2026-12-24 | Warga sipil dibedakan dari prajurit, pakaiannya sesuai sejarah; terapkan 8c dan langsung push ke `main` tanpa bertanya lagi | Di `main`, menunggu dicoba |
+| 2026-12-24 | Tanda bunyi disesuaikan dan dibedakan tiap kerajaan; musik latar berhenti saat bunyi menang atau kalah; pengaturan volume musik dan efek dengan slider di bagian audio | Di `main` (PR #16), sudah dicoba (2026-12-24) |
+| 2026-12-24 | Warga sipil dibedakan dari prajurit, pakaiannya sesuai sejarah; terapkan 8c dan langsung push ke `main` tanpa bertanya lagi | Di `main`, sudah dicoba (2026-12-24) |
 | 2026-12-24 | Sawah, kebun, peternakan lebih realistis; kebun dan peternakan dimasuki lewat pintu; hanya kerbau dan harus bergerak; pembangunan 3 tahap | Selesai, digabung ke `main` (PR #18) atas persetujuan pemilik |
 | 2026-12-24 | Di bagian peternakan tambah pilihan kandang ayam dan kandang domba, masing-masing bangunan sendiri dengan suara ayam dan domba terpisah (izin menyentuh suara untuk ini) | Dikerjakan di cabang `tahap-10-kandang` |
-| 2026-12-24 | Suara peternakan kerbau diganti (hanya kerbau, tanpa ayam dan domba) | Di `main` (PR #19), menunggu dicoba |
+| 2026-12-24 | Suara peternakan kerbau diganti (hanya kerbau, tanpa ayam dan domba) | Di `main` (PR #19), sudah dicoba (2026-12-24) |
 | 2026-12-24 | Periksa rilis dan catatan; rapikan, dorong, atau tutup yang perlu | Selesai |
-| 2026-12-24 | Desain ulang logo game bertema kerajaan Nusantara: kirim sekitar 3 usulan untuk disetujui dulu | Usulan 1 (Jung Sriwijaya) dipilih; di `main` (PR #20), menunggu dicoba |
+| 2026-12-24 | Desain ulang logo game bertema kerajaan Nusantara: kirim sekitar 3 usulan untuk disetujui dulu | Usulan 1 (Jung Sriwijaya) dipilih; di `main` (PR #20), sudah dicoba (2026-12-24) |
 | 2026-12-24 | Rencana: menambahkan fitur kapal | Direncanakan, belum dijadwalkan |
-| 2026-12-24 | Perbarui catatan pengetesan: beri daftar yang perlu dites, lalu catat hasilnya | Daftar sudah diberikan, menunggu hasil |
+| 2026-12-24 | Perbarui catatan pengetesan: beri daftar yang perlu dites, lalu catat hasilnya | Hasil dicatat: semua oke kecuali lag saat zoom out |
 | 2026-12-24 | Tiap bangunan punya keterangan (biaya, apa yang dihasilkan atau diambil); pintu kandang buka-tutup berkala dan bisa dibuka/ditutup warga; saat terbuka hewan berkeliaran di sekitar kandang lalu kembali | Dikerjakan di cabang `tahap-11-pintu` |
+| 2026-12-24 | Laporan tes: agak lag saat zoom out | Belum diperbaiki, menunggu persetujuan |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
