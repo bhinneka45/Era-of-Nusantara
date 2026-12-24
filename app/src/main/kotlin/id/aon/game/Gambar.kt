@@ -3,6 +3,7 @@ package id.aon.game
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Rect
 import android.util.LruCache
 import id.aon.inti.Medan
 import id.aon.inti.Sumber
@@ -15,6 +16,12 @@ class Gambar(private val aset: AssetManager) {
     /** [lebar], [tinggi], dan jangkar dalam piksel gambar (petak selebar [PETAK]). */
     inner class Sprite(private val nama: String, val jangkarX: Int, val jangkarY: Int, val lebar: Int, val tinggi: Int) {
         val bitmap: Bitmap get() = tembolok[nama] ?: muat(nama).also { tembolok.put(nama, it) }
+
+        /**
+         * Bagian bitmap yang tidak tembus pandang. Hanya ini yang perlu digambar: tepi kosong tetap
+         * membebani HP, terutama saat ratusan pohon tampil sekaligus. Dihitung sekali per sprite.
+         */
+        val isi: Rect by lazy { batasIsi(bitmap) }
     }
 
     companion object {
@@ -24,6 +31,28 @@ class Gambar(private val aset: AssetManager) {
 
     private val tembolok = object : LruCache<String, Bitmap>(160 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+
+    private fun batasIsi(b: Bitmap): Rect {
+        val baris = IntArray(b.width)
+        val r = Rect(b.width, b.height, 0, 0)
+        for (y in 0 until b.height) {
+            b.getPixels(baris, 0, b.width, 0, y, b.width, 1)
+            var kiri = 0
+            while (kiri < b.width && baris[kiri] ushr 24 == 0) kiri++
+            if (kiri == b.width) continue
+            var kanan = b.width
+            while (baris[kanan - 1] ushr 24 == 0) kanan--
+            r.left = minOf(r.left, kiri)
+            r.right = maxOf(r.right, kanan)
+            r.top = minOf(r.top, y)
+            r.bottom = y + 1
+        }
+        if (r.isEmpty) r.set(0, 0, b.width, b.height)
+        // Satu piksel tambahan supaya tepinya tetap halus saat diperkecil.
+        r.inset(-1, -1)
+        r.intersect(0, 0, b.width, b.height)
+        return r
     }
 
     private fun muat(nama: String) = aset.open("gambar/$nama.png").use { BitmapFactory.decodeStream(it)!! }
