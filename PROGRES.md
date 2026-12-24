@@ -16,6 +16,8 @@ Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-14-kehidupan-kota`, ses
 - [ ] 15: perempuan dan anak-anak; anak tumbuh jadi warga tiap 4 menit
 - [ ] 16: jalan otomatis dari candi dan obor batu
 
+**Titipan untuk tahap 14 (permintaan pemilik, 2026-12-24 20:01, dicatat sesi `session_01HjhGdTpkzErcG5YYHCnT59`):** malam hari semua warga pulang ke rumah dan tidak ada yang beraktivitas di luar, kecuali prajurit. Sesi itu tidak mengerjakannya supaya tidak bentrok; hanya memperbaiki gambar pintu kandang di cabang `pintu-malam`.
+
 ## Selesai (PR #25): tahap 13 (siang dan malam)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-13-siang-malam`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [x] Siklus siang dan malam
