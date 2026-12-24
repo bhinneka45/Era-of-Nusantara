@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.util.LruCache
 import id.aon.inti.KameraIso
@@ -20,8 +21,12 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
     private companion object {
         /** Sisi bitmap potongan, dalam piksel. */
         const val SISI = 512
-        /** Di atas zoom ini potongan dibuat dengan kerapatan 2. */
-        const val AMBANG_TAJAM = 1.1f
+        /**
+         * Kerapatan 2 dipakai di atas [AMBANG_TAJAM] dan baru dilepas di bawah [AMBANG_LEPAS], supaya
+         * cubitan di sekitar batas tidak membuat seluruh potongan berganti berkali-kali.
+         */
+        const val AMBANG_TAJAM = 1.2f
+        const val AMBANG_LEPAS = 1.0f
         /** Potongan baru per bingkai; sisanya digambar langsung dulu supaya tidak tersendat. */
         const val JATAH = 2
         val SISI_X = intArrayOf(-1, 1, 0, 0) // urutan sama dengan Gambar.tepi: xm, xp, ym, yp
@@ -45,6 +50,9 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
     private val cat = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
     private val kotak = RectF()
     private val tujuan = RectF()
+    private val bagian = RectF()
+    private val sumber = Rect()
+    private var rapat = 1
 
     private fun kunci(rapat: Int, i: Int, j: Int) =
         (rapat.toLong() shl 48) or ((i.toLong() and 0xffffffL) shl 24) or (j.toLong() and 0xffffffL)
@@ -57,7 +65,7 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
         val nolX = kamera.keLayarX(0f, 0f)
         val nolY = kamera.keLayarY(0f, 0f)
         var jatah = JATAH
-        val rapat = if (zoom > AMBANG_TAJAM) 2 else 1
+        if (zoom > AMBANG_TAJAM) rapat = 2 else if (zoom < AMBANG_LEPAS) rapat = 1
         val sisi = SISI / rapat // luas dunia yang dimuat satu potongan
         var kurang = false
         for (j in floor(-nolY / zoom / sisi).toInt()..floor((c.height - nolY) / zoom / sisi).toInt()) {
@@ -76,16 +84,44 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
                     c.drawBitmap(potongan, null, tujuan, cat)
                 } else {
                     kurang = true
+                    if (pinjam(c, rapat, i, j)) continue
                     c.save()
                     c.clipRect(tujuan)
                     c.translate(nolX, nolY)
                     c.scale(zoom, zoom)
-                    petakDalam(c, i * sisi, j * sisi, sisi)
+                    // Gambar sementara: tanpa hiasan, karena digantikan potongan dalam beberapa bingkai.
+                    petakDalam(c, i * sisi, j * sisi, sisi, hias = false)
                     c.restore()
                 }
             }
         }
         return kurang
+    }
+
+    /**
+     * Selagi potongan (i, j) belum jadi, pakai potongan berkerapatan lain yang masih tersimpan:
+     * seperempat potongan renggang, atau empat potongan rapat. Menggambar di [tujuan].
+     */
+    private fun pinjam(c: Canvas, rapat: Int, i: Int, j: Int): Boolean {
+        if (rapat == 2) {
+            val induk = simpanan[kunci(1, Math.floorDiv(i, 2), Math.floorDiv(j, 2))] ?: return false
+            val x = Math.floorMod(i, 2) * SISI / 2
+            val y = Math.floorMod(j, 2) * SISI / 2
+            sumber.set(x, y, x + SISI / 2, y + SISI / 2)
+            c.drawBitmap(induk, sumber, tujuan, cat)
+            return true
+        }
+        for (k in 0 until 4) if (simpanan[kunci(2, i * 2 + k % 2, j * 2 + k / 2)] == null) return false
+        val lebar = tujuan.width() / 2
+        val tinggi = tujuan.height() / 2
+        for (k in 0 until 4) {
+            val anak = simpanan[kunci(2, i * 2 + k % 2, j * 2 + k / 2)] ?: continue
+            val x = tujuan.left + k % 2 * lebar
+            val y = tujuan.top + k / 2 * tinggi
+            bagian.set(x, y, x + lebar, y + tinggi)
+            c.drawBitmap(anak, null, bagian, cat)
+        }
+        return true
     }
 
     private fun buat(rapat: Int, i: Int, j: Int): Bitmap {
@@ -100,13 +136,13 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
     }
 
     /** Gambar semua petak yang menyentuh persegi dunia mulai (kiri, atas), dari belakang ke depan. */
-    private fun petakDalam(c: Canvas, kiri: Int, atas: Int, sisi: Int) {
+    private fun petakDalam(c: Canvas, kiri: Int, atas: Int, sisi: Int, hias: Boolean = true) {
         val dAwal = maxOf(0, floor((atas - 65) / 32f).toInt())
         val dAkhir = minOf(peta.lebar + peta.tinggi - 2, ceil((atas + sisi + 1) / 32f).toInt())
         val sAwal = floor((kiri - 65) / 64f).toInt()
         val sAkhir = ceil((kiri + sisi + 65) / 64f).toInt()
         // Dua lintasan: semua petak dulu, baru hiasannya, supaya rumput tidak tertimpa petak di depannya.
-        for (lintasan in 0..1) for (d in dAwal..dAkhir) for (s in sAwal..sAkhir) {
+        for (lintasan in 0..(if (hias) 1 else 0)) for (d in dAwal..dAkhir) for (s in sAwal..sAkhir) {
             if ((d + s) and 1 != 0) continue
             val x = (d + s) / 2
             val y = (d - s) / 2

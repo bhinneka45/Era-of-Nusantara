@@ -12,8 +12,8 @@ Terakhir diperbarui: 2026-12-24
 
 ## Sedang dikerjakan: lag saat zoom out
 Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggambar.
-- [ ] Sprite digambar sebatas bagian yang berisi (tepi tembus pandang dilewati)
-- [ ] Tanah memakai potongan lama saat tingkat zoom berganti, tanpa hiasan untuk gambar sementara
+- [x] Sprite digambar sebatas bagian yang berisi (tepi tembus pandang dilewati)
+- [x] Tanah memakai potongan lama saat tingkat zoom berganti, tanpa hiasan untuk gambar sementara
 
 ## Selesai (PR #22): tahap 11 (keterangan bangunan dan pintu kandang)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-11-pintu` (lanjutan `tahap-10-kandang`, PR #21 belum digabung), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
@@ -315,6 +315,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-24** (Claude Sonnet 5.6): Perbaikan lag zoom out di cabang `lag-zoom`: sprite digambar sebatas bagian berisi, tanah meminjam potongan lama saat zoom berganti. Belum diukur atau dicoba di HP; menunggu persetujuan.
 - **2026-12-24** (Claude Sonnet 5.6): Mencatat hasil tes pemilik (build 80): 15 butir oke, lag saat zoom out. Entri lama yang menyebut "belum dicoba di HP" adalah keadaan saat ditulis.
 - **2026-12-24** (Claude Sonnet 5.6): Logo baru (usulan 1, Jung Sriwijaya): ikon adaptif dan lambang di layar utama (`tools/buat_logo.py`), disetujui pemilik, di `main` (PR #20). Belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Bunyi ternak peternakan kini kerbau saja (lenguhan sapi diturunkan nadanya); rekaman ayam dan domba dipisah menjadi `ternak_ayam_0` dan `ternak_domba_0` untuk tahap 10. Disetujui pemilik, di `main` (PR #19). Belum dicoba di HP.

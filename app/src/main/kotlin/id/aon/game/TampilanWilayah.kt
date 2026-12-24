@@ -1140,7 +1140,12 @@ class TampilanWilayah(
         val atas = kamera.keLayarY(x, y) - s.jangkarY * zoom
         kotak.set(kiri, atas, kiri + s.lebar * zoom, atas + s.tinggi * zoom)
         if (kotak.right < 0 || kotak.left > width || kotak.bottom < 0 || kotak.top > height) return
-        c.drawBitmap(s.bitmap, null, kotak, catGambar)
+        val bitmap = s.bitmap
+        val isi = s.isi
+        val skalaX = s.lebar * zoom / bitmap.width
+        val skalaY = s.tinggi * zoom / bitmap.height
+        kotak.set(kiri + isi.left * skalaX, atas + isi.top * skalaY, kiri + isi.right * skalaX, atas + isi.bottom * skalaY)
+        c.drawBitmap(bitmap, isi, kotak, catGambar)
     }
 
     private fun gambarStok(c: Canvas) {

@@ -1,6 +1,7 @@
 YANG BARU
 
 24 Desember 2026
+- Lebih ringan saat tampilan diperkecil (zoom out).
 - Menu bangun kini bergambar; ketuk gambarnya untuk melihat manfaat dan biaya sebelum meletakkan.
 - Ketuk bangunan untuk melihat keterangannya: biaya, lama bangun, dan hasilnya.
 - Pintu kandang dibuka dan ditutup warga: kadang ditinggalkan terbuka, kadang tertutup. Saat terbuka hewan berkeliling lalu pulang.
