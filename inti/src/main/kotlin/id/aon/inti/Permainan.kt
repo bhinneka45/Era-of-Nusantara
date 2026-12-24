@@ -81,7 +81,7 @@ enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, BANGUN, PUKUL, GUGUR, ROBOH, 
 class Kejadian(val bunyi: Bunyi, val x: Float, val y: Float, val pihak: Int)
 
 /** Unit yang gugur, tampak sebentar lalu hilang. */
-class Jenazah(val x: Float, val y: Float, val pihak: Int, val arah: Int) {
+class Jenazah(val x: Float, val y: Float, val pihak: Int, val arah: Int, val prajurit: Boolean = false) {
     var sisa = Permainan.DETIK_JENAZAH
         internal set
 }
@@ -1000,7 +1000,7 @@ class Permainan(
         korban.nyawa -= penyerang.daya
         if (korban.nyawa <= 0) {
             korban.jalur.clear()
-            gugur.add(Jenazah(korban.x, korban.y, korban.pihak, korban.arah))
+            gugur.add(Jenazah(korban.x, korban.y, korban.pihak, korban.arah, korban.prajurit))
             catat(Bunyi.GUGUR, korban.x, korban.y, korban.pihak)
             return
         }

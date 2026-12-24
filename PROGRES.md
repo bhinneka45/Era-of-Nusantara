@@ -40,11 +40,11 @@ Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. P
   - Cocok: tekstur dasar rumput `Grass 5.png` (LuminousDragonGames, CC0, github.com/zuujis-cc0/opengameart-texture-14, folder `10-seamless-grass-textures-that-are-2048-x-2048`); batu `decoration/nature/rock_single_*` dari KayKit Medieval Hexagon Pack (CC0, github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0).
   - Tidak cocok: bangunan KayKit (Eropa), pohonnya (cemara), gunungnya (bentuk heksagon), tekstur foto rumput. Pohon tropis, bangunan, dan unit digambar sendiri.
   - Contoh tanah (dasar + rumpun rumput, bunga, kerikil) sudah ditunjukkan ke pemilik; disetujui pemilik.
-- [ ] 8a (dikerjakan, cabang `tahap-8a-tajam`): pertajam (resolusi 2x, sprite dimuat saat dipakai, batas zoom) dan tanah berumput (dasar `Grass 5`, rumpun, bunga, kerikil)
-- [ ] 8b (dikerjakan, cabang `tahap-8b-alam`, lanjutan `tahap-8a-tajam`): variasi pohon tropis, kelapa, semak, batu, dan gunung
-- [ ] 8c (dikerjakan, cabang `tahap-8c-detail`, lanjutan `tahap-8b-alam`): detail bangunan (atap, dinding, candi) dan unit; contoh sebelum-sesudah dulu
-  - Contoh rumah Sriwijaya dan prajurit sudah ditunjukkan, menunggu persetujuan pemilik. Gaya: atap sirap berbaris, dinding papan berukir, jendela berkisi, umpak batu; prajurit berwajah, kain songket, gelang, rumbai tombak.
-  - Permintaan pemilik: warga sipil harus jelas beda dari prajurit, dan pakaiannya sesuai sejarah. Contoh pertama (kemeja, sarung bergaris, caping) dinilai terlalu modern. Contoh kedua: bertelanjang dada, kain polos dililit dan disimpul, sanggul, ikat kepala warna kerajaan, tanpa emas. Menunggu persetujuan.
+- [x] 8a (selesai, cabang `tahap-8a-tajam`, di `main`): pertajam (resolusi 2x, sprite dimuat saat dipakai, batas zoom) dan tanah berumput (dasar `Grass 5`, rumpun, bunga, kerikil)
+- [x] 8b (selesai, cabang `tahap-8b-alam`, lanjutan `tahap-8a-tajam`, di `main`): variasi pohon tropis, kelapa, semak, batu, dan gunung
+- [x] 8c (selesai, di `main`): detail bangunan (atap sirap, dinding papan dan anyaman, candi bata, relief, arca) dan unit (wajah, warga sipil dibedakan dari prajurit, jasad prajurit tersendiri); disetujui pemilik, belum dicoba di HP
+  - Contoh rumah Sriwijaya dan prajurit sudah ditunjukkan. Gaya: atap sirap berbaris, dinding papan berukir, jendela berkisi, umpak batu; prajurit berwajah, kain songket, gelang, rumbai tombak.
+  - Permintaan pemilik: warga sipil harus jelas beda dari prajurit, dan pakaiannya sesuai sejarah. Contoh pertama (kemeja, sarung bergaris, caping) dinilai terlalu modern. Contoh kedua: bertelanjang dada, kain polos dililit dan disimpul, sanggul, ikat kepala warna kerajaan, tanpa emas.
   - Sumber: Zhu Fan Zhi (1225) menyebut raja Sanfoqi berbalut kain polos; Daoyi Zhilue (1349) menyebut laki-laki dan perempuan bersanggul, berbaju pendek biru, dan melilitkan kain.
 
 ## Selesai (PR #10): tahap 6

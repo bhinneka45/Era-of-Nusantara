@@ -197,7 +197,7 @@ class TampilanWilayah(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         if (w == 0 || h == 0) return
-        kamera.aturLayar(w.toFloat(), h.toFloat(), 16 * dp, 80 * dp)
+        kamera.aturLayar(w.toFloat(), h.toFloat(), 16 * dp, 64 * dp)
         if (!sudahDiatur) {
             val a = kameraAwal
             val kota = permainan.kerajaan
@@ -681,7 +681,7 @@ class TampilanWilayah(
     private fun gambarDunia(c: Canvas) {
         c.drawColor(Color.rgb(38, 104, 142))
         val sk = kamera.skala
-        val zoom = sk / 64f // sprite dibuat untuk petak selebar 128 piksel
+        val zoom = sk * 2 / Gambar.PETAK // dari piksel gambar ke layar
         // Masih ada potongan tanah yang belum dibuat: lanjutkan di bingkai berikutnya.
         if (tanah.gambar(c, kamera)) postInvalidateOnAnimation()
 
@@ -759,7 +759,9 @@ class TampilanWilayah(
             val bingkai = ((Permainan.DETIK_JENAZAH - j.sisa) / 0.12f).toInt()
             // Memudar pada detik terakhir.
             catGambar.alpha = (j.sisa * 255).toInt().coerceIn(0, 255)
-            sprite(c, if (bingkai < 3) r.rebah[bingkai.coerceAtLeast(0)][j.arah] else r.jasad[j.arah], j.x, j.y, zoom)
+            val rebah = if (j.prajurit) r.rebahPrajurit else r.rebah
+            val jasad = if (j.prajurit) r.jasadPrajurit else r.jasad
+            sprite(c, if (bingkai < 3) rebah[bingkai.coerceAtLeast(0)][j.arah] else jasad[j.arah], j.x, j.y, zoom)
         }
         catGambar.alpha = 255
 
@@ -927,28 +929,32 @@ class TampilanWilayah(
             if (medan != Medan.PANTAI) return
         }
         val acak = Peta.acak(x + 7, y + 13)
+        val ragam = acak / 100
         val s = when {
             // Tiap petak gunung tampak sebagai sumber: puncak besar berselang-seling bongkahan.
             medan == Medan.GUNUNG -> {
                 val emas = sumber == Sumber.EMAS
                 if ((x + y) % 2 == 0 && acak % 100 < 80) {
-                    (if (emas) gambar.gunungEmas else gambar.gunung)[acak % 3]
-                } else gambar[if (emas) "emas" else "batu"]
+                    (if (emas) gambar.gunungEmas else gambar.gunung).let { it[ragam % it.size] }
+                } else (if (emas) gambar.emas else gambar.batu)[ragam % 3]
             }
-            sumber == Sumber.MAKANAN -> gambar["semak"]
-            sumber == Sumber.EMAS -> gambar["emas"]
-            sumber == Sumber.BATU -> gambar["batu"]
-            sumber == Sumber.KAYU -> gambar.pohon[acak / 100 % 3]
-            acak % 100 < 18 -> gambar.kelapa[acak / 100 % 3]
+            sumber == Sumber.MAKANAN -> gambar.semak[ragam % gambar.semak.size]
+            sumber == Sumber.EMAS -> gambar.emas[ragam % gambar.emas.size]
+            sumber == Sumber.BATU -> gambar.batu[ragam % gambar.batu.size]
+            sumber == Sumber.KAYU -> gambar.pohon[ragam % gambar.pohon.size]
+            acak % 100 < 18 -> gambar.kelapa[ragam % gambar.kelapa.size]
             else -> return
         }
-        sprite(c, s, x + 0.5f, y + 0.5f, zoom)
+        // Digeser sedikit dari tengah petak (tetap untuk petak yang sama) supaya tidak berbaris kaku.
+        val gx = if (medan == Medan.GUNUNG) 0f else (acak / 7 % 25 - 12) / 100f
+        val gy = if (medan == Medan.GUNUNG) 0f else (acak / 181 % 25 - 12) / 100f
+        sprite(c, s, x + 0.5f + gx, y + 0.5f + gy, zoom)
     }
 
     private fun sprite(c: Canvas, s: Gambar.Sprite, x: Float, y: Float, zoom: Float) {
         val kiri = kamera.keLayarX(x, y) - s.jangkarX * zoom
         val atas = kamera.keLayarY(x, y) - s.jangkarY * zoom
-        kotak.set(kiri, atas, kiri + s.bitmap.width * zoom, atas + s.bitmap.height * zoom)
+        kotak.set(kiri, atas, kiri + s.lebar * zoom, atas + s.tinggi * zoom)
         if (kotak.right < 0 || kotak.left > width || kotak.bottom < 0 || kotak.top > height) return
         c.drawBitmap(s.bitmap, null, kotak, catGambar)
     }

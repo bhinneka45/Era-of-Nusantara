@@ -3,20 +3,38 @@ package id.aon.game
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import id.aon.inti.Medan
 import id.aon.inti.Sumber
 
-/** Sprite dari assets/gambar (dibuat oleh tools/buat_gambar.py). */
+/**
+ * Sprite dari assets/gambar (dibuat oleh tools/buat_gambar.py).
+ * Jumlahnya ribuan, jadi tiap berkas baru dimuat saat pertama kali digambar.
+ */
 class Gambar(private val aset: AssetManager) {
-    class Sprite(val bitmap: Bitmap, val jangkarX: Int, val jangkarY: Int)
+    /** [lebar], [tinggi], dan jangkar dalam piksel gambar (petak selebar [PETAK]). */
+    inner class Sprite(private val nama: String, val jangkarX: Int, val jangkarY: Int, val lebar: Int, val tinggi: Int) {
+        val bitmap: Bitmap get() = tembolok[nama] ?: muat(nama).also { tembolok.put(nama, it) }
+    }
+
+    companion object {
+        /** Lebar satu petak dalam piksel gambar. */
+        const val PETAK = 256f
+    }
+
+    private val tembolok = object : LruCache<String, Bitmap>(160 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
 
     private fun muat(nama: String) = aset.open("gambar/$nama.png").use { BitmapFactory.decodeStream(it)!! }
+        // Supaya tetap halus saat diperkecil jauh.
+        .apply { setHasMipMap(true) }
 
     private val sprite: Map<String, Sprite> =
         aset.open("gambar/jangkar.txt").bufferedReader().useLines { baris ->
             baris.filter { it.isNotBlank() }.associate {
-                val (nama, x, y) = it.split(' ')
-                nama to Sprite(muat(nama), x.toInt(), y.toInt())
+                val (nama, x, y, l, t) = it.split(' ')
+                nama to Sprite(nama, x.toInt(), y.toInt(), l.toInt(), t.toInt())
             }
         }
 
@@ -40,6 +58,8 @@ class Gambar(private val aset: AssetManager) {
         val pukul = deret(12) { f, a -> "pukul_${kerajaan}_${f}_$a" }
         val rebah = deret(3) { f, a -> "rebah_${kerajaan}_${f}_$a" }
         val jasad = Array(8) { this@Gambar["jasad_${kerajaan}_$it"] }
+        val rebahPrajurit = deret(3) { f, a -> "rebah_prajurit_${kerajaan}_${f}_$a" }
+        val jasadPrajurit = Array(8) { this@Gambar["jasad_prajurit_${kerajaan}_$it"] }
         /** Menurut urutan [Sumber]. */
         val bawa = Sumber.values().map { s -> deret(9) { f, a -> "bawa_${s.name.lowercase()}${akhiran}_${f}_$a" } }
         val taruh = Sumber.values().map { s -> deret(3) { f, a -> "taruh_${s.name.lowercase()}${akhiran}_${f}_$a" } }
@@ -52,12 +72,24 @@ class Gambar(private val aset: AssetManager) {
     private val rupa = listOf("sriwijaya", "melayu").associateWith { Rupa(it) }
     fun rupa(kerajaan: String) = rupa.getValue(kerajaan.lowercase())
 
-    val pohon = Array(3) { this["pohon_$it"] }
-    val kelapa = Array(3) { this["kelapa_$it"] }
-    val gunung = Array(3) { this["gunung_$it"] }
-    val gunungEmas = Array(3) { this["gunung_emas_$it"] }
+    /** Pohon tropis: 0-2 rimba, 3-4 peneduh, 5-6 meranti, 7 pisang. */
+    val pohon = Array(8) { this["pohon_$it"] }
+    val kelapa = Array(5) { this["kelapa_$it"] }
+    val gunung = Array(4) { this["gunung_$it"] }
+    val gunungEmas = Array(4) { this["gunung_emas_$it"] }
+    val semak = Array(3) { this["semak_$it"] }
+    val emas = Array(3) { this["emas_$it"] }
+    val batu = Array(3) { this["batu_$it"] }
 
-    val petak = Medan.values().map { m -> Array(3) { muat("petak_${m.name.lowercase()}_$it") } }
+    /** Dataran dan hutan punya 16 potongan yang menyambung (4 x 4), medan lain 3 ragam. */
+    val petak = Medan.values().map { m ->
+        val banyak = if (m == Medan.DATARAN || m == Medan.HUTAN) 16 else 3
+        Array(banyak) { muat("petak_${m.name.lowercase()}_$it") }
+    }
+    val rumput = Array(6) { this["rumput_$it"] }
+    val bunga = Array(3) { this["bunga_$it"] }
+    val kerikil = Array(3) { this["kerikil_$it"] }
+
     val tepi = Medan.values().map { m ->
         listOf("xm", "xp", "ym", "yp").map { muat("tepi_${m.name.lowercase()}_$it") }.toTypedArray()
     }
