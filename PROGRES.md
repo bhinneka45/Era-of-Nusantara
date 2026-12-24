@@ -13,6 +13,11 @@ Terakhir diperbarui: 2026-12-24
 
 **Musik Sriwijaya** baru (irama Melayu, disetujui pemilik) ada di `main` (PR #15).
 
+**Sedang dikerjakan: audio** di cabang `audio-kerajaan`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Agent lain: jangan mengubah suara.
+- [ ] Tanda bunyi per kerajaan (tanpa gamelan)
+- [ ] Musik berhenti saat menang atau kalah
+- [ ] Slider volume musik dan efek (Pengaturan dan menu jeda)
+
 Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
 Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.
 

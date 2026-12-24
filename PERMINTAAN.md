@@ -60,6 +60,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Grafis lebih detail dan tidak buram; cari aset bebas lisensi dulu (pakai yang cocok), tanah berumput; bertahap | Disetujui; tahap 8a dikerjakan |
 | 2026-12-24 | Musik Melayu sudah cocok. Musik Sriwijaya jangan gamelan: kerajaan Sumatera berpusat di Sumatera Selatan, mestinya bernuansa Melayu | Dikerjakan di cabang `musik-sriwijaya` |
 | 2026-12-24 | Musik Sriwijaya: irama Melayu seperti kerajaan Melayu tapi lagunya beda, tanpa harmonika dan gema, ditambah alat musik zaman itu. Contoh versi 5 cocok, gabungkan ke `main` | Di `main` |
+| 2026-12-24 | Tanda bunyi disesuaikan dan dibedakan tiap kerajaan; musik latar berhenti saat bunyi menang atau kalah; pengaturan volume musik dan efek dengan slider di bagian audio | Dikerjakan di cabang `audio-kerajaan` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
