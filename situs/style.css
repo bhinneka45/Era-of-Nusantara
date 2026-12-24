@@ -566,14 +566,24 @@ button {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 18px;
-  height: 112px;
+  gap: 20px;
+  height: 118px;
   margin-bottom: 10px;
 }
 
 .unit-row img {
-  height: 82px;
+  width: auto;
   margin: 0;
+  object-fit: contain;
+}
+
+/* Rasio sesuai piksel sprite asli setelah dipotong rapat: warga 72x103, prajurit 72x140 (lebih tinggi karena tombak) */
+.unit-row img.unit-warga {
+  height: 78px;
+}
+
+.unit-row img.unit-prajurit {
+  height: 106px;
 }
 
 .sprite-tile figcaption {
@@ -645,31 +655,21 @@ button {
 }
 
 .building-art {
-  height: 170px;
+  height: 184px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: 16px;
   background:
     radial-gradient(circle at 50% 60%, rgba(216, 177, 94, 0.08), transparent 70%),
     #121714;
   border-bottom: 1px solid var(--line-soft);
-  position: relative;
 }
 
 .building-art img {
-  max-height: 138px;
+  max-height: 152px;
   width: auto;
   object-fit: contain;
-}
-
-.building-art .animal-badge {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  height: 44px;
-  width: auto;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
 }
 
 .building-body {
