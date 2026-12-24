@@ -577,6 +577,16 @@ def potongan_pagar(arah):
         ruas_pagar(m, (0, -0.483), (0, 0.483))
     elif arah == 'y':    # sisi +y, memanjang menurut x
         ruas_pagar(m, (-0.483, 0), (0.483, 0))
+    elif arah == 'tutup':  # pintu tertutup di sisi +x
+        for s in (-1, 1):
+            m.batang((0, s * 0.45, 0), (0, s * 0.45, 0.5), 0.036, BAMBU_TUA)
+            m.bola(0, s * 0.45, 0.52, 0.045, 0.045, 0.045, (206, 180, 110), 8, 5)
+        for z in (0.1, 0.22, 0.33):
+            m.batang((0, -0.45, z), (0, 0.45, z), 0.016, BAMBU)
+        for k in range(1, 6):
+            y = -0.45 + k * 0.15
+            m.batang((0, y, 0.03), (0, y, 0.36), 0.018, BAMBU)
+        m.batang((0.02, -0.42, 0.06), (0.02, 0.42, 0.34), 0.015, BAMBU_TUA)
     else:                # pintu terbuka di sisi +x
         for s in (-1, 1):
             m.batang((0, s * 0.45, 0), (0, s * 0.45, 0.5), 0.036, BAMBU_TUA)
@@ -1655,6 +1665,7 @@ def main():
     simpan('pagar_kx', potongan_pagar('x'), 160, 120, 80, 70)
     simpan('pagar_ky', potongan_pagar('y'), 160, 120, 80, 70)
     simpan('pagar_pintu', potongan_pagar('pintu'), 180, 140, 90, 80)
+    simpan('pagar_pintu_tutup', potongan_pagar('tutup'), 180, 140, 90, 80)
     for arah in range(8):
         for f in range(8):
             m = kerbau(jalan=f / 8); m.putar(arah * math.pi / 4)

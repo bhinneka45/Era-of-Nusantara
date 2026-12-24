@@ -20,6 +20,7 @@ import id.aon.inti.Bunyi
 import id.aon.inti.Kejadian
 import id.aon.inti.JenisBangunan
 import id.aon.inti.KameraIso
+import id.aon.inti.Pintu
 import id.aon.inti.Ternak
 import id.aon.inti.Kesulitan
 import id.aon.inti.Medan
@@ -101,6 +102,7 @@ class TampilanWilayah(
     private var rencanaX = 0
     private var rencanaY = 0
     private var gedungPilihan: Bangunan? = null
+    private val kartu = RectF()
 
     // Urutan gambar; daftar dipakai ulang tiap bingkai.
     private val urutanUnit = ArrayList<Warga>()
@@ -397,6 +399,7 @@ class TampilanWilayah(
             pesan = if (permainan.bisaBangun(rencana!!, px, py)) "Tekan Letakkan" else "Tidak bisa dibangun di sini"
             return
         }
+        if (kartu.contains(x, y)) return
         val w = wargaDi(x, y)
         if (w != null) {
             gedungPilihan = null
@@ -479,6 +482,14 @@ class TampilanWilayah(
         )
         val b = gedungPilihan
         val l = b?.latihan
+        if (b != null && b.kawanan != null) {
+            val tutup = b.kawanan?.pintu == Pintu.TERBUKA
+            return listOf(
+                Aksi(if (tutup) "Tutup pintu" else "Buka pintu", "warga ke pintu", true) {
+                    pesan = if (permainan.suruhPintu(b)) "Warga menuju pintu kandang" else "Tidak ada warga yang bisa ke pintu"
+                },
+            )
+        }
         if (b != null && l != null && b.selesai) {
             val biaya = "${l.makanan} makanan" + if (l.emas > 0) ", ${l.emas} emas" else ""
             val daftar = mutableListOf(
@@ -601,6 +612,42 @@ class TampilanWilayah(
         minimap.gambar(c, kamera, width, height)
         if (permainan.diserang > 0f) gambarPeringatan(c)
         gambarTombol(c)
+        gambarKartu(c)
+    }
+
+    /** Keterangan bangunan yang dipilih atau sedang direncanakan, di atas tombol aksi. */
+    private fun gambarKartu(c: Canvas) {
+        kartu.setEmpty()
+        val b = gedungPilihan
+        val jenis = rencana ?: b?.jenis ?: return
+        val baris = ArrayList(jenis.keterangan)
+        if (rencana == null && b != null && b.selesai && jenis.panen > 0f) {
+            val pintu = when (b.kawanan?.pintu) {
+                Pintu.TERBUKA -> " · pintu terbuka"
+                Pintu.PULANG -> " · hewan sedang pulang"
+                Pintu.TERTUTUP -> " · pintu tertutup"
+                null -> ""
+            }
+            baris.add(if (b.kosong) "Sekarang kosong: pilih warga, ketuk untuk mengisi" else "Sisa ${b.isi} makanan$pintu")
+        }
+        val lebar = minOf(width - 16 * dp, 420 * dp)
+        val tinggi = (34 + baris.size * 18) * dp
+        val bawah = (aksi.minOfOrNull { it.kotak.top } ?: (height - 76 * dp)) - 8 * dp
+        kartu.set((width - lebar) / 2, bawah - tinggi, (width + lebar) / 2, bawah)
+        lukis.cat.color = Color.argb(225, 30, 22, 16)
+        c.drawRoundRect(kartu, 10 * dp, 10 * dp, lukis.cat)
+        lukis.tulisan.textSize = 15 * dp
+        lukis.tulisan.color = Color.rgb(255, 230, 120)
+        c.drawText(jenis.nama, kartu.centerX(), kartu.top + 21 * dp, lukis.tulisan)
+        lukis.tulisan.color = Color.WHITE
+        for ((i, isi) in baris.withIndex()) {
+            lukis.tulisan.textSize = 12 * dp
+            // Layar sempit: kecilkan agar muat.
+            val muat = lebar - 16 * dp
+            val w = lukis.tulisan.measureText(isi)
+            if (w > muat) lukis.tulisan.textSize = 12 * dp * muat / w
+            c.drawText(isi, kartu.centerX(), kartu.top + (40 + i * 18) * dp, lukis.tulisan)
+        }
     }
 
     private fun gambarPeringatan(c: Canvas) {
@@ -805,7 +852,7 @@ class TampilanWilayah(
 
         urutanSela.clear()
         for (b in didirikan) if (b.selesai && b.jenis.berpagar) {
-            pagarDepan(b.x, b.y) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
+            pagarDepan(b.x, b.y, pintuTampak(b)) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
             if (!b.kosong) b.jenis.ternak?.let { ternak(c, b, it, zoom) }
         }
         urutanSela.sortBy { it.first }
@@ -848,7 +895,7 @@ class TampilanWilayah(
             val s = gambarJadi(j, PEMAIN, 0)
             sprite(c, s, rencanaX + 0.5f, rencanaY + 0.5f, zoom)
             teduhan(j)?.let { sprite(c, it, rencanaX + 0.5f, rencanaY + 0.5f, zoom) }
-            if (j.berpagar) pagarDepan(rencanaX, rencanaY) { p, x, y -> sprite(c, p, x, y, zoom) }
+            if (j.berpagar) pagarDepan(rencanaX, rencanaY, true) { p, x, y -> sprite(c, p, x, y, zoom) }
             catGambar.alpha = 255
         }
 
@@ -923,11 +970,20 @@ class TampilanWilayah(
 
     /** Gambar unit menurut yang sedang dilakukannya. */
     /** Potongan pagar di sisi depan ladang; pintunya di tengah sisi +x. */
-    private inline fun pagarDepan(bx: Int, by: Int, aksi: (Gambar.Sprite, Float, Float) -> Unit) {
+    private inline fun pagarDepan(bx: Int, by: Int, terbuka: Boolean, aksi: (Gambar.Sprite, Float, Float) -> Unit) {
         for (i in -1..1) {
-            aksi(gambar[if (i == 0) "pagar_pintu" else "pagar_kx"], bx + 0.5f + 1.45f, by + 0.5f + i * 0.967f)
+            aksi(gambar[if (i != 0) "pagar_kx" else if (terbuka) "pagar_pintu" else "pagar_pintu_tutup"], bx + 0.5f + 1.45f, by + 0.5f + i * 0.967f)
             aksi(gambar["pagar_ky"], bx + 0.5f + i * 0.967f, by + 0.5f + 1.45f)
         }
+    }
+
+    /** Pintu kandang tampak terbuka bila dibuka, atau ada orang yang sedang melewatinya. */
+    private fun pintuTampak(b: Bangunan): Boolean {
+        if (b.jenis.ternak == null) return true
+        if (b.kawanan?.pintu.let { it != null && it != Pintu.TERTUTUP }) return true
+        val x = b.x + 1.95f
+        val y = b.y + 0.5f
+        return urutanUnit.any { abs(it.x - x) < 0.8f && abs(it.y - y) < 0.6f }
     }
 
     private fun ternak(c: Canvas, b: Bangunan, hewan: Ternak, zoom: Float) {
@@ -939,8 +995,7 @@ class TampilanWilayah(
         // Ayam mematuk lebih cepat daripada kerbau dan domba mengunyah.
         val langkah = if (hewan == Ternak.AYAM) 10f else 7f
         val suap = if (hewan == Ternak.AYAM) 7f else 3f
-        for (i in 0 until hewan.banyak) {
-            val k = hewan.keadaan(i, permainan.waktu, b.x * 31 + b.y)
+        for (k in b.kawanan?.ekor ?: return) {
             val x = b.x + 0.5f + k.dx
             val y = b.y + 0.5f + k.dy
             val deret = if (k.berjalan) jalan else makan

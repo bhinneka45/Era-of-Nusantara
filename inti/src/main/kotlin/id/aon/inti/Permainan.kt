@@ -31,6 +31,28 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     /** Makanan yang bisa dipanen sebelum ladang harus diisi ulang. */
     val isi get() = when (this) { KEBUN -> 200; SAWAH -> 350; PETERNAKAN -> 500; KANDANG_AYAM -> 250; KANDANG_DOMBA -> 400; else -> 0 }
     val lamaIsiUlang get() = when (this) { KEBUN -> 20f; SAWAH -> 25f; PETERNAKAN -> 30f; KANDANG_AYAM -> 20f; KANDANG_DOMBA -> 25f; else -> 0f }
+    /** Baris keterangan untuk pemain: biaya, lama mendirikan, dan hasilnya. */
+    val keterangan: List<String>
+        get() {
+            val biaya = if (this == CANDI) "Ibu kota: sudah ada sejak awal"
+            else "Biaya: $kayu kayu" + (if (batu > 0) ", $batu batu" else "") + " · dibangun ${lamaBangun.toInt()} detik"
+            val guna = when (this) {
+                CANDI -> listOf(
+                    "Melatih warga (${Latihan.WARGA.makanan} makanan) dan meneliti zaman",
+                    "Tempat mengantar hasil; menampung ${Permainan.KAPASITAS_AWAL} penduduk",
+                )
+                RUMAH -> listOf("Menambah ${Permainan.PER_RUMAH} penduduk")
+                LUMBUNG -> listOf("Tempat warga mengantar kayu, makanan, emas, batu")
+                BARAK -> listOf(
+                    "Melatih prajurit: ${Latihan.PRAJURIT.makanan} makanan, ${Latihan.PRAJURIT.emas} emas, ${Latihan.PRAJURIT.lama.toInt()} detik",
+                )
+                else -> listOf(
+                    "Hasil: $isi makanan per isi (panen ${"$panen".removeSuffix(".0")}x)",
+                    "Habis: diisi ulang warga, gratis, ${lamaIsiUlang.toInt()} detik",
+                )
+            }
+            return listOf(biaya) + guna
+        }
     /** Kecepatan panen dibanding memetik semak; 0 = bukan penghasil makanan. */
     val panen get() = when (this) { KEBUN -> 1f; SAWAH -> 1.4f; PETERNAKAN -> 1.8f; KANDANG_AYAM -> 1.2f; KANDANG_DOMBA -> 1.5f; else -> 0f }
 }
@@ -70,6 +92,9 @@ class Bangunan(
     var kemajuanIsi = 0f
         internal set
     val kosong get() = jenis.panen > 0f && isi <= 0
+    /** Hewan dan pintu kandang; null selama belum jadi, kosong, atau bukan kandang. */
+    var kawanan: Kawanan? = null
+        internal set
     /** Ada warga yang sedang mengurus isi ulang pada bingkai ini. */
     internal var diurus = false
     var lamaLatih = 0f
@@ -126,6 +151,10 @@ class Warga(var x: Float, var y: Float, val prajurit: Boolean = false, val pihak
     internal var posY = y
     /** Prajurit komputer yang sedang menyerang kota pemain: tidak pulang ke pos. */
     internal var menyerbu = false
+    /** Kandang yang pintunya akan dibuka atau ditutup warga ini. */
+    var urusPintu: Bangunan? = null
+        internal set
+    internal var inginBuka = false
     /** Bangunan yang sedang didirikan warga ini. */
     var proyek: Bangunan? = null
         internal set
@@ -498,6 +527,7 @@ class Permainan(
     }
 
     private fun Warga.berhenti() {
+        urusPintu = null
         tugas = null
         proyek = null
         ladang = null
@@ -505,6 +535,63 @@ class Permainan(
         membangun = false
         lamaTaruh = 0f
         lepasIncaran()
+    }
+
+    /**
+     * Suruh seorang warga pergi ke pintu kandang [b] lalu membukanya (atau menutupnya bila
+     * sedang terbuka). Didahulukan penggarap kandang itu, lalu yang menganggur, lalu yang terdekat.
+     */
+    fun suruhPintu(b: Bangunan): Boolean {
+        val k = b.kawanan ?: return false
+        if (b.pihak != PEMAIN || b.runtuh) return false
+        val tujuan = b.y * peta.lebar + b.x + b.setengahX + 1
+        val daratan = pencari.nomorDaratan(tujuan)
+        val calon = saya.unit
+            .filter { !it.prajurit && it.proyek == null && !it.bertempur && pencari.nomorDaratan(petak(it)) == daratan }
+            .sortedWith(
+                compareBy<Warga>({ if (it.ladang === b) 0 else if (it.tugas == null) 1 else 2 })
+                    .thenBy { hypot(it.x - b.x, it.y - b.y) },
+            )
+        val w = saya.unit.firstOrNull { it.urusPintu === b } ?: calon.firstOrNull() ?: return false
+        w.urusPintu = b
+        w.inginBuka = k.pintu != Pintu.TERBUKA
+        w.bekerja = false
+        w.membangun = false
+        tuju(w, tujuan)
+        return true
+    }
+
+    private fun urusPintuKandang(w: Warga) {
+        val b = w.urusPintu!!
+        w.urusPintu = null
+        val k = b.kawanan ?: return
+        if (b.runtuh || hypot(w.x - (b.x + b.setengahX + 1.5f), w.y - (b.y + 0.5f)) > 1.2f) return
+        w.arah = arahKe(b.x + 0.5f - w.x, b.y + 0.5f - w.y)
+        if (w.inginBuka) k.buka() else k.tutup()
+    }
+
+    private fun majukanKawanan(detik: Float) {
+        for (s in pihak) for (b in s.gedung) {
+            val jenis = b.jenis.ternak ?: continue
+            if (!b.selesai || b.runtuh || b.kosong) { b.kawanan = null; continue }
+            val k = b.kawanan ?: Kawanan(jenis, b.x * 31 + b.y).also { b.kawanan = it }
+            k.perbarui(detik) { x0, y0, x1, y1 -> bebasTernak(b, x0, y0, x1, y1) }
+        }
+    }
+
+    /** Hewan lepas tidak menembus air, gunung, bangunan, atau pagar mana pun. */
+    private fun bebasTernak(b: Bangunan, x0: Float, y0: Float, x1: Float, y1: Float): Boolean {
+        var lx = floor(b.x + 0.5f + x0).toInt()
+        var ly = floor(b.y + 0.5f + y0).toInt()
+        val n = (hypot(x1 - x0, y1 - y0) * 4).toInt() + 1
+        for (i in 1..n) {
+            val px = floor(b.x + 0.5f + x0 + (x1 - x0) * i / n).toInt()
+            val py = floor(b.y + 0.5f + y0 + (y1 - y0) * i / n).toInt()
+            if (abs(px - b.x) <= b.setengahX && abs(py - b.y) <= b.setengahY) return false
+            if (!peta.bisaDilalui(px, py) || !peta.tembusPagar(lx, ly, px, py)) return false
+            lx = px; ly = py
+        }
+        return true
     }
 
     /** Suruh warga terpilih menggarap [b]. Mengembalikan jumlah yang berangkat. */
@@ -815,6 +902,7 @@ class Permainan(
 
     /** Langkah berikut untuk warga yang sedang diam tetapi punya tugas. */
     private fun kerjakan(w: Warga, detik: Float) {
+        if (w.urusPintu != null) return urusPintuKandang(w)
         if (w.proyek != null) return dirikanOleh(w, detik)
         val jenis = w.tugas ?: return
         if (w.mengantar) {
@@ -929,6 +1017,7 @@ class Permainan(
         for (s in pihak) s.unit.removeAll { it.nyawa <= 0 }
         majukanLatihan(detik)
         majukanIsiUlang(detik)
+        majukanKawanan(detik)
         majukanZaman(detik)
         samakanTingkat()
         tumbuh(detik)

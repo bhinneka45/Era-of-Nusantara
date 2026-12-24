@@ -2116,6 +2116,7 @@ peternakan_kosong 420 360 840 640
 pagar_kx 160 140 320 240
 pagar_ky 160 140 320 240
 pagar_pintu 180 160 360 280
+pagar_pintu_tutup 180 160 360 280
 kerbau_jalan_0_0 150 180 300 260
 kerbau_jalan_1_0 150 180 300 260
 kerbau_jalan_2_0 150 180 300 260
