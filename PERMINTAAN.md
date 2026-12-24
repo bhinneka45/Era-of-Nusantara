@@ -72,6 +72,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Tiap bangunan punya keterangan (biaya, apa yang dihasilkan atau diambil); pintu kandang buka-tutup berkala dan bisa dibuka/ditutup warga; saat terbuka hewan berkeliaran di sekitar kandang lalu kembali | Dikerjakan di cabang `tahap-11-pintu` |
 | 2026-12-24 | Laporan tes: agak lag saat zoom out | Belum diperbaiki, menunggu persetujuan |
 | 2026-12-24 | Revisi tahap 11: pintu kandang tidak boleh buka-tutup sendiri; wargalah yang membuka dan menutup, kadang ditinggalkan terbuka, kadang tertutup | Dikerjakan di cabang `tahap-11-pintu` |
+| 2026-12-24 | Menu bangun memakai gambar ikon dan nama (bukan tulisan biaya); ketuk ikon memunculkan manfaat dan biaya; sesudah selesai langsung push ke `main` tanpa menunggu konfirmasi | Dikerjakan di cabang `tahap-11-pintu` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
