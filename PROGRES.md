@@ -23,7 +23,7 @@ Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap z
 
 Status: 6a sampai 6c selesai, build PR berhasil (run 55). Digabung atas persetujuan pemilik; menunggu dicoba di HP.
 
-**Suara kerbau** dikerjakan sesi `session_01HjhGdTpkzErcG5YYHCnT59` di cabang `suara-kerbau`. Untuk tahap 10: rekaman ayam dan domba akan disiapkan di sana sebagai `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg`; jalankan ulang `tools/buat_suara.py` hanya setelah cabang itu digabung.
+**Suara kerbau** ada di `main` (PR #19, disetujui pemilik). Untuk tahap 10: rekaman ayam dan domba sudah tersedia sebagai `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
 ## Sedang dikerjakan: tahap 10 (kandang ayam dan kandang domba)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-10-kandang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Menyentuh suara hanya untuk bunyi kandang (atas permintaan pemilik).
@@ -314,6 +314,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-24** (Claude Sonnet 5.6): Bunyi ternak peternakan kini kerbau saja (lenguhan sapi diturunkan nadanya); rekaman ayam dan domba dipisah menjadi `ternak_ayam_0` dan `ternak_domba_0` untuk tahap 10. Disetujui pemilik, di `main` (PR #19). Belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Tanda bunyi per kerajaan (rekaman gamelan tidak dipakai lagi), musik berhenti saat menang/kalah, slider volume, di cabang `audio-kerajaan`; disetujui pemilik, di `main`. Belum didengar atau dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Musik Sriwijaya diganti (irama inang rekaan; suling, gambus, harpa, rebab diwakili psalteri gesek, genta, simbal, rebana, marwas, gong). Contoh disetujui pemilik, digabung ke `main`. Alat mengacu relief Borobudur (perkiraan, bukan bukti dari Sriwijaya). Tanda bunyi masih memakai rekaman gamelan. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Suara diganti rekaman asli (lihat `ASET.md`), bunyi ternak, musik gamelan pelog (Sriwijaya) dan zapin (Melayu; gambus, marwas, suling diwakili strumstick, darbuka, recorder) di cabang `suara-asli`. Komposisinya rekaan, bukan catatan sejarah. AI tidak bisa mendengar: mutu bunyi belum dinilai siapa pun. Belum dicoba di HP.

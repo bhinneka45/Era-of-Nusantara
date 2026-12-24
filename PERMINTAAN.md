@@ -64,7 +64,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Warga sipil dibedakan dari prajurit, pakaiannya sesuai sejarah; terapkan 8c dan langsung push ke `main` tanpa bertanya lagi | Di `main`, menunggu dicoba |
 | 2026-12-24 | Sawah, kebun, peternakan lebih realistis; kebun dan peternakan dimasuki lewat pintu; hanya kerbau dan harus bergerak; pembangunan 3 tahap | Selesai, digabung ke `main` (PR #18) atas persetujuan pemilik |
 | 2026-12-24 | Di bagian peternakan tambah pilihan kandang ayam dan kandang domba, masing-masing bangunan sendiri dengan suara ayam dan domba terpisah (izin menyentuh suara untuk ini) | Dikerjakan di cabang `tahap-10-kandang` |
-| 2026-12-24 | Suara peternakan kerbau diganti (hanya kerbau, tanpa ayam dan domba) | Dikerjakan di cabang `suara-kerbau` |
+| 2026-12-24 | Suara peternakan kerbau diganti (hanya kerbau, tanpa ayam dan domba) | Di `main` (PR #19), menunggu dicoba |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
