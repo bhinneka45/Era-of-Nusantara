@@ -1,11 +1,11 @@
 package id.aon.game
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
@@ -15,7 +15,6 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import id.aon.inti.Pembaruan
@@ -26,11 +25,16 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 
-/** Dialog Pengaturan: memeriksa, mengunduh, dan memasang APK terbaru dari rilis uji di GitHub. */
+/**
+ * Pengaturan, sama di layar awal dan di dalam permainan: audio dan cheat. Pembaruan aplikasi
+ * (memeriksa, mengunduh, dan memasang APK dari rilis uji di GitHub) hanya di layar awal ([diAwal]).
+ */
 class Pengaturan(
     private val layar: Activity,
     private val suara: Suara,
+    private val diAwal: Boolean,
     private val permainan: () -> Permainan?,
+    private val ditutup: () -> Unit = {},
 ) {
     private companion object {
         const val RILIS = "https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji"
@@ -48,89 +52,79 @@ class Pengaturan(
     private val catatan: String by lazy {
         layar.assets.open("catatan_rilis.txt").bufferedReader().use { it.readText() }.trim()
     }
-    private lateinit var dialog: AlertDialog
+    private val panel = Panel(layar, "Pengaturan")
     private lateinit var keterangan: TextView
+    private lateinit var tombolBaru: Button
 
     fun tampilkan() {
-        // Audio dan keterangan berada dalam satu gulungan, supaya muat juga di layar mendatar.
-        val tepi = (20 * layar.resources.displayMetrics.density).toInt()
-        keterangan = TextView(layar).apply { setPadding(0, tepi, 0, 0) }
-        val isi = LinearLayout(layar).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(tepi, tepi / 2, tepi, 0)
-            addView(TextView(layar).apply { text = "Audio" })
-            addView(panelAudio(layar, suara))
-            addView(keterangan)
+        panel.bagian("Audio")
+        panel.isi.addView(panelAudio(layar, suara))
+        panel.bagian("Cheat")
+        val cheat = LinearLayout(layar).apply { orientation = LinearLayout.VERTICAL }
+        panel.isi.addView(cheat)
+        panel.tombol("Buka cheat", wadah = cheat) { mintaSandi(cheat) }
+        if (diAwal) {
+            panel.bagian("Pembaruan")
+            keterangan = panel.teks("", 12f, Gaya.REDUP)
+            keterangan.text = "Versi terpasang: build $terpasang"
+            panel.isi.addView(keterangan)
+            tombolBaru = panel.tombol("Periksa pembaruan") { periksa() }
+            panel.bagian("Catatan rilis")
+            panel.isi.addView(panel.teks("$catatan\n\n$KREDIT", 12f, Gaya.REDUP))
         }
-        keterangan.text = "Versi terpasang: build $terpasang\n\n$catatan\n\n$KREDIT"
-        dialog = AlertDialog.Builder(layar)
-            .setTitle("Pengaturan")
-            .setView(ScrollView(layar).apply { addView(isi) })
-            .setPositiveButton("Periksa pembaruan", null)
-            .setNegativeButton("Tutup", null)
-            .setNeutralButton("Cheat") { _, _ -> mintaSandi() }
-            .show()
-        // Dipasang setelah show() supaya tombol tidak menutup dialog.
-        tombol("Periksa pembaruan") { periksa() }
+        panel.tombol(if (diAwal) "Tutup" else "Kembali", utama = true) {
+            panel.tutup()
+            ditutup()
+        }
+        panel.dialog.setOnCancelListener { ditutup() }
+        panel.tampil()
     }
 
-    private fun mintaSandi() {
-        val isian = EditText(layar).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            hint = "Kata sandi"
-        }
-        AlertDialog.Builder(layar)
-            .setTitle("Cheat")
-            .setView(isian)
-            .setPositiveButton("Masuk") { _, _ ->
-                if (isian.text.toString() == SANDI_CHEAT) menuCheat()
-                else Toast.makeText(layar, "Kata sandi salah", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
-    }
-
-    private fun menuCheat() {
-        val p = permainan() ?: run {
+    private fun mintaSandi(wadah: LinearLayout) {
+        if (permainan() == null) {
             Toast.makeText(layar, "Mulai permainan dulu", Toast.LENGTH_SHORT).show()
             return
         }
-        val isi = LinearLayout(layar).apply {
-            orientation = LinearLayout.VERTICAL
-            val tepi = (20 * resources.displayMetrics.density).toInt()
-            setPadding(tepi, tepi / 2, tepi, 0)
+        wadah.removeAllViews()
+        val isian = EditText(layar).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            hint = "Kata sandi"
+            setTextColor(Gaya.TEKS)
+            setHintTextColor(Gaya.REDUP)
         }
-        fun saklar(teks: String, nyala: Boolean, ubah: (Boolean) -> Unit) = isi.addView(
+        wadah.addView(isian)
+        panel.tombol("Masuk", wadah = wadah) {
+            if (isian.text.toString() == SANDI_CHEAT) menuCheat(wadah)
+            else Toast.makeText(layar, "Kata sandi salah", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun menuCheat(wadah: LinearLayout) {
+        val p = permainan() ?: return
+        wadah.removeAllViews()
+        fun saklar(teks: String, nyala: Boolean, ubah: (Boolean) -> Unit) = wadah.addView(
             CheckBox(layar).apply {
                 text = teks
                 isChecked = nyala
+                setTextColor(Gaya.TEKS)
+                buttonTintList = ColorStateList.valueOf(Gaya.EMAS)
                 setOnCheckedChangeListener { _, v -> ubah(v) }
             },
         )
-        fun tambah(teks: String, prajurit: Boolean) = isi.addView(
-            Button(layar).apply {
-                text = teks
-                setOnClickListener {
-                    val n = p.tambahPasukan(prajurit, 5)
-                    val apa = if (prajurit) "prajurit" else "warga"
-                    val pesan = if (n > 0) "+$n $apa (total ${p.penduduknya} unit)" else "Sudah maksimum"
-                    Toast.makeText(layar, pesan, Toast.LENGTH_SHORT).show()
-                }
-            },
-        )
+        fun tambah(teks: String, prajurit: Boolean) = panel.tombol(teks, wadah = wadah) {
+            val n = p.tambahPasukan(prajurit, 5)
+            val apa = if (prajurit) "prajurit" else "warga"
+            val pesan = if (n > 0) "+$n $apa (total ${p.penduduknya} unit)" else "Sudah maksimum"
+            Toast.makeText(layar, pesan, Toast.LENGTH_SHORT).show()
+        }
         saklar("Sumber daya tak terbatas", p.sumberTakTerbatas) { p.sumberTakTerbatas = it }
         saklar("Bangun gratis", p.bangunGratis) { p.bangunGratis = it }
         tambah("Tambah 5 warga", false)
         tambah("Tambah 5 prajurit", true)
-        AlertDialog.Builder(layar)
-            .setTitle("Cheat")
-            .setView(ScrollView(layar).apply { addView(isi) })
-            .setPositiveButton("Selesai", null)
-            .show()
     }
 
     private fun tombol(teks: String, aksi: () -> Unit) {
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).apply {
+        tombolBaru.apply {
             text = teks
             isEnabled = true
             setOnClickListener { aksi() }
@@ -146,7 +140,7 @@ class Pengaturan(
         if (sibuk) return
         sibuk = true
         tulis(pesan)
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+        tombolBaru.isEnabled = false
         thread {
             val hasil = runCatching(kerja)
             layar.runOnUiThread {

@@ -156,15 +156,13 @@ class TampilanPeta(
 
         val l = minOf(280 * dp, width - 32 * dp)
         tombol.set((width - l) / 2, height - 80 * dp, (width + l) / 2, height - 28 * dp)
-        lukis.cat.color = Color.rgb(200, 85, 61)
-        c.drawRoundRect(tombol, 12 * dp, 12 * dp, lukis.cat)
+        Gaya.panel(c, lukis.cat, tombol, 12 * dp, dp, Gaya.UTAMA, Gaya.EMAS)
         lukis.tulisan.textSize = 16 * dp
         lukis.tulisan.color = Color.WHITE
         c.drawText(if (lanjutan == null) "Mainkan wilayah Sumatera" else "Permainan baru", tombol.centerX(), tombol.centerY() + 6 * dp, lukis.tulisan)
 
         tombolAtur.set((width - l) / 2, height - 136 * dp, (width + l) / 2, height - 92 * dp)
-        lukis.cat.color = Color.argb(200, 0, 0, 0)
-        c.drawRoundRect(tombolAtur, 12 * dp, 12 * dp, lukis.cat)
+        Gaya.panel(c, lukis.cat, tombolAtur, 12 * dp, dp)
         c.drawText("Pengaturan", tombolAtur.centerX(), tombolAtur.centerY() + 6 * dp, lukis.tulisan)
 
         // Air dan penanda terus bergerak selama layar ini tampak.
@@ -172,8 +170,7 @@ class TampilanPeta(
 
         val keterangan = lanjutan ?: return
         tombolLanjut.set((width - l) / 2, height - 200 * dp, (width + l) / 2, height - 148 * dp)
-        lukis.cat.color = Color.rgb(46, 125, 80)
-        c.drawRoundRect(tombolLanjut, 12 * dp, 12 * dp, lukis.cat)
+        Gaya.panel(c, lukis.cat, tombolLanjut, 12 * dp, dp, Color.rgb(52, 108, 72), Gaya.EMAS)
         lukis.tulisan.textSize = 16 * dp
         c.drawText("Lanjutkan permainan", tombolLanjut.centerX(), tombolLanjut.top + 23 * dp, lukis.tulisan)
         lukis.tulisan.textSize = 11 * dp

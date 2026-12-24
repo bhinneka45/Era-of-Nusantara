@@ -34,6 +34,9 @@ class Minimap(private val permainan: Permainan, private val dp: Float, private v
     private var seranganY = 0f
     private var seranganSampai = 0L
 
+    /** Lebar seluruh minimap di layar. */
+    val lebarnya get() = (LEBAR + 2 * TEPI) * dp
+
     fun atur(kanan: Float, atas: Float) {
         val lebar = LEBAR * dp
         kotak.set(kanan - lebar - 2 * TEPI * dp, atas, kanan, atas + lebar / 2 + 2 * TEPI * dp)
@@ -116,7 +119,7 @@ class Minimap(private val permainan: Permainan, private val dp: Float, private v
     }
 
     private companion object {
-        const val LEBAR = 136f
+        const val LEBAR = 112f
         const val TEPI = 4f
     }
 }

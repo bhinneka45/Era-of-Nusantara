@@ -1,0 +1,205 @@
+package id.aon.game
+
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+
+/**
+ * Antarmuka di atas permainan: bar sumber daya, waktu dan kekuatan kedua kerajaan, pesan,
+ * serta letak tombol di bawah layar. Hanya menggambar; tidak menyimpan keadaan permainan.
+ */
+class Hud(private val dp: Float, private val lukis: Lukis) {
+    class Isi(
+        /** Kayu, makanan, emas, batu (urutan [id.aon.inti.Sumber]), lalu penduduk. */
+        val stok: List<String>,
+        val waktu: String,
+        val kita: String,
+        val zamanKita: String,
+        val kekuatanKita: Int,
+        val lawan: String,
+        val zamanLawan: String,
+        val kekuatanLawan: Int,
+    )
+
+    /** Tombol menu di ujung kanan bar sumber daya. */
+    val tombolMenu = RectF()
+    private val bar = RectF()
+    private val adu = RectF()
+    private val pil = RectF()
+    private val bentuk = Path()
+
+    /** Tepi bawah kedua bar. */
+    val bawah get() = adu.bottom
+    /** Tepi kiri dan kanan bar. */
+    val kiri get() = bar.left
+    val kanan get() = bar.right
+
+    fun gambarAtas(c: Canvas, lebarLayar: Float, atasAman: Float, isi: Isi) {
+        val lebar = minOf(lebarLayar - 12 * dp, 440 * dp)
+        val x = (lebarLayar - lebar) / 2
+        val atas = atasAman + 6 * dp
+        bar.set(x, atas, x + lebar, atas + 34 * dp)
+        Gaya.panel(c, lukis.cat, bar, 9 * dp, dp)
+        tombolMenu.set(bar.right - 40 * dp, bar.top, bar.right, bar.bottom)
+        val kolom = (lebar - 40 * dp) / 5
+        for ((i, nilai) in isi.stok.withIndex()) {
+            val kx = x + kolom * i + 6 * dp
+            ikon(c, i, kx + 8 * dp, bar.centerY())
+            tulis(c, nilai, kx + 19 * dp, bar.centerY() + 4.5f * dp, 13f, Gaya.TEKS, Paint.Align.LEFT, kolom - 26 * dp, true)
+        }
+        lukis.cat.color = Gaya.BINGKAI
+        c.drawRect(tombolMenu.left, bar.top + 6 * dp, tombolMenu.left + dp, bar.bottom - 6 * dp, lukis.cat)
+        lukis.cat.color = Gaya.EMAS
+        for (i in -1..1) {
+            val y = tombolMenu.centerY() + i * 6 * dp
+            c.drawRect(tombolMenu.centerX() - 8 * dp, y - dp, tombolMenu.centerX() + 8 * dp, y + dp, lukis.cat)
+        }
+
+        adu.set(x, bar.bottom + 4 * dp, x + lebar, bar.bottom + 46 * dp)
+        Gaya.panel(c, lukis.cat, adu, 9 * dp, dp)
+        val sisi = lebar / 2 - 40 * dp
+        pihak(c, isi.kita, isi.zamanKita, isi.kekuatanKita, adu.left + 9 * dp, Paint.Align.LEFT, Gaya.KITA, sisi)
+        pihak(c, isi.lawan, isi.zamanLawan, isi.kekuatanLawan, adu.right - 9 * dp, Paint.Align.RIGHT, Gaya.LAWAN, sisi)
+        tulis(c, isi.waktu, adu.centerX(), adu.top + 22 * dp, 16f, Gaya.EMAS, Paint.Align.CENTER, 72 * dp, true)
+        tulis(c, "waktu", adu.centerX(), adu.top + 33 * dp, 9f, Gaya.REDUP, Paint.Align.CENTER, 72 * dp)
+        // Perbandingan kekuatan: biru milik kita, merah lawan.
+        val jumlah = (isi.kekuatanKita + isi.kekuatanLawan).coerceAtLeast(1)
+        val a = adu.left + 9 * dp
+        val b = adu.right - 9 * dp
+        val tengah = a + (b - a) * isi.kekuatanKita / jumlah
+        val y = adu.bottom - 6 * dp
+        lukis.cat.color = Gaya.KITA
+        c.drawRect(a, y, tengah, y + 3 * dp, lukis.cat)
+        lukis.cat.color = Gaya.LAWAN
+        c.drawRect(tengah, y, b, y + 3 * dp, lukis.cat)
+    }
+
+    private fun pihak(c: Canvas, nama: String, zaman: String, kekuatan: Int, x: Float, rata: Paint.Align, warna: Int, lebar: Float) {
+        val kiriKe = rata == Paint.Align.LEFT
+        tulis(c, nama, x, adu.top + 16 * dp, 12f, warna, rata, lebar, true)
+        // Pedang dan angka kekuatan, lalu nama zaman.
+        val px = if (kiriKe) x + 6 * dp else x - 6 * dp
+        pedang(c, px, adu.top + 26 * dp)
+        val angka = kekuatan.toString()
+        val xAngka = if (kiriKe) x + 15 * dp else x - 15 * dp
+        tulis(c, angka, xAngka, adu.top + 31 * dp, 14f, Gaya.TEKS, rata, 56 * dp, true)
+        val geser = lukis.tulisan.apply { textSize = 14 * dp }.measureText(angka) + 22 * dp
+        tulis(c, zaman, if (kiriKe) x + geser else x - geser, adu.top + 31 * dp, 10f, Gaya.REDUP, rata, lebar - geser)
+    }
+
+    /** Pesan singkat di bawah bar; [pekat] 0..1 untuk memudarkannya. */
+    fun gambarPesan(c: Canvas, lebarLayar: Float, pesan: String, pekat: Float) {
+        if (pekat <= 0f || pesan.isEmpty()) return
+        lukis.tulisan.textSize = 12 * dp
+        val lebar = minOf(lukis.tulisan.measureText(pesan) + 22 * dp, lebarLayar - 12 * dp)
+        pil.set((lebarLayar - lebar) / 2, adu.bottom + 4 * dp, (lebarLayar + lebar) / 2, adu.bottom + 27 * dp)
+        lukis.cat.color = Color.argb((190 * pekat).toInt(), 20, 14, 10)
+        c.drawRoundRect(pil, 11 * dp, 11 * dp, lukis.cat)
+        val warna = Color.argb((255 * pekat).toInt(), 246, 238, 220)
+        tulis(c, pesan, pil.centerX(), pil.centerY() + 4 * dp, 12f, warna, Paint.Align.CENTER, lebar - 16 * dp)
+    }
+
+    /**
+     * Letakkan tombol pilihan di kiri bawah dan tombol aksi di atasnya; di layar lebar
+     * keduanya sebaris. Semua ukuran mengikuti lebar layar.
+     */
+    fun tataTombol(lebar: Float, tinggi: Float, pilihan: List<RectF>, aksi: List<RectF>, bergambar: Boolean) {
+        val celah = 6 * dp
+        val dasar = tinggi - 14 * dp
+        val lp = 62 * dp
+        val lebarPilihan = pilihan.size * (lp + celah) - celah
+        val jumlah = aksi.size
+        val la = if (jumlah == 0) 0f else minOf((lebar - 12 * dp - celah * (jumlah - 1)) / jumlah, (if (bergambar) 62 else 132) * dp)
+        val ta = if (bergambar) la + 12 * dp else 46 * dp
+        val lebarAksi = if (jumlah == 0) 0f else jumlah * (la + celah) - celah
+        val sebaris = lebarPilihan + lebarAksi + 36 * dp <= lebar
+        var x = if (sebaris) 8 * dp else (lebar - lebarPilihan) / 2
+        for (r in pilihan) {
+            r.set(x, dasar - 40 * dp, x + lp, dasar)
+            x += lp + celah
+        }
+        x = (lebar - lebarAksi) / 2
+        if (sebaris) x = maxOf(x, 8 * dp + lebarPilihan + 16 * dp)
+        val bawahAksi = if (sebaris) dasar else dasar - 48 * dp
+        for (r in aksi) {
+            r.set(x, bawahAksi - ta, x + la, bawahAksi)
+            x += la + celah
+        }
+    }
+
+    fun gambarTombol(c: Canvas, r: RectF, isi: Int) = Gaya.panel(c, lukis.cat, r, 9 * dp, dp, isi)
+
+    /** Tulisan yang dikecilkan bila melebihi [lebar]. */
+    fun tulis(
+        c: Canvas, isi: String, x: Float, y: Float, ukuran: Float, warna: Int,
+        rata: Paint.Align = Paint.Align.CENTER, lebar: Float = Float.MAX_VALUE, tebal: Boolean = false,
+    ) {
+        val t = lukis.tulisan
+        t.textSize = ukuran * dp
+        t.isFakeBoldText = tebal
+        val w = t.measureText(isi)
+        if (w > lebar && lebar > 0f) t.textSize = ukuran * dp * lebar / w
+        t.color = warna
+        t.textAlign = rata
+        c.drawText(isi, x, y, t)
+        t.textAlign = Paint.Align.CENTER
+        t.isFakeBoldText = false
+    }
+
+    private fun bidang(c: Canvas, warna: Int, vararg titik: Float) {
+        bentuk.rewind()
+        bentuk.moveTo(titik[0], titik[1])
+        for (i in 2 until titik.size step 2) bentuk.lineTo(titik[i], titik[i + 1])
+        bentuk.close()
+        lukis.cat.color = warna
+        c.drawPath(bentuk, lukis.cat)
+    }
+
+    /** Ikon 16 dp berpusat di (x, y): 0 kayu, 1 makanan, 2 emas, 3 batu, 4 penduduk. */
+    private fun ikon(c: Canvas, i: Int, x: Float, y: Float) {
+        val cat = lukis.cat
+        val u = dp
+        when (i) {
+            0 -> {
+                bidang(c, Color.rgb(140, 90, 48), x - 8 * u, y + u, x + 3 * u, y - 6 * u, x + 7 * u, y, x - 4 * u, y + 7 * u)
+                cat.color = Color.rgb(218, 170, 112)
+                c.drawCircle(x + 4.5f * u, y - 3 * u, 3.6f * u, cat)
+                cat.color = Color.rgb(140, 90, 48)
+                c.drawCircle(x + 4.5f * u, y - 3 * u, 1.4f * u, cat)
+            }
+            1 -> {
+                bidang(c, Color.rgb(228, 190, 80), x - u, y + 8 * u, x - 7 * u, y - 4 * u, x, y + u, x, y - 8 * u,
+                    x + u, y + u, x + 7 * u, y - 4 * u, x + u, y + 8 * u)
+                cat.color = Color.rgb(150, 62, 40)
+                c.drawRect(x - 3 * u, y + 3 * u, x + 3 * u, y + 5 * u, cat)
+            }
+            2 -> {
+                cat.color = Color.rgb(240, 186, 56)
+                c.drawCircle(x, y, 7.5f * u, cat)
+                cat.color = Color.rgb(255, 224, 130)
+                c.drawCircle(x, y, 4.5f * u, cat)
+                cat.color = Color.rgb(184, 130, 30)
+                c.drawRect(x - 1.5f * u, y - 1.5f * u, x + 1.5f * u, y + 1.5f * u, cat)
+            }
+            3 -> {
+                bidang(c, Color.rgb(140, 142, 148), x - 8 * u, y + 6 * u, x - 5 * u, y - 3 * u, x + u, y - 7 * u,
+                    x + 7 * u, y - u, x + 8 * u, y + 6 * u)
+                bidang(c, Color.rgb(190, 192, 198), x - 5 * u, y - 3 * u, x + u, y - 7 * u, x + 2 * u, y + u)
+            }
+            else -> {
+                cat.color = Gaya.TEKS
+                c.drawCircle(x, y - 3.5f * u, 3.6f * u, cat)
+                bidang(c, Gaya.TEKS, x - 7 * u, y + 7 * u, x - 4 * u, y + u, x + 4 * u, y + u, x + 7 * u, y + 7 * u)
+            }
+        }
+    }
+
+    private fun pedang(c: Canvas, x: Float, y: Float) {
+        val u = dp
+        bidang(c, Gaya.TEKS, x + 6 * u, y - 6 * u, x + 5 * u, y - 2 * u, x - u, y + 4 * u, x - 4 * u, y + u, x + 2 * u, y - 5 * u)
+        bidang(c, Gaya.EMAS, x - 6 * u, y - u, x + u, y + 6 * u, x - u, y + 6 * u, x - 6 * u, y + u)
+        bidang(c, Gaya.EMAS, x - 3 * u, y + 2 * u, x - u, y + 4 * u, x - 5 * u, y + 7 * u, x - 6 * u, y + 6 * u)
+    }
+}

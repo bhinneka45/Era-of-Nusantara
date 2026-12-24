@@ -403,6 +403,17 @@ class Permainan(
 
     private val Warga.bertempur get() = incaran != null || incaranGedung != null
 
+    /**
+     * Angka kekuatan kerajaan [nomor] ([PEMAIN] atau [MUSUH]) untuk ditampilkan: unit menurut sisa
+     * nyawa dan daya serangnya, bangunan yang sudah jadi menurut ketahanannya, dan zamannya.
+     */
+    fun kekuatan(nomor: Int): Int {
+        val s = pihak[nomor]
+        return s.unit.sumOf { (it.nyawa.coerceAtLeast(0) + it.daya * 5) / 5 } +
+            s.gedung.filter { it.selesai && !it.runtuh }.sumOf { it.jenis.nyawa / 50 } +
+            s.zaman.ordinal * 50
+    }
+
     val kapasitas get() = saya.kapasitas
     val penduduknya get() = saya.unit.size
 

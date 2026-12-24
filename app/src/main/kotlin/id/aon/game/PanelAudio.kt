@@ -1,6 +1,7 @@
 package id.aon.game
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.SeekBar
@@ -11,11 +12,16 @@ fun panelAudio(konteks: Context, suara: Suara) = LinearLayout(konteks).apply {
     orientation = LinearLayout.VERTICAL
 
     fun atur(nama: String, hidup: Boolean, volume: Int, ubahHidup: (Boolean) -> Unit, ubahVolume: (Int) -> Unit, dilepas: () -> Unit) {
-        val label = TextView(konteks).apply { text = "Volume ${nama.lowercase()}: $volume%" }
+        val label = TextView(konteks).apply {
+            text = "Volume ${nama.lowercase()}: $volume%"
+            setTextColor(Gaya.REDUP)
+        }
         val slider = SeekBar(konteks).apply {
             max = 100
             progress = volume
             isEnabled = hidup
+            progressTintList = ColorStateList.valueOf(Gaya.EMAS)
+            thumbTintList = ColorStateList.valueOf(Gaya.EMAS)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar, nilai: Int, dariPemain: Boolean) {
                     ubahVolume(nilai)
@@ -28,6 +34,8 @@ fun panelAudio(konteks: Context, suara: Suara) = LinearLayout(konteks).apply {
         }
         addView(CheckBox(konteks).apply {
             text = nama
+            setTextColor(Gaya.TEKS)
+            buttonTintList = ColorStateList.valueOf(Gaya.EMAS)
             isChecked = hidup
             setOnCheckedChangeListener { _, v ->
                 ubahHidup(v)
