@@ -1,6 +1,10 @@
 # Aset dan lisensi
 
-Semua sprite di `app/src/main/assets/gambar/` dibuat sendiri oleh `tools/buat_gambar.py` (lisensi mengikuti proyek). Belum ada aset dari luar.
+Sprite di `app/src/main/assets/gambar/` dibuat sendiri oleh `tools/buat_gambar.py` (lisensi mengikuti proyek). Satu aset gambar dari luar:
+
+| Berkas | Dipakai untuk | Sumber | Pembuat | Lisensi |
+|---|---|---|---|---|
+| `tools/aset/rumput.jpg` (asal `Grass 5.png`) | tekstur dasar tanah berumput | https://github.com/zuujis-cc0/opengameart-texture-14 | LuminousDragonGames | CC0 1.0 |
 
 ## Suara
 Dirakit oleh `tools/buat_suara.py` (dipotong, dicampur, diubah tinggi nada, disusun menjadi lagu; komposisinya sendiri). Rekaman mentah tidak disimpan di repositori.

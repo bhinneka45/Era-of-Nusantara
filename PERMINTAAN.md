@@ -51,20 +51,21 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Ke sesi `session_01LWUWLY...`: lanjutkan apa saja yang bisa diteruskan | Tahap 5 dipegang sesi lain, jadi kode tidak diubah; menunggu arahan pemilik |
 | 2026-12-23 | Ambil alih tahap 5 karena token sesi lain habis | Di `main` (PR #9), menunggu dicoba |
 | 2026-12-23 | Gabungkan PR #9; mulai sekarang tiap build baru punya arsip di Releases lengkap dengan changelog | Di `main` (PR #9) |
-| 2026-12-23 | Tahap 5 sudah dites pemilik; lanjut ke tahap 6 | Dibagi 6a (menu, simpan game), 6b (suara), 6c (naik zaman); 6a dikerjakan |
-| 2026-12-23 | Kerjakan 6b dan 6c sekalian supaya dites bersama 6a | Dikerjakan di cabang `tahap-6a-simpan-menu` (PR #10) |
+| 2026-12-23 | Tahap 5 sudah dites pemilik; lanjut ke tahap 6 | Dibagi 6a, 6b, 6c; di `main` (PR #10) |
+| 2026-12-23 | Kerjakan 6b dan 6c sekalian supaya dites bersama 6a | Di `main` (PR #10) |
 | 2026-12-23 | Gabungkan PR #10 ke `main`, mau langsung dicoba | Selesai |
 | 2026-12-23 | Build 57 lancar dan tidak tersendat | Laporan pemilik |
-| 2026-12-23 | Suara dan musik terasa seperti 8-bit; pakai sumber bebas hak cipta dari internet bila ada; gamelan harus terasa; musik Sriwijaya dan Melayu dibedakan | Dikerjakan di cabang `suara-asli` |
+| 2026-12-23 | Suara dan musik terasa seperti 8-bit; pakai sumber bebas hak cipta dari internet bila ada; gamelan harus terasa; musik Sriwijaya dan Melayu dibedakan | Di `main` (PR #12), lalu musik dan tanda bunyi diganti (PR #15, #16) |
 | 2026-12-23 | Tambah minimap, animasi air bergerak, pilihan tingkat kesulitan lawan, dan perbaiki grafis peta Nusantara; jangan sentuh musik | Di `main` (PR #11), menunggu dicoba |
 | 2026-12-23 | Grafis lebih detail dan tidak buram; cari aset bebas lisensi dulu (pakai yang cocok), tanah berumput; bertahap | Tahap 8a, 8b, 8c di `main`, menunggu dicoba |
-| 2026-12-24 | Musik Melayu sudah cocok. Musik Sriwijaya jangan gamelan: kerajaan Sumatera berpusat di Sumatera Selatan, mestinya bernuansa Melayu | Dikerjakan di cabang `musik-sriwijaya` |
+| 2026-12-24 | Musik Melayu sudah cocok. Musik Sriwijaya jangan gamelan: kerajaan Sumatera berpusat di Sumatera Selatan, mestinya bernuansa Melayu | Di `main` (PR #15), menunggu dicoba |
 | 2026-12-24 | Musik Sriwijaya: irama Melayu seperti kerajaan Melayu tapi lagunya beda, tanpa harmonika dan gema, ditambah alat musik zaman itu. Contoh versi 5 cocok, gabungkan ke `main` | Di `main` |
 | 2026-12-24 | Tanda bunyi disesuaikan dan dibedakan tiap kerajaan; musik latar berhenti saat bunyi menang atau kalah; pengaturan volume musik dan efek dengan slider di bagian audio | Di `main` (PR #16), menunggu dicoba |
 | 2026-12-24 | Warga sipil dibedakan dari prajurit, pakaiannya sesuai sejarah; terapkan 8c dan langsung push ke `main` tanpa bertanya lagi | Di `main`, menunggu dicoba |
 | 2026-12-24 | Sawah, kebun, peternakan lebih realistis; kebun dan peternakan dimasuki lewat pintu; hanya kerbau dan harus bergerak; pembangunan 3 tahap | Selesai, digabung ke `main` (PR #18) atas persetujuan pemilik |
 | 2026-12-24 | Di bagian peternakan tambah pilihan kandang ayam dan kandang domba, masing-masing bangunan sendiri dengan suara ayam dan domba terpisah (izin menyentuh suara untuk ini) | Dikerjakan di cabang `tahap-10-kandang` |
 | 2026-12-24 | Suara peternakan kerbau diganti (hanya kerbau, tanpa ayam dan domba) | Di `main` (PR #19), menunggu dicoba |
+| 2026-12-24 | Periksa rilis dan catatan; rapikan, dorong, atau tutup yang perlu | Selesai |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

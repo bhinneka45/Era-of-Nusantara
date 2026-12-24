@@ -3,27 +3,11 @@
 Terakhir diperbarui: 2026-12-24
 
 ## Status sekarang
-**Tahap 1 sampai 4 dan 4b sampai 4e ada di `main`** (PR #8; rilis `uji` build 46). Tahap 1 sampai 4 sudah dicoba pemilik; 4b sampai 4e **belum**.
-
-**Tahap 5, animasi tempur, dan arsip rilis per build ada di `main`** (PR #9), sudah dites pemilik (laporan 2026-12-23). Tiap build di `main` kini diarsipkan sebagai rilis `build-N`.
-
-**Tahap 6 (menu dan simpan game, suara, naik zaman) ada di `main`** (PR #10), lancar di HP (laporan pemilik), suaranya dinilai kurang realistis.
-
-**Suara asli** (rekaman asli, musik per kerajaan, bunyi ternak) ada di `main` (PR #12, disetujui pemilik 2026-12-24); menunggu dicoba di HP.
-
-**Musik Sriwijaya** baru (irama Melayu, disetujui pemilik) ada di `main` (PR #15).
-
-**Audio per kerajaan** (tanda bunyi, musik berhenti di akhir, slider volume) ada di `main` (PR #16, disetujui pemilik); menunggu dicoba di HP.
-- [x] Tanda bunyi per kerajaan (tanpa gamelan)
-- [x] Musik berhenti saat menang atau kalah
-- [x] Slider volume musik dan efek (Pengaturan dan menu jeda)
-
-Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
-Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.
-
-Status: 6a sampai 6c selesai, build PR berhasil (run 55). Digabung atas persetujuan pemilik; menunggu dicoba di HP.
-
-**Suara kerbau** ada di `main` (PR #19, disetujui pemilik). Untuk tahap 10: rekaman ayam dan domba sudah tersedia sebagai `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
+- **Di `main`:** tahap 1 sampai 9, audio per kerajaan, dan suara kerbau (rilis `uji` build 78; PR #1 sampai #19 sudah digabung, tidak ada PR terbuka).
+- **Sedang dikerjakan:** tahap 10 (kandang ayam dan domba), sesi lain.
+- **Sudah dicoba pemilik:** tahap 1 sampai 5, dan build 57 (tahap 6) berjalan lancar. **Yang sesudahnya belum ada laporannya.**
+- Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
+- Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
 ## Sedang dikerjakan: tahap 10 (kandang ayam dan kandang domba)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-10-kandang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Menyentuh suara hanya untuk bunyi kandang (atas permintaan pemilik).
@@ -51,7 +35,7 @@ Ditulis sebelum eksekusi, 2026-12-23. **Cabang:** `tahap-7-minimap-air`, sesi `s
 - [x] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
 
-## Sedang dikerjakan: tahap 8 (grafis lebih tajam dan detail)
+## Selesai (PR #13, #14, #17): tahap 8 (grafis lebih tajam dan detail)
 Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Permintaan: cari aset bebas lisensi dulu dan pakai yang cocok; sisanya digambar ulang; bertahap. Tidak menyentuh suara. PR #11 (tahap 7) sudah di `main`.
 
 - [x] Cari aset bebas lisensi (CC0 atau setara), catat sumber dan lisensinya, laporkan ke pemilik
@@ -70,8 +54,6 @@ Ditulis sebelum eksekusi, 2026-12-23, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. P
 - [x] `app/`: simpan otomatis, lanjutkan setelah aplikasi ditutup, menu jeda, menu utama
 - [x] Build PR berhasil; catatan diperbarui
 - [ ] Dicoba di HP oleh pemilik
-
-APK: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 
 ## Laporan rencana: Tahap 2b (sumber daya)
 Ditulis sebelum eksekusi, 2026-12-22. **Cabang:** `tahap-2b-sumber-daya` (draft PR ke `main`).
@@ -177,7 +159,7 @@ Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-4-pe
 - [x] Build PR berhasil; catatan diperbarui
 - [x] Dicoba di HP oleh pemilik
 
-## Sedang dikerjakan: tahap 5 (lawan komputer) dan tumbuh kembali
+## Selesai (PR #9): tahap 5 (lawan komputer) dan tumbuh kembali
 Ditulis sebelum eksekusi, 2026-12-22, Claude Sonnet 5.6. **Cabang:** `tahap-5-lawan` (draft PR ke `main`). Agent lain: lanjutkan di cabang itu. Jangan gabungkan tanpa persetujuan pemilik.
 
 - Lawan komputer mulai setara dengan pemain: mengumpulkan sumber daya, membangun, melatih, lalu menyerang bergelombang (serangan pertama tidak sebelum 7 menit).
@@ -265,7 +247,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - [ ] Dicoba di HP oleh pemilik
 - [x] Revisi: gunung, pohon, bangunan diperbesar
 - [x] Bangunan dan pakaian berbeda untuk Sriwijaya dan Melayu; 5 warga Melayu (diam, belum bisa diperintah)
-- Belum: air bergerak, grafis layar Nusantara
+- Air bergerak dan grafis layar Nusantara: selesai di tahap 7
 
 ### Catatan sejarah untuk desain (rekaan yang terinspirasi, bukan rekonstruksi)
 - Sriwijaya: stupa bata ramping dari Stupa Mahligai (Muara Takus); rumah panggung gaya limas (bentuk limas yang dikenal sekarang berasal dari masa lebih kemudian); kain merah berbenang emas, bertelanjang dada.
