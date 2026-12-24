@@ -6,11 +6,11 @@ Terakhir diperbarui: 2026-12-24
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
 - **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22, rilis `uji` build 85), menunggu dicoba.
 - **Sudah dicoba pemilik (laporan 2026-12-24, build 80):** tampilan, grafis, ladang, pembangunan 3 tahap, minimap, semua suara dan slider volume, simpan dan lanjutkan, menu jeda, naik zaman, tingkat kesulitan, tumbuh ulang, dan tombol pembaruan: **oke**.
-- **Menunggu dicoba:** perbaikan lag saat zoom out (PR #23).
+- **Ditunda:** masih lag saat zoom out, terutama saat digeser (sudah dicoba setelah PR #23).
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
-## Selesai (PR #23): lag saat zoom out, menunggu dicoba
+## PR #23: lag saat zoom out, belum beres (ditunda)
 Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggambar.
 - [x] Sprite digambar sebatas bagian yang berisi (tepi tembus pandang dilewati)
 - [x] Tanah memakai potongan lama saat tingkat zoom berganti, tanpa hiasan untuk gambar sementara
@@ -309,7 +309,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 | `gh release view` (GraphQL) ditolak di sesi Claude Code | Pakai `gh api repos/bhinneka45/era-of-nusantara/releases/tags/uji`. |
 
 ## Keterbatasan yang diketahui
-- Agak lag saat zoom out (laporan pemilik 2026-12-24, Poco X8 Pro Max). Sudah diperbaiki di PR #23, hasilnya belum dicoba; penyebab belum diukur.
+- Agak lag saat zoom out (laporan pemilik 2026-12-24, Poco X8 Pro Max). PR #23 belum cukup (dicoba pemilik di build 87): masih lag, terutama saat digeser dalam keadaan zoom out. Ditunda; penyebab belum diukur, ukur dulu sebelum mengubah lagi.
 - AI belum bisa menjalankan tampilan di HP atau emulator; pengujian tampilan dilakukan pemilik.
 - Garis pantai disederhanakan; pulau kecil banyak yang tidak ada.
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
