@@ -1,0 +1,44 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'situs/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      # Repositori memakai SHA-256, yang belum didukung actions/checkout@v4.
+      - name: Ambil kode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git fetch -q --depth 1 \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+      - name: Siapkan GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Unggah situs
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: situs
+      - name: Terbitkan
+        id: deployment
+        uses: actions/deploy-pages@v4
