@@ -69,6 +69,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Desain ulang logo game bertema kerajaan Nusantara: kirim sekitar 3 usulan untuk disetujui dulu | Usulan 1 (Jung Sriwijaya) dipilih; di `main` (PR #20), menunggu dicoba |
 | 2026-12-24 | Rencana: menambahkan fitur kapal | Direncanakan, belum dijadwalkan |
 | 2026-12-24 | Perbarui catatan pengetesan: beri daftar yang perlu dites, lalu catat hasilnya | Daftar sudah diberikan, menunggu hasil |
+| 2026-12-24 | Tiap bangunan punya keterangan (biaya, apa yang dihasilkan atau diambil); pintu kandang buka-tutup berkala dan bisa dibuka/ditutup warga; saat terbuka hewan berkeliaran di sekitar kandang lalu kembali | Dikerjakan di cabang `tahap-11-pintu` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

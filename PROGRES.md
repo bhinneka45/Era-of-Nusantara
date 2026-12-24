@@ -9,6 +9,12 @@ Terakhir diperbarui: 2026-12-24
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
+## Sedang dikerjakan: tahap 11 (keterangan bangunan dan pintu kandang)
+Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-11-pintu` (lanjutan `tahap-10-kandang`, PR #21 belum digabung), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
+- [ ] Kartu keterangan bangunan: biaya, lama bangun, hasil
+- [ ] Pintu kandang buka-tutup berkala; warga bisa membuka dan menutup
+- [ ] Hewan keluar saat pintu terbuka, berkeliaran, lalu pulang
+
 ## Sedang dikerjakan: tahap 10 (kandang ayam dan kandang domba)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-10-kandang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Menyentuh suara hanya untuk bunyi kandang (atas permintaan pemilik).
 - [ ] Tombol Peternakan membuka pilihan: Kandang Kerbau, Kandang Ayam, Kandang Domba
