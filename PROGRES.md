@@ -3,12 +3,17 @@
 Terakhir diperbarui: 2026-12-24
 
 ## Status sekarang
-- **Di `main`:** tahap 1 sampai 9, audio per kerajaan, dan suara kerbau (rilis `uji` build 80; PR #1 sampai #20 sudah digabung), termasuk logo baru.
-- **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22), menunggu dicoba.
+- **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
+- **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22, rilis `uji` build 85), menunggu dicoba.
 - **Sudah dicoba pemilik (laporan 2026-12-24, build 80):** tampilan, grafis, ladang, pembangunan 3 tahap, minimap, semua suara dan slider volume, simpan dan lanjutkan, menu jeda, naik zaman, tingkat kesulitan, tumbuh ulang, dan tombol pembaruan: **oke**.
 - **Perlu diperbaiki:** agak lag saat tampilan diperkecil (zoom out).
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
+
+## Sedang dikerjakan: lag saat zoom out
+Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggambar.
+- [ ] Sprite digambar sebatas bagian yang berisi (tepi tembus pandang dilewati)
+- [ ] Tanah memakai potongan lama saat tingkat zoom berganti, tanpa hiasan untuk gambar sementara
 
 ## Selesai (PR #22): tahap 11 (keterangan bangunan dan pintu kandang)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-11-pintu` (lanjutan `tahap-10-kandang`, PR #21 belum digabung), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.

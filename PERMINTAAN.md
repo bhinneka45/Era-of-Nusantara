@@ -70,7 +70,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Rencana: menambahkan fitur kapal | Direncanakan, belum dijadwalkan |
 | 2026-12-24 | Perbarui catatan pengetesan: beri daftar yang perlu dites, lalu catat hasilnya | Hasil dicatat: semua oke kecuali lag saat zoom out |
 | 2026-12-24 | Tiap bangunan punya keterangan (biaya, apa yang dihasilkan atau diambil); pintu kandang buka-tutup berkala dan bisa dibuka/ditutup warga; saat terbuka hewan berkeliaran di sekitar kandang lalu kembali | Di `main` (PR #22), menunggu dicoba |
-| 2026-12-24 | Laporan tes: agak lag saat zoom out | Belum diperbaiki, menunggu persetujuan |
+| 2026-12-24 | Laporan tes: agak lag saat zoom out | Disetujui; dikerjakan di cabang `lag-zoom` |
 | 2026-12-24 | Revisi tahap 11: pintu kandang tidak boleh buka-tutup sendiri; wargalah yang membuka dan menutup, kadang ditinggalkan terbuka, kadang tertutup | Di `main` (PR #22), menunggu dicoba |
 | 2026-12-24 | Menu bangun memakai gambar ikon dan nama (bukan tulisan biaya); ketuk ikon memunculkan manfaat dan biaya; sesudah selesai langsung push ke `main` tanpa menunggu konfirmasi | Di `main` (PR #22), menunggu dicoba |
 
