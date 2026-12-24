@@ -14,9 +14,9 @@ Terakhir diperbarui: 2026-12-24
 **Musik Sriwijaya** baru (irama Melayu, disetujui pemilik) ada di `main` (PR #15).
 
 **Sedang dikerjakan: audio** di cabang `audio-kerajaan`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Agent lain: jangan mengubah suara.
-- [ ] Tanda bunyi per kerajaan (tanpa gamelan)
-- [ ] Musik berhenti saat menang atau kalah
-- [ ] Slider volume musik dan efek (Pengaturan dan menu jeda)
+- [x] Tanda bunyi per kerajaan (tanpa gamelan)
+- [x] Musik berhenti saat menang atau kalah
+- [x] Slider volume musik dan efek (Pengaturan dan menu jeda)
 
 Rencana 6b: suara buatan sendiri (`tools/buat_suara.py`): efek kerja, tempur, roboh, tanda bahaya, menang/kalah, dan musik latar bergaya gamelan; bisa dimatikan.
 Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap zaman menambah kecepatan kerja, nyawa, dan daya serang; komputer juga naik zaman.
@@ -296,6 +296,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-24** (Claude Sonnet 5.6): Tanda bunyi per kerajaan (rekaman gamelan tidak dipakai lagi), musik berhenti saat menang/kalah, slider volume, di cabang `audio-kerajaan`; menunggu persetujuan. Belum didengar atau dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Musik Sriwijaya diganti (irama inang rekaan; suling, gambus, harpa, rebab diwakili psalteri gesek, genta, simbal, rebana, marwas, gong). Contoh disetujui pemilik, digabung ke `main`. Alat mengacu relief Borobudur (perkiraan, bukan bukti dari Sriwijaya). Tanda bunyi masih memakai rekaman gamelan. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): Suara diganti rekaman asli (lihat `ASET.md`), bunyi ternak, musik gamelan pelog (Sriwijaya) dan zapin (Melayu; gambus, marwas, suling diwakili strumstick, darbuka, recorder) di cabang `suara-asli`. Komposisinya rekaan, bukan catatan sejarah. AI tidak bisa mendengar: mutu bunyi belum dinilai siapa pun. Belum dicoba di HP.
 - **2026-12-23** (Claude Sonnet 5.6): 6b (suara buatan sendiri dan musik) dan 6c (tiga zaman: +0,2 kecepatan kerja, warga +5 nyawa/+1 daya, prajurit +20 nyawa/+3 daya tiap zaman; komputer naik zaman mulai menit 8 dan 15) di cabang `tahap-6a-simpan-menu` (PR #10). 70 uji `inti` lulus. Belum dicoba di HP.

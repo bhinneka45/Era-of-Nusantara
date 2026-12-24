@@ -16,6 +16,7 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import id.aon.inti.Pembaruan
 import id.aon.inti.Permainan
@@ -26,11 +27,14 @@ import java.net.URL
 import kotlin.concurrent.thread
 
 /** Dialog Pengaturan: memeriksa, mengunduh, dan memasang APK terbaru dari rilis uji di GitHub. */
-class Pengaturan(private val layar: Activity, private val permainan: () -> Permainan?) {
+class Pengaturan(
+    private val layar: Activity,
+    private val suara: Suara,
+    private val permainan: () -> Permainan?,
+) {
     private companion object {
         const val RILIS = "https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji"
-        const val KREDIT = "Rekaman gamelan: Digitopia, Casa da Música (Artistic License 2.0). " +
-            "Alat musik dan efek suara lain: rekaman CC0 (VCSL, Kenney, dan kawan-kawan)."
+        const val KREDIT = "Alat musik dan efek suara: rekaman CC0 (VCSL, Kenney, dan kawan-kawan)."
         // Kode cheat permintaan pemilik; bukan rahasia keamanan.
         const val SANDI_CHEAT = "1234"
     }
@@ -45,11 +49,23 @@ class Pengaturan(private val layar: Activity, private val permainan: () -> Perma
         layar.assets.open("catatan_rilis.txt").bufferedReader().use { it.readText() }.trim()
     }
     private lateinit var dialog: AlertDialog
+    private lateinit var keterangan: TextView
 
     fun tampilkan() {
+        // Audio dan keterangan berada dalam satu gulungan, supaya muat juga di layar mendatar.
+        val tepi = (20 * layar.resources.displayMetrics.density).toInt()
+        keterangan = TextView(layar).apply { setPadding(0, tepi, 0, 0) }
+        val isi = LinearLayout(layar).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(tepi, tepi / 2, tepi, 0)
+            addView(TextView(layar).apply { text = "Audio" })
+            addView(panelAudio(layar, suara))
+            addView(keterangan)
+        }
+        keterangan.text = "Versi terpasang: build $terpasang\n\n$catatan\n\n$KREDIT"
         dialog = AlertDialog.Builder(layar)
             .setTitle("Pengaturan")
-            .setMessage("Versi terpasang: build $terpasang\n\n$catatan\n\n$KREDIT")
+            .setView(ScrollView(layar).apply { addView(isi) })
             .setPositiveButton("Periksa pembaruan", null)
             .setNegativeButton("Tutup", null)
             .setNeutralButton("Cheat") { _, _ -> mintaSandi() }
@@ -121,7 +137,9 @@ class Pengaturan(private val layar: Activity, private val permainan: () -> Perma
         }
     }
 
-    private fun tulis(pesan: String) = dialog.setMessage("Versi terpasang: build $terpasang\n\n$pesan")
+    private fun tulis(pesan: String) {
+        keterangan.text = "Versi terpasang: build $terpasang\n\n$pesan"
+    }
 
     /** Jalankan [kerja] di utas latar; hasilnya diolah di utas tampilan. */
     private fun <T> latar(pesan: String, kerja: () -> T, selesai: (T) -> Unit) {

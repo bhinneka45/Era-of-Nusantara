@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.widget.ScrollView
 import android.os.Build
 import id.aon.inti.Kesulitan
 import id.aon.inti.Sumatera
@@ -31,7 +32,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         pakaiRefreshTertinggi()
         nusantara = TampilanPeta(this, { lanjutkan() }, { pilihKerajaan() }) {
-            Pengaturan(this) { muatWilayah()?.permainan }.tampilkan()
+            Pengaturan(this, suara) { muatWilayah()?.permainan }.tampilkan()
         }
         savedInstanceState?.getFloatArray("kamera")?.let { nusantara.pulihkan(it) }
         if (savedInstanceState?.getBoolean("diWilayah") == true && muatWilayah() != null) lanjutkan() else bukaNusantara()
@@ -39,7 +40,8 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        suara.putarMusik(wilayah?.permainan?.kerajaan?.nama?.takeIf { diWilayah })
+        // Permainan yang sudah tamat tidak memutar musik lagi.
+        suara.putarMusik(wilayah?.permainan?.takeIf { diWilayah && it.hasil == null }?.kerajaan?.nama)
         berkala.postDelayed(simpanBerkala, SELANG_SIMPAN)
     }
 
@@ -110,10 +112,9 @@ class MainActivity : Activity() {
     private fun bukaMenu() {
         val layar = wilayah ?: return
         layar.dijeda = true
-        fun nyala(v: Boolean) = if (v) "hidup" else "mati"
         val isi = arrayOf(
             "Lanjutkan", "Simpan permainan", "Permainan baru", "Simpan dan keluar ke peta",
-            "Musik: ${nyala(suara.musikHidup)}", "Efek suara: ${nyala(suara.efekHidup)}",
+            "Audio",
         )
         AlertDialog.Builder(this)
             .setTitle("Permainan dijeda")
@@ -129,11 +130,21 @@ class MainActivity : Activity() {
                         simpanGame()
                         bukaNusantara()
                     }
-                    4 -> { suara.musikHidup = !suara.musikHidup; bukaMenu() }
-                    5 -> { suara.efekHidup = !suara.efekHidup; bukaMenu() }
+                    4 -> bukaAudio()
                 }
             }
             .setOnCancelListener { layar.dijeda = false }
+            .show()
+    }
+
+    private fun bukaAudio() {
+        val tepi = (20 * resources.displayMetrics.density).toInt()
+        val isi = panelAudio(this, suara).apply { setPadding(tepi, tepi / 2, tepi, 0) }
+        AlertDialog.Builder(this)
+            .setTitle("Audio")
+            .setView(ScrollView(this).apply { addView(isi) })
+            .setPositiveButton("Selesai") { _, _ -> bukaMenu() }
+            .setOnCancelListener { bukaMenu() }
             .show()
     }
 

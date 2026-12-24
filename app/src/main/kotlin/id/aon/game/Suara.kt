@@ -18,7 +18,13 @@ class Suara(private val konteks: Context) {
     private val kolam = SoundPool.Builder().setMaxStreams(8).setAudioAttributes(atribut).build()
     // Tiap bunyi punya beberapa rekaman (nama_0, nama_1, ...) yang dipakai bergantian.
     private val berkas = konteks.assets.list("suara").orEmpty()
+    // Bunyi kerja dan tempur dipakai bersama; tanda bunyi (kabar) berbeda tiap kerajaan.
     private val efek: Map<Bunyi, IntArray> = Bunyi.values().associateWith { ragam(it.name.lowercase()) }
+    private val tanda: Map<String, Map<Bunyi, IntArray>> = listOf("sriwijaya", "melayu").associateWith { kerajaan ->
+        Bunyi.values().associateWith { ragam("${it.name.lowercase()}_$kerajaan") }
+    }
+    /** Kerajaan pemain, penentu tanda bunyi; tetap diingat saat musik berhenti. */
+    private var kerajaanPemain = "sriwijaya"
     private val pilih = ragam("pilih")
     private val terakhir = LongArray(Bunyi.values().size)
     private var musik: MediaPlayer? = null
@@ -33,8 +39,27 @@ class Suara(private val konteks: Context) {
             .toIntArray()
     }
 
-    private fun mainkan(ragam: IntArray, keras: Float, nada: Float) {
-        if (ragam.isNotEmpty()) kolam.play(ragam.random(), keras, keras, 1, 0, nada)
+    private fun mainkan(ragam: IntArray, keras: Float, nada: Float, utama: Int = 1) {
+        val v = keras * volumeEfek / 100f
+        if (ragam.isNotEmpty()) kolam.play(ragam.random(), v, v, utama, 0, nada)
+    }
+
+    var volumeMusik = pilihan.getInt("volumeMusik", 100)
+        set(v) {
+            field = v
+            pilihan.edit().putInt("volumeMusik", v).apply()
+            musik?.let(::aturVolume)
+        }
+
+    var volumeEfek = pilihan.getInt("volumeEfek", 100)
+        set(v) {
+            field = v
+            pilihan.edit().putInt("volumeEfek", v).apply()
+        }
+
+    private fun aturVolume(m: MediaPlayer) {
+        val v = VOLUME_MUSIK * volumeMusik / 100f
+        m.setVolume(v, v)
     }
 
     var efekHidup = pilihan.getBoolean("efek", true)
@@ -52,6 +77,8 @@ class Suara(private val konteks: Context) {
 
     /** Banyak unit bekerja serentak: tiap jenis bunyi diberi jarak supaya tidak jadi bising. */
     fun bunyikan(b: Bunyi) {
+        // Permainan tamat: musik latar berhenti supaya bunyi menang atau kalah terdengar jelas.
+        if (b == Bunyi.MENANG || b == Bunyi.KALAH) hentikanMusik()
         if (!efekHidup) return
         val kini = SystemClock.uptimeMillis()
         if (kini - terakhir[b.ordinal] < jeda(b)) return
@@ -63,7 +90,8 @@ class Suara(private val konteks: Context) {
         }
         // Nada sedikit diacak agar ulangan tidak terdengar sama persis.
         val nada = if (b <= Bunyi.PUKUL) 0.94f + Math.random().toFloat() * 0.12f else 1f
-        mainkan(efek.getValue(b), keras, nada)
+        val khas = tanda.getValue(kerajaanPemain).getValue(b)
+        if (khas.isNotEmpty()) mainkan(khas, keras, nada, utama = 2) else mainkan(efek.getValue(b), keras, nada)
     }
 
     fun ketukPilih() {
@@ -82,7 +110,16 @@ class Suara(private val konteks: Context) {
     /** Musik menurut kerajaan pemain selama layar permainan tampak; null = berhenti. */
     fun putarMusik(kerajaan: String?) {
         diinginkan = kerajaan?.lowercase()
+        diinginkan?.let { if (it in tanda) kerajaanPemain = it }
         aturMusik()
+    }
+
+    /** Berhenti sama sekali; permainan berikutnya memulai lagu dari awal. */
+    private fun hentikanMusik() {
+        diinginkan = null
+        musik?.release()
+        musik = null
+        diputar = null
     }
 
     private fun aturMusik() {
@@ -104,7 +141,7 @@ class Suara(private val konteks: Context) {
             setAudioAttributes(atribut)
             konteks.assets.openFd("suara/musik_$kerajaan.ogg").use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
             isLooping = true
-            setVolume(0.4f, 0.4f)
+            aturVolume(this)
             prepare()
         }
     } catch (e: IOException) {
@@ -116,5 +153,10 @@ class Suara(private val konteks: Context) {
         musik = null
         diputar = null
         kolam.release()
+    }
+
+    private companion object {
+        /** Volume musik pada slider penuh; di bawah efek supaya tanda bunyi tetap terdengar. */
+        const val VOLUME_MUSIK = 0.4f
     }
 }

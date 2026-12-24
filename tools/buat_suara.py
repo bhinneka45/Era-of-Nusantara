@@ -2,14 +2,13 @@
 """Merakit suara game dari rekaman asli berlisensi bebas (lihat ASET.md).
 
 Rekaman mentah tidak disimpan di repositori. Ambil dulu ke satu folder:
-  git clone --depth 1 https://github.com/Digitopia/CDM-GAMELAN-SAMPLE-LIBRARY gamelan
   git clone --depth 1 https://github.com/sgossner/VCSL vcsl
   git clone --depth 1 https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds cc0
   git clone --depth 1 https://github.com/DJWoodZ/Animal-Sounds hewan
 lalu, dari akar repositori (perlu numpy dan ffmpeg):
   python3 tools/buat_suara.py FOLDER
 """
-import functools, glob, os, shutil, subprocess, sys
+import functools, glob, os, subprocess, sys
 import numpy as np
 
 KELUAR = 'app/src/main/assets/suara'
@@ -63,15 +62,8 @@ def simpan(nama, s, puncak=0.85, mutu=4):
 
 
 # ---------- sumber ----------
-GAMELAN = 'gamelan/Gamelao_CdM/WAV/*/'
 VCSL = 'vcsl/'
 CC0 = 'cc0/'
-
-def gam(nama):
-    return baca(f'{GAMELAN}{nama}.wav')
-
-def saron(n, jenis='SB'):
-    return gam(f'SARON/{jenis}PL{n}')
 
 def impak(nama, i):
     return baca(f'{CC0}kenney_impactsounds/Audio/{nama}_00{i}.ogg')
@@ -109,24 +101,6 @@ def efek():
                                             (0.15, baca(f'{CC0}75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_0{i + 1}.ogg'), 1.0),
                                             (0.45, baca(f'{CC0}75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_0{i + 1}.ogg'), 0.7)]), 2.2, 0.6))
     simpan('pilih_0', potong(baca(f'{VCSL}Idiophones/Struck Idiophones/Woodblock/wood_click_mp.wav'), 0.15), 0.4)
-
-    simpan('bangunan_selesai_0', potong(campur([(0, saron(5), 0.8), (0.18, saron(1, 'SP'), 0.6),
-                                                (0.18, gam('KENONG/KPL5'), 0.5)]), 1.8, 0.6), 0.6)
-    bonang = lambda n: gam(f'BONANG/BPPL{n}')
-    simpan('unit_jadi_0', potong(campur([(0, gam('DRUMS/CIBLON_TAMBOR_MEDIO/TAK'), 0.7), (0.14, bonang(3), 0.6),
-                                         (0.3, bonang(6), 0.6)]), 1.2, 0.4), 0.65)
-    # kentongan dipukul bertalu-talu
-    kentong = lambda: baca(f'{VCSL}Idiophones/Struck Idiophones/Slit Drum/LogDrumHi_MedM_v3_rr1_Sum.wav')
-    ketukan = (0, 0.32, 0.6, 0.84, 1.04, 1.22, 1.38, 1.54, 1.7)
-    simpan('diserang_0', potong(campur([(w, potong(kentong(), 0.5), 1.0) for w in ketukan]), 2.3, 0.4), 0.95)
-    simpan('zaman_0', potong(campur([(0, gam('GONG/GAf'), 1.0)] +
-                                    [(0.3 + i * 0.2, bonang(n), 0.45) for i, n in enumerate((1, 2, 3, 5, 6))] +
-                                    [(1.4, saron(1, 'SP'), 0.5)]), 5.5, 2.0), 0.9)
-    simpan('menang_0', potong(campur([(i * 0.19, saron(n), 0.55) for i, n in enumerate((2, 3, 5, 6, 5, 6))] +
-                                     [(i * 0.19, bonang(n), 0.4) for i, n in enumerate((2, 3, 5, 6, 5, 6))] +
-                                     [(1.2, gam('GONG/GAf'), 1.0), (1.2, saron(6, 'SP'), 0.5)]), 6.5, 2.5), 0.9)
-    simpan('kalah_0', potong(campur([(i * 0.6, gam(f'GENDER/GBPL{n}'), 0.8) for i, n in enumerate((6, 5, 3, 1))] +
-                                    [(2.5, gam('GONG/GAf'), 1.0)]), 7.0, 3.0), 0.85)
 
 
 # ---------- musik ----------
@@ -168,6 +142,22 @@ def alat_bernada(pola):
         dekat = min(daftar, key=lambda m: abs(m - tuju))
         jalur = daftar[dekat].replace('[', '[[]')
         return geser(baca(jalur), 2 ** ((tuju - dekat) / 12))
+    return bunyi
+
+
+def terukur(pola):
+    """Alat bernada yang nadanya diukur dari rekaman, bukan dari label berkas."""
+    rekaman = {}
+    for p in sorted(glob.glob(os.path.join(SUMBER, pola))):
+        d = baca(os.path.relpath(p, SUMBER))
+        y = d[int(R * 0.1):][:32768]; y = y * np.hanning(len(y))
+        m = np.abs(np.fft.rfft(y, 1 << 18)); f = np.fft.rfftfreq(1 << 18, 1 / R)
+        kuat = np.where((m > 0.25 * m.max()) & (f > 60))[0]; i = kuat[0]
+        rekaman[f[i + np.argmax(m[i:i + 120])]] = d
+    def bunyi(n):
+        t = 440 * 2 ** ((midi(n) - 69) / 12)
+        d = min(rekaman, key=lambda f: abs(np.log(f / t)))
+        return geser(rekaman[d], t / d)
     return bunyi
 
 
@@ -224,22 +214,6 @@ def melayu_sriwijaya():
     gambus = alat_bernada(f'{VCSL}Chordophones/Composite Chordophones/Strumstick/Finger/*_vl2_rr*.wav')
     suling = alat_bernada(f'{VCSL}Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/*.wav')
     gong = baca(f'{VCSL}Idiophones/Struck Idiophones/Gong 1/gong_mf.wav')
-    def terukur(pola):
-        """Alat bernada yang nadanya diukur dari rekaman, bukan dari label berkas."""
-        rekaman = {}
-        for p in sorted(glob.glob(os.path.join(SUMBER, pola))):
-            d = baca(os.path.relpath(p, SUMBER))
-            y = d[int(R * 0.1):][:32768]; y = y * np.hanning(len(y))
-            m = np.abs(np.fft.rfft(y, 1 << 18)); f = np.fft.rfftfreq(1 << 18, 1 / R)
-            kuat = np.where((m > 0.25 * m.max()) & (f > 60))[0]; i = kuat[0]
-            rekaman[f[i + np.argmax(m[i:i + 120])]] = d
-        print(pola.split('/')[-2], sorted(round(f) for f in rekaman))
-        def bunyi(n):
-            t = 440 * 2 ** ((midi(n) - 69) / 12)
-            d = min(rekaman, key=lambda f: abs(np.log(f / t)))
-            return geser(rekaman[d], t / d)
-        return bunyi
-
     harpa = terukur(f'{VCSL}Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_[A-G]*[345]_v2_RR1.wav')
     rebab = terukur(f'{VCSL}Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/*.wav')
     genta = baca(f'{VCSL}Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav')
@@ -319,9 +293,71 @@ def melayu_sriwijaya():
     simpan('musik_sriwijaya', lingkar(x, total), 0.9, 5)
 
 
+# ---------- tanda bunyi tiap kerajaan ----------
+def rangkai(alat, nada, jarak, panjang=1.0, kuat=0.6, mulai=0.0):
+    return [(mulai + i * jarak, potong(alat(n), panjang, panjang * 0.5), kuat) for i, n in enumerate(nada.split())]
+
+def rebana(jenis, detik=0.6):
+    return potong(pukulan_rebana('HDrumL_Hit_v3_rr1' if jenis == 'dum' else 'HDrumS_Hit_v2_rr1'), detik, detik * 0.5)
+
+def tanda(nama, kerajaan, bagian, detik, ekor, puncak):
+    simpan(f'{nama}_{kerajaan}_0', potong(campur(bagian), detik, ekor), puncak)
+
+
+def tanda_sriwijaya():
+    """Alat yang sama dengan musiknya: harpa, genta, rebab, suling, rebana, gong; tangga nada A minor."""
+    harpa = terukur(f'{VCSL}Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_[A-G]*[345]_v2_RR1.wav')
+    rebab = terukur(f'{VCSL}Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/*.wav')
+    suling = alat_bernada(f'{VCSL}Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/*.wav')
+    gong = baca(f'{VCSL}Idiophones/Struck Idiophones/Gong 1/gong_mf.wav')
+    genta = baca(f'{VCSL}Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav')
+    k = 'sriwijaya'
+
+    tanda('bangunan_selesai', k, rangkai(harpa, 'A4 C5 E5 A5', 0.13) + [(0.52, genta, 0.35)], 1.8, 0.7, 0.65)
+    tanda('unit_jadi', k, [(0, rebana('tak', 0.3), 0.6)] + rangkai(harpa, 'E5 A5', 0.12, 0.8, mulai=0.12), 1.1, 0.4, 0.65)
+    tanda('diserang', k, [(w, potong(gong, 0.5, 0.25), 0.9) for w in (0, 0.42, 0.84)] +
+          [(1.2 + i * 0.11, rebana('tak' if i % 3 else 'dum', 0.35), 0.5 + 0.06 * i) for i in range(8)], 2.4, 0.3, 0.95)
+    tanda('zaman', k, [(0, gong, 1.0), (1.0, genta, 0.3)] +
+          rangkai(harpa, 'A3 C4 E4 A4 C5 E5 A5', 0.12, 2.0, 0.5, 0.25) +
+          rangkai(rebab, 'E4 A4', 1.3, 1.6, 0.35, 1.2), 5.5, 2.0, 0.9)
+    tanda('menang', k, rangkai(suling, 'A4 C5 D5 E5 D5 E5', 0.2, 0.4, 0.45) +
+          [(1.2, potong(suling('A5'), 2.6, 1.0), 0.45), (1.2, gong, 0.9), (1.2, genta, 0.35)] +
+          rangkai(harpa, 'A3 E4 A4 C5 E5 A5', 0.09, 2.5, 0.5, 1.2) +
+          [(i * 0.2, rebana('dum' if i % 2 == 0 else 'tak'), 0.35) for i in range(7)], 6.0, 2.2, 0.9)
+    tanda('kalah', k, rangkai(rebab, 'E4 D4 C4 B3', 0.75, 0.95, 0.8) +
+          [(3.0, potong(rebab('A3'), 2.8, 1.5), 0.8), (3.0, gong, 0.8)], 6.5, 2.5, 0.85)
+
+
+def tanda_melayu():
+    """Alat yang sama dengan zapin: gambus, suling, rebana, marwas; tangga nada bercorak Arab-Melayu."""
+    gambus = alat_bernada(f'{VCSL}Chordophones/Composite Chordophones/Strumstick/Finger/*_vl2_rr*.wav')
+    suling = alat_bernada(f'{VCSL}Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/*.wav')
+    kentong = baca(f'{VCSL}Idiophones/Struck Idiophones/Slit Drum/LogDrumHi_MedM_v3_rr1_Sum.wav')
+    tar = lambda i, d=0.35: potong(marwas(i), d, d * 0.5)
+    k = 'melayu'
+
+    tanda('bangunan_selesai', k, rangkai(gambus, 'D4 F#4 A4 D5', 0.14, 0.9) +
+          [(0.56, rebana('dum'), 0.5)], 1.6, 0.6, 0.65)
+    tanda('unit_jadi', k, [(i * 0.09, tar(1, 0.25), 0.5) for i in range(3)] +
+          rangkai(gambus, 'A4 D5', 0.11, 0.7, mulai=0.3), 1.1, 0.4, 0.65)
+    tanda('diserang', k, [(w, potong(kentong, 0.5, 0.12), 1.0) for w in (0, 0.32, 0.6, 0.84, 1.04, 1.22, 1.38, 1.54, 1.7)],
+          2.3, 0.4, 0.95)
+    tanda('zaman', k, [(i * 0.13, rebana('dum' if i % 4 == 0 else 'tak'), 0.25 + 0.06 * i) for i in range(10)] +
+          rangkai(gambus, 'D3 A3 D4 F#4 A4 D5', 0.15, 1.6, 0.6, 1.35) +
+          [(2.3, potong(suling('D5'), 2.4, 1.2), 0.45), (2.3, rebana('dum', 0.9), 0.7)], 5.0, 1.5, 0.9)
+    tanda('menang', k, rangkai(gambus, 'D4 Eb4 F#4 G4 A4 Bb4 A4 D5', 0.16, 0.5, 0.6) +
+          rangkai(suling, 'A4 Bb4 C5 D5', 0.32, 0.45, 0.35) +
+          [(1.28, potong(suling('D5'), 2.6, 1.0), 0.45)] + rangkai(gambus, 'D3 A3 D4 F#4 A4 D5', 0.04, 2.2, 0.4, 1.28) +
+          [(i * 0.16, tar(1 + (i % 4 == 0)), 0.3) for i in range(16)] + [(2.56, rebana('dum', 0.9), 0.8)], 5.5, 1.8, 0.9)
+    tanda('kalah', k, rangkai(suling, 'A4 G4 F#4 Eb4', 0.7, 0.9, 0.7) +
+          [(2.8, potong(suling('D4'), 2.8, 1.5), 0.7), (2.8, rebana('dum', 1.2), 0.6)] +
+          rangkai(gambus, 'D3', 0.1, 2.5, 0.4, 2.8), 6.0, 2.0, 0.85)
+
+
 if __name__ == '__main__':
     os.makedirs(KELUAR, exist_ok=True)
     efek()
+    tanda_sriwijaya()
+    tanda_melayu()
     melayu_sriwijaya()
     zapin_melayu()
-    shutil.copy(os.path.join(SUMBER, 'gamelan/LICENSE'), f'{KELUAR}/LISENSI-gamelan.txt')
