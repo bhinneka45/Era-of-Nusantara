@@ -23,6 +23,8 @@ Rencana 6c: tiga zaman (Wanua, Kedatuan, Kemaharajaan) diteliti di candi; tiap z
 
 Status: 6a sampai 6c selesai, build PR berhasil (run 55). Digabung atas persetujuan pemilik; menunggu dicoba di HP.
 
+**Suara kerbau** dikerjakan sesi `session_01HjhGdTpkzErcG5YYHCnT59` di cabang `suara-kerbau`. Untuk tahap 10: rekaman ayam dan domba akan disiapkan di sana sebagai `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg`; jalankan ulang `tools/buat_suara.py` hanya setelah cabang itu digabung.
+
 ## Sedang dikerjakan: tahap 10 (kandang ayam dan kandang domba)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-10-kandang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Menyentuh suara hanya untuk bunyi kandang (atas permintaan pemilik).
 - [ ] Tombol Peternakan membuka pilihan: Kandang Kerbau, Kandang Ayam, Kandang Domba
