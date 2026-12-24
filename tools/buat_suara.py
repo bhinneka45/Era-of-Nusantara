@@ -148,46 +148,6 @@ def lingkar(bagian, detik):
     return np.tanh(hasil * 0.8)
 
 
-def gamelan_sriwijaya():
-    """Ladrang: 32 ketukan per gongan dengan kenong, kempul, kethuk, dan gong; laras pelog."""
-    balungan = [2, 3, 2, 1, 3, 2, 1, 6, 2, 3, 2, 1, 3, 5, 3, 2,
-                5, 6, 5, 3, 2, 3, 2, 1, 3, 5, 6, 5, 3, 2, 1, 6]
-    k = 0.78  # detik per ketukan
-    total = len(balungan) * 2 * k
-    b = []
-    nada = lambda s, d: potong(s, d, d * 0.4)  # bilah diredam tangan saat nada berikutnya
-    for g in range(2):
-        for i, n in enumerate(balungan):
-            w = (g * 32 + i) * k
-            ke = i + 1
-            b.append((w, nada(saron(n, 'SD'), 1.5), 0.55, -0.35))
-            b.append((w, nada(saron(n), 1.3), 0.42, 0.15))
-            # peking menggandakan nada dua kali lebih rapat
-            pas = balungan[i - (i % 2) + 0], balungan[i - (i % 2) + 1]
-            for j in (0, 1):
-                b.append((w - k / 2 + j * k / 2 + k / 2, nada(saron(pas[j] if g == 0 else n, 'SP'), 0.7), 0.16, 0.5))
-            if g == 1:  # putaran kedua: bonang merangkai nada berpasangan
-                a, c = pas
-                pola = (a, c, a) if i % 2 == 0 else (c, a, c)
-                for j, m in enumerate(pola[:2]):
-                    b.append((w + j * k / 2, nada(gam(f'BONANG/BPPL{m}'), 0.9), 0.3, -0.55))
-            elif i % 4 == 0:
-                b.append((w, gam(f'GENDER/GBPL{n}'), 0.25, 0.35))
-            if ke % 4 == 2:
-                b.append((w, potong(gam('KETHUK/KtPL6'), 0.6), 0.3, 0.2))
-            if ke % 8 == 0:
-                b.append((w, potong(gam(f'KENONG/KPL{n}' if n != 1 else 'KENONG/KPL1h'), 3.0, 1.5), 0.45, 0.6))
-            if ke in (12, 20, 28):
-                b.append((w, potong(gam(f'GONG/GKPL{n}f'), 3.5, 2.0), 0.5, -0.6))
-            if ke == 32:
-                b.append((w, potong(gam('GONG/GAf'), 9.0, 4.0), 0.95, 0))
-            kendang = {0: 'KENDHANG AGENG/DHA', 3: 'CIBLON_TAMBOR_MEDIO/TAK', 4: 'CIBLON_TAMBOR_MEDIO/THUNG',
-                       6: 'CIBLON_TAMBOR_MEDIO/TAK'}.get(i % 8)
-            if kendang:
-                b.append((w, potong(gam(f'DRUMS/{kendang}'), 1.2, 0.5), 0.3, -0.15))
-    simpan('musik_sriwijaya', lingkar(b, total), 0.9)
-
-
 def midi(nama):
     """'C4' = 60; '#' dan 'b' dikenali."""
     dasar = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}[nama[0]]
@@ -259,9 +219,109 @@ def zapin_melayu():
     simpan('musik_melayu', lingkar(b, total), 0.9)
 
 
+def melayu_sriwijaya():
+    """Irama inang satu keluarga dengan zapin Melayu, ditambah harpa, rebab (psalteri gesek), genta, dan simbal."""
+    gambus = alat_bernada(f'{VCSL}Chordophones/Composite Chordophones/Strumstick/Finger/*_vl2_rr*.wav')
+    suling = alat_bernada(f'{VCSL}Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/*.wav')
+    gong = baca(f'{VCSL}Idiophones/Struck Idiophones/Gong 1/gong_mf.wav')
+    def terukur(pola):
+        """Alat bernada yang nadanya diukur dari rekaman, bukan dari label berkas."""
+        rekaman = {}
+        for p in sorted(glob.glob(os.path.join(SUMBER, pola))):
+            d = baca(os.path.relpath(p, SUMBER))
+            y = d[int(R * 0.1):][:32768]; y = y * np.hanning(len(y))
+            m = np.abs(np.fft.rfft(y, 1 << 18)); f = np.fft.rfftfreq(1 << 18, 1 / R)
+            kuat = np.where((m > 0.25 * m.max()) & (f > 60))[0]; i = kuat[0]
+            rekaman[f[i + np.argmax(m[i:i + 120])]] = d
+        print(pola.split('/')[-2], sorted(round(f) for f in rekaman))
+        def bunyi(n):
+            t = 440 * 2 ** ((midi(n) - 69) / 12)
+            d = min(rekaman, key=lambda f: abs(np.log(f / t)))
+            return geser(rekaman[d], t / d)
+        return bunyi
+
+    harpa = terukur(f'{VCSL}Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_[A-G]*[345]_v2_RR1.wav')
+    rebab = terukur(f'{VCSL}Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/*.wav')
+    genta = baca(f'{VCSL}Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav')
+    simbal = baca(f'{VCSL}Idiophones/Struck Idiophones/Finger Cymbals/Fing_Cymb.wav')
+    k = 0.28  # detik per seperdelapan (sekitar 107 ketuk per menit, irama inang)
+
+    # Satu keluarga dengan zapin Melayu (alatnya sama), tetapi lagu, tangga nada (A minor), dan iramanya lain.
+    # Suling membawa lagu; gambus mengiringi. '.' = nada sebelumnya ditahan.
+    A = ['E5 . . D5 C5 . B4 C5', 'A4 . . . B4 C5 D5 .', 'E5 . F5 E5 D5 . C5 .', 'B4 . . . . . E4 .',
+         'A4 . C5 . E5 . D5 C5', 'D5 . . E5 F5 E5 D5 .', 'C5 . B4 A4 G#4 . B4 .', 'A4 . . . . . . .']
+    B = ['A5 . . G5 E5 . . .', 'F5 . E5 D5 E5 . . .', 'D5 . E5 F5 E5 D5 C5 D5', 'E5 . . . . . . .',
+         'G5 . . F5 E5 . D5 .', 'C5 . D5 E5 D5 . C5 B4', 'C5 . A4 . B4 C5 B4 G#4', 'A4 . . . . . . .']
+    akorA = ['Am', 'Am', 'Dm', 'E', 'Am', 'Dm', 'E', 'Am']
+    akorB = ['Am', 'Dm', 'Dm', 'E', 'C', 'Am', 'E', 'Am']
+    akor = {'Am': ('A3', 'E4', 'A4'), 'Dm': ('D3', 'A3', 'D4'), 'E': ('E3', 'B3', 'E4'), 'C': ('C3', 'G3', 'C4')}
+
+    bagian = [(A, akorA, 'gambus'), (A, akorA, 'suling'), (B, akorB, 'suling'), (A, akorA, 'bersama')]
+    total = 32 * 8 * k
+    x = []
+    acak = np.random.default_rng(9)
+
+    def tambah(w, s, kuat, letak=0.0):
+        x.append((w + acak.uniform(-0.007, 0.007), s, kuat, letak))
+
+    def melodi(isi, awal, cara):
+        nada = [None if n == '.' else n for n in isi.split()]
+        for j, n in enumerate(nada):
+            if not n: continue
+            p = 1 + next((i for i in range(len(nada) - j - 1) if nada[j + 1 + i]), len(nada) - j - 1)
+            w = awal + j * k
+            if cara in ('suling', 'bersama'):
+                tambah(w, potong(suling(n), p * k + 0.06, 0.12), 0.36, 0.25)
+            if cara in ('gambus', 'bersama'):
+                rendah = n[:-1] + str(int(n[-1]) - 1)
+                tambah(w, potong(gambus(rendah), p * k + 0.45, 0.4), 0.55 if cara == 'gambus' else 0.35, -0.25)
+                if p >= 3:
+                    for y in range(1, p * 2 - 2):
+                        tambah(w + y * k / 2 + 0.3 * k, potong(gambus(rendah), k, 0.2), 0.15, -0.25)
+
+    rebana = lambda j: potong(pukulan_rebana(j), 0.7, 0.35)
+    bar = 0
+    for isi, ak, cara in bagian:
+        for i, baris in enumerate(isi):
+            awal = bar * 8 * k
+            bas, lima, atas = akor[ak[i]]
+            melodi(baris, awal, cara)
+            # harpa: petikan berurai naik, lebih terdengar di pembuka
+            for j, n in enumerate((atas, lima, atas, bas)):
+                n = n[:-1] + str(int(n[-1]) + 1)
+                tambah(awal + (2 * j + 1) * k, potong(harpa(n), 1.4, 0.8), 0.2 if bar >= 8 else 0.34, -0.5)
+            # rebab: gesekan panjang menopang lagu pada dua bagian terakhir
+            if bar >= 16:
+                panjang = [n for n in baris.split() if n != '.']
+                for w, n in ((0, panjang[0]), (4, panjang[len(panjang) // 2])):
+                    n = n[:-1] + str(min(int(n[-1]), 4))
+                    tambah(awal + w * k, potong(rebab(n), 4 * k + 0.2, 0.25), 0.17, 0.5)
+            for j in (2, 6):
+                tambah(awal + j * k, potong(simbal, 0.5, 0.35), 0.07, 0.5)
+            if i % 4 == 0:  # genta candi menandai awal kalimat
+                tambah(awal + 0.01, potong(genta, 2.5, 1.5), 0.2, -0.3)
+            for j, n in ((0, bas), (2, lima), (3, atas), (4, bas), (6, lima), (7, atas)):
+                tambah(awal + j * k, potong(gambus(n), 0.6, 0.35), 0.24, 0.1)
+            # irama inang: dum ... tak . dum dum . tak
+            for j in (0, 4, 5):
+                tambah(awal + j * k, rebana('HDrumL_Hit_v3_rr1'), 0.42 if j < 5 else 0.28, -0.1)
+            for j in (2, 7):
+                tambah(awal + j * k, rebana('HDrumS_Hit_v2_rr1'), 0.28, -0.4)
+            for j in (1, 3, 3.5, 6):
+                tambah(awal + j * k, potong(marwas(1), 0.4, 0.2), 0.14, 0.4)
+            if i % 8 == 7:
+                for j in (4, 4.5, 5.5, 6, 6.5, 7, 7.5):
+                    tambah(awal + j * k, potong(marwas(2), 0.35, 0.2), 0.22, 0.35)
+            if i == 0:
+                tambah(awal + 0.01, potong(gong, 6, 3), 0.4)
+            bar += 1
+
+    simpan('musik_sriwijaya', lingkar(x, total), 0.9, 5)
+
+
 if __name__ == '__main__':
     os.makedirs(KELUAR, exist_ok=True)
     efek()
-    gamelan_sriwijaya()
+    melayu_sriwijaya()
     zapin_melayu()
     shutil.copy(os.path.join(SUMBER, 'gamelan/LICENSE'), f'{KELUAR}/LISENSI-gamelan.txt')

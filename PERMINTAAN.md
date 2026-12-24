@@ -57,7 +57,11 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-23 | Build 57 lancar dan tidak tersendat | Laporan pemilik |
 | 2026-12-23 | Suara dan musik terasa seperti 8-bit; pakai sumber bebas hak cipta dari internet bila ada; gamelan harus terasa; musik Sriwijaya dan Melayu dibedakan | Dikerjakan di cabang `suara-asli` |
 | 2026-12-23 | Tambah minimap, animasi air bergerak, pilihan tingkat kesulitan lawan, dan perbaiki grafis peta Nusantara; jangan sentuh musik | Di `main` (PR #11), menunggu dicoba |
-| 2026-12-23 | Grafis lebih detail dan tidak buram; cari aset bebas lisensi dulu (pakai yang cocok), tanah berumput; bertahap | Tahap 8a selesai, menunggu persetujuan digabung; 8b dan 8c belum |
+| 2026-12-23 | Grafis lebih detail dan tidak buram; cari aset bebas lisensi dulu (pakai yang cocok), tanah berumput; bertahap | Tahap 8a, 8b, 8c di `main`, menunggu dicoba |
+| 2026-12-24 | Musik Melayu sudah cocok. Musik Sriwijaya jangan gamelan: kerajaan Sumatera berpusat di Sumatera Selatan, mestinya bernuansa Melayu | Dikerjakan di cabang `musik-sriwijaya` |
+| 2026-12-24 | Musik Sriwijaya: irama Melayu seperti kerajaan Melayu tapi lagunya beda, tanpa harmonika dan gema, ditambah alat musik zaman itu. Contoh versi 5 cocok, gabungkan ke `main` | Di `main` |
+| 2026-12-24 | Tanda bunyi disesuaikan dan dibedakan tiap kerajaan; musik latar berhenti saat bunyi menang atau kalah; pengaturan volume musik dan efek dengan slider di bagian audio | Dikerjakan di cabang `audio-kerajaan` |
+| 2026-12-24 | Warga sipil dibedakan dari prajurit, pakaiannya sesuai sejarah; terapkan 8c dan langsung push ke `main` tanpa bertanya lagi | Di `main`, menunggu dicoba |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
