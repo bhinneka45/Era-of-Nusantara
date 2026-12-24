@@ -16,6 +16,8 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     PETERNAKAN("Peternakan", 100, 20, 30f, 150);
 
     val setengah get() = 1
+    /** Ladang berpagar: dimasuki dan ditinggalkan hanya lewat pintunya. */
+    val berpagar get() = this == KEBUN || this == PETERNAKAN
     /** Makanan yang bisa dipanen sebelum ladang harus diisi ulang. */
     val isi get() = when (this) { KEBUN -> 200; SAWAH -> 350; PETERNAKAN -> 500; else -> 0 }
     val lamaIsiUlang get() = when (this) { KEBUN -> 20f; SAWAH -> 25f; PETERNAKAN -> 30f; else -> 0f }
@@ -354,6 +356,8 @@ class Permainan(
 
     val adaKegiatan get() = hasil == null && (
         komputer != null || gugur.isNotEmpty() ||
+            // Kerbau terus bergerak.
+            saya.gedung.any { it.jenis == JenisBangunan.PETERNAKAN && it.selesai && !it.runtuh && !it.kosong } ||
             saya.unit.any { it.berjalan || it.tugas != null || it.proyek != null || it.bertempur } ||
             dia.unit.any { it.berjalan || it.bertempur } || saya.gedung.any { it.antrean > 0 })
 
@@ -397,6 +401,8 @@ class Permainan(
             val m = peta.medan(tx, ty)
             if (m != Medan.DATARAN && m != Medan.PANTAI || !peta.bisaDilalui(tx, ty)) return false
         }
+        // Pintu pagar harus menghadap petak yang bisa dilalui.
+        if (jenis.berpagar && !peta.bisaDilalui(x + r + 1, y)) return false
         fun menempati(w: Warga) = abs(floor(w.x).toInt() - x) <= r && abs(floor(w.y).toInt() - y) <= r
         return pihak.all { it.unit.none(::menempati) }
     }
@@ -437,14 +443,27 @@ class Permainan(
     }
 
     private fun tempati(b: Bangunan) {
-        if (b.jenis.panen > 0f) peta.tandaiLahan(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
-        else peta.tutup(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
+        if (b.jenis.panen > 0f) {
+            peta.tandaiLahan(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
+            if (b.jenis.berpagar) {
+                peta.sisakanPintu(b.x, b.y, b.jenis.setengah)
+                // Selama masih dibangun pagarnya belum ada.
+                if (b.selesai) peta.pagari(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
+            }
+        } else peta.tutup(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
     }
 
     /** Jalur yang kini terhalang bangunan baru dicari ulang. */
     private fun alihkanJalur() {
         for (w in saya.unit + dia.unit) {
-            if (w.jalur.all { (x, y) -> peta.bisaDilalui(x.toInt(), y.toInt()) }) continue
+            var lx = floor(w.x).toInt()
+            var ly = floor(w.y).toInt()
+            val aman = w.jalur.all { (x, y) ->
+                val boleh = peta.bisaDilalui(x.toInt(), y.toInt()) && peta.tembusPagar(lx, ly, x.toInt(), y.toInt())
+                lx = x.toInt(); ly = y.toInt()
+                boleh
+            }
+            if (aman) continue
             val (x, y) = w.jalur.last()
             val t = pencari.tujuanSekitar(x.toInt(), y.toInt(), pencari.nomorDaratan(petak(w)), 1).firstOrNull()
             if (t == null) w.jalur.clear() else tuju(w, t)
@@ -660,9 +679,16 @@ class Permainan(
     }
 
     private fun lurusAman(x0: Float, y0: Float, x1: Float, y1: Float): Boolean {
+        var lx = floor(x0).toInt()
+        var ly = floor(y0).toInt()
         for (i in 1..8) {
             val x = x0 + (x1 - x0) * i / 8f
             val y = y0 + (y1 - y0) * i / 8f
+            val px = floor(x).toInt()
+            val py = floor(y).toInt()
+            if (!peta.tembusPagar(lx, ly, px, py)) return false
+            lx = px
+            ly = py
             // Sedikit dilebarkan supaya tidak menyerempet sudut petak yang tertutup.
             for (dx in floatArrayOf(-0.15f, 0.15f)) for (dy in floatArrayOf(-0.15f, 0.15f)) {
                 if (!peta.bisaDilalui(floor(x + dx).toInt(), floor(y + dy).toInt())) return false
@@ -763,6 +789,12 @@ class Permainan(
         ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
         b.kemajuan = minOf(b.jenis.lamaBangun, b.kemajuan + kerja)
         if (b.selesai) {
+            if (b.jenis.berpagar) {
+                // Pagar berdiri: daratan dan jalur yang sedang ditempuh dihitung ulang.
+                tempati(b)
+                pencari.hitungDaratan()
+                alihkanJalur()
+            }
             catat(Bunyi.BANGUNAN_SELESAI, b.x.toFloat(), b.y.toFloat(), b.pihak)
             w.proyek = null
             w.membangun = false

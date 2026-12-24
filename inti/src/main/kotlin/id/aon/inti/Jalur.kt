@@ -90,6 +90,7 @@ class Jalur(private val peta: Peta) {
         val y = p / peta.lebar
         for (dy in -1..1) for (dx in -1..1) {
             if (dx == 0 && dy == 0 || !peta.bisaDilalui(x + dx, y + dy)) continue
+            if (!peta.tembusPagar(x, y, x + dx, y + dy)) continue
             val serong = dx != 0 && dy != 0
             if (serong && (!peta.bisaDilalui(x + dx, y) || !peta.bisaDilalui(x, y + dy))) continue
             aksi((y + dy) * peta.lebar + x + dx, if (serong) 1.414f else 1f)
