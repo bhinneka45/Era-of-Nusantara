@@ -4,21 +4,22 @@ Terakhir diperbarui: 2026-12-24
 
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, dan suara kerbau (rilis `uji` build 80; PR #1 sampai #20 sudah digabung), termasuk logo baru.
-- **Tahap 10** (kandang ayam dan domba): selesai di cabang `tahap-10-kandang` (PR #21), menunggu persetujuan gabung.
+- **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22), menunggu dicoba.
 - **Sudah dicoba pemilik (laporan 2026-12-24, build 80):** tampilan, grafis, ladang, pembangunan 3 tahap, minimap, semua suara dan slider volume, simpan dan lanjutkan, menu jeda, naik zaman, tingkat kesulitan, tumbuh ulang, dan tombol pembaruan: **oke**.
 - **Perlu diperbaiki:** agak lag saat tampilan diperkecil (zoom out).
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
-## Menunggu persetujuan: tahap 11 (keterangan bangunan dan pintu kandang)
+## Selesai (PR #22): tahap 11 (keterangan bangunan dan pintu kandang)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-11-pintu` (lanjutan `tahap-10-kandang`, PR #21 belum digabung), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [x] Kartu keterangan bangunan: biaya, lama bangun, hasil
+- [x] Menu bangun bergambar ikon dan nama; ketuk ikon memunculkan manfaat dan biaya
 - [x] Pintu kandang hanya dibuka dan ditutup warga (tidak sendiri): warga yang keluar acak meninggalkannya terbuka atau menutupnya; bisa juga disuruh
 - [x] Hewan keluar saat pintu terbuka, berkeliaran, lalu pulang
 
 Menutup saat hewan di luar: warga memanggil dan menunggu di pintu. Uji lokal inti lulus.
 
-## Menunggu persetujuan: tahap 10 (kandang ayam dan kandang domba)
+## Selesai (PR #22): tahap 10 (kandang ayam dan kandang domba)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-10-kandang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Menyentuh suara hanya untuk bunyi kandang (atas permintaan pemilik).
 - [x] Tombol Peternakan membuka pilihan: Kandang Kerbau, Kandang Ayam, Kandang Domba
 - [x] Kandang ayam dan domba: bangunan terpisah, berpagar dan berpintu
