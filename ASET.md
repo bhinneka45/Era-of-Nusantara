@@ -13,4 +13,5 @@ Dirakit oleh `tools/buat_suara.py` (dipotong, dicampur, diubah tinggi nada, disu
 |---|---|---|---|
 | Musik dan tanda bunyi kedua kerajaan (petik, suling, harpa, psalteri gesek, gong, genta, simbal, rebana, marwas, kentongan), ketukan pilih | https://github.com/sgossner/VCSL | Versilian Studios dan penyumbang | CC0 1.0 |
 | Efek kerja, tempur, roboh | https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (paket Kenney, 80-CC0-RPG-SFX, 80-CC0-creature-sfx-2, 100-CC0-wood-metal-SFX, 75-cc0-breaking-falling-hit-sfx) | Kenney, rubberduck, dan lain-lain | CC0 1.0 |
+| Kokok ayam pagi (`kokok_0.ogg`) | https://github.com/karolpiczak/ESC-50 klip `4-164859-A` (asal: freesound.org/s/164859 oleh bob58) | bob58 | CC0 1.0 |
 | Kandang kerbau (lenguhan sapi yang diturunkan nadanya), kandang ayam, kandang domba | https://github.com/DJWoodZ/Animal-Sounds (asal freesound: josephsardin, Rudmer_Rotteveel, sandeepkurissery) | DJ WoodZ | CC0 1.0 |

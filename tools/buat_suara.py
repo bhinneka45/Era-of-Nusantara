@@ -5,6 +5,7 @@ Rekaman mentah tidak disimpan di repositori. Ambil dulu ke satu folder:
   git clone --depth 1 https://github.com/sgossner/VCSL vcsl
   git clone --depth 1 https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds cc0
   git clone --depth 1 https://github.com/DJWoodZ/Animal-Sounds hewan
+  git clone --depth 1 https://github.com/karolpiczak/ESC-50 esc   (hanya klip berlisensi CC0)
 lalu, dari akar repositori (perlu numpy dan ffmpeg):
   python3 tools/buat_suara.py FOLDER
 """
@@ -94,6 +95,8 @@ def efek():
     lenguh = baca('hewan/src/sounds/cow-moo.ogg')
     for i, rasio in enumerate((0.72, 0.66, 0.79)):
         simpan(f'ternak_{i}', potong(geser(lenguh, rasio), 2.6, 0.5), 0.7)
+    # Kokok ayam jantan penanda pagi.
+    simpan('kokok_0', potong(baca('esc/audio/4-164859-A-1.wav'), 2.4, 0.4), 0.8)
     # Untuk kandang ayam dan domba (tahap 10).
     for nama, hewan in (('ayam', 'chicken-cluck'), ('domba', 'sheep-baa')):
         simpan(f'ternak_{nama}_0', potong(baca(f'hewan/src/sounds/{hewan}.ogg'), 2.0, 0.4), 0.7)

@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.LightingColorFilter
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.SystemClock
@@ -18,6 +20,9 @@ import android.view.ViewConfiguration
 import android.view.WindowInsets
 import id.aon.inti.Bangunan
 import id.aon.inti.Bunyi
+import id.aon.inti.Insan
+import id.aon.inti.Jiwa
+import id.aon.inti.Kegiatan
 import id.aon.inti.Kejadian
 import id.aon.inti.JenisBangunan
 import id.aon.inti.KameraIso
@@ -132,6 +137,10 @@ class TampilanWilayah(
 
     // Permainan dimajukan seirama layar (vsync), bukan saat menggambar.
     private var berputar = false
+    private val catJalan = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val catCahaya = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader = RadialGradient(0f, 0f, 1f, Color.argb(255, 255, 170, 60), Color.argb(0, 255, 140, 40), Shader.TileMode.CLAMP)
+    }
     private var santai = false
     private val putaran = object : Choreographer.FrameCallback {
         override fun doFrame(nanos: Long) {
@@ -142,7 +151,7 @@ class TampilanWilayah(
             permainan.kejadian.forEach(::dengar)
             invalidate()
             // Tanpa kegiatan, jam siang-malam tetap berjalan dengan bingkai jarang.
-            santai = !permainan.adaKegiatan
+            santai = !permainan.adaKegiatan && permainan.insan.all { it.tidur }
             if (permainan.hasil != null) berputar = false
             else Choreographer.getInstance().postFrameCallbackDelayed(this, if (santai) 200L else 0L)
         }
@@ -168,7 +177,7 @@ class TampilanWilayah(
                 suara.bunyikan(k.bunyi)
                 minimap.diserang(k.x, k.y)
             }
-            Bunyi.MENANG, Bunyi.KALAH -> suara.bunyikan(k.bunyi)
+            Bunyi.MENANG, Bunyi.KALAH, Bunyi.KOKOK -> suara.bunyikan(k.bunyi)
             Bunyi.BANGUNAN_SELESAI, Bunyi.UNIT_JADI -> if (milikku) suara.bunyikan(k.bunyi)
             Bunyi.ZAMAN -> {
                 suara.bunyikan(k.bunyi)
@@ -187,7 +196,7 @@ class TampilanWilayah(
         if (dijeda || !isAttachedToWindow || windowVisibility != VISIBLE || permainan.hasil != null) return
         if (berputar) {
             // Ada perintah baru saat santai: jangan tunggu bingkai berikutnya.
-            if (santai && permainan.adaKegiatan) {
+            if (santai && (permainan.adaKegiatan || permainan.insan.any { !it.tidur })) {
                 santai = false
                 Choreographer.getInstance().removeFrameCallback(putaran)
                 Choreographer.getInstance().postFrameCallback(putaran)
@@ -269,7 +278,7 @@ class TampilanWilayah(
     private fun badanY(w: Warga) = kamera.keLayarY(w.x, w.y) - kamera.skala * 0.22f
 
     private fun wargaDi(x: Float, y: Float): Warga? =
-        permainan.warga
+        permainan.warga.filter { !it.tidur }
             .minByOrNull { hypot(layarX(it) - x, badanY(it) - y) }
             ?.takeIf { hypot(layarX(it) - x, badanY(it) - y) < 24 * dp }
 
@@ -860,6 +869,8 @@ class TampilanWilayah(
         }
         riak.gambar(c)
 
+        gambarJalan(c)
+
         // Ladang rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
         val semuaGedung = permainan.bangunan + permainan.bangunanMusuh
         // Yang didirikan selama permainan; bangunan awal digambar bersama benda peta.
@@ -869,7 +880,7 @@ class TampilanWilayah(
         }
 
         // Lingkaran pilihan dan tapak bangunan digambar di tanah.
-        for (w in permainan.warga) if (w.terpilih) {
+        for (w in permainan.warga) if (w.terpilih && !w.tidur) {
             val px = layarX(w)
             val py = kamera.keLayarY(w.x, w.y)
             lukis.cat.style = Paint.Style.STROKE
@@ -913,8 +924,8 @@ class TampilanWilayah(
         catGambar.alpha = 255
 
         urutanUnit.clear()
-        urutanUnit.addAll(permainan.warga)
-        urutanUnit.addAll(permainan.musuh)
+        urutanUnit.addAll(permainan.warga.filter { !it.tidur })
+        urutanUnit.addAll(permainan.musuh.filter { !it.tidur })
         urutanUnit.sortWith(menurutLetak)
 
         urutanBenda.clear()
@@ -936,6 +947,9 @@ class TampilanWilayah(
             pagarDepan(b.x, b.y, pintuTampak(b)) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
             if (!b.kosong) b.jenis.ternak?.let { ternak(c, b, it, zoom) }
         }
+        // Obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
+        for (o in permainan.obor) urutanSela.add((o.x + o.y) to { sprite(c, gambar["obor_batu"], o.x, o.y, zoom) })
+        for (i in permainan.insan) if (!i.tidur) urutanSela.add((i.x + i.y) to { sprite(c, rupaInsan(i), i.x, i.y, zoom) })
         urutanSela.sortBy { it.first }
         var sela = 0
 
@@ -965,12 +979,13 @@ class TampilanWilayah(
 
         // Bayangan tembus: unit sendiri tetap terlihat di balik pohon, gunung, atau bangunan.
         catGambar.alpha = 100
-        for (w in permainan.warga) sprite(c, rupa(w), w.x, w.y, zoom)
+        for (w in permainan.warga) if (!w.tidur) sprite(c, rupa(w), w.x, w.y, zoom)
         catGambar.alpha = 255
 
         // Malam: dunia diredupkan; tulisan dan bilah di atasnya tetap terang.
         val gelap = permainan.gelap
         if (gelap > 0f) c.drawColor(Color.argb((gelap * 125).toInt(), 8, 16, 58))
+        gambarApi(c)
 
         // Letak bangunan yang sedang direncanakan.
         rencana?.let { j ->
@@ -1016,7 +1031,7 @@ class TampilanWilayah(
         // Bilah nyawa: unit yang terluka atau terpilih, dan bangunan yang rusak.
         val hijau = Color.rgb(120, 220, 90)
         val merahLawan = Color.rgb(235, 80, 60)
-        for (w in urutanUnit) if (w.nyawa < w.nyawaPenuh || w.terpilih) {
+        for (w in urutanUnit) if (!w.tidur && (w.nyawa < w.nyawaPenuh || w.terpilih)) {
             bilah(c, layarX(w), kamera.keLayarY(w.x, w.y) - sk * 0.68f - 12 * dp,
                 w.nyawa.toFloat() / w.nyawaPenuh, if (w.pihak == PEMAIN) hijau else merahLawan, 11 * dp)
         }
@@ -1035,13 +1050,91 @@ class TampilanWilayah(
 
         // Penanda kecil di atas unit terpilih.
         lukis.cat.color = Color.rgb(255, 230, 120)
-        for (w in permainan.warga) if (w.terpilih) {
+        for (w in permainan.warga) if (w.terpilih && !w.tidur) {
             val px = layarX(w)
             val py = kamera.keLayarY(w.x, w.y) - sk * 0.68f
             lukis.segitiga(c, px - 4 * dp, py - 6 * dp, px + 4 * dp, py - 6 * dp, px, py)
         }
         for (k in peta.kerajaan) {
             teks(c, k.nama, kamera.keLayarX(k.x, k.y), kamera.keLayarY(k.x, k.y) - sk * 3.8f, Color.WHITE)
+        }
+    }
+
+    private fun rupaInsan(i: Insan): Gambar.Sprite {
+        val r = if (i.pihak == PEMAIN) rupaSaya else rupaLawan
+        val jalan = if (i.berjalan) 1 + (i.tempuh * 14f).toInt() % 8 else 0
+        val kerja = (i.lama * 6f).toInt() % 4
+        return when {
+            i.jenis == Jiwa.ANAK -> if (i.kegiatan == Kegiatan.BERMAIN) r.main[kerja][i.arah] else r.anak[jalan][i.arah]
+            i.kegiatan == Kegiatan.MENCUCI -> r.cuci[kerja][i.arah]
+            i.kegiatan == Kegiatan.MENYAPU -> r.sapu[kerja][i.arah]
+            else -> r.perempuan[jalan][i.arah]
+        }
+    }
+
+    /** Jalan tanah yang menghubungkan bangunan dengan candi. */
+    private fun gambarJalan(c: Canvas) {
+        val jalan = permainan.jalanTanah
+        if (jalan.isEmpty()) return
+        val sk = kamera.skala
+        val gedung = semuaGedungBerdiri()
+        fun ada(x: Int, y: Int) = x >= 0 && y >= 0 && x < peta.lebar && y < peta.tinggi && y * peta.lebar + x in jalan &&
+            gedung.none { abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }
+        fun sx(x: Int, y: Int) = kamera.keLayarX(x + 0.5f, y + 0.5f)
+        fun sy(x: Int, y: Int) = kamera.keLayarY(x + 0.5f, y + 0.5f)
+        val tampak = jalan.filter {
+            val x = it % peta.lebar
+            val y = it / peta.lebar
+            sx(x, y) > -2 * sk && sx(x, y) < width + 2 * sk && sy(x, y) > -2 * sk && sy(x, y) < height + 2 * sk && ada(x, y)
+        }
+        catJalan.strokeCap = Paint.Cap.ROUND
+        // Tepi gelap dulu, lalu tanah terang di atasnya.
+        for ((warna, lebar) in listOf(Color.rgb(132, 104, 68) to 0.66f, Color.rgb(178, 147, 101) to 0.5f)) {
+            catJalan.color = warna
+            catJalan.strokeWidth = sk * lebar
+            for (t in tampak) {
+                val x = t % peta.lebar
+                val y = t / peta.lebar
+                c.drawPoint(sx(x, y), sy(x, y), catJalan)
+                for ((dx, dy) in ARAH_JALAN) {
+                    if (!ada(x + dx, y + dy)) continue
+                    // Serong hanya bila tidak ada sambungan siku.
+                    if (dx != 0 && dy != 0 && (ada(x + dx, y) || ada(x, y + dy))) continue
+                    c.drawLine(sx(x, y), sy(x, y), sx(x + dx, y + dy), sy(x + dx, y + dy), catJalan)
+                }
+            }
+        }
+    }
+
+    private fun semuaGedungBerdiri() = (permainan.bangunan + permainan.bangunanMusuh).filter { !it.runtuh }
+
+    /** Api obor batu dan obor peronda, digambar sesudah gelap supaya menyala. */
+    private fun gambarApi(c: Canvas) {
+        val sk = kamera.skala
+        val jam = SystemClock.uptimeMillis()
+        fun api(x: Float, y: Float, tinggi: Float, benih: Int) {
+            val px = kamera.keLayarX(x, y)
+            val py = kamera.keLayarY(x, y) - sk * 1.22f * tinggi
+            if (px < -sk * 2 || px > width + sk * 2 || py < -sk * 2 || py > height + sk * 2) return
+            val kedipan = 1f + 0.12f * kotlin.math.sin(jam / 90f + benih * 2.3f)
+            c.save()
+            c.translate(px, py)
+            c.scale(sk * 1.1f * kedipan, sk * 1.1f * kedipan)
+            catCahaya.alpha = (70 + 110 * permainan.gelap).toInt()
+            c.drawCircle(0f, 0f, 1f, catCahaya)
+            c.restore()
+            lukis.cat.color = Color.rgb(255, 140, 30)
+            c.drawOval(px - sk * 0.075f, py - sk * 0.17f * kedipan, px + sk * 0.075f, py + sk * 0.03f, lukis.cat)
+            lukis.cat.color = Color.rgb(255, 232, 120)
+            c.drawOval(px - sk * 0.038f, py - sk * 0.09f * kedipan, px + sk * 0.038f, py + sk * 0.015f, lukis.cat)
+        }
+        for ((i, o) in permainan.obor.withIndex()) if (o.nyala) api(o.x, o.y, 0.3f, i)
+        for ((i, w) in (permainan.warga + permainan.musuh).withIndex()) if (w.meronda && !w.tidur) {
+            // Ujung obor di tangan kanan, ikut arah hadap.
+            val sudut = w.arah * (Math.PI / 4).toFloat()
+            val cs = kotlin.math.cos(sudut)
+            val sn = kotlin.math.sin(sudut)
+            api(w.x + 0.12f * cs + 0.13f * sn, w.y + 0.12f * sn - 0.13f * cs, 0.53f, i + 7)
         }
     }
 
@@ -1104,6 +1197,7 @@ class TampilanWilayah(
         if (w.prajurit) return r.prajurit[jalan][w.arah]
         val muatan = w.jenisMuatan?.takeIf { w.muatan > 0 }
         val kerja = (w.lamaKerja * 12f).toInt() % 8
+        if (w.meronda) return r.ronda[jalan][w.arah]
         if (w.urusPintu != null && !w.inginBuka) {
             return if (w.berjalan) r.gembala[jalan][w.arah]
             else r.halau[(SystemClock.uptimeMillis() / 170 % 4).toInt()][w.arah]
@@ -1225,5 +1319,10 @@ class TampilanWilayah(
                 hud.tulis(c, a.rincian, r.centerX(), r.centerY() + 14 * dp, 10f, Gaya.TEKS, lebar = lebar)
             }
         }
+    }
+
+    private companion object {
+        /** Setengah dari delapan arah, supaya tiap sambungan jalan digambar sekali. */
+        val ARAH_JALAN = listOf(1 to 0, 0 to 1, 1 to 1, 1 to -1)
     }
 }

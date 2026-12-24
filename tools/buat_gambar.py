@@ -206,7 +206,7 @@ TUSUK = ((0, 0.19, 1.0), (0.12, 0.17, 0.9), (0.4, 0.03, 0.35), (0.6, -0.01, 0.2)
 PUKUL = ((0, 0.17, 0.27, 1.9, 1.0), (0.15, 0.13, 0.31, 1.6, 0.8), (0.45, 0.04, 0.4, 0.3, 0.25),
          (0.8, -0.06, 0.47, -1.1, 0.0), (1, 0.17, 0.27, 1.9, 1.0))
 
-def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None):
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False):
     """fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
     serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak.
     tongkat = membawa kayu gembala; halau = saat (0..1) mengayunkannya untuk memanggil hewan."""
@@ -290,6 +290,8 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         elif halau is not None:
             g = math.sin(halau * math.tau)
             ujung = (0.13, -0.13 - 0.03 * g, 0.31 + 0.03 * g) if sisi < 0 else (0.08 + 0.05 * g, 0.15, 0.4 + 0.05 * g)
+        elif obor and sisi < 0:
+            ujung = (0.11, -0.13, 0.34 + naik)
         elif tongkat and sisi < 0:
             ujung = (a * 0.6 + 0.07, sisi * 1.15, 0.27 + naik)
         elif taruh is not None:
@@ -300,6 +302,10 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             ujung = (a, sisi, 0.18 + naik)
         bahu = np.array((0, sisi * 0.85, 0.31 + naik))
         m.batang(bahu, ujung, 0.024, kulit)
+        if obor and sisi < 0:     # obor bambu; apinya digambar aplikasi
+            h = np.array(ujung)
+            m.batang(h - (0.02, 0, 0.1), h + (0.012, 0, 0.14), 0.016, (156, 128, 72))
+            m.kerucut(h[0] + 0.012, h[1], h[2] + 0.13, 0.024, 0.036, 0.04, (60, 40, 28), 8)
         if (tongkat or halau is not None) and sisi < 0:     # kayu gembala berujung lengkung
             h = np.array(ujung)
             condong_ = 0.1 if halau is None else 0.2 + 0.14 * math.sin(halau * math.tau)
@@ -378,6 +384,96 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         pikulan(m, bawa, x, z)
     return m
 
+
+def perempuan(fase, kerajaan, aksi=None, t=0):
+    """Berkemben dan berkain panjang, bersanggul. fase 0 = diam, 1..8 = melangkah; t = 0..3 saat bekerja."""
+    m = Model()
+    kulit, hitam = (196, 138, 98), (30, 22, 18)
+    sri = kerajaan == 'sriwijaya'
+    kemben, kain, hias = ((168, 52, 42), (112, 68, 52), (236, 188, 70)) if sri \
+        else ((44, 120, 96), (84, 74, 104), (232, 224, 204))
+    langkah = 2 * math.pi * (fase - 1) / JALAN
+    ayun = 0 if fase == 0 else 0.045 * math.cos(langkah)
+    naik = 0 if fase == 0 else 0.01 * abs(math.sin(langkah))
+    g = math.sin(t / 4 * math.tau)
+    jongkok = 0.09 if aksi == 'cuci' else 0
+    for sisi, a in ((-0.035, ayun), (0.035, -ayun)):
+        m.kotak(a - 0.02, sisi - 0.025, 0, a + 0.05, sisi + 0.025, 0.022, (150, 100, 68))
+        m.batang((0, sisi, 0.1), (a, sisi, 0.015), 0.022, kulit)
+    mulai = len(m.tri)
+    m.kerucut(0, 0, 0.04 + naik, 0.105 + jongkok * 0.4, 0.068, 0.2 - jongkok, kain, 12)   # kain panjang
+    m.kerucut(0, 0, 0.07 + naik, 0.104 + jongkok * 0.3, 0.098, 0.014, hias, 12)
+    z = 0.23 + naik - jongkok
+    m.kerucut(0, 0, z, 0.068, 0.078, 0.075, kemben, 10)
+    m.kerucut(0, 0, z + 0.073, 0.078, 0.062, 0.02, hias, 10)
+    m.kerucut(0, 0, z + 0.09, 0.062, 0.05, 0.02, kulit, 10)
+    for sisi in (-1, 1):
+        bahu = (0, sisi * 0.072, z + 0.09)
+        if aksi == 'cuci':
+            ujung = (0.17 + 0.025 * g, sisi * 0.04, 0.12 + 0.015 * sisi * g)
+        elif aksi == 'sapu':
+            ujung = (0.11 + 0.04 * g, sisi * 0.02 + 0.06 * g, 0.22 + sisi * 0.04)
+        else:
+            ujung = (-sisi * ayun, sisi * 0.1, z - 0.07)
+        m.batang(bahu, ujung, 0.019, kulit)
+    kz = z + 0.16
+    m.bola(0, 0, kz, 0.058, 0.058, 0.06, kulit)
+    for sisi in (-0.021, 0.021):
+        m.bola(0.054, sisi, kz + 0.005, 0.008, 0.01, 0.008, (250, 244, 232), 6, 4)
+        m.bola(0.06, sisi, kz + 0.005, 0.005, 0.006, 0.006, hitam, 6, 4)
+    m.batang((0.053, -0.012, kz - 0.023), (0.053, 0.012, kz - 0.023), 0.004, (150, 60, 60), 4)
+    m.bola(-0.015, 0, kz + 0.022, 0.066, 0.066, 0.05, hitam)
+    m.bola(-0.065, 0, kz, 0.042, 0.042, 0.042, hitam, 8, 5)         # sanggul di tengkuk
+    m.bola(-0.075, 0.03, kz + 0.022, 0.015, 0.015, 0.015, (250, 244, 232), 6, 4)   # bunga
+    if aksi == 'cuci':      # bak kayu berisi cucian
+        m.kerucut(0.24, 0, 0, 0.085, 0.105, 0.075, (128, 92, 56), 10)
+        m.kerucut(0.24, 0, 0.07, 0.092, 0.092, 0.01, (120, 178, 204), 10)
+        m.bola(0.22 + 0.02 * g, 0, 0.095, 0.052, 0.04, 0.026 + 0.008 * abs(g), (228, 220, 200), 8, 5)
+        m.bola(0.28, -0.04, 0.085, 0.022, 0.022, 0.015, (240, 248, 252), 6, 4)
+    if aksi == 'sapu':      # sapu lidi
+        pangkal = np.array((0.11 + 0.04 * g, 0.06 * g, 0.28))
+        ujung = np.array((0.24 + 0.05 * g, 0.14 * g, 0.07))
+        m.batang(pangkal, ujung, 0.011, (150, 112, 66))
+        for k in range(-3, 4):
+            m.batang(ujung, ujung + (0.03, k * 0.022, -0.065), 0.005, (176, 148, 92), 4)
+    return m
+
+def anak(fase, kerajaan, main=None):
+    """Anak-anak: kecil, berkepala agak besar. main = 0..3 saat melompat riang."""
+    m = Model()
+    kulit, hitam = (196, 136, 94), (30, 22, 18)
+    kain = (190, 82, 54) if kerajaan == 'sriwijaya' else (64, 140, 118)
+    langkah = 2 * math.pi * (fase - 1) / JALAN
+    ayun = 0 if fase == 0 else 0.055 * math.cos(langkah)
+    lompat = 0 if main is None else (0, 0.05, 0.09, 0.05)[main]
+    naik = lompat + (0 if fase == 0 else 0.012 * abs(math.sin(langkah)))
+    for sisi, a in ((-0.03, ayun), (0.03, -ayun)):
+        m.batang((0, sisi, 0.1 + naik), (a, sisi, 0.012 + lompat), 0.022, kulit)
+    m.kerucut(0, 0, 0.07 + naik, 0.064, 0.05, 0.065, kain, 10)
+    m.kerucut(0, 0, 0.13 + naik, 0.048, 0.056, 0.07, kulit, 10)
+    for sisi in (-1, 1):
+        ujung = (0.02, sisi * 0.11, 0.27 + naik - (0.04 if main == 0 else 0)) if main is not None \
+            else (-sisi * ayun, sisi * 0.072, 0.11 + naik)
+        m.batang((0, sisi * 0.05, 0.19 + naik), ujung, 0.017, kulit)
+    kz = 0.26 + naik
+    m.bola(0, 0, kz, 0.058, 0.058, 0.058, kulit)
+    for sisi in (-0.022, 0.022):
+        m.bola(0.053, sisi, kz + 0.004, 0.009, 0.011, 0.009, (250, 244, 232), 6, 4)
+        m.bola(0.06, sisi, kz + 0.004, 0.006, 0.007, 0.007, hitam, 6, 4)
+    m.batang((0.052, -0.012, kz - 0.022), (0.052, 0.012, kz - 0.022), 0.004, (150, 60, 50), 4)
+    m.bola(-0.014, 0, kz + 0.022, 0.062, 0.062, 0.046, hitam)
+    m.bola(0.0, 0, kz + 0.068, 0.022, 0.022, 0.024, hitam, 6, 4)     # kuncung
+    return m
+
+def obor_batu():
+    """Obor batu kecil; apinya digambar aplikasi."""
+    m = Model()
+    batu = (142, 140, 136)
+    m.kerucut(0, 0, 0, 0.085, 0.07, 0.045, warnai(batu, 0.8), 8)
+    m.kerucut(0, 0, 0.045, 0.042, 0.034, 0.17, batu, 8)
+    m.kerucut(0, 0, 0.215, 0.038, 0.072, 0.05, warnai(batu, 1.1), 8)
+    m.kerucut(0, 0, 0.263, 0.05, 0.05, 0.006, (52, 40, 32), 8)
+    return m
 
 REBAH = 3   # bingkai jatuh sebelum terbaring
 
@@ -1657,6 +1753,21 @@ def main():
                 pose(f'gembala_{kerajaan}_{fase}', kerajaan, arah, fase=fase, tongkat=True)
             for t in range(4):
                 pose(f'halau_{kerajaan}_{t}', kerajaan, arah, halau=t / 4)
+    # Peronda berobor, perempuan, dan anak-anak.
+    simpan('obor_batu', obor_batu(), 48, 64, 24, 52, bayang=0.14, derau=6)
+    def kecil(nama, arah, m):
+        m.putar(arah * math.pi / 4)
+        simpan(f'{nama}_{arah}', m, 64, 64, 32, 48, bayang=0.22, derau=4)
+    for kerajaan in PAKAIAN:
+        for arah in range(8):
+            for fase in range(JALAN + 1):
+                pose(f'ronda_{kerajaan}_{fase}', kerajaan, arah, fase=fase, obor=True)
+                kecil(f'perempuan_{kerajaan}_{fase}', arah, perempuan(fase, kerajaan))
+                kecil(f'anak_{kerajaan}_{fase}', arah, anak(fase, kerajaan))
+            for t in range(4):
+                kecil(f'cuci_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'cuci', t))
+                kecil(f'sapu_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'sapu', t))
+                kecil(f'main_{kerajaan}_{t}', arah, anak(0, kerajaan, main=t))
     # Pertempuran, untuk kedua kerajaan.
     def adegan(nama, arah, m):
         m.putar(arah * math.pi / 4)

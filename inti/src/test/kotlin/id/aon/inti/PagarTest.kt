@@ -178,6 +178,64 @@ class PagarTest {
         assertTrue(tercatat)
     }
 
+    private fun sampai(p: Permainan, detik: Float) { while (p.waktu < detik) p.perbarui(0.05f) }
+
+    @Test fun wargaMerondaLaluTidurDanBangunPagi() {
+        val p = Permainan(Sumatera.buat())
+        sampai(p, Permainan.DETIK_SIANG + 10f)
+        assertTrue(p.warga.none { it.tidur || it.meronda }, "terlalu cepat tidur")
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        assertTrue(p.warga.all { it.tidur }, "masih ada yang terjaga")
+        assertTrue(p.insan.all { it.tidur })
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM + 5f)
+        assertTrue(p.warga.none { it.tidur || it.meronda })
+        assertTrue(p.insan.none { it.tidur })
+    }
+
+    @Test fun perintahMalamHariTidakDibatalkanTidur() {
+        val p = Permainan(Sumatera.buat())
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 30f)
+        p.pilihSemua()
+        assertTrue(p.perintahkan(p.candi.x + 4f, p.candi.y + 4f) > 0)
+        repeat(100) { p.perbarui(0.05f) }
+        assertTrue(p.warga.none { it.tidur || it.meronda })
+    }
+
+    @Test fun kokokBerbunyiSekaliTiapPagi() {
+        val p = Permainan(Sumatera.buat())
+        var kokok = 0
+        while (p.waktu < 500f) {
+            p.perbarui(0.05f)
+            kokok += p.kejadian.count { it.bunyi == Bunyi.KOKOK }
+        }
+        assertEquals(2, kokok)
+    }
+
+    @Test fun anakTumbuhJadiWargaDanDigantiAnakBaru() {
+        val p = Permainan(Sumatera.buat())
+        p.perbarui(0.05f)
+        val warga = p.penduduknya
+        val anak = p.insan.count { it.pihak == PEMAIN && it.jenis == Jiwa.ANAK }
+        assertTrue(anak > 0 && p.insan.any { it.jenis == Jiwa.PEREMPUAN })
+        sampai(p, Permainan.DETIK_TUMBUH + 2f)
+        assertEquals(minOf(warga + 1, p.kapasitas), p.penduduknya)
+        assertEquals(anak, p.insan.count { it.pihak == PEMAIN && it.jenis == Jiwa.ANAK })
+    }
+
+    @Test fun jalanTerbentukBertahapLaluOborMenyalaMalam() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500)
+        dirikan(p, JenisBangunan.RUMAH)
+        dirikan(p, JenisBangunan.LUMBUNG)
+        assertTrue(p.jalanTanah.isEmpty())
+        sampai(p, 100f)
+        assertTrue(p.jalanTanah.isNotEmpty() && p.obor.isNotEmpty())
+        assertTrue(p.obor.none { it.nyala })
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        assertTrue(p.obor.any { it.pihak == PEMAIN && it.nyala })
+        val lagi = Permainan(Sumatera.buat()).also { it.pulihkan(p.simpan()) }
+        assertTrue(lagi.jalanTanah.isNotEmpty())
+    }
+
     @Test fun tiapBangunanPunyaKeterangan() {
         for (j in JenisBangunan.values()) assertTrue(j.keterangan.size >= 2, j.nama)
         assertEquals("Biaya: 50 kayu · dibangun 20 detik", JenisBangunan.KANDANG_AYAM.keterangan[0])
