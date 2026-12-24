@@ -13,10 +13,10 @@ Terakhir diperbarui: 2026-12-24
 ## Menunggu persetujuan: tahap 11 (keterangan bangunan dan pintu kandang)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-11-pintu` (lanjutan `tahap-10-kandang`, PR #21 belum digabung), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [x] Kartu keterangan bangunan: biaya, lama bangun, hasil
-- [x] Pintu kandang buka-tutup berkala; warga bisa membuka dan menutup
+- [x] Pintu kandang hanya dibuka dan ditutup warga (tidak sendiri): warga yang keluar acak meninggalkannya terbuka atau menutupnya; bisa juga disuruh
 - [x] Hewan keluar saat pintu terbuka, berkeliaran, lalu pulang
 
-Pintu: tertutup 25 dtk, terbuka 40 dtk, lalu menunggu semua hewan pulang. Uji lokal inti 79 lulus.
+Menutup saat hewan di luar: warga memanggil dan menunggu di pintu. Uji lokal inti lulus.
 
 ## Menunggu persetujuan: tahap 10 (kandang ayam dan kandang domba)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-10-kandang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Menyentuh suara hanya untuk bunyi kandang (atas permintaan pemilik).

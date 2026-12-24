@@ -89,22 +89,29 @@ class PagarTest {
                 }
                 lalu = k.ekor.map { it.dx to it.dy }
             }
-            maju(20)
-            assertTrue(k.ekor.any { abs(it.dx) > 1.5f || abs(it.dy) > 1.5f } || keluar, "$jenis tidak keluar")
+            maju(60)
+            assertEquals(Pintu.TERBUKA, k.pintu, "pintu berubah sendiri")
+            assertTrue(keluar || k.ekor.any { it.diLuar }, "$jenis tidak keluar")
             k.tutup()
             maju(120)
-            // Pintu bisa sudah terbuka lagi sendiri; yang penting sempat tertutup dengan semua di dalam.
-            k.tutup()
-            var tertutup = false
-            repeat(4000) {
-                if (!tertutup) {
-                    k.perbarui(0.05f) { _, _, _, _ -> true }
-                    tertutup = k.pintu == Pintu.TERTUTUP
-                }
-            }
-            assertTrue(tertutup)
+            // Semua sudah pulang, tetapi pintu tetap terbuka sampai ada yang merapatkannya.
+            assertEquals(Pintu.PULANG, k.pintu)
             assertTrue(k.ekor.none { it.diLuar || abs(it.dx) > 1.15f || abs(it.dy) > 1f }, "$jenis tertinggal di luar")
+            assertTrue(k.rapatkan())
+            maju(60)
+            assertEquals(Pintu.TERTUTUP, k.pintu)
         }
+    }
+
+    @Test fun penggarapKadangMeninggalkanPintuTerbukaKadangTertutup() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
+        val b = dirikan(p, JenisBangunan.KANDANG_DOMBA)
+        val keadaan = HashSet<Pintu>()
+        repeat(20000) {
+            p.perbarui(0.05f)
+            b.kawanan?.let { keadaan.add(it.pintu) }
+        }
+        assertTrue(Pintu.TERBUKA in keadaan && Pintu.TERTUTUP in keadaan, "$keadaan")
     }
 
     @Test fun wargaMembukaDanMenutupPintu() {
@@ -117,7 +124,7 @@ class PagarTest {
             assertTrue(p.suruhPintu(b))
             val w = p.warga.first { it.urusPintu === b }
             var n = 0
-            while (w.urusPintu != null && n++ < 2000) p.perbarui(0.05f)
+            while (w.urusPintu === b && n++ < 4000) p.perbarui(0.05f)
             assertEquals(ingin, b.kawanan!!.pintu == Pintu.TERBUKA)
         }
     }

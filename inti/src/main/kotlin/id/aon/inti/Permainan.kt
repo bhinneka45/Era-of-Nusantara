@@ -234,6 +234,7 @@ class Permainan(
     var kesulitan = kesulitan
         private set
     private val pencari = Jalur(peta)
+    private val acakPintu = kotlin.random.Random(17)
 
     internal val pihak = listOf(
         Pihak(PEMAIN, peta.kerajaan[pilihan]),
@@ -561,13 +562,44 @@ class Permainan(
         return true
     }
 
+    /** Di depan pintu: membukanya, atau memanggil hewan pulang dan menunggu lalu menutup. */
     private fun urusPintuKandang(w: Warga) {
         val b = w.urusPintu!!
-        w.urusPintu = null
-        val k = b.kawanan ?: return
-        if (b.runtuh || hypot(w.x - (b.x + b.setengahX + 1.5f), w.y - (b.y + 0.5f)) > 1.2f) return
+        val k = b.kawanan
+        if (k == null || b.runtuh || hypot(w.x - (b.x + b.setengahX + 1.5f), w.y - (b.y + 0.5f)) > 1.2f) {
+            w.urusPintu = null
+            return
+        }
+        w.bekerja = false
+        w.membangun = false
         w.arah = arahKe(b.x + 0.5f - w.x, b.y + 0.5f - w.y)
-        if (w.inginBuka) k.buka() else k.tutup()
+        if (w.inginBuka) {
+            k.buka()
+            w.urusPintu = null
+            return
+        }
+        k.tutup()
+        if (k.pintu == Pintu.TERTUTUP || k.rapatkan()) w.urusPintu = null
+    }
+
+    /**
+     * Warga yang keluar dari kandang kadang meninggalkan pintunya terbuka, kadang menutupnya.
+     * Bila hewan masih di luar, hanya penggarapnya yang menunggu mereka pulang untuk menutup.
+     */
+    private fun lewatPintu(w: Warga, dari: Int) {
+        if (w.prajurit || w.urusPintu != null || dari == petak(w)) return
+        val b = pihak[w.pihak].gedung.firstOrNull {
+            it.kawanan != null && !it.runtuh &&
+                abs(dari % peta.lebar - it.x) <= it.setengahX && abs(dari / peta.lebar - it.y) <= it.setengahY &&
+                !diDalam(w, it)
+        } ?: return
+        val k = b.kawanan!!
+        if (acakPintu.nextBoolean()) k.buka()
+        else if (!k.rapatkan() && w.ladang === b) {
+            w.urusPintu = b
+            w.inginBuka = false
+            w.jalur.clear()
+        }
     }
 
     private fun majukanKawanan(detik: Float) {
@@ -575,6 +607,8 @@ class Permainan(
             val jenis = b.jenis.ternak ?: continue
             if (!b.selesai || b.runtuh || b.kosong) { b.kawanan = null; continue }
             val k = b.kawanan ?: Kawanan(jenis, b.x * 31 + b.y).also { b.kawanan = it }
+            // Yang hendak menutup disuruh pergi sebelum selesai: pintunya tertinggal terbuka.
+            if (k.pintu == Pintu.PULANG && s.unit.none { it.urusPintu === b }) k.buka()
             k.perbarui(detik) { x0, y0, x1, y1 -> bebasTernak(b, x0, y0, x1, y1) }
         }
     }
@@ -1049,6 +1083,7 @@ class Permainan(
             }
         }
         if (w.jalur.isNotEmpty()) { w.bekerja = false; w.membangun = false }
+        val dari = petak(w)
         var sisa = detik * laju(w)
         while (sisa > 0f && w.jalur.isNotEmpty()) {
             val (tx, ty) = w.jalur.first()
@@ -1067,6 +1102,7 @@ class Permainan(
                 sisa = 0f
             }
         }
+        lewatPintu(w, dari)
     }
 
     /** Kejar atau pukul sasaran. false bila [w] tidak punya sasaran. */

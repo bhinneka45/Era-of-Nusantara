@@ -40,7 +40,7 @@ enum class Ternak(val bunyi: Bunyi, val laju: Float, val detikMakan: Float, inte
     val banyak get() = titik.size
 }
 
-/** PULANG: pintu masih terbuka, menunggu semua hewan masuk sebelum ditutup. */
+/** PULANG: pintu masih terbuka, warga menunggu di sana sampai semua hewan masuk. */
 enum class Pintu { TERTUTUP, TERBUKA, PULANG }
 
 /** Satu ekor. [dx], [dy] dari pusat kandang; [lama] = detik sejak mulai berjalan atau diam. */
@@ -64,23 +64,29 @@ class Hewan internal constructor(var dx: Float, var dy: Float) {
 }
 
 /**
- * Hewan dan pintu satu kandang. Pintu buka-tutup sendiri secara berkala; selama terbuka hewan
- * boleh keluar, berkeliaran di sekitar kandang, lalu pulang. Tidak ikut disimpan.
+ * Hewan dan pintu satu kandang. Pintu hanya berubah bila warga membuka atau menutupnya; selama
+ * terbuka hewan boleh keluar, berkeliaran di sekitar kandang, lalu pulang. Tidak ikut disimpan.
  */
 class Kawanan(val jenis: Ternak, benih: Int) {
     private val acak = Random(benih)
     var pintu = Pintu.TERTUTUP
         private set
-    /** Detik sampai pintu berubah sendiri. */
-    private var sisa = DETIK_TERTUTUP * (0.3f + acak.nextFloat() * 0.7f)
     val ekor = jenis.titik.map { t -> Hewan(t[0], t[1]).also { it.rehat = acak.nextFloat() * jenis.detikMakan } }
+
+    val semuaDiDalam get() = ekor.none { it.diLuar }
 
     fun buka() {
         pintu = Pintu.TERBUKA
-        sisa = DETIK_TERBUKA
     }
 
-    /** Memanggil pulang; pintu menutup setelah semuanya di dalam. */
+    /** Merapatkan pintu; hanya bisa bila semua hewan di dalam. */
+    fun rapatkan(): Boolean {
+        if (!semuaDiDalam) return false
+        pintu = Pintu.TERTUTUP
+        return true
+    }
+
+    /** Memanggil pulang; sesudah semuanya di dalam, pintu dirapatkan dengan [rapatkan]. */
     fun tutup() {
         if (pintu != Pintu.TERBUKA) return
         pintu = Pintu.PULANG
@@ -93,17 +99,7 @@ class Kawanan(val jenis: Ternak, benih: Int) {
 
     /** [bebas] = garis lurus antara dua titik (dari pusat kandang) boleh dilalui di luar pagar. */
     fun perbarui(detik: Float, bebas: (Float, Float, Float, Float) -> Boolean) {
-        sisa -= detik
-        if (sisa <= 0f) when (pintu) {
-            Pintu.TERTUTUP -> buka()
-            Pintu.TERBUKA -> tutup()
-            Pintu.PULANG -> Unit
-        }
         for (h in ekor) gerak(h, detik, bebas)
-        if (pintu == Pintu.PULANG && ekor.none { it.diLuar }) {
-            pintu = Pintu.TERTUTUP
-            sisa = DETIK_TERTUTUP
-        }
     }
 
     private fun pulangkan(h: Hewan) {
@@ -151,7 +147,7 @@ class Kawanan(val jenis: Ternak, benih: Int) {
 
     private fun rencanakan(h: Hewan, bebas: (Float, Float, Float, Float) -> Boolean) {
         if (!h.diLuar) {
-            if (pintu == Pintu.TERBUKA && sisa > 8f && acak.nextFloat() < 0.6f) {
+            if (pintu == Pintu.TERBUKA && acak.nextFloat() < 0.5f) {
                 h.diLuar = true
                 h.singgah = 2 + acak.nextInt(4)
                 h.jejak.clear()
@@ -184,8 +180,6 @@ class Kawanan(val jenis: Ternak, benih: Int) {
     }
 
     companion object {
-        const val DETIK_TERTUTUP = 25f
-        const val DETIK_TERBUKA = 40f
         /** Titik di sisi dalam dan luar pintu (sisi +x), dari pusat kandang. */
         const val PINTU_DALAM = 1.1f
         const val PINTU_LUAR = 2.05f

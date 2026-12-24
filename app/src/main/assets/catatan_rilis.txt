@@ -2,7 +2,7 @@ YANG BARU
 
 24 Desember 2026
 - Ketuk bangunan untuk melihat keterangannya: biaya, lama bangun, dan hasilnya.
-- Pintu kandang buka-tutup berkala; saat terbuka hewan berkeliling lalu pulang. Warga bisa disuruh membuka atau menutup pintu.
+- Pintu kandang dibuka dan ditutup warga: kadang ditinggalkan terbuka, kadang tertutup. Saat terbuka hewan berkeliling lalu pulang.
 - Baru: Kandang Ayam dan Kandang Domba dengan hewan bergerak dan suaranya sendiri; pilih lewat tombol Peternakan.
 - Peternakan lama kini bernama Kandang Kerbau, bersuara lenguhan kerbau saja.
 - Logo baru: kapal jung Sriwijaya, sebagai ikon aplikasi dan lambang di layar utama.
