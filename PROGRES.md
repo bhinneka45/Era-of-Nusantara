@@ -279,6 +279,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Permainan berlangsung di peta per wilayah kerajaan, bukan di seluruh Nusantara. Peta Nusantara menjadi layar pemilihan wilayah. Peta yang lebih besar dipertimbangkan setelah semua tahap selesai.
 
 ## Keputusan terbuka
+- Fitur kapal direncanakan pemilik (2026-12-24); rancangan dan tahapnya belum dibahas.
 - Belum ditentukan: bonus tiap kerajaan, apakah antarpulau butuh kapal (dan di tahap berapa).
 - Kerajaan yang ditandai berasal dari zaman berbeda; ini disengaja sebagai game, bukan peta sejarah.
 
@@ -296,6 +297,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-24** (Claude Sonnet 5.6): Logo baru (usulan 1, Jung Sriwijaya): ikon adaptif dan lambang di layar utama (`tools/buat_logo.py`), disetujui pemilik, di `main` (PR #20). Belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Bunyi ternak peternakan kini kerbau saja (lenguhan sapi diturunkan nadanya); rekaman ayam dan domba dipisah menjadi `ternak_ayam_0` dan `ternak_domba_0` untuk tahap 10. Disetujui pemilik, di `main` (PR #19). Belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Tanda bunyi per kerajaan (rekaman gamelan tidak dipakai lagi), musik berhenti saat menang/kalah, slider volume, di cabang `audio-kerajaan`; disetujui pemilik, di `main`. Belum didengar atau dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Musik Sriwijaya diganti (irama inang rekaan; suling, gambus, harpa, rebab diwakili psalteri gesek, genta, simbal, rebana, marwas, gong). Contoh disetujui pemilik, digabung ke `main`. Alat mengacu relief Borobudur (perkiraan, bukan bukti dari Sriwijaya). Tanda bunyi masih memakai rekaman gamelan. Belum dicoba di HP.
