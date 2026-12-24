@@ -63,16 +63,16 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Tanda bunyi disesuaikan dan dibedakan tiap kerajaan; musik latar berhenti saat bunyi menang atau kalah; pengaturan volume musik dan efek dengan slider di bagian audio | Di `main` (PR #16), sudah dicoba (2026-12-24) |
 | 2026-12-24 | Warga sipil dibedakan dari prajurit, pakaiannya sesuai sejarah; terapkan 8c dan langsung push ke `main` tanpa bertanya lagi | Di `main`, sudah dicoba (2026-12-24) |
 | 2026-12-24 | Sawah, kebun, peternakan lebih realistis; kebun dan peternakan dimasuki lewat pintu; hanya kerbau dan harus bergerak; pembangunan 3 tahap | Selesai, digabung ke `main` (PR #18) atas persetujuan pemilik |
-| 2026-12-24 | Di bagian peternakan tambah pilihan kandang ayam dan kandang domba, masing-masing bangunan sendiri dengan suara ayam dan domba terpisah (izin menyentuh suara untuk ini) | Dikerjakan di cabang `tahap-10-kandang` |
+| 2026-12-24 | Di bagian peternakan tambah pilihan kandang ayam dan kandang domba, masing-masing bangunan sendiri dengan suara ayam dan domba terpisah (izin menyentuh suara untuk ini) | Di `main` (PR #22), menunggu dicoba |
 | 2026-12-24 | Suara peternakan kerbau diganti (hanya kerbau, tanpa ayam dan domba) | Di `main` (PR #19), sudah dicoba (2026-12-24) |
 | 2026-12-24 | Periksa rilis dan catatan; rapikan, dorong, atau tutup yang perlu | Selesai |
 | 2026-12-24 | Desain ulang logo game bertema kerajaan Nusantara: kirim sekitar 3 usulan untuk disetujui dulu | Usulan 1 (Jung Sriwijaya) dipilih; di `main` (PR #20), sudah dicoba (2026-12-24) |
 | 2026-12-24 | Rencana: menambahkan fitur kapal | Direncanakan, belum dijadwalkan |
 | 2026-12-24 | Perbarui catatan pengetesan: beri daftar yang perlu dites, lalu catat hasilnya | Hasil dicatat: semua oke kecuali lag saat zoom out |
-| 2026-12-24 | Tiap bangunan punya keterangan (biaya, apa yang dihasilkan atau diambil); pintu kandang buka-tutup berkala dan bisa dibuka/ditutup warga; saat terbuka hewan berkeliaran di sekitar kandang lalu kembali | Dikerjakan di cabang `tahap-11-pintu` |
+| 2026-12-24 | Tiap bangunan punya keterangan (biaya, apa yang dihasilkan atau diambil); pintu kandang buka-tutup berkala dan bisa dibuka/ditutup warga; saat terbuka hewan berkeliaran di sekitar kandang lalu kembali | Di `main` (PR #22), menunggu dicoba |
 | 2026-12-24 | Laporan tes: agak lag saat zoom out | Belum diperbaiki, menunggu persetujuan |
-| 2026-12-24 | Revisi tahap 11: pintu kandang tidak boleh buka-tutup sendiri; wargalah yang membuka dan menutup, kadang ditinggalkan terbuka, kadang tertutup | Dikerjakan di cabang `tahap-11-pintu` |
-| 2026-12-24 | Menu bangun memakai gambar ikon dan nama (bukan tulisan biaya); ketuk ikon memunculkan manfaat dan biaya; sesudah selesai langsung push ke `main` tanpa menunggu konfirmasi | Dikerjakan di cabang `tahap-11-pintu` |
+| 2026-12-24 | Revisi tahap 11: pintu kandang tidak boleh buka-tutup sendiri; wargalah yang membuka dan menutup, kadang ditinggalkan terbuka, kadang tertutup | Di `main` (PR #22), menunggu dicoba |
+| 2026-12-24 | Menu bangun memakai gambar ikon dan nama (bukan tulisan biaya); ketuk ikon memunculkan manfaat dan biaya; sesudah selesai langsung push ke `main` tanpa menunggu konfirmasi | Di `main` (PR #22), menunggu dicoba |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

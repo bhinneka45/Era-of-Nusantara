@@ -577,6 +577,16 @@ def potongan_pagar(arah):
         ruas_pagar(m, (0, -0.483), (0, 0.483))
     elif arah == 'y':    # sisi +y, memanjang menurut x
         ruas_pagar(m, (-0.483, 0), (0.483, 0))
+    elif arah == 'tutup':  # pintu tertutup di sisi +x
+        for s in (-1, 1):
+            m.batang((0, s * 0.45, 0), (0, s * 0.45, 0.5), 0.036, BAMBU_TUA)
+            m.bola(0, s * 0.45, 0.52, 0.045, 0.045, 0.045, (206, 180, 110), 8, 5)
+        for z in (0.1, 0.22, 0.33):
+            m.batang((0, -0.45, z), (0, 0.45, z), 0.016, BAMBU)
+        for k in range(1, 6):
+            y = -0.45 + k * 0.15
+            m.batang((0, y, 0.03), (0, y, 0.36), 0.018, BAMBU)
+        m.batang((0.02, -0.42, 0.06), (0.02, 0.42, 0.34), 0.015, BAMBU_TUA)
     else:                # pintu terbuka di sisi +x
         for s in (-1, 1):
             m.batang((0, s * 0.45, 0), (0, s * 0.45, 0.5), 0.036, BAMBU_TUA)
@@ -812,6 +822,166 @@ def kerbau(jalan=None, makan=None):
     m.batang((-0.36, 0, 0.42 + naik), (-0.43, kibas, 0.24), 0.018, gelap)
     m.bola(-0.44, kibas * 1.2, 0.2, 0.028, 0.028, 0.05, (30, 26, 28), 8, 5)
     return m.skala(0.92, 0.92)
+
+def palungan(m, x0, y0, x1, y1, isi):
+    m.kotak(x0, y0, 0.02, x1, y1, 0.13, (112, 78, 46))
+    m.kotak(x0 + 0.04, y0 + 0.04, 0.13, x1 - 0.04, y1 - 0.04, 0.135, isi)
+
+def kandang_ayam(isi=True):
+    """Pekarangan ayam berpagar; rumah ayam dan ayamnya sprite terpisah."""
+    acak = random.Random(63)
+    m = Model()
+    tanah(m, acak, (172, 140, 96), butir=420)
+    for _ in range(90):
+        x, y, a = acak.uniform(-1.3, 1.25), acak.uniform(-1.3, 1.25), acak.uniform(0, 3.2)
+        m.batang((x, y, 0.028), (x + 0.09 * math.cos(a), y + 0.09 * math.sin(a), 0.03), 0.005,
+                 warnai((208, 178, 90), acak.uniform(0.85, 1.15)), 4)
+    pagar_belakang(m)
+    palungan(m, 0.25, -1.3, 1.05, -1.08, (190, 150, 82) if isi else (84, 60, 38))
+    # keranjang bertelur dari anyaman
+    for x, y in ((-1.05, 0.95), (-0.75, 1.1)):
+        m.kerucut(x, y, 0.02, 0.1, 0.14, 0.09, (170, 128, 70), 12)
+        m.kerucut(x, y, 0.11, 0.11, 0.11, 0.006, (206, 174, 92), 12)
+        if isi:
+            for dx, dy in ((-0.035, 0.0), (0.035, -0.02), (0.0, 0.04)):
+                m.bola(x + dx, y + dy, 0.135, 0.028, 0.028, 0.035, (240, 232, 214), 8, 5)
+    if isi:                                                            # butir pakan
+        for _ in range(160):
+            x, y = acak.gauss(0.35, 0.25), acak.gauss(0.15, 0.25)
+            m.kotak(x, y, 0.022, x + 0.018, y + 0.018, 0.035, (228, 196, 94))
+    return m
+
+def kandang_domba(isi=True):
+    """Padang kecil berpagar untuk domba; teduhan dan dombanya sprite terpisah."""
+    acak = random.Random(64)
+    m = Model()
+    tanah(m, acak, (146, 134, 84), butir=300)
+    for _ in range(230 if isi else 60):                                # rumput
+        x, y = acak.uniform(-1.3, 1.28), acak.uniform(-1.3, 1.28)
+        for _ in range(3):
+            helai(m, x, y, 0.02, acak.uniform(-0.04, 0.04), acak.uniform(-0.04, 0.04), acak.uniform(0.04, 0.09), 0.011,
+                  warnai((104, 150, 56), acak.uniform(0.8, 1.2)))
+    pagar_belakang(m)
+    palungan(m, 0.25, -1.3, 1.05, -1.08, (108, 142, 150) if isi else (84, 60, 38))
+    if isi:                                                            # ikatan daun pakan
+        for x, y in ((-1.05, 0.9), (-0.82, 1.08)):
+            rimbun(m, acak, x, y, 0.1, 0.17, 0.1, (94, 138, 52), 70, 0.04)
+    return m
+
+def rumah_unggas():
+    """Kandang ayam panggung beratap ijuk di sudut belakang."""
+    acak = random.Random(65)
+    m = Model()
+    x0, y0, x1, y1 = -1.18, -1.15, -0.32, -0.45
+    for x in (x0 + 0.04, x1 - 0.04):
+        for y in (y0 + 0.04, y1 - 0.04):
+            m.batang((x, y, 0), (x, y, 0.3), 0.035, BAMBU_TUA)
+    m.kotak(x0, y0, 0.26, x1, y1, 0.32, (132, 92, 56))
+    x = x0
+    while x < x1 - 0.03:                                               # dinding bilah bambu
+        m.kotak(x, y1 - 0.025, 0.32, x + 0.05, y1, 0.66, warnai(BAMBU, acak.uniform(0.85, 1.12)))
+        m.kotak(x, y0, 0.32, x + 0.05, y0 + 0.025, 0.66, warnai(BAMBU, acak.uniform(0.85, 1.12)))
+        x += 0.062
+    y = y0
+    while y < y1 - 0.03:
+        m.kotak(x1 - 0.025, y, 0.32, x1, y + 0.05, 0.66, warnai(BAMBU, acak.uniform(0.8, 1.02)))
+        m.kotak(x0, y, 0.32, x0 + 0.025, y + 0.05, 0.66, warnai(BAMBU, acak.uniform(0.8, 1.02)))
+        y += 0.062
+    m.kotak(x1 - 0.005, -0.9, 0.33, x1 + 0.006, -0.7, 0.54, (50, 34, 22))        # lubang masuk
+    for s in (-0.07, 0.07):                                            # titian
+        m.batang((x1, -0.8 + s, 0.32), (x1 + 0.34, -0.8 + s, 0.02), 0.018, BAMBU_TUA)
+    for i in range(1, 5):
+        f = i / 5
+        m.batang((x1 + 0.34 * f, -0.87, 0.32 - 0.3 * f), (x1 + 0.34 * f, -0.73, 0.32 - 0.3 * f), 0.012, BAMBU)
+    ym = (y0 + y1) / 2
+    for i in range(5):                                                 # atap ijuk berlapis
+        f0, f1 = i / 5, (i + 1) / 5
+        for s, tepi in ((-1, y0 - 0.14), (1, y1 + 0.14)):
+            a, b_ = tepi + (ym - tepi) * f0, tepi + (ym - tepi) * f1
+            m.segiempat((x0 - 0.1, a, 0.6 + 0.42 * f0), (x1 + 0.1, a, 0.6 + 0.42 * f0),
+                        (x1 + 0.1, b_, 0.63 + 0.42 * f1), (x0 - 0.1, b_, 0.63 + 0.42 * f1),
+                        warnai((104, 84, 56), 0.9 + 0.07 * i))
+    for x in (x0, x1):
+        m.segitiga((x, y0, 0.66), (x, y1, 0.66), (x, ym, 1.0), (150, 116, 70))
+    m.batang((x0 - 0.12, ym, 1.05), (x1 + 0.12, ym, 1.05), 0.03, (80, 62, 40))
+    return m
+
+def teduh_domba():
+    """Teduhan rendah beratap daun untuk domba."""
+    acak = random.Random(66)
+    m = Model()
+    x0, y0, x1, y1 = -1.2, -1.18, -0.25, -0.3
+    for x in (x0, x1):
+        for y, z in ((y0, 0.72), (y1, 0.5)):
+            m.batang((x, y, 0), (x, y, z), 0.04, BAMBU_TUA)
+    for i in range(9):
+        a, b_ = i / 9, (i + 1) / 9
+        for k in range(8):
+            u, v = x0 - 0.12 + (x1 - x0 + 0.24) * k / 8, x0 - 0.12 + (x1 - x0 + 0.24) * (k + 1) / 8
+            ya, yb = y0 - 0.1 + (y1 - y0 + 0.22) * a, y0 - 0.1 + (y1 - y0 + 0.22) * b_
+            za, zb = 0.8 - 0.32 * a, 0.8 - 0.32 * b_
+            m.segiempat((u, ya, za + 0.03), (v, ya, za + 0.03), (v, yb, zb), (u, yb, zb),
+                        warnai((160, 134, 82), acak.uniform(0.82, 1.15)))
+    m.kotak(x0, y0, 0.02, x1, y0 + 0.04, 0.34, (138, 100, 62))
+    m.kotak(x0, y0, 0.02, x0 + 0.04, y1, 0.3, (128, 92, 58))
+    return m
+
+def ayam(jalan=None, makan=None, warna=(150, 82, 44)):
+    """Ayam menghadap +x; jalan/makan = saat (0..1) dalam satu putaran gerak."""
+    m = Model()
+    ayun = 0 if jalan is None else jalan * math.tau
+    naik = 0 if jalan is None else 0.01 * abs(math.sin(ayun))
+    patuk = 0 if makan is None else (1.0, 0.6, 0.0, 0.6)[int(makan * 4) % 4]
+    kuning, ekor = (222, 168, 52), (38, 62, 54)
+    for y, fase in ((0.038, 0), (-0.038, math.pi)):
+        maju = 0 if jalan is None else 0.05 * math.sin(ayun + fase)
+        angkat = 0 if jalan is None else 0.03 * max(0, math.cos(ayun + fase))
+        m.batang((0, y, 0.1 + naik), (maju, y, 0.012 + angkat), 0.011, kuning, 6)
+        m.batang((maju, y, 0.012 + angkat), (maju + 0.04, y, 0.01 + angkat), 0.009, kuning, 4)
+    m.bola(0, 0, 0.145 + naik, 0.11, 0.075, 0.07, warna, 12, 8)
+    for s in (-1, 1):
+        m.bola(-0.015, s * 0.062, 0.155 + naik, 0.072, 0.025, 0.042, warnai(warna, 0.78), 8, 5)
+    for i, (dz, dx) in enumerate(((0.15, 0.0), (0.12, 0.035), (0.08, 0.055))):
+        m.batang((-0.08, 0, 0.16 + naik), (-0.14 - dx, (i - 1) * 0.02, 0.16 + naik + dz - patuk * 0.0), 0.018, ekor, 6)
+    hx = 0.115 + 0.055 * patuk
+    hz = 0.265 + naik - 0.2 * patuk
+    m.batang((0.065, 0, 0.17 + naik), (hx, 0, hz), 0.033, warnai(warna, 1.22), 8)
+    m.bola(hx + 0.008, 0, hz + 0.008, 0.038, 0.032, 0.034, warnai(warna, 1.25), 10, 6)
+    m.batang((hx + 0.04, 0, hz + 0.004), (hx + 0.078, 0, hz - 0.012), 0.01, kuning, 6)
+    for dx in (-0.012, 0.012):
+        m.bola(hx + dx, 0, hz + 0.045, 0.014, 0.008, 0.018, (204, 40, 34), 6, 4)
+    m.bola(hx + 0.035, 0, hz - 0.028, 0.008, 0.008, 0.016, (204, 40, 34), 6, 4)
+    for s in (-1, 1):
+        m.bola(hx + 0.03, s * 0.025, hz + 0.016, 0.007, 0.007, 0.007, (16, 10, 8), 6, 4)
+    return m
+
+def domba(jalan=None, makan=None):
+    """Domba menghadap +x."""
+    acak = random.Random(67)
+    m = Model()
+    bulu, muka, kaki_ = (226, 216, 194), (86, 70, 60), (70, 58, 50)
+    ayun = 0 if jalan is None else jalan * math.tau
+    naik = 0 if jalan is None else 0.01 * abs(math.sin(ayun))
+    kunyah = 0 if makan is None else math.sin(makan * math.tau)
+    for x, y, fase in ((0.12, 0.075, 0), (0.12, -0.075, math.pi), (-0.13, 0.075, math.pi * 1.5), (-0.13, -0.075, math.pi * 0.5)):
+        maju = 0 if jalan is None else 0.06 * math.sin(ayun + fase)
+        angkat = 0 if jalan is None else 0.04 * max(0, math.cos(ayun + fase))
+        m.batang((x, y, 0.2 + naik), (x + maju, y, 0.025 + angkat), 0.026, kaki_, 8)
+    m.bola(0, 0, 0.245 + naik, 0.2, 0.13, 0.12, bulu, 14, 9)
+    for _ in range(34):                                                # gumpal wol
+        a, b_ = acak.uniform(0, math.tau), acak.uniform(-0.5, 1.45)
+        m.bola(0.18 * math.cos(a) * math.cos(b_), 0.115 * math.sin(a) * math.cos(b_), 0.245 + naik + 0.105 * math.sin(b_),
+               0.052, 0.048, 0.045, warnai(bulu, acak.uniform(0.9, 1.08)), 8, 5)
+    hx, hz = (0.27, 0.35 + naik) if makan is None else (0.3, 0.11 + 0.012 * kunyah)
+    m.batang((0.14, 0, 0.27 + naik), (hx - 0.02, 0, hz), 0.055, bulu, 8)
+    m.bola(hx + 0.015, 0, hz, 0.072, 0.056, 0.06, muka, 12, 8)
+    m.bola(hx + 0.07, 0, hz - 0.018, 0.038, 0.036, 0.032, warnai(muka, 1.15), 8, 5)
+    m.bola(hx - 0.005, 0, hz + 0.052, 0.045, 0.045, 0.03, bulu, 8, 5)
+    for s in (-1, 1):
+        m.bola(hx - 0.01, s * 0.075, hz + 0.012, 0.022, 0.042, 0.018, muka, 8, 5)
+        m.bola(hx + 0.052, s * 0.043, hz + 0.018, 0.01, 0.01, 0.01, (14, 10, 8), 6, 4)
+    m.bola(-0.21, 0, 0.26 + naik, 0.04, 0.038, 0.048, bulu, 8, 5)
+    return m
 
 def bongkah(acak, batu, kilau=None):
     """Tumpukan batu; kilau = warna butir bijih di atasnya."""
@@ -1495,6 +1665,7 @@ def main():
     simpan('pagar_kx', potongan_pagar('x'), 160, 120, 80, 70)
     simpan('pagar_ky', potongan_pagar('y'), 160, 120, 80, 70)
     simpan('pagar_pintu', potongan_pagar('pintu'), 180, 140, 90, 80)
+    simpan('pagar_pintu_tutup', potongan_pagar('tutup'), 180, 140, 90, 80)
     for arah in range(8):
         for f in range(8):
             m = kerbau(jalan=f / 8); m.putar(arah * math.pi / 4)
@@ -1502,6 +1673,18 @@ def main():
         for f in range(4):
             m = kerbau(makan=f / 4); m.putar(arah * math.pi / 4)
             simpan(f'kerbau_makan_{f}_{arah}', m, 150, 130, 75, 90, bayang=0.55, derau=4)
+    simpan('kandang_ayam', kandang_ayam(), 420, 300, 210, 160, derau=5)
+    simpan('kandang_domba', kandang_domba(), 420, 300, 210, 160, derau=5)
+    simpan('kandang_ayam_kosong', kandang_ayam(False), 420, 300, 210, 160, derau=5)
+    simpan('kandang_domba_kosong', kandang_domba(False), 420, 300, 210, 160, derau=5)
+    simpan('rumah_unggas', rumah_unggas(), 360, 300, 180, 170)
+    simpan('teduh_domba', teduh_domba(), 360, 300, 180, 170)
+    for arah in range(8):
+        for f in range(4):
+            for nama, buat, w, h, ax, ay in (('ayam', ayam, 70, 70, 35, 52), ('domba', domba, 100, 90, 50, 65)):
+                for gerak, argumen in (('jalan', {'jalan': f / 4}), ('makan', {'makan': f / 4})):
+                    m = buat(**argumen); m.putar(arah * math.pi / 4)
+                    simpan(f'{nama}_{gerak}_{f}_{arah}', m, w, h, ax, ay, bayang=0.55 if nama == 'domba' else 0.4, derau=4)
     for i in range(3):
         simpan(f'fondasi_{i}', fondasi(i), 340, 300, 170, 200, derau=5)
         simpan(f'lahan_{i}', lahan(i), 420, 300, 210, 160, derau=5)

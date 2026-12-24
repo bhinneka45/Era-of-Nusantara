@@ -32,7 +32,7 @@ class PagarTest {
     }
 
     @Test fun wargaKeluarMasukLewatPintu() {
-        for (jenis in listOf(JenisBangunan.KEBUN, JenisBangunan.PETERNAKAN)) {
+        for (jenis in JenisBangunan.values().filter { it.berpagar }) {
             val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
             val b = dirikan(p, jenis)
             fun dalam(x: Int, y: Int) = abs(x - b.x) <= 1 && abs(y - b.y) <= 1
@@ -55,18 +55,87 @@ class PagarTest {
         }
     }
 
-    @Test fun kerbauTetapDiDalamKandangDanTidakMelompat() {
-        for (ekor in 0 until Kerbau.BANYAK) {
-            var lalu = Kerbau.keadaan(ekor, 0f, 5)
+    @Test fun hewanDiDalamSelamaPintuTertutup() {
+        for (jenis in Ternak.values()) {
+            val k = Kawanan(jenis, 5)
             var berjalan = false
-            for (i in 1..2000) {
-                val k = Kerbau.keadaan(ekor, i * 0.05f, 5)
-                assertTrue(abs(k.dx) <= 0.85f && abs(k.dy) <= 0.85f)
-                assertTrue(hypot(k.dx - lalu.dx, k.dy - lalu.dy) < 0.05f)
-                berjalan = berjalan || k.berjalan
-                lalu = k
+            repeat(200) {
+                k.perbarui(0.05f) { _, _, _, _ -> true }
+                if (k.pintu != Pintu.TERTUTUP) return@repeat
+                for (h in k.ekor) {
+                    assertTrue(abs(h.dx) <= 1.15f && abs(h.dy) <= 1f)
+                    berjalan = berjalan || h.berjalan
+                }
             }
             assertTrue(berjalan)
         }
+    }
+
+    @Test fun hewanKeluarLewatPintuLaluPulang() {
+        for (jenis in Ternak.values()) {
+            val k = Kawanan(jenis, 7)
+            k.buka()
+            var keluar = false
+            var lalu = k.ekor.map { it.dx to it.dy }
+            fun maju(detik: Int) = repeat(detik * 20) {
+                k.perbarui(0.05f) { _, _, _, _ -> true }
+                k.ekor.forEachIndexed { i, h ->
+                    val (ax, ay) = lalu[i]
+                    assertTrue(hypot(h.dx - ax, h.dy - ay) < 0.05f, "$jenis melompat")
+                    // Garis pagar (|x| atau |y| = 1,5) hanya boleh dilintasi di pintu.
+                    if ((abs(ax) <= 1.5f && abs(ay) <= 1.5f) != (abs(h.dx) <= 1.5f && abs(h.dy) <= 1.5f) && h.dx > 1.2f && ax < 1.8f && ax > 1.2f) {
+                        keluar = true
+                    }
+                }
+                lalu = k.ekor.map { it.dx to it.dy }
+            }
+            maju(60)
+            assertEquals(Pintu.TERBUKA, k.pintu, "pintu berubah sendiri")
+            assertTrue(keluar || k.ekor.any { it.diLuar }, "$jenis tidak keluar")
+            k.tutup()
+            maju(120)
+            // Semua sudah pulang, tetapi pintu tetap terbuka sampai ada yang merapatkannya.
+            assertEquals(Pintu.PULANG, k.pintu)
+            assertTrue(k.ekor.none { it.diLuar || abs(it.dx) > 1.15f || abs(it.dy) > 1f }, "$jenis tertinggal di luar")
+            assertTrue(k.rapatkan())
+            maju(60)
+            assertEquals(Pintu.TERTUTUP, k.pintu)
+        }
+    }
+
+    @Test fun penggarapKadangMeninggalkanPintuTerbukaKadangTertutup() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
+        val b = dirikan(p, JenisBangunan.KANDANG_DOMBA)
+        val keadaan = HashSet<Pintu>()
+        repeat(20000) {
+            p.perbarui(0.05f)
+            b.kawanan?.let { keadaan.add(it.pintu) }
+        }
+        assertTrue(Pintu.TERBUKA in keadaan && Pintu.TERTUTUP in keadaan, "$keadaan")
+    }
+
+    @Test fun wargaMembukaDanMenutupPintu() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
+        val b = dirikan(p, JenisBangunan.KANDANG_AYAM)
+        repeat(3000) { p.perbarui(0.05f) }
+        assertTrue(b.selesai)
+        for (kali in 0..1) {
+            val ingin = b.kawanan!!.pintu != Pintu.TERBUKA
+            assertTrue(p.suruhPintu(b))
+            val w = p.warga.first { it.urusPintu === b }
+            var n = 0
+            while (w.urusPintu === b && n++ < 4000) p.perbarui(0.05f)
+            assertEquals(ingin, b.kawanan!!.pintu == Pintu.TERBUKA)
+        }
+    }
+
+    @Test fun tiapBangunanPunyaKeterangan() {
+        for (j in JenisBangunan.values()) assertTrue(j.keterangan.size >= 2, j.nama)
+        assertEquals("Biaya: 50 kayu · dibangun 20 detik", JenisBangunan.KANDANG_AYAM.keterangan[0])
+    }
+
+    @Test fun tiapKandangPunyaBunyiSendiri() {
+        val bunyi = JenisBangunan.values().mapNotNull { it.ternak?.bunyi }
+        assertEquals(3, bunyi.toSet().size)
     }
 }

@@ -89,6 +89,10 @@ class Gambar(private val aset: AssetManager) {
     /** Indeks luar = bingkai, dalam = arah hadap. */
     val kerbauJalan = deret(8) { f, a -> "kerbau_jalan_${f}_$a" }
     val kerbauMakan = deret(4) { f, a -> "kerbau_makan_${f}_$a" }
+    val ayamJalan = deret(4) { f, a -> "ayam_jalan_${f}_$a" }
+    val ayamMakan = deret(4) { f, a -> "ayam_makan_${f}_$a" }
+    val dombaJalan = deret(4) { f, a -> "domba_jalan_${f}_$a" }
+    val dombaMakan = deret(4) { f, a -> "domba_makan_${f}_$a" }
     /** Tiga tahap pembangunan: gedung, dan ladang. */
     val fondasi = Array(3) { this["fondasi_$it"] }
     val lahan = Array(3) { this["lahan_$it"] }
