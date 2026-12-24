@@ -1,14 +1,11 @@
 YANG BARU
 
 24 Desember 2026
-<<<<<<< HEAD
 - Bangunan lebih detail: atap sirap, dinding papan berukir, lumbung beranyaman, candi bata berelief dan berarca.
 - Warga kini berkain lilit dan bersanggul, jelas berbeda dari prajurit yang berperhiasan.
-=======
 - Tanda bunyi (selesai membangun, unit jadi, diserang, naik zaman, menang, kalah) berbeda untuk Sriwijaya dan Melayu.
 - Musik latar berhenti saat bunyi menang atau kalah.
 - Slider volume musik dan efek suara di Pengaturan dan Menu.
->>>>>>> audio-kerajaan
 - Musik Sriwijaya diganti: irama Melayu dengan suling, gambus, harpa, rebab, genta, dan gendang.
 
 23 Desember 2026
