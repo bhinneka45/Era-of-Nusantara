@@ -328,6 +328,8 @@ class PagarTest {
         assertTrue(p.warga.any { it.proyek === rumah }, "tidak membantu membangun")
         sampai(p, 100f)
         assertTrue(rumah.selesai)
+        // Selesai membangun mereka menganggur lagi, dan menunggu dulu sebelum mengumpulkan.
+        sampai(p, 100f + Permainan.DETIK_DIAM + 8f)
         assertTrue(p.warga.all { it.tugas != null }, "tidak mengumpulkan sumber")
     }
 

@@ -132,4 +132,30 @@ class SumberTest {
         maju(p, 2)
         assertEquals(Permainan.MUATAN_MAKS, p.stok(Sumber.MAKANAN))
     }
+
+    @Test fun wargaMenganggurMenungguSemenit() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 0, modalMakanan = 0, bantuOtomatis = true)
+        maju(p, 55)
+        assertTrue(p.warga.all { it.tugas == null && !it.berjalan }, "terlalu cepat membantu")
+        maju(p, 10)
+        assertTrue(p.warga.any { it.tugas != null || it.proyek != null })
+    }
+
+    @Test fun tunggulDibersihkanTidakTumbuhLagi() {
+        val p = baru()
+        val (x, y) = terdekat(p, Sumber.KAYU)
+        while (p.peta.sisaDi(x, y) > 0) p.peta.ambil(x, y)
+        assertEquals(Sumber.KAYU, p.peta.tunasDi(x, y))
+        p.pilih(p.warga[0])
+        assertEquals(1, p.suruhBersihkan(x, y))
+        var n = 0
+        while (p.peta.tunasDi(x, y) != null && n++ < 2000) p.perbarui(0.05f)
+        assertEquals(null, p.peta.tunasDi(x, y))
+        assertEquals(-1, p.warga[0].bersihkan)
+        val q = baru()
+        q.pulihkan(p.simpan())
+        assertEquals(null, q.peta.tunasDi(x, y))
+        q.tumbuh(10_000f)
+        assertEquals(null, q.peta.sumberDi(x, y))
+    }
 }

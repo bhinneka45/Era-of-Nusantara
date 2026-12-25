@@ -2,10 +2,10 @@
 
 Terakhir diperbarui: 2026-12-24
 
-## Sedang dikerjakan: jeda warga menganggur dan bersihkan tunggul (permintaan pemilik 2026-12-25 18:03)
+## Di `main`: jeda warga menganggur dan bersihkan tunggul (permintaan pemilik 2026-12-25 18:03)
 **Cabang:** `bersihkan-tunggul`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`; langsung ke `main`.
-- [ ] Warga menganggur baru membantu sendiri setelah sekitar 1 menit
-- [ ] Pemain bisa menyuruh warga membersihkan tunggul pohon dan bekas semak buah; yang dibersihkan tidak tumbuh lagi
+- [x] Warga menganggur baru membantu sendiri setelah sekitar 1 menit
+- [x] Pemain bisa menyuruh warga membersihkan tunggul pohon dan bekas semak buah; yang dibersihkan tidak tumbuh lagi
 
 ## Di `main`: tampilan jalan dan jalan cepat (permintaan pemilik 2026-12-25)
 **Cabang:** `obor-sumur` (PR #29). **Diambil alih** `session_01LWUWLYgSe3X1puSGNN3BBs` atas permintaan pemilik (2026-12-25 12:45); sesi lain jangan mengerjakan bagian ini.
@@ -403,6 +403,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Claude Sonnet 5.6): Cabang `bersihkan-tunggul`, langsung ke `main`. `DETIK_DIAM` 6 menjadi 60. Ketuk tunggul atau bekas semak dengan warga terpilih memunculkan "Bersihkan"/"Biarkan"; `suruhBersihkan` memberi satu petak per warga (yang lain di sekitarnya, `JARI_BERSIH`). `Peta.bersihkan` menghapus tunas; disimpan sebagai waktu tunas -1. Tugas bersih-bersih sendiri tidak disimpan. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `air-dan-renang`, diteruskan dari sesi lain. Perempuan memilih tepi air terdekat dari rumah yang bisa dicapai tanpa sungai (`Jalur.cari(tanpaSungai)`). Sumur digambar ulang (tiang bambu, atap rumbia, tanpa batu). Orang di sungai digambar setengah badan dengan riak (`TampilanWilayah.orang`), tetap berenang pelan walau ada jalan; gambar jalan putus di sungai. Toleransi `makinSulitMakinCepatMenyerang` jadi 45 detik karena peka terhadap acak kota. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `kecepatan-jalan`, langsung ke `main`. Jalan `LAJU_DI_JALAN` 1,8 petak/detik, di luar jalan 1,2 (`Jalur.LAJU_JALAN` 1,5); perempuan dan anak ikut. Sekalian memperbaiki `tempati` yang memakai ukuran `jenis.setengah` untuk rumah awal saat memuat simpanan. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `pembaruan-ringkas`, langsung ke `main`. `Pengaturan` tidak lagi menampilkan catatan rilis; saat ada pembaruan menampilkan `catatan.txt`, yang kini dibuat CI hanya berisi baris baru build itu (catatan penuh di `catatan_lengkap.txt`). Belum dicoba di HP.

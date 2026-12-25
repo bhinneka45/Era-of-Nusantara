@@ -164,6 +164,9 @@ class Warga(var x: Float, var y: Float, val prajurit: Boolean = false, val pihak
     var meronda = false
         internal set
     internal var pulangTidur = false
+    /** Petak tunggul atau bekas semak yang sedang dibersihkan; -1 bila tidak. Tidak disimpan. */
+    var bersihkan = -1
+        internal set
     /** Lama menganggur, untuk bantuan otomatis. */
     internal var lamaDiam = 0f
     /** Petak yang masih akan didatangi saat meronda. */
@@ -629,6 +632,7 @@ class Permainan(
         tugas = null
         proyek = null
         ladang = null
+        bersihkan = -1
         bekerja = false
         membangun = false
         lamaTaruh = 0f
@@ -919,6 +923,54 @@ class Permainan(
     /** Suruh warga terpilih mengumpulkan sumber di petak (x, y). Mengembalikan jumlah yang berangkat. */
     fun kumpulkan(x: Int, y: Int): Int = suruhKumpul(saya.unit.filter { it.terpilih }, x, y)
 
+    /**
+     * Suruh warga terpilih membersihkan tunggul atau bekas semak di (x, y). Tiap warga mendapat
+     * satu petak; bila lebih dari seorang, yang lain mengerjakan yang di sekitarnya.
+     * Mengembalikan jumlah yang berangkat.
+     */
+    fun suruhBersihkan(x: Int, y: Int): Int {
+        if (peta.tunasDi(x, y) == null) return 0
+        val sasaran = (-JARI_BERSIH..JARI_BERSIH).flatMap { dy -> (-JARI_BERSIH..JARI_BERSIH).map { dx -> dx to dy } }
+            .filter { (dx, dy) -> peta.tunasDi(x + dx, y + dy) != null && !peta.adaBangunan(x + dx, y + dy) }
+            .sortedBy { (dx, dy) -> hypot(dx.toFloat(), dy.toFloat()) }
+        val regu = ArrayDeque(saya.unit.filter { it.terpilih && !it.prajurit })
+        var berangkat = 0
+        for ((dx, dy) in sasaran) {
+            val w = regu.firstOrNull() ?: break
+            val t = tempatBerdiri(w, x + dx, y + dy, 0, 0) ?: continue
+            regu.removeFirst()
+            w.berhenti()
+            w.lamaKerja = 0f
+            w.bersihkan = (y + dy) * peta.lebar + x + dx
+            tuju(w, t)
+            berangkat++
+        }
+        return berangkat
+    }
+
+    private fun bersihkanOleh(w: Warga, detik: Float) {
+        val x = w.bersihkan % peta.lebar
+        val y = w.bersihkan / peta.lebar
+        val jenis = peta.tunasDi(x, y)
+        // Sudah dibersihkan orang lain, tumbuh lagi, atau tidak terjangkau.
+        if (jenis == null || !bersebelahan(w, x, y, 0, 0)) {
+            w.bersihkan = -1
+            w.bekerja = false
+            return
+        }
+        w.bekerja = true
+        w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
+        val tadi = w.lamaKerja
+        w.lamaKerja += detik * pihak[w.pihak].zaman.lajuKerja
+        val kayu = jenis == Sumber.KAYU
+        ketukan(w, tadi, DETIK_PER_SATUAN, if (kayu) Bunyi.TEBANG else Bunyi.PETIK)
+        if (w.lamaKerja >= if (kayu) DETIK_BERSIH_TUNGGUL else DETIK_BERSIH_SEMAK) {
+            peta.bersihkan(w.bersihkan)
+            w.bersihkan = -1
+            w.bekerja = false
+        }
+    }
+
     internal fun suruhKumpul(regu: List<Warga>, x: Int, y: Int): Int {
         val jenis = peta.sumberDi(x, y) ?: return 0
         var berangkat = 0
@@ -1099,7 +1151,7 @@ class Permainan(
         if (malam) return
         for (w in saya.unit) {
             val diam = !w.prajurit && w.tugas == null && w.proyek == null && w.ladang == null &&
-                w.urusPintu == null && w.jalur.isEmpty() && !w.bertempur && !w.meronda && !w.tidur
+                w.urusPintu == null && w.bersihkan < 0 && w.jalur.isEmpty() && !w.bertempur && !w.meronda && !w.tidur
             if (!diam) { w.lamaDiam = 0f; continue }
             w.lamaDiam += detik
             if (w.lamaDiam < DETIK_DIAM) continue
@@ -1220,9 +1272,11 @@ class Permainan(
                 return ronda(w)
             }
             // Yang menganggur langsung meronda; yang masih bekerja meneruskan sampai waktunya.
-            if (w.meronda || w.tidur || waktuTidur || w.tugas == null && w.proyek == null) return ronda(w)
+            if (w.meronda || w.tidur || waktuTidur || w.tugas == null && w.proyek == null && w.bersihkan < 0) return ronda(w)
         }
         if (w.proyek != null) return dirikanOleh(w, detik)
+        // Perintah lain (mengumpulkan, menggarap) mengalahkan bersih-bersih.
+        if (w.tugas == null && w.bersihkan >= 0) return bersihkanOleh(w, detik)
         val jenis = w.tugas ?: return
         if (w.mengantar) {
             val d = w.depot
@@ -1683,6 +1737,9 @@ class Permainan(
         const val KAPASITAS_MAKS = 50
         const val ANTREAN_MAKS = 5
         private const val JARI_CARI = 8
+        const val DETIK_BERSIH_TUNGGUL = 5f
+        const val DETIK_BERSIH_SEMAK = 3f
+        private const val JARI_BERSIH = 2
         internal const val KODE_KESULITAN = 1000
         const val VERSI_SIMPAN = 7
         private const val SELANG_PALU = 0.7f
@@ -1711,7 +1768,7 @@ class Permainan(
         /** Selang seorang anak tumbuh menjadi warga. */
         const val DETIK_TUMBUH = 240f
         /** Lama menganggur sebelum warga membantu sendiri, dan sejauh mana ia mencari sumber. */
-        const val DETIK_DIAM = 6f
+        const val DETIK_DIAM = 60f
         const val JARI_BANTU = 15
         /** Obor sejauh ini dari rumah masih dinyalakan penghuninya. */
         const val JARI_RONDA = 9f
