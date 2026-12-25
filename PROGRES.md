@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-25
 
+## Di `main`: jam dalam game dan pengatur kecepatan (permintaan pemilik 2026-12-25)
+Dikerjakan di `main` (Antigravity).
+- [x] Fungsi `jamHari` di `inti/LamaMain.kt` (siang 06:00–18:00, malam 18:00–06:00) beserta uji di `AntarmukaTest.kt`
+- [x] Jam `JJ:MM` tampil di tengah bar atas, berdampingan dengan `siang`/`malam` dan lama permainan
+- [x] Tombol kecepatan `||` (pause), `▶` (1x), `2×`, `3×` di bawah bar atas; `perbarui` dijalankan per langkah normal (`repeat(kecepatan)`) agar tetap stabil
+
 ## Di `main`: waktu anak tumbuh 10 menit dan menunggu di depan candi (permintaan pemilik 2026-12-25)
 Langsung ke `main` atas permintaan pemilik (Antigravity).
 - [x] `DETIK_TUMBUH` diubah dari 4 menit (`240f`) menjadi 10 menit (`600f`)
@@ -420,6 +426,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Antigravity): Menambahkan `jamHari()` di `inti/LamaMain.kt` (06:00–18:00 siang, 18:00–06:00 malam, dengan uji di `AntarmukaTest.kt`), menampilkan jam di tengah bar atas bersama `siang`/`malam` dan lama bermain, serta menambahkan tombol kecepatan `||` (jeda), `▶` (1×), `2×`, `3×` di `Hud.kt` dan `TampilanWilayah.kt`. `putaran` menjalankan `repeat(kecepatan)` dengan langkah `dt` normal. Belum dicoba di HP.
 - **2026-12-25** (Antigravity): `DETIK_TUMBUH` diubah dari `240f` (4 menit) menjadi `600f` (10 menit). `tumbuhDewasa` menempatkan warga baru di `petakKeluar(s.candi)` dan memberi `w.baru = s.nomor == PEMAIN` agar tidak pulang tidur/meronda saat malam kecuali sudah diberi pekerjaan. Uji `PagarTest.anakTumbuhJadiWargaDanDigantiAnakBaru` diperluas. Langsung di-push ke `main`.
 - **2026-12-25** (Antigravity): Mengambil alih dan menggabungkan PR #32 (`jalan-bersih-gembala`) ke `main` atas persetujuan pemilik, merapikan status di `PROGRES.md` dan `PERMINTAAN.md`, serta menghapus cabang kosong `jalan-rapi`. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `jalan-bersih-gembala`. `Kota.aspal` memanggil `Peta.bersihkan`; kelapa tidak digambar di jalan. Cucian tidak di `calonJalan`. `Kawanan.tutup` tidak lagi memanggil pulang: gembala mendatangi tiap hewan (`giring`) lalu mengikutinya (`Permainan.giringTernak`). `isi` kandang 750/300/540. Uji pintu tampak kini menunggu kandang terisi. Warga hasil latihan yang belum pernah diperintah (`Warga.baru`, tidak disimpan) tidak meronda atau tidur. Belum dicoba di HP.

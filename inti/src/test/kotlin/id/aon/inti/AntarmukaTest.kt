@@ -12,6 +12,15 @@ class AntarmukaTest {
         assertEquals("1:02:03", lamaMain(3723f))
     }
 
+    @Test fun jamHariMenunjukkanWaktuSiangDanMalam() {
+        assertEquals("06:00", jamHari(0f))
+        assertEquals("12:00", jamHari(Permainan.DETIK_SIANG / 2f))
+        assertEquals("18:00", jamHari(Permainan.DETIK_SIANG))
+        assertEquals("00:00", jamHari(Permainan.DETIK_SIANG + Permainan.DETIK_MALAM / 2f))
+        assertEquals("04:00", jamHari(Permainan.DETIK_SIANG + Permainan.DETIK_MALAM * 10f / 12f))
+        assertEquals("06:00", jamHari(Permainan.DETIK_SIANG + Permainan.DETIK_MALAM))
+    }
+
     @Test fun kekuatanSetaraDiAwalDanNaikBersamaPrajurit() {
         val p = Permainan(Sumatera.buat(), cerdas = true)
         val awal = p.kekuatan(PEMAIN)

@@ -32,6 +32,7 @@ import id.aon.inti.Pintu
 import id.aon.inti.Ternak
 import id.aon.inti.Kesulitan
 import id.aon.inti.MUSUH
+import id.aon.inti.jamHari
 import id.aon.inti.lamaMain
 import id.aon.inti.Medan
 import id.aon.inti.PEMAIN
@@ -161,9 +162,13 @@ class TampilanWilayah(
         override fun doFrame(nanos: Long) {
             if (!berputar) return
             val maks = if (santai) 0.3f else 0.1f
-            permainan.perbarui(if (waktu == 0L) 0f else ((nanos - waktu) / 1e9f).coerceIn(0f, maks))
+            val dt = if (waktu == 0L) 0f else ((nanos - waktu) / 1e9f).coerceIn(0f, maks)
             waktu = nanos
-            permainan.kejadian.forEach(::dengar)
+            // Pada 2x/3x, pecah menjadi langkah normal agar gerak, tempur, dan AI tetap stabil.
+            repeat(kecepatan) {
+                permainan.perbarui(dt)
+                permainan.kejadian.forEach(::dengar)
+            }
             invalidate()
             // Tanpa kegiatan, jam siang-malam tetap berjalan dengan bingkai jarang.
             santai = !permainan.adaKegiatan && permainan.insan.all { it.tidur }
@@ -171,6 +176,13 @@ class TampilanWilayah(
             else Choreographer.getInstance().postFrameCallbackDelayed(this, if (santai) 200L else 0L)
         }
     }
+
+    /** Pengali kecepatan permainan: 0 = jeda, 1 = normal, 2 = 2x, 3 = 3x. */
+    var kecepatan = 1
+        set(nilai) {
+            field = nilai.coerceIn(0, 3)
+            if (field == 0) hentikanGerak() else mulaiGerak()
+        }
 
     /** Permainan berhenti selama menu terbuka. */
     var dijeda = false
@@ -208,7 +220,7 @@ class TampilanWilayah(
     }
 
     private fun mulaiGerak() {
-        if (dijeda || !isAttachedToWindow || windowVisibility != VISIBLE || permainan.hasil != null) return
+        if (dijeda || kecepatan == 0 || !isAttachedToWindow || windowVisibility != VISIBLE || permainan.hasil != null) return
         if (berputar) {
             // Ada perintah baru saat santai: jangan tunggu bingkai berikutnya.
             if (santai && (permainan.adaKegiatan || permainan.insan.any { !it.tidur })) {
@@ -310,7 +322,7 @@ class TampilanWilayah(
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 awalX = e.x; awalY = e.y; kiniX = e.x; kiniY = e.y
-                val t = if (hud.tombolMenu.contains(e.x, e.y)) namaTombol.size
+                val t = if (hud.tombolMenu.contains(e.x, e.y) || hud.tombolKecepatan.any { it.contains(e.x, e.y) }) namaTombol.size
                 else tombol.indexOfFirst { it.contains(e.x, e.y) }
                 aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) }
                 if (t < 0 && aksiDitekan == null && minimap.kotak.contains(e.x, e.y)) {
@@ -384,6 +396,14 @@ class TampilanWilayah(
                     if (a.kotak.contains(x, y)) a.jalankan()
                 } else if (hud.tombolMenu.contains(x, y) && hud.tombolMenu.contains(awalX, awalY)) {
                     menu()
+                } else if (hud.tombolKecepatan.any { it.contains(x, y) && it.contains(awalX, awalY) }) {
+                    val k = hud.tombolKecepatan.indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }
+                    kecepatan = k
+                    pesan = when (k) {
+                        0 -> "Permainan dijeda"
+                        1 -> "Kecepatan normal (1×)"
+                        else -> "Kecepatan ${k}×"
+                    }
                 } else when (tombol.indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }) {
                     0 -> { bersihkan(); permainan.pilihSemua(); pesanPilihan() }
                     1 -> {
@@ -476,8 +496,9 @@ class TampilanWilayah(
             return
         }
         if (kartu.contains(x, y)) return
-        // Ketukan di bar atas tidak diteruskan ke peta.
+        // Ketukan di bar atas atau deret tombol kecepatan tidak diteruskan ke peta.
         if (y < hud.bawah && x >= hud.kiri && x <= hud.kanan) return
+        if (y < hud.bawahKecepatan && x >= hud.kiri && x <= hud.kananKecepatan) return
         val w = wargaDi(x, y)
         if (w != null) {
             gedungPilihan = null
@@ -757,11 +778,11 @@ class TampilanWilayah(
             gambarHasil(c, pemenang == PEMAIN)
             return
         }
-        // Di layar lebar minimap muat di samping bar; selain itu di bawah pesan.
-        val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 32 * dp
+        // Di layar lebar minimap muat di samping bar; selain itu di bawah deret kecepatan dan pesan.
+        val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 64 * dp
         minimap.atur(width - 6 * dp, atasMini)
         minimap.gambar(c, kamera, width, height)
-        if (permainan.diserang > 0f) gambarPeringatan(c, atasMini)
+        if (permainan.diserang > 0f) gambarPeringatan(c, hud.bawahKecepatan + 6 * dp)
         gambarTombol(c)
         gambarKartu(c)
     }
@@ -1395,15 +1416,17 @@ class TampilanWilayah(
     private fun gambarAtas(c: Canvas) {
         val stok = Sumber.values().map { if (permainan.sumberTakTerbatas) "∞" else permainan.stok(it).toString() } +
             "${permainan.penduduknya}/${permainan.kapasitas}"
+        val paruh = if (permainan.malam) "malam" else "siang"
         hud.gambarAtas(
             c, width.toFloat(), atasAman,
             Hud.Isi(
-                stok, lamaMain(permainan.waktu), if (permainan.malam) "malam" else "siang",
+                stok, jamHari(permainan.waktu), "$paruh · ${lamaMain(permainan.waktu)}",
                 permainan.kerajaan.nama, permainan.zaman.nama, permainan.kekuatan(PEMAIN),
                 if (permainan.kesulitan.tanpaMusuh) "" else permainan.kerajaanLawan.nama,
                 permainan.zamanLawan.nama, permainan.kekuatan(MUSUH),
             ),
         )
+        hud.gambarKecepatan(c, kecepatan)
         // Pesan memudar sesudah beberapa detik, kecuali selagi menaruh bangunan.
         val umur = SystemClock.uptimeMillis() - pesanSejak
         val pekat = if (rencana != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)

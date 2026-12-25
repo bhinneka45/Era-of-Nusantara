@@ -27,6 +27,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
 
     /** Tombol menu di ujung kanan bar sumber daya. */
     val tombolMenu = RectF()
+    /** Tombol kecepatan: 0 = jeda (||), 1 = normal (1x), 2 = 2x, 3 = 3x. */
+    val tombolKecepatan = List(4) { RectF() }
     private val bar = RectF()
     private val adu = RectF()
     private val pil = RectF()
@@ -34,6 +36,9 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
 
     /** Tepi bawah kedua bar. */
     val bawah get() = adu.bottom
+    /** Tepi bawah deret tombol kecepatan. */
+    val bawahKecepatan get() = tombolKecepatan[0].bottom
+    val kananKecepatan get() = tombolKecepatan.last().right
     /** Tepi kiri dan kanan bar. */
     val kiri get() = bar.left
     val kanan get() = bar.right
@@ -61,13 +66,13 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
 
         adu.set(x, bar.bottom + 4 * dp, x + lebar, bar.bottom + 46 * dp)
         Gaya.panel(c, lukis.cat, adu, 9 * dp, dp)
-        val sisi = lebar / 2 - 40 * dp
+        val sisi = lebar / 2 - 46 * dp
         pihak(c, isi.kita, isi.zamanKita, isi.kekuatanKita, adu.left + 9 * dp, Paint.Align.LEFT, Gaya.KITA, sisi)
         // Sandbox tidak punya lawan: sisi kanan dan perbandingan kekuatan tidak digambar.
         val adaLawan = isi.lawan.isNotEmpty()
         if (adaLawan) pihak(c, isi.lawan, isi.zamanLawan, isi.kekuatanLawan, adu.right - 9 * dp, Paint.Align.RIGHT, Gaya.LAWAN, sisi)
-        tulis(c, isi.waktu, adu.centerX(), adu.top + 22 * dp, 16f, Gaya.EMAS, Paint.Align.CENTER, 72 * dp, true)
-        tulis(c, isi.paruhHari, adu.centerX(), adu.top + 33 * dp, 9f, Gaya.REDUP, Paint.Align.CENTER, 72 * dp)
+        tulis(c, isi.waktu, adu.centerX(), adu.top + 22 * dp, 16f, Gaya.EMAS, Paint.Align.CENTER, 86 * dp, true)
+        tulis(c, isi.paruhHari, adu.centerX(), adu.top + 33 * dp, 9f, Gaya.REDUP, Paint.Align.CENTER, 86 * dp)
         if (!adaLawan) return
         // Perbandingan kekuatan: biru milik kita, merah lawan.
         val jumlah = (isi.kekuatanKita + isi.kekuatanLawan).coerceAtLeast(1)
@@ -79,6 +84,37 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         c.drawRect(a, y, tengah, y + 3 * dp, lukis.cat)
         lukis.cat.color = Gaya.LAWAN
         c.drawRect(tengah, y, b, y + 3 * dp, lukis.cat)
+    }
+
+    /** Deret tombol kecepatan di bawah bar atas: jeda, 1x, 2x, 3x. */
+    fun gambarKecepatan(c: Canvas, aktif: Int) {
+        val lebar = 38 * dp
+        val tinggi = 28 * dp
+        val celah = 4 * dp
+        val atas = adu.bottom + 4 * dp
+        for (i in 0..3) {
+            val kiri = adu.left + i * (lebar + celah)
+            val r = tombolKecepatan[i]
+            r.set(kiri, atas, kiri + lebar, atas + tinggi)
+            val nyala = i == aktif
+            Gaya.panel(c, lukis.cat, r, 7 * dp, dp, if (nyala) Gaya.UTAMA else Gaya.PANEL)
+            val warna = if (nyala) Gaya.EMAS else Gaya.TEKS
+            when (i) {
+                0 -> {
+                    lukis.cat.color = warna
+                    val cx = r.centerX()
+                    val cy = r.centerY()
+                    c.drawRect(cx - 5 * dp, cy - 6 * dp, cx - 1.5f * dp, cy + 6 * dp, lukis.cat)
+                    c.drawRect(cx + 1.5f * dp, cy - 6 * dp, cx + 5 * dp, cy + 6 * dp, lukis.cat)
+                }
+                1 -> {
+                    val cx = r.centerX()
+                    val cy = r.centerY()
+                    bidang(c, warna, cx - 4 * dp, cy - 6 * dp, cx + 6 * dp, cy, cx - 4 * dp, cy + 6 * dp)
+                }
+                else -> tulis(c, "${i}×", r.centerX(), r.centerY() + 4.5f * dp, 12f, warna, Paint.Align.CENTER, lebar - 6 * dp, true)
+            }
+        }
     }
 
     private fun pihak(c: Canvas, nama: String, zaman: String, kekuatan: Int, x: Float, rata: Paint.Align, warna: Int, lebar: Float) {
@@ -94,12 +130,12 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         tulis(c, zaman, if (kiriKe) x + geser else x - geser, adu.top + 31 * dp, 10f, Gaya.REDUP, rata, lebar - geser)
     }
 
-    /** Pesan singkat di bawah bar; [pekat] 0..1 untuk memudarkannya. */
+    /** Pesan singkat di bawah deret kecepatan; [pekat] 0..1 untuk memudarkannya. */
     fun gambarPesan(c: Canvas, lebarLayar: Float, pesan: String, pekat: Float) {
         if (pekat <= 0f || pesan.isEmpty()) return
         lukis.tulisan.textSize = 12 * dp
         val lebar = minOf(lukis.tulisan.measureText(pesan) + 22 * dp, lebarLayar - 12 * dp)
-        pil.set((lebarLayar - lebar) / 2, adu.bottom + 4 * dp, (lebarLayar + lebar) / 2, adu.bottom + 27 * dp)
+        pil.set((lebarLayar - lebar) / 2, adu.bottom + 36 * dp, (lebarLayar + lebar) / 2, adu.bottom + 59 * dp)
         lukis.cat.color = Color.argb((190 * pekat).toInt(), 20, 14, 10)
         c.drawRoundRect(pil, 11 * dp, 11 * dp, lukis.cat)
         val warna = Color.argb((255 * pekat).toInt(), 246, 238, 220)
