@@ -83,3 +83,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
 - Bila cocok, terapkan "6 lapis aplikasi dari nol": file aturan, uji, database (di sini: simpan game), environment variable, deploy, monitoring.
+| 2026-12-25 | Cek PR #26 dan #27 lalu gabungkan; semua pekerja (ternak, tambang, lainnya) lanjut bekerja setelah siang; jalan tidak dobel, ambil rute terdekat, boleh menebang sepetak pohon, tidak terputus (dibangun ulang bila tertimpa bangunan). Langsung ke `main` tanpa konfirmasi | Dikerjakan di cabang `jalan-rapi` (sesi `session_01HjhGdTpkzErcG5YYHCnT59`) |
