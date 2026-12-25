@@ -97,6 +97,35 @@ class KomputerTest {
         }
     }
 
+    @Test fun wargaMemperbaikiBangunanRusak() {
+        val p = Permainan(Sumatera.buat())
+        for (b in p.bangunan.filter { it.jenis != JenisBangunan.LUMBUNG }.take(2)) {
+            b.nyawa = b.jenis.nyawa / 2
+            p.warga.forEach { p.pilih(it) }
+            assertTrue(p.lanjutkanBangun(b) > 0)
+            assertTrue(p.warga.count { it.proyek === b } <= Permainan.TUKANG_PERBAIKAN)
+            var n = 0
+            while (b.rusak && n++ < 3000) p.perbarui(0.1f)
+            assertEquals(b.jenis.nyawa, b.nyawa, b.jenis.nama)
+        }
+    }
+
+    @Test fun kebunBerpagarBisaDiperbaiki() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500)
+        val c = p.candi
+        val (x, y) = (-12..12).flatMap { dy -> (-12..12).map { c.x + it to c.y + dy } }
+            .first { (x, y) -> p.bisaBangun(JenisBangunan.KEBUN, x, y) }
+        p.suruhBangun(p.pihak[PEMAIN], JenisBangunan.KEBUN, x, y, p.warga.take(2))
+        maju(p, 90)
+        val kebun = p.bangunan.first { it.jenis == JenisBangunan.KEBUN }
+        assertTrue(kebun.selesai)
+        kebun.nyawa = 20
+        p.pilih(p.warga.last())
+        assertTrue(p.lanjutkanBangun(kebun) > 0)
+        maju(p, 60)
+        assertEquals(kebun.jenis.nyawa, kebun.nyawa)
+    }
+
     @Test fun kesulitanIkutTersimpan() {
         for (k in Kesulitan.values()) {
             val p = tingkat(k)

@@ -471,13 +471,14 @@ class TampilanWilayah(
         val b = gedungKena(x, y)
         if (b == null) {
             jalan(x, y)
-        } else if (!b.selesai && permainan.lanjutkanBangun(b) > 0) {
-            pesan = "Melanjutkan ${b.jenis.nama.lowercase()}"
+        } else if ((!b.selesai || b.rusak) && permainan.lanjutkanBangun(b) > 0) {
+            pesan = "${if (b.selesai) "Memperbaiki" else "Melanjutkan"} ${b.jenis.nama.lowercase()}"
         } else if (!garap(b)) {
             permainan.batalPilih()
             gedungPilihan = b
             pesan = when {
                 !b.selesai -> "${b.jenis.nama}: ${(b.kemajuan / b.jenis.lamaBangun * 100).toInt()}% (pilih warga untuk melanjutkan)"
+                b.rusak -> "${b.jenis.nama} rusak ${b.nyawa}/${b.jenis.nyawa}: pilih warga untuk memperbaiki"
                 b.jenis == JenisBangunan.RUMAH -> "Rumah: menambah ${Permainan.PER_RUMAH} penduduk"
                 b.jenis == JenisBangunan.LUMBUNG -> "Lumbung: tempat mengantar hasil"
                 b.sedangDiisi -> "${b.jenis.nama} sedang diisi ulang"

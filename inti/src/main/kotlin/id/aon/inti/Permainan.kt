@@ -82,6 +82,10 @@ class Bangunan(
     var kemajuan = jenis.lamaBangun
         internal set
     val selesai get() = kemajuan >= jenis.lamaBangun
+    /** Sudah berdiri, pernah kena serang, dan belum runtuh: bisa diperbaiki warga. */
+    val rusak get() = selesai && !runtuh && nyawa < jenis.nyawa
+    /** Pecahan nyawa hasil perbaikan yang belum genap satu. */
+    internal var sisaPerbaikan = 0f
     var antrean = 0
         internal set
     /** Sisa makanan di ladang. */
@@ -591,14 +595,17 @@ class Permainan(
         }
     }
 
-    /** Suruh warga terpilih (bukan prajurit) membantu mendirikan [b]. */
+    /** Suruh warga terpilih (bukan prajurit) mendirikan atau memperbaiki [b]. */
     fun lanjutkanBangun(b: Bangunan): Int =
         if (b.pihak != PEMAIN) 0 else suruhLanjutkan(saya.unit.filter { it.terpilih }, b)
 
     internal fun suruhLanjutkan(regu: List<Warga>, b: Bangunan): Int {
-        if (b.selesai || b.runtuh) return 0
+        if (b.runtuh || b.selesai && !b.rusak) return 0
         var berangkat = 0
+        var tukang = pihak[b.pihak].unit.count { it.proyek === b }
         for (w in regu) if (!w.prajurit) {
+            // Perbaikan dibatasi supaya gempuran beberapa prajurit tetap bisa merobohkan.
+            if (b.rusak && w.proyek !== b && tukang++ >= TUKANG_PERBAIKAN) break
             w.berhenti()
             w.proyek = b
             w.jalur.clear()
@@ -1039,7 +1046,7 @@ class Permainan(
     private fun dirikanOleh(w: Warga, detik: Float) {
         val b = w.proyek ?: return
         if (b.runtuh) { w.proyek = null; w.membangun = false; return }
-        if (b.selesai) {
+        if (b.selesai && !b.rusak) {
             w.proyek = null
             w.membangun = false
             if (b.jenis.panen > 0f) mulaiGarap(w, b)
@@ -1056,6 +1063,7 @@ class Permainan(
         val tadi = w.lamaKerja
         w.lamaKerja += kerja
         ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
+        if (b.selesai) return perbaiki(w, b, kerja)
         b.kemajuan = minOf(b.jenis.lamaBangun, b.kemajuan + kerja)
         if (b.selesai) {
             if (b.jenis.berpagar) {
@@ -1072,6 +1080,17 @@ class Permainan(
         }
     }
 
+    private fun perbaiki(w: Warga, b: Bangunan, kerja: Float) {
+        b.sisaPerbaikan += kerja * PULIH_PER_DETIK
+        val pulih = b.sisaPerbaikan.toInt()
+        b.sisaPerbaikan -= pulih
+        b.nyawa = minOf(b.jenis.nyawa, b.nyawa + pulih)
+        if (b.rusak) return
+        w.proyek = null
+        w.membangun = false
+        if (b.jenis.panen > 0f) mulaiGarap(w, b)
+    }
+
     /**
      * Warga yang menganggur beberapa saat membantu bangunan belum jadi yang terdekat; bila tidak
      * ada, mengumpulkan sumber daya terdekat. Jeda memberi pemain waktu memberi perintah sendiri.
@@ -1085,8 +1104,8 @@ class Permainan(
             w.lamaDiam += detik
             if (w.lamaDiam < DETIK_DIAM) continue
             w.lamaDiam = 0f
-            val proyek = saya.gedung.filter { !it.selesai && !it.runtuh }
-                .sortedBy { hypot(it.x - w.x, it.y - w.y) }
+            val proyek = saya.gedung.filter { !it.runtuh && (!it.selesai || it.rusak) }
+                .sortedWith(compareBy<Bangunan> { it.selesai }.thenBy { hypot(it.x - w.x, it.y - w.y) })
             if (proyek.any { suruhLanjutkan(listOf(w), it) > 0 }) continue
             kumpulkanTerdekat(w)
         }
@@ -1674,6 +1693,9 @@ class Permainan(
         const val WARGA_LAWAN = 5
         const val PRAJURIT_LAWAN = 4
         const val JEDA_SERANG = 1f
+        /** Nyawa bangunan yang dipulihkan satu warga per detik (naik bersama zaman). */
+        const val PULIH_PER_DETIK = 4f
+        const val TUKANG_PERBAIKAN = 3
         const val DETIK_JENAZAH = 8f
         const val DETIK_SIANG = 150f
         /** Jarak pintu pagar dari pusat kandang (sisi +x). */

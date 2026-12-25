@@ -28,18 +28,16 @@ enum class Kesulitan(
     val membela: Boolean = false,
     /** Menyesuaikan jumlah pasukan dan barak dengan pasukan pemain. */
     val imbangi: Boolean = false,
-    /** Sebelum ke candi, mengincar warga lalu barak. */
-    val incarWarga: Boolean = false,
-    /** Langsung ke candi saat pemain lengah, dan mundur saat kalah jumlah. */
+    /** Penyerbu langsung menuju candi, menyerang saat pemain lengah, mundur saat kalah jumlah. */
     val cerdik: Boolean = false,
 ) {
     // Modal dan kecepatan kerja semua tingkat sama dengan pemain; bedanya hanya kecerdasan.
     MUDAH(1, "Mudah", 720f, 3, 6, 9, 2, 1, 2f, 780f, 1500f),
     SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 1f, 480f, 900f, membela = true),
-    SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 0.5f, 360f, 720f, membela = true, imbangi = true, incarWarga = true),
+    SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 0.5f, 360f, 720f, membela = true, imbangi = true),
     SANGAT_SULIT(
         3, "Sangat Sulit", 240f, 6, 24, 20, 5, 3, 0.25f, 300f, 600f, tambahGelombang = 4,
-        membela = true, imbangi = true, incarWarga = true, cerdik = true,
+        membela = true, imbangi = true, cerdik = true,
     ),
     SANDBOX(4, "Sandbox", Float.MAX_VALUE, 0, 0, 0, 0, 0, 1f, Float.MAX_VALUE, Float.MAX_VALUE, tanpaMusuh = true),
 }
@@ -81,6 +79,10 @@ internal class Komputer(private val permainan: Permainan) {
         for (b in s.gedung) {
             if (b.selesai || b.runtuh || s.unit.any { it.proyek === b }) continue
             permainan.suruhLanjutkan(tukang(b.x, b.y), b)
+        }
+        for (b in s.gedung) {
+            if (!b.rusak || s.unit.any { it.proyek === b }) continue
+            permainan.suruhLanjutkan(tukang(b.x, b.y).take(if (tingkat.membela) 2 else 1), b)
         }
         if (s.gedung.any { !it.selesai && !it.runtuh }) return
         val jenis = when {
@@ -178,50 +180,23 @@ internal class Komputer(private val permainan: Permainan) {
             siaga.forEach { it.menyerbu = true }
             besarGelombang = minOf(tingkat.gelombangTerbesar, besarGelombang + tingkat.tambahGelombang)
         }
-        val sasaran = tahapSerangan(lengah)
+        // Semua tingkat bertujuan merobohkan candi; selain yang cerdik, bangunan terdekat dulu
+        // dan baru mengarah ke candi bila perang sudah berlarut.
+        val keCandi = tingkat.cerdik || permainan.waktu >= tingkat.seranganPertama * 2
         for (w in s.unit) {
             if (!w.menyerbu || w.incaran != null || w.incaranGedung != null) continue
-            serbuKe(w, pemain, sasaran)
+            serbuKe(w, pemain, keCandi)
             w.menyerbu = true
         }
     }
 
-    /**
-     * Semua tingkat akhirnya mengincar candi; yang lebih cerdas melemahkan pemain dulu.
-     * Dihitung dari jumlah gelombang yang sudah berangkat (tersirat di [besarGelombang]).
-     */
-    private fun tahapSerangan(lengah: Boolean): Sasaran {
-        val gelombang = (besarGelombang - tingkat.gelombangPertama) / tingkat.tambahGelombang.coerceAtLeast(1)
-        return when {
-            lengah -> Sasaran.CANDI
-            tingkat.incarWarga && gelombang <= 1 -> Sasaran.WARGA
-            tingkat.incarWarga && gelombang == 2 -> Sasaran.BARAK
-            tingkat.membela && !tingkat.incarWarga && gelombang <= 1 -> Sasaran.TERDEKAT
-            else -> Sasaran.CANDI
-        }
+    private fun serbuKe(w: Warga, pemain: Pihak, keCandi: Boolean) {
+        val candi = pemain.candi.takeIf { keCandi && !it.runtuh && permainan.bisaDidatangi(w, it) }
+        // Candi terhalang atau belum waktunya: robohkan yang terdekat dulu.
+        val sasaran = candi ?: pemain.gedung.filter { !it.runtuh }
+            .minByOrNull { hypot(it.x - w.x, it.y - w.y) } ?: return
+        permainan.suruhSerang(listOf(w), null, sasaran)
     }
-
-    private fun serbuKe(w: Warga, pemain: Pihak, sasaran: Sasaran) {
-        fun jarak(b: Bangunan) = hypot(b.x - w.x, b.y - w.y)
-        if (sasaran == Sasaran.WARGA) {
-            val korban = pemain.unit.filter { !it.prajurit && !it.tidur && it.nyawa > 0 }
-                .minByOrNull { hypot(it.x - w.x, it.y - w.y) }
-            if (korban != null) {
-                permainan.suruhSerang(listOf(w), korban, null)
-                return
-            }
-        }
-        val berdiri = pemain.gedung.filter { !it.runtuh }
-        val pilihan = when (sasaran) {
-            Sasaran.CANDI -> pemain.candi.takeIf { !it.runtuh && permainan.bisaDidatangi(w, it) }
-            Sasaran.BARAK -> berdiri.filter { it.jenis == JenisBangunan.BARAK }.minByOrNull(::jarak)
-            else -> null
-        }
-        // Sasaran tidak ada atau terhalang: robohkan yang terdekat dulu.
-        permainan.suruhSerang(listOf(w), null, pilihan ?: berdiri.minByOrNull(::jarak) ?: return)
-    }
-
-    private enum class Sasaran { TERDEKAT, WARGA, BARAK, CANDI }
 
     /** Prajurit pemain di dekat kota dilawan; penyerbu ditarik pulang bila penjaga kurang. true = sedang bertahan. */
     private fun bela(prajurit: List<Warga>, musuh: List<Warga>): Boolean {
