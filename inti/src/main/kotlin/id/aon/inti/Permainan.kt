@@ -1305,7 +1305,8 @@ class Permainan(
 
     /** Majukan hanya tunas; dipakai layar saat tidak ada kegiatan lain. */
     fun tumbuh(detik: Float) {
-        if (peta.tumbuhkan(detik, ::tanpaUnit)) {
+        // Tunas tidak tumbuh di atas jalan.
+        if (peta.tumbuhkan(detik) { x, y -> tanpaUnit(x, y) && y * peta.lebar + x !in jalanTanah }) {
             pencari.hitungDaratan()
             alihkanJalur()
         }

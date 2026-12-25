@@ -126,6 +126,9 @@ class Peta(
         return sisa[i] ?: if (petak[i] == Medan.GUNUNG && endapan[i] == null) ISI_GUNUNG else s.isi
     }
 
+    /** Tebang habis pohon di petak [p], mis. untuk jalan. */
+    internal fun tebang(p: Int) = aturSisa(p, 0)
+
     /** Ambil satu satuan. Petak yang habis menjadi tanah kosong. */
     fun ambil(x: Int, y: Int): Boolean {
         val n = sisaDi(x, y)

@@ -77,10 +77,10 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Tata ulang `README.md` dan buat website resmi dengan tombol unduh APK dari GitHub Releases serta penjelasan lengkap tentang gim | Selesai di `main` (`README.md`, `situs/`, `.github/workflows/pages.yml`) |
 | 2026-12-24 | Siang dan malam. Siang hewan keluar kandang (selalu ada satu di dalam); malam digiring masuk oleh warga yang membawa tongkat gembala. Warga tidak terhenti mengambil makanan walau ada hewan di luar. Yang dibawa: telur dari kandang ayam, daging dari kerbau dan domba. Tanpa teks "Ayo masuk": cukup diilustrasikan. Sisanya menyusul | Di `main` (PR #25, build 93) |
 | 2026-12-24 | Pagi ada kokok ayam. Malam (sekitar 15 detik sesudah gelap) warga keliling membawa obor lalu pulang tidur. Perempuan dan anak-anak di sekitar rumah (mencuci, menyapu, bermain), tidak bekerja dan tidak memakai jatah tempat tinggal; tiap sekitar 4 menit satu anak tumbuh jadi warga. Jalan terbentuk otomatis dan bertahap dari candi ke bangunan lain, lalu obor batu kecil yang dinyalakan warga di malam hari | Dikerjakan di cabang `tahap-14-kehidupan-kota` |
-| 2026-12-24 | Pintu kandang tetap tertutup walau dimasuki warga; hanya terbuka di siang hari saat penggembala masuk | Selesai di cabang `pintu-malam`, menunggu persetujuan gabung |
-| 2026-12-24 | Malam hari warga kembali ke rumah; tidak ada yang beraktivitas di luar kecuali prajurit | Dititipkan ke tahap 14 (`tahap-14-kehidupan-kota`) |
+| 2026-12-24 | Pintu kandang tetap tertutup walau dimasuki warga; hanya terbuka di siang hari saat penggembala masuk | Di `main` (PR #26), menunggu dicoba |
+| 2026-12-24 | Malam hari warga kembali ke rumah; tidak ada yang beraktivitas di luar kecuali prajurit | Di `main` (PR #27), menunggu dicoba |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
 - Bila cocok, terapkan "6 lapis aplikasi dari nol": file aturan, uji, database (di sini: simpan game), environment variable, deploy, monitoring.
-| 2026-12-25 | Cek PR #26 dan #27 lalu gabungkan; semua pekerja (ternak, tambang, lainnya) lanjut bekerja setelah siang; jalan tidak dobel, ambil rute terdekat, boleh menebang sepetak pohon, tidak terputus (dibangun ulang bila tertimpa bangunan). Langsung ke `main` tanpa konfirmasi | Dikerjakan di cabang `jalan-rapi` (sesi `session_01HjhGdTpkzErcG5YYHCnT59`) |
+| 2026-12-25 | Cek PR #26 dan #27 lalu gabungkan; semua pekerja (ternak, tambang, lainnya) lanjut bekerja setelah siang; jalan tidak dobel, ambil rute terdekat, boleh menebang sepetak pohon, tidak terputus (dibangun ulang bila tertimpa bangunan). Langsung ke `main` tanpa konfirmasi | Di `main` (cabang `jalan-rapi`), menunggu dicoba |
