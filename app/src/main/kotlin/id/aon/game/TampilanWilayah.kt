@@ -7,6 +7,8 @@ import android.graphics.LightingColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
+import android.graphics.Matrix
+import android.graphics.BitmapShader
 import android.graphics.Shader
 import android.graphics.Rect
 import android.graphics.RectF
@@ -137,7 +139,16 @@ class TampilanWilayah(
 
     // Permainan dimajukan seirama layar (vsync), bukan saat menggambar.
     private var berputar = false
-    private val catJalan = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val catJalan = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val lintasanJalan = Path()
+    private val matriksJalan = Matrix()
+    private val teksturJalan by lazy {
+        BitmapShader(gambar.teksturJalan(), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+    }
     private val catCahaya = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = RadialGradient(0f, 0f, 1f, Color.argb(255, 255, 170, 60), Color.argb(0, 255, 140, 40), Shader.TileMode.CLAMP)
     }
@@ -869,7 +880,7 @@ class TampilanWilayah(
         }
         riak.gambar(c)
 
-        gambarJalan(c)
+        gambarJalan(c, zoom)
 
         // Ladang rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
         val semuaGedung = permainan.bangunan + permainan.bangunanMusuh
@@ -1075,36 +1086,70 @@ class TampilanWilayah(
         }
     }
 
-    /** Jalan tanah yang menghubungkan bangunan dengan candi. */
-    private fun gambarJalan(c: Canvas) {
+    /**
+     * Jalan tanah: bahu jalan yang membaur ke rumput, badan jalan bertekstur kerikil dan batu kali,
+     * lalu rumput dan kerikil di tepinya. Tiap lapis digambar sebagai satu lintasan supaya tidak belang.
+     */
+    private fun gambarJalan(c: Canvas, zoom: Float) {
         val jalan = permainan.jalanTanah
         if (jalan.isEmpty()) return
         val sk = kamera.skala
         val gedung = semuaGedungBerdiri()
         fun ada(x: Int, y: Int) = x >= 0 && y >= 0 && x < peta.lebar && y < peta.tinggi && y * peta.lebar + x in jalan &&
             gedung.none { abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }
-        fun sx(x: Int, y: Int) = kamera.keLayarX(x + 0.5f, y + 0.5f)
-        fun sy(x: Int, y: Int) = kamera.keLayarY(x + 0.5f, y + 0.5f)
+        // Titik tengah tiap petak digeser sedikit (tetap untuk petak yang sama) supaya jalannya berkelok alami.
+        fun gx(x: Int, y: Int) = x + 0.5f + (Peta.acak(x, y) % 21 - 10) / 100f
+        fun gy(x: Int, y: Int) = y + 0.5f + (Peta.acak(y, x + 5) % 21 - 10) / 100f
+        fun sx(x: Int, y: Int) = kamera.keLayarX(gx(x, y), gy(x, y))
+        fun sy(x: Int, y: Int) = kamera.keLayarY(gx(x, y), gy(x, y))
         val tampak = jalan.filter {
             val x = it % peta.lebar
             val y = it / peta.lebar
-            sx(x, y) > -2 * sk && sx(x, y) < width + 2 * sk && sy(x, y) > -2 * sk && sy(x, y) < height + 2 * sk && ada(x, y)
+            val px = kamera.keLayarX(x + 0.5f, y + 0.5f)
+            val py = kamera.keLayarY(x + 0.5f, y + 0.5f)
+            px > -2 * sk && px < width + 2 * sk && py > -2 * sk && py < height + 2 * sk && ada(x, y)
         }
-        catJalan.strokeCap = Paint.Cap.ROUND
-        // Tepi gelap dulu, lalu tanah terang di atasnya.
-        for ((warna, lebar) in listOf(Color.rgb(132, 104, 68) to 0.66f, Color.rgb(178, 147, 101) to 0.5f)) {
+        lintasanJalan.rewind()
+        for (t in tampak) {
+            val x = t % peta.lebar
+            val y = t / peta.lebar
+            lintasanJalan.moveTo(sx(x, y), sy(x, y))
+            lintasanJalan.lineTo(sx(x, y) + 0.1f, sy(x, y))
+            for ((dx, dy) in ARAH_JALAN) {
+                if (!ada(x + dx, y + dy)) continue
+                // Serong hanya bila tidak ada sambungan siku.
+                if (dx != 0 && dy != 0 && (ada(x + dx, y) || ada(x, y + dy))) continue
+                lintasanJalan.moveTo(sx(x, y), sy(x, y))
+                lintasanJalan.lineTo(sx(x + dx, y + dy), sy(x + dx, y + dy))
+            }
+        }
+        catJalan.shader = null
+        for ((warna, lebar) in LAPIS_BAHU) {
             catJalan.color = warna
             catJalan.strokeWidth = sk * lebar
-            for (t in tampak) {
-                val x = t % peta.lebar
-                val y = t / peta.lebar
-                c.drawPoint(sx(x, y), sy(x, y), catJalan)
-                for ((dx, dy) in ARAH_JALAN) {
-                    if (!ada(x + dx, y + dy)) continue
-                    // Serong hanya bila tidak ada sambungan siku.
-                    if (dx != 0 && dy != 0 && (ada(x + dx, y) || ada(x, y + dy))) continue
-                    c.drawLine(sx(x, y), sy(x, y), sx(x + dx, y + dy), sy(x + dx, y + dy), catJalan)
-                }
+            c.drawPath(lintasanJalan, catJalan)
+        }
+        // Tekstur menempel pada tanah, bukan pada layar.
+        matriksJalan.setScale(zoom * 0.8f, zoom * 0.4f)
+        matriksJalan.postTranslate(kamera.keLayarX(0f, 0f), kamera.keLayarY(0f, 0f))
+        teksturJalan.setLocalMatrix(matriksJalan)
+        catJalan.shader = teksturJalan
+        catJalan.color = Color.BLACK
+        catJalan.strokeWidth = sk * 0.58f
+        c.drawPath(lintasanJalan, catJalan)
+        catJalan.shader = null
+        // Rumput dan kerikil menutupi tepi supaya menyatu dengan lingkungan.
+        for (t in tampak) {
+            val x = t % peta.lebar
+            val y = t / peta.lebar
+            var acak = Peta.acak(x * 7 + 3, y * 11 + 1)
+            for ((dx, dy) in SISI_JALAN) {
+                acak = Peta.acak(acak, dx * 3 + dy)
+                if (ada(x + dx, y + dy) || acak % 3 == 0) continue
+                val geser = (acak / 3 % 41 - 20) / 100f
+                val jauh = 0.36f + (acak / 128 % 10) / 100f
+                val hiasan = if (acak % 7 == 1) gambar.kerikil[acak / 7 % 3] else gambar.rumput[acak / 7 % 6]
+                sprite(c, hiasan, gx(x, y) + dx * jauh - dy * geser, gy(x, y) + dy * jauh + dx * geser, zoom * HIASAN_JALAN)
             }
         }
     }
@@ -1318,5 +1363,14 @@ class TampilanWilayah(
     private companion object {
         /** Setengah dari delapan arah, supaya tiap sambungan jalan digambar sekali. */
         val ARAH_JALAN = listOf(1 to 0, 0 to 1, 1 to 1, 1 to -1)
+        val SISI_JALAN = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
+        /** Bahu jalan: dari yang paling lebar dan samar ke yang paling pekat. */
+        val LAPIS_BAHU = listOf(
+            Color.argb(60, 150, 122, 76) to 0.92f,
+            Color.argb(120, 140, 112, 70) to 0.76f,
+            Color.argb(255, 122, 96, 62) to 0.64f,
+        )
+        /** Rumput tepi jalan sedikit lebih kecil daripada hiasan tanah. */
+        const val HIASAN_JALAN = 0.8f
     }
 }

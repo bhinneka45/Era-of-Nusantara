@@ -178,4 +178,24 @@ class JalanTest {
         assertTrue(Kegiatan.MENIMBA in kegiatan && Kegiatan.MENCUCI in kegiatan, "$kegiatan")
         assertTrue(membawa, "tidak ada yang membawa air pulang")
     }
+
+    @Test fun jalurMemilihJalanBilaLebihCepatSaja() {
+        val peta = Sumatera.buat()
+        val jalur = Jalur(peta)
+        val w = peta.lebar
+        // Cari lapangan kosong 20 x 14 petak.
+        val (x0, y0) = (0 until peta.tinggi - 14).flatMap { y -> (0 until w - 20).map { it to y } }
+            .first { (x, y) -> (0 until 14).all { dy -> (0 until 20).all { dx -> peta.bisaDilalui(x + dx, y + dy) } } }
+        fun p(dx: Int, dy: Int) = (y0 + dy) * w + x0 + dx
+        fun jalanU(turun: Int) {
+            peta.jalanTanah.fill(false)
+            for (dy in 0..turun) { peta.jalanTanah[p(0, dy)] = true; peta.jalanTanah[p(14, dy)] = true }
+            for (dx in 0..14) peta.jalanTanah[p(dx, turun)] = true
+            peta.adaJalanTanah = true
+        }
+        jalanU(3)
+        assertTrue(jalur.cari(p(0, 0), p(14, 0)).count { peta.jalanTanah[it] } > 10, "tidak memakai jalan yang lebih cepat")
+        jalanU(12)
+        assertTrue(jalur.cari(p(0, 0), p(14, 0)).count { peta.jalanTanah[it] } < 4, "memutar terlalu jauh lewat jalan")
+    }
 }

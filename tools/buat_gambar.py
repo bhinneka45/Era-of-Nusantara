@@ -1632,6 +1632,39 @@ def petak():
             ketupat(ragam[0], lambda u, v: a[indeks(u, v)]).save(f'{KELUAR}/tepi_{nama}_{sisi}.png', optimize=True)
 
 
+# ---------- tekstur jalan: tanah padat bercampur kerikil dan batu kali ----------
+def buat_jalan():
+    """Ubin 256x256 yang menyambung sendiri, dipakai sebagai isi garis jalan."""
+    n = 256
+    acak = np.random.default_rng(907)
+    def derau(sel):
+        kecil = acak.random((sel, sel)).astype(np.float32)
+        ulang = np.tile(kecil, (3, 3))
+        besar = Image.fromarray((ulang * 255).astype(np.uint8)).resize((n * 3, n * 3), Image.BICUBIC)
+        return np.asarray(besar, np.float32)[n:n * 2, n:n * 2] / 255 - 0.5
+    dasar = np.array((164, 132, 90), np.float32)
+    nilai = derau(8) * 34 + derau(32) * 26 + derau(128) * 22
+    a = np.clip(dasar + nilai[..., None], 0, 255).astype(np.uint8)
+    kain = Image.fromarray(a, 'RGB')
+    d = ImageDraw.Draw(kain)
+    def lonjong(x, y, rx, ry, warna):
+        for dx in (-n, 0, n):          # diulang di tepi supaya ubinnya menyambung
+            for dy in (-n, 0, n):
+                d.ellipse((x + dx - rx, y + dy - ry, x + dx + rx, y + dy + ry), fill=warna)
+    # batu kali pipih yang tertanam, lalu kerikil
+    for banyak, kecil, besar in ((26, 6, 11), (420, 1, 3)):
+        for _ in range(banyak):
+            x, y = acak.integers(0, n, 2)
+            rx = int(acak.integers(kecil, besar + 1))
+            ry = max(1, rx * 2 // 3)
+            t = int(acak.integers(-24, 30))
+            lonjong(x, y + max(1, ry // 2), rx, ry, (112, 88, 60))
+            lonjong(x, y, rx, ry, (162 + t, 148 + t, 122 + t))
+            if rx > 4:
+                lonjong(x - rx // 4, y - ry // 3, rx // 2, ry // 3, (184 + t, 170 + t, 144 + t))
+    kain.save(f'{KELUAR}/jalan.png', optimize=True)
+
+
 # ---------- hiasan tanah: rumpun rumput, bunga, kerikil (sudah dalam piksel tajam) ----------
 def kanvas_hiasan(lebar, tinggi, lukis):
     s = 3
@@ -1879,6 +1912,7 @@ def main():
     petak()
     hiasan()
     nusantara()
+    buat_jalan()
     open(f'{KELUAR}/jangkar.txt', 'w').write('\n'.join(jangkar) + '\n')
 
 

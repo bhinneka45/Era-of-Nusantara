@@ -132,14 +132,16 @@ class Jalur(private val peta: Peta) {
             val p = ambil()
             if (p == tujuan) break
             tetangga(p) { t, jarak ->
-                val baru = biaya[p] + jarak
+                // Lewat jalan lebih murah, sebanding dengan lebih cepatnya berjalan di sana.
+                val baru = biaya[p] + if (peta.jalanTanah[t]) jarak / LAJU_JALAN else jarak
                 if (cap[t] != pencarian || baru < biaya[t]) {
                     cap[t] = pencarian
                     biaya[t] = baru
                     asal[t] = p
                     val dx = abs(t % peta.lebar - tujuan % peta.lebar)
                     val dy = abs(t / peta.lebar - tujuan / peta.lebar)
-                    masukkan(t, baru + maxOf(dx, dy) + 0.414f * minOf(dx, dy))
+                    val sisaJarak = maxOf(dx, dy) + 0.414f * minOf(dx, dy)
+                    masukkan(t, baru + if (peta.adaJalanTanah) sisaJarak / LAJU_JALAN else sisaJarak)
                 }
             }
         }
@@ -147,7 +149,9 @@ class Jalur(private val peta: Peta) {
             .takeWhile { it != awal }.toList().asReversed()
     }
 
-    private companion object {
-        val ARAH = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)
+    companion object {
+        /** Berjalan di jalan tanah sekian kali lebih cepat daripada di tanah biasa. */
+        const val LAJU_JALAN = 1.8f
+        private val ARAH = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)
     }
 }

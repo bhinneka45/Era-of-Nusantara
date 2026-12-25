@@ -1487,7 +1487,8 @@ class Permainan(
         pihak[w.pihak].unit.add(w)
     }
 
-    private fun laju(w: Warga) = when (peta.medan(w.x.toInt(), w.y.toInt())) {
+    private fun laju(w: Warga) = if (peta.jalanTanah[petak(w)]) 1.8f * Jalur.LAJU_JALAN
+    else when (peta.medan(w.x.toInt(), w.y.toInt())) {
         Medan.SUNGAI -> 0.8f
         Medan.HUTAN -> 1.3f
         else -> 1.8f

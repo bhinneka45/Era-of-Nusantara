@@ -55,6 +55,9 @@ class Gambar(private val aset: AssetManager) {
         return r
     }
 
+    /** Ubin tanah berkerikil untuk mengisi jalan. */
+    fun teksturJalan() = muat("jalan")
+
     private fun muat(nama: String) = aset.open("gambar/$nama.png").use { BitmapFactory.decodeStream(it)!! }
         // Supaya tetap halus saat diperkecil jauh.
         .apply { setHasMipMap(true) }

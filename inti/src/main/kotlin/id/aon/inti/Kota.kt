@@ -120,7 +120,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         if (malam) { i.niat = null; i.membawaAir = false }
         if (i.tidur) return
         if (i.jalur.isNotEmpty()) {
-            var sisa = detik * if (i.jenis == Jiwa.ANAK) 1.4f else 1f
+            var sisa = detik * (if (i.jenis == Jiwa.ANAK) 1.4f else 1f) *
+                if (peta.jalanTanah[petakDi(i.x, i.y)]) Jalur.LAJU_JALAN else 1f
             while (sisa > 0f && i.jalur.isNotEmpty()) {
                 val (tx, ty) = i.jalur.first()
                 val jarak = hypot(tx - i.x, ty - i.y)
@@ -211,6 +212,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         jalanDitata = -1
         val rencana = HashSet<Int>()
         for (s in pihak) susun(s, rencana)
+        for (p in jalan) if (p !in rencana) peta.jalanTanah[p] = false
         jalan.retainAll(rencana)
         for (s in pihak) {
             val daftar = urutan.getValue(s.nomor)
@@ -310,6 +312,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             pencari.buka(p)
         }
         jalan.add(p)
+        peta.jalanTanah[p] = true
+        peta.adaJalanTanah = true
     }
 
     private fun selesaikan(b: Bangunan) {
