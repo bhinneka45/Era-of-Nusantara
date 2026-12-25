@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-24
 
 ## Sedang dikerjakan: tampilan jalan dan jalan cepat (permintaan pemilik 2026-12-25)
-**Cabang:** `obor-sumur` (PR #29), sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
+**Cabang:** `obor-sumur` (PR #29). **Diambil alih** `session_01LWUWLYgSe3X1puSGNN3BBs` atas permintaan pemilik (2026-12-25 12:45); sesi lain jangan mengerjakan bagian ini.
 - [ ] Jalan bertekstur, realistis sesuai zaman, menyatu dengan lingkungan
 - [ ] Warga memilih lewat jalan bila lebih dekat (lebih cepat), dan berjalan jauh lebih cepat di jalan
 
