@@ -2,6 +2,14 @@
 
 Terakhir diperbarui: 2026-12-25
 
+## Sedang dikerjakan: tombol Beta dan Stabil di website, urutan rilis (permintaan pemilik 2026-12-25 22:03)
+**Cabang:** `situs-rilis`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
+- [ ] Cocokkan isi website dengan repositori
+- [ ] Tombol Beta ke `releases/tag/uji`, tombol Stabil ke `releases/latest`
+- [ ] `build-N` menjadi pre-release (workflow dan rilis lama)
+- [ ] `build-99` diganti nama `build-099`
+- [ ] Cara menerbitkan rilis stabil dicatat
+
 ## Di `main`: sinkronisasi website resmi dan halaman unduh Beta (permintaan pemilik 2026-12-25)
 **Cabang:** `main` (hanya `situs/` dan berkas `.md`; tidak menyentuh kode game `inti/`, `app/`, atau workflow APK).
 - [x] Sinkronkan konten `situs/index.html` dengan kode terbaru (`Komputer.kt`, `Permainan.kt`, `LamaMain.kt`, `catatan_rilis.txt`)
