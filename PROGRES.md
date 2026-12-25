@@ -27,9 +27,9 @@ Terakhir diperbarui: 2026-12-24
 - [x] Selain Sangat Sulit: bangunan terdekat dulu, akhirnya candi. Sangat Sulit: langsung candi
 - [x] Warga bisa memperbaiki bangunan rusak yang belum runtuh
 
-## Sedang dikerjakan: ringkas bagian pembaruan (permintaan pemilik 2026-12-25 16:37)
+## Di `main`: ringkas bagian pembaruan (permintaan pemilik 2026-12-25 16:37)
 **Cabang:** `pembaruan-ringkas`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
-- [ ] Bagian pembaruan: tombol saja; bila ada pembaruan tampilkan perubahan build terbaru dan tombol unduh
+- [x] Bagian pembaruan: tombol saja; bila ada pembaruan tampilkan perubahan build terbaru dan tombol unduh
 
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
@@ -388,6 +388,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Claude Sonnet 5.6): Cabang `pembaruan-ringkas`, langsung ke `main`. `Pengaturan` tidak lagi menampilkan catatan rilis; saat ada pembaruan menampilkan `catatan.txt`, yang kini dibuat CI hanya berisi baris baru build itu (catatan penuh di `catatan_lengkap.txt`). Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `perbaikan-bangunan`, langsung ke `main`; menggantikan tahapan warga-barak-candi dari `incar-candi`. Sangat Sulit langsung ke candi; tingkat lain bangunan terdekat, lalu candi setelah waktu dua kali `seranganPertama`. Perbaikan bangunan gratis: `Bangunan.rusak`, `Permainan.perbaiki` (4 nyawa/detik per warga, maks `TUKANG_PERBAIKAN` 3), perintah ketuk, bantuan warga menganggur, dan komputer. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `incar-candi`, langsung ke `main`. `Komputer.tahapSerangan`: Mudah langsung ke candi; Sedang gelombang 1 bangunan terdekat lalu candi; Sulit dan Sangat Sulit warga, barak, lalu candi (Sangat Sulit langsung ke candi bila pemain lengah). Candi terhalang: bangunan terdekat dirobohkan dulu. Uji: semua tingkat mengalahkan pemain yang diam. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `ai-cerdas`, langsung ke `main`. `Kesulitan` tidak lagi memberi bonus modal atau kecepatan. Perilaku AI (`Komputer`): `membela` (Sedang ke atas), `imbangi` dan `incarWarga` (Sulit ke atas), `cerdik` (Sangat Sulit: serbuan saat pemain lengah, mundur lewat `Warga.mundur`, incar barak). Sandbox membuang bangunan lawan dari peta (`hapusLawan`, `Peta.singkirkan`). Tanpa simulasi AI lawan AI atas permintaan pemilik; belum dicoba di HP.

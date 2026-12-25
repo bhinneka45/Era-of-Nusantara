@@ -48,10 +48,6 @@ class Pengaturan(
         if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else it.versionCode.toLong()
     }
     private var sibuk = false
-    /** Catatan rilis yang dibawa APK ini. */
-    private val catatan: String by lazy {
-        layar.assets.open("catatan_rilis.txt").bufferedReader().use { it.readText() }.trim()
-    }
     private val panel = Panel(layar, "Pengaturan")
     private lateinit var keterangan: TextView
     private lateinit var tombolBaru: Button
@@ -69,8 +65,7 @@ class Pengaturan(
             keterangan.text = "Versi terpasang: build $terpasang"
             panel.isi.addView(keterangan)
             tombolBaru = panel.tombol("Periksa pembaruan") { periksa() }
-            panel.bagian("Catatan rilis")
-            panel.isi.addView(panel.teks("$catatan\n\n$KREDIT", 12f, Gaya.REDUP))
+            panel.isi.addView(panel.teks(KREDIT, 11f, Gaya.REDUP))
         }
         panel.tombol(if (diAwal) "Tutup" else "Kembali", utama = true) {
             panel.tutup()
@@ -178,7 +173,7 @@ class Pengaturan(
             )
             tombol("Unduh dan pasang") { unduh() }
         } else {
-            tulis("Sudah versi terbaru.\n\n$catatan")
+            tulis("Sudah versi terbaru.")
             tombol("Periksa lagi") { periksa() }
         }
     }
