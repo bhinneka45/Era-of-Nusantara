@@ -685,6 +685,22 @@ class Permainan(
         if (kirimKePintu(b, k, true)) k.fasePerintah = fase
     }
 
+    /**
+     * Pintu kandang tampak terbuka bila memang dibuka, atau pada siang hari saat penggembalanya
+     * (warga yang menggarap atau mengurus pintu kandang itu) sedang lewat. Malam hari tetap
+     * tertutup walau dimasuki warga. Ladang berpagar tanpa hewan selalu tampak terbuka.
+     */
+    fun pintuTampak(b: Bangunan): Boolean {
+        if (b.jenis.ternak == null) return true
+        if (b.kawanan?.pintu.let { it != null && it != Pintu.TERTUTUP }) return true
+        if (malam) return false
+        val x = b.x + 0.5f + PINTU_GAMBAR
+        val y = b.y + 0.5f
+        return pihak[b.pihak].unit.any {
+            (it.ladang === b || it.urusPintu === b) && abs(it.x - x) < 0.8f && abs(it.y - y) < 0.6f
+        }
+    }
+
     private fun majukanKawanan(detik: Float) {
         for (s in pihak) for (b in s.gedung) {
             val jenis = b.jenis.ternak ?: continue
@@ -1289,7 +1305,8 @@ class Permainan(
 
     /** Majukan hanya tunas; dipakai layar saat tidak ada kegiatan lain. */
     fun tumbuh(detik: Float) {
-        if (peta.tumbuhkan(detik, ::tanpaUnit)) {
+        // Tunas tidak tumbuh di atas jalan.
+        if (peta.tumbuhkan(detik) { x, y -> tanpaUnit(x, y) && y * peta.lebar + x !in jalanTanah }) {
             pencari.hitungDaratan()
             alihkanJalur()
         }
@@ -1613,6 +1630,8 @@ class Permainan(
         const val JEDA_SERANG = 1f
         const val DETIK_JENAZAH = 8f
         const val DETIK_SIANG = 150f
+        /** Jarak pintu pagar dari pusat kandang (sisi +x). */
+        const val PINTU_GAMBAR = 1.45f
         const val DETIK_MALAM = 90f
         /** Lama peralihan terang ke gelap dan sebaliknya. */
         const val DETIK_SENJA = 8f

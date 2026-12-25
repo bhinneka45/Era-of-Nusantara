@@ -1,6 +1,7 @@
 YANG BARU
 
 25 Desember 2026
+- Jalan tidak lagi dobel: menyambung ke jalan terdekat, bisa menebang pohon, dan ditata ulang bila tertimpa bangunan.
 - Cahaya obor di malam hari diredupkan.
 - Saat malam tiba, warga menyetor muatannya dulu, lalu berkeliling di sekitar rumah dan tidur.
 - Warga yang menganggur otomatis membantu membangun, atau mengumpulkan sumber daya terdekat.
@@ -10,6 +11,7 @@ YANG BARU
 - Jalan tanah terbentuk sendiri dari candi, dilengkapi obor batu kecil yang dinyalakan warga di malam hari.
 
 24 Desember 2026
+- Pintu kandang tidak lagi tampak terbuka tiap ada orang lewat; di malam hari tetap tertutup walau dimasuki warga.
 - Siang dan malam. Siang hewan keluar kandang (satu tetap tinggal); malam warga bertongkat gembala menggiringnya masuk.
 - Warga tidak lagi menunggu hewan di luar saat mengambil hasil kandang.
 - Keranjang dari kandang ayam berisi telur; dari kandang kerbau dan domba berisi daging.

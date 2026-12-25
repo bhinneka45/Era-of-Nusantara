@@ -10,13 +10,13 @@ Terakhir diperbarui: 2026-12-24
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
-## Sedang dikerjakan: tahap 14-16 (kehidupan kota)
+## Selesai (PR #27): tahap 14-16 (kehidupan kota)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-14-kehidupan-kota`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [x] 14: kokok ayam pagi; warga ronda berobor lalu tidur
 - [x] 15: perempuan dan anak-anak; anak tumbuh jadi warga tiap 4 menit
 - [x] 16: jalan otomatis dari candi dan obor batu
 
-Lulus 93 uji lokal (termasuk warga, peternak, dan penambang melanjutkan pekerjaan sesudah pagi); menunggu persetujuan gabung; belum dicoba di HP.
+Lulus 93 uji lokal (termasuk warga, peternak, dan penambang melanjutkan pekerjaan sesudah pagi); sudah di `main` (PR #27); belum dicoba di HP.
 
 **Titipan untuk tahap 14 (permintaan pemilik, 2026-12-24 20:01, dicatat sesi `session_01HjhGdTpkzErcG5YYHCnT59`):** malam hari semua warga pulang ke rumah dan tidak ada yang beraktivitas di luar, kecuali prajurit. Sesi itu tidak mengerjakannya supaya tidak bentrok; hanya memperbaiki gambar pintu kandang di cabang `pintu-malam`.
 
@@ -347,9 +347,11 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Claude Sonnet 5.6): Cabang `jalan-rapi` digabung ke `main` atas perintah pemilik (termasuk PR #26). Jalan disusun sebagai satu jaringan (`Kota.periksa/susun/cariRute`): tiap bangunan menyambung ke jalan terdekat, pohon ditebang bila memutar lebih jauh (`HARGA_POHON`), tidak ada petak 2x2, petak tertimpa bangunan dibuang lalu disambung lagi seketika, tunas tidak tumbuh di jalan. Uji di `JalanTest`. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Hasil coba pemilik: cahaya obor diredupkan; saat malam warga menyetor muatan berapa pun isinya (`setorMalam`), lalu meronda di sekitar rumah (`JARI_RONDA`). Pemilik menyetujui PR #27 digabung.
 - **2026-12-25** (Claude Sonnet 5.6): Permintaan pemilik: warga pemain yang menganggur `DETIK_DIAM` (6 detik) otomatis membantu membangun, lalu mengumpulkan sumber terdekat (`Permainan.bantu`, hanya siang; aktif lewat `bantuOtomatis` dari aplikasi). Di PR #27.
 - **2026-12-25** (Claude Sonnet 5.6): Tahap 14-16 di `tahap-14-kehidupan-kota`: ronda dan tidur (`Permainan.ronda`), `inti/Kota.kt` (perempuan, anak, jalan, obor batu; tidak disimpan, dibuat ulang saat dimuat), tumbuh dewasa tiap `DETIK_TUMBUH`, kokok (`Bunyi.KOKOK`, ESC-50 CC0).
+- **2026-12-24** (Claude Sonnet 5.6): Gambar pintu kandang tidak lagi terbuka karena orang di dekatnya; hanya saat dibuka, atau siang hari saat penggarap/pengurus pintunya lewat (`Permainan.pintuTampak`, ada uji). Cabang `pintu-malam`, digabung ke `main`; belum dicoba di HP.
 - **2026-12-24** (Claude Sonnet 5.6): Tahap 13 di `tahap-13-siang-malam`: `Permainan.malam/gelap`, pintu dibuka pagi dan digiring masuk malam (`jagaKandang`), `Warga.asalMuatan`, sprite `gembala_`, `halau_`, `bawa_telur/daging`. Jam tetap berjalan saat diam (bingkai 200 ms). Jam tidak disimpan terpisah: ikut `waktu`.
 - **2026-12-24** (Antigravity): Menata ulang `README.md`, membuat website resmi di `situs/` (penjelasan lengkap gim, perbandingan kerajaan interaktif, ensiklopedia 9 bangunan dengan sprite asli, tombol unduh APK & catatan rilis langsung dari GitHub Releases), serta menambahkan `.github/workflows/pages.yml` untuk deploy otomatis ke GitHub Pages.
 - **2026-12-24** (Claude Sonnet 5.6): Tahap 12 di cabang `tahap-12-antarmuka`: `Gaya`, `Hud`, `Panel` baru; Pengaturan disatukan; menu bangun satu baris; lama permainan dan `Permainan.kekuatan` (unit: (nyawa + daya x 5) / 5, bangunan jadi: ketahanan / 50, zaman: 50). Tata letak hanya dicek lewat gambar tiruan di komputer; belum dicoba di HP.
