@@ -1,9 +1,9 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-24
+Terakhir diperbarui: 2026-12-25
 
-## Sedang dikerjakan: jalan bersih, cuci, gembala, dan hasil ternak (permintaan pemilik 2026-12-25 18:29)
-**Cabang:** `jalan-bersih-gembala`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
+## Di `main` (PR #32): jalan bersih, cuci, gembala, dan hasil ternak (permintaan pemilik 2026-12-25 18:29)
+**Cabang:** `jalan-bersih-gembala`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`; digabung ke `main` oleh Antigravity (PR #32).
 - [x] Tunggul dan tanaman di jalan hilang sendiri
 - [x] Perempuan mencuci di tanah atau rumput, bukan di jalan
 - [x] Gembala mendatangi ternak dan menggiringnya sampai masuk kandang
@@ -413,6 +413,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Antigravity): Mengambil alih dan menggabungkan PR #32 (`jalan-bersih-gembala`) ke `main` atas persetujuan pemilik, merapikan status di `PROGRES.md` dan `PERMINTAAN.md`, serta menghapus cabang kosong `jalan-rapi`. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `jalan-bersih-gembala`. `Kota.aspal` memanggil `Peta.bersihkan`; kelapa tidak digambar di jalan. Cucian tidak di `calonJalan`. `Kawanan.tutup` tidak lagi memanggil pulang: gembala mendatangi tiap hewan (`giring`) lalu mengikutinya (`Permainan.giringTernak`). `isi` kandang 750/300/540. Uji pintu tampak kini menunggu kandang terisi. Warga hasil latihan yang belum pernah diperintah (`Warga.baru`, tidak disimpan) tidak meronda atau tidur. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `bersihkan-tunggul`, langsung ke `main`. `DETIK_DIAM` 6 menjadi 60. Ketuk tunggul atau bekas semak dengan warga terpilih memunculkan "Bersihkan"/"Biarkan"; `suruhBersihkan` memberi satu petak per warga (yang lain di sekitarnya, `JARI_BERSIH`). `Peta.bersihkan` menghapus tunas; disimpan sebagai waktu tunas -1. Tugas bersih-bersih sendiri tidak disimpan. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `air-dan-renang`, diteruskan dari sesi lain. Perempuan memilih tepi air terdekat dari rumah yang bisa dicapai tanpa sungai (`Jalur.cari(tanpaSungai)`). Sumur digambar ulang (tiang bambu, atap rumbia, tanpa batu). Orang di sungai digambar setengah badan dengan riak (`TampilanWilayah.orang`), tetap berenang pelan walau ada jalan; gambar jalan putus di sungai. Toleransi `makinSulitMakinCepatMenyerang` jadi 45 detik karena peka terhadap acak kota. Belum dicoba di HP.
