@@ -12,6 +12,12 @@ Terakhir diperbarui: 2026-12-24
 - [x] Sandbox: tanpa musuh, bermain bebas
 - [x] Sangat Sulit: musuh jauh lebih agresif dan cepat berkembang
 
+## Sedang dikerjakan: kesulitan murni lewat kecerdasan AI (permintaan pemilik 2026-12-25 16:11)
+**Cabang:** `ai-cerdas`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
+- [ ] Semua tingkat: modal dan kecepatan sama dengan pemain
+- [ ] AI makin pintar sesuai tingkat
+- [ ] Sandbox: kerajaan lawan tidak ada sama sekali, termasuk bangunan
+
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
 - **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22, rilis `uji` build 85), menunggu dicoba.
