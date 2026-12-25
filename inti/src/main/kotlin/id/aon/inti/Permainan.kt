@@ -28,8 +28,11 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     }
     /** Ladang berpagar: dimasuki dan ditinggalkan hanya lewat pintunya. */
     val berpagar get() = this == KEBUN || ternak != null
-    /** Makanan yang bisa dipanen sebelum ladang harus diisi ulang. */
-    val isi get() = when (this) { KEBUN -> 200; SAWAH -> 350; PETERNAKAN -> 500; KANDANG_AYAM -> 250; KANDANG_DOMBA -> 400; else -> 0 }
+    /**
+     * Makanan yang bisa dipanen sebelum ladang harus diisi ulang. Hasil kandang lebih lama didapat,
+     * jadi totalnya diberi bonus: ayam 20% (dari 250), domba 35% (dari 400), kerbau 50% (dari 500).
+     */
+    val isi get() = when (this) { KEBUN -> 200; SAWAH -> 350; PETERNAKAN -> 750; KANDANG_AYAM -> 300; KANDANG_DOMBA -> 540; else -> 0 }
     val lamaIsiUlang get() = when (this) { KEBUN -> 20f; SAWAH -> 25f; PETERNAKAN -> 30f; KANDANG_AYAM -> 20f; KANDANG_DOMBA -> 25f; else -> 0f }
     /** Baris keterangan untuk pemain: biaya, lama mendirikan, dan hasilnya. */
     val keterangan: List<String>
@@ -674,28 +677,75 @@ class Permainan(
         w.inginBuka = k.pintu != Pintu.TERBUKA
         w.bekerja = false
         w.membangun = false
-        tuju(w, tujuan)
+        // Membuka: ke pintu dulu. Memasukkan ternak: langsung ke hewannya.
+        if (w.inginBuka || k.semuaDiDalam) tuju(w, tujuan) else w.jalur.clear()
         return true
     }
 
-    /** Di depan pintu: membukanya, atau memanggil hewan pulang dan menunggu lalu menutup. */
+    /** Di depan pintu: membukanya. Untuk menutup: menggiring semua hewan masuk dulu. */
     private fun urusPintuKandang(w: Warga) {
         val b = w.urusPintu!!
         val k = b.kawanan
-        if (k == null || b.runtuh || hypot(w.x - (b.x + b.setengahX + 1.5f), w.y - (b.y + 0.5f)) > 1.2f) {
+        if (k == null || b.runtuh) {
             w.urusPintu = null
             return
         }
         w.bekerja = false
         w.membangun = false
-        w.arah = arahKe(b.x + 0.5f - w.x, b.y + 0.5f - w.y)
+        val diPintu = hypot(w.x - (b.x + b.setengahX + 1.5f), w.y - (b.y + 0.5f)) <= 1.2f
         if (w.inginBuka) {
-            k.buka()
+            w.arah = arahKe(b.x + 0.5f - w.x, b.y + 0.5f - w.y)
+            if (diPintu) k.buka()
             w.urusPintu = null
             return
         }
         k.tutup()
+        if (!k.semuaDiDalam) return giringTernak(w, b, k)
+        if (!diPintu) {
+            tuju(w, b.y * peta.lebar + b.x + b.setengahX + 1)
+            if (w.jalur.isEmpty()) w.urusPintu = null
+            return
+        }
+        w.arah = arahKe(b.x + 0.5f - w.x, b.y + 0.5f - w.y)
         if (k.pintu == Pintu.TERTUTUP || k.rapatkan()) w.urusPintu = null
+    }
+
+    /** Datangi seekor hewan di luar, suruh pulang, lalu ikuti di belakangnya sampai masuk. */
+    private fun giringTernak(w: Warga, b: Bangunan, k: Kawanan) {
+        val cx = b.x + 0.5f
+        val cy = b.y + 0.5f
+        val digiring = k.ekor.firstOrNull { it.diLuar && it.pulang }
+        val h = digiring ?: k.ekor.filter { it.diLuar }.minByOrNull { hypot(cx + it.dx - w.x, cy + it.dy - w.y) } ?: return
+        val hx = cx + h.dx
+        val hy = cy + h.dy
+        w.arah = arahKe(hx - w.x, hy - w.y)
+        if (digiring == null) {
+            if (hypot(hx - w.x, hy - w.y) <= JARAK_GIRING || !dekati(w, b, hx, hy)) k.giring(h)
+            return
+        }
+        // Di belakang hewan: di sisi yang menjauhi kandang.
+        val jauh = hypot(h.dx, h.dy).coerceAtLeast(0.1f)
+        val bx = hx + h.dx / jauh * 0.9f
+        val by = hy + h.dy / jauh * 0.9f
+        if (hypot(bx - w.x, by - w.y) > 0.8f) dekati(w, b, bx, by)
+    }
+
+    /** Berjalan ke petak di luar kandang [b] yang paling dekat dengan (x, y). false bila sudah sedekat mungkin. */
+    private fun dekati(w: Warga, b: Bangunan, x: Float, y: Float): Boolean {
+        val nomor = pencari.nomorDaratan(petak(w))
+        var terbaik = petak(w)
+        var nilai = hypot(x - w.x, y - w.y)
+        for (dy in -1..1) for (dx in -1..1) {
+            val tx = floor(x).toInt() + dx
+            val ty = floor(y).toInt() + dy
+            if (!peta.bisaDilalui(tx, ty) || abs(tx - b.x) <= b.setengahX && abs(ty - b.y) <= b.setengahY) continue
+            val t = ty * peta.lebar + tx
+            val n = hypot(tx + 0.5f - x, ty + 0.5f - y)
+            if (n < nilai && pencari.nomorDaratan(t) == nomor) { nilai = n; terbaik = t }
+        }
+        if (terbaik == petak(w)) return false
+        tuju(w, terbaik)
+        return w.jalur.isNotEmpty()
     }
 
     /**
@@ -1740,6 +1790,8 @@ class Permainan(
         const val DETIK_BERSIH_TUNGGUL = 5f
         const val DETIK_BERSIH_SEMAK = 3f
         private const val JARI_BERSIH = 2
+        /** Sedekat ini gembala sudah bisa menghalau seekor hewan. */
+        private const val JARAK_GIRING = 1.3f
         internal const val KODE_KESULITAN = 1000
         const val VERSI_SIMPAN = 7
         private const val SELANG_PALU = 0.7f

@@ -93,12 +93,39 @@ class PagarTest {
             assertEquals(Pintu.TERBUKA, k.pintu, "pintu berubah sendiri")
             assertTrue(keluar || k.ekor.any { it.diLuar }, "$jenis tidak keluar")
             k.tutup()
+            maju(30)
+            assertTrue(k.ekor.any { it.diLuar }, "$jenis pulang tanpa digiring")
+            k.ekor.forEach(k::giring)
             maju(120)
             // Semua sudah pulang, tetapi pintu tetap terbuka sampai ada yang merapatkannya.
             assertEquals(Pintu.PULANG, k.pintu)
             assertTrue(k.ekor.none { it.diLuar || abs(it.dx) > 1.15f || abs(it.dy) > 1f }, "$jenis tertinggal di luar")
             assertTrue(k.rapatkan())
             maju(60)
+            assertEquals(Pintu.TERTUTUP, k.pintu)
+        }
+    }
+
+    @Test fun gembalaMendatangiTernakLaluMenggiringnya() {
+        for (jenis in listOf(JenisBangunan.KANDANG_AYAM, JenisBangunan.KANDANG_DOMBA, JenisBangunan.PETERNAKAN)) {
+            val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
+            val b = dirikan(p, jenis)
+            while (b.kawanan?.let { k -> k.ekor.count { it.diLuar && maxOf(abs(it.dx), abs(it.dy)) > 2.5f } > 0 } != true) {
+                p.perbarui(0.05f)
+                assertTrue(p.waktu < Permainan.DETIK_SIANG - 30f, "${jenis.nama}: tidak ada yang keluar")
+            }
+            val k = b.kawanan!!
+            if (k.pintu != Pintu.TERBUKA) continue
+            assertTrue(p.suruhPintu(b))
+            val w = p.warga.first { it.urusPintu === b }
+            var terdekat = Float.MAX_VALUE
+            var n = 0
+            while (w.urusPintu === b && n++ < 4000) {
+                p.perbarui(0.05f)
+                for (h in k.ekor) if (h.diLuar) terdekat = minOf(terdekat, hypot(b.x + 0.5f + h.dx - w.x, b.y + 0.5f + h.dy - w.y))
+            }
+            assertTrue(terdekat < 2f, "${jenis.nama}: gembala tidak mendatangi ternak ($terdekat)")
+            assertTrue(k.semuaDiDalam, "${jenis.nama}: masih ada di luar")
             assertEquals(Pintu.TERTUTUP, k.pintu)
         }
     }
@@ -168,6 +195,7 @@ class PagarTest {
         val p = Permainan(Sumatera.buat(), modalKayu = 500)
         val b = dirikan(p, JenisBangunan.KANDANG_AYAM)
         while (p.waktu < Permainan.DETIK_SIANG - 20f) p.perbarui(0.05f)
+        while (b.kawanan == null) p.perbarui(0.05f) // mungkin sedang diisi ulang
         fun keDepanPintu(w: Warga) { w.x = b.x + 0.5f + Permainan.PINTU_GAMBAR; w.y = b.y + 0.5f }
         val w = p.warga.first()
         for (lain in p.warga) { lain.ladang = null; lain.urusPintu = null }

@@ -119,6 +119,11 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         if (!malam && i.tidur) { i.tidur = false; i.rehat = acak.nextFloat() * 3 }
         if (malam) { i.niat = null; i.membawaAir = false }
         if (i.tidur) return
+        // Jalan baru sampai di tempat cucian: pindah.
+        if (i.kegiatan == Kegiatan.MENCUCI && petakDi(i.x, i.y) in jalan) {
+            i.kegiatan = Kegiatan.DIAM
+            i.rehat = 0f
+        }
         if (i.jalur.isNotEmpty()) {
             val renang = peta.medan(floor(i.x).toInt(), floor(i.y).toInt()) == Medan.SUNGAI
             var sisa = detik * (if (i.jenis == Jiwa.ANAK) 1.4f else 1f) * when {
@@ -140,9 +145,12 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
                 i.kegiatan = when {
                     malam || i.membawaAir -> Kegiatan.DIAM
                     i.jenis == Jiwa.ANAK -> Kegiatan.BERMAIN
-                    niat != null -> niat
+                    // Mencuci hanya di tanah atau rumput, bukan di jalan atau calon jalan.
+                    niat != null -> if (niat == Kegiatan.MENCUCI && calonJalan(petakDi(i.x, i.y))) Kegiatan.MENIMBA else niat
                     // Tanpa sumur atau sungai di dekatnya, mencuci di rumah.
-                    else -> if (sumberAir(s, milik).isEmpty() && acak.nextBoolean()) Kegiatan.MENCUCI else Kegiatan.MENYAPU
+                    else -> if (sumberAir(s, milik).isEmpty() && !calonJalan(petakDi(i.x, i.y)) && acak.nextBoolean()) {
+                        Kegiatan.MENCUCI
+                    } else Kegiatan.MENYAPU
                 }
                 i.niat = null
                 i.membawaAir = false
@@ -321,6 +329,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             peta.tebang(p)
             pencari.buka(p)
         }
+        // Tidak ada tunggul atau bekas semak di tengah jalan.
+        peta.bersihkan(p)
         jalan.add(p)
         peta.jalanTanah[p] = true
         peta.adaJalanTanah = true
@@ -387,6 +397,9 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         }
         return terdekat
     }
+
+    /** Petak yang sudah atau akan menjadi jalan. */
+    fun calonJalan(p: Int) = p in jalan || rute.values.any { p in it }
 
     private fun petakDi(x: Float, y: Float) = floor(y).toInt() * peta.lebar + floor(x).toInt()
 
