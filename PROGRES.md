@@ -36,7 +36,7 @@ Terakhir diperbarui: 2026-12-24
 - [x] Di jalan: kecepatan normal (tidak seperti berlari); di tanah/rumput: pelan
 
 ## Sedang dikerjakan: air, sumur, dan berenang (permintaan pemilik 2026-12-25 16:57)
-**Cabang:** `air-dan-renang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
+**Cabang:** `air-dan-renang`; langsung ke `main`. **Diambil alih** `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (2026-12-25 17:33, sesi sebelumnya kehabisan token); sesi lain jangan mengerjakan bagian ini.
 - [ ] Perempuan mengambil air di sumber terdekat (sumur atau sungai), di sungai hanya dari tepi tanpa menyeberang
 - [ ] Sumur tradisional beratap sederhana, tanpa batu di pinggir
 - [ ] Semua orang (perempuan, anak, warga, prajurit) berenang di sungai, bukan berjalan
