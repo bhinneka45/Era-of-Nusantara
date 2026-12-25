@@ -16,7 +16,7 @@ Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-14-kehidupan-kota`, ses
 - [x] 15: perempuan dan anak-anak; anak tumbuh jadi warga tiap 4 menit
 - [x] 16: jalan otomatis dari candi dan obor batu
 
-Lulus 91 uji lokal (termasuk warga melanjutkan pekerjaan sesudah pagi); menunggu persetujuan gabung; belum dicoba di HP.
+Lulus 93 uji lokal (termasuk warga, peternak, dan penambang melanjutkan pekerjaan sesudah pagi); menunggu persetujuan gabung; belum dicoba di HP.
 
 **Titipan untuk tahap 14 (permintaan pemilik, 2026-12-24 20:01, dicatat sesi `session_01HjhGdTpkzErcG5YYHCnT59`):** malam hari semua warga pulang ke rumah dan tidak ada yang beraktivitas di luar, kecuali prajurit. Sesi itu tidak mengerjakannya supaya tidak bentrok; hanya memperbaiki gambar pintu kandang di cabang `pintu-malam`.
 
@@ -347,6 +347,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Claude Sonnet 5.6): Permintaan pemilik: warga pemain yang menganggur `DETIK_DIAM` (6 detik) otomatis membantu membangun, lalu mengumpulkan sumber terdekat (`Permainan.bantu`, hanya siang; aktif lewat `bantuOtomatis` dari aplikasi). Di PR #27.
 - **2026-12-25** (Claude Sonnet 5.6): Tahap 14-16 di `tahap-14-kehidupan-kota`: ronda dan tidur (`Permainan.ronda`), `inti/Kota.kt` (perempuan, anak, jalan, obor batu; tidak disimpan, dibuat ulang saat dimuat), tumbuh dewasa tiap `DETIK_TUMBUH`, kokok (`Bunyi.KOKOK`, ESC-50 CC0).
 - **2026-12-24** (Claude Sonnet 5.6): Tahap 13 di `tahap-13-siang-malam`: `Permainan.malam/gelap`, pintu dibuka pagi dan digiring masuk malam (`jagaKandang`), `Warga.asalMuatan`, sprite `gembala_`, `halau_`, `bawa_telur/daging`. Jam tetap berjalan saat diam (bingkai 200 ms). Jam tidak disimpan terpisah: ikut `waktu`.
 - **2026-12-24** (Antigravity): Menata ulang `README.md`, membuat website resmi di `situs/` (penjelasan lengkap gim, perbandingan kerajaan interaktif, ensiklopedia 9 bangunan dengan sprite asli, tombol unduh APK & catatan rilis langsung dari GitHub Releases), serta menambahkan `.github/workflows/pages.yml` untuk deploy otomatis ke GitHub Pages.

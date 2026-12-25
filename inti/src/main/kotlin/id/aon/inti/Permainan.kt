@@ -158,6 +158,8 @@ class Warga(var x: Float, var y: Float, val prajurit: Boolean = false, val pihak
     var meronda = false
         internal set
     internal var pulangTidur = false
+    /** Lama menganggur, untuk bantuan otomatis. */
+    internal var lamaDiam = 0f
     internal val singgahan = ArrayDeque<Obor>()
     /** Hari ketika pemain memberi perintah di malam hari: malam itu tidak tidur. */
     internal var begadang = -1
@@ -243,6 +245,8 @@ class Permainan(
     val pilihan: Int = 0,
     cerdas: Boolean = false,
     kesulitan: Kesulitan = Kesulitan.SEDANG,
+    /** Warga pemain yang menganggur ikut membangun, atau mengumpulkan sumber terdekat. */
+    private val bantuOtomatis: Boolean = false,
 ) {
     /** Tingkat lawan komputer; ikut dari simpanan saat dipulihkan. */
     var kesulitan = kesulitan
@@ -1015,6 +1019,39 @@ class Permainan(
         }
     }
 
+    /**
+     * Warga yang menganggur beberapa saat membantu bangunan belum jadi yang terdekat; bila tidak
+     * ada, mengumpulkan sumber daya terdekat. Jeda memberi pemain waktu memberi perintah sendiri.
+     */
+    private fun bantu(detik: Float) {
+        if (malam) return
+        for (w in saya.unit) {
+            val diam = !w.prajurit && w.tugas == null && w.proyek == null && w.ladang == null &&
+                w.urusPintu == null && w.jalur.isEmpty() && !w.bertempur && !w.meronda && !w.tidur
+            if (!diam) { w.lamaDiam = 0f; continue }
+            w.lamaDiam += detik
+            if (w.lamaDiam < DETIK_DIAM) continue
+            w.lamaDiam = 0f
+            val proyek = saya.gedung.filter { !it.selesai && !it.runtuh }
+                .sortedBy { hypot(it.x - w.x, it.y - w.y) }
+            if (proyek.any { suruhLanjutkan(listOf(w), it) > 0 }) continue
+            kumpulkanTerdekat(w)
+        }
+    }
+
+    private fun kumpulkanTerdekat(w: Warga) {
+        val wx = floor(w.x).toInt()
+        val wy = floor(w.y).toInt()
+        val dekat = ArrayList<Pair<Int, Int>>()
+        for (y in wy - JARI_BANTU..wy + JARI_BANTU) for (x in wx - JARI_BANTU..wx + JARI_BANTU) {
+            if (x in 0 until peta.lebar && y in 0 until peta.tinggi && peta.sumberDi(x, y) != null) dekat.add(x to y)
+        }
+        dekat.sortBy { (x, y) -> hypot(x + 0.5f - w.x, y + 0.5f - w.y) }
+        for ((x, y) in dekat.take(12)) {
+            if (suruhKumpul(listOf(w), x, y) > 0) return
+        }
+    }
+
     private fun bolehTidur(w: Warga) =
         !w.prajurit && !w.bertempur && waktuTidur && w.begadang != hari
 
@@ -1210,6 +1247,7 @@ class Permainan(
         majukanLatihan(detik)
         majukanIsiUlang(detik)
         majukanKawanan(detik)
+        if (bantuOtomatis) bantu(detik)
         kota.majukan(pihak, detik, malam)
         nyalakanObor()
         if ((waktu / DETIK_TUMBUH).toInt() != dewasaKe) tumbuhDewasa()
@@ -1552,6 +1590,9 @@ class Permainan(
         const val DETIK_SEBELUM_TIDUR = 15f
         /** Selang seorang anak tumbuh menjadi warga. */
         const val DETIK_TUMBUH = 240f
+        /** Lama menganggur sebelum warga membantu sendiri, dan sejauh mana ia mencari sumber. */
+        const val DETIK_DIAM = 6f
+        const val JARI_BANTU = 15
         private const val JANGKAUAN = 1.5f
         private const val JARAK_JAGA = 5f
         private const val JARAK_BANTU = 8f

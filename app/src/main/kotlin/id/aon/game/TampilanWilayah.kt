@@ -62,7 +62,7 @@ class TampilanWilayah(
 ) : View(context) {
     private enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, DUA, TOMBOL, MINIMAP }
 
-    val permainan = Permainan(Sumatera.buat(), pilihan = pilihan, cerdas = true, kesulitan = kesulitan)
+    val permainan = Permainan(Sumatera.buat(), pilihan = pilihan, cerdas = true, kesulitan = kesulitan, bantuOtomatis = true)
     private val peta = permainan.peta
     private val kamera = KameraIso(peta.lebar, peta.tinggi)
     private val rupaSaya = gambar.rupa(permainan.kerajaan.nama)
