@@ -31,6 +31,10 @@ Terakhir diperbarui: 2026-12-24
 **Cabang:** `pembaruan-ringkas`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
 - [x] Bagian pembaruan: tombol saja; bila ada pembaruan tampilkan perubahan build terbaru dan tombol unduh
 
+## Sedang dikerjakan: kecepatan jalan (permintaan pemilik 2026-12-25 16:46)
+**Cabang:** `kecepatan-jalan`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
+- [ ] Di jalan: kecepatan normal (tidak seperti berlari); di tanah/rumput: pelan
+
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
 - **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22, rilis `uji` build 85), menunggu dicoba.
