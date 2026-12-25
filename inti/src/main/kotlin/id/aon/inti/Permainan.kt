@@ -170,6 +170,11 @@ class Warga(var x: Float, var y: Float, val prajurit: Boolean = false, val pihak
     /** Petak tunggul atau bekas semak yang sedang dibersihkan; -1 bila tidak. Tidak disimpan. */
     var bersihkan = -1
         internal set
+    /**
+     * Baru selesai dilatih dan belum pernah diberi perintah: di malam hari tetap tampak di sekitar
+     * candi, tidak pulang tidur, supaya pemain tahu ia belum diberi kerja. Tidak disimpan.
+     */
+    internal var baru = false
     /** Lama menganggur, untuk bantuan otomatis. */
     internal var lamaDiam = 0f
     /** Petak yang masih akan didatangi saat meronda. */
@@ -630,6 +635,7 @@ class Permainan(
     }
 
     private fun Warga.berhenti() {
+        baru = false
         bangunkan()
         urusPintu = null
         tugas = null
@@ -664,7 +670,7 @@ class Permainan(
             .filter { !it.prajurit && it.proyek == null && !it.bertempur &&
                 (!otomatis || !it.tidur && it.urusPintu == null && !(it.tugas == null && it.berjalan && !it.meronda)) && pencari.nomorDaratan(petak(it)) == daratan }
             .sortedWith(
-                compareBy<Warga>({ if (it.ladang === b) 0 else if (it.tugas == null) 1 else 2 })
+                compareBy<Warga>({ it.baru }, { if (it.ladang === b) 0 else if (it.tugas == null) 1 else 2 })
                     .thenBy { hypot(it.x - b.x, it.y - b.y) },
             )
         val w = regu.firstOrNull { it.urusPintu === b } ?: calon.firstOrNull() ?: return false
@@ -673,6 +679,7 @@ class Permainan(
         w.meronda = false
         w.pulangTidur = false
         w.singgahan.clear()
+        w.baru = false
         w.urusPintu = b
         w.inginBuka = k.pintu != Pintu.TERBUKA
         w.bekerja = false
@@ -934,7 +941,9 @@ class Permainan(
             b.lamaLatih = minOf(l.lama, b.lamaLatih + detik)
             if (b.lamaLatih < l.lama) continue
             val t = petakKeluar(b) ?: continue // terkepung: tunggu
-            s.unit.add(Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l == Latihan.PRAJURIT, s.nomor))
+            val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l == Latihan.PRAJURIT, s.nomor)
+            w.baru = s.nomor == PEMAIN && !w.prajurit
+            s.unit.add(w)
             b.antrean--
             b.lamaLatih = 0f
             catat(Bunyi.UNIT_JADI, b.x.toFloat(), b.y.toFloat(), s.nomor)
@@ -1227,7 +1236,7 @@ class Permainan(
     }
 
     private fun usaiBekerja(w: Warga) =
-        !w.prajurit && !w.bertempur && malam && w.begadang != hari
+        !w.prajurit && !w.baru && !w.bertempur && malam && w.begadang != hari
 
     /** Antar muatan ke candi atau lumbung. false bila sudah disetor atau tidak bisa dicapai. */
     private fun setorMalam(w: Warga, detik: Float): Boolean {

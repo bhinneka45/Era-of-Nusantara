@@ -249,6 +249,18 @@ class PagarTest {
         assertTrue(p.warga.none { it.tidur || it.meronda })
     }
 
+    @Test fun wargaBaruDilatihDiMalamHariTetapDiLuar() {
+        val p = Permainan(Sumatera.buat(), modalMakanan = 500)
+        sampai(p, Permainan.DETIK_SIANG + 5f)
+        val lama = p.warga.toSet()
+        assertTrue(p.latih(p.bangunan.first()))
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        val w = p.warga.single { it !in lama }
+        assertTrue(!w.tidur && !w.meronda, "warga baru ikut pulang")
+        assertTrue(hypot(w.x - p.candi.x, w.y - p.candi.y) < 5f, "warga baru menjauhi candi")
+        assertTrue(lama.all { it.tidur })
+    }
+
     @Test fun kokokBerbunyiSekaliTiapPagi() {
         val p = Permainan(Sumatera.buat())
         var kokok = 0
