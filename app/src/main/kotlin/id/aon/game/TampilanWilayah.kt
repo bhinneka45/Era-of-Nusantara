@@ -410,6 +410,7 @@ class TampilanWilayah(
         rencana = null
         pilihKandang = false
         gedungPilihan = null
+        tunggulPilihan = null
     }
 
     private fun petakDi(x: Float, y: Float) =
@@ -453,7 +454,21 @@ class TampilanWilayah(
         return true
     }
 
+    /** Tunggul atau bekas semak yang diketuk, menunggu pilihan "Bersihkan" atau "Biarkan". */
+    private var tunggulPilihan: Pair<Int, Int>? = null
+
+    private fun pilihTunggul(x: Float, y: Float): Boolean {
+        val (px, py) = petakDi(x, y)
+        val jenis = peta.tunasDi(px, py) ?: return false
+        if (peta.adaBangunan(px, py) || permainan.warga.none { it.terpilih && !it.prajurit }) return false
+        tunggulPilihan = px to py
+        gedungPilihan = null
+        pesan = "${if (jenis == Sumber.KAYU) "Tunggul pohon" else "Bekas semak"}: bersihkan atau biarkan?"
+        return true
+    }
+
     private fun ketuk(x: Float, y: Float) {
+        tunggulPilihan = null
         if (rencana != null) {
             val (px, py) = petakDi(x, y)
             rencanaX = px; rencanaY = py
@@ -474,7 +489,7 @@ class TampilanWilayah(
         if (serangDi(x, y)) return
         val b = gedungKena(x, y)
         if (b == null) {
-            jalan(x, y)
+            if (!pilihTunggul(x, y)) jalan(x, y)
         } else if ((!b.selesai || b.rusak) && permainan.lanjutkanBangun(b) > 0) {
             pesan = "${if (b.selesai) "Memperbaiki" else "Melanjutkan"} ${b.jenis.nama.lowercase()}"
         } else if (!garap(b)) {
@@ -600,6 +615,23 @@ class TampilanWilayah(
             ) { letakkan() },
             Aksi("Urung", "tidak jadi", true) { rencana = null; pesan = "Batal membangun" },
         )
+        val tunggul = tunggulPilihan
+        if (tunggul != null) {
+            val (tx, ty) = tunggul
+            if (peta.tunasDi(tx, ty) != null) return listOf(
+                Aksi("Bersihkan", "tidak tumbuh lagi", true) {
+                    tunggulPilihan = null
+                    val n = permainan.suruhBersihkan(tx, ty)
+                    pesan = if (n > 0) "$n warga membersihkan" else "Tidak bisa dicapai"
+                },
+                Aksi("Biarkan", "warga ke sana", true) {
+                    tunggulPilihan = null
+                    val n = permainan.perintahkan(tx + 0.5f, ty + 0.5f)
+                    if (n > 0) pesan = "$n orang berjalan"
+                },
+            )
+            tunggulPilihan = null
+        }
         val b = gedungPilihan
         val l = b?.latihan
         if (b != null && b.kawanan != null) {
@@ -1267,7 +1299,12 @@ class TampilanWilayah(
             w.membangun && w.ladang?.kosong == true ->
                 (if (w.ladang?.jenis?.ternak != null) r.petik else r.tambang)[kerja][w.arah]
             w.membangun -> r.bangun[kerja][w.arah]
-            w.bekerja -> when (w.tugas) {
+            w.bekerja -> when (
+                if (w.bersihkan < 0) w.tugas
+                else peta.tunasDi(w.bersihkan % peta.lebar, w.bersihkan / peta.lebar)?.let {
+                    if (it == Sumber.KAYU) Sumber.KAYU else Sumber.MAKANAN
+                }
+            ) {
                 Sumber.KAYU -> r.tebang
                 Sumber.MAKANAN -> r.petik
                 else -> r.tambang

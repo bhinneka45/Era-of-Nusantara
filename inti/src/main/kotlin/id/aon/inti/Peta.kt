@@ -35,6 +35,13 @@ class Peta(
     /** Jenis yang sedang tumbuh di petak itu, atau null. */
     fun tunasDi(x: Int, y: Int): Sumber? =
         if (x in 0 until lebar && y in 0 until tinggi) tunas[y * lebar + x]?.first else null
+    /** Tunggul dan bekas semak yang sudah dibersihkan warga: tidak tumbuh lagi. */
+    private val dibersihkan = LinkedHashSet<Int>()
+
+    internal fun bersihkan(p: Int) {
+        if (tunas.remove(p) != null) dibersihkan.add(p)
+    }
+
     private val tertutup = BooleanArray(lebar * tinggi)
     /** Petak jalan tanah: langkah di atasnya lebih cepat. */
     internal val jalanTanah = BooleanArray(lebar * tinggi)
@@ -191,9 +198,11 @@ class Peta(
     internal fun perubahan(): List<Pair<Int, Int>> = sisa.map { it.key to it.value }
 
     /** Pasangan (petak, sisa detik) tunas, untuk disimpan. */
-    internal fun waktuTunas(): List<Pair<Int, Float>> = tunas.map { it.key to it.value.second }
+    internal fun waktuTunas(): List<Pair<Int, Float>> =
+        tunas.map { it.key to it.value.second } + dibersihkan.map { it to -1f }  // -1 = sudah dibersihkan
 
     internal fun aturWaktuTunas(p: Int, detik: Float) {
+        if (detik < 0f) return bersihkan(p)
         val t = tunas[p] ?: return
         tunas[p] = t.first to detik
     }

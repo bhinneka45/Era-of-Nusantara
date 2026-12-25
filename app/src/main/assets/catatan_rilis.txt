@@ -1,6 +1,8 @@
 YANG BARU
 
 25 Desember 2026
+- Warga menganggur baru membantu sendiri setelah sekitar 1 menit.
+- Tunggul pohon dan bekas semak bisa dibersihkan: pilih warga, ketuk tunggulnya, lalu "Bersihkan". Yang dibersihkan tidak tumbuh lagi.
 - Perempuan mengambil air di sumur atau sungai terdekat, dari tepinya tanpa menyeberang.
 - Sumur kini sumur kayu tradisional beratap rumbia.
 - Di sungai semua orang berenang; jalan berhenti di tepi sungai.
