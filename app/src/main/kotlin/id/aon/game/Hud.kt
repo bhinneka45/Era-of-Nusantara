@@ -63,9 +63,12 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         Gaya.panel(c, lukis.cat, adu, 9 * dp, dp)
         val sisi = lebar / 2 - 40 * dp
         pihak(c, isi.kita, isi.zamanKita, isi.kekuatanKita, adu.left + 9 * dp, Paint.Align.LEFT, Gaya.KITA, sisi)
-        pihak(c, isi.lawan, isi.zamanLawan, isi.kekuatanLawan, adu.right - 9 * dp, Paint.Align.RIGHT, Gaya.LAWAN, sisi)
+        // Sandbox tidak punya lawan: sisi kanan dan perbandingan kekuatan tidak digambar.
+        val adaLawan = isi.lawan.isNotEmpty()
+        if (adaLawan) pihak(c, isi.lawan, isi.zamanLawan, isi.kekuatanLawan, adu.right - 9 * dp, Paint.Align.RIGHT, Gaya.LAWAN, sisi)
         tulis(c, isi.waktu, adu.centerX(), adu.top + 22 * dp, 16f, Gaya.EMAS, Paint.Align.CENTER, 72 * dp, true)
         tulis(c, isi.paruhHari, adu.centerX(), adu.top + 33 * dp, 9f, Gaya.REDUP, Paint.Align.CENTER, 72 * dp)
+        if (!adaLawan) return
         // Perbandingan kekuatan: biru milik kita, merah lawan.
         val jumlah = (isi.kekuatanKita + isi.kekuatanLawan).coerceAtLeast(1)
         val a = adu.left + 9 * dp

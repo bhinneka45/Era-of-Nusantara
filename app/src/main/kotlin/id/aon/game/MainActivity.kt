@@ -159,9 +159,10 @@ class MainActivity : Activity() {
 
     private fun pilihKesulitan(pilihan: Int) {
         val panel = Panel(this, "Tingkat kesulitan")
-        for (tingkat in arrayOf(Kesulitan.MUDAH, Kesulitan.SEDANG, Kesulitan.SULIT)) {
-            val menit = (tingkat.seranganPertama / 60).toInt()
-            panel.tombol("${tingkat.nama} · serangan pertama setelah $menit menit") {
+        for (tingkat in Kesulitan.values().sortedByDescending { it.tanpaMusuh }) {
+            val ket = if (tingkat.tanpaMusuh) "tanpa musuh, bebas membangun"
+            else "serangan pertama setelah ${(tingkat.seranganPertama / 60).toInt()} menit"
+            panel.tombol("${tingkat.nama} · $ket") {
                 panel.tutup()
                 simpanan.hapus()
                 bukaWilayah(buatWilayah(pilihan, tingkat).also { wilayah = it })

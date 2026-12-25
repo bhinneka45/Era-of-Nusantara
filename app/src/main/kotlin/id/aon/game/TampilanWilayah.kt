@@ -432,6 +432,7 @@ class TampilanWilayah(
 
     /** Perintah serang bila (x, y) kena lawan. false bila di situ tidak ada lawan. */
     private fun serangDi(x: Float, y: Float): Boolean {
+        if (permainan.kesulitan.tanpaMusuh) return false
         val nama = permainan.kerajaanLawan.nama
         val w = musuhDi(x, y)
         val b = if (w == null) gedungKena(x, y, permainan::bangunanMusuhDi) else null
@@ -1321,7 +1322,8 @@ class TampilanWilayah(
             Hud.Isi(
                 stok, lamaMain(permainan.waktu), if (permainan.malam) "malam" else "siang",
                 permainan.kerajaan.nama, permainan.zaman.nama, permainan.kekuatan(PEMAIN),
-                permainan.kerajaanLawan.nama, permainan.zamanLawan.nama, permainan.kekuatan(MUSUH),
+                if (permainan.kesulitan.tanpaMusuh) "" else permainan.kerajaanLawan.nama,
+                permainan.zamanLawan.nama, permainan.kekuatan(MUSUH),
             ),
         )
         // Pesan memudar sesudah beberapa detik, kecuali selagi menaruh bangunan.

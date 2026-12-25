@@ -268,6 +268,11 @@ class Permainan(
     private val saya = pihak[PEMAIN]
     private val dia = pihak[MUSUH]
     private val komputer = if (cerdas) Komputer(this) else null
+    /** Kota yang berpenduduk; di sandbox kota tetangga kosong. */
+    private val berpenghuni get() = if (kesulitan.tanpaMusuh) listOf(saya) else pihak
+
+    /** Kecepatan kerja menurut zaman; komputer di tingkat tinggi lebih cepat lagi. */
+    private fun lajuKerja(s: Pihak) = s.zaman.lajuKerja * if (s.nomor == MUSUH) kesulitan.lajuKerja else 1f
 
     init {
         for (s in pihak) {
@@ -280,7 +285,11 @@ class Permainan(
             }
             // Tanpa komputer, lawan sudah punya penjaga sejak awal (untuk latihan dan uji).
             val penjaga = s.nomor == MUSUH && !cerdas
-            val banyak = if (penjaga) WARGA_LAWAN + PRAJURIT_LAWAN else jumlahWarga
+            val banyak = when {
+                s.nomor == MUSUH && kesulitan.tanpaMusuh -> 0
+                penjaga -> WARGA_LAWAN + PRAJURIT_LAWAN
+                else -> jumlahWarga
+            }
             val x = s.kerajaan.x.toInt()
             val y = s.kerajaan.y.toInt() + 2
             pencari.tujuanSekitar(x, y, pencari.nomorDaratan(y * peta.lebar + x), banyak).forEachIndexed { i, t ->
@@ -802,7 +811,7 @@ class Permainan(
 
     /** Suruh warga terpilih menyerang bangunan lawan. */
     fun serang(sasaran: Bangunan): Int =
-        if (sasaran.pihak == PEMAIN || sasaran.runtuh) 0
+        if (sasaran.pihak == PEMAIN || sasaran.runtuh || kesulitan.tanpaMusuh) 0
         else suruhSerang(saya.unit.filter { it.terpilih }, null, sasaran)
 
     internal fun suruhSerang(regu: List<Warga>, unit: Warga?, gedung: Bangunan?): Int {
@@ -842,7 +851,7 @@ class Permainan(
         for (s in pihak) for (b in s.gedung) {
             val l = b.latihan ?: continue
             if (b.antrean == 0 || b.runtuh) continue
-            b.lamaLatih = minOf(l.lama, b.lamaLatih + detik)
+            b.lamaLatih = minOf(l.lama, b.lamaLatih + detik * if (s.nomor == MUSUH) kesulitan.lajuKerja else 1f)
             if (b.lamaLatih < l.lama) continue
             val t = petakKeluar(b) ?: continue // terkepung: tunggu
             s.unit.add(Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l == Latihan.PRAJURIT, s.nomor))
@@ -1024,7 +1033,7 @@ class Permainan(
         }
         w.membangun = true
         w.arah = arahKe(b.x + 0.5f - w.x, b.y + 0.5f - w.y)
-        val kerja = detik * pihak[w.pihak].zaman.lajuKerja
+        val kerja = detik * lajuKerja(pihak[w.pihak])
         val tadi = w.lamaKerja
         w.lamaKerja += kerja
         ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
@@ -1213,7 +1222,7 @@ class Permainan(
         w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
         val sebelum = (w.lamaKerja / DETIK_PER_SATUAN).toInt()
         val tadi = w.lamaKerja
-        w.lamaKerja += detik * pihak[w.pihak].zaman.lajuKerja
+        w.lamaKerja += detik * lajuKerja(pihak[w.pihak])
         ketukan(w, tadi, DETIK_PER_SATUAN, when (jenis) {
             Sumber.KAYU -> Bunyi.TEBANG
             Sumber.MAKANAN -> Bunyi.PETIK
@@ -1241,7 +1250,7 @@ class Permainan(
         val per = DETIK_PER_SATUAN / b.jenis.panen
         val sebelum = (w.lamaKerja / per).toInt()
         val tadi = w.lamaKerja
-        w.lamaKerja += detik * pihak[w.pihak].zaman.lajuKerja
+        w.lamaKerja += detik * lajuKerja(pihak[w.pihak])
         ketukan(w, tadi, per, bunyiLadang(b))
         if ((w.lamaKerja / per).toInt() > sebelum) {
             w.jenisMuatan = Sumber.MAKANAN
@@ -1304,7 +1313,7 @@ class Permainan(
         majukanIsiUlang(detik)
         majukanKawanan(detik)
         if (bantuOtomatis) bantu(detik)
-        kota.majukan(pihak, detik, malam)
+        kota.majukan(berpenghuni, detik, malam)
         nyalakanObor()
         if ((waktu / DETIK_TUMBUH).toInt() != dewasaKe) tumbuhDewasa()
         majukanZaman(detik)
@@ -1594,10 +1603,10 @@ class Permainan(
         for (b in semua) if (!b.runtuh) tempati(b)
         pencari.hitungDaratan()
         waktu = lama
-        kota.seketika(pihak)
         hasil = pemenang.takeIf { it >= 0 }
         kesulitan = Kesulitan.values().firstOrNull { it.kode == gelombang / KODE_KESULITAN } ?: Kesulitan.SEDANG
         komputer?.besarGelombang = gelombang % KODE_KESULITAN
+        kota.seketika(berpenghuni)
     }
 
     /** Petak sumber [jenis] terdekat dari candi [s] yang bisa didatangi; dipakai komputer. */

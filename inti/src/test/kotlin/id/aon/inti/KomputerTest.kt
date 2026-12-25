@@ -69,9 +69,17 @@ class KomputerTest {
     }
 
     @Test fun makinSulitMakinCepatMenyerang() {
-        val waktu = listOf(Kesulitan.SULIT, Kesulitan.SEDANG, Kesulitan.MUDAH).map { it to saatDiserang(it) }
+        val waktu = listOf(Kesulitan.SANGAT_SULIT, Kesulitan.SULIT, Kesulitan.SEDANG, Kesulitan.MUDAH).map { it to saatDiserang(it) }
         for ((k, w) in waktu) assertTrue(w >= k.seranganPertama && w < 1500f, "${k.nama} menyerang pada $w")
-        assertTrue(waktu[0].second < waktu[1].second && waktu[1].second < waktu[2].second, "$waktu")
+        assertTrue(waktu.zipWithNext().all { (a, b) -> a.second < b.second }, "$waktu")
+    }
+
+    @Test fun sandboxTanpaMusuh() {
+        val p = tingkat(Kesulitan.SANDBOX)
+        maju(p, 900)
+        assertTrue(p.musuh.isEmpty() && p.diserang <= 0f && p.hasil == null)
+        assertTrue(p.insan.all { it.pihak == PEMAIN })
+        assertEquals(0, p.serang(p.bangunanMusuh.first()))
     }
 
     @Test fun kesulitanIkutTersimpan() {

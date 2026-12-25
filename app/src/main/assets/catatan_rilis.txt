@@ -1,6 +1,8 @@
 YANG BARU
 
 25 Desember 2026
+- Tingkat baru Sandbox: tanpa musuh, bebas membangun.
+- Tingkat baru Sangat Sulit: lawan jauh lebih agresif dan cepat berkembang.
 - Jalan kini bertekstur tanah berkerikil dan batu kali, dengan rumput di tepinya.
 - Warga memilih lewat jalan bila lebih cepat sampai, dan berjalan jauh lebih cepat di atasnya.
 - Obor kini hanya di persimpangan jalan dan depan bangunan, tidak di tengah jalan.

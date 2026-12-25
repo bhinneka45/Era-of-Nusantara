@@ -22,10 +22,18 @@ enum class Kesulitan(
     val bonusModal: Int,
     val saatKedatuan: Float,
     val saatKemaharajaan: Float,
+    /** Pengali kecepatan komputer mengumpulkan, membangun, dan melatih. */
+    val lajuKerja: Float = 1f,
+    /** Tambahan besar gelombang sesudah tiap serangan. */
+    val tambahGelombang: Int = 2,
+    /** Sandbox: tidak ada unit lawan sama sekali. */
+    val tanpaMusuh: Boolean = false,
 ) {
     MUDAH(1, "Mudah", 720f, 3, 6, 9, 2, 1, 2f, 0, 780f, 1500f),
     SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 1f, 0, 480f, 900f),
     SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 0.5f, 150, 360f, 720f),
+    SANGAT_SULIT(3, "Sangat Sulit", 180f, 6, 24, 20, 6, 4, 0.25f, 600, 200f, 450f, lajuKerja = 1.7f, tambahGelombang = 4),
+    SANDBOX(4, "Sandbox", Float.MAX_VALUE, 0, 0, 0, 0, 0, 1f, 0, Float.MAX_VALUE, Float.MAX_VALUE, tanpaMusuh = true),
 }
 
 /**
@@ -41,6 +49,7 @@ internal class Komputer(private val permainan: Permainan) {
     private val s get() = permainan.pihak[MUSUH]
 
     fun pikir(detik: Float) {
+        if (tingkat.tanpaMusuh) return
         jeda -= detik
         if (jeda > 0f) return
         jeda = tingkat.jedaPikir
@@ -146,7 +155,7 @@ internal class Komputer(private val permainan: Permainan) {
         val siaga = s.unit.filter { it.prajurit && !it.menyerbu }
         if (permainan.waktu >= tingkat.seranganPertama && siaga.size >= besarGelombang) {
             siaga.forEach { it.menyerbu = true }
-            besarGelombang = minOf(tingkat.gelombangTerbesar, besarGelombang + 2)
+            besarGelombang = minOf(tingkat.gelombangTerbesar, besarGelombang + tingkat.tambahGelombang)
         }
         for (w in s.unit) {
             if (!w.menyerbu || w.incaran != null || w.incaranGedung != null) continue
