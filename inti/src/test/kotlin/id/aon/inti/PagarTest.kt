@@ -287,8 +287,8 @@ class PagarTest {
             maxOf(kotlin.math.abs(dewasa.x - p.candi.x), kotlin.math.abs(dewasa.y - p.candi.y)) <= p.candi.jenis.setengah + 4,
             "berdiri di depan candi",
         )
-        // Masuk malam berikutnya: tetap tidak meronda atau pulang tidur sebelum diberi pekerjaan.
-        sampai(p, 720f)
+        // Masuk malam berikutnya (630..719): tetap tidak meronda atau pulang tidur sebelum diberi pekerjaan.
+        sampai(p, 700f)
         assertTrue(p.malam && !dewasa.meronda && !dewasa.tidur, "tidak pulang saat malam sebelum diberi kerja")
     }
 
