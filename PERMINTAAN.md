@@ -85,3 +85,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
 - Bila cocok, terapkan "6 lapis aplikasi dari nol": file aturan, uji, database (di sini: simpan game), environment variable, deploy, monitoring.
 | 2026-12-25 | Cek PR #26 dan #27 lalu gabungkan; semua pekerja (ternak, tambang, lainnya) lanjut bekerja setelah siang; jalan tidak dobel, ambil rute terdekat, boleh menebang sepetak pohon, tidak terputus (dibangun ulang bila tertimpa bangunan). Langsung ke `main` tanpa konfirmasi | Di `main` (cabang `jalan-rapi`), menunggu dicoba |
+| 2026-12-25 | Laporan tes: seluruh aspek oke. Revisi: obor jangan di tengah jalan, taruh di persimpangan dan depan bangunan; tambah beberapa sumur untuk perempuan mencuci dan mengambil air, boleh juga di sungai (bukan laut) | Dikerjakan di cabang `obor-sumur` |

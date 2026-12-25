@@ -10,6 +10,13 @@ Terakhir diperbarui: 2026-12-24
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
+## Sedang dikerjakan: obor dan sumur (permintaan pemilik 2026-12-25)
+**Cabang:** `obor-sumur`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
+- [ ] Obor hanya di persimpangan jalan dan di depan bangunan, tidak di tengah jalan
+- [ ] Beberapa sumur; perempuan mencuci dan mengambil air di sumur atau sungai (bukan laut)
+
+Pemilik melaporkan 2026-12-25: seluruh aspek sampai build ini sudah dicoba di HP dan oke.
+
 ## Perbaikan senja (permintaan pemilik 2026-12-25)
 **Cabang:** `perbaikan-senja`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [x] Warga tidak mematung saat malam tiba
