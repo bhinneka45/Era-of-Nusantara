@@ -2,6 +2,15 @@
 
 Terakhir diperbarui: 2026-12-24
 
+## Sedang dikerjakan: jalan bersih, cuci, gembala, dan hasil ternak (permintaan pemilik 2026-12-25 18:29)
+**Cabang:** `jalan-bersih-gembala`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
+- [ ] Tunggul dan tanaman di jalan hilang sendiri
+- [ ] Perempuan mencuci di tanah atau rumput, bukan di jalan
+- [ ] Gembala mendatangi ternak dan menggiringnya sampai masuk kandang
+- [ ] Total hasil kandang lebih banyak: ayam +20%, domba +35%, kerbau +50% (pilihan pemilik)
+
+Pemilik melaporkan 2026-12-25: bersihkan tunggul sudah dicoba di HP dan oke.
+
 ## Di `main`: jeda warga menganggur dan bersihkan tunggul (permintaan pemilik 2026-12-25 18:03)
 **Cabang:** `bersihkan-tunggul`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`; langsung ke `main`.
 - [x] Warga menganggur baru membantu sendiri setelah sekitar 1 menit
