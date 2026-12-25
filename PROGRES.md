@@ -2,6 +2,11 @@
 
 Terakhir diperbarui: 2026-12-24
 
+## Sedang dikerjakan: jeda warga menganggur dan bersihkan tunggul (permintaan pemilik 2026-12-25 18:03)
+**Cabang:** `bersihkan-tunggul`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`; langsung ke `main`.
+- [ ] Warga menganggur baru membantu sendiri setelah sekitar 1 menit
+- [ ] Pemain bisa menyuruh warga membersihkan tunggul pohon dan bekas semak buah; yang dibersihkan tidak tumbuh lagi
+
 ## Di `main`: tampilan jalan dan jalan cepat (permintaan pemilik 2026-12-25)
 **Cabang:** `obor-sumur` (PR #29). **Diambil alih** `session_01LWUWLYgSe3X1puSGNN3BBs` atas permintaan pemilik (2026-12-25 12:45); sesi lain jangan mengerjakan bagian ini.
 - [x] Jalan bertekstur, realistis sesuai zaman, menyatu dengan lingkungan
