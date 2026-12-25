@@ -67,6 +67,9 @@ class Gambar(private val aset: AssetManager) {
             }
         }
 
+    /** Tekstur tanah berbatu yang bisa diulang, untuk badan jalan. */
+    val teksturJalan = muat("tekstur_jalan")
+
     operator fun get(nama: String) = sprite.getValue(nama)
 
     // Animasi disusun sekali di awal, supaya tidak merangkai nama berkas tiap bingkai.

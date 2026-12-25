@@ -1747,8 +1747,36 @@ def nusantara():
     kanvas.save(f'{KELUAR}/nusantara.png', optimize=True)
 
 
+def tekstur_jalan(sisi=256):
+    """Tanah padat berbatu kali yang bisa diulang. Batu digepengkan 2:1 mengikuti sudut pandang."""
+    acak = np.random.default_rng(41)
+    yy, xx = np.mgrid[0:sisi, 0:sisi]
+    warna = np.zeros((sisi, sisi, 3)) + (163, 131, 89)
+
+    def bercak(x, y, rx, ry, w, pekat):
+        # Jarak dibungkus supaya tepi kiri-kanan dan atas-bawah menyambung.
+        dx = (xx - x + sisi / 2) % sisi - sisi / 2
+        dy = (yy - y + sisi / 2) % sisi - sisi / 2
+        a = np.clip((1.15 - np.hypot(dx / rx, dy / ry)) * 3, 0, 1)[..., None] * pekat
+        warna[:] = warna * (1 - a) + np.array(w) * a
+
+    for _ in range(90):
+        r = acak.uniform(9, 24)
+        w = ((140, 108, 72), (184, 154, 108), (128, 104, 70))[acak.integers(3)]
+        bercak(*acak.uniform(0, sisi, 2), r, r * 0.5, w, 0.4)
+    for _ in range(110):
+        x, y = acak.uniform(0, sisi, 2)
+        r = acak.uniform(3.5, 7.5)
+        w = np.array(((150, 138, 118), (170, 150, 122), (132, 118, 98))[acak.integers(3)])
+        bercak(x + 1.5, y + 2, r, r * 0.55, (88, 66, 42), 0.75)
+        bercak(x, y, r, r * 0.55, w, 0.95)
+        bercak(x - r * 0.2, y - r * 0.18, r * 0.5, r * 0.22, w + 38, 0.8)
+    warna += acak.normal(0, 9, (sisi, sisi, 1))
+    Image.fromarray(np.clip(warna, 0, 255).astype(np.uint8), 'RGB').save(os.path.join(KELUAR, 'tekstur_jalan.png'))
+
 def main():
     os.makedirs(KELUAR, exist_ok=True)
+    tekstur_jalan()
     for kerajaan in PAKAIAN:
         for arah in range(8):
             for fase in range(JALAN + 1):

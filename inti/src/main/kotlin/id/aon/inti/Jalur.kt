@@ -18,7 +18,20 @@ class Jalur(private val peta: Peta) {
     private var kunci = FloatArray(1024)
     private var isi = 0
 
+    /** Petak berjalan: di sini orang lebih cepat, jadi rute lewat jalan lebih murah. */
+    private val diJalan = BooleanArray(n)
+    private var adaJalan = false
+
     init { hitungDaratan() }
+
+    fun aturJalan(jalan: Set<Int>) {
+        diJalan.fill(false)
+        for (p in jalan) diJalan[p] = true
+        adaJalan = jalan.isNotEmpty()
+    }
+
+    /** Pengali kecepatan melangkah di petak ini. */
+    fun percepatan(petak: Int) = if (diJalan[petak]) CEPAT_JALAN else 1f
 
     /** Hitung ulang daratan, mis. setelah bangunan baru menutup petak. */
     fun hitungDaratan() {
@@ -125,6 +138,8 @@ class Jalur(private val peta: Peta) {
         pencarian++
         isi = 0
         cap[awal] = pencarian
+        // Perkiraan sisa tidak boleh melebihi biaya termurah, supaya rute memutar lewat jalan ikut dinilai.
+        val termurah = if (adaJalan) 1f / CEPAT_JALAN else 1f
         biaya[awal] = 0f
         asal[awal] = -1
         masukkan(awal, 0f)
@@ -132,14 +147,14 @@ class Jalur(private val peta: Peta) {
             val p = ambil()
             if (p == tujuan) break
             tetangga(p) { t, jarak ->
-                val baru = biaya[p] + jarak
+                val baru = biaya[p] + jarak / percepatan(t)
                 if (cap[t] != pencarian || baru < biaya[t]) {
                     cap[t] = pencarian
                     biaya[t] = baru
                     asal[t] = p
                     val dx = abs(t % peta.lebar - tujuan % peta.lebar)
                     val dy = abs(t / peta.lebar - tujuan / peta.lebar)
-                    masukkan(t, baru + maxOf(dx, dy) + 0.414f * minOf(dx, dy))
+                    masukkan(t, baru + (maxOf(dx, dy) + 0.414f * minOf(dx, dy)) * termurah)
                 }
             }
         }
@@ -147,7 +162,10 @@ class Jalur(private val peta: Peta) {
             .takeWhile { it != awal }.toList().asReversed()
     }
 
-    private companion object {
-        val ARAH = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)
+    companion object {
+        /** Berjalan di jalan sekian kali lebih cepat daripada di tanah. */
+        const val CEPAT_JALAN = 1.7f
+
+        private val ARAH = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)
     }
 }

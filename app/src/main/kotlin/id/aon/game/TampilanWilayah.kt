@@ -137,7 +137,6 @@ class TampilanWilayah(
 
     // Permainan dimajukan seirama layar (vsync), bukan saat menggambar.
     private var berputar = false
-    private val catJalan = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val catCahaya = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = RadialGradient(0f, 0f, 1f, Color.argb(255, 255, 170, 60), Color.argb(0, 255, 140, 40), Shader.TileMode.CLAMP)
     }
@@ -839,6 +838,7 @@ class TampilanWilayah(
         val sk = kamera.skala
         val zoom = sk * 2 / Gambar.PETAK // dari piksel gambar ke layar
         // Masih ada potongan tanah yang belum dibuat: lanjutkan di bingkai berikutnya.
+        tanah.aturJalan(permainan.jalanTanah)
         if (tanah.gambar(c, kamera)) postInvalidateOnAnimation()
 
         // Rentang diagonal (x+y) dan selisih (x-y) yang terlihat, dengan ruang untuk benda tinggi.
@@ -868,8 +868,6 @@ class TampilanWilayah(
             }
         }
         riak.gambar(c)
-
-        gambarJalan(c)
 
         // Ladang rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
         val semuaGedung = permainan.bangunan + permainan.bangunanMusuh
@@ -1075,42 +1073,6 @@ class TampilanWilayah(
         }
     }
 
-    /** Jalan tanah yang menghubungkan bangunan dengan candi. */
-    private fun gambarJalan(c: Canvas) {
-        val jalan = permainan.jalanTanah
-        if (jalan.isEmpty()) return
-        val sk = kamera.skala
-        val gedung = semuaGedungBerdiri()
-        fun ada(x: Int, y: Int) = x >= 0 && y >= 0 && x < peta.lebar && y < peta.tinggi && y * peta.lebar + x in jalan &&
-            gedung.none { abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }
-        fun sx(x: Int, y: Int) = kamera.keLayarX(x + 0.5f, y + 0.5f)
-        fun sy(x: Int, y: Int) = kamera.keLayarY(x + 0.5f, y + 0.5f)
-        val tampak = jalan.filter {
-            val x = it % peta.lebar
-            val y = it / peta.lebar
-            sx(x, y) > -2 * sk && sx(x, y) < width + 2 * sk && sy(x, y) > -2 * sk && sy(x, y) < height + 2 * sk && ada(x, y)
-        }
-        catJalan.strokeCap = Paint.Cap.ROUND
-        // Tepi gelap dulu, lalu tanah terang di atasnya.
-        for ((warna, lebar) in listOf(Color.rgb(132, 104, 68) to 0.66f, Color.rgb(178, 147, 101) to 0.5f)) {
-            catJalan.color = warna
-            catJalan.strokeWidth = sk * lebar
-            for (t in tampak) {
-                val x = t % peta.lebar
-                val y = t / peta.lebar
-                c.drawPoint(sx(x, y), sy(x, y), catJalan)
-                for ((dx, dy) in ARAH_JALAN) {
-                    if (!ada(x + dx, y + dy)) continue
-                    // Serong hanya bila tidak ada sambungan siku.
-                    if (dx != 0 && dy != 0 && (ada(x + dx, y) || ada(x, y + dy))) continue
-                    c.drawLine(sx(x, y), sy(x, y), sx(x + dx, y + dy), sy(x + dx, y + dy), catJalan)
-                }
-            }
-        }
-    }
-
-    private fun semuaGedungBerdiri() = (permainan.bangunan + permainan.bangunanMusuh).filter { !it.runtuh }
-
     /** Api obor batu dan obor peronda, digambar sesudah gelap supaya menyala. */
     private fun gambarApi(c: Canvas) {
         val sk = kamera.skala
@@ -1313,10 +1275,5 @@ class TampilanWilayah(
                 hud.tulis(c, a.rincian, r.centerX(), r.centerY() + 14 * dp, 10f, Gaya.TEKS, lebar = lebar)
             }
         }
-    }
-
-    private companion object {
-        /** Setengah dari delapan arah, supaya tiap sambungan jalan digambar sekali. */
-        val ARAH_JALAN = listOf(1 to 0, 0 to 1, 1 to 1, 1 to -1)
     }
 }

@@ -1,11 +1,15 @@
 package id.aon.game
 
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.util.LruCache
 import id.aon.inti.KameraIso
 import id.aon.inti.Medan
@@ -42,6 +46,8 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
             }
         }.toIntArray()
         val LAUT = Color.rgb(38, 104, 142)
+        /** Setengah dari delapan arah, supaya tiap sambungan jalan digambar sekali. */
+        val SAMBUNGAN = listOf(1 to 0, 0 to 1, 1 to 1, 1 to -1)
     }
 
     private val simpanan = object : LruCache<Long, Bitmap>(64 * 1024 * 1024) {
@@ -54,8 +60,27 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
     private val sumber = Rect()
     private var rapat = 1
 
+    private val jalan = HashSet<Int>()
+    private val jalur = Path()
+    private val catJalan = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val tekstur = BitmapShader(gambar.teksturJalan, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+        .apply { setLocalMatrix(Matrix().apply { setScale(0.5f, 0.5f) }) }
+
     private fun kunci(rapat: Int, i: Int, j: Int) =
         (rapat.toLong() shl 48) or ((i.toLong() and 0xffffffL) shl 24) or (j.toLong() and 0xffffffL)
+
+    /** Jalan ikut tersimpan di potongan tanah; hanya potongan yang jalannya berubah yang dibuat ulang. */
+    fun aturJalan(baru: Set<Int>) {
+        if (baru.size == jalan.size && jalan.containsAll(baru)) return
+        for (p in jalan) if (p !in baru) buang(p)
+        for (p in baru) if (p !in jalan) buang(p)
+        jalan.clear()
+        jalan.addAll(baru)
+    }
 
     /** Gambar tanah ke layar. Mengembalikan true bila masih ada potongan yang perlu dibuat. */
     fun gambar(c: Canvas, kamera: KameraIso): Boolean {
@@ -142,19 +167,83 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
         val sAwal = floor((kiri - 65) / 64f).toInt()
         val sAkhir = ceil((kiri + sisi + 65) / 64f).toInt()
         // Dua lintasan: semua petak dulu, baru hiasannya, supaya rumput tidak tertimpa petak di depannya.
-        for (lintasan in 0..(if (hias) 1 else 0)) for (d in dAwal..dAkhir) for (s in sAwal..sAkhir) {
-            if ((d + s) and 1 != 0) continue
-            val x = (d + s) / 2
-            val y = (d - s) / 2
-            if (x !in 0 until peta.lebar || y !in 0 until peta.tinggi) continue
-            if (lintasan == 0) petak(c, x, y) else hiasi(c, x, y)
+        for (lintasan in 0..(if (hias) 1 else 0)) {
+            for (d in dAwal..dAkhir) for (s in sAwal..sAkhir) {
+                if ((d + s) and 1 != 0) continue
+                val x = (d + s) / 2
+                val y = (d - s) / 2
+                if (x !in 0 until peta.lebar || y !in 0 until peta.tinggi) continue
+                if (lintasan == 0) petak(c, x, y) else hiasi(c, x, y)
+            }
+            if (lintasan == 0) lukisJalan(c, kiri, atas, sisi, hias)
+        }
+    }
+
+    /**
+     * Jalan tanah berbatu: tepi yang memudar ke rumput, badan bertekstur, bekas pijakan di tengah,
+     * lalu rumput dan kerikil di pinggirnya. Titik tengah petak digeser sedikit agar tidak kaku.
+     */
+    private fun lukisJalan(c: Canvas, kiri: Int, atas: Int, sisi: Int, hias: Boolean) {
+        val tampak = jalan.filter {
+            val x = it % peta.lebar
+            val y = it / peta.lebar
+            (x - y) * 64 in kiri - 200..kiri + sisi + 200 && (x + y) * 32 in atas - 150..atas + sisi + 100
+        }.sorted()
+        if (tampak.isEmpty()) return
+        fun ada(x: Int, y: Int) = x in 0 until peta.lebar && y in 0 until peta.tinggi && y * peta.lebar + x in jalan
+        fun simpulX(x: Int, y: Int) = (x - y) * 64f + Peta.acak(x * 7 + 3, y * 11 + 5) % 13 - 6
+        fun simpulY(x: Int, y: Int) = (x + y + 1) * 32f + Peta.acak(x * 5 + 1, y * 13 + 7) % 7 - 3
+        jalur.rewind()
+        for (p in tampak) {
+            val x = p % peta.lebar
+            val y = p / peta.lebar
+            val ax = simpulX(x, y)
+            val ay = simpulY(x, y)
+            jalur.moveTo(ax, ay)
+            jalur.lineTo(ax + 0.1f, ay)
+            for ((dx, dy) in SAMBUNGAN) {
+                if (!ada(x + dx, y + dy)) continue
+                // Serong hanya bila tidak ada sambungan siku.
+                if (dx != 0 && dy != 0 && (ada(x + dx, y) || ada(x, y + dy))) continue
+                jalur.moveTo(ax, ay)
+                jalur.lineTo(simpulX(x + dx, y + dy), simpulY(x + dx, y + dy))
+            }
+        }
+        fun sapuan(warna: Int, lebar: Float, isi: Shader? = null) {
+            catJalan.color = warna
+            catJalan.shader = isi
+            catJalan.strokeWidth = lebar
+            c.drawPath(jalur, catJalan)
+        }
+        sapuan(Color.argb(70, 92, 76, 42), 58f)
+        sapuan(Color.argb(170, 122, 96, 62), 47f)
+        sapuan(Color.BLACK, 39f, tekstur)
+        sapuan(Color.argb(55, 226, 202, 152), 15f)
+        if (!hias) return
+        for (p in tampak) {
+            val x = p % peta.lebar
+            val y = p / peta.lebar
+            for (i in 0 until 4) {
+                if (ada(x + SISI_X[i], y + SISI_Y[i])) continue
+                var acak = Peta.acak(x * 9 + i, y * 17 + 4)
+                for (k in 0 until 2) {
+                    acak = Peta.acak(acak, k)
+                    if (acak % 4 == 0) continue
+                    val samping = acak / 4 % 71 / 100f - 0.35f
+                    val jauh = 0.34f + acak / 300 % 9 / 100f
+                    val u = 0.5f + SISI_X[i] * jauh + SISI_Y[i] * samping
+                    val v = 0.5f + SISI_Y[i] * jauh + SISI_X[i] * samping
+                    val s = if (acak / 7 % 3 == 0) gambar.kerikil[acak / 21 % 3] else gambar.rumput[acak / 21 % 6]
+                    tempelDi(c, s, x + u, y + v)
+                }
+            }
         }
     }
 
     /** Rumpun rumput, bunga, dan kerikil; letaknya tetap untuk petak yang sama. */
     private fun hiasi(c: Canvas, x: Int, y: Int) {
         val m = peta.medan(x, y)
-        if (m != Medan.DATARAN && m != Medan.HUTAN) return
+        if (m != Medan.DATARAN && m != Medan.HUTAN || y * peta.lebar + x in jalan) return
         var acak = Peta.acak(x * 3 + 1, y * 5 + 2)
         val banyak = 2 + acak % 3
         for (i in 0 until banyak) {
@@ -169,11 +258,14 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
 
     private fun tempel(c: Canvas, s: Gambar.Sprite, x: Int, y: Int, acak: Int) {
         // Posisi di dalam petak, menjauhi tepinya.
-        val u = 0.12f + acak % 77 / 100f
-        val v = 0.12f + acak / 77 % 77 / 100f
+        tempelDi(c, s, x + 0.12f + acak % 77 / 100f, y + 0.12f + acak / 77 % 77 / 100f)
+    }
+
+    /** Tempel hiasan di titik (u, v) dalam satuan petak. */
+    private fun tempelDi(c: Canvas, s: Gambar.Sprite, u: Float, v: Float) {
         val skala = 128f / Gambar.PETAK
-        val kiri = (x + u - y - v) * 64f - s.jangkarX * skala
-        val atas = (x + u + y + v) * 32f - s.jangkarY * skala
+        val kiri = (u - v) * 64f - s.jangkarX * skala
+        val atas = (u + v) * 32f - s.jangkarY * skala
         kotak.set(kiri, atas, kiri + s.lebar * skala, atas + s.tinggi * skala)
         c.drawBitmap(s.bitmap, null, kotak, cat)
     }
@@ -198,18 +290,20 @@ class LapisTanah(private val peta: Peta, private val gambar: Gambar) {
 
     /** Buang potongan yang memuat petak berubah (beserta tetangganya, karena tepian). */
     private fun buangYangBerubah() {
-        for (p in peta.berubah) {
-            val x = p % peta.lebar
-            val y = p / peta.lebar
-            val px = (x - y) * 64
-            val py = (x + y) * 32
-            for (rapat in 1..2) {
-                val sisi = SISI / rapat
-                for (j in Math.floorDiv(py - 40, sisi)..Math.floorDiv(py + 100, sisi)) {
-                    for (i in Math.floorDiv(px - 130, sisi)..Math.floorDiv(px + 130, sisi)) simpanan.remove(kunci(rapat, i, j))
-                }
+        for (p in peta.berubah) buang(p)
+        peta.berubah.clear()
+    }
+
+    private fun buang(p: Int) {
+        val x = p % peta.lebar
+        val y = p / peta.lebar
+        val px = (x - y) * 64
+        val py = (x + y) * 32
+        for (rapat in 1..2) {
+            val sisi = SISI / rapat
+            for (j in Math.floorDiv(py - 40, sisi)..Math.floorDiv(py + 100, sisi)) {
+                for (i in Math.floorDiv(px - 130, sisi)..Math.floorDiv(px + 130, sisi)) simpanan.remove(kunci(rapat, i, j))
             }
         }
-        peta.berubah.clear()
     }
 }
