@@ -101,3 +101,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-25 | Tambahkan jam di dalam game (indikasi waktu berlangsung, mis. 18:00 atau 04:00) dan tombol pengatur kecepatan: pause, play (1x), 2x, 3x | Di `main`, menunggu dicoba |
 | 2026-12-25 | Posisi waktu lama bermain dipindah ke bawah tombol pengatur kecepatan permainan | Di `main`, menunggu dicoba |
 | 2026-12-25 | Sinkronkan website resmi (`situs/`) dengan isi terbaru repositori; arahkan tombol unduh ke halaman GitHub Releases (supaya tidak perlu terus diperbarui) dengan keterangan **Beta**. Saat kelak ada build stabil, tambahkan tombol unduh stabil bersebelahan dengan tombol beta. Catat panduan di repositori agar AI berikutnya bisa melanjutkannya | Di `main` (tombol stabil menunggu build stabil) |
+| 2026-12-25 | Abaikan perubahan website (`situs/**` dan `pages.yml`) pada workflow APK agar tidak memicu build ulang APK | Di `main` |
