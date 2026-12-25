@@ -171,7 +171,7 @@ class Warga(var x: Float, var y: Float, val prajurit: Boolean = false, val pihak
     var bersihkan = -1
         internal set
     /**
-     * Baru selesai dilatih dan belum pernah diberi perintah: di malam hari tetap tampak di sekitar
+     * Baru selesai dilatih atau baru dewasa, dan belum pernah diberi perintah: di malam hari tetap tampak di sekitar
      * candi, tidak pulang tidur, supaya pemain tahu ia belum diberi kerja. Tidak disimpan.
      */
     internal var baru = false
@@ -1317,6 +1317,11 @@ class Permainan(
             val w = Warga(anak.x, anak.y, false, s.nomor)
             w.tingkat = s.zaman.ordinal
             s.unit.add(w)
+            // Milik pemain: datang ke depan candi dan menunggu diberi kerja, juga di malam hari.
+            if (s.nomor == PEMAIN) {
+                w.baru = true
+                petakKeluar(s.candi)?.let { if (pencari.nomorDaratan(it) == pencari.nomorDaratan(petak(w))) tuju(w, it) }
+            }
             catat(Bunyi.UNIT_JADI, w.x, w.y, s.nomor)
         }
     }
@@ -1827,7 +1832,7 @@ class Permainan(
         /** Lama warga masih beraktivitas sesudah malam tiba. */
         const val DETIK_SEBELUM_TIDUR = 15f
         /** Selang seorang anak tumbuh menjadi warga. */
-        const val DETIK_TUMBUH = 240f
+        const val DETIK_TUMBUH = 600f
         /** Lama menganggur sebelum warga membantu sendiri, dan sejauh mana ia mencari sumber. */
         const val DETIK_DIAM = 60f
         const val JARI_BANTU = 15

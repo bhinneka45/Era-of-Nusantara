@@ -1,6 +1,7 @@
 YANG BARU
 
 25 Desember 2026
+- Anak kini tumbuh dewasa tiap 10 menit (sebelumnya 4). Yang baru dewasa menunggu di depan candi, juga di malam hari, sampai diberi kerja.
 - Warga yang selesai dilatih di malam hari menunggu di sekitar candi, tidak masuk rumah.
 - Tunggul, bekas semak, dan kelapa di jalan hilang sendiri.
 - Perempuan mencuci di tanah atau rumput, tidak di jalan.

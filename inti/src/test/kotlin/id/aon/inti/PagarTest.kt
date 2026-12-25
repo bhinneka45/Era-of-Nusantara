@@ -282,6 +282,21 @@ class PagarTest {
         assertEquals(anak, p.insan.count { it.pihak == PEMAIN && it.jenis == Jiwa.ANAK })
     }
 
+    @Test fun anakYangDewasaMenungguDiCandiWalauMalam() {
+        val p = Permainan(Sumatera.buat())
+        p.perbarui(0.05f)
+        val lama = p.warga.toSet()
+        assertEquals(600f, Permainan.DETIK_TUMBUH)
+        sampai(p, Permainan.DETIK_TUMBUH + 60f)
+        val w = p.warga.single { it !in lama }
+        assertTrue(hypot(w.x - p.candi.x, w.y - p.candi.y) < 5f, "tidak datang ke candi (${w.x},${w.y})")
+        val sehari = Permainan.DETIK_SIANG + Permainan.DETIK_MALAM
+        var t = p.waktu
+        while (t % sehari < sehari - 5f) t += 1f
+        sampai(p, t)
+        assertTrue(p.malam && !w.tidur && !w.meronda, "warga baru ikut pulang")
+    }
+
     @Test fun jalanTerbentukBertahapLaluOborMenyalaMalam() {
         val p = Permainan(Sumatera.buat(), modalKayu = 500)
         dirikan(p, JenisBangunan.RUMAH)
