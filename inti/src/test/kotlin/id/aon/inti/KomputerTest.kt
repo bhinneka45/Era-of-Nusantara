@@ -79,7 +79,13 @@ class KomputerTest {
         maju(p, 900)
         assertTrue(p.musuh.isEmpty() && p.diserang <= 0f && p.hasil == null)
         assertTrue(p.insan.all { it.pihak == PEMAIN })
-        assertEquals(0, p.serang(p.bangunanMusuh.first()))
+        assertTrue(p.bangunanMusuh.isEmpty() && p.peta.benda.none { "melayu" in it.gambar })
+    }
+
+    @Test fun modalSemuaTingkatSama() {
+        val modal = Kesulitan.values().filter { !it.tanpaMusuh }
+            .map { k -> Sumber.values().map { tingkat(k).pihak[MUSUH].stok[it.ordinal] } }
+        assertEquals(1, modal.toSet().size, "$modal")
     }
 
     @Test fun kesulitanIkutTersimpan() {

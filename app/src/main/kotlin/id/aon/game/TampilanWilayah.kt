@@ -1069,6 +1069,7 @@ class TampilanWilayah(
             lukis.segitiga(c, px - 4 * dp, py - 6 * dp, px + 4 * dp, py - 6 * dp, px, py)
         }
         for (k in peta.kerajaan) {
+            if (permainan.kesulitan.tanpaMusuh && k.nama != permainan.kerajaan.nama) continue
             teks(c, k.nama, kamera.keLayarX(k.x, k.y), kamera.keLayarY(k.x, k.y) - sk * 3.8f, Color.WHITE)
         }
     }

@@ -19,7 +19,7 @@ class Peta(
     val tinggi: Int,
     private val petak: Array<Medan>,
     val kerajaan: List<Kerajaan>,
-    val benda: List<Benda> = emptyList(),
+    benda: List<Benda> = emptyList(),
     /** Endapan selain kayu (semak, tambang), menurut nomor petak. */
     endapan: Map<Int, Sumber> = emptyMap(),
 ) {
@@ -77,6 +77,12 @@ class Peta(
     internal fun tandaiLahan(x: Int, y: Int, setengahX: Int, setengahY: Int) {
         for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) lahan[(y + dy) * lebar + x + dx] = true
     }
+
+    var benda = benda
+        private set
+
+    /** Buang benda peta (mis. kota kerajaan yang tidak ikut bermain). */
+    internal fun singkirkan(b: Benda) { benda = benda - b }
 
     init { for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY) }
 

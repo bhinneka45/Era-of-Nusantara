@@ -12,11 +12,11 @@ Terakhir diperbarui: 2026-12-24
 - [x] Sandbox: tanpa musuh, bermain bebas
 - [x] Sangat Sulit: musuh jauh lebih agresif dan cepat berkembang
 
-## Sedang dikerjakan: kesulitan murni lewat kecerdasan AI (permintaan pemilik 2026-12-25 16:11)
+## Di `main`: kesulitan murni lewat kecerdasan AI (permintaan pemilik 2026-12-25 16:11)
 **Cabang:** `ai-cerdas`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
-- [ ] Semua tingkat: modal dan kecepatan sama dengan pemain
-- [ ] AI makin pintar sesuai tingkat
-- [ ] Sandbox: kerajaan lawan tidak ada sama sekali, termasuk bangunan
+- [x] Semua tingkat: modal dan kecepatan sama dengan pemain
+- [x] AI makin pintar sesuai tingkat
+- [x] Sandbox: kerajaan lawan tidak ada sama sekali, termasuk bangunan
 
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
@@ -375,6 +375,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Claude Sonnet 5.6): Cabang `ai-cerdas`, langsung ke `main`. `Kesulitan` tidak lagi memberi bonus modal atau kecepatan. Perilaku AI (`Komputer`): `membela` (Sedang ke atas), `imbangi` dan `incarWarga` (Sulit ke atas), `cerdik` (Sangat Sulit: serbuan saat pemain lengah, mundur lewat `Warga.mundur`, incar barak). Sandbox membuang bangunan lawan dari peta (`hapusLawan`, `Peta.singkirkan`). Tanpa simulasi AI lawan AI atas permintaan pemilik; belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `kesulitan-baru`, digabung ke `main` atas perintah pemilik (sesudah PR #29). `Kesulitan.SANDBOX` (tanpa unit dan warga lawan; kota tetangga tinggal bangunan kosong yang tidak bisa diserang) dan `SANGAT_SULIT` (serangan sejak 3 menit, gelombang 6 sampai 24, warga 20, kerja 1,7x). Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `obor-sumur` (PR #29). Jalan digambar sebagai tanah padat bertekstur batu kali (`buat_jalan` menjadi `jalan.png`, `TampilanWilayah.gambarJalan`) dengan bahu lembut, rumput, dan kerikil di tepi. Pencarian rute (`Jalur.LAJU_JALAN` 1,8) memilih jalan bila waktu tempuhnya lebih singkat; semua orang 1,8x lebih cepat di jalan (`Peta.jalanTanah`, diisi `Kota`). Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `obor-sumur`. Obor di tepi persimpangan (3 sambungan atau lebih) dan di samping jalan masuk tiap bangunan jadi (`Kota.tata`). Sumur 1 + rumah/3, paling banyak `MAKS_SUMUR` (3). Perempuan mencuci dan menimba di sumur atau tepi sungai dalam `JARI_AIR`. Sprite baru `sumur`, `air_`, `timba_`. Uji di `JalanTest`. Belum dicoba di HP.
