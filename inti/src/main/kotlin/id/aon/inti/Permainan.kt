@@ -160,7 +160,8 @@ class Warga(var x: Float, var y: Float, val prajurit: Boolean = false, val pihak
     internal var pulangTidur = false
     /** Lama menganggur, untuk bantuan otomatis. */
     internal var lamaDiam = 0f
-    internal val singgahan = ArrayDeque<Obor>()
+    /** Petak yang masih akan didatangi saat meronda. */
+    internal val singgahan = ArrayDeque<Int>()
     /** Hari ketika pemain memberi perintah di malam hari: malam itu tidak tidur. */
     internal var begadang = -1
     /** Kandang yang pintunya akan dibuka atau ditutup warga ini. */
@@ -1052,10 +1053,32 @@ class Permainan(
         }
     }
 
-    private fun bolehTidur(w: Warga) =
-        !w.prajurit && !w.bertempur && waktuTidur && w.begadang != hari
+    private fun usaiBekerja(w: Warga) =
+        !w.prajurit && !w.bertempur && malam && w.begadang != hari
 
-    /** Berkeliling menyalakan obor, pulang, lalu tidur. */
+    /** Antar muatan ke candi atau lumbung. false bila sudah disetor atau tidak bisa dicapai. */
+    private fun setorMalam(w: Warga, detik: Float): Boolean {
+        val d = w.depot
+        if (!w.mengantar || d == null || d.runtuh || !bersebelahan(w, d)) {
+            val tugas = w.tugas
+            antar(w)
+            w.tugas = tugas
+            if (w.jalur.isNotEmpty()) return true
+            w.mengantar = false
+            return false
+        }
+        w.arah = arahKe(d.x + 0.5f - w.x, d.y + 0.5f - w.y)
+        w.lamaTaruh += detik
+        if (w.lamaTaruh < DETIK_TARUH) return true
+        w.lamaTaruh = 0f
+        w.jenisMuatan?.let { pihak[w.pihak].stok[it.ordinal] += w.muatan }
+        w.muatan = 0
+        w.jenisMuatan = null
+        w.mengantar = false
+        return false
+    }
+
+    /** Berkeliling di sekitar rumah sambil menyalakan obor, pulang, lalu tidur. */
     private fun ronda(w: Warga) {
         if (w.tidur) return
         val rumah = kota.rumah(pihak[w.pihak])
@@ -1067,23 +1090,24 @@ class Permainan(
             w.bekerja = false
             w.membangun = false
             w.lamaTaruh = 0f
-            val pilihan = kota.obor
-                .filter { it.pihak == w.pihak && !it.nyala && !it.dipesan && pencari.nomorDaratan(petakDi(it.x, it.y)) == daratan }
-                .sortedBy { hypot(it.x - w.x, it.y - w.y) }
+            val dekat = kota.obor
+                .filter { it.pihak == w.pihak && !it.nyala && !it.dipesan && hypot(it.x - milik.x, it.y - milik.y) < JARI_RONDA }
+                .sortedBy { hypot(it.x - milik.x, it.y - milik.y) }
                 .take(3)
-            pilihan.forEach { it.dipesan = true }
-            w.singgahan.addAll(pilihan)
-            // Belum ada obor batu: cukup berkeliling sekali di dekat rumah.
-            if (pilihan.isEmpty()) kota.pintu(milik)?.let {
-                if (pencari.nomorDaratan(it) == daratan) tuju(w, it)
-                return
+            dekat.forEach { it.dipesan = true }
+            w.singgahan.addAll(dekat.map { petakDi(it.x, it.y) })
+            // Kurang dari tiga obor: sisanya berjalan-jalan di sekitar rumah.
+            val acak = kotlin.random.Random(w.pihak * 997 + pihak[w.pihak].unit.indexOf(w) * 31 + hari)
+            var coba = 0
+            while (w.singgahan.size < 3 && coba++ < 24) {
+                val x = milik.x + acak.nextInt(-4, 5)
+                val y = milik.y + acak.nextInt(-4, 5)
+                if (peta.bisaDilalui(x, y)) w.singgahan.add(y * peta.lebar + x)
             }
         }
-        val o = w.singgahan.removeFirstOrNull()
-        if (o != null) {
-            val t = petakDi(o.x, o.y)
-            if (t != petak(w) && peta.bisaDilalui(o.x.toInt(), o.y.toInt())) tuju(w, t)
-            return
+        while (w.singgahan.isNotEmpty()) {
+            val t = w.singgahan.removeFirst()
+            if (t != petak(w) && pencari.nomorDaratan(t) == daratan) return tuju(w, t)
         }
         val t = kota.pintu(milik)
         if (!w.pulangTidur && t != null && t != petak(w) && pencari.nomorDaratan(t) == daratan) {
@@ -1118,7 +1142,13 @@ class Permainan(
     /** Langkah berikut untuk warga yang sedang diam tetapi punya tugas. */
     private fun kerjakan(w: Warga, detik: Float) {
         if (w.urusPintu != null) return urusPintuKandang(w)
-        if (bolehTidur(w)) return ronda(w)
+        if (usaiBekerja(w)) {
+            // Muatan disetor dulu, berapa pun isinya.
+            if (w.muatan > 0 && w.jenisMuatan != null && setorMalam(w, detik)) return
+            if (waktuTidur) return ronda(w)
+            // Menunggu waktu meronda: tidak mengambil muatan baru.
+            if (w.proyek == null && w.tugas != null) { w.bekerja = false; w.membangun = false; return }
+        }
         if (w.proyek != null) return dirikanOleh(w, detik)
         val jenis = w.tugas ?: return
         if (w.mengantar) {
@@ -1593,6 +1623,8 @@ class Permainan(
         /** Lama menganggur sebelum warga membantu sendiri, dan sejauh mana ia mencari sumber. */
         const val DETIK_DIAM = 6f
         const val JARI_BANTU = 15
+        /** Obor sejauh ini dari rumah masih dinyalakan penghuninya. */
+        const val JARI_RONDA = 9f
         private const val JANGKAUAN = 1.5f
         private const val JARAK_JAGA = 5f
         private const val JARAK_BANTU = 8f

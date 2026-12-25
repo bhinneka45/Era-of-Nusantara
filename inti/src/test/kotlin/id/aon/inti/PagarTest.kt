@@ -311,6 +311,25 @@ class PagarTest {
         assertTrue(p.warga.all { it.tugas != null }, "tidak mengumpulkan sumber")
     }
 
+    @Test fun menjelangMalamMuatanDisetorWalauBelumPenuh() {
+        val p = Permainan(Sumatera.buat())
+        sampai(p, Permainan.DETIK_SIANG - 20f)
+        p.pilihSemua()
+        val w = p.warga.first()
+        val pohon = (0 until p.peta.tinggi * p.peta.lebar)
+            .map { it % p.peta.lebar to it / p.peta.lebar }
+            .filter { (x, y) -> p.peta.sumberDi(x, y) == Sumber.KAYU }
+            .sortedBy { (x, y) -> hypot(x - w.x, y - w.y) }
+        assertTrue(pohon.take(200).any { (x, y) -> p.kumpulkan(x, y) > 0 })
+        sampai(p, Permainan.DETIK_SIANG - 0.1f)
+        val dibawa = p.warga.sumOf { it.muatan }
+        assertTrue(dibawa > 0, "tidak ada muatan")
+        val kayu = p.stok(Sumber.KAYU)
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        assertTrue(p.warga.all { it.muatan == 0 && it.tidur }, "muatan belum disetor")
+        assertTrue(p.stok(Sumber.KAYU) >= kayu + dibawa)
+    }
+
     @Test fun tiapBangunanPunyaKeterangan() {
         for (j in JenisBangunan.values()) assertTrue(j.keterangan.size >= 2, j.nama)
         assertEquals("Biaya: 50 kayu · dibangun 20 detik", JenisBangunan.KANDANG_AYAM.keterangan[0])
