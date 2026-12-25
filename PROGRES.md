@@ -35,6 +35,12 @@ Terakhir diperbarui: 2026-12-24
 **Cabang:** `kecepatan-jalan`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
 - [x] Di jalan: kecepatan normal (tidak seperti berlari); di tanah/rumput: pelan
 
+## Sedang dikerjakan: air, sumur, dan berenang (permintaan pemilik 2026-12-25 16:57)
+**Cabang:** `air-dan-renang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
+- [ ] Perempuan mengambil air di sumber terdekat (sumur atau sungai), di sungai hanya dari tepi tanpa menyeberang
+- [ ] Sumur tradisional beratap sederhana, tanpa batu di pinggir
+- [ ] Semua orang (perempuan, anak, warga, prajurit) berenang di sungai, bukan berjalan
+
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
 - **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22, rilis `uji` build 85), menunggu dicoba.
