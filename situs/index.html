@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Age of Nusantara — Game Strategi Kerajaan Nusantara untuk Android</title>
-  <meta name="description" content="Age of Nusantara adalah game strategi real-time (RTS) offline bertema kerajaan Sriwijaya dan Melayu untuk Android. Unduh APK terbaru langsung dari GitHub Releases dan pelajari seluruh fitur gim." />
+  <meta name="description" content="Age of Nusantara adalah game strategi real-time (RTS) offline bertema kerajaan Sriwijaya dan Melayu untuk Android. Unduh versi Beta terbaru dari GitHub Releases dan pelajari seluruh fitur gim." />
   <link rel="icon" type="image/png" href="aset/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,8 +31,11 @@
       </nav>
 
       <div class="nav-actions">
-        <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji/AgeOfNusantara.apk" class="btn btn-primary btn-sm js-dl-link" id="navDownloadBtn">
-          Unduh APK
+        <!-- SLOT TOMBOL STABIL (HEADER): bila build stabil sudah tersedia, aktifkan tautan di bawah ini bersebelahan dengan tombol Beta -->
+        <!-- <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/STABLE_TAG" class="btn btn-stable btn-sm" id="navStableBtn" target="_blank" rel="noopener">Unduh Stabil</a> -->
+        <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases" class="btn btn-primary btn-sm" id="navDownloadBtn" target="_blank" rel="noopener">
+          <span>Unduh</span>
+          <span class="badge-beta-btn">Beta</span>
         </a>
         <button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi" aria-expanded="false">&#9776;</button>
       </div>
@@ -50,24 +53,37 @@
           <img src="aset/logo.png" alt="Lambang Age of Nusantara" class="hero-logo" />
           <h1>Age of Nusantara</h1>
           <p class="hero-subtitle">
-            Game strategi real-time (RTS) bertema kerajaan Nusantara untuk Android. Bangun pemukiman Sriwijaya atau Melayu, kelola ladang dan tambang, teliti zaman baru, lalu pimpin pasukan dalam pertempuran offline melawan komputer.
+            Game strategi real-time (RTS) bertema kerajaan Nusantara untuk Android. Bangun pemukiman Sriwijaya atau Melayu, kelola ladang, jalan, dan siklus siang–malam, teliti zaman baru, lalu pimpin pasukan secara offline melawan komputer—atau bermain bebas di mode Sandbox.
           </p>
           <div class="hero-cta">
-            <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji/AgeOfNusantara.apk" class="btn btn-primary btn-lg js-dl-link" id="heroDownloadBtn">
+            <!-- SLOT TOMBOL STABIL (HERO): bila rilis stabil sudah ada, hapus tanda komentar dan isi URL rilis stabil agar bersebelahan dengan tombol Beta -->
+            <!--
+            <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/STABLE_TAG" class="btn btn-stable btn-lg" id="heroStableBtn" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              <span id="heroDownloadText">Unduh APK Terbaru</span>
+              <span>Unduh Versi Stabil</span>
+            </a>
+            -->
+            <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases" class="btn btn-primary btn-lg" id="heroDownloadBtn" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span id="heroDownloadText">Unduh Versi Beta</span>
+              <span class="badge-beta-btn">Beta</span>
             </a>
             <a href="#fitur" class="btn btn-secondary btn-lg">Pelajari Gim</a>
           </div>
           <div class="release-meta" id="heroReleaseMeta">
-            <span>Versi: <strong id="metaBuild">Rilis Uji</strong></span>
-            <span>Ukuran: <strong id="metaSize">~35 MB</strong></span>
+            <span>Status: <strong class="meta-beta">Beta (Uji)</strong></span>
+            <span>Build: <strong id="metaBuild">Build 123</strong></span>
+            <span>Ukuran: <strong id="metaSize">±43,0 MB</strong></span>
             <span>Platform: <strong>Android 8.0+ (Offline)</strong></span>
-            <span>Diperbarui: <strong id="metaDate">24 Des 2026</strong></span>
+            <span>Diperbarui: <strong id="metaDate">25 Des 2026</strong></span>
           </div>
         </div>
       </div>
@@ -88,37 +104,37 @@
           <article class="feature-item">
             <div class="feature-num">01</div>
             <h3>Peta Isometrik Sumatera</h3>
-            <p>Bermain di wilayah 180 × 180 petak yang memuat Bukit Barisan, Danau Toba, Sungai Musi, Batanghari, dan Kampar lengkap dengan animasi air bergerak dan minimap interaktif.</p>
+            <p>Bermain di wilayah 180 × 180 petak yang memuat Bukit Barisan, Danau Toba, Sungai Musi, Batanghari, dan Kampar dengan animasi air bergerak, minimap interaktif, serta unit yang berenang saat melintasi sungai.</p>
           </article>
 
           <article class="feature-item">
             <div class="feature-num">02</div>
-            <h3>Lawan Komputer Cerdas</h3>
-            <p>Tersedia tiga tingkat kesulitan—Mudah, Sedang, dan Sulit. Lawan mengumpulkan sumber daya, membangun, bertani, meneliti zaman, dan menyerang bergelombang.</p>
+            <h3>Lima Mode Lawan &amp; Sandbox</h3>
+            <p>Pilih <em>Sandbox</em> (tanpa lawan, bebas membangun) atau lawan komputer di tingkat <em>Mudah</em>, <em>Sedang</em>, <em>Sulit</em>, dan <em>Sangat Sulit</em>. Modal dan kecepatan kerja setara pemain—bedanya murni pada kecerdasan strategi AI.</p>
           </article>
 
           <article class="feature-item">
             <div class="feature-num">03</div>
-            <h3>Alam &amp; Pangan yang Hidup</h3>
-            <p>Pohon dan semak tumbuh kembali setelah 7 menit, gunung berisi 2.500 emas atau batu. Kandang kerbau, ayam, dan domba memiliki pintu pagar yang dibuka-tutup warga serta hewan yang bergerak.</p>
+            <h3>Siang–Malam, Jam &amp; Kecepatan</h3>
+            <p>Pagi disambut kokok ayam; malam hari (18:00–06:00) gembala menggiring ternak masuk, pintu kandang tertutup, dan warga berobor lalu beristirahat. Tersedia jam <code>JJ:MM</code>, lama bermain, serta tombol jeda, 1×, 2×, dan 3×.</p>
           </article>
 
           <article class="feature-item">
             <div class="feature-num">04</div>
-            <h3>Pembangunan &amp; Tempur Halus</h3>
-            <p>Setiap bangunan berdiri dalam tiga tahap konstruksi. Kendalikan satuan atau kelompok unit dengan animasi kerja, pikul muatan, serta tempur yang responsif.</p>
+            <h3>Kehidupan Kota &amp; Jalan Otomatis</h3>
+            <p>Perempuan dan anak-anak beraktivitas di sekitar rumah—mencuci di rumput dan menimba air di sumur kayu beratap rumbia atau tepi sungai. Anak tumbuh menjadi warga tiap 10 menit. Jalan berkerikil &amp; batu kali beserta obor di persimpangan terbentuk otomatis dari candi.</p>
           </article>
 
           <article class="feature-item">
             <div class="feature-num">05</div>
-            <h3>Musik &amp; Suara Asli Daerah</h3>
-            <p>Efek suara dan musik latar dirakit dari rekaman instrumen berlisensi CC0—dengan nuansa irama Melayu berbeda bagi Sriwijaya dan Melayu serta slider volume terpisah.</p>
+            <h3>Alam, Bangunan &amp; Tempur</h3>
+            <p>Pohon dan semak tumbuh kembali setelah 7 menit—atau dapat dibersihkan warga agar tidak tumbuh lagi. Bangunan berdiri dalam 3 tahap dan bisa diperbaiki bila rusak. Panggung pertempuran responsif lengkap dengan animasi muatan telur, daging, dan peringatan serangan.</p>
           </article>
 
           <article class="feature-item">
             <div class="feature-num">06</div>
-            <h3>Offline &amp; Simpan Otomatis</h3>
-            <p>Permainan tersimpan otomatis setiap 60 detik atau saat aplikasi ditinggalkan. Koneksi internet hanya digunakan bila Anda menekan tombol Periksa Pembaruan di menu Pengaturan.</p>
+            <h3>Musik Daerah &amp; Simpan Otomatis</h3>
+            <p>Efek suara dan musik latar dirakit dari rekaman instrumen berlisensi CC0—dengan nuansa irama Melayu berbeda bagi Sriwijaya dan Melayu serta slider volume terpisah. Tersimpan otomatis tiap 60 detik; offline penuh (internet hanya untuk cek pembaruan ringkas di Pengaturan).</p>
           </article>
         </div>
 
@@ -132,8 +148,8 @@
             <div class="stat-label">Termasuk 5 ladang &amp; kandang</div>
           </div>
           <div>
-            <div class="stat-value">3 Zaman</div>
-            <div class="stat-label">Wanua hingga Kemaharajaan</div>
+            <div class="stat-value">5 Mode Main</div>
+            <div class="stat-label">Sandbox hingga Sangat Sulit</div>
           </div>
           <div>
             <div class="stat-value">100% Offline</div>
@@ -250,7 +266,7 @@
           <span class="eyebrow">Ensiklopedia Bangunan</span>
           <h2>Bangunan, Ladang &amp; Peternakan</h2>
           <p>
-            Setiap bangunan menempati lahan 3 × 3 petak dan dibangun dalam tiga tahap. Ketuk bangunan di dalam gim untuk melihat kartu keterangan biaya, lama bangun, serta hasilnya.
+            Setiap bangunan menempati lahan 3 × 3 petak, dibangun dalam tiga tahap, dan dapat diperbaiki warga bila rusak diserang. Ketuk bangunan di dalam gim untuk melihat kartu keterangan biaya, lama bangun, serta hasilnya.
           </p>
         </div>
 
@@ -343,7 +359,7 @@
                 <span class="building-hp">150 Nyawa</span>
               </div>
               <div class="building-cost">100 kayu, 20 batu · 30 detik</div>
-              <p>750 makanan/isi (panen 1,8×). Kerbau bergerak, merumput, dan bersuara lenguhan; keluar berkeliaran bila pintu dibuka warga.</p>
+              <p>750 makanan/isi (panen 1,8×, bonus +50%). Hasil berupa daging; kerbau merumput dan digiring gembala saat malam. Isi ulang gratis 30 detik.</p>
             </div>
           </article>
 
@@ -357,7 +373,7 @@
                 <span class="building-hp">100 Nyawa</span>
               </div>
               <div class="building-cost">50 kayu · 20 detik</div>
-              <p>300 makanan/isi (panen 1,2×). Ayam berjalan dan berkokok; pintu kandang dibuka-tutup oleh warga. Isi ulang gratis 20 detik.</p>
+              <p>300 makanan/isi (panen 1,2×, bonus +20%). Hasil berupa telur; ayam berkokok di pagi hari dan pintu diatur warga. Isi ulang gratis 20 detik.</p>
             </div>
           </article>
 
@@ -371,7 +387,7 @@
                 <span class="building-hp">120 Nyawa</span>
               </div>
               <div class="building-cost">80 kayu, 10 batu · 25 detik</div>
-              <p>540 makanan/isi (panen 1,5×). Domba berjalan, merumput, dan mengembik; pintu kandang diatur warga. Isi ulang gratis 25 detik.</p>
+              <p>540 makanan/isi (panen 1,5×, bonus +35%). Hasil berupa daging; domba merumput dan digiring masuk saat malam. Isi ulang gratis 25 detik.</p>
             </div>
           </article>
         </div>
@@ -383,7 +399,7 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Perkembangan Kerajaan</span>
-          <h2>Tiga Zaman &amp; Tingkat Kesulitan AI</h2>
+          <h2>Tiga Zaman &amp; Mode Permainan</h2>
           <p>
             Naik zaman di Candi untuk meningkatkan kecepatan kerja warga serta ketahanan dan daya serang seluruh pasukan Anda—sementara lawan komputer juga melakukan hal yang sama.
           </p>
@@ -424,7 +440,10 @@
           </article>
         </div>
 
-        <h3 class="table-title">Perbandingan Tingkat Kesulitan Lawan Komputer</h3>
+        <h3 class="table-title">Mode Sandbox &amp; Tingkat Kesulitan Lawan AI</h3>
+        <p class="table-note">
+          Modal awal dan kecepatan kerja semua tingkat sama dengan pemain—perbedaannya murni terletak pada kecerdasan strategi komputer.
+        </p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -433,34 +452,50 @@
                 <th>Serangan Pertama</th>
                 <th>Gelombang Awal → Maks</th>
                 <th>Target Warga</th>
-                <th>Bonus Modal Awal</th>
                 <th>Jeda Pikir</th>
+                <th>Strategi &amp; Perilaku AI</th>
               </tr>
             </thead>
             <tbody>
               <tr>
+                <td><strong>Sandbox</strong></td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>Tanpa kerajaan lawan (unit maupun bangunan); bebas membangun.</td>
+              </tr>
+              <tr>
                 <td><strong>Mudah</strong></td>
                 <td>Menit ke-12</td>
-                <td>3 → 6 prajurit</td>
+                <td>3 → 6 prajurit (+2)</td>
                 <td>9 warga</td>
-                <td>0</td>
                 <td>2,0 detik</td>
+                <td>Menyerang bangunan terdekat dulu, lalu candi bila perang berlarut.</td>
               </tr>
               <tr>
                 <td><strong>Sedang</strong></td>
                 <td>Menit ke-7</td>
-                <td>5 → 12 prajurit</td>
+                <td>5 → 12 prajurit (+2)</td>
                 <td>12 warga</td>
-                <td>0</td>
                 <td>1,0 detik</td>
+                <td>Membela kota saat diserang; bangunan terdekat lalu candi.</td>
               </tr>
               <tr>
                 <td><strong>Sulit</strong></td>
                 <td>Menit ke-5,5</td>
-                <td>5 → 18 prajurit</td>
+                <td>5 → 18 prajurit (+2)</td>
                 <td>18 warga</td>
-                <td>+150 tiap sumber</td>
                 <td>0,5 detik</td>
+                <td>Membela kota &amp; mengimbangi pasukan/barak pemain; bangunan terdekat lalu candi.</td>
+              </tr>
+              <tr>
+                <td><strong>Sangat Sulit</strong></td>
+                <td>Menit ke-4</td>
+                <td>6 → 24 prajurit (+4)</td>
+                <td>20 warga</td>
+                <td>0,25 detik</td>
+                <td>Membela, mengimbangi, langsung incar candi, serang saat lengah, &amp; mundur saat kalah jumlah.</td>
               </tr>
             </tbody>
           </table>
@@ -510,7 +545,15 @@
           </div>
           <div class="control-row">
             <div class="control-gesture">Ketuk bangunan</div>
-            <div class="control-desc">Membuka keterangan biaya &amp; hasil, melatih unit, meneliti zaman, atau mengatur pintu kandang.</div>
+            <div class="control-desc">Membuka keterangan biaya &amp; hasil, melatih unit, meneliti zaman, mengatur pintu kandang, atau memperbaiki bangunan yang rusak.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Ketuk tunggul / semak</div>
+            <div class="control-desc">Saat warga terpilih, memunculkan pilihan <em>Bersihkan</em> agar tidak tumbuh lagi dan lahan dapat dipakai membangun.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Tombol kecepatan</div>
+            <div class="control-desc">Tekan <code>||</code>, <code>1×</code>, <code>2×</code>, atau <code>3×</code> untuk menjeda atau mempercepat permainan; lama bermain tampil tepat di bawahnya.</div>
           </div>
         </div>
       </div>
@@ -523,27 +566,34 @@
           <span class="eyebrow">Unduhan Resmi</span>
           <h2>Pasang Age of Nusantara</h2>
           <p>
-            Berkas APK diambil langsung dari GitHub Releases resmi repositori ini. Tidak ada tautan pihak ketiga, tanpa iklan, dan pembaruan selanjutnya dapat dilakukan langsung dari dalam gim.
+            Unduhan diarahkan langsung ke halaman GitHub Releases resmi repositori ini agar selalu menampilkan rilis terbaru tanpa perlu mengganti tautan. Tidak ada tautan pihak ketiga, tanpa iklan, dan pembaruan berikutnya dapat dicek langsung dari dalam gim.
           </p>
         </div>
 
         <div class="download-layout">
           <div class="download-box">
-            <h3 id="dlTitle">Age of Nusantara (Versi Uji)</h3>
-            <p class="dl-sub" id="dlSubtitle">Memuat informasi rilis terbaru langsung dari GitHub...</p>
+            <div class="dl-head-row">
+              <h3 id="dlTitle">Age of Nusantara</h3>
+              <span class="badge-beta">Versi Beta</span>
+            </div>
+            <p class="dl-sub" id="dlSubtitle">Rilis saat ini masih tahap <strong>Beta (Uji)</strong> dan terus dikembangkan. Pilih rilis terbaru di halaman GitHub Releases.</p>
+
+            <div class="beta-notice">
+              <strong>Keterangan Beta:</strong> Versi yang tersedia sekarang adalah build uji (beta). Ketika build <strong>stabil</strong> sudah dirilis nanti, tombol unduh versi stabil akan ditambahkan bersebelahan dengan tombol beta di sini.
+            </div>
 
             <div class="dl-specs">
               <div class="dl-spec">
-                <div class="dl-spec-label">Nomor Build</div>
-                <div class="dl-spec-value" id="dlBuild">Versi uji terbaru</div>
+                <div class="dl-spec-label">Build Terbaru</div>
+                <div class="dl-spec-value" id="dlBuild">Build 123 (Beta)</div>
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Ukuran Berkas</div>
-                <div class="dl-spec-value" id="dlSize">±35 MB (APK)</div>
+                <div class="dl-spec-value" id="dlSize">±43,0 MB (APK)</div>
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Tanggal Rilis</div>
-                <div class="dl-spec-value" id="dlDate">24 Des 2026</div>
+                <div class="dl-spec-value" id="dlDate">25 Des 2026</div>
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Kebutuhan Sistem</div>
@@ -552,42 +602,62 @@
             </div>
 
             <div class="dl-actions">
-              <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji/AgeOfNusantara.apk" class="btn btn-primary btn-lg js-dl-link" id="mainDownloadBtn">
+              <!--
+              SLOT TOMBOL STABIL (BAGIAN UNDUH):
+              Saat build stabil resmi sudah tersedia di GitHub Releases, hapus tanda komentar blok <a> di bawah ini
+              dan ganti URL-nya dengan tautan rilis stabil (mis. /releases/tag/v1.0.0 atau /releases/latest bila rilis stabil dijadikan latest).
+              Tombol akan tampil otomatis bersebelahan dengan tombol Beta.
+              -->
+              <!--
+              <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/STABLE_TAG" class="btn btn-stable btn-lg" id="mainStableBtn" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
-                <span>Unduh AgeOfNusantara.apk</span>
+                <span>Unduh Versi Stabil</span>
               </a>
-              <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases" class="btn btn-secondary btn-lg" target="_blank" rel="noopener">
-                Lihat Semua Rilis
+              -->
+              <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases" class="btn btn-primary btn-lg" id="mainDownloadBtn" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Buka Halaman Rilis</span>
+                <span class="badge-beta-btn">Beta</span>
               </a>
             </div>
 
             <ol class="install-steps">
-              <li>Unduh berkas <strong>AgeOfNusantara.apk</strong> dari tombol di atas.</li>
+              <li>Tekan tombol <strong>Buka Halaman Rilis (Beta)</strong> di atas untuk melihat daftar rilis resmi di GitHub.</li>
+              <li>Pilih rilis <strong>uji</strong> (paling baru) atau arsip <strong><code>build-N</code></strong>, lalu unduh berkas <strong>AgeOfNusantara.apk</strong>.</li>
               <li>Buka berkas APK di HP Android Anda; izinkan pemasangan dari sumber tidak dikenal bila diminta sistem.</li>
-              <li>Untuk pembaruan berikutnya, cukup buka menu <strong>Pengaturan → Periksa pembaruan</strong> dari dalam gim.</li>
+              <li>Untuk pembaruan berikutnya, cukup buka menu <strong>Pengaturan → Periksa pembaruan</strong> dari dalam gim (menampilkan perubahan terbaru saja).</li>
             </ol>
           </div>
 
           <aside class="release-notes-box">
-            <h3>Catatan Rilis Terbaru</h3>
+            <div class="notes-head">
+              <h3>Catatan Rilis Terbaru</h3>
+              <span class="notes-date" id="releaseNotesDate">25 Des 2026</span>
+            </div>
             <ul class="notes-list" id="releaseNotesList">
-              <li>Tampilan baru: bar sumber daya ringkas berikon, menu bangun kecil, lama permainan, dan angka kekuatan kedua kerajaan.</li>
-              <li>Pengaturan di layar awal dan di dalam permainan disamakan; cheat bisa dibuka saat bermain.</li>
-              <li>Menu bangun kini bergambar; ketuk gambarnya untuk melihat manfaat dan biaya sebelum meletakkan.</li>
-              <li>Pintu kandang dibuka dan ditutup warga; saat terbuka hewan berkeliling lalu pulang.</li>
-              <li>Kandang Ayam dan Kandang Domba dengan hewan bergerak dan suaranya sendiri.</li>
-              <li>Logo baru: kapal jung Sriwijaya sebagai ikon aplikasi dan lambang layar utama.</li>
+              <li>Jam dalam permainan (06:00–18:00 siang, 18:00–06:00 malam) bersama lama bermain, plus tombol kecepatan: jeda, 1×, 2×, 3×.</li>
+              <li>Anak tumbuh menjadi warga tiap 10 menit, lalu berdiri di depan candi dan tidak pulang saat malam sebelum diberi pekerjaan.</li>
+              <li>Warga yang selesai dilatih di malam hari menunggu di sekitar candi, tidak masuk rumah.</li>
+              <li>Tunggul, bekas semak, dan kelapa di jalan hilang sendiri; perempuan mencuci di tanah/rumput, bukan di jalan.</li>
+              <li>Gembala menggiring ternak sampai masuk kandang; hasil kandang lebih banyak (kerbau 750, ayam 300, domba 540).</li>
+              <li>Tunggul pohon dan bekas semak bisa dibersihkan warga agar tidak tumbuh lagi.</li>
+              <li>Sumur kini sumur kayu tradisional beratap rumbia; semua orang berenang di sungai dan jalan berhenti di tepi sungai.</li>
+              <li>Mode baru Sandbox (tanpa lawan) dan Sangat Sulit; semua tingkat bermodal dan secepat pemain.</li>
             </ul>
 
             <div class="archive-list">
               <h4>Arsip Build Terbaru</h4>
               <div class="archive-items" id="archiveItems">
                 <div class="archive-item">
-                  <span>Rilis <code>uji</code> (selalu terbaru)</span>
+                  <span>Rilis <code>uji</code> (Beta terbaru)</span>
                   <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji" target="_blank" rel="noopener">Buka &rarr;</a>
                 </div>
               </div>
@@ -619,7 +689,7 @@
               <li><a href="#kerajaan">Kerajaan</a></li>
               <li><a href="#bangunan">Bangunan</a></li>
               <li><a href="#zaman">Zaman &amp; AI</a></li>
-              <li><a href="#unduh">Unduh APK</a></li>
+              <li><a href="#unduh">Unduh (Beta)</a></li>
             </ul>
           </div>
           <div class="footer-col">

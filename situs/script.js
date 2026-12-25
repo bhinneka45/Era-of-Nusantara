@@ -2,9 +2,9 @@
   "use strict";
 
   const REPO = "bhinneka45/Era-of-Nusantara";
+  const RELEASES_URL = `https://github.com/${REPO}/releases`;
   const API_UJI = `https://api.github.com/repos/${REPO}/releases/tags/uji`;
-  const API_RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=8`;
-  const FALLBACK_APK = `https://github.com/${REPO}/releases/download/uji/AgeOfNusantara.apk`;
+  const API_RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=20`;
   const NOTES_RAW = `https://raw.githubusercontent.com/${REPO}/main/app/src/main/assets/catatan_rilis.txt`;
 
   // Sticky header elevation
@@ -62,7 +62,7 @@
 
   // Formatting helpers
   function formatMB(bytes) {
-    if (!bytes || isNaN(bytes)) return "±35 MB";
+    if (!bytes || isNaN(bytes)) return "±43,0 MB";
     return (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
   }
 
@@ -81,7 +81,12 @@
     if (el && text) el.textContent = text;
   }
 
-  // Fetch latest release metadata from GitHub Releases API
+  function buildNumber(tag) {
+    const m = /^build-(\d+)$/.exec(tag || "");
+    return m ? parseInt(m[1], 10) : -1;
+  }
+
+  // Fetch latest release metadata from GitHub Releases API (hanya info & arsip; tombol unduh tetap menuju halaman Releases)
   async function loadReleaseInfo() {
     try {
       const [ujiRes, listRes] = await Promise.all([
@@ -89,7 +94,6 @@
         fetch(API_RELEASES),
       ]);
 
-      let apkUrl = FALLBACK_APK;
       let apkSize = null;
       let publishedAt = null;
       let latestBuildTag = null;
@@ -99,27 +103,24 @@
         publishedAt = uji.published_at;
         const apk = (uji.assets || []).find((a) => a.name.toLowerCase().endsWith(".apk"));
         if (apk) {
-          apkUrl = apk.browser_download_url || FALLBACK_APK;
           apkSize = apk.size;
         }
       }
 
       if (listRes.ok) {
         const list = await listRes.json();
-        const archive = list.filter((r) => /^build-\d+$/.test(r.tag_name));
+        const archive = list
+          .filter((r) => /^build-\d+$/.test(r.tag_name))
+          .sort((a, b) => buildNumber(b.tag_name) - buildNumber(a.tag_name));
         if (archive.length > 0) {
           latestBuildTag = archive[0].tag_name;
           renderArchive(archive.slice(0, 5));
         }
       }
 
-      document.querySelectorAll(".js-dl-link").forEach((link) => {
-        link.href = apkUrl;
-      });
-
       const buildLabel = latestBuildTag
         ? `Build ${latestBuildTag.replace("build-", "")}`
-        : "Versi uji terbaru";
+        : "Beta terbaru";
       const sizeLabel = formatMB(apkSize);
       const dateLabel = formatDateID(publishedAt);
 
@@ -127,13 +128,13 @@
       setText("metaSize", sizeLabel);
       if (dateLabel) setText("metaDate", dateLabel);
 
-      setText("dlBuild", buildLabel);
+      setText("dlBuild", `${buildLabel} (Beta)`);
       setText("dlSize", `${sizeLabel} (APK)`);
       if (dateLabel) setText("dlDate", dateLabel);
-      setText("heroDownloadText", `Unduh APK (${buildLabel})`);
-      setText("dlSubtitle", `Tersambung langsung ke GitHub Releases resmi (${REPO}).`);
+      setText("dlSubtitle", `Rilis saat ini masih tahap Beta (Uji). Tombol di bawah membuka halaman GitHub Releases resmi (${REPO}).`);
     } catch {
-      setText("dlSubtitle", "Menggunakan tautan langsung ke rilis uji di GitHub Releases.");
+      // Nilai fallback pada HTML tetap ditampilkan dan tombol tetap mengarah ke RELEASES_URL
+      void RELEASES_URL;
     }
   }
 
@@ -149,10 +150,10 @@
       const date = formatDateID(rel.published_at);
       label.textContent = `${rel.tag_name}${date ? " · " + date : ""}`;
       const link = document.createElement("a");
-      link.href = apk ? apk.browser_download_url : rel.html_url;
+      link.href = rel.html_url || RELEASES_URL;
       link.target = "_blank";
       link.rel = "noopener";
-      link.textContent = apk ? `Unduh (${formatMB(apk.size)})` : "Lihat →";
+      link.textContent = apk ? `Lihat (${formatMB(apk.size)})` : "Lihat →";
       row.appendChild(label);
       row.appendChild(link);
       wrap.appendChild(row);
@@ -165,9 +166,12 @@
       const res = await fetch(NOTES_RAW);
       if (!res.ok) return;
       const text = await res.text();
-      const bullets = text
-        .split("\n")
-        .map((line) => line.trim())
+      const lines = text.split("\n").map((line) => line.trim());
+      const firstDate = lines.find((line) => /^\d{1,2}\s+\w+\s+\d{4}$/.test(line));
+      if (firstDate) {
+        setText("releaseNotesDate", firstDate);
+      }
+      const bullets = lines
         .filter((line) => line.startsWith("- "))
         .map((line) => line.slice(2).trim())
         .slice(0, 14);

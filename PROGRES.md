@@ -2,13 +2,15 @@
 
 Terakhir diperbarui: 2026-12-25
 
-## Sedang dikerjakan: sinkronisasi website resmi dan halaman unduh Beta (permintaan pemilik 2026-12-25)
-**Cabang:** `main` (perubahan hanya di `situs/` dan berkas `.md`, tidak menyentuh kode game `inti/`, `app/`, atau workflow APK; dipersiapkan lokal karena plugin GitHub belum terhubung saat dikerjakan).
-- [ ] Sinkronkan konten `situs/index.html` dengan kode terbaru (`Komputer.kt`, `Permainan.kt`, `LamaMain.kt`, `catatan_rilis.txt`)
-- [ ] Arahkan semua tombol unduh di website ke halaman GitHub Releases (`https://github.com/bhinneka45/Era-of-Nusantara/releases`) dengan keterangan **Beta**, tanpa menautkan langsung ke berkas `.apk` tertentu
-- [ ] Perbaiki pengurutan arsip build di `situs/script.js` agar selalu menampilkan `build-N` tertinggi
-- [ ] Siapkan slot komentar HTML dan gaya `.btn-stable` di `situs/` serta panduan bagi AI berikutnya untuk menambahkan tombol **Versi Stabil** bersebelahan dengan tombol **Beta** setelah build stabil tersedia
-- [ ] **Tugas lanjutan (menunggu build stabil dari pemilik):** setelah rilis stabil resmi tersedia di GitHub Releases, aktifkan tombol **Unduh Versi Stabil** bersebelahan dengan tombol **Beta** di header (opsional), hero (`.hero-cta`), dan bagian unduh (`.dl-actions`) pada `situs/index.html`, lalu arahkan ke tag rilis stabil (atau `/releases/latest` bila rilis stabil dijadikan *latest*)
+## Di `main`: sinkronisasi website resmi dan halaman unduh Beta (permintaan pemilik 2026-12-25)
+**Cabang:** `main` (hanya `situs/` dan berkas `.md`; tidak menyentuh kode game `inti/`, `app/`, atau workflow APK).
+- [x] Sinkronkan konten `situs/index.html` dengan kode terbaru (`Komputer.kt`, `Permainan.kt`, `LamaMain.kt`, `catatan_rilis.txt`)
+- [x] Arahkan semua tombol unduh di website ke halaman GitHub Releases (`https://github.com/bhinneka45/Era-of-Nusantara/releases`) dengan keterangan **Beta**, tanpa menautkan langsung ke berkas `.apk` tertentu
+- [x] Perbaiki pengurutan arsip build di `situs/script.js` agar selalu menampilkan `build-N` tertinggi
+- [x] Siapkan slot komentar HTML (`SLOT TOMBOL STABIL`) dan gaya `.btn-stable` di `situs/` serta panduan bagi AI berikutnya di `AGENTS.md` dan `PROGRES.md`
+
+### Tugas lanjutan untuk AI berikutnya (saat build stabil sudah tersedia)
+- [ ] **Tambahkan tombol unduh Versi Stabil bersebelahan dengan tombol Beta** di `situs/index.html` (cari komentar `SLOT TOMBOL STABIL` pada header `#navStableBtn`, hero `#heroStableBtn`, dan bagian unduh `#mainStableBtn`), ganti `STABLE_TAG` dengan tag rilis stabil resmi (atau `/releases/latest` bila rilis stabil dijadikan *latest*), perbarui teks `.beta-notice`, lalu centang butir ini dan catat di "Catatan kerja" sebelum push ke `main` (deploy otomatis lewat `pages.yml`).
 
 ## Di `main`: jam dalam game dan pengatur kecepatan (permintaan pemilik 2026-12-25)
 Dikerjakan di `main` (Antigravity).
@@ -434,6 +436,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Antigravity): Menyinkronkan website resmi (`situs/index.html`, `situs/style.css`, `situs/script.js`) dengan kode terbaru di `main`: menambah fitur siang–malam/jam/kecepatan, kehidupan kota & jalan otomatis, berenang di sungai, bersihkan tunggul, perbaikan bangunan, bonus hasil kandang, serta memperbarui tabel AI menjadi 5 mode (`Sandbox`, `Mudah`, `Sedang`, `Sulit`, `Sangat Sulit`) tanpa bonus modal/kecepatan. Semua tombol unduh diarahkan ke halaman GitHub Releases (`https://github.com/bhinneka45/Era-of-Nusantara/releases`) dengan label **Beta**, pengurutan `build-N` di `script.js` diperbaiki secara numerik (sebelumnya `build-99` muncul di atas `build-123`), fallback metadata diperbarui (`Build 123`, `±43,0 MB`, `25 Des 2026`), serta disiapkan komentar `SLOT TOMBOL STABIL` dan gaya `.btn-stable` untuk AI berikutnya bila build stabil sudah dirilis. Di-push ke `main` (deploy otomatis lewat `pages.yml`).
 - **2026-12-25** (Antigravity): Memindahkan tampilan waktu lama bermain (`Lama bermain · m:dd`) ke bawah deret tombol kecepatan (`Hud.gambarKecepatan`). Tengah bar atas kembali ringkas: jam `JJ:MM` dan `siang`/`malam`. Belum dicoba di HP.
 - **2026-12-25** (Antigravity): Menambahkan `jamHari()` di `inti/LamaMain.kt` (06:00–18:00 siang, 18:00–06:00 malam, dengan uji di `AntarmukaTest.kt`), menampilkan jam di tengah bar atas bersama `siang`/`malam` dan lama bermain, serta menambahkan tombol kecepatan `||` (jeda), `▶` (1×), `2×`, `3×` di `Hud.kt` dan `TampilanWilayah.kt`. `putaran` menjalankan `repeat(kecepatan)` dengan langkah `dt` normal. Belum dicoba di HP.
 - **2026-12-25** (Antigravity): `DETIK_TUMBUH` diubah dari `240f` (4 menit) menjadi `600f` (10 menit). `tumbuhDewasa` menempatkan warga baru di `petakKeluar(s.candi)` dan memberi `w.baru = s.nomor == PEMAIN` agar tidak pulang tidur/meronda saat malam kecuali sudah diberi pekerjaan. Uji `PagarTest.anakTumbuhJadiWargaDanDigantiAnakBaru` diperluas. Langsung di-push ke `main`.
