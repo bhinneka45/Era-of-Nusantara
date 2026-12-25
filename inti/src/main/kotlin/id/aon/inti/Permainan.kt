@@ -258,6 +258,7 @@ class Permainan(
     private val kota by lazy { Kota(peta, pencari) }
     val insan: List<Insan> get() = kota.insan
     val obor: List<Obor> get() = kota.obor
+    val sumur: List<Sumur> get() = kota.sumur
     val jalanTanah: Set<Int> get() = kota.jalan
 
     internal val pihak = listOf(
@@ -1314,8 +1315,8 @@ class Permainan(
 
     /** Majukan hanya tunas; dipakai layar saat tidak ada kegiatan lain. */
     fun tumbuh(detik: Float) {
-        // Tunas tidak tumbuh di atas jalan.
-        if (peta.tumbuhkan(detik) { x, y -> tanpaUnit(x, y) && y * peta.lebar + x !in jalanTanah }) {
+        // Tunas tidak tumbuh di atas jalan atau sumur.
+        if (peta.tumbuhkan(detik) { x, y -> tanpaUnit(x, y) && y * peta.lebar + x !in jalanTanah && sumur.none { it.x == x && it.y == y } }) {
             pencari.hitungDaratan()
             alihkanJalur()
         }
@@ -1486,7 +1487,8 @@ class Permainan(
         pihak[w.pihak].unit.add(w)
     }
 
-    private fun laju(w: Warga) = when (peta.medan(w.x.toInt(), w.y.toInt())) {
+    private fun laju(w: Warga) = if (peta.jalanTanah[petak(w)]) 1.8f * Jalur.LAJU_JALAN
+    else when (peta.medan(w.x.toInt(), w.y.toInt())) {
         Medan.SUNGAI -> 0.8f
         Medan.HUTAN -> 1.3f
         else -> 1.8f

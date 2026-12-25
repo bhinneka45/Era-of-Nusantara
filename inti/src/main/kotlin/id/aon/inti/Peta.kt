@@ -36,6 +36,9 @@ class Peta(
     fun tunasDi(x: Int, y: Int): Sumber? =
         if (x in 0 until lebar && y in 0 until tinggi) tunas[y * lebar + x]?.first else null
     private val tertutup = BooleanArray(lebar * tinggi)
+    /** Petak jalan tanah: langkah di atasnya lebih cepat. */
+    internal val jalanTanah = BooleanArray(lebar * tinggi)
+    internal var adaJalanTanah = false
     /** Kebun, sawah, peternakan: tidak bisa ditimpa bangunan, tetapi bisa dimasuki. */
     private val lahan = BooleanArray(lebar * tinggi)
 

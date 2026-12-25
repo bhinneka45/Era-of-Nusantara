@@ -117,7 +117,7 @@ class PagarTest {
     @Test fun wargaMembukaDanMenutupPintu() {
         val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
         val b = dirikan(p, JenisBangunan.KANDANG_AYAM)
-        repeat(1200) { p.perbarui(0.05f) }
+        repeat(900) { p.perbarui(0.05f) }
         assertTrue(b.selesai)
         for (kali in 0..1) {
             val ingin = b.kawanan!!.pintu != Pintu.TERBUKA

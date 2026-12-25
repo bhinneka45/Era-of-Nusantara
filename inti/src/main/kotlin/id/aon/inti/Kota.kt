@@ -11,7 +11,10 @@ import kotlin.random.Random
 /** Penghuni yang tidak bekerja dan tidak memakai jatah tempat tinggal. */
 enum class Jiwa { PEREMPUAN, ANAK }
 
-enum class Kegiatan { DIAM, MENCUCI, MENYAPU, BERMAIN }
+enum class Kegiatan { DIAM, MENCUCI, MENYAPU, BERMAIN, MENIMBA }
+
+/** Sumur di petak (x, y): tempat mencuci dan mengambil air. */
+class Sumur internal constructor(val x: Int, val y: Int, val pihak: Int)
 
 /** Perempuan atau anak-anak di sekitar rumah. Tidak ikut disimpan; dibuat ulang saat dimuat. */
 class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, var y: Float) {
@@ -28,11 +31,17 @@ class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, 
     var tidur = false
         internal set
     val berjalan get() = jalur.isNotEmpty()
+    /** Sedang berjalan pulang membawa kendi berisi air. */
+    var membawaAir = false
+        internal set
+    /** Kegiatan yang dituju, dan petak air yang dihadapi sesampainya. */
+    internal var niat: Kegiatan? = null
+    internal var air = 0
     internal val jalur = ArrayDeque<Pair<Float, Float>>()
     internal var rehat = 0f
 }
 
-/** Obor batu kecil di tepi jalan; dinyalakan warga yang berkeliling di malam hari. */
+/** Obor batu kecil di persimpangan jalan dan di depan bangunan; dinyalakan warga yang berkeliling di malam hari. */
 class Obor internal constructor(val x: Float, val y: Float, val pihak: Int) {
     var nyala = false
         internal set
@@ -52,9 +61,10 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     private val urutan = HashMap<Int, ArrayList<Bangunan>>()
     private val tersambung = HashSet<Bangunan>()
     private var keadaan: List<Pair<Bangunan, Boolean>> = emptyList()
-    private val antreanObor = ArrayDeque<Obor>()
+    val sumur = ArrayList<Sumur>()
     private var jedaJalan = 0f
-    private var jedaObor = 0f
+    /** Banyak petak jalan saat obor dan sumur terakhir ditata. */
+    private var jalanDitata = -1
 
     fun majukan(pihak: List<Pihak>, detik: Float, malam: Boolean) {
         periksa(pihak)
@@ -65,11 +75,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             jedaJalan -= DETIK_JALAN
             for (s in pihak) bangunJalan(s)
         }
-        jedaObor += detik
-        while (jedaObor >= DETIK_OBOR) {
-            jedaObor -= DETIK_OBOR
-            antreanObor.removeFirstOrNull()?.let { pasang(it) }
-        }
+        if (jalan.size != jalanDitata) tata(pihak)
         if (!malam) for (o in obor) { o.nyala = false; o.dipesan = false }
     }
 
@@ -77,7 +83,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     fun seketika(pihak: List<Pihak>) {
         periksa(pihak)
         for (s in pihak) while (bangunJalan(s)) Unit
-        while (antreanObor.isNotEmpty()) pasang(antreanObor.removeFirst())
+        tata(pihak)
     }
 
     /** Petak kosong di sisi bangunan; sisi pintu (+x) diutamakan. */
@@ -111,9 +117,11 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         val milik = rumah[insan.indexOf(i) % rumah.size]
         i.lama += detik
         if (!malam && i.tidur) { i.tidur = false; i.rehat = acak.nextFloat() * 3 }
+        if (malam) { i.niat = null; i.membawaAir = false }
         if (i.tidur) return
         if (i.jalur.isNotEmpty()) {
-            var sisa = detik * if (i.jenis == Jiwa.ANAK) 1.4f else 1f
+            var sisa = detik * (if (i.jenis == Jiwa.ANAK) 1.4f else 1f) *
+                if (peta.jalanTanah[petakDi(i.x, i.y)]) Jalur.LAJU_JALAN else 1f
             while (sisa > 0f && i.jalur.isNotEmpty()) {
                 val (tx, ty) = i.jalur.first()
                 val jarak = hypot(tx - i.x, ty - i.y)
@@ -124,11 +132,23 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             }
             if (i.jalur.isEmpty()) {
                 i.lama = 0f
+                val niat = i.niat
                 i.kegiatan = when {
-                    malam -> Kegiatan.DIAM
+                    malam || i.membawaAir -> Kegiatan.DIAM
                     i.jenis == Jiwa.ANAK -> Kegiatan.BERMAIN
-                    acak.nextBoolean() -> Kegiatan.MENCUCI
-                    else -> Kegiatan.MENYAPU
+                    niat != null -> niat
+                    // Tanpa sumur atau sungai di dekatnya, mencuci di rumah.
+                    else -> if (sumberAir(s, milik).isEmpty() && acak.nextBoolean()) Kegiatan.MENCUCI else Kegiatan.MENYAPU
+                }
+                i.niat = null
+                i.membawaAir = false
+                if (niat != null && !malam) {
+                    // Menghadap air, sedikit merapat ke tepinya.
+                    val dx = i.air % peta.lebar + 0.5f - i.x
+                    val dy = i.air / peta.lebar + 0.5f - i.y
+                    i.arah = (atan2(dy, dx) / (Math.PI / 4)).roundToInt().mod(8)
+                    i.x += dx * 0.2f
+                    i.y += dy * 0.2f
                 }
                 i.rehat = if (i.jenis == Jiwa.ANAK) 2f + acak.nextFloat() * 3 else 7f + acak.nextFloat() * 6
             }
@@ -142,6 +162,24 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         }
         i.rehat -= detik
         if (i.rehat > 0f) return
+        if (i.jenis == Jiwa.PEREMPUAN) {
+            // Selesai menimba: kendi dibawa pulang.
+            if (i.kegiatan == Kegiatan.MENIMBA) {
+                val t = pintu(milik)
+                if (t != null && pergi(i, t)) { i.membawaAir = true; return }
+                i.kegiatan = Kegiatan.DIAM
+            }
+            if (acak.nextFloat() < 0.6f) {
+                val tempat = sumberAir(s, milik)
+                if (tempat.isNotEmpty()) {
+                    val (berdiri, air) = tempat[acak.nextInt(tempat.size)]
+                    i.air = air
+                    i.niat = if (acak.nextBoolean()) Kegiatan.MENCUCI else Kegiatan.MENIMBA
+                    if (pergi(i, berdiri)) return
+                    i.niat = null
+                }
+            }
+        }
         repeat(8) {
             val x = milik.x + acak.nextInt(-4, 5)
             val y = milik.y + acak.nextInt(-4, 5)
@@ -171,23 +209,18 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         val kini = pihak.flatMap { s -> s.gedung.filter { !it.runtuh }.map { it to it.selesai } }
         if (kini == keadaan) return
         keadaan = kini
+        jalanDitata = -1
         val rencana = HashSet<Int>()
         for (s in pihak) susun(s, rencana)
+        for (p in jalan) if (p !in rencana) peta.jalanTanah[p] = false
         jalan.retainAll(rencana)
         for (s in pihak) {
             val daftar = urutan.getValue(s.nomor)
             // Sambungan lama bisa menumpang rute bangunan sebelumnya, jadi semua sampai yang terakhir dibangun.
             val akhir = daftar.indexOfLast { it in tersambung }
-            for (k in 0..akhir) selesaikan(s, daftar[k])
+            for (k in 0..akhir) selesaikan(daftar[k])
         }
         tersambung.retainAll(rute.keys)
-        obor.removeAll { o -> peta.adaBangunan(floor(o.x).toInt(), floor(o.y).toInt()) || !dekatJalan(o) }
-    }
-
-    private fun dekatJalan(o: Obor): Boolean {
-        val x = floor(o.x).toInt()
-        val y = floor(o.y).toInt()
-        return (-1..1).any { dy -> (-1..1).any { dx -> (y + dy) * peta.lebar + x + dx in jalan } }
     }
 
     /** Rencana rute semua bangunan satu pihak; urutan lama dipertahankan supaya jalannya tidak berpindah-pindah. */
@@ -279,13 +312,14 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             pencari.buka(p)
         }
         jalan.add(p)
+        peta.jalanTanah[p] = true
+        peta.adaJalanTanah = true
     }
 
-    private fun selesaikan(s: Pihak, b: Bangunan) {
+    private fun selesaikan(b: Bangunan) {
         val r = rute[b] ?: return
         r.forEach(::aspal)
         tersambung.add(b)
-        rencanakanObor(s, r)
     }
 
     /** Menambah satu petak jalan menuju bangunan yang belum terhubung. false bila sudah semua. */
@@ -295,33 +329,145 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             val r = rute[b] ?: continue
             val baru = r.firstOrNull { it !in jalan }
             if (baru == null) {
-                if (tersambung.add(b)) rencanakanObor(s, r)
+                tersambung.add(b)
                 continue
             }
             aspal(baru)
-            if (r.all { it in jalan }) selesaikan(s, b)
+            if (r.all { it in jalan }) selesaikan(b)
             return true
         }
         return false
     }
 
-    /** Obor tiap lima petak di tepi rute, ditambah satu di ujungnya. */
-    private fun rencanakanObor(s: Pihak, r: List<Int>) {
-        for (k in r.indices) {
-            if (k % 5 != 2 && k != r.lastIndex) continue
-            val x = r[k] % peta.lebar
-            val y = r[k] / peta.lebar
-            val sebelum = r[maxOf(0, k - 1)]
-            // Di tepi jalan, tegak lurus arah jalan.
-            val datar = sebelum / peta.lebar == y
-            antreanObor.add(Obor(x + if (datar) 0.5f else 0.92f, y + if (datar) 0.92f else 0.5f, s.nomor))
+    /** Petak jalan yang digambar tersambung dengan [p]: siku, atau serong bila tidak ada siku. */
+    private fun sambungan(p: Int): List<Int> {
+        val w = peta.lebar
+        val hasil = ArrayList<Int>()
+        for (d in intArrayOf(1, -1, w, -w)) if (p + d in jalan) hasil.add(p + d)
+        for (dy in intArrayOf(-w, w)) for (dx in intArrayOf(-1, 1)) {
+            if (p + dx + dy in jalan && p + dx !in jalan && p + dy !in jalan) hasil.add(p + dx + dy)
+        }
+        return hasil
+    }
+
+    /**
+     * Jarak titik (x, y) dari garis jalan terdekat seperti tampak di layar (isometrik), dalam
+     * satuan setengah lebar petak. Jalan di layar selebar [LEBAR_JALAN].
+     */
+    fun jarakKeJalan(x: Float, y: Float): Float {
+        fun lx(a: Float, b: Float) = a - b
+        fun ly(a: Float, b: Float) = (a + b) / 2
+        val px = lx(x, y)
+        val py = ly(x, y)
+        var terdekat = Float.MAX_VALUE
+        for (dy in -2..2) for (dx in -2..2) {
+            val tx = floor(x).toInt() + dx
+            val ty = floor(y).toInt() + dy
+            val p = ty * peta.lebar + tx
+            if (p !in jalan) continue
+            val ax = lx(tx + 0.5f, ty + 0.5f)
+            val ay = ly(tx + 0.5f, ty + 0.5f)
+            terdekat = minOf(terdekat, hypot(px - ax, py - ay))
+            for (n in sambungan(p)) {
+                val bx = lx(n % peta.lebar + 0.5f, n / peta.lebar + 0.5f) - ax
+                val by = ly(n % peta.lebar + 0.5f, n / peta.lebar + 0.5f) - ay
+                val t = (((px - ax) * bx + (py - ay) * by) / (bx * bx + by * by)).coerceIn(0f, 1f)
+                terdekat = minOf(terdekat, hypot(px - ax - bx * t, py - ay - by * t))
+            }
+        }
+        return terdekat
+    }
+
+    private fun petakDi(x: Float, y: Float) = floor(y).toInt() * peta.lebar + floor(x).toInt()
+
+    private fun lowong(x: Float, y: Float): Boolean {
+        val tx = floor(x).toInt()
+        val ty = floor(y).toInt()
+        return peta.bisaDilalui(tx, ty) && !peta.adaBangunan(tx, ty) && peta.medan(tx, ty) != Medan.SUNGAI &&
+            sumur.none { it.x == tx && it.y == ty }
+    }
+
+    /** Menata sumur lalu obor menurut jalan dan bangunan sekarang. Obor yang tetap di tempat tidak padam. */
+    private fun tata(pihak: List<Pihak>) {
+        jalanDitata = jalan.size
+        for (s in pihak) tataSumur(s)
+        val baru = ArrayList<Obor>()
+        fun coba(x: Float, y: Float, pemilik: Int, jarak: Float): Boolean {
+            if (!lowong(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false
+            baru.add(obor.firstOrNull { it.x == x && it.y == y && it.pihak == pemilik } ?: Obor(x, y, pemilik))
+            return true
+        }
+        // Di depan tiap bangunan, di samping jalan masuknya.
+        for (s in pihak) for (b in s.gedung) {
+            if (!b.selesai || b.runtuh) continue
+            val ujung = rute[b]?.lastOrNull() ?: pintu(b)
+            val arah = listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1).sortedByDescending { (dx, dy) ->
+                if (ujung == null) 0 else (ujung % peta.lebar - b.x) * dx + (ujung / peta.lebar - b.y) * dy
+            }
+            run {
+                for ((dx, dy) in arah) for (geser in floatArrayOf(0.8f, -0.8f, 1.3f, -1.3f)) {
+                    val jauh = (if (dx != 0) b.setengahX else b.setengahY) + 0.85f
+                    if (coba(b.x + 0.5f + dx * jauh - dy * geser, b.y + 0.5f + dy * jauh + dx * geser, s.nomor, 1f)) return@run
+                }
+            }
+        }
+        // Di persimpangan: petak jalan bercabang tiga atau lebih.
+        for (p in jalan) {
+            if (sambungan(p).size < 3) continue
+            val cx = p % peta.lebar + 0.5f
+            val cy = p / peta.lebar + 0.5f
+            val pemilik = pihak.minBy { hypot(it.candi.x - cx, it.candi.y - cy) }.nomor
+            if (baru.any { hypot(it.x - cx, it.y - cy) < 1.8f }) continue
+            SEKITAR_SIMPANG.any { (dx, dy) -> coba(cx + dx, cy + dy, pemilik, 1.8f) }
+        }
+        obor.clear()
+        obor.addAll(baru)
+    }
+
+    private fun tempatSumur(x: Int, y: Int): Boolean =
+        peta.medan(x, y) == Medan.DATARAN && peta.bisaDilalui(x, y) && peta.sumberDi(x, y) == null &&
+            y * peta.lebar + x !in jalan && (-1..1).all { dy -> (-1..1).all { dx -> !peta.adaBangunan(x + dx, y + dy) } }
+
+    /** Satu sumur, ditambah satu tiap tiga rumah, paling banyak [MAKS_SUMUR]. */
+    private fun tataSumur(s: Pihak) {
+        sumur.removeAll { it.pihak == s.nomor && !tempatSumur(it.x, it.y) }
+        if (s.candi.runtuh) return
+        val rumah = rumah(s)
+        val ingin = minOf(MAKS_SUMUR, 1 + rumah.size / 3)
+        var ke = 0
+        while (sumur.count { it.pihak == s.nomor } < ingin && ke < rumah.size + 2) {
+            val b = rumah[(ke++ * 3) % rumah.size]
+            var pilihan: Sumur? = null
+            var nilai = Float.MAX_VALUE
+            for (dy in -7..7) for (dx in -7..7) {
+                val x = b.x + dx
+                val y = b.y + dy
+                if (!tempatSumur(x, y) || sumur.any { hypot((it.x - x).toFloat(), (it.y - y).toFloat()) < 6f }) continue
+                // Dekat rumah, sebaiknya di tepi jalan.
+                val tepiJalan = (-1..1).any { a -> (-1..1).any { c -> (y + a) * peta.lebar + x + c in jalan } }
+                val n = hypot(dx.toFloat(), dy.toFloat()) - if (tepiJalan) 2f else 0f
+                if (n < nilai) { nilai = n; pilihan = Sumur(x, y, s.nomor) }
+            }
+            pilihan?.let { sumur.add(it) }
         }
     }
 
-    private fun pasang(o: Obor) {
-        if (obor.count { it.pihak == o.pihak } >= MAKS_OBOR) return
-        if (obor.any { hypot(it.x - o.x, it.y - o.y) < 2.5f }) return
-        obor.add(o)
+    /** Tempat berdiri di tepi sumur atau sungai dekat [b], beserta petak airnya. */
+    private fun sumberAir(s: Pihak, b: Bangunan): List<Pair<Int, Int>> {
+        val w = peta.lebar
+        val hasil = ArrayList<Pair<Int, Int>>()
+        fun tepi(ax: Int, ay: Int) {
+            for ((dx, dy) in listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)) {
+                val x = ax + dx
+                val y = ay + dy
+                if (lowong(x + 0.5f, y + 0.5f)) hasil.add(y * w + x to ay * w + ax)
+            }
+        }
+        for (u in sumur) if (u.pihak == s.nomor && hypot((u.x - b.x).toFloat(), (u.y - b.y).toFloat()) < JARI_AIR) tepi(u.x, u.y)
+        for (y in b.y - JARI_AIR..b.y + JARI_AIR) for (x in b.x - JARI_AIR..b.x + JARI_AIR) {
+            if (peta.medan(x, y) == Medan.SUNGAI) tepi(x, y)
+        }
+        return hasil
     }
 
     companion object {
@@ -330,8 +476,16 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         /** Harga menembus petak berpohon, dibanding 1 untuk tanah biasa. */
         const val HARGA_POHON = 2.5f
         private const val BATAS_RUTE = 90f
-        const val DETIK_OBOR = 6f
-        const val MAKS_OBOR = 24
+        const val MAKS_SUMUR = 3
+        /** Sejauh ini perempuan pergi mengambil air. */
+        const val JARI_AIR = 10
+        /** Lebar jalan di layar, dalam satuan setengah lebar petak. */
+        const val LEBAR_JALAN = 0.66f
+        /** Jarak terdekat obor dari garis jalan: separuh lebar jalan dan kaki obor. */
+        const val JARAK_TEPI = LEBAR_JALAN / 2 + 0.14f
+        private val SEKITAR_SIMPANG = buildList {
+            for (dy in -6..6) for (dx in -6..6) add(dx * 0.25f to dy * 0.25f)
+        }.sortedBy { (x, y) -> hypot(x - y, (x + y) / 2) }
         const val MAKS_JIWA = 8
     }
 }

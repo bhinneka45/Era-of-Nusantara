@@ -55,6 +55,9 @@ class Gambar(private val aset: AssetManager) {
         return r
     }
 
+    /** Ubin tanah berkerikil untuk mengisi jalan. */
+    fun teksturJalan() = muat("jalan")
+
     private fun muat(nama: String) = aset.open("gambar/$nama.png").use { BitmapFactory.decodeStream(it)!! }
         // Supaya tetap halus saat diperkecil jauh.
         .apply { setHasMipMap(true) }
@@ -101,6 +104,8 @@ class Gambar(private val aset: AssetManager) {
         val halau = deret(4) { f, a -> "halau_${kerajaan}_${f}_$a" }
         val ronda = deret(9) { f, a -> "ronda_${kerajaan}_${f}_$a" }
         val perempuan = deret(9) { f, a -> "perempuan_${kerajaan}_${f}_$a" }
+        val air = deret(9) { f, a -> "air_${kerajaan}_${f}_$a" }
+        val timba = deret(4) { f, a -> "timba_${kerajaan}_${f}_$a" }
         val anak = deret(9) { f, a -> "anak_${kerajaan}_${f}_$a" }
         val cuci = deret(4) { f, a -> "cuci_${kerajaan}_${f}_$a" }
         val sapu = deret(4) { f, a -> "sapu_${kerajaan}_${f}_$a" }
