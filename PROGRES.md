@@ -2,6 +2,14 @@
 
 Terakhir diperbarui: 2026-12-25
 
+## Sedang dikerjakan: sinkronisasi website resmi dan halaman unduh Beta (permintaan pemilik 2026-12-25)
+**Cabang:** `main` (perubahan hanya di `situs/` dan berkas `.md`, tidak menyentuh kode game `inti/`, `app/`, atau workflow APK; dipersiapkan lokal karena plugin GitHub belum terhubung saat dikerjakan).
+- [ ] Sinkronkan konten `situs/index.html` dengan kode terbaru (`Komputer.kt`, `Permainan.kt`, `LamaMain.kt`, `catatan_rilis.txt`)
+- [ ] Arahkan semua tombol unduh di website ke halaman GitHub Releases (`https://github.com/bhinneka45/Era-of-Nusantara/releases`) dengan keterangan **Beta**, tanpa menautkan langsung ke berkas `.apk` tertentu
+- [ ] Perbaiki pengurutan arsip build di `situs/script.js` agar selalu menampilkan `build-N` tertinggi
+- [ ] Siapkan slot komentar HTML dan gaya `.btn-stable` di `situs/` serta panduan bagi AI berikutnya untuk menambahkan tombol **Versi Stabil** bersebelahan dengan tombol **Beta** setelah build stabil tersedia
+- [ ] **Tugas lanjutan (menunggu build stabil dari pemilik):** setelah rilis stabil resmi tersedia di GitHub Releases, aktifkan tombol **Unduh Versi Stabil** bersebelahan dengan tombol **Beta** di header (opsional), hero (`.hero-cta`), dan bagian unduh (`.dl-actions`) pada `situs/index.html`, lalu arahkan ke tag rilis stabil (atau `/releases/latest` bila rilis stabil dijadikan *latest*)
+
 ## Di `main`: jam dalam game dan pengatur kecepatan (permintaan pemilik 2026-12-25)
 Dikerjakan di `main` (Antigravity).
 - [x] Fungsi `jamHari` di `inti/LamaMain.kt` (siang 06:00–18:00, malam 18:00–06:00) beserta uji di `AntarmukaTest.kt`

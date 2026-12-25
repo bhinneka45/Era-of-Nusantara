@@ -46,6 +46,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |
 | `tools/buat_suara.py` | Perakit semua suara dari rekaman berlisensi bebas (cara mengambil sumbernya ada di kepala berkas; perlu numpy dan ffmpeg), hasilnya di `app/src/main/assets/suara/` |
 | `app/src/main/assets/gambar/` | PNG hasil skrip dan `jangkar.txt` (titik kaki sprite) |
+| `situs/` | Website statis resmi (`index.html`, `style.css`, `script.js`), terbit lewat `pages.yml`. Tombol unduh diarahkan ke GitHub Releases berlabel **Beta**; bila build stabil sudah ada, ikuti komentar `SLOT TOMBOL STABIL` di `situs/index.html` dan tugas di `PROGRES.md` |
 | `.github/workflows/apk.yml` | Uji, rakit APK, terbitkan ke Releases |
 
 ## Gaya kode
