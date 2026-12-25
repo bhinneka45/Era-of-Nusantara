@@ -27,6 +27,10 @@ Terakhir diperbarui: 2026-12-24
 - [x] Selain Sangat Sulit: bangunan terdekat dulu, akhirnya candi. Sangat Sulit: langsung candi
 - [x] Warga bisa memperbaiki bangunan rusak yang belum runtuh
 
+## Sedang dikerjakan: ringkas bagian pembaruan (permintaan pemilik 2026-12-25 16:37)
+**Cabang:** `pembaruan-ringkas`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
+- [ ] Bagian pembaruan: tombol saja; bila ada pembaruan tampilkan perubahan build terbaru dan tombol unduh
+
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
 - **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22, rilis `uji` build 85), menunggu dicoba.

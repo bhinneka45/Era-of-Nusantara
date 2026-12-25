@@ -91,3 +91,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-25 | Semua tingkat: modal dan kecepatan AI sama dengan pemain; bedanya hanya kecerdasan strategi. Sandbox tanpa kerajaan lawan termasuk bangunannya. Langsung ke `main` | Di `main`, menunggu dicoba |
 | 2026-12-25 | Semua tingkat kecuali Sandbox tetap bertujuan menghancurkan candi; strateginya berbeda dan bertahap sesuai kecerdasan | Di `main`, menunggu dicoba |
 | 2026-12-25 | Selain Sangat Sulit, lawan menyerang bangunan terdekat dulu (tujuan akhir tetap candi); Sangat Sulit langsung ke candi. Warga bisa memperbaiki bangunan yang rusak diserang | Di `main`, menunggu dicoba |
+| 2026-12-25 | Bagian pembaruan jangan berisi changelog panjang: cukup tombol; bila ada pembaruan tampilkan perbaikan di build terakhir lalu tombol unduh. Langsung ke `main` | Dikerjakan |
