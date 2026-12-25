@@ -151,7 +151,7 @@ class Jalur(private val peta: Peta) {
 
     companion object {
         /** Berjalan di jalan tanah sekian kali lebih cepat daripada di tanah biasa. */
-        const val LAJU_JALAN = 1.8f
+        const val LAJU_JALAN = 1.5f
         private val ARAH = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)
     }
 }

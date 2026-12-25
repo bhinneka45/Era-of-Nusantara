@@ -121,7 +121,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         if (i.tidur) return
         if (i.jalur.isNotEmpty()) {
             var sisa = detik * (if (i.jenis == Jiwa.ANAK) 1.4f else 1f) *
-                if (peta.jalanTanah[petakDi(i.x, i.y)]) Jalur.LAJU_JALAN else 1f
+                if (peta.jalanTanah[petakDi(i.x, i.y)]) 1f else 1f / Jalur.LAJU_JALAN
             while (sisa > 0f && i.jalur.isNotEmpty()) {
                 val (tx, ty) = i.jalur.first()
                 val jarak = hypot(tx - i.x, ty - i.y)

@@ -575,7 +575,7 @@ class Permainan(
                 // Selama masih dibangun pagarnya belum ada.
                 if (b.selesai) peta.pagari(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
             }
-        } else peta.tutup(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
+        } else peta.tutup(b.x, b.y, b.setengahX, b.setengahY)
     }
 
     /** Jalur yang kini terhalang bangunan baru dicari ulang. */
@@ -1537,11 +1537,12 @@ class Permainan(
         pihak[w.pihak].unit.add(w)
     }
 
-    private fun laju(w: Warga) = if (peta.jalanTanah[petak(w)]) 1.8f * Jalur.LAJU_JALAN
-    else when (peta.medan(w.x.toInt(), w.y.toInt())) {
-        Medan.SUNGAI -> 0.8f
-        Medan.HUTAN -> 1.3f
-        else -> 1.8f
+    /** Petak per detik: di jalan kecepatan jalan kaki biasa, di tanah dan rumput lebih pelan. */
+    private fun laju(w: Warga) = if (peta.jalanTanah[petak(w)]) LAJU_DI_JALAN
+    else LAJU_DI_JALAN / Jalur.LAJU_JALAN * when (peta.medan(w.x.toInt(), w.y.toInt())) {
+        Medan.SUNGAI -> 0.45f
+        Medan.HUTAN -> 0.7f
+        else -> 1f
     }
 
     /** Seluruh keadaan permainan, untuk saat aplikasi dihentikan sistem. */
@@ -1693,6 +1694,7 @@ class Permainan(
         const val WARGA_LAWAN = 5
         const val PRAJURIT_LAWAN = 4
         const val JEDA_SERANG = 1f
+        const val LAJU_DI_JALAN = 1.8f
         /** Nyawa bangunan yang dipulihkan satu warga per detik (naik bersama zaman). */
         const val PULIH_PER_DETIK = 4f
         const val TUKANG_PERBAIKAN = 3

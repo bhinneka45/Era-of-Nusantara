@@ -92,4 +92,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-25 | Semua tingkat kecuali Sandbox tetap bertujuan menghancurkan candi; strateginya berbeda dan bertahap sesuai kecerdasan | Di `main`, menunggu dicoba |
 | 2026-12-25 | Selain Sangat Sulit, lawan menyerang bangunan terdekat dulu (tujuan akhir tetap candi); Sangat Sulit langsung ke candi. Warga bisa memperbaiki bangunan yang rusak diserang | Di `main`, menunggu dicoba |
 | 2026-12-25 | Bagian pembaruan jangan berisi changelog panjang: cukup tombol; bila ada pembaruan tampilkan perbaikan di build terakhir lalu tombol unduh. Langsung ke `main` | Di `main`, menunggu dicoba |
-| 2026-12-25 | Kecepatan di jalan dibuat normal (sekarang seperti berlari); di tanah atau rumput pelan. Langsung ke `main` | Dikerjakan |
+| 2026-12-25 | Kecepatan di jalan dibuat normal (sekarang seperti berlari); di tanah atau rumput pelan. Langsung ke `main` | Di `main`, menunggu dicoba |
