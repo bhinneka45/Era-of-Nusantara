@@ -944,7 +944,7 @@ class TampilanWilayah(
 
         urutanSela.clear()
         for (b in didirikan) if (b.selesai && b.jenis.berpagar) {
-            pagarDepan(b.x, b.y, pintuTampak(b)) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
+            pagarDepan(b.x, b.y, permainan.pintuTampak(b)) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
             if (!b.kosong) b.jenis.ternak?.let { ternak(c, b, it, zoom) }
         }
         // Obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
@@ -1157,15 +1157,6 @@ class TampilanWilayah(
             aksi(gambar[if (i != 0) "pagar_kx" else if (terbuka) "pagar_pintu" else "pagar_pintu_tutup"], bx + 0.5f + 1.45f, by + 0.5f + i * 0.967f)
             aksi(gambar["pagar_ky"], bx + 0.5f + i * 0.967f, by + 0.5f + 1.45f)
         }
-    }
-
-    /** Pintu kandang tampak terbuka bila dibuka, atau ada orang yang sedang melewatinya. */
-    private fun pintuTampak(b: Bangunan): Boolean {
-        if (b.jenis.ternak == null) return true
-        if (b.kawanan?.pintu.let { it != null && it != Pintu.TERTUTUP }) return true
-        val x = b.x + 1.95f
-        val y = b.y + 0.5f
-        return urutanUnit.any { abs(it.x - x) < 0.8f && abs(it.y - y) < 0.6f }
     }
 
     private fun ternak(c: Canvas, b: Bangunan, hewan: Ternak, zoom: Float) {

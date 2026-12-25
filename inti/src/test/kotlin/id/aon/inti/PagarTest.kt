@@ -164,6 +164,28 @@ class PagarTest {
         assertTrue(terbuka, "pintu tidak dibuka pagi hari")
     }
 
+    @Test fun pintuTampakTertutupDiMalamHariWalauDimasuki() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500)
+        val b = dirikan(p, JenisBangunan.KANDANG_AYAM)
+        while (p.waktu < Permainan.DETIK_SIANG - 20f) p.perbarui(0.05f)
+        fun keDepanPintu(w: Warga) { w.x = b.x + 0.5f + Permainan.PINTU_GAMBAR; w.y = b.y + 0.5f }
+        val w = p.warga.first()
+        for (lain in p.warga) { lain.ladang = null; lain.urusPintu = null }
+        b.kawanan!!.rapatkan()
+        for (k in b.kawanan!!.ekor) k.diLuar = false
+        assertTrue(b.kawanan!!.rapatkan())
+        keDepanPintu(w)
+        assertTrue(!p.pintuTampak(b), "orang lewat biasa tidak membuka pintu")
+        w.ladang = b
+        assertTrue(p.pintuTampak(b), "siang: terbuka saat penggembala masuk")
+        while (!p.malam) p.perbarui(0.05f)
+        for (k in b.kawanan!!.ekor) k.diLuar = false
+        assertTrue(b.kawanan!!.rapatkan())
+        keDepanPintu(w)
+        w.ladang = b
+        assertTrue(!p.pintuTampak(b), "malam: tetap tertutup")
+    }
+
     @Test fun muatanDariKandangTercatatAsalnya() {
         val p = Permainan(Sumatera.buat(), modalKayu = 500)
         val b = dirikan(p, JenisBangunan.KANDANG_AYAM)
