@@ -1420,13 +1420,13 @@ class TampilanWilayah(
         hud.gambarAtas(
             c, width.toFloat(), atasAman,
             Hud.Isi(
-                stok, jamHari(permainan.waktu), "$paruh · ${lamaMain(permainan.waktu)}",
+                stok, jamHari(permainan.waktu), paruh,
                 permainan.kerajaan.nama, permainan.zaman.nama, permainan.kekuatan(PEMAIN),
                 if (permainan.kesulitan.tanpaMusuh) "" else permainan.kerajaanLawan.nama,
                 permainan.zamanLawan.nama, permainan.kekuatan(MUSUH),
             ),
         )
-        hud.gambarKecepatan(c, kecepatan)
+        hud.gambarKecepatan(c, kecepatan, lamaMain(permainan.waktu))
         // Pesan memudar sesudah beberapa detik, kecuali selagi menaruh bangunan.
         val umur = SystemClock.uptimeMillis() - pesanSejak
         val pekat = if (rencana != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)

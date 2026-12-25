@@ -426,6 +426,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Antigravity): Memindahkan tampilan waktu lama bermain (`Lama bermain · m:dd`) ke bawah deret tombol kecepatan (`Hud.gambarKecepatan`). Tengah bar atas kembali ringkas: jam `JJ:MM` dan `siang`/`malam`. Belum dicoba di HP.
 - **2026-12-25** (Antigravity): Menambahkan `jamHari()` di `inti/LamaMain.kt` (06:00–18:00 siang, 18:00–06:00 malam, dengan uji di `AntarmukaTest.kt`), menampilkan jam di tengah bar atas bersama `siang`/`malam` dan lama bermain, serta menambahkan tombol kecepatan `||` (jeda), `▶` (1×), `2×`, `3×` di `Hud.kt` dan `TampilanWilayah.kt`. `putaran` menjalankan `repeat(kecepatan)` dengan langkah `dt` normal. Belum dicoba di HP.
 - **2026-12-25** (Antigravity): `DETIK_TUMBUH` diubah dari `240f` (4 menit) menjadi `600f` (10 menit). `tumbuhDewasa` menempatkan warga baru di `petakKeluar(s.candi)` dan memberi `w.baru = s.nomor == PEMAIN` agar tidak pulang tidur/meronda saat malam kecuali sudah diberi pekerjaan. Uji `PagarTest.anakTumbuhJadiWargaDanDigantiAnakBaru` diperluas. Langsung di-push ke `main`.
 - **2026-12-25** (Antigravity): Mengambil alih dan menggabungkan PR #32 (`jalan-bersih-gembala`) ke `main` atas persetujuan pemilik, merapikan status di `PROGRES.md` dan `PERMINTAAN.md`, serta menghapus cabang kosong `jalan-rapi`. Belum dicoba di HP.
