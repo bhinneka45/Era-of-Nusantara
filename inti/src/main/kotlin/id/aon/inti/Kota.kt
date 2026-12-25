@@ -13,7 +13,7 @@ enum class Jiwa { PEREMPUAN, ANAK }
 
 enum class Kegiatan { DIAM, MENCUCI, MENYAPU, BERMAIN, MENIMBA }
 
-/** Sumur di petak (x, y): tempat mencuci dan mengambil air. */
+/** Sumur kayu beratap di petak (x, y): tempat mencuci dan mengambil air. */
 class Sumur internal constructor(val x: Int, val y: Int, val pihak: Int)
 
 /** Perempuan atau anak-anak di sekitar rumah. Tidak ikut disimpan; dibuat ulang saat dimuat. */
@@ -120,8 +120,12 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         if (malam) { i.niat = null; i.membawaAir = false }
         if (i.tidur) return
         if (i.jalur.isNotEmpty()) {
-            var sisa = detik * (if (i.jenis == Jiwa.ANAK) 1.4f else 1f) *
-                if (peta.jalanTanah[petakDi(i.x, i.y)]) 1f else 1f / Jalur.LAJU_JALAN
+            val renang = peta.medan(floor(i.x).toInt(), floor(i.y).toInt()) == Medan.SUNGAI
+            var sisa = detik * (if (i.jenis == Jiwa.ANAK) 1.4f else 1f) * when {
+                renang -> 0.45f / Jalur.LAJU_JALAN
+                peta.jalanTanah[petakDi(i.x, i.y)] -> 1f
+                else -> 1f / Jalur.LAJU_JALAN
+            }
             while (sisa > 0f && i.jalur.isNotEmpty()) {
                 val (tx, ty) = i.jalur.first()
                 val jarak = hypot(tx - i.x, ty - i.y)
@@ -166,16 +170,22 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             // Selesai menimba: kendi dibawa pulang.
             if (i.kegiatan == Kegiatan.MENIMBA) {
                 val t = pintu(milik)
-                if (t != null && pergi(i, t)) { i.membawaAir = true; return }
+                if (t != null && (pergi(i, t, tanpaSungai = true) || pergi(i, t))) { i.membawaAir = true; return }
                 i.kegiatan = Kegiatan.DIAM
             }
             if (acak.nextFloat() < 0.6f) {
-                val tempat = sumberAir(s, milik)
+                // Yang terdekat dari rumah, dan hanya yang bisa dicapai tanpa menyeberangi sungai.
+                fun jauh(p: Pair<Int, Int>) =
+                    hypot((p.first % peta.lebar - milik.x).toFloat(), (p.first / peta.lebar - milik.y).toFloat())
+                val tempat = sumberAir(s, milik).sortedBy(::jauh)
                 if (tempat.isNotEmpty()) {
-                    val (berdiri, air) = tempat[acak.nextInt(tempat.size)]
-                    i.air = air
+                    val batas = jauh(tempat[0]) + 1.5f
+                    val (dekat, lain) = tempat.partition { jauh(it) <= batas }
                     i.niat = if (acak.nextBoolean()) Kegiatan.MENCUCI else Kegiatan.MENIMBA
-                    if (pergi(i, berdiri)) return
+                    for ((berdiri, air) in (dekat.shuffled(acak) + lain).take(MAKS_COBA_AIR)) {
+                        i.air = air
+                        if (pergi(i, berdiri, tanpaSungai = true)) return
+                    }
                     i.niat = null
                 }
             }
@@ -190,10 +200,10 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         i.rehat = 2f
     }
 
-    private fun pergi(i: Insan, t: Int): Boolean {
+    private fun pergi(i: Insan, t: Int, tanpaSungai: Boolean = false): Boolean {
         val awal = floor(i.y).toInt() * peta.lebar + floor(i.x).toInt()
         if (pencari.nomorDaratan(awal) != pencari.nomorDaratan(t)) return false
-        val jalur = pencari.cari(awal, t)
+        val jalur = pencari.cari(awal, t, tanpaSungai, if (tanpaSungai) BATAS_AMBIL_AIR else Float.MAX_VALUE)
         if (jalur.isEmpty()) return false
         for (p in jalur) i.jalur.add(p % peta.lebar + 0.5f to p / peta.lebar + 0.5f)
         i.kegiatan = Kegiatan.DIAM
@@ -479,6 +489,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         const val MAKS_SUMUR = 3
         /** Sejauh ini perempuan pergi mengambil air. */
         const val JARI_AIR = 10
+        private const val BATAS_AMBIL_AIR = 30f
+        private const val MAKS_COBA_AIR = 8
         /** Lebar jalan di layar, dalam satuan setengah lebar petak. */
         const val LEBAR_JALAN = 0.66f
         /** Jarak terdekat obor dari garis jalan: separuh lebar jalan dan kaki obor. */

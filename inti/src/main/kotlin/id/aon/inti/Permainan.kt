@@ -1538,7 +1538,8 @@ class Permainan(
     }
 
     /** Petak per detik: di jalan kecepatan jalan kaki biasa, di tanah dan rumput lebih pelan. */
-    private fun laju(w: Warga) = if (peta.jalanTanah[petak(w)]) LAJU_DI_JALAN
+    // Di sungai orang berenang, juga bila jalan menyeberanginya.
+    private fun laju(w: Warga) = if (peta.jalanTanah[petak(w)] && peta.medan(w.x.toInt(), w.y.toInt()) != Medan.SUNGAI) LAJU_DI_JALAN
     else LAJU_DI_JALAN / Jalur.LAJU_JALAN * when (peta.medan(w.x.toInt(), w.y.toInt())) {
         Medan.SUNGAI -> 0.45f
         Medan.HUTAN -> 0.7f

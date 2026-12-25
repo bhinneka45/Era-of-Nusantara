@@ -1,6 +1,9 @@
 YANG BARU
 
 25 Desember 2026
+- Perempuan mengambil air di sumur atau sungai terdekat, dari tepinya tanpa menyeberang.
+- Sumur kini sumur kayu tradisional beratap rumbia.
+- Di sungai semua orang berenang; jalan berhenti di tepi sungai.
 - Setelah dimuat dari simpanan, rumah awal tidak lagi memakan petak lebih lebar dari gambarnya.
 - Kecepatan jalan kaki diatur ulang: di jalan normal (tidak lagi seperti berlari), di tanah dan rumput lebih pelan.
 - Bagian pembaruan diringkas: hanya perubahan di build terbaru yang ditampilkan.

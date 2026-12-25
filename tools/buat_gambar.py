@@ -478,18 +478,26 @@ def anak(fase, kerajaan, main=None):
     return m
 
 def sumur():
-    """Sumur batu bundar dengan tiang timba dan atap kecil."""
+    """Sumur lama: lubang di tanah berlantai papan, tiang bambu, dan atap rumbia."""
     m = Model()
-    batu, kayu = (146, 142, 134), (120, 84, 52)
-    m.kerucut(0, 0, 0, 0.3, 0.28, 0.17, batu, 12)
-    m.kerucut(0, 0, 0.17, 0.31, 0.31, 0.03, warnai(batu, 1.12), 12)
-    m.kerucut(0, 0, 0.2, 0.22, 0.22, 0.004, (64, 120, 150), 12)
-    for sisi in (-0.29, 0.29):
-        m.batang((0, sisi, 0.02), (0, sisi, 0.66), 0.028, kayu)
-    m.batang((0, -0.29, 0.56), (0, 0.29, 0.56), 0.016, kayu)
-    m.batang((0, 0.04, 0.56), (0, 0.04, 0.33), 0.006, (210, 190, 140), 4)
-    m.kerucut(0, 0.04, 0.25, 0.05, 0.062, 0.08, (132, 94, 58), 8)
-    m.kerucut(0, 0, 0.66, 0.42, 0.03, 0.2, (150, 116, 70), 4)
+    tanah, papan, bambu, rumbia = (132, 102, 68), (150, 108, 66), (176, 150, 84), (166, 134, 74)
+    m.kerucut(0, 0, 0, 0.3, 0.28, 0.012, tanah, 14)
+    m.kerucut(0, 0, 0.012, 0.2, 0.2, 0.004, (44, 36, 28), 14)
+    m.kerucut(0, 0, 0.016, 0.16, 0.16, 0.004, (64, 120, 150), 14)
+    for k in range(3):      # lantai papan di sisi depan, tempat berjongkok
+        x = 0.22 + k * 0.065
+        m.kotak(x, -0.24, 0, x + 0.052, 0.24, 0.025, warnai(papan, 1 - 0.1 * (k % 2)))
+    for x in (-0.24, 0.2):
+        for y in (-0.28, 0.28):
+            m.batang((x, y, 0), (x, y, 0.58), 0.022, bambu)
+            m.batang((x, y, 0.3), (x, y, 0.32), 0.028, warnai(bambu, 0.7))     # ruas bambu
+    m.batang((-0.02, -0.28, 0.46), (-0.02, 0.28, 0.46), 0.022, bambu)
+    for y in (-0.28, 0.28):
+        m.batang((-0.24, y, 0.46), (0.2, y, 0.46), 0.016, bambu)
+    m.batang((0, 0.03, 0.46), (0, 0.03, 0.2), 0.006, (214, 196, 150), 4)     # tali timba
+    m.kerucut(0, 0.03, 0.12, 0.048, 0.062, 0.085, (112, 78, 48), 8)
+    m.kerucut(0, 0.03, 0.17, 0.062, 0.062, 0.012, (78, 56, 36), 8)
+    atap_pelana(m, -0.26, -0.3, 0.22, 0.3, 0.57, 0.2, rumbia, 0.1)
     return m
 
 def obor_batu():
