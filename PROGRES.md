@@ -10,6 +10,11 @@ Terakhir diperbarui: 2026-12-24
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
+## Perbaikan senja (permintaan pemilik 2026-12-25)
+**Cabang:** `perbaikan-senja`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
+- [x] Warga tidak mematung saat malam tiba
+- [x] Lawan tidak diberi kerja malam hari; kandang lawan dijaga; pintu kebun tertutup malam
+
 ## Selesai (PR #27): tahap 14-16 (kehidupan kota)
 Ditulis sebelum eksekusi, 2026-12-24. **Cabang:** `tahap-14-kehidupan-kota`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [x] 14: kokok ayam pagi; warga ronda berobor lalu tidur

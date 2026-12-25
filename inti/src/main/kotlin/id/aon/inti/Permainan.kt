@@ -620,15 +620,20 @@ class Permainan(
     private fun kirimKePintu(b: Bangunan, k: Kawanan, otomatis: Boolean): Boolean {
         val tujuan = b.y * peta.lebar + b.x + b.setengahX + 1
         val daratan = pencari.nomorDaratan(tujuan)
-        val calon = saya.unit
+        val regu = pihak[b.pihak].unit
+        val calon = regu
             .filter { !it.prajurit && it.proyek == null && !it.bertempur &&
-                (!otomatis || !it.meronda && !it.tidur && it.urusPintu == null && !(it.tugas == null && it.berjalan)) && pencari.nomorDaratan(petak(it)) == daratan }
+                (!otomatis || !it.tidur && it.urusPintu == null && !(it.tugas == null && it.berjalan && !it.meronda)) && pencari.nomorDaratan(petak(it)) == daratan }
             .sortedWith(
                 compareBy<Warga>({ if (it.ladang === b) 0 else if (it.tugas == null) 1 else 2 })
                     .thenBy { hypot(it.x - b.x, it.y - b.y) },
             )
-        val w = saya.unit.firstOrNull { it.urusPintu === b } ?: calon.firstOrNull() ?: return false
+        val w = regu.firstOrNull { it.urusPintu === b } ?: calon.firstOrNull() ?: return false
         if (!otomatis) w.bangunkan()
+        // Peronda yang dipanggil menggiring meletakkan obornya dulu.
+        w.meronda = false
+        w.pulangTidur = false
+        w.singgahan.clear()
         w.urusPintu = b
         w.inginBuka = k.pintu != Pintu.TERBUKA
         w.bekerja = false
@@ -680,7 +685,9 @@ class Permainan(
         k.tunda -= detik
         if (!malam && k.pintu != Pintu.TERTUTUP) k.hariBuka = hari
         val perlu = if (malam) k.pintu != Pintu.TERTUTUP else k.pintu == Pintu.TERTUTUP && k.hariBuka != hari
-        if (!perlu || k.tunda > 0f || k.fasePerintah == fase || saya.unit.any { it.urusPintu === b }) return
+        // Perintah pemain dihormati sampai paruh hari berikutnya; lawan boleh disuruh ulang.
+        val sudah = b.pihak == PEMAIN && k.fasePerintah == fase
+        if (!perlu || k.tunda > 0f || sudah || pihak[b.pihak].unit.any { it.urusPintu === b }) return
         k.tunda = 3f
         if (kirimKePintu(b, k, true)) k.fasePerintah = fase
     }
@@ -688,10 +695,10 @@ class Permainan(
     /**
      * Pintu kandang tampak terbuka bila memang dibuka, atau pada siang hari saat penggembalanya
      * (warga yang menggarap atau mengurus pintu kandang itu) sedang lewat. Malam hari tetap
-     * tertutup walau dimasuki warga. Ladang berpagar tanpa hewan selalu tampak terbuka.
+     * tertutup walau dimasuki warga. Kebun (tanpa hewan) terbuka siang hari.
      */
     fun pintuTampak(b: Bangunan): Boolean {
-        if (b.jenis.ternak == null) return true
+        if (b.jenis.ternak == null) return !malam
         if (b.kawanan?.pintu.let { it != null && it != Pintu.TERTUTUP }) return true
         if (malam) return false
         val x = b.x + 0.5f + PINTU_GAMBAR
@@ -708,7 +715,7 @@ class Permainan(
             val k = b.kawanan ?: Kawanan(jenis, b.x * 31 + b.y).also { b.kawanan = it }
             // Yang hendak menutup disuruh pergi sebelum selesai: pintunya tertinggal terbuka.
             if (k.pintu == Pintu.PULANG && s.unit.none { it.urusPintu === b }) k.buka()
-            if (s.nomor == PEMAIN) jagaKandang(b, k, detik)
+            jagaKandang(b, k, detik)
             k.malam = malam
             k.ditunggu = s.unit.any { it.urusPintu === b && !it.inginBuka }
             k.perbarui(detik) { x0, y0, x1, y1 -> bebasTernak(b, x0, y0, x1, y1) }
@@ -1159,11 +1166,13 @@ class Permainan(
     private fun kerjakan(w: Warga, detik: Float) {
         if (w.urusPintu != null) return urusPintuKandang(w)
         if (usaiBekerja(w)) {
-            // Muatan disetor dulu, berapa pun isinya.
-            if (w.muatan > 0 && w.jenisMuatan != null && setorMalam(w, detik)) return
-            if (waktuTidur) return ronda(w)
-            // Menunggu waktu meronda: tidak mengambil muatan baru.
-            if (w.proyek == null && w.tugas != null) { w.bekerja = false; w.membangun = false; return }
+            // Muatan disetor dulu, berapa pun isinya, lalu langsung mengambil obor.
+            if (!w.meronda && !w.tidur && w.muatan > 0 && w.jenisMuatan != null) {
+                if (setorMalam(w, detik)) return
+                return ronda(w)
+            }
+            // Yang menganggur langsung meronda; yang masih bekerja meneruskan sampai waktunya.
+            if (w.meronda || w.tidur || waktuTidur || w.tugas == null && w.proyek == null) return ronda(w)
         }
         if (w.proyek != null) return dirikanOleh(w, detik)
         val jenis = w.tugas ?: return
@@ -1278,7 +1287,7 @@ class Permainan(
         waktu += detik
         // Kokok ayam menandai pagi.
         if (hari != kemarin) catat(Bunyi.KOKOK, saya.candi.x.toFloat(), saya.candi.y.toFloat(), PEMAIN)
-        if (!waktuTidur) for (s in pihak) for (w in s.unit) if (w.tidur || w.meronda) {
+        if (!malam) for (s in pihak) for (w in s.unit) if (w.tidur || w.meronda) {
             w.tidur = false
             w.meronda = false
             w.pulangTidur = false

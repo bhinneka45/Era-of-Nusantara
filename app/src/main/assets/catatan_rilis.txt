@@ -1,6 +1,8 @@
 YANG BARU
 
 25 Desember 2026
+- Warga tidak lagi berdiri diam saat malam tiba.
+- Warga kerajaan lawan kini ikut beristirahat di malam hari, dan pintu kebun ditutup malam hari.
 - Jalan tidak lagi dobel: menyambung ke jalan terdekat, bisa menebang pohon, dan ditata ulang bila tertimpa bangunan.
 - Cahaya obor di malam hari diredupkan.
 - Saat malam tiba, warga menyetor muatannya dulu, lalu berkeliling di sekitar rumah dan tidur.

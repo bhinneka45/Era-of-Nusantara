@@ -46,7 +46,7 @@ class SumberTest {
         p.pilihSemua()
         val (x, y) = terdekat(p, Sumber.MAKANAN)
         p.kumpulkan(x, y)
-        maju(p, 400)
+        maju(p, 330) // siang hari kedua: belum ada yang meronda
         // Empat semak di ibu kota: semuanya habis dan masuk stok.
         assertEquals(4 * Sumber.MAKANAN.isi, p.stok(Sumber.MAKANAN))
         assertEquals(null, p.peta.sumberDi(x, y))

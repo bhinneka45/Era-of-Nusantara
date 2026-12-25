@@ -204,8 +204,6 @@ class PagarTest {
 
     @Test fun wargaMerondaLaluTidurDanBangunPagi() {
         val p = Permainan(Sumatera.buat())
-        sampai(p, Permainan.DETIK_SIANG + 10f)
-        assertTrue(p.warga.none { it.tidur || it.meronda }, "terlalu cepat tidur")
         sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
         assertTrue(p.warga.all { it.tidur }, "masih ada yang terjaga")
         assertTrue(p.insan.all { it.tidur })
@@ -350,6 +348,30 @@ class PagarTest {
         sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
         assertTrue(p.warga.all { it.muatan == 0 && it.tidur }, "muatan belum disetor")
         assertTrue(p.stok(Sumber.KAYU) >= kayu + dibawa)
+    }
+
+    @Test fun tidakAdaWargaMematungSaatMalamTiba() {
+        val p = Permainan(Sumatera.buat(), bantuOtomatis = true)
+        sampai(p, Permainan.DETIK_SIANG - 20f)
+        val diam = HashMap<Warga, Float>()
+        var lalu = p.warga.associateWith { it.x to it.y }
+        while (p.waktu < Permainan.DETIK_SIANG + 30f) {
+            p.perbarui(0.05f)
+            for (w in p.warga) {
+                val sibuk = w.tidur || w.bekerja || w.membangun || w.lamaTaruh > 0f || w.urusPintu != null ||
+                    lalu[w] != w.x to w.y
+                diam[w] = if (sibuk) 0f else (diam[w] ?: 0f) + 0.05f
+                if (p.waktu > Permainan.DETIK_SIANG) assertTrue(diam.getValue(w) < 1.5f, "mematung pada ${p.waktu}")
+            }
+            lalu = p.warga.associateWith { it.x to it.y }
+        }
+    }
+
+    @Test fun lawanIkutTidurDanTidakDiberiKerjaMalamHari() {
+        val p = Permainan(Sumatera.buat(), cerdas = true)
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        val sipil = p.musuh.filter { !it.prajurit }
+        assertTrue(sipil.isNotEmpty() && sipil.all { it.tidur }, "lawan masih terjaga")
     }
 
     @Test fun tiapBangunanPunyaKeterangan() {
