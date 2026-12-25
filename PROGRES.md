@@ -35,11 +35,11 @@ Terakhir diperbarui: 2026-12-24
 **Cabang:** `kecepatan-jalan`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
 - [x] Di jalan: kecepatan normal (tidak seperti berlari); di tanah/rumput: pelan
 
-## Sedang dikerjakan: air, sumur, dan berenang (permintaan pemilik 2026-12-25 16:57)
+## Di `main`: air, sumur, dan berenang (permintaan pemilik 2026-12-25 16:57)
 **Cabang:** `air-dan-renang`; langsung ke `main`. **Diambil alih** `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (2026-12-25 17:33, sesi sebelumnya kehabisan token); sesi lain jangan mengerjakan bagian ini.
-- [ ] Perempuan mengambil air di sumber terdekat (sumur atau sungai), di sungai hanya dari tepi tanpa menyeberang
-- [ ] Sumur tradisional beratap sederhana, tanpa batu di pinggir
-- [ ] Semua orang (perempuan, anak, warga, prajurit) berenang di sungai, bukan berjalan
+- [x] Perempuan mengambil air di sumber terdekat (sumur atau sungai), di sungai hanya dari tepi tanpa menyeberang
+- [x] Sumur tradisional beratap sederhana, tanpa batu di pinggir
+- [x] Semua orang (perempuan, anak, warga, prajurit) berenang di sungai, bukan berjalan
 
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
@@ -398,6 +398,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Claude Sonnet 5.6): Cabang `air-dan-renang`, diteruskan dari sesi lain. Perempuan memilih tepi air terdekat dari rumah yang bisa dicapai tanpa sungai (`Jalur.cari(tanpaSungai)`). Sumur digambar ulang (tiang bambu, atap rumbia, tanpa batu). Orang di sungai digambar setengah badan dengan riak (`TampilanWilayah.orang`), tetap berenang pelan walau ada jalan; gambar jalan putus di sungai. Toleransi `makinSulitMakinCepatMenyerang` jadi 45 detik karena peka terhadap acak kota. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `kecepatan-jalan`, langsung ke `main`. Jalan `LAJU_DI_JALAN` 1,8 petak/detik, di luar jalan 1,2 (`Jalur.LAJU_JALAN` 1,5); perempuan dan anak ikut. Sekalian memperbaiki `tempati` yang memakai ukuran `jenis.setengah` untuk rumah awal saat memuat simpanan. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `pembaruan-ringkas`, langsung ke `main`. `Pengaturan` tidak lagi menampilkan catatan rilis; saat ada pembaruan menampilkan `catatan.txt`, yang kini dibuat CI hanya berisi baris baru build itu (catatan penuh di `catatan_lengkap.txt`). Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `perbaikan-bangunan`, langsung ke `main`; menggantikan tahapan warga-barak-candi dari `incar-candi`. Sangat Sulit langsung ke candi; tingkat lain bangunan terdekat, lalu candi setelah waktu dua kali `seranganPertama`. Perbaikan bangunan gratis: `Bangunan.rusak`, `Permainan.perbaiki` (4 nyawa/detik per warga, maks `TUKANG_PERBAIKAN` 3), perintah ketuk, bantuan warga menganggur, dan komputer. Belum dicoba di HP.

@@ -149,6 +149,10 @@ class TampilanWilayah(
     private val teksturJalan by lazy {
         BitmapShader(gambar.teksturJalan(), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
     }
+    private val catRiak = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = Color.rgb(214, 238, 242)
+    }
     private val catCahaya = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = RadialGradient(0f, 0f, 1f, Color.argb(255, 255, 170, 60), Color.argb(0, 255, 140, 40), Shader.TileMode.CLAMP)
     }
@@ -963,7 +967,9 @@ class TampilanWilayah(
         // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
         for (u in permainan.sumur) urutanSela.add((u.x + u.y + 1f) to { sprite(c, gambar["sumur"], u.x + 0.5f, u.y + 0.5f, zoom) })
         for (o in permainan.obor) urutanSela.add((o.x + o.y) to { sprite(c, gambar["obor_batu"], o.x, o.y, zoom) })
-        for (i in permainan.insan) if (!i.tidur) urutanSela.add((i.x + i.y) to { sprite(c, rupaInsan(i), i.x, i.y, zoom) })
+        for (i in permainan.insan) if (!i.tidur) urutanSela.add(
+            (i.x + i.y) to { orang(c, rupaInsan(i), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },
+        )
         urutanSela.sortBy { it.first }
         var sela = 0
 
@@ -986,14 +992,14 @@ class TampilanWilayah(
                 }
                 val w = urutanUnit[iu++]
                 if (w.kena > 0f) catGambar.colorFilter = kedip
-                sprite(c, rupa(w), w.x, w.y, zoom)
+                orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
                 catGambar.colorFilter = null
             }
         }
 
         // Bayangan tembus: unit sendiri tetap terlihat di balik pohon, gunung, atau bangunan.
         catGambar.alpha = 100
-        for (w in permainan.warga) if (!w.tidur) sprite(c, rupa(w), w.x, w.y, zoom)
+        for (w in permainan.warga) if (!w.tidur) orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
         catGambar.alpha = 255
 
         // Malam: dunia diredupkan; tulisan dan bilah di atasnya tetap terang.
@@ -1098,7 +1104,9 @@ class TampilanWilayah(
         if (jalan.isEmpty()) return
         val sk = kamera.skala
         val gedung = semuaGedungBerdiri()
+        // Tidak ada jembatan: jalan putus di tepi sungai dan orang berenang menyeberang.
         fun ada(x: Int, y: Int) = x >= 0 && y >= 0 && x < peta.lebar && y < peta.tinggi && y * peta.lebar + x in jalan &&
+            peta.medan(x, y) != Medan.SUNGAI &&
             gedung.none { abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }
         // Titik tengah tiap petak digeser sedikit (tetap untuk petak yang sama) supaya jalannya berkelok alami.
         fun gx(x: Int, y: Int) = x + 0.5f + (Peta.acak(x, y) % 21 - 10) / 100f
@@ -1185,7 +1193,9 @@ class TampilanWilayah(
             val sudut = w.arah * (Math.PI / 4).toFloat()
             val cs = kotlin.math.cos(sudut)
             val sn = kotlin.math.sin(sudut)
-            api(w.x + 0.12f * cs + 0.13f * sn, w.y + 0.12f * sn - 0.13f * cs, 0.53f, i + 7)
+            // Yang berenang lebih rendah, apinya ikut turun.
+            val tinggi = if (diSungai(w.x, w.y)) 0.53f - TENGGELAM / 1.22f else 0.53f
+            api(w.x + 0.12f * cs + 0.13f * sn, w.y + 0.12f * sn - 0.13f * cs, tinggi, i + 7)
         }
     }
 
@@ -1303,6 +1313,33 @@ class TampilanWilayah(
         sprite(c, s, x + 0.5f + gx, y + 0.5f + gy, zoom)
     }
 
+    private fun diSungai(x: Float, y: Float) = peta.medan(x.toInt(), y.toInt()) == Medan.SUNGAI
+
+    /** Sprite orang; di sungai hanya bagian atas badan yang tampak, dengan riak dan cipratan kayuhan. */
+    private fun orang(c: Canvas, s: Gambar.Sprite, x: Float, y: Float, zoom: Float, tenggelam: Float, benih: Int) {
+        if (!diSungai(x, y)) return sprite(c, s, x, y, zoom)
+        val sk = kamera.skala
+        val px = kamera.keLayarX(x, y)
+        val muka = kamera.keLayarY(x, y) - sk * 0.04f
+        val ayun = kotlin.math.sin(SystemClock.uptimeMillis() / 180f + benih)
+        c.save()
+        c.clipRect(0f, 0f, width.toFloat(), muka)
+        c.translate(0f, sk * (tenggelam + 0.015f * ayun))
+        sprite(c, s, x, y, zoom)
+        c.restore()
+        catRiak.strokeWidth = sk * 0.025f
+        for ((jari, pekat) in listOf(0.16f to 190, 0.27f to 90)) {
+            val r = sk * (jari + 0.02f * ayun)
+            catRiak.alpha = pekat
+            c.drawOval(px - r, muka - r * 0.42f, px + r, muka + r * 0.42f, catRiak)
+        }
+        // Cipratan bergantian kiri dan kanan mengikuti kayuhan.
+        val sisi = if (ayun > 0f) 1f else -1f
+        catRiak.alpha = (220 * abs(ayun)).toInt()
+        c.drawCircle(px + sisi * sk * 0.17f, muka - sk * 0.04f, sk * 0.022f, catRiak)
+        c.drawCircle(px + sisi * sk * 0.23f, muka, sk * 0.014f, catRiak)
+    }
+
     private fun sprite(c: Canvas, s: Gambar.Sprite, x: Float, y: Float, zoom: Float) {
         val kiri = kamera.keLayarX(x, y) - s.jangkarX * zoom
         val atas = kamera.keLayarY(x, y) - s.jangkarY * zoom
@@ -1366,6 +1403,8 @@ class TampilanWilayah(
 
     private companion object {
         /** Setengah dari delapan arah, supaya tiap sambungan jalan digambar sekali. */
+        /** Bagian badan yang terendam saat berenang, dalam satuan setengah lebar petak. */
+        const val TENGGELAM = 0.3f
         val ARAH_JALAN = listOf(1 to 0, 0 to 1, 1 to 1, 1 to -1)
         val SISI_JALAN = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
         /** Bahu jalan: dari yang paling lebar dan samar ke yang paling pekat. */

@@ -119,8 +119,11 @@ class Jalur(private val peta: Peta) {
         return hasil
     }
 
-    /** Daftar petak dari [awal] (tidak termasuk) sampai [tujuan]; kosong bila tidak ada jalan. */
-    fun cari(awal: Int, tujuan: Int): List<Int> {
+    /**
+     * Daftar petak dari [awal] (tidak termasuk) sampai [tujuan]; kosong bila tidak ada jalan.
+     * [tanpaSungai] = tidak boleh masuk sungai, dan tidak memutar lebih jauh dari [batas].
+     */
+    fun cari(awal: Int, tujuan: Int, tanpaSungai: Boolean = false, batas: Float = Float.MAX_VALUE): List<Int> {
         if (awal == tujuan || daratan[awal] < 0 || daratan[awal] != daratan[tujuan]) return emptyList()
         pencarian++
         isi = 0
@@ -132,9 +135,10 @@ class Jalur(private val peta: Peta) {
             val p = ambil()
             if (p == tujuan) break
             tetangga(p) { t, jarak ->
+                val sungai = peta.medan(t % peta.lebar, t / peta.lebar) == Medan.SUNGAI
                 // Lewat jalan lebih murah, sebanding dengan lebih cepatnya berjalan di sana.
-                val baru = biaya[p] + if (peta.jalanTanah[t]) jarak / LAJU_JALAN else jarak
-                if (cap[t] != pencarian || baru < biaya[t]) {
+                val baru = biaya[p] + if (peta.jalanTanah[t] && !sungai) jarak / LAJU_JALAN else jarak
+                if (!(tanpaSungai && sungai) && baru <= batas && (cap[t] != pencarian || baru < biaya[t])) {
                     cap[t] = pencarian
                     biaya[t] = baru
                     asal[t] = p
@@ -145,6 +149,7 @@ class Jalur(private val peta: Peta) {
                 }
             }
         }
+        if (cap[tujuan] != pencarian) return emptyList()
         return generateSequence(tujuan) { asal[it].takeIf { a -> a >= 0 } }
             .takeWhile { it != awal }.toList().asReversed()
     }

@@ -198,4 +198,34 @@ class JalanTest {
         jalanU(12)
         assertTrue(jalur.cari(p(0, 0), p(14, 0)).count { peta.jalanTanah[it] } < 4, "memutar terlalu jauh lewat jalan")
     }
+
+    @Test fun ambilAirTidakMenyeberangiSungai() {
+        val p = Permainan(Sumatera.buat())
+        val peta = p.peta
+        fun sungai(x: Int, y: Int) = peta.medan(x, y) == Medan.SUNGAI
+        repeat(20 * 150) {
+            p.perbarui(0.05f)
+            for (i in p.insan) if (i.niat != null || i.membawaAir) {
+                assertTrue(!sungai(i.x.toInt(), i.y.toInt()), "menyeberang di ${i.x},${i.y}")
+            }
+        }
+    }
+
+    @Test fun ruteTanpaSungaiTidakMasukSungai() {
+        val peta = Sumatera.buat()
+        val jalur = Jalur(peta)
+        val w = peta.lebar
+        var diuji = 0
+        for (y in 1 until peta.tinggi - 1) for (x in 2 until w - 2) {
+            if (diuji >= 20 || peta.medan(x, y) != Medan.SUNGAI) continue
+            val a = y * w + x - 2
+            val b = y * w + x + 2
+            if (jalur.nomorDaratan(a) < 0 || jalur.nomorDaratan(a) != jalur.nomorDaratan(b)) continue
+            diuji++
+            val rute = jalur.cari(a, b, tanpaSungai = true, batas = 30f)
+            assertTrue(rute.none { peta.medan(it % w, it / w) == Medan.SUNGAI })
+            assertTrue(rute.isEmpty() || rute.last() == b)
+        }
+        assertTrue(diuji > 0)
+    }
 }
