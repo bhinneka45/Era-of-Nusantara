@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-25
 
+## Sedang dikerjakan: tulisan saat anak dewasa (permintaan pemilik 2026-12-25 22:40)
+**Cabang:** `kabar-dewasa`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
+- [ ] Tulisan di layar saat ada anak menjadi dewasa, seperti peringatan diserang
+
+Pemilik 2026-12-25: lag zoom out dilewati dulu (sudah cukup nyaman); jembatan dan kapal nanti.
+
 ## Sedang dikerjakan: tombol Beta dan Stabil di website, urutan rilis (permintaan pemilik 2026-12-25 22:03)
 **Cabang:** `situs-rilis`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
 - [ ] Cocokkan isi website dengan repositori
