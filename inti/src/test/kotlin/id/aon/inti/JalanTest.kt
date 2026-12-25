@@ -131,4 +131,51 @@ class JalanTest {
             assertTrue(p.stok(Sumber.MAKANAN) > awal, "hari $ke: tidak ada panen")
         }
     }
+
+    @Test fun oborDiTepiJalanDiPersimpanganDanDepanBangunan() {
+        val p = kota(7)
+        val w = p.peta.lebar
+        assertTrue(p.obor.isNotEmpty())
+        val gedung = p.bangunan + p.bangunanMusuh
+        fun jarakGedung(x: Float, y: Float, b: Bangunan) = maxOf(
+            abs(x - (b.x + 0.5f)) - (b.setengahX + 0.5f), abs(y - (b.y + 0.5f)) - (b.setengahY + 0.5f),
+        )
+        for (o in p.obor) {
+            // Tidak di tengah jalan: paling tidak 0,62 petak dari pusat petak jalan mana pun menurut layar.
+            for (t in p.jalanTanah) {
+                val dx = o.x - (t % w + 0.5f)
+                val dy = o.y - (t / w + 0.5f)
+                assertTrue(kotlin.math.hypot(dx - dy, (dx + dy) / 2) >= 0.46f, "obor di jalan ${o.x},${o.y}")
+            }
+            assertTrue(
+                gedung.any { jarakGedung(o.x, o.y, it) <= 1f } ||
+                    p.jalanTanah.any { kotlin.math.hypot(o.x - (it % w + 0.5f), o.y - (it / w + 0.5f)) <= 2.2f },
+                "obor jauh dari bangunan dan jalan",
+            )
+        }
+        for (b in p.bangunan) if (b.selesai) {
+            assertTrue(p.obor.any { jarakGedung(it.x, it.y, b) <= 1f }, "${b.jenis.nama} tanpa obor di depannya")
+        }
+    }
+
+    @Test fun sumurSedikitDanDipakaiPerempuan() {
+        val p = kota()
+        val milik = p.sumur.filter { it.pihak == PEMAIN }
+        assertTrue(milik.size in 1..3, "sumur ${milik.size}")
+        for (u in p.sumur) {
+            assertTrue(!p.peta.adaBangunan(u.x, u.y) && u.y * p.peta.lebar + u.x !in p.jalanTanah)
+        }
+        val kegiatan = HashSet<Kegiatan>()
+        var membawa = false
+        val sampai = p.waktu + 400f
+        while (p.waktu < sampai) {
+            p.perbarui(0.05f)
+            for (i in p.insan) if (i.jenis == Jiwa.PEREMPUAN && !i.tidur) {
+                kegiatan.add(i.kegiatan)
+                membawa = membawa || i.membawaAir
+            }
+        }
+        assertTrue(Kegiatan.MENIMBA in kegiatan && Kegiatan.MENCUCI in kegiatan, "$kegiatan")
+        assertTrue(membawa, "tidak ada yang membawa air pulang")
+    }
 }

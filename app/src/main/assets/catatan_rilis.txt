@@ -1,6 +1,8 @@
 YANG BARU
 
 25 Desember 2026
+- Obor kini hanya di persimpangan jalan dan depan bangunan, tidak di tengah jalan.
+- Ada beberapa sumur. Perempuan mencuci dan mengambil air di sumur atau sungai, lalu membawa pulang kendi di kepala.
 - Warga tidak lagi berdiri diam saat malam tiba.
 - Warga kerajaan lawan kini ikut beristirahat di malam hari, dan pintu kebun ditutup malam hari.
 - Jalan tidak lagi dobel: menyambung ke jalan terdekat, bisa menebang pohon, dan ditata ulang bila tertimpa bangunan.

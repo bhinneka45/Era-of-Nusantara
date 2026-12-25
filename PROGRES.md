@@ -12,8 +12,8 @@ Terakhir diperbarui: 2026-12-24
 
 ## Sedang dikerjakan: obor dan sumur (permintaan pemilik 2026-12-25)
 **Cabang:** `obor-sumur`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
-- [ ] Obor hanya di persimpangan jalan dan di depan bangunan, tidak di tengah jalan
-- [ ] Beberapa sumur; perempuan mencuci dan mengambil air di sumur atau sungai (bukan laut)
+- [x] Obor hanya di persimpangan jalan dan di depan bangunan, tidak di tengah jalan
+- [x] Beberapa sumur; perempuan mencuci dan mengambil air di sumur atau sungai (bukan laut)
 
 Pemilik melaporkan 2026-12-25: seluruh aspek sampai build ini sudah dicoba di HP dan oke.
 
@@ -359,6 +359,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Claude Sonnet 5.6): Cabang `obor-sumur`. Obor di tepi persimpangan (3 sambungan atau lebih) dan di samping jalan masuk tiap bangunan jadi (`Kota.tata`). Sumur 1 + rumah/3, paling banyak `MAKS_SUMUR` (3). Perempuan mencuci dan menimba di sumur atau tepi sungai dalam `JARI_AIR`. Sprite baru `sumur`, `air_`, `timba_`. Uji di `JalanTest`. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `jalan-rapi` digabung ke `main` atas perintah pemilik (termasuk PR #26). Jalan disusun sebagai satu jaringan (`Kota.periksa/susun/cariRute`): tiap bangunan menyambung ke jalan terdekat, pohon ditebang bila memutar lebih jauh (`HARGA_POHON`), tidak ada petak 2x2, petak tertimpa bangunan dibuang lalu disambung lagi seketika, tunas tidak tumbuh di jalan. Uji di `JalanTest`. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Hasil coba pemilik: cahaya obor diredupkan; saat malam warga menyetor muatan berapa pun isinya (`setorMalam`), lalu meronda di sekitar rumah (`JARI_RONDA`). Pemilik menyetujui PR #27 digabung.
 - **2026-12-25** (Claude Sonnet 5.6): Permintaan pemilik: warga pemain yang menganggur `DETIK_DIAM` (6 detik) otomatis membantu membangun, lalu mengumpulkan sumber terdekat (`Permainan.bantu`, hanya siang; aktif lewat `bantuOtomatis` dari aplikasi). Di PR #27.

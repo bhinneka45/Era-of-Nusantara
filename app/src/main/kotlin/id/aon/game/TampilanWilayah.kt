@@ -947,7 +947,8 @@ class TampilanWilayah(
             pagarDepan(b.x, b.y, permainan.pintuTampak(b)) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
             if (!b.kosong) b.jenis.ternak?.let { ternak(c, b, it, zoom) }
         }
-        // Obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
+        // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
+        for (u in permainan.sumur) urutanSela.add((u.x + u.y + 1f) to { sprite(c, gambar["sumur"], u.x + 0.5f, u.y + 0.5f, zoom) })
         for (o in permainan.obor) urutanSela.add((o.x + o.y) to { sprite(c, gambar["obor_batu"], o.x, o.y, zoom) })
         for (i in permainan.insan) if (!i.tidur) urutanSela.add((i.x + i.y) to { sprite(c, rupaInsan(i), i.x, i.y, zoom) })
         urutanSela.sortBy { it.first }
@@ -1066,6 +1067,8 @@ class TampilanWilayah(
         val kerja = (i.lama * 6f).toInt() % 4
         return when {
             i.jenis == Jiwa.ANAK -> if (i.kegiatan == Kegiatan.BERMAIN) r.main[kerja][i.arah] else r.anak[jalan][i.arah]
+            i.membawaAir -> r.air[jalan][i.arah]
+            i.kegiatan == Kegiatan.MENIMBA -> r.timba[kerja][i.arah]
             i.kegiatan == Kegiatan.MENCUCI -> r.cuci[kerja][i.arah]
             i.kegiatan == Kegiatan.MENYAPU -> r.sapu[kerja][i.arah]
             else -> r.perempuan[jalan][i.arah]

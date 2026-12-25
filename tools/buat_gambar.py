@@ -396,7 +396,7 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     ayun = 0 if fase == 0 else 0.045 * math.cos(langkah)
     naik = 0 if fase == 0 else 0.01 * abs(math.sin(langkah))
     g = math.sin(t / 4 * math.tau)
-    jongkok = 0.09 if aksi == 'cuci' else 0
+    jongkok = 0.09 if aksi == 'cuci' else 0.07 if aksi == 'timba' else 0
     for sisi, a in ((-0.035, ayun), (0.035, -ayun)):
         m.kotak(a - 0.02, sisi - 0.025, 0, a + 0.05, sisi + 0.025, 0.022, (150, 100, 68))
         m.batang((0, sisi, 0.1), (a, sisi, 0.015), 0.022, kulit)
@@ -413,6 +413,10 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
             ujung = (0.17 + 0.025 * g, sisi * 0.04, 0.12 + 0.015 * sisi * g)
         elif aksi == 'sapu':
             ujung = (0.11 + 0.04 * g, sisi * 0.02 + 0.06 * g, 0.22 + sisi * 0.04)
+        elif aksi == 'timba':
+            ujung = (0.14, sisi * 0.05, 0.14 + 0.05 * g)
+        elif aksi == 'air' and sisi > 0:
+            ujung = (0.015, 0.07, z + 0.26)     # memegang kendi di kepala
         else:
             ujung = (-sisi * ayun, sisi * 0.1, z - 0.07)
         m.batang(bahu, ujung, 0.019, kulit)
@@ -425,6 +429,14 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     m.bola(-0.015, 0, kz + 0.022, 0.066, 0.066, 0.05, hitam)
     m.bola(-0.065, 0, kz, 0.042, 0.042, 0.042, hitam, 8, 5)         # sanggul di tengkuk
     m.bola(-0.075, 0.03, kz + 0.022, 0.015, 0.015, 0.015, (250, 244, 232), 6, 4)   # bunga
+    def kendi(x, y, dasar):
+        tanah = (176, 98, 62)
+        m.bola(x, y, dasar + 0.05, 0.062, 0.062, 0.055, tanah)
+        m.kerucut(x, y, dasar + 0.095, 0.03, 0.04, 0.035, warnai(tanah, 0.85), 8)
+    if aksi == 'air':
+        kendi(-0.005, 0, kz + 0.055)
+    if aksi == 'timba':
+        kendi(0.19, 0, 0.04 + 0.05 * g)
     if aksi == 'cuci':      # bak kayu berisi cucian
         m.kerucut(0.24, 0, 0, 0.085, 0.105, 0.075, (128, 92, 56), 10)
         m.kerucut(0.24, 0, 0.07, 0.092, 0.092, 0.01, (120, 178, 204), 10)
@@ -463,6 +475,21 @@ def anak(fase, kerajaan, main=None):
     m.batang((0.052, -0.012, kz - 0.022), (0.052, 0.012, kz - 0.022), 0.004, (150, 60, 50), 4)
     m.bola(-0.014, 0, kz + 0.022, 0.062, 0.062, 0.046, hitam)
     m.bola(0.0, 0, kz + 0.068, 0.022, 0.022, 0.024, hitam, 6, 4)     # kuncung
+    return m
+
+def sumur():
+    """Sumur batu bundar dengan tiang timba dan atap kecil."""
+    m = Model()
+    batu, kayu = (146, 142, 134), (120, 84, 52)
+    m.kerucut(0, 0, 0, 0.3, 0.28, 0.17, batu, 12)
+    m.kerucut(0, 0, 0.17, 0.31, 0.31, 0.03, warnai(batu, 1.12), 12)
+    m.kerucut(0, 0, 0.2, 0.22, 0.22, 0.004, (64, 120, 150), 12)
+    for sisi in (-0.29, 0.29):
+        m.batang((0, sisi, 0.02), (0, sisi, 0.66), 0.028, kayu)
+    m.batang((0, -0.29, 0.56), (0, 0.29, 0.56), 0.016, kayu)
+    m.batang((0, 0.04, 0.56), (0, 0.04, 0.33), 0.006, (210, 190, 140), 4)
+    m.kerucut(0, 0.04, 0.25, 0.05, 0.062, 0.08, (132, 94, 58), 8)
+    m.kerucut(0, 0, 0.66, 0.42, 0.03, 0.2, (150, 116, 70), 4)
     return m
 
 def obor_batu():
@@ -1755,6 +1782,7 @@ def main():
                 pose(f'halau_{kerajaan}_{t}', kerajaan, arah, halau=t / 4)
     # Peronda berobor, perempuan, dan anak-anak.
     simpan('obor_batu', obor_batu(), 48, 64, 24, 52, bayang=0.14, derau=6)
+    simpan('sumur', sumur(), 96, 112, 48, 80, bayang=0.5, derau=6)
     def kecil(nama, arah, m):
         m.putar(arah * math.pi / 4)
         simpan(f'{nama}_{arah}', m, 64, 64, 32, 48, bayang=0.22, derau=4)
@@ -1764,9 +1792,11 @@ def main():
                 pose(f'ronda_{kerajaan}_{fase}', kerajaan, arah, fase=fase, obor=True)
                 kecil(f'perempuan_{kerajaan}_{fase}', arah, perempuan(fase, kerajaan))
                 kecil(f'anak_{kerajaan}_{fase}', arah, anak(fase, kerajaan))
+                kecil(f'air_{kerajaan}_{fase}', arah, perempuan(fase, kerajaan, 'air'))
             for t in range(4):
                 kecil(f'cuci_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'cuci', t))
                 kecil(f'sapu_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'sapu', t))
+                kecil(f'timba_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'timba', t))
                 kecil(f'main_{kerajaan}_{t}', arah, anak(0, kerajaan, main=t))
     # Pertempuran, untuk kedua kerajaan.
     def adegan(nama, arah, m):
