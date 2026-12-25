@@ -2,6 +2,11 @@
 
 Terakhir diperbarui: 2026-12-24
 
+## Sedang dikerjakan: tampilan jalan dan jalan cepat (permintaan pemilik 2026-12-25)
+**Cabang:** `obor-sumur` (PR #29), sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
+- [ ] Jalan bertekstur, realistis sesuai zaman, menyatu dengan lingkungan
+- [ ] Warga memilih lewat jalan bila lebih dekat (lebih cepat), dan berjalan jauh lebih cepat di jalan
+
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
 - **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22, rilis `uji` build 85), menunggu dicoba.
