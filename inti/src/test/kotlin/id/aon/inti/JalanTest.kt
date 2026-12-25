@@ -2,6 +2,7 @@ package id.aon.inti
 
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class JalanTest {
@@ -227,5 +228,24 @@ class JalanTest {
             assertTrue(rute.isEmpty() || rute.last() == b)
         }
         assertTrue(diuji > 0)
+    }
+
+    @Test fun jalanBersihDariTunggulDanCucianTidakDiJalan() {
+        val p = Permainan(Sumatera.buat())
+        val w = p.peta.lebar
+        repeat(20 * 150) {
+            p.perbarui(0.05f)
+            for (i in p.insan) if (i.kegiatan == Kegiatan.MENCUCI && !i.berjalan) {
+                assertTrue(i.y.toInt() * w + i.x.toInt() !in p.jalanTanah, "mencuci di jalan")
+            }
+        }
+        assertTrue(p.jalanTanah.isNotEmpty())
+        assertTrue(p.jalanTanah.none { p.peta.tunasDi(it % w, it / w) != null }, "ada tunggul di jalan")
+    }
+
+    @Test fun totalHasilKandangBerbonus() {
+        assertEquals(750, JenisBangunan.PETERNAKAN.isi)
+        assertEquals(300, JenisBangunan.KANDANG_AYAM.isi)
+        assertEquals(540, JenisBangunan.KANDANG_DOMBA.isi)
     }
 }

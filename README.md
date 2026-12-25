@@ -53,9 +53,9 @@ Setiap bangunan menempati lahan `3 × 3` petak.
 | **Barak** | 100 kayu, 50 batu | 40 detik | 250 | Melatih prajurit (60 makanan, 20 emas, 15 detik) |
 | **Kebun** | 40 kayu | 15 detik | 100 | 200 makanan/isi, laju 1×, berpagar & berpintu (isi ulang gratis 20 detik) |
 | **Sawah** | 70 kayu | 25 detik | 100 | 350 makanan/isi, laju 1,4× (isi ulang gratis 25 detik) |
-| **Kandang Kerbau** | 100 kayu, 20 batu | 30 detik | 150 | 500 makanan/isi, laju 1,8×, kerbau bergerak & bersuara lenguhan (isi ulang 30 detik) |
-| **Kandang Ayam** | 50 kayu | 20 detik | 100 | 250 makanan/isi, laju 1,2×, ayam bergerak & berkokok (isi ulang 20 detik) |
-| **Kandang Domba** | 80 kayu, 10 batu | 25 detik | 120 | 400 makanan/isi, laju 1,5×, domba bergerak & mengembik (isi ulang 25 detik) |
+| **Kandang Kerbau** | 100 kayu, 20 batu | 30 detik | 150 | 750 makanan/isi, laju 1,8×, kerbau bergerak & bersuara lenguhan (isi ulang 30 detik) |
+| **Kandang Ayam** | 50 kayu | 20 detik | 100 | 300 makanan/isi, laju 1,2×, ayam bergerak & berkokok (isi ulang 20 detik) |
+| **Kandang Domba** | 80 kayu, 10 batu | 25 detik | 120 | 540 makanan/isi, laju 1,5×, domba bergerak & mengembik (isi ulang 25 detik) |
 
 ---
 

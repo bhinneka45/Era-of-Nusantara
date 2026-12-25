@@ -40,7 +40,7 @@ enum class Ternak(val bunyi: Bunyi, val laju: Float, val detikMakan: Float, inte
     val banyak get() = titik.size
 }
 
-/** PULANG: pintu masih terbuka, warga menunggu di sana sampai semua hewan masuk. */
+/** PULANG: pintu masih terbuka, gembala sedang menggiring hewan yang di luar. */
 enum class Pintu { TERTUTUP, TERBUKA, PULANG }
 
 /** Satu ekor. [dx], [dy] dari pusat kandang; [lama] = detik sejak mulai berjalan atau diam. */
@@ -97,15 +97,17 @@ class Kawanan(val jenis: Ternak, benih: Int) {
         return true
     }
 
-    /** Memanggil pulang; sesudah semuanya di dalam, pintu dirapatkan dengan [rapatkan]. */
+    /** Mulai memasukkan ternak: hewan di luar menunggu digiring satu per satu dengan [giring]. */
     fun tutup() {
-        if (pintu != Pintu.TERBUKA) return
-        pintu = Pintu.PULANG
-        for (h in ekor) if (h.diLuar && !h.pulang) {
-            // Berbalik di jalan yang sedang ditempuh: titik tujuan terakhir dibuang.
-            if (h.jejak.size > 1) h.jejak.removeAt(h.jejak.lastIndex)
-            pulangkan(h)
-        }
+        if (pintu == Pintu.TERBUKA) pintu = Pintu.PULANG
+    }
+
+    /** Hewan [h] yang sudah didatangi gembala berbalik pulang lewat jalan yang ditempuhnya. */
+    fun giring(h: Hewan) {
+        if (!h.diLuar || h.pulang) return
+        // Berbalik di jalan yang sedang ditempuh: titik tujuan terakhir dibuang.
+        if (h.jejak.size > 1) h.jejak.removeAt(h.jejak.lastIndex)
+        pulangkan(h)
     }
 
     /** [bebas] = garis lurus antara dua titik (dari pusat kandang) boleh dilalui di luar pagar. */
@@ -173,7 +175,7 @@ class Kawanan(val jenis: Ternak, benih: Int) {
             }
             return
         }
-        if (malam && ditunggu) {
+        if (pintu == Pintu.PULANG || malam && ditunggu) {
             h.rehat = 0.5f
             return
         }

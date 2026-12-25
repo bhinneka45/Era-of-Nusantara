@@ -1318,6 +1318,8 @@ class TampilanWilayah(
         val medan = peta.medan(x, y)
         val sumber = peta.sumberDi(x, y)
         if (sumber == null) {
+            // Di jalan tidak ada tunggul, semak, atau kelapa.
+            if (y * peta.lebar + x in permainan.jalanTanah) return
             val tunas = peta.tunasDi(x, y)
             if (tunas != null) {
                 if (!peta.adaBangunan(x, y)) {
