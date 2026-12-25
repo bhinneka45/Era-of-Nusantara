@@ -829,6 +829,10 @@ class Permainan(
         if (sasaran.pihak == PEMAIN || sasaran.runtuh || kesulitan.tanpaMusuh) 0
         else suruhSerang(saya.unit.filter { it.terpilih }, null, sasaran)
 
+    /** Apakah [w] bisa berjalan sampai ke samping [b]. */
+    internal fun bisaDidatangi(w: Warga, b: Bangunan) =
+        bersebelahan(w, b) || tempatBerdiri(w, b.x, b.y, b.setengahX, b.setengahY) != null
+
     internal fun suruhSerang(regu: List<Warga>, unit: Warga?, gedung: Bangunan?): Int {
         for (w in regu) {
             w.berhenti()

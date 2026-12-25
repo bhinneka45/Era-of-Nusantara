@@ -1,6 +1,7 @@
 YANG BARU
 
 25 Desember 2026
+- Lawan di semua tingkat kini bertujuan merobohkan candimu, dengan serangan bertahap sesuai kecerdasannya.
 - Tingkat baru Sandbox: tanpa kerajaan lawan sama sekali, bebas membangun.
 - Tingkat baru Sangat Sulit. Lawan di semua tingkat bermodal dan secepat pemain; bedanya kecerdasan: membela kota, mengimbangi pasukanmu, mengincar warga dan barak, menyerang saat kamu lengah, dan mundur saat kalah jumlah.
 - Jalan kini bertekstur tanah berkerikil dan batu kali, dengan rumput di tepinya.

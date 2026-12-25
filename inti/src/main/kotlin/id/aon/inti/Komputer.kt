@@ -28,9 +28,9 @@ enum class Kesulitan(
     val membela: Boolean = false,
     /** Menyesuaikan jumlah pasukan dan barak dengan pasukan pemain. */
     val imbangi: Boolean = false,
-    /** Pasukan penyerbu mengincar warga yang sedang bekerja. */
+    /** Sebelum ke candi, mengincar warga lalu barak. */
     val incarWarga: Boolean = false,
-    /** Menyerang saat pemain lengah, mundur saat kalah jumlah, mengincar barak. */
+    /** Langsung ke candi saat pemain lengah, dan mundur saat kalah jumlah. */
     val cerdik: Boolean = false,
 ) {
     // Modal dan kecepatan kerja semua tingkat sama dengan pemain; bedanya hanya kecerdasan.
@@ -178,26 +178,50 @@ internal class Komputer(private val permainan: Permainan) {
             siaga.forEach { it.menyerbu = true }
             besarGelombang = minOf(tingkat.gelombangTerbesar, besarGelombang + tingkat.tambahGelombang)
         }
+        val sasaran = tahapSerangan(lengah)
         for (w in s.unit) {
             if (!w.menyerbu || w.incaran != null || w.incaranGedung != null) continue
-            val korban = if (!tingkat.incarWarga) null else pemain.unit
-                .filter { !it.prajurit && !it.tidur && it.nyawa > 0 && hypot(it.x - w.x, it.y - w.y) <= JARI_WARGA }
-                .minByOrNull { hypot(it.x - w.x, it.y - w.y) }
-            if (korban != null) {
-                permainan.suruhSerang(listOf(w), korban, null)
-            } else {
-                val berdiri = pemain.gedung.filter { !it.runtuh }
-                fun jarak(b: Bangunan) = hypot(b.x - w.x, b.y - w.y)
-                val dekat = berdiri.minByOrNull(::jarak) ?: continue
-                // Barak didahulukan bila tidak terlalu jauh memutar.
-                val barak = if (!tingkat.cerdik) null else berdiri
-                    .filter { it.jenis == JenisBangunan.BARAK && jarak(it) <= jarak(dekat) + JARI_WARGA }
-                    .minByOrNull(::jarak)
-                permainan.suruhSerang(listOf(w), null, barak ?: dekat)
-            }
+            serbuKe(w, pemain, sasaran)
             w.menyerbu = true
         }
     }
+
+    /**
+     * Semua tingkat akhirnya mengincar candi; yang lebih cerdas melemahkan pemain dulu.
+     * Dihitung dari jumlah gelombang yang sudah berangkat (tersirat di [besarGelombang]).
+     */
+    private fun tahapSerangan(lengah: Boolean): Sasaran {
+        val gelombang = (besarGelombang - tingkat.gelombangPertama) / tingkat.tambahGelombang.coerceAtLeast(1)
+        return when {
+            lengah -> Sasaran.CANDI
+            tingkat.incarWarga && gelombang <= 1 -> Sasaran.WARGA
+            tingkat.incarWarga && gelombang == 2 -> Sasaran.BARAK
+            tingkat.membela && !tingkat.incarWarga && gelombang <= 1 -> Sasaran.TERDEKAT
+            else -> Sasaran.CANDI
+        }
+    }
+
+    private fun serbuKe(w: Warga, pemain: Pihak, sasaran: Sasaran) {
+        fun jarak(b: Bangunan) = hypot(b.x - w.x, b.y - w.y)
+        if (sasaran == Sasaran.WARGA) {
+            val korban = pemain.unit.filter { !it.prajurit && !it.tidur && it.nyawa > 0 }
+                .minByOrNull { hypot(it.x - w.x, it.y - w.y) }
+            if (korban != null) {
+                permainan.suruhSerang(listOf(w), korban, null)
+                return
+            }
+        }
+        val berdiri = pemain.gedung.filter { !it.runtuh }
+        val pilihan = when (sasaran) {
+            Sasaran.CANDI -> pemain.candi.takeIf { !it.runtuh && permainan.bisaDidatangi(w, it) }
+            Sasaran.BARAK -> berdiri.filter { it.jenis == JenisBangunan.BARAK }.minByOrNull(::jarak)
+            else -> null
+        }
+        // Sasaran tidak ada atau terhalang: robohkan yang terdekat dulu.
+        permainan.suruhSerang(listOf(w), null, pilihan ?: berdiri.minByOrNull(::jarak) ?: return)
+    }
+
+    private enum class Sasaran { TERDEKAT, WARGA, BARAK, CANDI }
 
     /** Prajurit pemain di dekat kota dilawan; penyerbu ditarik pulang bila penjaga kurang. true = sedang bertahan. */
     private fun bela(prajurit: List<Warga>, musuh: List<Warga>): Boolean {
@@ -244,7 +268,6 @@ internal class Komputer(private val permainan: Permainan) {
         const val PENJAGA_SAAT_MENABUNG = 6
         const val SERBUAN_KECIL = 4
         const val JARI_BELA = 12f
-        const val JARI_WARGA = 8f
         const val JARI_HITUNG = 6f
     }
 }

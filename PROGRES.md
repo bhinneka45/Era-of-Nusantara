@@ -18,9 +18,9 @@ Terakhir diperbarui: 2026-12-24
 - [x] AI makin pintar sesuai tingkat
 - [x] Sandbox: kerajaan lawan tidak ada sama sekali, termasuk bangunan
 
-## Sedang dikerjakan: candi sebagai tujuan lawan, strategi bertahap (permintaan pemilik 2026-12-25 16:19)
+## Di `main`: candi sebagai tujuan lawan, strategi bertahap (permintaan pemilik 2026-12-25 16:19)
 **Cabang:** `incar-candi`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
-- [ ] Semua tingkat (kecuali Sandbox) bertujuan merobohkan candi; strategi bertahap sesuai tingkat
+- [x] Semua tingkat (kecuali Sandbox) bertujuan merobohkan candi; strategi bertahap sesuai tingkat
 
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
@@ -379,6 +379,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-25** (Claude Sonnet 5.6): Cabang `incar-candi`, langsung ke `main`. `Komputer.tahapSerangan`: Mudah langsung ke candi; Sedang gelombang 1 bangunan terdekat lalu candi; Sulit dan Sangat Sulit warga, barak, lalu candi (Sangat Sulit langsung ke candi bila pemain lengah). Candi terhalang: bangunan terdekat dirobohkan dulu. Uji: semua tingkat mengalahkan pemain yang diam. Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `ai-cerdas`, langsung ke `main`. `Kesulitan` tidak lagi memberi bonus modal atau kecepatan. Perilaku AI (`Komputer`): `membela` (Sedang ke atas), `imbangi` dan `incarWarga` (Sulit ke atas), `cerdik` (Sangat Sulit: serbuan saat pemain lengah, mundur lewat `Warga.mundur`, incar barak). Sandbox membuang bangunan lawan dari peta (`hapusLawan`, `Peta.singkirkan`). Tanpa simulasi AI lawan AI atas permintaan pemilik; belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `kesulitan-baru`, digabung ke `main` atas perintah pemilik (sesudah PR #29). `Kesulitan.SANDBOX` (tanpa unit dan warga lawan; kota tetangga tinggal bangunan kosong yang tidak bisa diserang) dan `SANGAT_SULIT` (serangan sejak 3 menit, gelombang 6 sampai 24, warga 20, kerja 1,7x). Belum dicoba di HP.
 - **2026-12-25** (Claude Sonnet 5.6): Cabang `obor-sumur` (PR #29). Jalan digambar sebagai tanah padat bertekstur batu kali (`buat_jalan` menjadi `jalan.png`, `TampilanWilayah.gambarJalan`) dengan bahu lembut, rumput, dan kerikil di tepi. Pencarian rute (`Jalur.LAJU_JALAN` 1,8) memilih jalan bila waktu tempuhnya lebih singkat; semua orang 1,8x lebih cepat di jalan (`Peta.jalanTanah`, diisi `Kota`). Belum dicoba di HP.

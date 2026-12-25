@@ -88,6 +88,15 @@ class KomputerTest {
         assertEquals(1, modal.toSet().size, "$modal")
     }
 
+    @Test fun semuaTingkatAkhirnyaMerobohkanCandi() {
+        for (k in Kesulitan.values().filter { !it.tanpaMusuh }) {
+            val p = tingkat(k)
+            var n = 0
+            while (p.hasil == null && n++ < 3600 * 10) p.perbarui(0.1f)
+            assertEquals(MUSUH, p.hasil, "${k.nama} belum menang pada ${p.waktu}")
+        }
+    }
+
     @Test fun kesulitanIkutTersimpan() {
         for (k in Kesulitan.values()) {
             val p = tingkat(k)
