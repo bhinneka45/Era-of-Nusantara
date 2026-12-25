@@ -2,10 +2,15 @@
 
 Terakhir diperbarui: 2026-12-24
 
-## Selesai, menunggu persetujuan digabung: tampilan jalan dan jalan cepat (permintaan pemilik 2026-12-25)
+## Di `main`: tampilan jalan dan jalan cepat (permintaan pemilik 2026-12-25)
 **Cabang:** `obor-sumur` (PR #29). **Diambil alih** `session_01LWUWLYgSe3X1puSGNN3BBs` atas permintaan pemilik (2026-12-25 12:45); sesi lain jangan mengerjakan bagian ini.
 - [x] Jalan bertekstur, realistis sesuai zaman, menyatu dengan lingkungan
 - [x] Warga memilih lewat jalan bila lebih dekat (lebih cepat), dan berjalan jauh lebih cepat di jalan
+
+## Sedang dikerjakan: kesulitan Sandbox dan Sangat Sulit (permintaan pemilik 2026-12-25 15:57)
+**Cabang:** `kesulitan-baru`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
+- [ ] Sandbox: tanpa musuh, bermain bebas
+- [ ] Sangat Sulit: musuh jauh lebih agresif dan cepat berkembang
 
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
