@@ -44,9 +44,12 @@ internal class Komputer(private val permainan: Permainan) {
         jeda -= detik
         if (jeda > 0f) return
         jeda = tingkat.jedaPikir
-        dirikan()
-        garapLadang()
-        pekerjakan()
+        // Malam hari warga beristirahat: tidak diberi pekerjaan baru.
+        if (!permainan.malam) {
+            dirikan()
+            garapLadang()
+            pekerjakan()
+        }
         if (!menabung()) latih()
         serbu()
     }
