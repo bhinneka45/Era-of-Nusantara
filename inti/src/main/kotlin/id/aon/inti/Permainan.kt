@@ -1313,9 +1313,13 @@ class Permainan(
         for (s in pihak) {
             if (s.gedung.isEmpty() || s.candi.runtuh || s.terisi >= s.kapasitas) continue
             val anak = kota.insan.firstOrNull { it.pihak == s.nomor && it.jenis == Jiwa.ANAK } ?: continue
+            val t = petakKeluar(s.candi)
+            val wx = if (t != null) t % peta.lebar + 0.5f else anak.x
+            val wy = if (t != null) t / peta.lebar + 0.5f else anak.y
             kota.insan.remove(anak)
-            val w = Warga(anak.x, anak.y, false, s.nomor)
+            val w = Warga(wx, wy, false, s.nomor)
             w.tingkat = s.zaman.ordinal
+            w.baru = s.nomor == PEMAIN
             s.unit.add(w)
             catat(Bunyi.UNIT_JADI, w.x, w.y, s.nomor)
         }
@@ -1826,8 +1830,8 @@ class Permainan(
         const val DETIK_SENJA = 8f
         /** Lama warga masih beraktivitas sesudah malam tiba. */
         const val DETIK_SEBELUM_TIDUR = 15f
-        /** Selang seorang anak tumbuh menjadi warga. */
-        const val DETIK_TUMBUH = 240f
+        /** Selang seorang anak tumbuh menjadi warga (10 menit). */
+        const val DETIK_TUMBUH = 600f
         /** Lama menganggur sebelum warga membantu sendiri, dan sejauh mana ia mencari sumber. */
         const val DETIK_DIAM = 60f
         const val JARI_BANTU = 15

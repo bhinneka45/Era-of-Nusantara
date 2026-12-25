@@ -274,12 +274,22 @@ class PagarTest {
     @Test fun anakTumbuhJadiWargaDanDigantiAnakBaru() {
         val p = Permainan(Sumatera.buat())
         p.perbarui(0.05f)
-        val warga = p.penduduknya
+        val sebelum = p.warga.toSet()
         val anak = p.insan.count { it.pihak == PEMAIN && it.jenis == Jiwa.ANAK }
         assertTrue(anak > 0 && p.insan.any { it.jenis == Jiwa.PEREMPUAN })
+        assertEquals(600f, Permainan.DETIK_TUMBUH)
         sampai(p, Permainan.DETIK_TUMBUH + 2f)
-        assertEquals(minOf(warga + 1, p.kapasitas), p.penduduknya)
+        assertEquals(minOf(sebelum.size + 1, p.kapasitas), p.penduduknya)
         assertEquals(anak, p.insan.count { it.pihak == PEMAIN && it.jenis == Jiwa.ANAK })
+        val dewasa = p.warga.first { it !in sebelum }
+        assertTrue(dewasa.baru, "anak yang tumbuh dewasa ditandai baru")
+        assertTrue(
+            maxOf(kotlin.math.abs(dewasa.x - p.candi.x), kotlin.math.abs(dewasa.y - p.candi.y)) <= p.candi.jenis.setengah + 4,
+            "berdiri di depan candi",
+        )
+        // Masuk malam berikutnya: tetap tidak meronda atau pulang tidur sebelum diberi pekerjaan.
+        sampai(p, 720f)
+        assertTrue(p.malam && !dewasa.meronda && !dewasa.tidur, "tidak pulang saat malam sebelum diberi kerja")
     }
 
     @Test fun jalanTerbentukBertahapLaluOborMenyalaMalam() {

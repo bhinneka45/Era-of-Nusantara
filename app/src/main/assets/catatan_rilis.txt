@@ -1,6 +1,7 @@
 YANG BARU
 
 25 Desember 2026
+- Anak tumbuh menjadi warga tiap 10 menit (sebelumnya 4 menit), lalu berdiri di depan candi dan tidak pulang ke rumah saat malam sebelum diberi pekerjaan.
 - Warga yang selesai dilatih di malam hari menunggu di sekitar candi, tidak masuk rumah.
 - Tunggul, bekas semak, dan kelapa di jalan hilang sendiri.
 - Perempuan mencuci di tanah atau rumput, tidak di jalan.
