@@ -18,6 +18,10 @@ Terakhir diperbarui: 2026-12-24
 - [x] AI makin pintar sesuai tingkat
 - [x] Sandbox: kerajaan lawan tidak ada sama sekali, termasuk bangunan
 
+## Sedang dikerjakan: candi sebagai tujuan lawan, strategi bertahap (permintaan pemilik 2026-12-25 16:19)
+**Cabang:** `incar-candi`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
+- [ ] Semua tingkat (kecuali Sandbox) bertujuan merobohkan candi; strategi bertahap sesuai tingkat
+
 ## Status sekarang
 - **Di `main`:** tahap 1 sampai 9, audio per kerajaan, suara kerbau, dan logo baru.
 - **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22, rilis `uji` build 85), menunggu dicoba.

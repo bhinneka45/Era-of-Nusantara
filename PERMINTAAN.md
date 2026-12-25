@@ -89,3 +89,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-25 | Jalan jangan garis cokelat polos: beri tekstur yang realistis sesuai zaman dan menyatu dengan lingkungan. Warga memilih lewat jalan bila rutenya lebih dekat, dan berjalan jauh lebih cepat di jalan daripada di tanah | Di `main` (PR #29), menunggu dicoba |
 | 2026-12-25 | Tambah tingkat Sandbox (tanpa musuh, bebas) dan Sangat Sulit (musuh jauh lebih agresif dan cepat berkembang); push ke `main` | Di `main`, menunggu dicoba |
 | 2026-12-25 | Semua tingkat: modal dan kecepatan AI sama dengan pemain; bedanya hanya kecerdasan strategi. Sandbox tanpa kerajaan lawan termasuk bangunannya. Langsung ke `main` | Di `main`, menunggu dicoba |
+| 2026-12-25 | Semua tingkat kecuali Sandbox tetap bertujuan menghancurkan candi; strateginya berbeda dan bertahap sesuai kecerdasan | Dikerjakan |
