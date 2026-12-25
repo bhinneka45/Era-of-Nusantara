@@ -8,6 +8,7 @@ Terakhir diperbarui: 2026-12-24
 - [ ] Perempuan mencuci di tanah atau rumput, bukan di jalan
 - [ ] Gembala mendatangi ternak dan menggiringnya sampai masuk kandang
 - [ ] Total hasil kandang lebih banyak: ayam +20%, domba +35%, kerbau +50% (pilihan pemilik)
+- [ ] Warga yang baru dilatih saat malam tetap di sekitar candi
 
 Pemilik melaporkan 2026-12-25: bersihkan tunggul sudah dicoba di HP dan oke.
 
