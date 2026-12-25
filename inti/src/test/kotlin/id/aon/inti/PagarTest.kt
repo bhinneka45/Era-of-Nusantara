@@ -178,6 +178,158 @@ class PagarTest {
         assertTrue(tercatat)
     }
 
+    private fun sampai(p: Permainan, detik: Float) { while (p.waktu < detik) p.perbarui(0.05f) }
+
+    @Test fun wargaMerondaLaluTidurDanBangunPagi() {
+        val p = Permainan(Sumatera.buat())
+        sampai(p, Permainan.DETIK_SIANG + 10f)
+        assertTrue(p.warga.none { it.tidur || it.meronda }, "terlalu cepat tidur")
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        assertTrue(p.warga.all { it.tidur }, "masih ada yang terjaga")
+        assertTrue(p.insan.all { it.tidur })
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM + 5f)
+        assertTrue(p.warga.none { it.tidur || it.meronda })
+        assertTrue(p.insan.none { it.tidur })
+    }
+
+    @Test fun perintahMalamHariTidakDibatalkanTidur() {
+        val p = Permainan(Sumatera.buat())
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 30f)
+        p.pilihSemua()
+        assertTrue(p.perintahkan(p.candi.x + 4f, p.candi.y + 4f) > 0)
+        repeat(100) { p.perbarui(0.05f) }
+        assertTrue(p.warga.none { it.tidur || it.meronda })
+    }
+
+    @Test fun kokokBerbunyiSekaliTiapPagi() {
+        val p = Permainan(Sumatera.buat())
+        var kokok = 0
+        while (p.waktu < 500f) {
+            p.perbarui(0.05f)
+            kokok += p.kejadian.count { it.bunyi == Bunyi.KOKOK }
+        }
+        assertEquals(2, kokok)
+    }
+
+    @Test fun anakTumbuhJadiWargaDanDigantiAnakBaru() {
+        val p = Permainan(Sumatera.buat())
+        p.perbarui(0.05f)
+        val warga = p.penduduknya
+        val anak = p.insan.count { it.pihak == PEMAIN && it.jenis == Jiwa.ANAK }
+        assertTrue(anak > 0 && p.insan.any { it.jenis == Jiwa.PEREMPUAN })
+        sampai(p, Permainan.DETIK_TUMBUH + 2f)
+        assertEquals(minOf(warga + 1, p.kapasitas), p.penduduknya)
+        assertEquals(anak, p.insan.count { it.pihak == PEMAIN && it.jenis == Jiwa.ANAK })
+    }
+
+    @Test fun jalanTerbentukBertahapLaluOborMenyalaMalam() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500)
+        dirikan(p, JenisBangunan.RUMAH)
+        dirikan(p, JenisBangunan.LUMBUNG)
+        assertTrue(p.jalanTanah.isEmpty())
+        sampai(p, 100f)
+        assertTrue(p.jalanTanah.isNotEmpty() && p.obor.isNotEmpty())
+        assertTrue(p.obor.none { it.nyala })
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        assertTrue(p.obor.any { it.pihak == PEMAIN && it.nyala })
+        val lagi = Permainan(Sumatera.buat()).also { it.pulihkan(p.simpan()) }
+        assertTrue(lagi.jalanTanah.isNotEmpty())
+    }
+
+    @Test fun sesudahPagiWargaMelanjutkanPekerjaanSemula() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
+        val kebun = dirikan(p, JenisBangunan.KEBUN)
+        sampai(p, 100f)
+        val (penebang, petani, pembangun) = p.warga
+        p.pilih(penebang)
+        val pohon = (0 until p.peta.tinggi * p.peta.lebar)
+            .map { it % p.peta.lebar to it / p.peta.lebar }
+            .filter { (x, y) -> p.peta.sumberDi(x, y) == Sumber.KAYU }
+            .sortedBy { (x, y) -> hypot(x - penebang.x, y - penebang.y) }
+        assertTrue(pohon.take(200).any { (x, y) -> p.kumpulkan(x, y) > 0 }, "A")
+        p.pilih(petani)
+        assertTrue(p.garap(kebun) > 0, "B")
+        sampai(p, Permainan.DETIK_SIANG - 2f)
+        p.pilih(pembangun)
+        var barak: Bangunan? = null
+        for (r in 4..16) for (dy in -r..r) for (dx in -r..r) {
+            if (barak == null) barak = p.bangun(JenisBangunan.BARAK, p.candi.x + dx, p.candi.y + dy)
+        }
+        assertTrue(barak != null, "C " + p.alasanTidakBisaBangun(JenisBangunan.BARAK))
+        // Barak dibiarkan belum jadi sampai malam, supaya ada yang harus dilanjutkan.
+        barak!!.kemajuan = -200f
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        assertTrue(listOf(penebang, petani, pembangun).all { it.tidur }, "belum tidur")
+        val kayu = p.stok(Sumber.KAYU)
+        val makanan = p.stok(Sumber.MAKANAN)
+        val kemajuan = barak.kemajuan
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM + 60f)
+        assertEquals(Sumber.KAYU, penebang.tugas)
+        assertTrue(petani.ladang === kebun, "D")
+        assertTrue(pembangun.proyek === barak, "E")
+        assertTrue(p.stok(Sumber.KAYU) > kayu, "tidak menebang lagi")
+        assertTrue(p.stok(Sumber.MAKANAN) > makanan, "tidak menggarap lagi")
+        assertTrue(barak.kemajuan > kemajuan, "tidak membangun lagi")
+    }
+
+    @Test fun peternakDanPenambangKembaliBekerjaSesudahPagi() {
+        for (sumber in listOf(Sumber.EMAS, Sumber.BATU)) for (jenis in listOf(JenisBangunan.KANDANG_AYAM, JenisBangunan.PETERNAKAN)) {
+            val p = Permainan(Sumatera.buat(), modalKayu = 500).also { it.pihak[PEMAIN].stok[Sumber.BATU.ordinal] = 100 }
+            val kandang = dirikan(p, jenis)
+            sampai(p, 100f)
+            val (penambang, peternak) = p.warga
+            p.pilih(penambang)
+            val tambang = (0 until p.peta.tinggi * p.peta.lebar)
+                .map { it % p.peta.lebar to it / p.peta.lebar }
+                .filter { (x, y) -> p.peta.sumberDi(x, y) == sumber }
+                .sortedBy { (x, y) -> hypot(x - penambang.x, y - penambang.y) }
+            assertTrue(tambang.take(200).any { (x, y) -> p.kumpulkan(x, y) > 0 }, "$sumber tidak terjangkau")
+            p.pilih(peternak)
+            assertTrue(p.garap(kandang) > 0)
+            sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+            assertTrue(penambang.tidur && peternak.tidur, "belum tidur")
+            val hasil = p.stok(sumber)
+            val makanan = p.stok(Sumber.MAKANAN)
+            sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM + 90f)
+            assertEquals(sumber, penambang.tugas)
+            assertTrue(peternak.ladang === kandang)
+            assertTrue(p.stok(sumber) > hasil, "$sumber tidak ditambang lagi")
+            assertTrue(p.stok(Sumber.MAKANAN) > makanan, "${jenis.nama} tidak digarap lagi")
+        }
+    }
+
+    @Test fun wargaMenganggurMembangunLaluMengumpulkan() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 500, bantuOtomatis = true)
+        val rumah = dirikan(p, JenisBangunan.RUMAH)
+        // Perintah berjalan melepas tugas membangun: sesudah sampai, mereka menganggur.
+        assertTrue(p.perintahkan(p.candi.x + 3f, p.candi.y + 3f) > 0)
+        assertTrue(p.warga.all { it.proyek == null })
+        sampai(p, Permainan.DETIK_DIAM + 8f)
+        assertTrue(p.warga.any { it.proyek === rumah }, "tidak membantu membangun")
+        sampai(p, 100f)
+        assertTrue(rumah.selesai)
+        assertTrue(p.warga.all { it.tugas != null }, "tidak mengumpulkan sumber")
+    }
+
+    @Test fun menjelangMalamMuatanDisetorWalauBelumPenuh() {
+        val p = Permainan(Sumatera.buat())
+        sampai(p, Permainan.DETIK_SIANG - 20f)
+        p.pilihSemua()
+        val w = p.warga.first()
+        val pohon = (0 until p.peta.tinggi * p.peta.lebar)
+            .map { it % p.peta.lebar to it / p.peta.lebar }
+            .filter { (x, y) -> p.peta.sumberDi(x, y) == Sumber.KAYU }
+            .sortedBy { (x, y) -> hypot(x - w.x, y - w.y) }
+        assertTrue(pohon.take(200).any { (x, y) -> p.kumpulkan(x, y) > 0 })
+        sampai(p, Permainan.DETIK_SIANG - 0.1f)
+        val dibawa = p.warga.sumOf { it.muatan }
+        assertTrue(dibawa > 0, "tidak ada muatan")
+        val kayu = p.stok(Sumber.KAYU)
+        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
+        assertTrue(p.warga.all { it.muatan == 0 && it.tidur }, "muatan belum disetor")
+        assertTrue(p.stok(Sumber.KAYU) >= kayu + dibawa)
+    }
+
     @Test fun tiapBangunanPunyaKeterangan() {
         for (j in JenisBangunan.values()) assertTrue(j.keterangan.size >= 2, j.nama)
         assertEquals("Biaya: 50 kayu · dibangun 20 detik", JenisBangunan.KANDANG_AYAM.keterangan[0])
