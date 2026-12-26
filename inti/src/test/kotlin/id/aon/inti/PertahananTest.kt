@@ -236,6 +236,10 @@ class PertahananTest {
         val letak = diam.x to diam.y
         p.kentongan()
         assertTrue(p.berlindung)
+        p.perbarui(0.05f)
+        assertEquals(1, p.kejadian.count { it.bunyi == Bunyi.KENTONGAN }, "bunyinya terdengar pada langkah berikutnya")
+        p.perbarui(0.05f)
+        assertEquals(0, p.kejadian.count { it.bunyi == Bunyi.KENTONGAN })
         assertTrue(majuSampai(p, 40f) { pekerja.all { it.didalam != null } }, "semua warga berlindung")
         assertTrue(p.warga.filter { it.prajurit }.all { it.didalam == null }, "prajurit tetap berjaga")
         assertTrue(p.menganggur.isEmpty())

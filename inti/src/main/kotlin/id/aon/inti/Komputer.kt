@@ -127,8 +127,10 @@ internal class Komputer(private val permainan: Permainan) {
     private fun tukang(x: Int, y: Int) = s.unit.filter { !it.prajurit && !it.pegawai && it.incaran == null && it.ladang == null }
         .sortedBy { hypot(it.x - x, it.y - y) }.take(2)
 
+    /** Menara tidak memakai batu yang diperlukan untuk bengkel. */
     private fun menaraPerlu() = permainan.waktu >= tingkat.seranganPertama && berdiri(JenisBangunan.MENARA) < tingkat.menara &&
-        s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.MENARA.kayu && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.MENARA.batu
+        s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.MENARA.kayu &&
+        s.stok[Sumber.BATU.ordinal] >= JenisBangunan.MENARA.batu + if (berdiri(JenisBangunan.BENGKEL) == 0) JenisBangunan.BENGKEL.batu else 0
 
     /** Menara berjajar di sisi kota yang menghadap pemain, tidak di atas jalan dan tidak berdempetan. */
     private fun lahanMenara(): Pair<Int, Int>? {

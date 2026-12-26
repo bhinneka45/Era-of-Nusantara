@@ -83,7 +83,7 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                     Ilmu.values().map { "${it.nama}: ${it.manfaat} tiap tingkat" }
                 MENARA -> listOf(
                     "Memanah lawan yang mendekat; makin kuat tiap zaman",
-                    "Bisa diisi $tampung orang: tiap orang menambah satu anak panah, dan jangkauannya lebih jauh",
+                    "Muat $tampung orang: panahnya bertambah dan lebih jauh",
                 )
                 PAGAR -> listOf("Menahan lawan; gajah cepat merobohkannya", "Ruas yang memotong jalan menjadi gerbang")
                 BENTENG -> listOf("Jauh lebih kuat daripada pagar kayu", "Tarik di atas pagar kayu untuk menggantinya")
@@ -173,7 +173,7 @@ enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Fl
 }
 
 /** Hal yang baru terjadi dan perlu terdengar. */
-enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, TERNAK_AYAM, TERNAK_DOMBA, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH, KOKOK, DEWASA, PANAH, PANGKAT, TEMPA, KENTONGAN }
+enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, TERNAK_AYAM, TERNAK_DOMBA, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH, KOKOK, DEWASA, PANAH, PANGKAT, TEMPA, KENTONGAN, KENTONGAN_AMAN }
 
 class Kejadian(val bunyi: Bunyi, val x: Float, val y: Float, val pihak: Int)
 
@@ -560,6 +560,8 @@ class Permainan(
     }
 
     private val baruTerjadi = ArrayList<Kejadian>()
+    /** Banyaknya kejadian yang sudah tampak lewat [kejadian] sesudah langkah terakhir. */
+    private var sudahTerdengar = 0
     /** Kejadian pada [perbarui] terakhir, untuk suara. */
     val kejadian: List<Kejadian> get() = baruTerjadi
 
@@ -788,6 +790,8 @@ class Permainan(
         b.nyawa = 0
         catat(Bunyi.BANGUN, b.x.toFloat(), b.y.toFloat(), PEMAIN)
         singkirkan(b)
+        // Tidak meninggalkan puing.
+        saya.gedung.remove(b)
         return true
     }
 
@@ -795,6 +799,7 @@ class Permainan(
     private fun gantikan(b: Bangunan) {
         b.nyawa = 0
         pertahanan.kosongkan(b)
+        pihak[b.pihak].gedung.remove(b)
     }
 
     /** Pagar, gerbang, atau menara selesai: petaknya tertutup, kecuali gerbang bagi pemiliknya. */
@@ -834,8 +839,8 @@ class Permainan(
     /** Semua yang mengisi menara [b] keluar. */
     fun kosongkanMenara(b: Bangunan) = pertahanan.kosongkan(b)
 
-    /** Jarak panah menara [b] sekarang, dalam petak. */
-    fun jangkauanMenara(b: Bangunan) = pertahanan.jangkauan(b)
+    /** Jarak panah menara [b] sekarang, atau menara kosong, dalam petak. */
+    fun jangkauanMenara(b: Bangunan? = null) = pertahanan.jangkauan(b)
 
     val berlindung get() = saya.berlindung
 
@@ -847,7 +852,7 @@ class Permainan(
     internal fun kentongan(s: Pihak, nyala: Boolean) {
         if (s.berlindung == nyala) return
         pertahanan.kentongan(s, nyala)
-        catat(Bunyi.KENTONGAN, s.candi.x.toFloat(), s.candi.y.toFloat(), s.nomor)
+        catat(if (nyala) Bunyi.KENTONGAN else Bunyi.KENTONGAN_AMAN, s.candi.x.toFloat(), s.candi.y.toFloat(), s.nomor)
     }
 
     /** Gerbang tampak terbuka selagi ada orang sendiri yang lewat. */
@@ -2145,7 +2150,14 @@ class Permainan(
     private fun arahKe(dx: Float, dy: Float) = (kotlin.math.atan2(dy, dx) / (Math.PI / 4)).roundToInt().mod(8)
 
     fun perbarui(detik: Float) {
-        baruTerjadi.clear()
+        // Yang dicatat perintah pemain di antara dua langkah belum sempat terdengar.
+        baruTerjadi.subList(0, sudahTerdengar).clear()
+        sudahTerdengar = 0
+        majukan(detik)
+        sudahTerdengar = baruTerjadi.size
+    }
+
+    private fun majukan(detik: Float) {
         if (hasil != null) return
         val kemarin = hari
         val dewasaKe = (waktu / DETIK_TUMBUH).toInt()

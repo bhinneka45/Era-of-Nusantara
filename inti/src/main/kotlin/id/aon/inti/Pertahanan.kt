@@ -112,7 +112,7 @@ internal class Pertahanan(private val p: Permainan) {
         }
     }
 
-    fun jangkauan(b: Bangunan) = JANGKAU_MENARA + if (b.orangDalam.isEmpty()) 0f else JANGKAU_TAMBAHAN
+    fun jangkauan(b: Bangunan?) = JANGKAU_MENARA + if (b == null || b.orangDalam.isEmpty()) 0f else JANGKAU_TAMBAHAN
 
     fun daya(b: Bangunan) = DAYA_MENARA + 2 * p.pihak[b.pihak].zaman.ordinal
 
