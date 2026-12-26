@@ -1,6 +1,7 @@
 YANG BARU
 
 26 Desember 2026
+- Pegawai istana gratis, datang satu orang tiap 1 menit, tidak memakan tempat tinggal, dan membawa pajak pulang ke istana.
 - Pegawai istana berpatroli membawa catatan lontar (siang) atau obor (malam), dan mencabut pedang bila musuh mendekat. Sedikit lebih lemah dari prajurit.
 - Pajak hanya ditarik siang hari, dari perempuan penghuni rumah, bergiliran 2-3 rumah per hari.
 - Pegawai istana memperbaiki bangunan yang rusak; pegawai yang gugur diganti sesudah 1 menit.

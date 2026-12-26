@@ -280,7 +280,7 @@ internal class Pihak(val nomor: Int, val kerajaan: Kerajaan) {
     var hariPajak = -1
     var giliranPajak = 0
     /** Jeda sebelum pegawai baru datang. */
-    var jedaPegawai = 0f
+    var jedaPegawai = Permainan.DETIK_PEGAWAI
 }
 
 /**
@@ -1364,21 +1364,16 @@ class Permainan(
     /** Pegawai datang satu per satu, bubar bila istananya roboh, dan menghadang lawan di wilayahnya. */
     private fun aturPegawai(detik: Float) {
         for (s in pihak) {
-            val istana = s.istana
-            if (istana == null) {
+            if (s.istana == null) {
                 s.unit.removeAll { it.pegawai }
+                s.jedaPegawai = DETIK_PEGAWAI
                 continue
             }
-            s.jedaPegawai -= detik
-            if (s.jedaPegawai <= 0f && s.unit.count { it.pegawai } < s.zaman.pegawai) {
-                val t = petakKeluar(istana)
-                if (t != null) {
-                    val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, pihak = s.nomor, pegawai = true)
-                    w.tingkat = s.zaman.ordinal
-                    w.nyawa = w.nyawaPenuh
-                    s.unit.add(w)
-                    s.jedaPegawai = DETIK_PEGAWAI
-                }
+            // Satu orang tiap menit, tidak sekaligus; saat lengkap hitungannya diam.
+            if (s.unit.count { it.pegawai } >= s.zaman.pegawai) s.jedaPegawai = DETIK_PEGAWAI
+            else {
+                s.jedaPegawai -= detik
+                if (s.jedaPegawai <= 0f && datangkanPegawai(s)) s.jedaPegawai = DETIK_PEGAWAI
             }
             if (s.unit.none { it.pegawai }) continue
             val dijaga = wilayah(s)
@@ -1399,6 +1394,21 @@ class Permainan(
                 w.jalur.clear()
             }
         }
+    }
+
+    /** Seorang pegawai keluar dari istana, tanpa biaya. */
+    private fun datangkanPegawai(s: Pihak): Boolean {
+        val t = petakKeluar(s.istana ?: return false) ?: return false
+        val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, pihak = s.nomor, pegawai = true)
+        w.tingkat = s.zaman.ordinal
+        w.nyawa = w.nyawaPenuh
+        s.unit.add(w)
+        return true
+    }
+
+    /** Untuk uji: semua pegawai langsung datang. */
+    internal fun lengkapiPegawai() {
+        for (s in pihak) while (s.unit.count { it.pegawai } < s.zaman.pegawai && datangkanPegawai(s)) Unit
     }
 
     /** Berjalan ke [t] bila bisa dicapai dan belum di sana. */
@@ -1483,6 +1493,8 @@ class Permainan(
         val b = w.pajakDari ?: s.pajakHariIni.removeFirstOrNull()?.also { w.pajakDari = it } ?: return false
         val ibu = if (b.runtuh) null else kota.penghuni(s, b)
         if (ibu == null) {
+            // Belum ada yang di rumah: didatangi lagi nanti.
+            if (!b.runtuh) s.pajakHariIni.addLast(b)
             w.pajakDari = null
             return false
         }
@@ -1950,6 +1962,8 @@ class Permainan(
         for ((p, detik) in peta.waktuTunas()) tulis(p, detik)
         // Petak jalan, ditandai nilai -1 di tempat waktu tunas.
         for (p in kota.jalan) tulis(p, TANDA_JALAN)
+        // Banyak pegawai per pihak, supaya sesudah dimuat tidak menunggu dari nol.
+        for (s in pihak) tulis(s.nomor * 100 + s.unit.count { it.pegawai }, TANDA_PEGAWAI)
         return data.toFloatArray()
     }
 
@@ -2019,10 +2033,15 @@ class Permainan(
         }
         repeat(angka()) { peta.aturSisa(angka(), angka()) }
         val jalanSimpanan = ArrayList<Int>()
+        val pegawaiSimpanan = ArrayList<Int>()
         while (i + 1 < data.size) {
             val p = angka()
             val v = baca()
-            if (v == TANDA_JALAN) jalanSimpanan.add(p) else peta.aturWaktuTunas(p, v)
+            when (v) {
+                TANDA_JALAN -> jalanSimpanan.add(p)
+                TANDA_PEGAWAI -> pegawaiSimpanan.add(p)
+                else -> peta.aturWaktuTunas(p, v)
+            }
         }
         // Yang runtuh membuka petaknya dulu; yang masih berdiri (bisa di atas puing) menutupnya lagi.
         val semua = pihak.flatMap { it.gedung }
@@ -2033,6 +2052,7 @@ class Permainan(
         hasil = pemenang.takeIf { it >= 0 }
         komputer?.besarGelombang = gelombang % KODE_KESULITAN
         kota.seketika(berpenghuni, jalanSimpanan)
+        for (p in pegawaiSimpanan) repeat(p % 100) { datangkanPegawai(pihak[p / 100]) }
     }
 
     /** Petak sumber [jenis] terdekat dari candi [s] yang bisa didatangi; dipakai komputer. */
@@ -2100,11 +2120,12 @@ class Permainan(
         /** Obor sejauh ini dari rumah masih dinyalakan penghuninya. */
         const val JARI_RONDA = 9f
         /** Pegawai istana: lama sampai yang berikutnya datang, jeda pajak per rumah. */
-        const val DETIK_PEGAWAI = 15f
+        const val DETIK_PEGAWAI = 60f
         const val DETIK_GANTI_PEGAWAI = 60f
         const val DETIK_JALAN = 1.5f
         const val DETIK_JEMBATAN = 4f
         private const val TANDA_JALAN = -1f
+        private const val TANDA_PEGAWAI = -2f
         const val DETIK_PETANG = 15f
         /** Bangunan sejauh ini dari candi dijaga, dan lawan sedekat ini darinya dihadang. */
         const val JARI_WILAYAH = 12f

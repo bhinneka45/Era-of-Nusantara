@@ -41,6 +41,7 @@ class IstanaTest {
         p.pilihSemua()
         dirikan(p, JenisBangunan.ISTANA).let { it.kemajuan = it.jenis.lamaBangun }
         p.batalPilih()
+        p.lengkapiPegawai()
         return p
     }
 
@@ -74,7 +75,7 @@ class IstanaTest {
         assertTrue(lawan.nyawa < lawan.nyawaPenuh)
         val q = permainan()
         q.pulihkan(p.simpan())
-        assertEquals(p.warga.count { !it.pegawai }, q.warga.size)
+        assertEquals(p.warga.size, q.warga.size)
     }
 
     @Test fun jalanDibuatPegawaiDanIkutDisimpan() {
@@ -106,6 +107,18 @@ class IstanaTest {
         assertTrue(istana.nyawa > istana.jenis.nyawa - 40, "tidak diperbaiki")
         jalankan(p, 40f)
         assertEquals(Zaman.WANUA.pegawai, p.warga.count { it.pegawai })
+    }
+
+    @Test fun pegawaiDatangSatuSatuTiapMenit() {
+        val p = permainan()
+        dirikan(p, JenisBangunan.ISTANA).let { it.kemajuan = it.jenis.lamaBangun }
+        fun banyak() = p.warga.count { it.pegawai }
+        jalankan(p, 55f)
+        assertEquals(0, banyak())
+        jalankan(p, 10f)
+        assertEquals(1, banyak())
+        jalankan(p, 60f)
+        assertEquals(2, banyak())
     }
 
     @Test fun pegawaiSedikitLebihLemahDariPrajurit() {
