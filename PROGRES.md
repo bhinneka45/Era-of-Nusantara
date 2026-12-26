@@ -3,12 +3,9 @@
 Terakhir diperbarui: 2026-12-26
 
 ## Daftar permintaan pemilik 2026-12-27 03:51 (belum dikerjakan, belum diklaim)
-Baru dicatat; rinciannya di `PERMINTAAN.md`. Tahap C dan D sudah dipegang sesi 01Hj (lihat antrean).
-- [ ] Perbaikan bug: perempuan tidak mengambil air atau mencuci di tengah jalan, hanya di tanah atau rumput
+Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
 - [ ] Perbaikan bug: warga tidak bisa melewati bagian tengah sumur
 - [ ] Perbaikan bug: penambang emas dan batu (dan pekerja serupa) tiba-tiba diam, tidak mengumpulkan hasil
-- [ ] Warga mengambil rute terdekat saat berjalan dan mengumpulkan barang
-- [ ] Ternak lebih mudah digiring
 - [ ] Tukang dan pegawai kerajaan ikut menggiring ternak bila sudah malam
 - [ ] Tukang kerajaan memperbaiki bangunan, membersihkan dan merawat fasilitas umum termasuk alun-alun (dengan animasi), serta membantu menyalakan obor
 - [ ] Interaksi sosial antarpenduduk, terutama perempuan dan anak-anak; pegawai kerajaan dan tukang juga ikut; untuk para pria sesudah pulang kerja
