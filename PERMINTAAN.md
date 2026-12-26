@@ -122,3 +122,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Tahap C (PR sendiri): tombol di bangunan untuk menempatkan warga, pilih yang menganggur atau yang sudah bertugas | Menunggu |
 | 2026-12-26 | Tahap D (PR sendiri): notifikasi anak menjadi warga; notifikasi warga menganggur beserta penyebabnya | Menunggu |
 | 2026-12-26 | Jeda antrean B-D; periksa PR #37 (kontribusi orang lain) dan laporkan apa yang bisa diadopsi | Sudah diperiksa dengan membaca kode (belum diuji jalan); menunggu keputusan pemilik |
+| 2026-12-26 | PR #37: kalau rumah hancur diserang, penghuni yang tidur keluar, tidak langsung hilang atau mati kecuali diserang (tafsiran, perlu dipastikan). Gabungkan PR #37 sesudah disesuaikan, tanpa menolak dan tanpa PR baru | Menunggu persetujuan pemilik |
