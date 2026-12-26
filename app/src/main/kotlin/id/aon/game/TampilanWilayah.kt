@@ -130,6 +130,20 @@ class TampilanWilayah(
     private var rencanaX = 0
     private var rencanaY = 0
     private var gedungPilihan: Bangunan? = null
+    private var pasarBeli = false
+    /** Bangunan yang tombol bongkarnya sudah ditekan sekali. */
+    private var mauBongkar: Bangunan? = null
+
+    private fun aksiBongkar(b: Bangunan) =
+        Aksi(if (mauBongkar === b) "Yakin?" else "Bongkar", "separuh kembali", b.jenis != JenisBangunan.CANDI) {
+            if (mauBongkar !== b) {
+                mauBongkar = b
+                pesan = "Ketuk sekali lagi untuk membongkar ${b.jenis.nama}"
+            } else {
+                mauBongkar = null
+                if (permainan.bongkar(b)) { gedungPilihan = null; pesan = "${b.jenis.nama} dibongkar" }
+            }
+        }
     private val kartu = RectF()
 
     // Urutan gambar; daftar dipakai ulang tiap bingkai.
@@ -517,6 +531,7 @@ class TampilanWilayah(
         } else if (!garap(b)) {
             permainan.batalPilih()
             gedungPilihan = b
+                mauBongkar = null
             pesan = when {
                 !b.selesai -> "${b.jenis.nama}: ${(b.kemajuan / b.jenis.lamaBangun * 100).toInt()}% (pilih warga untuk melanjutkan)"
                 b.rusak -> "${b.jenis.nama} rusak ${b.nyawa}/${b.jenis.nyawa}: pilih warga untuk memperbaiki"
@@ -657,9 +672,19 @@ class TampilanWilayah(
         }
         val b = gedungPilihan
         val l = b?.latihan
+        if (b != null && b.jenis == JenisBangunan.PASAR && b.selesai) {
+            val barang = listOf(Sumber.KAYU to "kayu", Sumber.MAKANAN to "makanan", Sumber.BATU to "batu")
+            val daftar = barang.map { (s, nama) ->
+                if (pasarBeli) Aksi("Beli $nama", "${Permainan.BELI_PASAR} emas", permainan.stok(Sumber.EMAS) >= Permainan.BELI_PASAR) { permainan.beli(s) }
+                else Aksi("Jual $nama", "+${Permainan.JUAL_PASAR} emas", permainan.stok(s) >= Permainan.PAKET_PASAR) { permainan.jual(s) }
+            }
+            return daftar + Aksi(if (pasarBeli) "Mode jual" else "Mode beli", "ganti", true) { pasarBeli = !pasarBeli } + aksiBongkar(b)
+        }
+        if (b != null && l == null && b.kawanan == null) return listOf(aksiBongkar(b))
         if (b != null && b.kawanan != null) {
             val tutup = b.kawanan?.pintu == Pintu.TERBUKA
             return listOf(
+                aksiBongkar(b),
                 Aksi(if (tutup) "Tutup pintu" else "Buka pintu", "warga ke pintu", true) {
                     pesan = if (permainan.suruhPintu(b)) "Warga menuju pintu kandang" else "Tidak ada warga yang bisa ke pintu"
                 },
@@ -1175,7 +1200,9 @@ class TampilanWilayah(
         val jalan = if (i.berjalan) 1 + (i.tempuh * 14f).toInt() % 8 else 0
         val kerja = (i.lama * 6f).toInt() % 4
         return when {
-            i.jenis == Jiwa.ANAK -> if (i.kegiatan == Kegiatan.BERMAIN) r.main[kerja][i.arah] else r.anak[jalan][i.arah]
+            i.jenis == Jiwa.ANAK -> if (permainan.insan.indexOf(i) % 2 == 1) {
+                if (i.kegiatan == Kegiatan.BERMAIN) r.mainPutri[kerja][i.arah] else r.anakPutri[jalan][i.arah]
+            } else if (i.kegiatan == Kegiatan.BERMAIN) r.main[kerja][i.arah] else r.anak[jalan][i.arah]
             i.membawaAir -> r.air[jalan][i.arah]
             i.kegiatan == Kegiatan.MENIMBA -> r.timba[kerja][i.arah]
             i.kegiatan == Kegiatan.MENCUCI -> r.cuci[kerja][i.arah]

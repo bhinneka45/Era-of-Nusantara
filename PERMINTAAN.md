@@ -124,12 +124,12 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Jeda antrean B-D; periksa PR #37 (kontribusi orang lain) dan laporkan apa yang bisa diadopsi | Sudah diperiksa dengan membaca kode (belum diuji jalan); menunggu keputusan pemilik |
 | 2026-12-26 | PR #37: kalau rumah hancur diserang, penghuni yang tidur keluar, tidak langsung hilang atau mati kecuali diserang (tafsiran, perlu dipastikan). Gabungkan PR #37 sesudah disesuaikan, tanpa menolak dan tanpa PR baru, dengan kredit untuk pembuatnya | Digabung ke `main` |
 | 2026-12-27 | Lanjutkan tahap B, C, D (pemilik tidur) | Dikerjakan sesi 01Hj, satu PR per tahap, pemilik yang menggabungkan |
-| 2026-12-27 | Perbaikan bug: warga tidak bisa melewati bagian tengah sumur | Menunggu |
+| 2026-12-27 | Perbaikan bug: warga tidak bisa melewati bagian tengah sumur | Di cabang `daftar-27`, menunggu digabung |
 | 2026-12-27 | Perbaikan bug: penambang emas dan batu (dan pekerja serupa) tiba-tiba diam, tidak mengumpulkan hasil | Sudah diperbaiki (keterangan pemilik) |
-| 2026-12-27 | Tukang dan pegawai kerajaan ikut menggiring ternak bila sudah malam | Menunggu |
+| 2026-12-27 | Tukang dan pegawai kerajaan ikut menggiring ternak bila sudah malam | Di cabang `daftar-27`, menunggu digabung |
 | 2026-12-27 | Tukang kerajaan memperbaiki bangunan, membersihkan dan merawat fasilitas umum termasuk alun-alun (dengan animasi), serta membantu menyalakan obor | Menunggu |
 | 2026-12-27 | Interaksi sosial antarpenduduk, terutama perempuan dan anak-anak; pegawai kerajaan dan tukang juga ikut; untuk para pria sesudah pulang kerja | Menunggu |
-| 2026-12-27 | Ada anak-anak perempuan | Menunggu |
-| 2026-12-27 | Bangunan bisa dihapus atau dipindahkan | Menunggu |
+| 2026-12-27 | Ada anak-anak perempuan | Di cabang `daftar-27`, menunggu digabung |
+| 2026-12-27 | Bangunan bisa dihapus atau dipindahkan | Hapus (bongkar) di `daftar-27`; pindah belum |
 | 2026-12-27 | Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan | Menunggu |
-| 2026-12-27 | Pasar untuk jual beli sumber daya dengan mata uang emas | Menunggu |
+| 2026-12-27 | Pasar untuk jual beli sumber daya dengan mata uang emas | Di cabang `daftar-27`, menunggu digabung |

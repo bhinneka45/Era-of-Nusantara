@@ -17,7 +17,8 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     // Ditambahkan di akhir: simpanan lama memakai nomor urut.
     KANDANG_AYAM("Kandang Ayam", 50, 0, 20f, 100),
     KANDANG_DOMBA("Kandang Domba", 80, 10, 25f, 120),
-    ISTANA("Istana", 200, 100, 60f, 800);
+    ISTANA("Istana", 200, 100, 60f, 800),
+    PASAR("Pasar", 80, 20, 30f, 200);
 
     val setengah get() = 1
     /** Hewan yang dipelihara di sini; null = bukan kandang. */
@@ -50,6 +51,10 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                     "Wibawa raja: kerja lebih cepat dan penduduk bertambah, naik tiap zaman",
                     "Pegawai (2/4/6): pajak, obor, patroli, perbaikan, jalan, dan jembatan",
                     Zaman.values().joinToString(" · ") { "${it.nama} +${(it.bonusIstana * 100).roundToInt()}% +${it.pendudukIstana}" },
+                )
+                PASAR -> listOf(
+                    "Jual beli kayu, makanan, batu dengan emas",
+                    "Jual ${Permainan.PAKET_PASAR} dapat ${Permainan.JUAL_PASAR} emas · beli ${Permainan.PAKET_PASAR} seharga ${Permainan.BELI_PASAR} emas",
                 )
                 LUMBUNG -> listOf("Tempat warga mengantar kayu, makanan, emas, batu")
                 BARAK -> listOf(
@@ -1487,6 +1492,7 @@ class Permainan(
     private fun tugasPegawai(w: Warga, detik: Float) {
         val s = pihak[w.pihak]
         val istana = s.istana ?: return
+        if (petang && s.terancam <= 0f && bantuGiring(s, w)) return
         if (w.tukang) return tugasTukang(s, w, istana, detik)
         w.meronda = petang
         w.bekerja = false
@@ -1523,6 +1529,28 @@ class Permainan(
         repeat(4) {
             if (pergiKe(w, titik[acakPintu.nextInt(titik.size)])) return
         }
+    }
+
+    /** Malam hari pegawai dan tukang ikut menghalau ternak yang masih di luar kandang. */
+    private fun bantuGiring(s: Pihak, w: Warga): Boolean {
+        for (b in s.gedung) {
+            val k = b.kawanan ?: continue
+            if (b.runtuh || k.pintu != Pintu.PULANG) continue
+            val cx = b.x + 0.5f
+            val cy = b.y + 0.5f
+            val h = k.ekor.filter { it.diLuar && !it.pulang }.minByOrNull { hypot(cx + it.dx - w.x, cy + it.dy - w.y) } ?: continue
+            val hx = cx + h.dx
+            val hy = cy + h.dy
+            if (hypot(hx - w.x, hy - w.y) > JARAK_BANTU_GIRING) continue
+            w.tidur = false
+            w.meronda = true
+            w.bekerja = false
+            w.membangun = false
+            w.arah = arahKe(hx - w.x, hy - w.y)
+            if (hypot(hx - w.x, hy - w.y) <= JARAK_GIRING || !dekati(w, b, hx, hy)) k.giring(h)
+            return true
+        }
+        return false
     }
 
     /** Tukang: gali sumur, lalu buat jalan dan jembatan. Malam atau ada serangan: masuk istana. */
@@ -1977,6 +2005,34 @@ class Permainan(
         if (b.runtuh) runtuhkan(b)
     }
 
+    /** Pemain membongkar bangunannya sendiri; separuh biayanya kembali. */
+    fun bongkar(b: Bangunan): Boolean {
+        if (b.pihak != PEMAIN || b.runtuh || b.jenis == JenisBangunan.CANDI || hasil != null) return false
+        saya.stok[Sumber.KAYU.ordinal] += b.jenis.kayu / 2
+        saya.stok[Sumber.BATU.ordinal] += b.jenis.batu / 2
+        b.nyawa = 0
+        runtuhkan(b)
+        return true
+    }
+
+    val adaPasar get() = saya.gedung.any { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh }
+
+    /** Jual satu paket [jenis] menjadi emas. */
+    fun jual(jenis: Sumber): Boolean {
+        if (!adaPasar || jenis == Sumber.EMAS || stok(jenis) < PAKET_PASAR) return false
+        bayar(saya, jenis, PAKET_PASAR)
+        saya.stok[Sumber.EMAS.ordinal] += JUAL_PASAR
+        return true
+    }
+
+    /** Beli satu paket [jenis] dengan emas. */
+    fun beli(jenis: Sumber): Boolean {
+        if (!adaPasar || jenis == Sumber.EMAS || stok(Sumber.EMAS) < BELI_PASAR) return false
+        bayar(saya, Sumber.EMAS, BELI_PASAR)
+        saya.stok[jenis.ordinal] += PAKET_PASAR
+        return true
+    }
+
     private fun runtuhkan(b: Bangunan) {
         peta.lepas(b.x, b.y, b.setengahX, b.setengahY)
         pencari.hitungDaratan()
@@ -2222,6 +2278,11 @@ class Permainan(
         const val DETIK_BERSIH_TUNGGUL = 5f
         const val DETIK_BERSIH_SEMAK = 3f
         private const val JARI_BERSIH = 2
+        private const val JARAK_BANTU_GIRING = 14f
+        /** Harga pasar per [PAKET_PASAR] sumber daya, dalam emas. */
+        const val PAKET_PASAR = 100
+        const val JUAL_PASAR = 60
+        const val BELI_PASAR = 100
         /** Sedekat ini gembala sudah bisa menghalau seekor hewan. */
         private const val JARAK_GIRING = 1.3f
         internal const val KODE_KESULITAN = 1000

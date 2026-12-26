@@ -78,6 +78,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         jalanLama.forEach(::aspal)
         periksa(pihak)
         sumur.addAll(sumurLama)
+        catatSumur()
         tata(pihak)
     }
 
@@ -453,6 +454,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     private fun tata(pihak: List<Pihak>) {
         jalanDitata = jalan.size
         for (s in pihak) tataSumur(s)
+        catatSumur()
         val baru = ArrayList<Obor>()
         fun coba(x: Float, y: Float, pemilik: Int, jarak: Float): Boolean {
             if (peta.diAlun(floor(x).toInt(), floor(y).toInt()) || !lowong(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false
@@ -499,6 +501,14 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         peta.medan(x, y) == Medan.DATARAN && peta.bisaDilalui(x, y) && peta.sumberDi(x, y) == null && !peta.diAlun(x, y) &&
             y * peta.lebar + x !in jalan && (-1..1).all { dy -> (-1..1).all { dx -> !peta.adaBangunan(x + dx, y + dy) } }
 
+    private fun catatSumur() {
+        val baru = sumur.mapTo(HashSet()) { it.y * peta.lebar + it.x }
+        if (baru == peta.petakSumur) return
+        peta.petakSumur.clear()
+        peta.petakSumur.addAll(baru)
+        pencari.hitungDaratan()
+    }
+
     /** Sumur yang tertimpa bangunan atau jalan hilang. */
     private fun tataSumur(s: Pihak) {
         sumur.removeAll { it.pihak == s.nomor && !tempatSumur(it.x, it.y) }
@@ -508,6 +518,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     fun bangunSumur(u: Sumur) {
         if (!tempatSumur(u.x, u.y)) return
         sumur.add(u)
+        catatSumur()
         jalanDitata = -1
     }
 

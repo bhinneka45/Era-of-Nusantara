@@ -26,7 +26,7 @@ class Jalur(private val peta: Peta) {
         val antre = IntArray(n)
         var berikut = 0
         for (awal in 0 until n) {
-            if (daratan[awal] >= 0 || !peta.bisaDilalui(awal % peta.lebar, awal / peta.lebar)) continue
+            if (daratan[awal] >= 0 || awal in peta.petakSumur || !peta.bisaDilalui(awal % peta.lebar, awal / peta.lebar)) continue
             var depan = 0
             var belakang = 0
             antre[belakang++] = awal
@@ -70,14 +70,20 @@ class Jalur(private val peta: Peta) {
         return hasil
     }
 
-    fun nomorDaratan(petak: Int) = daratan[petak]
+    /** Yang terlanjur berdiri di petak sumur dianggap berada di daratan sekitarnya, supaya bisa keluar. */
+    fun nomorDaratan(petak: Int): Int {
+        if (daratan[petak] >= 0 || petak !in peta.petakSumur) return daratan[petak]
+        var nomor = -1
+        tetangga(petak) { t, _ -> if (nomor < 0) nomor = daratan[t] }
+        return nomor
+    }
 
     /**
      * Masukkan petak yang baru terbuka (sumber habis) ke daratan tetangganya. Bila petak itu
      * menghubungkan dua daratan (mis. menembus gunung), keduanya disatukan.
      */
     fun buka(petak: Int) {
-        if (daratan[petak] >= 0 || !peta.bisaDilalui(petak % peta.lebar, petak / peta.lebar)) return
+        if (petak in peta.petakSumur || daratan[petak] >= 0 || !peta.bisaDilalui(petak % peta.lebar, petak / peta.lebar)) return
         val sekitar = mutableSetOf<Int>()
         tetangga(petak) { t, _ -> if (daratan[t] >= 0) sekitar.add(daratan[t]) }
         val nomor = sekitar.minOrNull() ?: return
@@ -89,7 +95,7 @@ class Jalur(private val peta: Peta) {
         val x = p % peta.lebar
         val y = p / peta.lebar
         for (dy in -1..1) for (dx in -1..1) {
-            if (dx == 0 && dy == 0 || !peta.bisaDilalui(x + dx, y + dy)) continue
+            if (dx == 0 && dy == 0 || !peta.bisaDilalui(x + dx, y + dy) || (y + dy) * peta.lebar + x + dx in peta.petakSumur) continue
             if (!peta.tembusPagar(x, y, x + dx, y + dy)) continue
             val serong = dx != 0 && dy != 0
             if (serong && (!peta.bisaDilalui(x + dx, y) || !peta.bisaDilalui(x, y + dy))) continue
@@ -124,7 +130,7 @@ class Jalur(private val peta: Peta) {
      * [tanpaSungai] = tidak boleh masuk sungai, dan tidak memutar lebih jauh dari [batas].
      */
     fun cari(awal: Int, tujuan: Int, tanpaSungai: Boolean = false, batas: Float = Float.MAX_VALUE): List<Int> {
-        if (awal == tujuan || daratan[awal] < 0 || daratan[awal] != daratan[tujuan]) return emptyList()
+        if (awal == tujuan || nomorDaratan(awal) < 0 || nomorDaratan(awal) != daratan[tujuan]) return emptyList()
         pencarian++
         isi = 0
         cap[awal] = pencarian

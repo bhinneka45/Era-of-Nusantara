@@ -1,6 +1,11 @@
 YANG BARU
 
 26 Desember 2026
+- Bangunan baru Pasar: jual beli kayu, makanan, dan batu dengan emas.
+- Bangunan sendiri (selain candi) bisa dibongkar; separuh bahannya kembali.
+- Ada anak-anak perempuan.
+- Malam hari pegawai dan tukang ikut menggiring ternak.
+- Orang tidak lagi berjalan menembus sumur.
 - Terima kasih kepada yourbestregard atas sumbangan perbaikan ekonomi lawan dan kelancaran game.
 - Lebih lancar saat zoom out dan digeser: tanah dan jalan disiapkan di latar belakang.
 - Muncul tulisan "Anak telah dewasa!" saat ada warga baru.

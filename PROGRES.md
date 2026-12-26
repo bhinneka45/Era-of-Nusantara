@@ -4,11 +4,11 @@ Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: daftar 2026-12-27 (pemilik tidur)
 **Cabang:** `daftar-27`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan butir ini. Pemilik yang menggabungkan.
-- [ ] Sumur tidak dilewati warga
-- [ ] Anak-anak perempuan
-- [ ] Tukang dan pegawai ikut menggiring ternak saat malam
-- [ ] Bangunan bisa dihapus
-- [ ] Pasar jual beli dengan emas
+- [x] Sumur tidak dilewati warga
+- [x] Anak-anak perempuan
+- [x] Tukang dan pegawai ikut menggiring ternak saat malam
+- [x] Bangunan bisa dihapus
+- [x] Pasar jual beli dengan emas
 
 ## Daftar permintaan pemilik 2026-12-27 03:51 (belum dikerjakan, belum diklaim)
 Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
