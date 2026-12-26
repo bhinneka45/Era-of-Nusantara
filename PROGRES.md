@@ -1,14 +1,22 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-25
+Terakhir diperbarui: 2026-12-26
 
-## Selesai, menunggu persetujuan digabung: kunci rilis dan pembaruan lewat browser (2026-12-26)
+## Sedang dikerjakan: jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
+**Cabang:** `istana`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan.
+- [ ] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
+- [ ] 2. Gedung istana (dibangun warga, khas tiap kerajaan, berubah tiap zaman, memberi buff, juga untuk lawan)
+- [ ] 3. Pegawai istana (jumlah naik tiap zaman): menarik pajak, menyalakan obor, patroli siang dan malam di sekitar bangunan dekat candi, ikut bertahan. Warga langsung pulang saat malam
+- [ ] 4. Jalan tidak lagi muncul sendiri: dibuat pegawai istana
+- [ ] 5. Jembatan dibuat pegawai istana bila jalan terputus sungai
+
+## Di `main` (PR #33): kunci rilis dan pembaruan lewat browser (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan ke `main`.
 - [x] Kunci rilis rahasia (dikirim ke pemilik, tidak masuk repositori); workflow memakainya dari GitHub Secrets
 - [x] Tombol pembaruan membuka APK di browser; pemasang dalam game dan izinnya dihapus
 - [x] Rahasia `KUNCI_RILIS` dan `SANDI_KUNCI` terpasang; build manual 51896697482 bertanda tangan kunci rilis. Setelah digabung, game lama harus dihapus sekali
 
-## Selesai, menunggu persetujuan digabung: jeda pikir Sedang 1,5 detik (2026-12-26)
+## Di `main` (PR #33): jeda pikir Sedang 1,5 detik (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [x] Ubah nilai dan tabel di website
 
