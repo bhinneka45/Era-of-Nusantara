@@ -6,7 +6,7 @@ Terakhir diperbarui: 2026-12-25
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan ke `main`.
 - [x] Kunci rilis rahasia (dikirim ke pemilik, tidak masuk repositori); workflow memakainya dari GitHub Secrets
 - [x] Tombol pembaruan membuka APK di browser; pemasang dalam game dan izinnya dihapus
-- [ ] Pemilik: pasang rahasia `KUNCI_RILIS` dan `SANDI_KUNCI` SEBELUM menggabungkan. Setelah itu game lama harus dihapus sekali
+- [x] Rahasia `KUNCI_RILIS` dan `SANDI_KUNCI` terpasang; build manual 51896697482 bertanda tangan kunci rilis. Setelah digabung, game lama harus dihapus sekali
 
 ## Selesai, menunggu persetujuan digabung: jeda pikir Sedang 1,5 detik (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
