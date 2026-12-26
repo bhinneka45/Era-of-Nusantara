@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2026-12-26
 
-## Sedang dikerjakan: jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
+## Di `main` (PR #34): jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
 **Cabang:** `istana` (PR #34), sejak 2026-12-26 17:03 dilanjutkan `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [x] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
 - [x] 2. Gedung istana (dibangun warga, khas tiap kerajaan, berubah tiap zaman, memberi buff, juga untuk lawan)
