@@ -106,3 +106,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-25 | Beri tulisan di layar saat ada anak dewasa (seperti saat diserang). Lag zoom out dilewati dulu; jembatan dan kapal nanti | Dikerjakan di `kabar-dewasa` |
 | 2026-12-26 | Tombol unduh di website langsung mengunduh APK, bukan membuka halaman rilis | Di `main` |
 | 2026-12-26 | Jeda pikir AI tingkat Sedang menjadi 1,5 detik | Dikerjakan |
+| 2026-12-26 | Buatkan kunci rilis; pembaruan aplikasi diarahkan ke browser yang langsung mengunduh APK dari GitHub | Dikerjakan di `jeda-sedang` |

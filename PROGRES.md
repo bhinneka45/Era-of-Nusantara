@@ -2,6 +2,11 @@
 
 Terakhir diperbarui: 2026-12-25
 
+## Sedang dikerjakan: kunci rilis dan pembaruan lewat browser (permintaan pemilik 2026-12-26)
+**Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan ke `main`.
+- [ ] Kunci rilis rahasia (dikirim ke pemilik, tidak masuk repositori); workflow memakainya dari GitHub Secrets
+- [ ] Tombol pembaruan membuka APK di browser; pemasang dalam game dan izinnya dihapus
+
 ## Sedang dikerjakan: jeda pikir Sedang 1,5 detik (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [ ] Ubah nilai dan tabel di website
