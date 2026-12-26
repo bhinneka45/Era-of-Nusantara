@@ -34,10 +34,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      # Kunci rilis dipakai di main dan build manual (hanya pemilik akses tulis); tanpa rahasia memakai kunci uji.
+      - name: Siapkan kunci rilis
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        env:
+          KUNCI_RILIS: ${{ secrets.KUNCI_RILIS }}
+          SANDI_KUNCI: ${{ secrets.SANDI_KUNCI }}
+        run: |
+          if [ -z "$KUNCI_RILIS" ]; then echo "::warning::KUNCI_RILIS kosong, memakai kunci uji"; exit 0; fi
+          echo "$KUNCI_RILIS" | base64 -d > "$RUNNER_TEMP/rilis.jks"
+          echo "BERKAS_KUNCI=$RUNNER_TEMP/rilis.jks" >> "$GITHUB_ENV"
       - name: Uji dan rakit
+        env:
+          SANDI_KUNCI: ${{ secrets.SANDI_KUNCI }}
         run: gradle :inti:test :app:assembleDebug --no-daemon
       - name: Siapkan APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk AgeOfNusantara.apk
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk AgeOfNusantara.apk
+          # Sidik jari sertifikat (publik), untuk memastikan kunci yang dipakai.
+          "$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)" verify --print-certs AgeOfNusantara.apk | grep SHA-256
       - uses: actions/upload-artifact@v4
         with:
           name: AgeOfNusantara

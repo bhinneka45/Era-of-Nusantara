@@ -26,7 +26,7 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 - **Pembangunan & Pertempuran** — Pembangunan tampil dalam 3 tahap; pertempuran mendukung pilihan satuan, blok banyak unit, animasi tempur mulus, unit gugur, dan peringatan serangan.
 - **Tiga Zaman** — Penelitian di Candi (*Wanua* → *Kedatuan* → *Kemaharajaan*) untuk mempercepat kerja warga sekaligus meningkatkan nyawa dan daya serang unit.
 - **Audio & Musik Asli per Kerajaan** — Efek suara dan musik latar dirakit dari rekaman berlisensi CC0, dengan tanda bunyi berbeda antara Sriwijaya dan Melayu serta slider volume musik dan efek.
-- **Simpan Otomatis & Pembaruan Dalam Gim** — Permainan tersimpan otomatis tiap 60 detik atau saat aplikasi ditinggalkan. Versi terbaru dapat diperiksa, diunduh, dan dipasang langsung dari menu *Pengaturan*.
+- **Simpan Otomatis & Pembaruan Dalam Gim** — Permainan tersimpan otomatis tiap 60 detik atau saat aplikasi ditinggalkan. Versi terbaru dapat diperiksa dari menu *Pengaturan*, lalu diunduh lewat browser.
 
 ---
 
@@ -152,4 +152,4 @@ Sebelum mengubah kode atau melanjutkan pengembangan, **wajib membaca**:
 
 - **Sprite & Logo:** Dibuat prosedural di repositori ini (`tools/buat_gambar.py`, `tools/buat_logo.py`). Tekstur dasar rumput memakai `Grass 5.png` (LuminousDragonGames, CC0).
 - **Audio & Musik:** Dirakit melalui `tools/buat_suara.py` dari sumber berlisensi **CC0 1.0** (Versilian Studios VCSL, Kenney & kontributor di CC0-Public-Domain-Sounds, dan DJ WoodZ Animal-Sounds). Rincian lengkap tersedia di [`ASET.md`](ASET.md).
-- **Kunci Uji APK:** `app/uji.keystore` (sandi `android`) hanya diperuntukkan bagi build pengujian agar versi baru dapat menimpa versi lama, bukan untuk rilis toko resmi.
+- **Kunci APK:** build `main` memakai kunci rilis rahasia dari GitHub Secrets; `app/uji.keystore` (sandi `android`) hanya untuk build pengujian.

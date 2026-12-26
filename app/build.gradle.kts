@@ -13,13 +13,14 @@ android {
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.8-bangunan"
     }
-    // Kunci uji tetap, supaya APK baru bisa menimpa yang lama. Bukan untuk rilis resmi.
+    // Build main di CI memakai kunci rilis dari GitHub Secrets; selain itu kunci uji.
     signingConfigs {
         getByName("debug") {
-            storeFile = file("uji.keystore")
-            storePassword = "android"
-            keyAlias = "uji"
-            keyPassword = "android"
+            val rilis = System.getenv("BERKAS_KUNCI")
+            storeFile = if (rilis != null) file(rilis) else file("uji.keystore")
+            storePassword = if (rilis != null) System.getenv("SANDI_KUNCI").trim() else "android"
+            keyAlias = if (rilis != null) "rilis" else "uji"
+            keyPassword = storePassword
         }
     }
     compileOptions {

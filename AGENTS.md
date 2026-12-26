@@ -56,7 +56,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Menerbitkan rilis stabil (hanya atas permintaan pemilik): pilih build yang sudah dicoba, lalu buat rilis bertag tepat `stabil`, **bukan** pre-release, berisi APK-nya. Sesi Claude di web tidak diizinkan membuat atau mengubah rilis, jadi dilakukan pemilik di halaman Releases atau lewat alat yang berizin:
   `gh release create stabil AgeOfNusantara.apk --target <commit> --title "Age of Nusantara (stabil)" --latest`
   Rilis stabil berikutnya: ganti APK dan judul di rilis `stabil` yang sama (`gh release upload stabil AgeOfNusantara.apk --clobber`), supaya linknya tetap.
-- APK saat ini ditandatangani kunci uji (`app/uji.keystore`). Sebelum rilis stabil pertama, tanyakan pemilik soal kunci rilis tetap.
+- Build `main` (dan build manual `workflow_dispatch`) ditandatangani kunci rilis pemilik dari GitHub Secrets (`KUNCI_RILIS` = keystore base64, `SANDI_KUNCI`, alias `rilis`). Kunci itu tidak boleh masuk repositori.
 
 ## Gaya kode
 - Nama kelas, fungsi, dan variabel berbahasa Indonesia, mengikuti kode yang ada.
@@ -71,4 +71,4 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Tanpa Android SDK/Maven, uji `inti/` dengan `bash tools/uji_lokal.sh`.
 - PR juga diuji dan dirakit oleh GitHub Actions, tanpa menerbitkan rilis.
 - Setiap push ke `main` membangun APK, menimpa rilis `uji` (dipakai tombol pembaruan), dan membuat arsip permanen `build-N` berisi APK, kode sumber, dan changelog. Jangan hapus arsip. Cek hasilnya sebelum melapor selesai.
-- `app/uji.keystore` (sandi `android`) hanya untuk build uji, bukan rilis resmi.
+- `app/uji.keystore` (sandi `android`) hanya untuk build di luar `main` dan bila rahasia belum dipasang.

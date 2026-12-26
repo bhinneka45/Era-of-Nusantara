@@ -2,14 +2,15 @@
 
 Terakhir diperbarui: 2026-12-25
 
-## Sedang dikerjakan: kunci rilis dan pembaruan lewat browser (permintaan pemilik 2026-12-26)
+## Selesai, menunggu persetujuan digabung: kunci rilis dan pembaruan lewat browser (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan ke `main`.
-- [ ] Kunci rilis rahasia (dikirim ke pemilik, tidak masuk repositori); workflow memakainya dari GitHub Secrets
-- [ ] Tombol pembaruan membuka APK di browser; pemasang dalam game dan izinnya dihapus
+- [x] Kunci rilis rahasia (dikirim ke pemilik, tidak masuk repositori); workflow memakainya dari GitHub Secrets
+- [x] Tombol pembaruan membuka APK di browser; pemasang dalam game dan izinnya dihapus
+- [x] Rahasia `KUNCI_RILIS` dan `SANDI_KUNCI` terpasang; build manual 51896697482 bertanda tangan kunci rilis. Setelah digabung, game lama harus dihapus sekali
 
-## Sedang dikerjakan: jeda pikir Sedang 1,5 detik (2026-12-26)
+## Selesai, menunggu persetujuan digabung: jeda pikir Sedang 1,5 detik (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
-- [ ] Ubah nilai dan tabel di website
+- [x] Ubah nilai dan tabel di website
 
 ## Di `main`: tombol unduh website langsung mengunduh APK (2026-12-26)
 **Cabang:** `situs-rilis`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
@@ -462,6 +463,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Sonnet 5.6): Cabang `jeda-sedang`. Kunci rilis RSA 4096 dibuat dan diserahkan ke pemilik (tidak di repositori). `apk.yml` memakainya di `main` bila rahasia ada. Pembaruan membuka APK di browser; `HasilPasang` dan `REQUEST_INSTALL_PACKAGES` dihapus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6): Cabang `situs-rilis`, langsung ke `main`. Website: Beta ke `releases/tag/uji`, Stabil ke `releases/tag/stabil` (nonaktif sampai rilisnya ada). `apk.yml` menerbitkan `build-N` sebagai pre-release. Mengubah rilis lewat API ditolak (403).
 - **2026-12-25** (Antigravity): Menambahkan `situs/**` dan `.github/workflows/pages.yml` ke `paths-ignore` di `.github/workflows/apk.yml` supaya perubahan website saja tidak lagi memicu build ulang APK atau menimpa rilis `uji`. Run APK sebelumnya (`51798297402`) dan run Pages (`51798297358`) sudah selesai dengan status berhasil.
 - **2026-12-25** (Antigravity): Menyinkronkan website resmi (`situs/index.html`, `situs/style.css`, `situs/script.js`) dengan kode terbaru di `main`: menambah fitur siang–malam/jam/kecepatan, kehidupan kota & jalan otomatis, berenang di sungai, bersihkan tunggul, perbaikan bangunan, bonus hasil kandang, serta memperbarui tabel AI menjadi 5 mode (`Sandbox`, `Mudah`, `Sedang`, `Sulit`, `Sangat Sulit`) tanpa bonus modal/kecepatan. Semua tombol unduh diarahkan ke halaman GitHub Releases (`https://github.com/bhinneka45/Era-of-Nusantara/releases`) dengan label **Beta**, pengurutan `build-N` di `script.js` diperbaiki secara numerik (sebelumnya `build-99` muncul di atas `build-123`), fallback metadata diperbarui (`Build 123`, `±43,0 MB`, `25 Des 2026`), serta disiapkan komentar `SLOT TOMBOL STABIL` dan gaya `.btn-stable` untuk AI berikutnya bila build stabil sudah dirilis. Di-push ke `main` (deploy otomatis lewat `pages.yml`).
