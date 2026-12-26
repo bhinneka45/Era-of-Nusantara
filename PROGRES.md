@@ -2,6 +2,10 @@
 
 Terakhir diperbarui: 2026-12-25
 
+## Sedang dikerjakan: tombol unduh website langsung mengunduh APK (2026-12-26)
+**Cabang:** `situs-rilis`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
+- [ ] Tombol Beta dan Stabil menuju berkas APK
+
 ## Sedang dikerjakan: tulisan saat anak dewasa (permintaan pemilik 2026-12-25 22:40)
 **Cabang:** `kabar-dewasa`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
 - [ ] Tulisan di layar saat ada anak menjadi dewasa, seperti peringatan diserang

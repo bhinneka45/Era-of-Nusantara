@@ -104,3 +104,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-25 | Abaikan perubahan website (`situs/**` dan `pages.yml`) pada workflow APK agar tidak memicu build ulang APK | Di `main` |
 | 2026-12-25 | Website sinkron dengan repositori; tombol Beta dan tombol Stabil berlink tetap; build terbaru di atas di halaman rilis; cara rilis stabil dicatat. Langsung ke `main` | Di `main`; `build-99` masih perlu diganti nama oleh pemilik |
 | 2026-12-25 | Beri tulisan di layar saat ada anak dewasa (seperti saat diserang). Lag zoom out dilewati dulu; jembatan dan kapal nanti | Dikerjakan di `kabar-dewasa` |
+| 2026-12-26 | Tombol unduh di website langsung mengunduh APK, bukan membuka halaman rilis | Dikerjakan |
