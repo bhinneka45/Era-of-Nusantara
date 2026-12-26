@@ -4,7 +4,7 @@ Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
 **Cabang:** `istana`, diambil alih `session_01HjhGdTpkzErcG5YYHCnT59` atas konfirmasi pemilik (2026-12-26 11:51); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
-- [ ] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
+- [x] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
 - [ ] 2. Gedung istana (dibangun warga, khas tiap kerajaan, berubah tiap zaman, memberi buff, juga untuk lawan)
 - [ ] 3. Pegawai istana (jumlah naik tiap zaman): menarik pajak, menyalakan obor, patroli siang dan malam di sekitar bangunan dekat candi, ikut bertahan. Warga langsung pulang saat malam
 - [ ] 4. Jalan tidak lagi muncul sendiri: dibuat pegawai istana
@@ -471,6 +471,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Sonnet 5.6): Cabang `istana`, tahap 1: lama bermain jadi angka saja di kanan, sejajar tombol kecepatan. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6): Cabang `jeda-sedang`. Kunci rilis RSA 4096 dibuat dan diserahkan ke pemilik (tidak di repositori). `apk.yml` memakainya di `main` bila rahasia ada. Pembaruan membuka APK di browser; `HasilPasang` dan `REQUEST_INSTALL_PACKAGES` dihapus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6): Cabang `situs-rilis`, langsung ke `main`. Website: Beta ke `releases/tag/uji`, Stabil ke `releases/tag/stabil` (nonaktif sampai rilisnya ada). `apk.yml` menerbitkan `build-N` sebagai pre-release. Mengubah rilis lewat API ditolak (403).
 - **2026-12-25** (Antigravity): Menambahkan `situs/**` dan `.github/workflows/pages.yml` ke `paths-ignore` di `.github/workflows/apk.yml` supaya perubahan website saja tidak lagi memicu build ulang APK atau menimpa rilis `uji`. Run APK sebelumnya (`51798297402`) dan run Pages (`51798297358`) sudah selesai dengan status berhasil.

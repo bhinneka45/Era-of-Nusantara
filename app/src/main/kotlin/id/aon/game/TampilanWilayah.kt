@@ -499,6 +499,7 @@ class TampilanWilayah(
         // Ketukan di bar atas atau deret tombol kecepatan tidak diteruskan ke peta.
         if (y < hud.bawah && x >= hud.kiri && x <= hud.kanan) return
         if (y < hud.bawahKecepatan && x >= hud.kiri && x <= hud.kananKecepatan) return
+        if (hud.diJam(x, y)) return
         val w = wargaDi(x, y)
         if (w != null) {
             gedungPilihan = null
@@ -779,7 +780,7 @@ class TampilanWilayah(
             return
         }
         // Di layar lebar minimap muat di samping bar; selain itu di bawah deret kecepatan dan pesan.
-        val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 64 * dp
+        val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 40 * dp
         minimap.atur(width - 6 * dp, atasMini)
         minimap.gambar(c, kamera, width, height)
         if (permainan.diserang > 0f) gambarPeringatan(c, hud.bawahKecepatan + 6 * dp)

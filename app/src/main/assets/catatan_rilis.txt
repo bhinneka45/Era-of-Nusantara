@@ -1,6 +1,7 @@
 YANG BARU
 
 26 Desember 2026
+- Lama bermain kini hanya angka waktunya, di sisi kanan sejajar tombol kecepatan.
 - Lawan tingkat Sedang berpikir lebih lambat (tiap 1,5 detik).
 - Tombol pembaruan kini membuka browser untuk mengunduh APK.
 - Kunci aplikasi diganti: bila APK gagal dipasang, hapus game lama lalu pasang lagi (simpanan hilang).

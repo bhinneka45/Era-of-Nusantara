@@ -37,9 +37,10 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
 
     /** Tepi bawah kedua bar. */
     val bawah get() = adu.bottom
-    /** Tepi bawah deret tombol kecepatan dan label lama bermain. */
+    /** Tepi bawah deret tombol kecepatan dan jam lama bermain. */
     val bawahKecepatan get() = pilLama.bottom
     val kananKecepatan get() = tombolKecepatan.last().right
+    fun diJam(x: Float, y: Float) = pilLama.contains(x, y)
     /** Tepi kiri dan kanan bar. */
     val kiri get() = bar.left
     val kanan get() = bar.right
@@ -87,7 +88,7 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         c.drawRect(tengah, y, b, y + 3 * dp, lukis.cat)
     }
 
-    /** Deret tombol kecepatan (jeda, 1x, 2x, 3x) diikuti lama bermain tepat di bawahnya. */
+    /** Deret tombol kecepatan (jeda, 1x, 2x, 3x) di kiri, lama bermain di kanan pada baris yang sama. */
     fun gambarKecepatan(c: Canvas, aktif: Int, lama: String) {
         val lebar = 38 * dp
         val tinggi = 28 * dp
@@ -116,9 +117,9 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
                 else -> tulis(c, "${i}×", r.centerX(), r.centerY() + 4.5f * dp, 12f, warna, Paint.Align.CENTER, lebar - 6 * dp, true)
             }
         }
-        pilLama.set(adu.left, atas + tinggi + 4 * dp, tombolKecepatan.last().right, atas + tinggi + 24 * dp)
-        Gaya.panel(c, lukis.cat, pilLama, 6 * dp, dp)
-        tulis(c, "Lama bermain · $lama", pilLama.centerX(), pilLama.centerY() + 3.5f * dp, 10f, Gaya.REDUP, Paint.Align.CENTER, pilLama.width() - 10 * dp)
+        pilLama.set(adu.right - 74 * dp, atas, adu.right, atas + tinggi)
+        Gaya.panel(c, lukis.cat, pilLama, 7 * dp, dp)
+        tulis(c, lama, pilLama.centerX(), pilLama.centerY() + 4.5f * dp, 13f, Gaya.TEKS, Paint.Align.CENTER, pilLama.width() - 10 * dp, true)
     }
 
     private fun pihak(c: Canvas, nama: String, zaman: String, kekuatan: Int, x: Float, rata: Paint.Align, warna: Int, lebar: Float) {
