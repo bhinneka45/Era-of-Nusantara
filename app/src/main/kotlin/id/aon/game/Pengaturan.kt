@@ -1,15 +1,11 @@
 package id.aon.game
 
 import android.app.Activity
-import android.app.PendingIntent
-import android.content.BroadcastReceiver
-import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import android.text.InputType
 import android.widget.Button
 import android.widget.CheckBox
@@ -19,7 +15,6 @@ import android.widget.TextView
 import android.widget.Toast
 import id.aon.inti.Pembaruan
 import id.aon.inti.Permainan
-import java.io.File
 import java.io.FileNotFoundException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -27,7 +22,7 @@ import kotlin.concurrent.thread
 
 /**
  * Pengaturan, sama di layar awal dan di dalam permainan: audio dan cheat. Pembaruan aplikasi
- * (memeriksa, mengunduh, dan memasang APK dari rilis uji di GitHub) hanya di layar awal ([diAwal]).
+ * (memeriksa, lalu membuka APK rilis uji di browser) hanya di layar awal ([diAwal]).
  */
 class Pengaturan(
     private val layar: Activity,
@@ -168,70 +163,22 @@ class Pengaturan(
     }) { (rilis, baru) ->
         if (Pembaruan.adaBaru(terpasang, rilis)) {
             tulis(
-                "Tersedia build $rilis.\nAplikasi akan ditutup saat dipasang, tetapi permainanmu disimpan dan bisa dilanjutkan." +
+                "Tersedia build $rilis.\nSetelah terunduh di browser, buka berkasnya untuk memasang." +
                     (baru?.let { "\n\n$it" } ?: ""),
             )
-            tombol("Unduh dan pasang") { unduh() }
+            tombol("Unduh di browser") { unduh() }
         } else {
             tulis("Sudah versi terbaru.")
             tombol("Periksa lagi") { periksa() }
         }
     }
 
+    /** Browser yang mengunduh; pemasangannya dikonfirmasi pemain dari unduhan itu. */
     private fun unduh() {
-        // Android mewajibkan izin "pasang aplikasi tidak dikenal" untuk aplikasi ini.
-        if (!layar.packageManager.canRequestPackageInstalls()) {
-            tulis("Izinkan dulu pemasangan dari aplikasi ini, kembali ke game, lalu tekan Unduh lagi.")
-            tombol("Unduh dan pasang") { unduh() }
-            layar.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${layar.packageName}")),
-            )
-            return
-        }
-        latar("Mengunduh...", {
-            val berkas = File(layar.cacheDir, "pembaruan.apk")
-            val sambungan = buka("AgeOfNusantara.apk")
-            sambungan.inputStream.use { masuk -> berkas.outputStream().use { masuk.copyTo(it) } }
-            val panjang = sambungan.contentLength
-            check(panjang < 0 || berkas.length() == panjang.toLong()) { "unduhan terpotong" }
-            pasang(berkas)
-        }) {
-            tulis("Ikuti konfirmasi pemasangan dari Android.")
-            tombol("Unduh ulang") { unduh() }
-        }
-    }
-
-    private fun pasang(berkas: File) {
-        val pemasang = layar.packageManager.packageInstaller
-        val parameter = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-        parameter.setAppPackageName(layar.packageName)
-        val nomor = pemasang.createSession(parameter)
-        pemasang.openSession(nomor).use { sesi ->
-            sesi.openWrite("apk", 0, berkas.length()).use { keluar ->
-                berkas.inputStream().use { it.copyTo(keluar) }
-                sesi.fsync(keluar)
-            }
-            // Harus mutable: sistem menambahkan status pemasangan ke intent ini.
-            val bendera = PendingIntent.FLAG_UPDATE_CURRENT or
-                (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-            val balasan = PendingIntent.getBroadcast(layar, nomor, Intent(layar, HasilPasang::class.java), bendera)
-            sesi.commit(balasan.intentSender)
-        }
-        berkas.delete()
-    }
-}
-
-/** Menerima status dari pemasang Android. */
-class HasilPasang : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
-            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                @Suppress("DEPRECATION")
-                val konfirmasi = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
-                context.startActivity(konfirmasi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }
-            PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> {}
-            else -> Toast.makeText(context, "Pemasangan gagal", Toast.LENGTH_LONG).show()
+        try {
+            layar.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$RILIS/AgeOfNusantara.apk")))
+        } catch (e: ActivityNotFoundException) {
+            tulis("Tidak ada browser di HP ini.")
         }
     }
 }

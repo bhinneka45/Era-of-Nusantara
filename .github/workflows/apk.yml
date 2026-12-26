@@ -34,7 +34,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      # Kunci rilis hanya dipakai di main; tanpa rahasia, build tetap memakai kunci uji.
+      - name: Siapkan kunci rilis
+        if: github.ref == 'refs/heads/main'
+        env:
+          KUNCI_RILIS: ${{ secrets.KUNCI_RILIS }}
+          SANDI_KUNCI: ${{ secrets.SANDI_KUNCI }}
+        run: |
+          if [ -z "$KUNCI_RILIS" ]; then echo "::warning::KUNCI_RILIS kosong, memakai kunci uji"; exit 0; fi
+          echo "$KUNCI_RILIS" | base64 -d > "$RUNNER_TEMP/rilis.jks"
+          echo "BERKAS_KUNCI=$RUNNER_TEMP/rilis.jks" >> "$GITHUB_ENV"
       - name: Uji dan rakit
+        env:
+          SANDI_KUNCI: ${{ secrets.SANDI_KUNCI }}
         run: gradle :inti:test :app:assembleDebug --no-daemon
       - name: Siapkan APK
         run: cp app/build/outputs/apk/debug/app-debug.apk AgeOfNusantara.apk
