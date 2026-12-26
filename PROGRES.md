@@ -2,6 +2,20 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Tinjauan kondisi game (permintaan pemilik 2026-12-26 22:17)
+**Cabang:** `claude/project-thread-t3ya5g`, repositori `yourbestregard/era-of-nusantara` (fork dari `bhinneka45/Era-of-Nusantara`). Hanya meninjau; kode game tidak diubah.
+
+Diperiksa: 133 uji `inti` lulus; semua sprite yang disusun `Gambar.Rupa` ada berkasnya; simulasi 25-45 menit tanpa macet, simpan dan pulihkan utuh. Tampilan tidak dijalankan, dan APK tidak dirakit di lingkungan ini.
+
+Temuan, belum diperbaiki:
+- [ ] Fork ini belum punya build, rilis, atau situs; cabang `jalan-pintu` dan `kabar-dewasa` tidak ikut tersalin.
+- [ ] Tombol pembaruan (`Pengaturan.RILIS`), README, dan situs masih menuju `bhinneka45`. `versionCode` memakai nomor run, yang di fork mulai lagi dari 1 (di bawah 139), dan rahasia kunci rilis tidak ikut fork: APK dari sini tidak bisa menimpa game yang sudah terpasang.
+- [ ] APK rilis dirakit dengan `assembleDebug` (debuggable). Dugaan, belum diukur: ikut menyebabkan lag saat zoom out. Pada zoom terjauh ada sampai sekitar 700 sprite alam per bingkai, sedangkan logika hanya sekitar 0,1 ms per langkah di komputer.
+- [ ] Ekonomi lawan timpang: sesudah kebunnya cukup, `Komputer.butuh` memberi makanan bobot 1 dan kayu 3. Bila pemain bertahan, kayu lawan menumpuk (Sedang: 3.474 di menit 45) sementara makanannya hampir nol; pasukannya hanya 3-9, Mudah tidak pernah naik zaman.
+- [ ] Lawan tingkat Sedang tidak pernah membangun istana dalam simulasi 45 menit: batunya berhenti di 30 (perlu 100).
+- [ ] Malam hari, `TampilanWilayah.musuhDi` tidak melewati lawan yang tidur: ketukan bisa mengenai orang yang tidak tampak, tertulis "menyerang", lalu perintahnya batal.
+- [ ] README ketinggalan: tiga tingkat kesulitan, bonus modal Sulit, 82 uji.
+
 ## Sedang dikerjakan: jembatan lengkung tersambung, jalan sampai pintu, tukang menata ulang jalan (permintaan pemilik 2026-12-26 21:38)
 **Cabang:** `jalan-pintu`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [ ] Jembatan yang melengkung/berbelok tersambung tanpa bagian terpotong, bentuknya lebih luwes
@@ -488,6 +502,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Opus 5.6): Meninjau kondisi game di fork `yourbestregard`; hanya catatan yang berubah. Temuan di bagian "Tinjauan kondisi game".
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #34 digabung ke `main` atas permintaan pemilik; CI berhasil, terbit sebagai `uji` dan `build-139`. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Cabang `istana`, permintaan 16:57. Jembatan kayu jadi sprite (`jembatan_0..7`, separuh ruas per arah); di `Jalur` berenang dihitung 4x lebih mahal, dan rute tanpa berenang tidak lagi memotong sudut sungai. Tukang (`Warga.tukang`, 1/2/3 menurut zaman, datang/diganti 30 detik, tidak bertarung) mengambil alih jalan, jembatan, dan sumur (10 detik; tidak muncul sendiri lagi, ikut disimpan); bersembunyi di istana saat ada serangan (keluar 8 detik sesudah reda) dan juga malam hari (pilihan saya, menunggu pendapat pemilik). Buku catatan hanya dibuka 2,5 detik saat menagih. 133 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Pegawai datang satu orang tiap 60 detik (dulu 15). Banyaknya ikut disimpan (`TANDA_PEGAWAI`) agar sesudah dimuat tidak menunggu dari nol. Gratis, tanpa tempat tinggal, dan setor pajak di istana sudah berlaku sebelumnya. Belum dicoba di HP.
