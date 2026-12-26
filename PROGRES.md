@@ -12,7 +12,7 @@ Terakhir diperbarui: 2026-12-26
 ## Antrean sesudah PR #36 (tiap tahap PR sendiri, berurutan, tunggu pemilik)
 Dikerjakan sejak 2026-12-27 03:50 oleh `session_01HjhGdTpkzErcG5YYHCnT59` di cabang `tahap-b`, `tahap-c`, `tahap-d` (bertumpuk; gabungkan berurutan); sesi lain jangan mengerjakan ini.
 - [x] B: titik kumpul barak; pilih semua per jenis unit; ketuk tiga kali = semua sejenis di layar
-- [ ] C: tombol bangunan untuk menempatkan warga (menganggur atau sudah bertugas)
+- [x] C: tombol bangunan untuk menempatkan warga (menganggur atau sudah bertugas)
 - [ ] D: notifikasi anak menjadi warga, dan warga menganggur beserta penyebabnya
 
 ## Sedang dikerjakan: desain ulang alun-alun (permintaan pemilik 2026-12-26 22:30)
@@ -512,6 +512,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-c` (di atas `tahap-b`). `butuhPekerja`, `calonPekerja`, `tempatkan` (satu warga per tekan, terdekat dulu) untuk bangunan yang dibangun, rusak, atau bisa digarap. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-b`. `Bangunan.titikKumpul` (ikut disimpan, `TANDA_KUMPUL`), `Permainan.pilihJenis`, `KetukBeruntun`, tombol bawah jadi Semua/Warga/Prajurit/Blok/Batal. 146 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): PR #37 digabung atas persetujuan pemilik. Jalan, jembatan, gambar, dan posisi rumah tetap versi `main`; penggambaran tanah dan jalan memakai cara PR (utas latar, `PotretJalan`, `LukisJalan`), dan `Kota` kini menandai `peta.berubah` saat jalan berubah. Tambahan: penghuni tidur keluar saat rumahnya roboh; warga sendiri yang tidur tetap tampak di peta kecil. 143 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #37 (fork `yourbestregard`) diperiksa dengan membaca kode saja; tidak digabung, tidak dijalankan. Bisa diambil: ekonomi lawan (491289c), lawan tidur tak bisa diserang (9c97e9e, tapi warga sendiri yang tidur jangan hilang dari peta kecil), tulisan anak dewasa (8af513a), `assembleRelease` dan perbaikan lag (bagian de5f067, perlu disesuaikan). Jalan sampai pintu, bongkar jalan lama, jembatan lengkung sudah ada di `main`; pindah rumah di `Sumatera.kt` sudah usang. Menunggu pemilik; antrean B-D dijeda.

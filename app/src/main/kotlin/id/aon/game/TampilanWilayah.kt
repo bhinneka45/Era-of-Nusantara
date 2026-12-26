@@ -679,7 +679,7 @@ class TampilanWilayah(
         val l = b?.latihan
         if (b != null && b.kawanan != null) {
             val tutup = b.kawanan?.pintu == Pintu.TERBUKA
-            return listOf(
+            return aksiPekerja(b) + listOf(
                 Aksi(if (tutup) "Tutup pintu" else "Buka pintu", "warga ke pintu", true) {
                     pesan = if (permainan.suruhPintu(b)) "Warga menuju pintu kandang" else "Tidak ada warga yang bisa ke pintu"
                 },
@@ -715,14 +715,27 @@ class TampilanWilayah(
                     },
                 )
             }
-            return daftar
+            return daftar + aksiPekerja(b)
         }
+        if (b != null && permainan.butuhPekerja(b)) return aksiPekerja(b)
         if (permainan.warga.none { it.terpilih && !it.prajurit }) { pilihKandang = false; return emptyList() }
         val daftar = JenisBangunan.values().filter { it != JenisBangunan.CANDI && (it.ternak != null) == pilihKandang }.map { j ->
             Aksi(j.nama.removePrefix("Kandang "), "", permainan.alasanTidakBisaBangun(j) == null, ikon(j)) { pilihRencana(j) }
         }
         return daftar + if (pilihKandang) Aksi("Kembali", "bangunan lain", true) { pilihKandang = false }
         else Aksi("Peternakan", "", true, ikonHewan(Ternak.KERBAU, 0f, 0f)) { pilihKandang = true; pesan = "Pilih kandang" }
+    }
+
+    /** Tombol menempatkan warga di bangunan [b]: yang menganggur atau yang sudah bertugas. */
+    private fun aksiPekerja(b: Bangunan): List<Aksi> {
+        if (!permainan.butuhPekerja(b)) return emptyList()
+        return listOf(true to "Menganggur", false to "Bertugas").map { (menganggur, nama) ->
+            val n = permainan.calonPekerja(b, menganggur).size
+            Aksi("+ $nama", "$n warga", n > 0) {
+                pesan = if (permainan.tempatkan(b, menganggur)) "Satu warga menuju ${b.jenis.nama.lowercase()} (kini ${permainan.pekerjaDi(b)} pekerja)"
+                else if (menganggur) "Tidak ada warga menganggur yang bisa ke sana" else "Tidak ada warga bertugas yang bisa dipindahkan"
+            }
+        }
     }
 
     /**
@@ -845,6 +858,7 @@ class TampilanWilayah(
             }
             baris.add(if (b.kosong) "Sekarang kosong: pilih warga, ketuk untuk mengisi" else "Sisa ${b.isi} makanan$pintu")
         }
+        if (rencana == null && b != null && permainan.butuhPekerja(b)) baris.add("Pekerja: ${permainan.pekerjaDi(b)}")
         val lebar = minOf(width - 16 * dp, 360 * dp)
         val tinggi = (30 + baris.size * 16) * dp
         val bawah = (aksi.minOfOrNull { it.kotak.top } ?: tombol[0].top) - 8 * dp

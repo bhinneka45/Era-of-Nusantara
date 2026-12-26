@@ -1,6 +1,7 @@
 YANG BARU
 
 27 Desember 2026
+- Ketuk bangunan yang butuh tenaga lalu tekan "+ Menganggur" atau "+ Bertugas" untuk mengirim warga ke sana.
 - Barak punya titik kumpul: pilih barak, tekan "Titik kumpul", lalu ketuk tanah.
 - Tombol "Warga" dan "Prajurit" memilih semua yang sejenis.
 - Ketuk satu orang tiga kali untuk memilih semua yang sejenis di layar.
