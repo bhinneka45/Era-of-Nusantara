@@ -333,4 +333,31 @@ class PertahananTest {
         q.kentongan()
         assertEquals(1, q.bangunanDi(x, y)!!.penghuni, "penjaga menara tidak ikut keluar")
     }
+
+    @Test fun komputerMembangunMenara() {
+        val p = Permainan(Sumatera.buat(), cerdas = true, kesulitan = Kesulitan.SULIT)
+        // Cukup kuat supaya gelombang pertamanya tidak langsung menamatkan permainan.
+        p.pihak[PEMAIN].stok.fill(5000)
+        p.tambahPasukan(JenisUnit.PRAJURIT, 40)
+        val menara = { p.pihak[MUSUH].gedung.filter { it.jenis == JenisBangunan.MENARA && it.selesai } }
+        repeat(20 * 900) { if (menara().isEmpty()) p.perbarui(0.05f) }
+        val m = menara().first()
+        val dia = p.pihak[MUSUH].candi
+        assertTrue(hypot((m.x - dia.x).toFloat(), (m.y - dia.y).toFloat()) < 12f)
+        assertTrue(hypot((m.x - p.candi.x).toFloat(), (m.y - p.candi.y).toFloat()) <
+            hypot((dia.x - p.candi.x).toFloat(), (dia.y - p.candi.y).toFloat()), "menghadap ke arah pemain")
+    }
+
+    @Test fun komputerMemukulKentonganSaatKotanyaDiserbu() {
+        val p = Permainan(Sumatera.buat(), cerdas = true, kesulitan = Kesulitan.SEDANG)
+        maju(p, 5f)
+        val s = p.pihak[MUSUH]
+        s.unit.removeAll { it.prajurit }
+        val regu = List(5) { Warga(s.candi.x + 4.5f, s.candi.y - 1.5f + it, JenisUnit.PENDEKAR) }.onEach(p::tambah)
+        assertTrue(majuSampai(p, 5f) { s.berlindung })
+        assertTrue(majuSampai(p, 30f) { s.unit.any { it.didalam != null } })
+        p.pihak[PEMAIN].unit.removeAll(regu)
+        assertTrue(majuSampai(p, 5f) { !s.berlindung }, "aman lagi")
+        assertTrue(s.unit.none { it.didalam != null })
+    }
 }

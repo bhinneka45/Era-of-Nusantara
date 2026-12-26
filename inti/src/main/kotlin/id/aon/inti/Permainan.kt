@@ -85,7 +85,7 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                     "Memanah lawan yang mendekat; makin kuat tiap zaman",
                     "Muat $tampung orang: panahnya bertambah dan lebih jauh",
                 )
-                PAGAR -> listOf("Menahan lawan; gajah cepat merobohkannya", "Ruas yang memotong jalan menjadi gerbang")
+                PAGAR -> listOf("Menahan lawan; gajah cepat merobohkannya", "Di atas jalan jadi gerbang; ketuk satu petak untuk gerbang lain")
                 BENTENG -> listOf("Jauh lebih kuat daripada pagar kayu", "Tarik di atas pagar kayu untuk menggantinya")
                 GERBANG_KAYU, GERBANG_BATA -> listOf("Terbuka sendiri untuk orang sendiri, tertutup bagi lawan")
                 BALAI_TABIB -> listOf("Menyembuhkan orang sendiri di sekitarnya, dua kali lebih cepat daripada candi")

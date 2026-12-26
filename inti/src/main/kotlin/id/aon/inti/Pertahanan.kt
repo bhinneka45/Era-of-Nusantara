@@ -28,13 +28,19 @@ internal class Pertahanan(private val p: Permainan) {
      */
     fun rencana(s: Pihak, jenis: JenisBangunan, x0: Int, y0: Int, x1: Int, y1: Int): RencanaPagar {
         val ruas = ArrayList<RencanaPagar.Ruas>()
+        val cari = p.pencari[s.nomor]
+        // Celah buntu di hutan atau gunung tidak bisa didatangi tukang, dan tidak perlu dipagari.
+        val daratan = s.unit.filter { !it.prajurit }.mapTo(HashSet()) { cari.nomorDaratan(p.petak(it)) }
+        fun terjangkau(x: Int, y: Int) = daratan.isEmpty() || (-1..1).any { dy -> (-1..1).any { dx ->
+            x + dx in 0 until peta.lebar && y + dy in 0 until peta.tinggi && cari.nomorDaratan((y + dy) * peta.lebar + x + dx).let { it >= 0 && it in daratan }
+        } }
         var tadiGerbang = false
         for ((x, y) in garis(x0, y0, x1, y1)) {
             val lama = s.gedung.firstOrNull { !it.runtuh && it.x == x && it.y == y && it.jenis.dinding }
             val gerbang = lama?.jenis?.gerbang ?: (y * peta.lebar + x in p.jalanTanah && !tadiGerbang)
             tadiGerbang = false
             val pasang = if (gerbang) jenis.versiGerbang else jenis
-            if (!bisaPagar(s, pasang, x, y)) continue
+            if (!bisaPagar(s, pasang, x, y) || !terjangkau(x, y)) continue
             ruas.add(RencanaPagar.Ruas(x, y, pasang))
             tadiGerbang = gerbang
         }
@@ -88,7 +94,8 @@ internal class Pertahanan(private val p: Permainan) {
         val s = p.pihak[w.pihak]
         fun jauh(b: Bangunan) = hypot((b.x - dari.x).toFloat(), (b.y - dari.y).toFloat())
         return s.gedung.filter { it.jenis.dinding && !it.selesai && !it.runtuh && jauh(it) <= JARI_RUAS }
-            .minByOrNull { b -> jauh(b) + if (s.unit.any { it !== w && it.proyek === b }) JARI_RUAS else 0f }
+            .sortedBy { b -> jauh(b) + if (s.unit.any { it !== w && it.proyek === b }) JARI_RUAS else 0f }
+            .firstOrNull { p.bisaDidatangi(w, it) }
     }
 
     /** Pertahanan lain di petak yang sama: pagar kayu yang sedang ditingkatkan, atau fondasi penggantinya. */

@@ -121,5 +121,5 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Claude menggabungkan PR #1 ke `main` | Dikerjakan sesudah APK di PR berhasil dirakit |
 | 2026-12-26 | Sebutkan hal-hal dari Age of Empires 2 yang bisa diadaptasi dan belum ada yang serupa di game ini; Claude boleh berimprovisasi dan berkreasi supaya game lebih baik. Pemilik pribadi lebih suka Red Alert 2 dan Yuri's Revenge, tetapi proyek ini memang lebih dekat ke Age of Empires 2 | Rancangan di `RANCANGAN.md` (tahap 17-23) |
 | 2026-12-27 | Kerjakan lebih dulu tahap 17 (pasukan dan komando) dari `RANCANGAN.md` | Di `main` (PR #2, digabung atas permintaan pemilik 2026-12-27 05:16), **sudah dicoba di HP** (build 208): tombol regu nyaman, pasukan banyak tetap lancar, pertempuran sejauh ini baik. Satuan "tombak" menjadi Pendekar karena Prajurit sudah bertombak |
-| 2026-12-27 | Orang tidak boleh menumpuk di titik yang sama, kecuali saat sedang bergerak | Dikerjakan di cabang `claude/project-thread-57ffdl` |
-| 2026-12-27 | Lanjut ke tahap 18, pertahanan kota (`RANCANGAN.md`) | Dikerjakan di cabang `claude/project-thread-57ffdl` |
+| 2026-12-27 | Orang tidak boleh menumpuk di titik yang sama, kecuali saat sedang bergerak | Selesai di PR #3, menunggu dicoba dan digabung pemilik |
+| 2026-12-27 | Lanjut ke tahap 18, pertahanan kota (`RANCANGAN.md`) | Selesai di PR #3, menunggu dicoba dan digabung pemilik |
