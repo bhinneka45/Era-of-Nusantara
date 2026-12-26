@@ -102,6 +102,9 @@ class Gambar(private val aset: AssetManager) {
         /** Penggembala bertongkat: berjalan (bingkai seperti [warga]) dan menghalau. */
         val gembala = deret(9) { f, a -> "gembala_${kerajaan}_${f}_$a" }
         val halau = deret(4) { f, a -> "halau_${kerajaan}_${f}_$a" }
+        val pegawai = deret(9) { f, a -> "pegawai_${kerajaan}_${f}_$a" }
+        val pegawaiObor = deret(9) { f, a -> "obor_pegawai_${kerajaan}_${f}_$a" }
+        val pegawaiPukul = deret(12) { f, a -> "tindak_${kerajaan}_${f}_$a" }
         val ronda = deret(9) { f, a -> "ronda_${kerajaan}_${f}_$a" }
         val perempuan = deret(9) { f, a -> "perempuan_${kerajaan}_${f}_$a" }
         val air = deret(9) { f, a -> "air_${kerajaan}_${f}_$a" }

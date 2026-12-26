@@ -306,7 +306,7 @@ class TampilanWilayah(
     private fun badanY(w: Warga) = kamera.keLayarY(w.x, w.y) - kamera.skala * 0.22f
 
     private fun wargaDi(x: Float, y: Float): Warga? =
-        permainan.warga.filter { !it.tidur }
+        permainan.warga.filter { !it.tidur && !it.pegawai }
             .minByOrNull { hypot(layarX(it) - x, badanY(it) - y) }
             ?.takeIf { hypot(layarX(it) - x, badanY(it) - y) < 24 * dp }
 
@@ -1304,9 +1304,10 @@ class TampilanWilayah(
         if (w.menyerang) {
             // Bingkai 0 = hantaman, tepat saat lamaSerang kembali ke nol dan lawan terluka.
             val f = (w.lamaSerang / Permainan.JEDA_SERANG * 12).toInt().coerceIn(0, 11)
-            return (if (w.prajurit) r.serang else r.pukul)[f][w.arah]
+            return (if (w.prajurit) r.serang else if (w.pegawai) r.pegawaiPukul else r.pukul)[f][w.arah]
         }
         if (w.prajurit) return r.prajurit[jalan][w.arah]
+        if (w.pegawai) return (if (w.meronda) r.pegawaiObor else r.pegawai)[jalan][w.arah]
         val muatan = w.jenisMuatan?.takeIf { w.muatan > 0 }
         val kerja = (w.lamaKerja * 12f).toInt() % 8
         if (w.meronda) return r.ronda[jalan][w.arah]

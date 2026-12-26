@@ -141,6 +141,12 @@ PAKAIAN = {
     'melayu': ((36, 104, 92), (232, 224, 204), (206, 206, 214), (240, 236, 224)),
 }
 
+# Pakaian dinas pegawai istana: kain panjang gelap, selempang dan ikat kepala kerajaan.
+DINAS = {
+    'sriwijaya': ((74, 34, 110), (240, 200, 90), (232, 224, 204), (236, 188, 70)),
+    'melayu': ((40, 56, 128), (236, 188, 70), (240, 236, 224), (36, 104, 92)),
+}
+
 # Warna muatan yang dipikul, menurut jenis sumber daya.
 MUATAN = ('kayu', 'makanan', 'emas', 'batu', 'telur', 'daging')
 KERJA = ('tebang', 'petik', 'tambang', 'bangun')
@@ -206,13 +212,13 @@ TUSUK = ((0, 0.19, 1.0), (0.12, 0.17, 0.9), (0.4, 0.03, 0.35), (0.6, -0.01, 0.2)
 PUKUL = ((0, 0.17, 0.27, 1.9, 1.0), (0.15, 0.13, 0.31, 1.6, 0.8), (0.45, 0.04, 0.4, 0.3, 0.25),
          (0.8, -0.06, 0.47, -1.1, 0.0), (1, 0.17, 0.27, 1.9, 1.0))
 
-def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False):
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False):
     """fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
     serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak.
     tongkat = membawa kayu gembala; halau = saat (0..1) mengayunkannya untuk memanggil hewan."""
     m = Model()
     kulit, hitam, emas = (188, 128, 88), (30, 22, 18), (236, 188, 70)
-    kain, selempang, sabuk, ikat = PAKAIAN[kerajaan]
+    kain, selempang, sabuk, ikat = (DINAS if pegawai else PAKAIAN)[kerajaan]
     langkah = 2 * math.pi * (fase - 1) / JALAN
     ayun = 0 if fase == 0 else 0.07 * math.cos(langkah)
     naik = 0 if fase == 0 else 0.012 * abs(math.sin(langkah))
@@ -245,7 +251,14 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             m.bola(a * 0.86, sisi, 0.045, 0.034, 0.034, 0.009, logam, 8, 4)    # gelang kaki
     pinggang = len(m.tri)
     tanda = (168, 52, 42) if sri else (44, 120, 96)     # warna kerajaan pada warga
-    if not tentara:
+    if pegawai and not tentara:     # baju lengan pendek, kain panjang, dan selempang
+        m.kerucut(0, 0, 0.07 + naik, 0.097, 0.078, 0.16, kain, 12)
+        m.kerucut(0, 0, 0.09 + naik, 0.098, 0.096, 0.016, selempang, 12)
+        m.kerucut(0, 0, 0.215 + naik, 0.08, 0.092, 0.12, kain, 10)
+        m.kerucut(0, 0, 0.215 + naik, 0.083, 0.083, 0.028, sabuk, 10)
+        m.batang((0.09, -0.065, 0.32 + naik), (0.088, 0.065, 0.22 + naik), 0.024, selempang)
+        m.kerucut(0, 0, 0.318 + naik, 0.08, 0.055, 0.02, emas, 12)
+    elif not tentara:
         polos = (176, 146, 104) if sri else (126, 138, 128)
         m.kerucut(0, 0, 0.09 + naik, 0.097, 0.078, 0.14, polos, 12)     # kain dililit
         m.segiempat((0.09, -0.03, 0.215 + naik), (0.096, 0.028, 0.215 + naik), (0.112, 0.012, 0.085 + naik),
@@ -328,7 +341,7 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         m.batang((0.061, sisi - 0.016, 0.415 + naik), (0.061, sisi + 0.016, 0.415 + naik), 0.0035, hitam, 4)
     m.batang((0.058, -0.016, 0.37 + naik), (0.058, 0.016, 0.37 + naik), 0.004, (120, 60, 50), 4)
     m.bola(-0.014, 0, 0.418 + naik, 0.07, 0.07, 0.052, hitam)
-    if not tentara:
+    if not tentara and not pegawai:
         m.bola(-0.02, 0, 0.482 + naik, 0.033, 0.033, 0.033, hitam, 8, 5)     # sanggul
         m.kerucut(0, 0, 0.424 + naik, 0.072, 0.07, 0.018, tanda, 12)         # ikat kepala sederhana
     else:
@@ -1861,6 +1874,15 @@ def main():
                 pose(f'gembala_{kerajaan}_{fase}', kerajaan, arah, fase=fase, tongkat=True)
             for t in range(4):
                 pose(f'halau_{kerajaan}_{t}', kerajaan, arah, halau=t / 4)
+    # Pegawai istana: berjalan bertongkat, membawa obor, dan memukul.
+    for kerajaan in PAKAIAN:
+        for arah in range(8):
+            for fase in range(JALAN + 1):
+                pose(f'pegawai_{kerajaan}_{fase}', kerajaan, arah, fase=fase, tongkat=True, pegawai=True)
+                pose(f'obor_pegawai_{kerajaan}_{fase}', kerajaan, arah, fase=fase, obor=True, pegawai=True)
+            for t in range(TEMPUR):
+                m = warga(0, kerajaan, pukul=t / TEMPUR, pegawai=True); m.putar(arah * math.pi / 4)
+                simpan(f'tindak_{kerajaan}_{t}_{arah}', m, 100, 80, 50, 62, bayang=0.28, derau=4)
     # Peronda berobor, perempuan, dan anak-anak.
     simpan('obor_batu', obor_batu(), 48, 64, 24, 52, bayang=0.14, derau=6)
     simpan('sumur', sumur(), 96, 112, 48, 80, bayang=0.5, derau=6)

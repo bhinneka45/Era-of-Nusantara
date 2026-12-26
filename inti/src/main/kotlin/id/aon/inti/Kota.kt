@@ -41,7 +41,7 @@ class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, 
     internal var rehat = 0f
 }
 
-/** Obor batu kecil di persimpangan jalan dan di depan bangunan; dinyalakan warga yang berkeliling di malam hari. */
+/** Obor batu kecil di persimpangan jalan dan di depan bangunan; dinyalakan pegawai istana, atau warga sebelum ada istana. */
 class Obor internal constructor(val x: Float, val y: Float, val pihak: Int) {
     var nyala = false
         internal set
@@ -66,7 +66,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     /** Banyak petak jalan saat obor dan sumur terakhir ditata. */
     private var jalanDitata = -1
 
-    fun majukan(pihak: List<Pihak>, detik: Float, malam: Boolean) {
+    fun majukan(pihak: List<Pihak>, detik: Float, malam: Boolean, petang: Boolean) {
         periksa(pihak)
         for (s in pihak) aturPenghuni(s)
         for (i in insan) hidup(pihak[i.pihak], i, detik, malam)
@@ -76,7 +76,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             for (s in pihak) bangunJalan(s)
         }
         if (jalan.size != jalanDitata) tata(pihak)
-        if (!malam) for (o in obor) { o.nyala = false; o.dipesan = false }
+        if (!petang) for (o in obor) { o.nyala = false; o.dipesan = false }
     }
 
     /** Langsung jadi, untuk permainan yang dipulihkan dari simpanan. */

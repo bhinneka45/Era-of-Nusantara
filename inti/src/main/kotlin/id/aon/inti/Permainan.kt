@@ -48,6 +48,7 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                 RUMAH -> listOf("Menambah ${Permainan.PER_RUMAH} penduduk")
                 ISTANA -> listOf(
                     "Wibawa raja: kerja lebih cepat dan penduduk bertambah, naik tiap zaman",
+                    "Pegawai (2/4/6): menarik pajak rumah jadi emas, menyalakan obor, berjaga",
                     Zaman.values().joinToString(" · ") { "${it.nama} +${(it.bonusIstana * 100).roundToInt()}% +${it.pendudukIstana}" },
                 )
                 LUMBUNG -> listOf("Tempat warga mengantar kayu, makanan, emas, batu")
@@ -111,6 +112,8 @@ class Bangunan(
     internal var diurus = false
     var lamaLatih = 0f
         internal set
+    /** Waktu permainan saat rumah ini bisa ditarik pajak lagi. Tidak disimpan. */
+    internal var pajakPada = 0f
     val latihan get() = Latihan.values().firstOrNull { it.tempat == jenis }
 }
 
@@ -125,6 +128,9 @@ enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Fl
     /** Tambahan laju kerja dan daya tampung penduduk selama istana berdiri. */
     val bonusIstana get() = 0.05f * (ordinal + 1)
     val pendudukIstana get() = 3 * (ordinal + 1)
+    /** Banyak pegawai istana dan emas tiap kali menarik pajak satu rumah. */
+    val pegawai get() = 2 * (ordinal + 1)
+    val pajak get() = 5 + 2 * ordinal
 }
 
 /** Hal yang baru terjadi dan perlu terdengar. */
@@ -138,11 +144,17 @@ class Jenazah(val x: Float, val y: Float, val pihak: Int, val arah: Int, val pra
         internal set
 }
 
-class Warga(var x: Float, var y: Float, val prajurit: Boolean = false, val pihak: Int = PEMAIN) {
+class Warga(
+    var x: Float, var y: Float, val prajurit: Boolean = false, val pihak: Int = PEMAIN,
+    /** Pegawai istana: bekerja sendiri, tidak bisa diperintah, tidak memakan tempat tinggal. */
+    val pegawai: Boolean = false,
+) {
+    /** Rumah yang sedang didatangi pegawai untuk ditarik pajaknya. */
+    internal var pajakDari: Bangunan? = null
     /** Nomor zaman kerajaannya; menentukan nyawa dan daya serang. */
     internal var tingkat = 0
-    val nyawaPenuh get() = if (prajurit) 60 + 20 * tingkat else 25 + 5 * tingkat
-    val daya get() = if (prajurit) 8 + 3 * tingkat else 2 + tingkat
+    val nyawaPenuh get() = if (prajurit) 60 + 20 * tingkat else if (pegawai) 45 + 10 * tingkat else 25 + 5 * tingkat
+    val daya get() = if (prajurit) 8 + 3 * tingkat else if (pegawai) 4 + 2 * tingkat else 2 + tingkat
     var nyawa = nyawaPenuh
         internal set
     /** Sisa waktu kedip sesudah terkena pukulan, untuk tampilan. */
@@ -259,7 +271,10 @@ internal class Pihak(val nomor: Int, val kerajaan: Kerajaan) {
         } * Permainan.PER_RUMAH,
     )
     /** Unit hidup ditambah yang sedang dilatih. */
-    val terisi get() = unit.size + gedung.sumOf { it.antrean }
+    val terisi get() = unit.count { !it.pegawai } + gedung.sumOf { it.antrean }
+    val istana get() = gedung.firstOrNull { it.jenis == JenisBangunan.ISTANA && it.selesai && !it.runtuh }
+    /** Jeda sebelum pegawai baru datang. */
+    var jedaPegawai = 0f
 }
 
 /**
@@ -473,6 +488,8 @@ class Permainan(
 
     private val jam get() = waktu.mod(DETIK_SIANG + DETIK_MALAM)
     val malam get() = jam >= DETIK_SIANG
+    /** Menjelang malam dan sepanjang malam: saatnya obor dinyalakan pegawai. */
+    private val petang get() = jam >= DETIK_SIANG - DETIK_PETANG
     private val hari get() = (waktu / (DETIK_SIANG + DETIK_MALAM)).toInt()
     /** Paruh hari: genap siang, ganjil malam. */
     private val fase get() = hari * 2 + if (malam) 1 else 0
@@ -513,24 +530,24 @@ class Permainan(
     }
 
     val kapasitas get() = saya.kapasitas
-    val penduduknya get() = saya.unit.size
+    val penduduknya get() = saya.unit.count { !it.pegawai }
 
     val jumlahTerpilih get() = warga.count { it.terpilih }
     val adaYangBerjalan get() = warga.any { it.berjalan }
 
     /** Pilih hanya warga ini. */
-    fun pilih(w: Warga) { warga.forEach { it.terpilih = it === w } }
+    fun pilih(w: Warga) { warga.forEach { it.terpilih = it === w && !it.pegawai } }
 
     /** Pilih semua warga yang memenuhi syarat (mis. berada di dalam kotak pada layar). */
-    fun pilihYang(syarat: (Warga) -> Boolean) { warga.forEach { it.terpilih = syarat(it) } }
+    fun pilihYang(syarat: (Warga) -> Boolean) { warga.forEach { it.terpilih = !it.pegawai && syarat(it) } }
 
-    fun pilihSemua() { warga.forEach { it.terpilih = true } }
+    fun pilihSemua() { warga.forEach { it.terpilih = !it.pegawai } }
 
     fun batalPilih() { warga.forEach { it.terpilih = false } }
 
     /** Pilih semua warga di dalam kotak; urutan sudut bebas. */
     fun pilihKotak(x1: Float, y1: Float, x2: Float, y2: Float) {
-        warga.forEach { it.terpilih = it.x in minOf(x1, x2)..maxOf(x1, x2) && it.y in minOf(y1, y2)..maxOf(y1, y2) }
+        warga.forEach { it.terpilih = !it.pegawai && it.x in minOf(x1, x2)..maxOf(x1, x2) && it.y in minOf(y1, y2)..maxOf(y1, y2) }
     }
 
     fun bangunanDi(x: Int, y: Int): Bangunan? = saya.gedung.firstOrNull { !it.runtuh && it.menempati(x, y) }
@@ -681,7 +698,7 @@ class Permainan(
         val daratan = pencari.nomorDaratan(tujuan)
         val regu = pihak[b.pihak].unit
         val calon = regu
-            .filter { !it.prajurit && it.proyek == null && !it.bertempur &&
+            .filter { !it.prajurit && !it.pegawai && it.proyek == null && !it.bertempur &&
                 (!otomatis || !it.tidur && it.urusPintu == null && !(it.tugas == null && it.berjalan && !it.meronda)) && pencari.nomorDaratan(petak(it)) == daratan }
             .sortedWith(
                 compareBy<Warga>({ it.baru }, { if (it.ladang === b) 0 else if (it.tugas == null) 1 else 2 })
@@ -1223,7 +1240,7 @@ class Permainan(
     private fun bantu(detik: Float) {
         if (malam) return
         for (w in saya.unit) {
-            val diam = !w.prajurit && w.tugas == null && w.proyek == null && w.ladang == null &&
+            val diam = !w.prajurit && !w.pegawai && w.tugas == null && w.proyek == null && w.ladang == null &&
                 w.urusPintu == null && w.bersihkan < 0 && w.jalur.isEmpty() && !w.bertempur && !w.meronda && !w.tidur
             if (!diam) { w.lamaDiam = 0f; continue }
             w.lamaDiam += detik
@@ -1250,7 +1267,7 @@ class Permainan(
     }
 
     private fun usaiBekerja(w: Warga) =
-        !w.prajurit && !w.baru && !w.bertempur && malam && w.begadang != hari
+        !w.prajurit && !w.pegawai && !w.baru && !w.bertempur && malam && w.begadang != hari
 
     /** Antar muatan ke candi atau lumbung. false bila sudah disetor atau tidak bisa dicapai. */
     private fun setorMalam(w: Warga, detik: Float): Boolean {
@@ -1277,6 +1294,8 @@ class Permainan(
     /** Berkeliling di sekitar rumah sambil menyalakan obor, pulang, lalu tidur. */
     private fun ronda(w: Warga) {
         if (w.tidur) return
+        // Sudah ada istana: obor urusan pegawai, warga langsung pulang.
+        if (pihak[w.pihak].istana != null) return pulangKeRumah(w)
         val rumah = kota.rumah(pihak[w.pihak])
         val milik = rumah[pihak[w.pihak].unit.indexOf(w).coerceAtLeast(0) % rumah.size]
         val daratan = pencari.nomorDaratan(petak(w))
@@ -1315,6 +1334,122 @@ class Permainan(
         w.meronda = false
     }
 
+    private fun pulangKeRumah(w: Warga) {
+        val rumah = kota.rumah(pihak[w.pihak])
+        val t = kota.pintu(rumah[pihak[w.pihak].unit.indexOf(w).coerceAtLeast(0) % rumah.size])
+        w.meronda = false
+        w.bekerja = false
+        w.membangun = false
+        w.lamaTaruh = 0f
+        w.singgahan.clear()
+        if (!w.pulangTidur && t != null && t != petak(w) && pencari.nomorDaratan(t) == pencari.nomorDaratan(petak(w))) {
+            w.pulangTidur = true
+            tuju(w, t)
+            return
+        }
+        w.tidur = true
+    }
+
+    /** Bangunan di sekitar candi, yang dijaga pegawai istana. */
+    private fun wilayah(s: Pihak) = s.gedung.filter {
+        !it.runtuh && hypot((it.x - s.candi.x).toFloat(), (it.y - s.candi.y).toFloat()) <= JARI_WILAYAH
+    }
+
+    /** Pegawai datang satu per satu, bubar bila istananya roboh, dan menghadang lawan di wilayahnya. */
+    private fun aturPegawai(detik: Float) {
+        for (s in pihak) {
+            val istana = s.istana
+            if (istana == null) {
+                s.unit.removeAll { it.pegawai }
+                continue
+            }
+            s.jedaPegawai -= detik
+            if (s.jedaPegawai <= 0f && s.unit.count { it.pegawai } < s.zaman.pegawai) {
+                val t = petakKeluar(istana)
+                if (t != null) {
+                    val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, pihak = s.nomor, pegawai = true)
+                    w.tingkat = s.zaman.ordinal
+                    w.nyawa = w.nyawaPenuh
+                    s.unit.add(w)
+                    s.jedaPegawai = DETIK_PEGAWAI
+                }
+            }
+            if (s.unit.none { it.pegawai }) continue
+            val dijaga = wilayah(s)
+            fun diWilayah(o: Warga) = dijaga.any { hypot(it.x + 0.5f - o.x, it.y + 0.5f - o.y) <= JARI_JAGA_PEGAWAI }
+            val lawan = pihak[1 - s.nomor].unit.filter { it.nyawa > 0 && !it.tidur && diWilayah(it) }
+            for (w in s.unit) {
+                if (!w.pegawai) continue
+                val sasaran = w.incaran
+                if (sasaran != null && sasaran !in lawan) {
+                    w.incaran = null
+                    w.jalur.clear()
+                }
+                if (w.incaran != null) continue
+                val dekat = lawan.filter { pencari.nomorDaratan(petak(it)) == pencari.nomorDaratan(petak(w)) }
+                    .minByOrNull { hypot(it.x - w.x, it.y - w.y) } ?: continue
+                w.incaran = dekat
+                w.meronda = false
+                w.jalur.clear()
+            }
+        }
+    }
+
+    /** Berjalan ke [t] bila bisa dicapai dan belum di sana. */
+    private fun pergiKe(w: Warga, t: Int): Boolean {
+        if (t == petak(w) || pencari.nomorDaratan(t) != pencari.nomorDaratan(petak(w))) return false
+        tuju(w, t)
+        return w.jalur.isNotEmpty()
+    }
+
+    /** Pegawai yang senggang: setor pajak, nyalakan obor menjelang malam, tarik pajak, atau meronda. */
+    private fun tugasPegawai(w: Warga, detik: Float) {
+        val s = pihak[w.pihak]
+        val istana = s.istana ?: return
+        w.meronda = false
+        w.pajakDari?.let { rumah ->
+            w.pajakDari = null
+            if (!rumah.runtuh && bersebelahan(w, rumah)) {
+                w.jenisMuatan = Sumber.EMAS
+                w.muatan = s.zaman.pajak
+            }
+        }
+        if (w.muatan > 0) {
+            if (!bersebelahan(w, istana)) {
+                val t = kota.pintu(istana)
+                if (t != null && pergiKe(w, t)) return
+            }
+            w.lamaTaruh += detik
+            if (w.lamaTaruh < DETIK_TARUH) return
+            w.lamaTaruh = 0f
+            s.stok[Sumber.EMAS.ordinal] += w.muatan
+            w.muatan = 0
+            w.jenisMuatan = null
+        }
+        if (petang) {
+            val gelap = kota.obor.filter { it.pihak == w.pihak && !it.nyala && !it.dipesan }
+                .sortedBy { hypot(it.x - w.x, it.y - w.y) }
+            for (o in gelap) {
+                o.dipesan = true
+                if (pergiKe(w, o.y.toInt() * peta.lebar + o.x.toInt())) { w.meronda = true; return }
+            }
+        }
+        val wajib = s.gedung.filter { it.jenis == JenisBangunan.RUMAH && it.selesai && !it.runtuh && waktu >= it.pajakPada }
+            .sortedBy { hypot(it.x - w.x, it.y - w.y) }
+        for (rumah in wajib) {
+            val t = kota.pintu(rumah) ?: continue
+            if (!pergiKe(w, t)) continue
+            rumah.pajakPada = waktu + DETIK_PAJAK
+            w.pajakDari = rumah
+            return
+        }
+        val titik = wilayah(s).mapNotNull { kota.pintu(it) }
+        if (titik.isEmpty()) return
+        repeat(4) {
+            if (pergiKe(w, titik[acakPintu.nextInt(titik.size)])) return
+        }
+    }
+
     /** Obor di dekat peronda menyala. */
     private fun nyalakanObor() {
         for (s in pihak) for (w in s.unit) if (w.meronda) {
@@ -1341,6 +1476,7 @@ class Permainan(
 
     /** Langkah berikut untuk warga yang sedang diam tetapi punya tugas. */
     private fun kerjakan(w: Warga, detik: Float) {
+        if (w.pegawai) return tugasPegawai(w, detik)
         if (w.urusPintu != null) return urusPintuKandang(w)
         if (usaiBekerja(w)) {
             // Muatan disetor dulu, berapa pun isinya, lalu langsung mengambil obor.
@@ -1466,7 +1602,8 @@ class Permainan(
         waktu += detik
         // Kokok ayam menandai pagi.
         if (hari != kemarin) catat(Bunyi.KOKOK, saya.candi.x.toFloat(), saya.candi.y.toFloat(), PEMAIN)
-        if (!malam) for (s in pihak) for (w in s.unit) if (w.tidur || w.meronda) {
+        if (!petang) for (s in pihak) for (w in s.unit) if (w.pegawai) w.meronda = false
+        if (!malam) for (s in pihak) for (w in s.unit) if (!w.pegawai && (w.tidur || w.meronda)) {
             w.tidur = false
             w.meronda = false
             w.pulangTidur = false
@@ -1476,13 +1613,14 @@ class Permainan(
         diserang = maxOf(0f, diserang - detik)
         for (g in gugur) g.sisa -= detik
         gugur.removeAll { it.sisa <= 0f }
+        aturPegawai(detik)
         for (s in pihak) for (w in s.unit) maju(w, detik)
         for (s in pihak) s.unit.removeAll { it.nyawa <= 0 }
         majukanLatihan(detik)
         majukanIsiUlang(detik)
         majukanKawanan(detik)
         if (bantuOtomatis) bantu(detik)
-        kota.majukan(berpenghuni, detik, malam)
+        kota.majukan(berpenghuni, detik, malam, petang)
         nyalakanObor()
         if ((waktu / DETIK_TUMBUH).toInt() != dewasaKe) tumbuhDewasa()
         majukanZaman(detik)
@@ -1607,7 +1745,7 @@ class Permainan(
         }
         // Balas: lawan selalu; unit pemain hanya bila tidak sedang diperintah mengerjakan hal lain.
         val bebas = !korban.berjalan && (korban.prajurit || korban.tugas == null && korban.proyek == null)
-        if (korban.incaran == null && !korban.mundur && (korban.pihak == MUSUH || bebas)) korban.incaran = penyerang
+        if (korban.incaran == null && !korban.mundur && (korban.pihak == MUSUH || korban.pegawai || bebas)) korban.incaran = penyerang
         if (korban.pihak == MUSUH) panggil(korban.x, korban.y, penyerang)
     }
 
@@ -1694,12 +1832,14 @@ class Permainan(
                 b.jenis.ordinal, b.x, b.y, b.kemajuan, b.antrean, b.lamaLatih,
                 b.isi, if (b.sedangDiisi) 1 else 0, b.kemajuanIsi, b.nyawa,
             )
-            tulis(s.unit.size)
-            for (w in s.unit) tulis(
+            // Pegawai tidak disimpan: datang lagi dari istana.
+            val warga = s.unit.filter { !it.pegawai }
+            tulis(warga.size)
+            for (w in warga) tulis(
                 if (w.prajurit) 1 else 0, w.x, w.y, w.muatan, w.jenisMuatan?.ordinal ?: -1,
                 w.tugas?.ordinal ?: -1, w.sasaran, if (w.mengantar) 1 else 0,
                 w.proyek?.let { s.gedung.indexOf(it) } ?: -1, w.depot?.let { s.gedung.indexOf(it) } ?: -1,
-                w.nyawa, lawan.unit.indexOf(w.incaran), lawan.gedung.indexOf(w.incaranGedung),
+                w.nyawa, lawan.unit.filter { !it.pegawai }.indexOf(w.incaran), lawan.gedung.indexOf(w.incaranGedung),
                 w.ladang?.let { s.gedung.indexOf(it) } ?: -1, w.posX, w.posY, if (w.menyerbu) 1 else 0,
             )
         }
@@ -1851,6 +1991,13 @@ class Permainan(
         const val JARI_BANTU = 15
         /** Obor sejauh ini dari rumah masih dinyalakan penghuninya. */
         const val JARI_RONDA = 9f
+        /** Pegawai istana: lama sampai yang berikutnya datang, jeda pajak per rumah. */
+        const val DETIK_PEGAWAI = 15f
+        const val DETIK_PAJAK = 60f
+        const val DETIK_PETANG = 15f
+        /** Bangunan sejauh ini dari candi dijaga, dan lawan sedekat ini darinya dihadang. */
+        const val JARI_WILAYAH = 12f
+        const val JARI_JAGA_PEGAWAI = 5f
         private const val JANGKAUAN = 1.5f
         private const val JARAK_JAGA = 5f
         private const val JARAK_BANTU = 8f

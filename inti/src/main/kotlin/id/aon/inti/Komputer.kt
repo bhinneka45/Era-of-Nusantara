@@ -70,7 +70,7 @@ internal class Komputer(private val permainan: Permainan) {
     }
 
     private fun menganggur(w: Warga) =
-        !w.prajurit && w.tugas == null && w.proyek == null && w.incaran == null && !w.berjalan
+        !w.prajurit && !w.pegawai && w.tugas == null && w.proyek == null && w.incaran == null && !w.berjalan
 
     private fun berdiri(jenis: JenisBangunan) = s.gedung.count { it.jenis == jenis && !it.runtuh }
 
@@ -100,7 +100,7 @@ internal class Komputer(private val permainan: Permainan) {
         permainan.suruhBangun(s, jenis, x, y, tukang(x, y))
     }
 
-    private fun tukang(x: Int, y: Int) = s.unit.filter { !it.prajurit && it.incaran == null && it.ladang == null }
+    private fun tukang(x: Int, y: Int) = s.unit.filter { !it.prajurit && !it.pegawai && it.incaran == null && it.ladang == null }
         .sortedBy { hypot(it.x - x, it.y - y) }.take(2)
 
     /** Letak sah terdekat dengan candi. */
@@ -116,7 +116,7 @@ internal class Komputer(private val permainan: Permainan) {
     private fun garapLadang() {
         for (b in s.gedung) {
             if (!b.selesai || b.runtuh || b.jenis.panen <= 0f || s.unit.any { it.ladang === b }) continue
-            val w = s.unit.filter { !it.prajurit && it.ladang == null && it.proyek == null && it.incaran == null }
+            val w = s.unit.filter { !it.prajurit && !it.pegawai && it.ladang == null && it.proyek == null && it.incaran == null }
                 .minByOrNull { hypot(it.x - b.x, it.y - b.y) } ?: return
             permainan.suruhGarap(listOf(w), b)
         }
@@ -158,7 +158,7 @@ internal class Komputer(private val permainan: Permainan) {
     }
 
     private fun latih() {
-        val jumlahWarga = s.unit.count { !it.prajurit } + s.candi.antrean
+        val jumlahWarga = s.unit.count { !it.prajurit && !it.pegawai } + s.candi.antrean
         if (jumlahWarga < tingkat.warga && s.candi.antrean == 0) permainan.latih(s.candi)
         for (b in s.gedung) if (b.jenis == JenisBangunan.BARAK && b.antrean < 2) permainan.latih(b)
     }
