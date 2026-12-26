@@ -121,3 +121,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Tahap B (PR sendiri, sesudah A): titik kumpul prajurit barak diatur pemain; tombol pilih semua per jenis unit; ketuk tiga kali unit memilih semua yang sejenis di layar saja | Menunggu |
 | 2026-12-26 | Tahap C (PR sendiri): tombol di bangunan untuk menempatkan warga, pilih yang menganggur atau yang sudah bertugas | Menunggu |
 | 2026-12-26 | Tahap D (PR sendiri): notifikasi anak menjadi warga; notifikasi warga menganggur beserta penyebabnya | Menunggu |
+| 2026-12-26 | Jeda antrean B-D; periksa PR #37 (kontribusi orang lain) dan laporkan apa yang bisa diadopsi | Sudah diperiksa dengan membaca kode (belum diuji jalan); menunggu keputusan pemilik |
