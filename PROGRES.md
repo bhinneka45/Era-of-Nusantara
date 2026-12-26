@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
-**Cabang:** `istana`, diambil alih `session_01HjhGdTpkzErcG5YYHCnT59` atas konfirmasi pemilik (2026-12-26 11:51); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
+**Cabang:** `istana` (PR #34), sejak 2026-12-26 15:58 dilanjutkan `session_01LWUWLYgSe3X1puSGNN3BBs` atas permintaan pemilik; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [ ] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
 - [ ] 2. Gedung istana (dibangun warga, khas tiap kerajaan, berubah tiap zaman, memberi buff, juga untuk lawan)
 - [ ] 3. Pegawai istana (jumlah naik tiap zaman): menarik pajak, menyalakan obor, patroli siang dan malam di sekitar bangunan dekat candi, ikut bertahan. Warga langsung pulang saat malam
@@ -11,6 +11,11 @@ Terakhir diperbarui: 2026-12-26
 - [ ] 5. Jembatan dibuat pegawai istana bila jalan terputus sungai
 
 Tambahan pemilik 2026-12-26 12:37, dikerjakan bersama tahap 4: pengganti pegawai gugur tiap 60 detik; pajak sedikit lebih kecil; pegawai sedikit lebih lemah dari prajurit; pegawai memperbaiki bangunan sendiri.
+
+Tambahan pemilik 2026-12-26 15:58:
+- [ ] Pegawai berpatroli membawa buku catatan; pedang tersarung di pinggang
+- [ ] Pajak hanya siang hari, dengan menemui perempuan penghuni rumah; bergiliran 2-3 rumah per hari
+- [ ] Malam berpatroli membawa obor; bila musuh mendekat mencabut pedang
 
 ## Di `main` (PR #33): kunci rilis dan pembaruan lewat browser (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan ke `main`.
