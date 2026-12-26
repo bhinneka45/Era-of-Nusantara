@@ -80,7 +80,7 @@ class LapisTanah(
     // Hanya disentuh utas tampilan; hasil dari utas latar masuk lewat [jadi].
     private val dikerjakan = HashSet<Long>()
     private val usang = HashSet<Long>()
-    private val jadi = ConcurrentLinkedQueue<Pair<Long, Bitmap>>()
+    private val jadi = ConcurrentLinkedQueue<Pair<Long, Bitmap?>>()
     private val pelukisLatar = object : ThreadLocal<Pelukis>() {
         override fun initialValue() = Pelukis(peta, gambar)
     }
@@ -98,10 +98,14 @@ class LapisTanah(
         usang.remove(k)
         val jalan = potret
         pekerja.execute {
-            val hasil = pelukisLatar.get()!!.buat(rapat, i, j, jalan)
-            hasil.prepareToDraw()
+            // Kehabisan memori: tanpa hasil, supaya diminta lagi pada bingkai berikutnya.
+            val hasil = try {
+                pelukisLatar.get()!!.buat(rapat, i, j, jalan).apply { prepareToDraw() }
+            } catch (e: OutOfMemoryError) {
+                null
+            }
             jadi.add(k to hasil)
-            siap()
+            if (hasil != null) siap()
         }
     }
 
@@ -109,7 +113,7 @@ class LapisTanah(
         while (true) {
             val (k, potongan) = jadi.poll() ?: return
             dikerjakan.remove(k)
-            simpanan.put(k, potongan)
+            if (potongan != null) simpanan.put(k, potongan)
         }
     }
 
