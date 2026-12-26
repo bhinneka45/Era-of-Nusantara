@@ -2,6 +2,13 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
+**Cabang:** `gabung-pr37` (sesi 01Hj), lalu langsung ke `main` supaya PR #37 tercatat Merged; sesi lain jangan mengerjakan ini.
+- [ ] Gabungkan; posisi rumah dan jalan tetap versi `main`
+- [ ] Peta kecil tetap menampilkan warga sendiri yang tidur
+- [ ] Rumah hancur: penghuni yang tidur keluar hidup-hidup
+- [ ] Uji inti lulus, build sukses
+
 ## Antrean sesudah PR #36 (tiap tahap PR sendiri, berurutan, tunggu pemilik)
 - [ ] B: titik kumpul barak; pilih semua per jenis unit; ketuk tiga kali = semua sejenis di layar
 - [ ] C: tombol bangunan untuk menempatkan warga (menganggur atau sudah bertugas)
