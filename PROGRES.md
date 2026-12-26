@@ -4,7 +4,7 @@ Terakhir diperbarui: 2026-12-27
 
 ## Sedang dikerjakan: orang tidak menumpuk dan tahap 18, pertahanan kota (permintaan pemilik 2026-12-27 05:56)
 **Cabang:** `claude/project-thread-57ffdl`. Pemilik yang menggabungkan. Rancangan: `RANCANGAN.md`, tahap 18.
-- [ ] Orang yang berhenti (diam, bekerja, bertempur) tidak berdiri di titik yang sama; saat berjalan boleh berpapasan
+- [x] Orang yang berhenti (diam, bekerja, bertempur) tidak berdiri di titik yang sama; saat berjalan boleh berpapasan
 - [ ] Menara jaga yang memanah, lebih kuat bila diisi orang
 - [ ] Pagar kayu, benteng bata, dan gerbang yang terbuka sendiri untuk kawan; ditarik dengan jari
 - [ ] Kentongan: semua warga berlindung, ketuk lagi untuk kembali bekerja
@@ -540,6 +540,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): Orang yang berhenti tidak lagi menumpuk (`Kerapatan`, `Permainan.renggangkan`). Petak tujuan dibagikan tanpa memakai petak orang lain, yang senggang menepi ke petak kosong, yang bekerja atau bertarung bergeser tanpa meninggalkan tugasnya, dan pengeroyok yang datang dari titik yang sama menyebar. Pencari jalur kini satu untuk tiap pihak (persiapan gerbang). Simulasi 14 menit di Sedang dan Sangat Sulit: tidak ada pasangan yang menumpuk lebih dari 2 detik; urutan saling mengalahkan tidak berubah. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Tahap 17 selesai di PR #2. `inti/Pasukan.kt` memuat angka tiap satuan, tempaan, dan pangkat; simulasi biaya setara memastikan urutan saling mengalahkan berlaku di Kedatuan dan Kemaharajaan. Serangan pertama komputer sama cepat atau lebih cepat dari sebelumnya. Komputer berhenti melatih demi menabung biaya tempaan hanya bila pasukannya sudah 12 dan kotanya tidak diserang, supaya serangannya tidak tertunda. Simpanan lama tetap terbaca; tanda baru di `simpan`: -5 (tempaan), -6 (sedang ditempa), -7 (titik kumpul), -8 (tunggul bersih, sebelumnya terbaca kembali sebagai jalan). Sprite baru: `python3 tools/buat_gambar.py satuan` (sekitar 1,5 menit), menambah sekitar 13 MB. `tools/uji_lokal.sh` bisa menyaring nama uji. 158 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Opus 5.6): Menulis `RANCANGAN.md` (usulan tahap 17-23 dari Age of Empires II ditambah ide sendiri). Hanya catatan; kode tidak berubah. Jarak kampung di rancangan dihitung dengan `Jalur` pada peta Sumatera.
 - **2026-12-26** (Claude Opus 5.6): Semua temuan tinjauan dan pekerjaan tertunda dikerjakan di PR #1. 140 uji `inti` lulus, `app/` lolos pemeriksaan tipe terhadap `android-all`, simulasi 30 menit di empat tingkat tanpa macet. APK belum dirakit (SDK tidak terjangkau di sini) dan belum dicoba di HP. `tools/uji_lokal.sh` kini menjalankan uji bersamaan.

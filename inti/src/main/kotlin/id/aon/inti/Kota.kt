@@ -49,7 +49,7 @@ class Obor internal constructor(val x: Float, val y: Float, val pihak: Int) {
 }
 
 /** Kehidupan kota: perempuan, anak-anak, jalan tanah dari candi, dan obor batu. */
-internal class Kota(private val peta: Peta, private val pencari: Jalur) {
+internal class Kota(private val peta: Peta, private val pencari: Array<Jalur>) {
     val insan = ArrayList<Insan>()
     val obor = ArrayList<Obor>()
     /** Petak jalan, menurut urutan terbentuknya. */
@@ -160,6 +160,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
                     i.y += dy * 0.2f
                 }
                 i.rehat = if (i.jenis == Jiwa.ANAK) 2f + acak.nextFloat() * 3 else 7f + acak.nextFloat() * 6
+                // Tempatnya keburu diisi orang lain: langsung mencari tempat lain.
+                if (!malam && terisi(s, i, petakDi(i.x, i.y))) { i.kegiatan = Kegiatan.DIAM; i.rehat = 0f }
             }
             return
         }
@@ -189,7 +191,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
                     i.niat = if (acak.nextBoolean()) Kegiatan.MENCUCI else Kegiatan.MENIMBA
                     for ((berdiri, air) in (dekat.shuffled(acak) + lain).take(MAKS_COBA_AIR)) {
                         i.air = air
-                        if (pergi(i, berdiri, tanpaSungai = true)) return
+                        if (!terisi(s, i, berdiri) && pergi(i, berdiri, tanpaSungai = true)) return
                     }
                     i.niat = null
                 }
@@ -198,15 +200,21 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         repeat(8) {
             val x = milik.x + acak.nextInt(-4, 5)
             val y = milik.y + acak.nextInt(-4, 5)
-            if (peta.bisaDilalui(x, y) && s.gedung.none { !it.runtuh && abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }) {
+            if (peta.bisaDilalui(x, y) && !terisi(s, i, y * peta.lebar + x) && s.gedung.none { !it.runtuh && abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }) {
                 if (pergi(i, y * peta.lebar + x)) return
             }
         }
         i.rehat = 2f
     }
 
+    /** Sudah ada orang lain yang berhenti di petak [t]. */
+    private fun terisi(s: Pihak, i: Insan, t: Int) =
+        insan.any { it !== i && !it.tidur && it.jalur.isEmpty() && petakDi(it.x, it.y) == t } ||
+            s.unit.any { !it.tidur && !it.berjalan && petakDi(it.x, it.y) == t }
+
     private fun pergi(i: Insan, t: Int, tanpaSungai: Boolean = false): Boolean {
         val awal = floor(i.y).toInt() * peta.lebar + floor(i.x).toInt()
+        val pencari = pencari[i.pihak]
         if (pencari.nomorDaratan(awal) != pencari.nomorDaratan(t)) return false
         val jalur = pencari.cari(awal, t, tanpaSungai, if (tanpaSungai) BATAS_AMBIL_AIR else Float.MAX_VALUE)
         if (jalur.isEmpty()) return false
@@ -364,7 +372,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         val y = p / peta.lebar
         if (pohon(x, y)) {
             peta.tebang(p)
-            pencari.buka(p)
+            pencari.forEach { it.buka(p) }
         }
         // Tidak ada tunggul atau bekas semak di tengah jalan.
         peta.bersihkan(p)

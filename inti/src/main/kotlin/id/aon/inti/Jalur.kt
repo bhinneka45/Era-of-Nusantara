@@ -2,8 +2,11 @@ package id.aon.inti
 
 import kotlin.math.abs
 
-/** Pencarian jalur A* delapan arah, tanpa memotong sudut laut atau gunung. */
-class Jalur(private val peta: Peta) {
+/**
+ * Pencarian jalur A* delapan arah, tanpa memotong sudut laut atau gunung, untuk orang [pihak]:
+ * gerbangnya sendiri bisa dilewati, gerbang lawan tidak.
+ */
+class Jalur(private val peta: Peta, private val pihak: Int = PEMAIN) {
     private val n = peta.lebar * peta.tinggi
 
     /** Nomor daratan tiap petak; petak bernomor sama bisa saling dicapai. -1 = tidak bisa dilalui. */
@@ -20,13 +23,15 @@ class Jalur(private val peta: Peta) {
 
     init { hitungDaratan() }
 
+    private fun bisa(x: Int, y: Int) = peta.bisaDilalui(x, y, pihak)
+
     /** Hitung ulang daratan, mis. setelah bangunan baru menutup petak. */
     fun hitungDaratan() {
         daratan.fill(-1)
         val antre = IntArray(n)
         var berikut = 0
         for (awal in 0 until n) {
-            if (daratan[awal] >= 0 || !peta.bisaDilalui(awal % peta.lebar, awal / peta.lebar)) continue
+            if (daratan[awal] >= 0 || !bisa(awal % peta.lebar, awal / peta.lebar)) continue
             var depan = 0
             var belakang = 0
             antre[belakang++] = awal
@@ -77,7 +82,7 @@ class Jalur(private val peta: Peta) {
      * menghubungkan dua daratan (mis. menembus gunung), keduanya disatukan.
      */
     fun buka(petak: Int) {
-        if (daratan[petak] >= 0 || !peta.bisaDilalui(petak % peta.lebar, petak / peta.lebar)) return
+        if (daratan[petak] >= 0 || !bisa(petak % peta.lebar, petak / peta.lebar)) return
         val sekitar = mutableSetOf<Int>()
         tetangga(petak) { t, _ -> if (daratan[t] >= 0) sekitar.add(daratan[t]) }
         val nomor = sekitar.minOrNull() ?: return
@@ -89,23 +94,53 @@ class Jalur(private val peta: Peta) {
         val x = p % peta.lebar
         val y = p / peta.lebar
         for (dy in -1..1) for (dx in -1..1) {
-            if (dx == 0 && dy == 0 || !peta.bisaDilalui(x + dx, y + dy)) continue
+            if (dx == 0 && dy == 0 || !bisa(x + dx, y + dy)) continue
             if (!peta.tembusPagar(x, y, x + dx, y + dy)) continue
             val serong = dx != 0 && dy != 0
-            if (serong && (!peta.bisaDilalui(x + dx, y) || !peta.bisaDilalui(x, y + dy))) continue
+            if (serong && (!bisa(x + dx, y) || !bisa(x, y + dy))) continue
             aksi((y + dy) * peta.lebar + x + dx, if (serong) 1.414f else 1f)
         }
     }
 
-    /** [jumlah] petak berbeda yang terdekat dengan (x, y) dan berada di daratan [nomor]. */
-    fun tujuanSekitar(x: Int, y: Int, nomor: Int, jumlah: Int): List<Int> {
+    /**
+     * Petak yang baru tertutup dikeluarkan dari daratannya. Bila tetangganya masih saling
+     * terhubung di sekitar situ, daratan lain tidak berubah; selain itu semuanya dihitung ulang.
+     */
+    fun tutup(petak: Int) {
+        val nomor = daratan[petak]
+        if (nomor < 0 || bisa(petak % peta.lebar, petak / peta.lebar)) return
+        daratan[petak] = -1
+        val x = petak % peta.lebar
+        val y = petak / peta.lebar
+        val sisa = HashSet<Int>()
+        for (dy in -1..1) for (dx in -1..1) {
+            if (x + dx in 0 until peta.lebar && y + dy in 0 until peta.tinggi && daratan[(y + dy) * peta.lebar + x + dx] == nomor) {
+                sisa.add((y + dy) * peta.lebar + x + dx)
+            }
+        }
+        val antre = ArrayDeque<Int>()
+        val dilihat = HashSet<Int>()
+        sisa.firstOrNull()?.let { antre.add(it); dilihat.add(it) }
+        while (antre.isNotEmpty()) {
+            val p = antre.removeFirst()
+            sisa.remove(p)
+            if (sisa.isEmpty()) return
+            tetangga(p) { t, _ ->
+                if (abs(t % peta.lebar - x) <= 3 && abs(t / peta.lebar - y) <= 3 && dilihat.add(t)) antre.add(t)
+            }
+        }
+        if (sisa.isNotEmpty()) hitungDaratan()
+    }
+
+    /** [jumlah] petak berbeda yang terdekat dengan (x, y), berada di daratan [nomor], dan memenuhi [boleh]. */
+    fun tujuanSekitar(x: Int, y: Int, nomor: Int, jumlah: Int, boleh: (Int) -> Boolean = { true }): List<Int> {
         val awal = y.coerceIn(0, peta.tinggi - 1) * peta.lebar + x.coerceIn(0, peta.lebar - 1)
         val dilihat = BooleanArray(n).also { it[awal] = true }
         val antre = ArrayDeque(listOf(awal))
         val hasil = mutableListOf<Int>()
         while (antre.isNotEmpty() && hasil.size < jumlah) {
             val p = antre.removeFirst()
-            if (daratan[p] == nomor) hasil.add(p)
+            if (daratan[p] == nomor && boleh(p)) hasil.add(p)
             val px = p % peta.lebar
             val py = p / peta.lebar
             for ((dx, dy) in ARAH) {

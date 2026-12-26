@@ -85,6 +85,26 @@ class Peta(
         for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) lahan[(y + dy) * lebar + x + dx] = true
     }
 
+    /** Pemilik gerbang yang sudah berdiri di tiap petak, ditambah satu; 0 = tidak ada. */
+    private val gerbang = IntArray(lebar * tinggi)
+    /** Pagar, benteng, gerbang, dan menara, termasuk yang masih dibangun: boleh berdampingan dengan bangunan lain. */
+    private val pertahanan = BooleanArray(lebar * tinggi)
+
+    fun adaGerbang(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && gerbang[y * lebar + x] != 0
+
+    fun adaPertahanan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && pertahanan[y * lebar + x]
+
+    /** Petak pertahanan satu petak. Fondasinya masih bisa dilewati; [pemilik] >= 0 = gerbang yang sudah berdiri. */
+    internal fun pasangPertahanan(x: Int, y: Int, tertutup: Boolean, pemilik: Int = -1) {
+        val i = y * lebar + x
+        lahan[i] = true
+        pertahanan[i] = true
+        this.tertutup[i] = tertutup
+        gerbang[i] = pemilik + 1
+    }
+
+    internal fun depanPintuPagar(x: Int, y: Int) = y * lebar + x in depanPintu
+
     var benda = benda
         private set
 
@@ -104,6 +124,8 @@ class Peta(
             tertutup[(y + dy) * lebar + x + dx] = false
             lahan[(y + dy) * lebar + x + dx] = false
             kandang[(y + dy) * lebar + x + dx] = 0
+            gerbang[(y + dy) * lebar + x + dx] = 0
+            pertahanan[(y + dy) * lebar + x + dx] = false
         }
         depanPintu.remove(y * lebar + x + setengahX + 1)
     }
@@ -120,6 +142,10 @@ class Peta(
         val i = y * lebar + x
         return m != Medan.LAUT && m != Medan.GUNUNG && !tertutup[i] && endapan[i] == null
     }
+
+    /** Seperti di atas, tetapi gerbang yang sudah berdiri hanya terbuka untuk pemiliknya. */
+    fun bisaDilalui(x: Int, y: Int, pihak: Int): Boolean =
+        bisaDilalui(x, y) && gerbang[y * lebar + x].let { it == 0 || it == pihak + 1 }
 
     /** Petak hutan yang benar-benar berpohon (yang lain semak rendah tanpa kayu). */
     fun adaPohon(x: Int, y: Int) = medan(x, y) == Medan.HUTAN && acak(x + 7, y + 13) % 100 < 70

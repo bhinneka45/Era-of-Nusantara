@@ -56,6 +56,8 @@ class PasukanTest {
     private fun adu(a: JenisUnit, na: Int, b: JenisUnit, nb: Int): Pair<Int, Int> {
         val p = baru()
         p.pihak[MUSUH].unit.clear()
+        // Di zaman tertinggi, saat semua satuan sudah bisa dilatih.
+        p.pihak.forEach { it.zaman = Zaman.KEMAHARAJAAN }
         val (x, y) = lapangan(p, 14)
         val kiri = List(na) { taruh(p, a, x + 2 - it / 7, y - 3 + it % 7) }
         val kanan = List(nb) { taruh(p, b, x + 11 + it / 7, y - 3 + it % 7, MUSUH) }

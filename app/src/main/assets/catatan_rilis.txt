@@ -1,6 +1,7 @@
 YANG BARU
 
 27 Desember 2026
+- Orang yang berhenti tidak lagi menumpuk di titik yang sama: yang baru datang mencari tempat kosong, dan pasukan menyebar mengepung lawannya.
 - Pasukan baru di barak: Pemanah dan Pendekar (sejak Kedatuan), Gajah perang (sejak Kemaharajaan). Prajurit unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit. Lawan juga memakainya.
 - Bangunan baru: Bengkel (120 kayu, 40 batu, sejak Kedatuan). Menempa bilah, perisai, dan perkakas untuk seluruh kerajaan.
 - Pangkat: satuan yang mengalahkan 3 lawan bersenjata menjadi Hulubalang, 7 lawan menjadi Senapati. Lebih kuat dan bertanda emas.
