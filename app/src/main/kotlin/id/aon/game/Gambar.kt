@@ -130,6 +130,8 @@ class Gambar(private val aset: AssetManager) {
 
     /** Separuh ruas jembatan dari tengah petak, menurut delapan arah mulai (1,0) memutar ke (0,1). */
     val jembatan = Array(8) { this["jembatan_$it"] }
+    /** Ruas utuh dari tepi arah a ke tepi arah b (a < b). */
+    val jembatanLengkung = Array(8) { a -> Array(8) { b -> if (a < b) this["jembatan_${a}_$b"] else null } }
 
     /** Pohon tropis: 0-2 rimba, 3-4 peneduh, 5-6 meranti, 7 pisang. */
     val pohon = Array(8) { this["pohon_$it"] }

@@ -1204,6 +1204,14 @@ class TampilanWilayah(
                 lintasanJalan.lineTo(kamera.keLayarX(x + 0.5f + dx * 0.55f, y + 0.5f + dy * 0.55f), kamera.keLayarY(x + 0.5f + dx * 0.55f, y + 0.5f + dy * 0.55f))
             }
         }
+        // Ujung jalan diteruskan dari petak depan pintu sampai ke pintu (tengah pagar).
+        for (g in gedung) {
+            val x = g.x + g.setengahX + 1
+            if (!ada(x, g.y)) continue
+            lintasanJalan.moveTo(sx(x, g.y), sy(x, g.y))
+            val px = g.x + 0.5f + g.setengahX + 0.4f
+            lintasanJalan.lineTo(kamera.keLayarX(px, g.y + 0.5f), kamera.keLayarY(px, g.y + 0.5f))
+        }
         catJalan.shader = null
         for ((warna, lebar) in LAPIS_BAHU) {
             catJalan.color = warna
@@ -1252,13 +1260,16 @@ class TampilanWilayah(
         for (t in tampak) {
             val x = t % peta.lebar
             val y = t / peta.lebar
-            for (d in URUTAN_JEMBATAN) {
+            val arah = URUTAN_JEMBATAN.filter { d ->
                 val (dx, dy) = ARAH_PUTAR[d]
-                if ((y + dy) * peta.lebar + x + dx !in jalan) continue
                 // Serong hanya bila tidak ada sambungan siku.
-                if (dx != 0 && dy != 0 && ((y * peta.lebar + x + dx) in jalan || ((y + dy) * peta.lebar + x) in jalan)) continue
-                sprite(c, gambar.jembatan[d], x + 0.5f, y + 0.5f, zoom)
+                (y + dy) * peta.lebar + x + dx in jalan &&
+                    !(dx != 0 && dy != 0 && ((y * peta.lebar + x + dx) in jalan || ((y + dy) * peta.lebar + x) in jalan))
             }
+            // Dua sambungan: satu geladak lengkung utuh. Ujung dan persimpangan: separuh ruas.
+            val utuh = if (arah.size == 2) gambar.jembatanLengkung[arah.min()][arah.max()] else null
+            if (utuh != null) sprite(c, utuh, x + 0.5f, y + 0.5f, zoom)
+            else for (d in arah) sprite(c, gambar.jembatan[d], x + 0.5f, y + 0.5f, zoom)
         }
     }
 

@@ -1606,6 +1606,42 @@ def jembatan(arah):
     m.putar(arah * math.pi / 4)
     return m
 
+def jembatan_lengkung(a, b):
+    """Ruas jembatan melengkung dari tepi petak arah [a] lewat tengah ke tepi arah [b]; satu
+    geladak utuh sehingga belokan tersambung tanpa celah."""
+    m = Model()
+    tua, kayu, muda = (78, 52, 32), (132, 94, 58), (164, 122, 76)
+    def ujung(d):
+        r = 0.707 if d % 2 else 0.5
+        return np.array((r * math.cos(d * math.pi / 4), r * math.sin(d * math.pi / 4)))
+    p0, p1 = ujung(a), ujung(b)
+    def titik(t):
+        return (1 - t) ** 2 * p0 + t * t * p1
+    def sisi(t, lebar, z):
+        g = -(1 - t) * p0 + t * p1
+        g = g / np.linalg.norm(g)
+        c, n = titik(t), np.array((-g[1], g[0])) * lebar
+        return (*(c + n), z), (*(c - n), z)
+    def pita(t0, t1, lebar, z0, z1, w):
+        (a0, b0), (a1, b1) = sisi(t0, lebar, z1), sisi(t1, lebar, z1)
+        m.segiempat(a0, a1, b1, b0, w)
+        for s0, s1 in ((a0, a1), (b0, b1)):
+            m.segiempat((*s0[:2], z0), (*s1[:2], z0), s1, s0, warnai(w, 0.7))
+    for y in (0, 1):
+        m.batang(sisi(0.5, 0.27, -0.2)[y], sisi(0.5, 0.27, 0.04)[y], 0.045, tua, 8)
+    n = 10
+    for k in range(n):
+        t0, t1 = k / n, (k + 1) / n
+        pita(t0, t1, 0.31, -0.01, 0.04, warnai(kayu, 0.75))
+        pita(t0 + 0.012, t1 - 0.008, 0.33, 0.035, 0.062, muda if k % 3 else kayu)
+        for y in (0, 1):
+            for z, r in ((0.22, 0.02), (0.13, 0.014)):
+                m.batang(sisi(t0, 0.33, z)[y], sisi(t1, 0.33, z)[y], r, muda if z > 0.2 else kayu, 6)
+    for t in (0.12, 0.88):
+        for y in (0, 1):
+            m.batang(sisi(t, 0.33, 0)[y], sisi(t, 0.33, 0.25)[y], 0.026, tua, 6)
+    return m
+
 def candi_sriwijaya():
     """Stupa bata tinggi dan ramping, terinspirasi Stupa Mahligai di Muara Takus."""
     m = Model()
@@ -2057,6 +2093,9 @@ def main():
             simpan(f'istana_{kerajaan}_{tahap}', istana(kerajaan, tahap), 440, 420, 220, 290, bayang=2.3)
     for arah in range(8):
         simpan(f'jembatan_{arah}', jembatan(arah), 112, 96, 56, 48, garis=False, derau=5)
+    for a in range(8):
+        for b in range(a + 1, 8):
+            simpan(f'jembatan_{a}_{b}', jembatan_lengkung(a, b), 144, 112, 72, 56, garis=False, derau=5)
     petak()
     hiasan()
     nusantara()

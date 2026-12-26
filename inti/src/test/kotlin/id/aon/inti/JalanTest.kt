@@ -70,6 +70,27 @@ class JalanTest {
         }
     }
 
+    @Test fun jalanSampaiDepanPintuDanSisaJalanLamaDibongkar() {
+        val p = kota(7)
+        val w = p.peta.lebar
+        fun periksaPintu() {
+            for (b in p.bangunan) {
+                val x = b.x + b.setengahX + 1
+                if (b.selesai && !b.runtuh && p.peta.bisaDilalui(x, b.y)) {
+                    assertTrue(b.y * w + x in p.jalanTanah, "${b.jenis.nama} tanpa jalan di depan pintu")
+                }
+            }
+        }
+        periksaPintu()
+        val sebelum = p.jalanTanah.toSet()
+        dirikan(p, JenisBangunan.RUMAH, 6)
+        maju(p, 60f)
+        p.selesaikanJalan()
+        periksaPintu()
+        periksa(p)
+        assertTrue(p.jalanTanah != sebelum)
+    }
+
     @Test fun jalanTersambungDanTidakDobel() {
         val p = kota()
         assertTrue(p.jalanTanah.size > 5)

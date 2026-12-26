@@ -113,4 +113,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Istana dilanjutkan sesi `01LW...`. Pegawai berpatroli membawa buku catatan, pedang di pinggang (dicabut bila musuh mendekat), obor di malam hari; pajak hanya siang, menemui perempuan, bergiliran 2-3 rumah per hari | Selesai di `istana` (PR #34), menunggu digabung |
 | 2026-12-26 | Pegawai gratis, datang satu per satu tiap 1 menit, tidak memakan tempat rumah, menyetor pajak dengan kembali ke istana | Selesai di `istana` (PR #34), menunggu digabung |
 | 2026-12-26 | Jembatan realistis dan diutamakan daripada berenang; pegawai tukang (jalan, sumur; 1/2/3; bersembunyi saat diserang; diganti 30 detik); buku catatan hanya dibuka saat menagih | Selesai, digabung ke `main` (PR #34, build-139) |
-| 2026-12-26 | Jembatan lengkung tersambung; tukang menata ulang jalan tanpa jalan dobel; jalan sampai depan pintu bangunan | Dikerjakan di `jalan-pintu` |
+| 2026-12-26 | Jembatan lengkung tersambung; tukang menata ulang jalan tanpa jalan dobel; jalan sampai depan pintu bangunan | Selesai di `jalan-pintu`, menunggu digabung |

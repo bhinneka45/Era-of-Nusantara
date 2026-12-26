@@ -1,6 +1,9 @@
 YANG BARU
 
 26 Desember 2026
+- Jembatan yang berbelok kini tersambung mulus.
+- Jalan sampai tepat di depan pintu bangunan.
+- Tukang istana menata ulang jalan: membuat jalur yang lebih pendek dan membongkar jalan lama, tanpa jalan berdampingan.
 - Jembatan kayu baru bertiang dan berpagar; orang lebih memilih jalan dan jembatan daripada berenang.
 - Pegawai tukang bercaping (1/2/3 orang menurut zaman) membuat jalan, jembatan, dan sumur; bersembunyi di istana saat ada serangan atau malam, dan diganti sesudah 30 detik bila gugur. Sumur tidak muncul sendiri lagi.
 - Pegawai istana hanya membuka buku catatan saat menagih pajak.

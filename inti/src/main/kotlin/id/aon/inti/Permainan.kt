@@ -1603,13 +1603,15 @@ class Permainan(
     /** Datangi petak jalan berikutnya lalu kerjakan. Di sungai jadinya jembatan. */
     private fun buatJalan(s: Pihak, w: Warga, detik: Float): Boolean {
         var p = w.garapJalan
-        if (p < 0 || p in kota.jalan || peta.adaBangunan(p % peta.lebar, p / peta.lebar)) {
+        // Masih berlaku: ruas lama yang akan dibongkar, atau ruas baru yang belum jadi.
+        if (p < 0 || !(if (p in kota.jalan) kota.usang(p) else !peta.adaBangunan(p % peta.lebar, p / peta.lebar))) {
             w.garapJalan = -1
             val dipesan = s.unit.filter { it !== w }.mapNotNullTo(HashSet()) { o -> o.garapJalan.takeIf { it >= 0 } }
-            p = kota.petakJalanBerikut(s, dipesan) ?: return false
+            p = kota.petakJalanBerikut(s, dipesan) ?: kota.petakJalanUsang(s, berpenghuni, dipesan) ?: return false
             w.garapJalan = p
             w.lamaKerja = 0f
         }
+        val bongkar = p in kota.jalan
         val x = p % peta.lebar
         val y = p / peta.lebar
         if (hypot(x + 0.5f - w.x, y + 0.5f - w.y) > 1.6f) {
@@ -1618,8 +1620,8 @@ class Permainan(
                 val t = (y + dy) * peta.lebar + x + dx
                 if (pergiKe(w, t)) return true
             }
-            // Tak terjangkau: langsung dibuat supaya antrean tidak macet.
-            kota.aspal(p)
+            // Tak terjangkau: langsung diselesaikan supaya antrean tidak macet.
+            if (bongkar) kota.bongkar(p) else kota.aspal(p)
             w.garapJalan = -1
             return false
         }
@@ -1628,8 +1630,8 @@ class Permainan(
         val tadi = w.lamaKerja
         w.lamaKerja += detik
         ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
-        if (w.lamaKerja >= if (peta.medan(x, y) == Medan.SUNGAI) DETIK_JEMBATAN else DETIK_JALAN) {
-            kota.aspal(p)
+        if (w.lamaKerja >= if (bongkar) DETIK_BONGKAR else if (peta.medan(x, y) == Medan.SUNGAI) DETIK_JEMBATAN else DETIK_JALAN) {
+            if (bongkar) kota.bongkar(p) else kota.aspal(p)
             w.garapJalan = -1
         }
         return true
@@ -1997,6 +1999,7 @@ class Permainan(
     internal fun selesaikanJalan() {
         kota.majukan(berpenghuni, 0f, malam, petang)
         for (s in berpenghuni) while (true) kota.aspal(kota.petakJalanBerikut(s) ?: break)
+        for (s in berpenghuni) while (true) kota.bongkar(kota.petakJalanUsang(s, berpenghuni) ?: break)
         for (s in berpenghuni) while (true) kota.bangunSumur(kota.rencanaSumur(s) ?: break)
         kota.majukan(berpenghuni, 0f, malam, petang)
     }
@@ -2218,6 +2221,7 @@ class Permainan(
         const val DETIK_GANTI_PEGAWAI = 60f
         const val DETIK_JALAN = 1.5f
         const val DETIK_JEMBATAN = 4f
+        const val DETIK_BONGKAR = 1f
         const val DETIK_SUMUR = 10f
         /** Tukang datang dan diganti; sekian lama sesudah serangan reda baru keluar lagi. */
         const val DETIK_TUKANG = 30f
