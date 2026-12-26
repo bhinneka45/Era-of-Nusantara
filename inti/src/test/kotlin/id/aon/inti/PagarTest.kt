@@ -278,7 +278,12 @@ class PagarTest {
         val anak = p.insan.count { it.pihak == PEMAIN && it.jenis == Jiwa.ANAK }
         assertTrue(anak > 0 && p.insan.any { it.jenis == Jiwa.PEREMPUAN })
         assertEquals(600f, Permainan.DETIK_TUMBUH)
-        sampai(p, Permainan.DETIK_TUMBUH + 2f)
+        var kabar = 0
+        while (p.waktu < Permainan.DETIK_TUMBUH + 2f) {
+            p.perbarui(0.05f)
+            kabar += p.kejadian.count { it.bunyi == Bunyi.DEWASA && it.pihak == PEMAIN }
+        }
+        assertEquals(1, kabar, "pemain diberi tahu sekali saat anaknya dewasa")
         assertEquals(minOf(sebelum.size + 1, p.kapasitas), p.penduduknya)
         assertEquals(anak, p.insan.count { it.pihak == PEMAIN && it.jenis == Jiwa.ANAK })
         val dewasa = p.warga.first { it !in sebelum }

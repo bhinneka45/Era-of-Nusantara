@@ -4,9 +4,9 @@
   <p><strong>Game strategi real-time (RTS) bertema kerajaan Nusantara untuk Android.</strong><br/>Offline, berbahasa Indonesia, mendukung orientasi portrait maupun landscape.</p>
 
   <p>
-    <a href="https://bhinneka45.github.io/Era-of-Nusantara/"><strong>Website Resmi</strong></a> ·
-    <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji"><strong>Unduh APK (Versi Uji)</strong></a> ·
-    <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases"><strong>Arsip Build</strong></a> ·
+    <a href="https://yourbestregard.github.io/Era-of-Nusantara/"><strong>Website Resmi</strong></a> ·
+    <a href="https://github.com/yourbestregard/Era-of-Nusantara/releases/tag/uji"><strong>Unduh APK (Versi Uji)</strong></a> ·
+    <a href="https://github.com/yourbestregard/Era-of-Nusantara/releases"><strong>Arsip Build</strong></a> ·
     <a href="PROGRES.md"><strong>Progres Pengembangan</strong></a>
   </p>
 </div>
@@ -21,8 +21,12 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 
 ### Fitur Utama
 - **Peta Wilayah Sumatera (180 × 180 petak)** — Tampilan isometrik 2× tajam dengan Bukit Barisan, Danau Toba, Sungai Musi, Batanghari, Kampar, animasi air bergerak, serta minimap interaktif.
-- **Lawan Komputer Cerdas** — Tersedia tiga tingkat kesulitan (*Mudah*, *Sedang*, *Sulit*) yang mengumpulkan sumber daya, membangun, bertani, naik zaman, dan menyerang bergelombang.
+- **Lawan Komputer Cerdas** — Empat tingkat (*Mudah*, *Sedang*, *Sulit*, *Sangat Sulit*) dengan modal dan kecepatan kerja yang sama dengan pemain; bedanya hanya kecerdasan. Komputer mengumpulkan sumber daya, membangun, bertani, naik zaman, dan menyerang bergelombang. Ada juga mode *Sandbox* tanpa lawan.
 - **Siklus Alam & Pangan Hidup** — Pohon dan semak buah tumbuh kembali setelah 7 menit; gunung berisi emas/batu (2.500 per petak). Ladang meliputi Kebun, Sawah, Kandang Kerbau, Kandang Ayam, dan Kandang Domba dengan pintu pagar yang dibuka-tutup warga serta hewan yang bergerak dan beranimasi.
+- **Istana & Pegawai Kerajaan** — Istana mempercepat kerja dan menambah penduduk. Pegawainya menarik pajak dari rumah ke rumah, menyalakan obor, berpatroli, memperbaiki bangunan, dan ikut bertahan.
+- **Jalan, Jembatan & Sumur** — Pegawai tukang menyambung jalan sampai ke depan pintu tiap bangunan, membuat jembatan kayu yang melengkung mengikuti jalannya, menggali sumur, dan membongkar ruas lama yang tidak dipakai. Orang berjalan lebih cepat di jalan.
+- **Siang & Malam** — Siang 2,5 menit dan malam 1,5 menit: obor menyala, warga pulang tidur atau meronda. Perempuan dan anak-anak punya kegiatan sendiri, dan anak yang tumbuh dewasa menjadi warga baru.
+- **Pengatur Kecepatan** — Jeda, 1×, 2×, dan 3×, lengkap dengan jam di dalam gim dan lama bermain.
 - **Pembangunan & Pertempuran** — Pembangunan tampil dalam 3 tahap; pertempuran mendukung pilihan satuan, blok banyak unit, animasi tempur mulus, unit gugur, dan peringatan serangan.
 - **Tiga Zaman** — Penelitian di Candi (*Wanua* → *Kedatuan* → *Kemaharajaan*) untuk mempercepat kerja warga sekaligus meningkatkan nyawa dan daya serang unit.
 - **Audio & Musik Asli per Kerajaan** — Efek suara dan musik latar dirakit dari rekaman berlisensi CC0, dengan tanda bunyi berbeda antara Sriwijaya dan Melayu serta slider volume musik dan efek.
@@ -51,6 +55,7 @@ Setiap bangunan menempati lahan `3 × 3` petak.
 | **Rumah** | 30 kayu | 20 detik | 150 | Menambah +5 kapasitas penduduk (maksimum 50) |
 | **Lumbung** | 60 kayu | 25 detik | 150 | Tempat tambahan untuk mengantar kayu, makanan, emas, dan batu |
 | **Barak** | 100 kayu, 50 batu | 40 detik | 250 | Melatih prajurit (60 makanan, 20 emas, 15 detik) |
+| **Istana** | 200 kayu, 100 batu | 60 detik | 800 | Kerja +5/10/15% dan penduduk +3/6/9 menurut zaman; 2/4/6 pegawai dan 1/2/3 tukang (hanya satu istana) |
 | **Kebun** | 40 kayu | 15 detik | 100 | 200 makanan/isi, laju 1×, berpagar & berpintu (isi ulang gratis 20 detik) |
 | **Sawah** | 70 kayu | 25 detik | 100 | 350 makanan/isi, laju 1,4× (isi ulang gratis 25 detik) |
 | **Kandang Kerbau** | 100 kayu, 20 batu | 30 detik | 150 | 750 makanan/isi, laju 1,8×, kerbau bergerak & bersuara lenguhan (isi ulang 30 detik) |
@@ -72,11 +77,15 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 
 ### Tingkat Kesulitan Lawan AI
 
-| Tingkat | Serangan Pertama | Gelombang Awal → Maks | Target Warga | Bonus Modal | Jeda Pikir |
+Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
+
+| Tingkat | Serangan Pertama | Gelombang Awal → Maks | Target Warga | Kecerdasan Tambahan | Jeda Pikir |
 | --- | --- | --- | --- | --- | --- |
-| **Mudah** | Menit ke-12 | 3 → 6 prajurit | 9 | 0 | 2,0 detik |
-| **Sedang** | Menit ke-7 | 5 → 12 prajurit | 12 | 0 | 1,0 detik |
-| **Sulit** | Menit ke-5,5 | 5 → 18 prajurit | 18 | +150 tiap sumber | 0,5 detik |
+| **Sandbox** | *(tanpa lawan)* | — | — | — | — |
+| **Mudah** | Menit ke-12 | 3 → 6 prajurit | 9 | — | 2,0 detik |
+| **Sedang** | Menit ke-7 | 5 → 12 prajurit | 12 | Membela kotanya | 1,5 detik |
+| **Sulit** | Menit ke-5,5 | 5 → 18 prajurit | 18 | + mengimbangi jumlah pasukan pemain | 0,5 detik |
+| **Sangat Sulit** | Menit ke-4 | 6 → 24 prajurit | 20 | + menyerbu candi, menyerang saat lengah, mundur saat kalah jumlah | 0,25 detik |
 
 ---
 
@@ -84,10 +93,12 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 
 **Syarat minimum:** Android 8.0 (API 26) atau lebih baru.
 
-1. Buka [Website Resmi](https://bhinneka45.github.io/Era-of-Nusantara/) atau halaman [Rilis `uji`](https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji).
+1. Buka [Website Resmi](https://yourbestregard.github.io/Era-of-Nusantara/) atau halaman [Rilis `uji`](https://github.com/yourbestregard/Era-of-Nusantara/releases/tag/uji).
 2. Unduh berkas `AgeOfNusantara.apk`.
 3. Buka berkas APK yang telah diunduh; jika diminta, izinkan pemasangan dari sumber tidak dikenal.
-4. Untuk pembaruan berikutnya, cukup buka menu **Pengaturan → Periksa pembaruan** dari dalam gim.
+4. Untuk pembaruan berikutnya, buka menu **Pengaturan → Periksa pembaruan** dari layar awal gim.
+
+> Sudah memasang versi dari repositori lama (`bhinneka45`)? Hapus dulu sekali, karena kunci tanda tangannya berbeda. Permainan yang tersimpan ikut terhapus.
 
 ---
 
@@ -108,7 +119,7 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 
 ```text
 Era-of-Nusantara/
-├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 82 uji unit
+├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 140 uji unit
 ├── app/                     # Aplikasi Android (tampilan isometrik, sentuhan, suara, pembaruan)
 │   └── src/main/assets/     # Sprite PNG (2×), suara OGG, logo, dan catatan_rilis.txt
 ├── situs/                   # Website statis resmi (diterbitkan otomatis ke GitHub Pages)
@@ -136,15 +147,21 @@ Sebelum mengubah kode atau melanjutkan pengembangan, **wajib membaca**:
 ### Build & Pengujian
 - **Build & Uji penuh (JDK 17, Gradle 8.11.1, Android SDK 35):**
   ```bash
-  gradle :inti:test :app:assembleDebug
+  gradle :inti:test :app:assembleRelease
   ```
 - **Uji logika `inti/` tanpa Android SDK:**
   ```bash
   bash tools/uji_lokal.sh
   ```
-- **CI/CD:** Setiap push ke `main` (selain perubahan `.md`) otomatis menguji, merakit APK, memperbarui rilis `uji`, dan membuat arsip permanen `build-N`. Website di `situs/` diterbitkan otomatis lewat `.github/workflows/pages.yml`.
+- **CI/CD:** Setiap push ke `main` (selain perubahan `.md`) otomatis menguji, merakit APK, memperbarui rilis `uji`, dan membuat arsip permanen `build-N` (nomornya 200 + nomor run). APK hanya diterbitkan bila rahasia `KUNCI_RILIS` dan `SANDI_KUNCI` sudah dipasang. Website di `situs/` diterbitkan otomatis lewat `.github/workflows/pages.yml`.
 
 > **Catatan teknis:** Repositori ini memakai format objek Git **SHA-256**. Workflow GitHub Actions memakai clone manual (`git init --object-format=sha256`), jangan diganti dengan `actions/checkout@v4`.
+
+---
+
+## Asal Proyek
+
+Repositori ini adalah pengembangan mandiri (fork) dari [`bhinneka45/Era-of-Nusantara`](https://github.com/bhinneka45/Era-of-Nusantara) dan menjadi tempat rilis resminya. Arah pengembangannya bisa berbeda dari repositori asal.
 
 ---
 

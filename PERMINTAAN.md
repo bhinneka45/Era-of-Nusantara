@@ -103,7 +103,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-25 | Sinkronkan website resmi (`situs/`) dengan isi terbaru repositori; arahkan tombol unduh ke halaman GitHub Releases (supaya tidak perlu terus diperbarui) dengan keterangan **Beta**. Saat kelak ada build stabil, tambahkan tombol unduh stabil bersebelahan dengan tombol beta. Catat panduan di repositori agar AI berikutnya bisa melanjutkannya | Di `main` (tombol stabil menunggu build stabil) |
 | 2026-12-25 | Abaikan perubahan website (`situs/**` dan `pages.yml`) pada workflow APK agar tidak memicu build ulang APK | Di `main` |
 | 2026-12-25 | Website sinkron dengan repositori; tombol Beta dan tombol Stabil berlink tetap; build terbaru di atas di halaman rilis; cara rilis stabil dicatat. Langsung ke `main` | Di `main`; `build-99` masih perlu diganti nama oleh pemilik |
-| 2026-12-25 | Beri tulisan di layar saat ada anak dewasa (seperti saat diserang). Lag zoom out dilewati dulu; jembatan dan kapal nanti | Dikerjakan di `kabar-dewasa` |
+| 2026-12-25 | Beri tulisan di layar saat ada anak dewasa (seperti saat diserang). Lag zoom out dilewati dulu; jembatan dan kapal nanti | Selesai di PR #1, menunggu dicoba |
 | 2026-12-26 | Tombol unduh di website langsung mengunduh APK, bukan membuka halaman rilis | Di `main` |
 | 2026-12-26 | Jeda pikir AI tingkat Sedang menjadi 1,5 detik | Di `main` (PR #33) |
 | 2026-12-26 | Buatkan kunci rilis; pembaruan aplikasi diarahkan ke browser yang langsung mengunduh APK dari GitHub | Di `main` (PR #33) |
@@ -113,4 +113,9 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Istana dilanjutkan sesi `01LW...`. Pegawai berpatroli membawa buku catatan, pedang di pinggang (dicabut bila musuh mendekat), obor di malam hari; pajak hanya siang, menemui perempuan, bergiliran 2-3 rumah per hari | Selesai di `istana` (PR #34), menunggu digabung |
 | 2026-12-26 | Pegawai gratis, datang satu per satu tiap 1 menit, tidak memakan tempat rumah, menyetor pajak dengan kembali ke istana | Selesai di `istana` (PR #34), menunggu digabung |
 | 2026-12-26 | Jembatan realistis dan diutamakan daripada berenang; pegawai tukang (jalan, sumur; 1/2/3; bersembunyi saat diserang; diganti 30 detik); buku catatan hanya dibuka saat menagih | Selesai, digabung ke `main` (PR #34, build-139) |
-| 2026-12-26 | Jembatan lengkung tersambung; tukang menata ulang jalan tanpa jalan dobel; jalan sampai depan pintu bangunan | Dikerjakan di `jalan-pintu` |
+| 2026-12-26 | Jembatan lengkung tersambung; tukang menata ulang jalan tanpa jalan dobel; jalan sampai depan pintu bangunan | Selesai di PR #1 (cabang `jalan-pintu` tidak ikut ke fork), menunggu dicoba |
+| 2026-12-26 | Tinjau menyeluruh kondisi game saat ini | Selesai; temuan ada di `PROGRES.md` bagian "Tinjauan kondisi game" |
+| 2026-12-26 | Repositori ini (`yourbestregard`, fork) menjadi tempat rilis resmi menggantikan `bhinneka45`: ubah semua tautan dan tombol pembaruan. Repositori asli tidak diganggu; pemiliknya boleh mengambil commit dari sini, dan arah game bisa berbeda | Selesai di PR #1, menunggu digabung dan dicoba |
+| 2026-12-26 | Perbaiki temuan tinjauan: ekonomi lawan, lag saat zoom out (dicoba di Motorola Edge 60 Fusion, Android 17: memang lag), dan ketukan pada lawan yang tidur | Selesai di PR #1, menunggu digabung dan dicoba |
+| 2026-12-26 | Selesaikan yang tertunda: jembatan lengkung, jalan sampai pintu, tukang menata ulang jalan, tulisan saat anak dewasa; perbarui README | Selesai di PR #1, menunggu digabung dan dicoba |
+| 2026-12-26 | Claude menggabungkan PR #1 ke `main` | Dikerjakan sesudah APK di PR berhasil dirakit |

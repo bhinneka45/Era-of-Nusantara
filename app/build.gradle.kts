@@ -10,8 +10,8 @@ android {
         applicationId = "id.aon.game"
         minSdk = 26
         targetSdk = 35
-        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "0.8-bangunan"
+        versionCode = (System.getenv("NOMOR_BUILD") ?: "1").toInt()
+        versionName = "0.9-nusantara"
     }
     // Build main di CI memakai kunci rilis dari GitHub Secrets; selain itu kunci uji.
     signingConfigs {
@@ -23,6 +23,14 @@ android {
             keyPassword = storePassword
         }
     }
+    buildTypes {
+        // Yang dibagikan ke pemain: tanpa mode debug, sehingga jauh lebih lancar di HP.
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+        }
+    }
+    lint { checkReleaseBuilds = false }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

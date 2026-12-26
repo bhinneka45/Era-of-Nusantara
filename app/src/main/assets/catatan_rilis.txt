@@ -1,6 +1,12 @@
 YANG BARU
 
 26 Desember 2026
+- Lebih lancar saat zoom out dan digeser: tanah dan jalan disiapkan di latar belakang.
+- Jembatan melengkung mulus di belokan, dan persimpangannya terbuka tanpa pagar.
+- Jalan sampai tepat di depan pintu tiap bangunan; tukang membongkar ruas lama yang tidak dipakai lagi.
+- Muncul tulisan "Anak telah dewasa!" saat ada warga baru.
+- Lawan lebih pandai mengatur ekonomi: kelebihan kayu dijadikan sawah, dan tingkat Mudah pun bisa naik zaman.
+- Lawan yang sedang tidur tidak bisa lagi terketuk atau tampak di minimap.
 - Jembatan kayu baru bertiang dan berpagar; orang lebih memilih jalan dan jembatan daripada berenang.
 - Pegawai tukang bercaping (1/2/3 orang menurut zaman) membuat jalan, jembatan, dan sumur; bersembunyi di istana saat ada serangan atau malam, dan diganti sesudah 30 detik bila gugur. Sumur tidak muncul sendiri lagi.
 - Pegawai istana hanya membuka buku catatan saat menagih pajak.
