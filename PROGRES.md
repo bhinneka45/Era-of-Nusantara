@@ -16,6 +16,7 @@ Tambahan pemilik 2026-12-26 15:58:
 - [ ] Pegawai berpatroli membawa buku catatan; pedang tersarung di pinggang
 - [ ] Pajak hanya siang hari, dengan menemui perempuan penghuni rumah; bergiliran 2-3 rumah per hari
 - [ ] Malam berpatroli membawa obor; bila musuh mendekat mencabut pedang
+- [ ] Pegawai gratis, datang satu orang tiap 1 menit (tidak sekaligus), tidak memakan tempat tinggal, menyetor pajak ke istana (16:15)
 
 ## Di `main` (PR #33): kunci rilis dan pembaruan lewat browser (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan ke `main`.
