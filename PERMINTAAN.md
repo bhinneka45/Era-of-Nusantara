@@ -133,3 +133,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Bangunan bisa dihapus atau dipindahkan | Hapus (bongkar) di `daftar-27`; pindah belum |
 | 2026-12-27 | Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan | Menunggu |
 | 2026-12-27 | Pasar untuk jual beli sumber daya dengan mata uang emas | Di cabang `daftar-27`, menunggu digabung |
+| 2026-12-27 | Pasar didesain ulang: lebih realistis dan sesuai zaman, lapak terbuka, karung, keranjang, pedagang | Di cabang `daftar-27` (PR #41) |
