@@ -118,3 +118,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Repositori ini (`yourbestregard`, fork) menjadi tempat rilis resmi menggantikan `bhinneka45`: ubah semua tautan dan tombol pembaruan. Repositori asli tidak diganggu; pemiliknya boleh mengambil commit dari sini, dan arah game bisa berbeda | Selesai di PR #1, menunggu digabung dan dicoba |
 | 2026-12-26 | Perbaiki temuan tinjauan: ekonomi lawan, lag saat zoom out (dicoba di Motorola Edge 60 Fusion, Android 17: memang lag), dan ketukan pada lawan yang tidur | Selesai di PR #1, menunggu digabung dan dicoba |
 | 2026-12-26 | Selesaikan yang tertunda: jembatan lengkung, jalan sampai pintu, tukang menata ulang jalan, tulisan saat anak dewasa; perbarui README | Selesai di PR #1, menunggu digabung dan dicoba |
+| 2026-12-26 | Claude menggabungkan PR #1 ke `main` | Dikerjakan sesudah APK di PR berhasil dirakit |

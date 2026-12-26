@@ -15,7 +15,7 @@ Terakhir diperbarui: 2026-12-26
 - [x] Tulisan "Anak telah dewasa!" (`Bunyi.DEWASA`)
 - [x] README sesuai keadaan sekarang
 
-Menunggu pemilik: memasang rahasia `KUNCI_RILIS` dan `SANDI_KUNCI`, menyalakan Actions dan Pages, menggabungkan PR #1, menghapus game lama sekali, lalu mencoba di HP (lag zoom out, jembatan, jalan ke pintu).
+Pemilik (2026-12-26 23:00): rahasia kunci terpasang, Actions dan Pages menyala, dan PR #1 boleh digabungkan Claude sesudah APK berhasil dirakit. Menunggu pemilik: menghapus game lama sekali, lalu mencoba di HP (lag zoom out, jembatan, jalan ke pintu).
 
 ## Tinjauan kondisi game (permintaan pemilik 2026-12-26 22:17)
 **Cabang:** `claude/project-thread-t3ya5g`, repositori `yourbestregard/era-of-nusantara` (fork dari `bhinneka45/Era-of-Nusantara`). Hanya meninjau; kode game tidak diubah.
