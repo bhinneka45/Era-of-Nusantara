@@ -109,3 +109,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Buatkan kunci rilis; pembaruan aplikasi diarahkan ke browser yang langsung mengunduh APK dari GitHub | Di `main` (PR #33) |
 | 2026-12-26 | Waktu bermain: hapus tulisan "Lama bermain", letakkan di kanan | Dikerjakan di `istana` |
 | 2026-12-26 | Gedung istana dengan buff (konsep ditentukan AI), khas tiap kerajaan, naik mengikuti zaman; pegawai istana bertambah tiap zaman: menarik pajak, menyalakan obor, patroli siang-malam di sekitar bangunan dekat candi (warga tidak patroli lagi), membuat jalan (tidak lagi otomatis) dan jembatan | Dikerjakan di `istana` |
+| 2026-12-26 | Pegawai: pengganti yang gugur tiap 60 detik, pajak sedikit lebih kecil (per rumah warga), sedikit lebih lemah dari prajurit, muncul sendiri tanpa biaya, otomatis memperbaiki bangunan (tahap 4) | Dikerjakan di `istana` |
