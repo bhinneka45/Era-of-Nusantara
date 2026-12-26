@@ -117,3 +117,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Semua build di workflow memakai kunci rilis supaya mudah dites | Di `main` (PR #35, build-143) |
 | 2026-12-26 | Lapangan tanpa pohon di sekitar candi; alun-alun tempat berkumpul warga baru, berhias menurut zaman, obor kecil | Di `main` (PR #35, build-143) |
 | 2026-12-26 | Alun-alun terlalu polos, desain ulang agar terasa seperti lapangan | Dikerjakan di `alun-alun` (sesi 01Hj): sesuaikan dengan zaman, atur dekorasi, fungsi tetap |
+| 2026-12-26 | Tahap A: alun-alun tepat di depan candi; rumah awal agak jauh dari candi dan alun-alun, lega untuk kompleks istana | Di `alun-alun` (PR #36) |
+| 2026-12-26 | Tahap B (PR sendiri, sesudah A): titik kumpul prajurit barak diatur pemain; tombol pilih semua per jenis unit; ketuk tiga kali unit memilih semua yang sejenis di layar saja | Menunggu |
+| 2026-12-26 | Tahap C (PR sendiri): tombol di bangunan untuk menempatkan warga, pilih yang menganggur atau yang sudah bertugas | Menunggu |
+| 2026-12-26 | Tahap D (PR sendiri): notifikasi anak menjadi warga; notifikasi warga menganggur beserta penyebabnya | Menunggu |

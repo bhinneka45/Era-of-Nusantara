@@ -1002,14 +1002,16 @@ class Permainan(
         }
     }
 
-    /** Warga baru berjalan ke petak alun-alun yang belum ditempati; tengahnya untuk tugu. */
+    /** Warga baru berjalan ke petak alun-alun yang belum ditempati; tengah dan sudutnya untuk hiasan. */
     private fun kumpulDiAlun(w: Warga) {
         val a = peta.alun.firstOrNull { it.pihak == w.pihak } ?: return
         val dipakai = pihak[w.pihak].unit.filter { it !== w }
             .mapTo(HashSet()) { o -> o.jalur.lastOrNull()?.let { it.second.toInt() * peta.lebar + it.first.toInt() } ?: petak(o) }
         for (y in a.y until a.y + a.tinggi) for (x in a.x until a.x + a.lebar) {
             val t = y * peta.lebar + x
-            if (x == a.x + a.lebar / 2 && y == a.y + a.tinggi / 2 || t in dipakai || !peta.bisaDilalui(x, y)) continue
+            // Hanya warga pemain: urutan kumpul komputer jangan berubah (keseimbangannya peka).
+            val sudut = w.pihak == PEMAIN && (x == a.x || x == a.x + a.lebar - 1) && (y == a.y || y == a.y + a.tinggi - 1)
+            if (sudut || x == a.x + a.lebar / 2 && y == a.y + a.tinggi / 2 || t in dipakai || !peta.bisaDilalui(x, y)) continue
             tuju(w, t)
             return
         }

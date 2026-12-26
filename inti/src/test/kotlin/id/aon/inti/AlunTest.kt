@@ -17,6 +17,18 @@ class AlunTest {
         }
     }
 
+    @Test fun alunDiDepanCandiDanRumahAwalBerjarak() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 2000)
+        val a = p.alun.first { it.pihak == PEMAIN }
+        assertEquals(p.candi.x + p.candi.setengahX + 2, a.x)
+        assertEquals(p.candi.y, a.y + a.tinggi / 2)
+        // Petak depan pintu candi tetap terbuka untuk jalan.
+        assertTrue(p.peta.bisaDilalui(a.x - 1, p.candi.y) && !p.peta.diAlun(a.x - 1, p.candi.y))
+        for (r in p.bangunan.filter { it.jenis == JenisBangunan.RUMAH }) {
+            assertTrue(maxOf(abs(r.x - p.candi.x), abs(r.y - p.candi.y)) >= 6, "rumah terlalu dekat candi")
+        }
+    }
+
     @Test fun istanaMuatDiSampingCandi() {
         val p = Permainan(Sumatera.buat(), modalKayu = 2000)
         val ada = (-6..6).any { dy -> (-6..6).any { dx -> abs(dx) <= 6 && p.bisaBangun(JenisBangunan.ISTANA, p.candi.x + dx, p.candi.y + dy) } }
@@ -41,5 +53,7 @@ class AlunTest {
         while (sampai < 90f) { p.perbarui(0.05f); sampai += 0.05f }
         val baru = p.warga.first { it !in lama && !it.pegawai }
         assertTrue(a.berisi(baru.x.toInt(), baru.y.toInt()), "di ${baru.x},${baru.y}")
+        // Sudut lapangan dipakai hiasan.
+        assertTrue(baru.x.toInt() !in listOf(a.x, a.x + a.lebar - 1) || baru.y.toInt() !in listOf(a.y, a.y + a.tinggi - 1))
     }
 }
