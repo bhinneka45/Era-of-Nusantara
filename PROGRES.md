@@ -7,7 +7,7 @@ Terakhir diperbarui: 2026-12-26
 - [x] Gabungkan; posisi rumah dan jalan tetap versi `main`
 - [x] Peta kecil tetap menampilkan warga sendiri yang tidur
 - [x] Rumah hancur: penghuni yang tidur keluar hidup-hidup
-- [ ] Uji inti lulus, build sukses
+- [x] Uji inti lulus, build sukses
 
 ## Antrean sesudah PR #36 (tiap tahap PR sendiri, berurutan, tunggu pemilik)
 - [ ] B: titik kumpul barak; pilih semua per jenis unit; ketuk tiga kali = semua sejenis di layar

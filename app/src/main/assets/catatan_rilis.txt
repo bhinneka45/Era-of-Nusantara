@@ -1,6 +1,7 @@
 YANG BARU
 
 26 Desember 2026
+- Terima kasih kepada yourbestregard atas sumbangan perbaikan ekonomi lawan dan kelancaran game.
 - Lebih lancar saat zoom out dan digeser: tanah dan jalan disiapkan di latar belakang.
 - Muncul tulisan "Anak telah dewasa!" saat ada warga baru.
 - Rumah yang roboh: penghuni yang tidur keluar hidup-hidup.
