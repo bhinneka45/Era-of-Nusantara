@@ -58,18 +58,13 @@ enum class Latihan(
 ) {
     WARGA(JenisUnit.WARGA, JenisBangunan.CANDI, 50, 0, 10f),
     PRAJURIT(JenisUnit.PRAJURIT, JenisBangunan.BARAK, 60, 20, 15f),
-    PEMANAH(JenisUnit.PEMANAH, JenisBangunan.BARAK, 20, 25, 15f, kayu = 40, zaman = Zaman.KEDATUAN),
+    PEMANAH(JenisUnit.PEMANAH, JenisBangunan.BARAK, 0, 25, 15f, kayu = 60, zaman = Zaman.KEDATUAN),
     PENDEKAR(JenisUnit.PENDEKAR, JenisBangunan.BARAK, 60, 25, 15f, zaman = Zaman.KEDATUAN),
     GAJAH(JenisUnit.GAJAH, JenisBangunan.BARAK, 160, 90, 35f, zaman = Zaman.KEMAHARAJAAN);
 
     val nama get() = unit.nama
-    /** Mis. "60 makanan, 20 emas". */
-    val biaya get() = tulisBiaya(makanan = makanan, kayu = kayu, emas = emas)
+    val biaya get() = listOf(Sumber.MAKANAN to makanan, Sumber.KAYU to kayu, Sumber.EMAS to emas).filter { it.second > 0 }
 }
-
-internal fun tulisBiaya(makanan: Int = 0, kayu: Int = 0, emas: Int = 0, batu: Int = 0) = listOf(
-    makanan to "makanan", kayu to "kayu", emas to "emas", batu to "batu",
-).filter { it.first > 0 }.joinToString(", ") { "${it.first} ${it.second}" }
 
 /** Yang ditempa di bengkel, masing-masing dua tingkat; biayanya dikalikan tingkatnya. Urutannya ikut tersimpan. */
 enum class Ilmu(val nama: String, val makanan: Int, val kayu: Int, val emas: Int, val batu: Int, val manfaat: String) {
@@ -80,7 +75,9 @@ enum class Ilmu(val nama: String, val makanan: Int, val kayu: Int, val emas: Int
     /** Zaman yang diperlukan untuk [tingkat] 1 atau 2. */
     fun zaman(tingkat: Int) = Zaman.values()[tingkat]
     fun lama(tingkat: Int) = 20f + 10f * tingkat
-    fun biaya(tingkat: Int) = tulisBiaya(makanan * tingkat, kayu * tingkat, emas * tingkat, batu * tingkat)
+    fun biaya(tingkat: Int) = listOf(
+        Sumber.MAKANAN to makanan * tingkat, Sumber.KAYU to kayu * tingkat, Sumber.EMAS to emas * tingkat, Sumber.BATU to batu * tingkat,
+    ).filter { it.second > 0 }
 
     companion object {
         const val TINGKAT_MAKS = 2

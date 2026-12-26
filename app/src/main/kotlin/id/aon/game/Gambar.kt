@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.util.LruCache
+import id.aon.inti.JenisUnit
 import id.aon.inti.Medan
 import id.aon.inti.Sumber
 
@@ -76,6 +77,12 @@ class Gambar(private val aset: AssetManager) {
     private fun deret(bingkai: Int, nama: (Int, Int) -> String) =
         Array(bingkai) { fase -> Array(8) { arah -> this[nama(fase, arah)] } }
 
+    /** Gerak satu satuan tempur. Indeks luar = bingkai (jalan: 0 = diam), dalam = arah hadap. */
+    class Pasukan(
+        val jalan: Array<Array<Sprite>>, val serang: Array<Array<Sprite>>,
+        val rebah: Array<Array<Sprite>>, val jasad: Array<Sprite>,
+    )
+
     /** Sprite satu kerajaan. Indeks luar = bingkai, dalam = arah hadap. */
     inner class Rupa(private val kerajaan: String) {
         // Sprite kerja Sriwijaya tidak berakhiran nama kerajaan.
@@ -83,15 +90,30 @@ class Gambar(private val aset: AssetManager) {
 
         /** Bingkai 0 = diam, 1..8 = melangkah. */
         val warga = deret(9) { f, a -> "warga_${kerajaan}_${a}_$f" }
-        val prajurit = deret(9) { f, a -> "prajurit${akhiran}_${f}_$a" }
-        /** Satu tusukan tombak; bingkai 0 = saat menghantam. */
-        val serang = deret(12) { f, a -> "serang_${kerajaan}_${f}_$a" }
+        /** Satuan tempur menurut [JenisUnit]; [Pasukan.serang] bingkai 0 = saat menghantam atau melepas panah. */
+        val pasukan = mapOf(
+            JenisUnit.PRAJURIT to Pasukan(
+                deret(9) { f, a -> "prajurit${akhiran}_${f}_$a" },
+                deret(12) { f, a -> "serang_${kerajaan}_${f}_$a" },
+                deret(3) { f, a -> "rebah_prajurit_${kerajaan}_${f}_$a" },
+                Array(8) { this@Gambar["jasad_prajurit_${kerajaan}_$it"] },
+            ),
+            JenisUnit.PEMANAH to pasukan("pemanah", 12),
+            JenisUnit.PENDEKAR to pasukan("pendekar", 12),
+            JenisUnit.GAJAH to pasukan("gajah", 8),
+        )
+
+        private fun pasukan(nama: String, serang: Int) = Pasukan(
+            deret(9) { f, a -> "${nama}_${kerajaan}_${f}_$a" },
+            deret(serang) { f, a -> "serang_${nama}_${kerajaan}_${f}_$a" },
+            deret(3) { f, a -> "rebah_${nama}_${kerajaan}_${f}_$a" },
+            Array(8) { this@Gambar["jasad_${nama}_${kerajaan}_$it"] },
+        )
+
         /** Satu pukulan warga; bingkai 0 = saat menghantam. */
         val pukul = deret(12) { f, a -> "pukul_${kerajaan}_${f}_$a" }
         val rebah = deret(3) { f, a -> "rebah_${kerajaan}_${f}_$a" }
         val jasad = Array(8) { this@Gambar["jasad_${kerajaan}_$it"] }
-        val rebahPrajurit = deret(3) { f, a -> "rebah_prajurit_${kerajaan}_${f}_$a" }
-        val jasadPrajurit = Array(8) { this@Gambar["jasad_prajurit_${kerajaan}_$it"] }
         /** Menurut urutan [Sumber]. */
         val bawa = Sumber.values().map { s -> deret(9) { f, a -> "bawa_${s.name.lowercase()}${akhiran}_${f}_$a" } }
         val taruh = Sumber.values().map { s -> deret(3) { f, a -> "taruh_${s.name.lowercase()}${akhiran}_${f}_$a" } }

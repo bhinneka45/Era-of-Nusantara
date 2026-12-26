@@ -578,7 +578,7 @@ class Permainan(
     private val waktuTidur get() = jam >= DETIK_SIANG + DETIK_SEBELUM_TIDUR
 
     val adaKegiatan get() = hasil == null && (
-        komputer != null || gugur.isNotEmpty() || saya.tempa != null || saya.unit.any { it.pulih } ||
+        komputer != null || gugur.isNotEmpty() || terbang.isNotEmpty() || saya.tempa != null || saya.unit.any { it.pulih } ||
             // Ternak terus bergerak.
             saya.gedung.any { it.jenis.ternak != null && it.selesai && !it.runtuh && !it.kosong } ||
             saya.unit.any { it.berjalan || it.tugas != null || it.proyek != null || it.bertempur } ||

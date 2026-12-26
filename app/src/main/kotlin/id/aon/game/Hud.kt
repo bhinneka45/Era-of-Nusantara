@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import id.aon.inti.Sumber
 
 /**
  * Antarmuka di atas permainan: bar sumber daya, waktu dan kekuatan kedua kerajaan, pesan,
@@ -151,16 +152,22 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
      * Letakkan tombol pilihan di kiri bawah dan tombol aksi di atasnya; di layar lebar
      * keduanya sebaris. Semua ukuran mengikuti lebar layar.
      */
-    fun tataTombol(lebar: Float, tinggi: Float, pilihan: List<RectF>, aksi: List<RectF>, bergambar: Boolean) {
+    fun tataTombol(lebar: Float, tinggi: Float, pilihan: List<RectF>, aksi: List<RectF>, bergambar: Boolean, berbiaya: Boolean) {
         val celah = 6 * dp
         val dasar = tinggi - 14 * dp
         val lp = 62 * dp
         val lebarPilihan = pilihan.size * (lp + celah) - celah
-        val jumlah = aksi.size
-        val la = if (jumlah == 0) 0f else minOf((lebar - 12 * dp - celah * (jumlah - 1)) / jumlah, (if (bergambar) 62 else 132) * dp)
-        val ta = if (bergambar) la + 12 * dp else 46 * dp
-        val lebarAksi = if (jumlah == 0) 0f else jumlah * (la + celah) - celah
-        val sebaris = lebarPilihan + lebarAksi + 36 * dp <= lebar
+        val penuh = (if (bergambar) 62 else 132) * dp
+        fun muat(ruang: Float, n: Int) = if (n == 0) 0f else minOf((ruang - celah * (n - 1)) / n, penuh)
+        // Tombol bergambar boleh sedikit mengecil supaya tetap sebaris di layar lebar.
+        val sisa = muat(lebar - lebarPilihan - 36 * dp, aksi.size)
+        val sebaris = aksi.isEmpty() || sisa >= (if (bergambar) penuh * 0.8f else penuh)
+        // Di layar sempit tombol bergambar yang banyak dibagi dua deret supaya tetap mudah diketuk.
+        val deret = if (!sebaris && bergambar && muat(lebar - 12 * dp, aksi.size) < penuh * 0.8f) 2 else 1
+        val kolom = (aksi.size + deret - 1) / deret
+        val la = if (sebaris) sisa else muat(lebar - 12 * dp, kolom)
+        val ta = if (bergambar) la + (if (berbiaya) 24 else 12) * dp else 46 * dp
+        val lebarAksi = if (kolom == 0) 0f else kolom * (la + celah) - celah
         var x = if (sebaris) 8 * dp else (lebar - lebarPilihan) / 2
         for (r in pilihan) {
             r.set(x, dasar - 40 * dp, x + lp, dasar)
@@ -169,9 +176,10 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         x = (lebar - lebarAksi) / 2
         if (sebaris) x = maxOf(x, 8 * dp + lebarPilihan + 16 * dp)
         val bawahAksi = if (sebaris) dasar else dasar - 48 * dp
-        for (r in aksi) {
-            r.set(x, bawahAksi - ta, x + la, bawahAksi)
-            x += la + celah
+        for ((i, r) in aksi.withIndex()) {
+            val kiri = x + i % kolom * (la + celah)
+            val bawah = bawahAksi - (deret - 1 - i / kolom) * (ta + celah)
+            r.set(kiri, bawah - ta, kiri + la, bawah)
         }
     }
 
@@ -192,6 +200,28 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         c.drawText(isi, x, y, t)
         t.textAlign = Paint.Align.CENTER
         t.isFakeBoldText = false
+    }
+
+    /** Biaya berupa ikon kecil dan angka, berpusat di (x, y). */
+    fun gambarBiaya(c: Canvas, biaya: List<Pair<Sumber, Int>>, x: Float, y: Float, lebar: Float, warna: Int) {
+        val t = lukis.tulisan
+        t.textSize = 9.5f * dp
+        val ruas = biaya.map { 11 * dp + t.measureText(it.second.toString()) }
+        val jumlah = ruas.sum() + (biaya.size - 1) * 5 * dp
+        val skala = minOf(1f, lebar / jumlah)
+        c.save()
+        c.scale(skala, skala, x, y)
+        var kiri = x - jumlah / 2
+        for ((i, b) in biaya.withIndex()) {
+            c.save()
+            c.translate(kiri + 5 * dp, y)
+            c.scale(0.6f, 0.6f)
+            ikon(c, b.first.ordinal, 0f, 0f)
+            c.restore()
+            tulis(c, b.second.toString(), kiri + 11 * dp, y + 3.4f * dp, 9.5f, warna, Paint.Align.LEFT)
+            kiri += ruas[i] + 5 * dp
+        }
+        c.restore()
     }
 
     private fun bidang(c: Canvas, warna: Int, vararg titik: Float) {
