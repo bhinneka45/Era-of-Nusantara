@@ -75,7 +75,8 @@ object Sumatera {
             val nama = k.nama.lowercase()
             listOf(
                 Benda("candi_$nama", x, y - 1, 1, 1),
-                Benda("rumah_${nama}_0", x + 3, y - 1, 1, 0),
+                // Tidak di depan tangga candi (sisi +x), supaya jalan bisa sampai ke sana.
+                Benda("rumah_${nama}_0", x + 1, y - 4, 1, 0),
                 Benda("rumah_${nama}_1", x - 3, y + 1, 1, 0),
             )
         }

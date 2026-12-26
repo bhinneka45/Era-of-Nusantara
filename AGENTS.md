@@ -34,14 +34,15 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Bernuansa seperti Age of Empires II, tetapi jangan menyalin aset game lain. Gambar dan suara diutamakan buatan sendiri; aset berlisensi bebas (utamakan CC0) boleh bila hasilnya jauh lebih bagus, dengan sumber dan lisensi dicatat di `ASET.md`.
 - Semua teks di game berbahasa Indonesia.
 - Harus jalan di portrait dan landscape. Offline, melawan komputer (internet hanya untuk tombol pembaruan).
-- Perangkat uji pemilik: Poco X8 Pro Max (HyperOS).
+- Perangkat uji pemilik: Motorola Edge 60 Fusion (Android 17, RAM 12 GB).
+- Repositori ini (`yourbestregard/Era-of-Nusantara`) adalah fork dari `bhinneka45/Era-of-Nusantara` dan tempat rilis resmi. Jangan mengubah apa pun di repositori asal.
 
 ## Struktur kode
 | Lokasi | Isi |
 |---|---|
-| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`) |
+| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`, `Kota` (jalan, sumur, penduduk), `PotretJalan` (jaringan jalan untuk digambar)) |
 | `inti/src/test/` | Uji logika |
-| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `Gambar`, `Lukis` |
+| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `LapisTanah` dan `LukisJalan` (tanah dan jalan, dibuat di utas latar), `Gambar`, `Lukis` |
 | `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow). Ubah skrip lalu jalankan; jangan sunting PNG dengan tangan |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |
 | `tools/buat_suara.py` | Perakit semua suara dari rekaman berlisensi bebas (cara mengambil sumbernya ada di kepala berkas; perlu numpy dan ffmpeg), hasilnya di `app/src/main/assets/suara/` |
@@ -56,6 +57,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Menerbitkan rilis stabil (hanya atas permintaan pemilik): pilih build yang sudah dicoba, lalu buat rilis bertag tepat `stabil`, **bukan** pre-release, berisi APK-nya. Sesi Claude di web tidak diizinkan membuat atau mengubah rilis, jadi dilakukan pemilik di halaman Releases atau lewat alat yang berizin:
   `gh release create stabil AgeOfNusantara.apk --target <commit> --title "Age of Nusantara (stabil)" --latest`
   Rilis stabil berikutnya: ganti APK dan judul di rilis `stabil` yang sama (`gh release upload stabil AgeOfNusantara.apk --clobber`), supaya linknya tetap.
+- Nomor build = 200 + nomor run GitHub Actions (`NOMOR_BUILD`), supaya melanjutkan nomor repositori asal. Tanpa rahasia kunci, build `main` berhenti sebelum menerbitkan.
 - Build `main` (dan build manual `workflow_dispatch`) ditandatangani kunci rilis pemilik dari GitHub Secrets (`KUNCI_RILIS` = keystore base64, `SANDI_KUNCI`, alias `rilis`). Kunci itu tidak boleh masuk repositori.
 
 ## Gaya kode
@@ -66,7 +68,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Jangan menyimpan token atau kata sandi di repositori (kecuali kunci uji di bawah dan kode cheat di `Pengaturan.kt`).
 
 ## Uji dan build
-- Perintah: `gradle :inti:test :app:assembleDebug` (JDK 17, Gradle 8.11.1, Android SDK 35).
+- Perintah: `gradle :inti:test :app:assembleRelease` (JDK 17, Gradle 8.11.1, Android SDK 35).
 - Belum ada Gradle wrapper di repositori.
 - Tanpa Android SDK/Maven, uji `inti/` dengan `bash tools/uji_lokal.sh`.
 - PR juga diuji dan dirakit oleh GitHub Actions, tanpa menerbitkan rilis.

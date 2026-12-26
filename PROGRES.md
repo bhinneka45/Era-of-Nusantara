@@ -2,25 +2,40 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Di PR #1: perbaikan temuan dan rilis dari repositori ini (permintaan pemilik 2026-12-26 22:36)
+**Cabang:** `claude/project-thread-t3ya5g`. Pemilik yang menggabungkan.
+- [x] Tautan, tombol pembaruan, dan situs menuju `yourbestregard/Era-of-Nusantara`; nomor build = 200 + nomor run
+- [x] APK dirakit `assembleRelease` (tanpa mode debug); tanpa rahasia kunci tidak diterbitkan
+- [x] Ekonomi lawan: pekerja dipindah dari persediaan yang berlebih, kelebihan kayu jadi sawah, batu untuk istana. Simulasi 30 menit: keempat tingkat mendirikan istana dan mencapai Kemaharajaan
+- [x] Lag zoom out: potongan tanah dibuat di utas latar, jalan digambar menyatu di potongan itu, gambar alam dimuat lebih dulu, minimap disusun bertahap. **Belum diukur di HP**
+- [x] Lawan yang tidur tidak bisa diketuk atau diserang, dan tidak tampak di minimap
+- [x] Jembatan lengkung: satu gambar per pasangan arah (`jembatan_A_B`), persimpangan `jembatan_cabang_N`
+- [x] Jalan sampai depan pintu; rumah awal digeser dari depan tangga candi
+- [x] Tukang membongkar ruas lama sesudah semua ruas baru jadi (`Kota.petakUsang`)
+- [x] Tulisan "Anak telah dewasa!" (`Bunyi.DEWASA`)
+- [x] README sesuai keadaan sekarang
+
+Menunggu pemilik: memasang rahasia `KUNCI_RILIS` dan `SANDI_KUNCI`, menyalakan Actions dan Pages, menggabungkan PR #1, menghapus game lama sekali, lalu mencoba di HP (lag zoom out, jembatan, jalan ke pintu).
+
 ## Tinjauan kondisi game (permintaan pemilik 2026-12-26 22:17)
 **Cabang:** `claude/project-thread-t3ya5g`, repositori `yourbestregard/era-of-nusantara` (fork dari `bhinneka45/Era-of-Nusantara`). Hanya meninjau; kode game tidak diubah.
 
 Diperiksa: 133 uji `inti` lulus; semua sprite yang disusun `Gambar.Rupa` ada berkasnya; simulasi 25-45 menit tanpa macet, simpan dan pulihkan utuh. Tampilan tidak dijalankan, dan APK tidak dirakit di lingkungan ini.
 
-Temuan, belum diperbaiki:
-- [ ] Fork ini belum punya build, rilis, atau situs; cabang `jalan-pintu` dan `kabar-dewasa` tidak ikut tersalin.
-- [ ] Tombol pembaruan (`Pengaturan.RILIS`), README, dan situs masih menuju `bhinneka45`. `versionCode` memakai nomor run, yang di fork mulai lagi dari 1 (di bawah 139), dan rahasia kunci rilis tidak ikut fork: APK dari sini tidak bisa menimpa game yang sudah terpasang.
-- [ ] APK rilis dirakit dengan `assembleDebug` (debuggable). Dugaan, belum diukur: ikut menyebabkan lag saat zoom out. Pada zoom terjauh ada sampai sekitar 700 sprite alam per bingkai, sedangkan logika hanya sekitar 0,1 ms per langkah di komputer.
-- [ ] Ekonomi lawan timpang: sesudah kebunnya cukup, `Komputer.butuh` memberi makanan bobot 1 dan kayu 3. Bila pemain bertahan, kayu lawan menumpuk (Sedang: 3.474 di menit 45) sementara makanannya hampir nol; pasukannya hanya 3-9, Mudah tidak pernah naik zaman.
-- [ ] Lawan tingkat Sedang tidak pernah membangun istana dalam simulasi 45 menit: batunya berhenti di 30 (perlu 100).
-- [ ] Malam hari, `TampilanWilayah.musuhDi` tidak melewati lawan yang tidur: ketukan bisa mengenai orang yang tidak tampak, tertulis "menyerang", lalu perintahnya batal.
-- [ ] README ketinggalan: tiga tingkat kesulitan, bonus modal Sulit, 82 uji.
+Temuan, diperbaiki di bagian atas:
+- [x] Fork ini belum punya build, rilis, atau situs; cabang `jalan-pintu` dan `kabar-dewasa` tidak ikut tersalin.
+- [x] Tombol pembaruan (`Pengaturan.RILIS`), README, dan situs masih menuju `bhinneka45`. `versionCode` memakai nomor run, yang di fork mulai lagi dari 1 (di bawah 139), dan rahasia kunci rilis tidak ikut fork: APK dari sini tidak bisa menimpa game yang sudah terpasang.
+- [x] APK rilis dirakit dengan `assembleDebug` (debuggable). Dugaan, belum diukur: ikut menyebabkan lag saat zoom out. Pada zoom terjauh ada sampai sekitar 700 sprite alam per bingkai, sedangkan logika hanya sekitar 0,1 ms per langkah di komputer.
+- [x] Ekonomi lawan timpang: sesudah kebunnya cukup, `Komputer.butuh` memberi makanan bobot 1 dan kayu 3. Bila pemain bertahan, kayu lawan menumpuk (Sedang: 3.474 di menit 45) sementara makanannya hampir nol; pasukannya hanya 3-9, Mudah tidak pernah naik zaman.
+- [x] Lawan tingkat Sedang tidak pernah membangun istana dalam simulasi 45 menit: batunya berhenti di 30 (perlu 100).
+- [x] Malam hari, `TampilanWilayah.musuhDi` tidak melewati lawan yang tidur: ketukan bisa mengenai orang yang tidak tampak, tertulis "menyerang", lalu perintahnya batal.
+- [x] README ketinggalan: tiga tingkat kesulitan, bonus modal Sulit, 82 uji.
 
-## Sedang dikerjakan: jembatan lengkung tersambung, jalan sampai pintu, tukang menata ulang jalan (permintaan pemilik 2026-12-26 21:38)
-**Cabang:** `jalan-pintu`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
-- [ ] Jembatan yang melengkung/berbelok tersambung tanpa bagian terpotong, bentuknya lebih luwes
-- [ ] Tukang terus bekerja: menghapus jalan lama atau dobel, membuat jalur lebih pendek dan ruas baru; tidak ada dua jalan berdampingan
-- [ ] Jalan sampai tepat di depan pintu (tengah pagar) tiap bangunan
+## Selesai di PR #1: jembatan lengkung tersambung, jalan sampai pintu, tukang menata ulang jalan (permintaan pemilik 2026-12-26 21:38)
+**Cabang:** `jalan-pintu`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; cabang itu tidak ikut ke fork, jadi dikerjakan ulang di PR #1.
+- [x] Jembatan yang melengkung/berbelok tersambung tanpa bagian terpotong, bentuknya lebih luwes
+- [x] Tukang terus bekerja: menghapus jalan lama atau dobel, membuat jalur lebih pendek dan ruas baru; tidak ada dua jalan berdampingan
+- [x] Jalan sampai tepat di depan pintu (tengah pagar) tiap bangunan
 
 ## Di `main` (PR #34): jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
 **Cabang:** `istana` (PR #34), sejak 2026-12-26 17:03 dilanjutkan `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
@@ -55,9 +70,9 @@ Tambahan pemilik 2026-12-26 15:58:
 **Cabang:** `situs-rilis`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
 - [x] Tombol Beta dan Stabil menuju berkas APK
 
-## Sedang dikerjakan: tulisan saat anak dewasa (permintaan pemilik 2026-12-25 22:40)
-**Cabang:** `kabar-dewasa`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Ditunda (pemilik memberi tugas baru 2026-12-26).
-- [ ] Tulisan di layar saat ada anak menjadi dewasa, seperti peringatan diserang
+## Selesai di PR #1: tulisan saat anak dewasa (permintaan pemilik 2026-12-25 22:40)
+**Cabang:** `kabar-dewasa`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Dikerjakan ulang di PR #1.
+- [x] Tulisan di layar saat ada anak menjadi dewasa, seperti peringatan diserang
 
 Pemilik 2026-12-25: lag zoom out dilewati dulu (sudah cukup nyaman); jembatan dan kapal nanti.
 
@@ -150,7 +165,7 @@ Pemilik melaporkan 2026-12-25: bersihkan tunggul sudah dicoba di HP dan oke.
 - **Tahap 10 dan 11** (kandang ayam dan domba, pintu kandang oleh warga, keterangan, menu bangun berikon): di `main` (PR #22, rilis `uji` build 85), menunggu dicoba.
 - **Sudah dicoba pemilik (laporan 2026-12-24, build 80):** tampilan, grafis, ladang, pembangunan 3 tahap, minimap, semua suara dan slider volume, simpan dan lanjutkan, menu jeda, naik zaman, tingkat kesulitan, tumbuh ulang, dan tombol pembaruan: **oke**.
 - **Ditunda:** masih lag saat zoom out, terutama saat digeser (sudah dicoba setelah PR #23).
-- Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
+- Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/yourbestregard/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
 ## Sedang dikerjakan: obor dan sumur (permintaan pemilik 2026-12-25)
@@ -493,15 +508,16 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 | Repositori memakai SHA-256, `actions/checkout@v4` gagal ("couldn't find remote ref") | Clone manual di workflow. Jangan diganti kembali ke `actions/checkout`. |
 | Lingkungan kerja AI tidak punya Android SDK dan tidak bisa mengunduh paket | APK dibangun di GitHub Actions. Logika `inti/` bisa diuji lokal dengan `kotlin-compiler-embeddable` dari folder `lib` Gradle. |
 | Rilis gagal di `main`: "no git remotes found" (kode diambil lewat `git fetch` tanpa remote) | `GH_REPO` diisi pada langkah penerbitan. Langkah ini tidak diuji oleh build PR; cek hasil build `main` setelah menggabungkan. |
-| `gh release view` (GraphQL) ditolak di sesi Claude Code | Pakai `gh api repos/bhinneka45/era-of-nusantara/releases/tags/uji`. |
+| `gh release view` (GraphQL) ditolak di sesi Claude Code | Pakai `gh api repos/yourbestregard/era-of-nusantara/releases/tags/uji`. |
 
 ## Keterbatasan yang diketahui
-- Agak lag saat zoom out (laporan pemilik 2026-12-24, Poco X8 Pro Max). PR #23 belum cukup (dicoba pemilik di build 87): masih lag, terutama saat digeser dalam keadaan zoom out. Ditunda; penyebab belum diukur, ukur dulu sebelum mengubah lagi.
+- Lag saat zoom out dikerjakan lagi di PR #1 (2026-12-26; pemilik memastikan lagnya di Motorola Edge 60 Fusion), belum dicoba di HP. Riwayat: (laporan pemilik 2026-12-24, Poco X8 Pro Max). PR #23 belum cukup (dicoba pemilik di build 87): masih lag, terutama saat digeser dalam keadaan zoom out. Ditunda; penyebab belum diukur, ukur dulu sebelum mengubah lagi.
 - AI belum bisa menjalankan tampilan di HP atau emulator; pengujian tampilan dilakukan pemilik.
 - Garis pantai disederhanakan; pulau kecil banyak yang tidak ada.
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Opus 5.6): Semua temuan tinjauan dan pekerjaan tertunda dikerjakan di PR #1. 140 uji `inti` lulus, `app/` lolos pemeriksaan tipe terhadap `android-all`, simulasi 30 menit di empat tingkat tanpa macet. APK belum dirakit (SDK tidak terjangkau di sini) dan belum dicoba di HP. `tools/uji_lokal.sh` kini menjalankan uji bersamaan.
 - **2026-12-26** (Claude Opus 5.6): Meninjau kondisi game di fork `yourbestregard`; hanya catatan yang berubah. Temuan di bagian "Tinjauan kondisi game".
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #34 digabung ke `main` atas permintaan pemilik; CI berhasil, terbit sebagai `uji` dan `build-139`. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Cabang `istana`, permintaan 16:57. Jembatan kayu jadi sprite (`jembatan_0..7`, separuh ruas per arah); di `Jalur` berenang dihitung 4x lebih mahal, dan rute tanpa berenang tidak lagi memotong sudut sungai. Tukang (`Warga.tukang`, 1/2/3 menurut zaman, datang/diganti 30 detik, tidak bertarung) mengambil alih jalan, jembatan, dan sumur (10 detik; tidak muncul sendiri lagi, ikut disimpan); bersembunyi di istana saat ada serangan (keluar 8 detik sesudah reda) dan juga malam hari (pilihan saya, menunggu pendapat pemilik). Buku catatan hanya dibuka 2,5 detik saat menagih. 133 uji lulus. Belum dicoba di HP.

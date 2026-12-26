@@ -18,6 +18,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
+      # Nomor build melanjutkan repositori asal (terakhir 139), supaya nomornya tidak pernah mundur.
+      - name: Tentukan nomor build
+        run: echo "NOMOR_BUILD=$((200 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       # Repositori ini memakai SHA-256, yang belum didukung actions/checkout@v4.
       - name: Ambil kode
         env:
@@ -41,22 +44,28 @@ jobs:
           KUNCI_RILIS: ${{ secrets.KUNCI_RILIS }}
           SANDI_KUNCI: ${{ secrets.SANDI_KUNCI }}
         run: |
-          if [ -z "$KUNCI_RILIS" ]; then echo "::warning::KUNCI_RILIS kosong, memakai kunci uji"; exit 0; fi
+          if [ -z "$KUNCI_RILIS" ]; then echo "::warning::KUNCI_RILIS kosong, memakai kunci uji; rilis tidak akan diterbitkan"; exit 0; fi
           echo "$KUNCI_RILIS" | base64 -d > "$RUNNER_TEMP/rilis.jks"
           echo "BERKAS_KUNCI=$RUNNER_TEMP/rilis.jks" >> "$GITHUB_ENV"
       - name: Uji dan rakit
         env:
           SANDI_KUNCI: ${{ secrets.SANDI_KUNCI }}
-        run: gradle :inti:test :app:assembleDebug --no-daemon
+        run: gradle :inti:test :app:assembleRelease --no-daemon
       - name: Siapkan APK
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk AgeOfNusantara.apk
+          cp app/build/outputs/apk/release/app-release.apk AgeOfNusantara.apk
           # Sidik jari sertifikat (publik), untuk memastikan kunci yang dipakai.
           "$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)" verify --print-certs AgeOfNusantara.apk | grep SHA-256
       - uses: actions/upload-artifact@v4
         with:
           name: AgeOfNusantara
           path: AgeOfNusantara.apk
+      # APK berkunci uji (kuncinya umum) tidak boleh jadi rilis: pembaruan berikutnya tidak bisa dipasang di atasnya.
+      - name: Pastikan kunci rilis terpasang
+        if: github.ref == 'refs/heads/main' && env.BERKAS_KUNCI == ''
+        run: |
+          echo "::error::Rahasia KUNCI_RILIS dan SANDI_KUNCI belum dipasang (Settings > Secrets and variables > Actions). APK sudah teruji, tetapi tidak diterbitkan."
+          exit 1
       # Rilis uji hanya ditimpa dari main, bukan dari PR.
       - name: Terbitkan di Releases
         if: github.ref == 'refs/heads/main'
@@ -72,7 +81,7 @@ jobs:
             touch lama/catatan_lengkap.txt
           gh release delete uji --yes --cleanup-tag || true
           # Dibaca tombol pembaruan di dalam game; nilainya sama dengan versionCode.
-          echo "$GITHUB_RUN_NUMBER" > versi.txt
+          echo "$NOMOR_BUILD" > versi.txt
           cp app/src/main/assets/catatan_rilis.txt catatan_lengkap.txt
           # catatan.txt (ditampilkan di game) hanya berisi perubahan build ini.
           grep '^- ' catatan_lengkap.txt | grep -Fxv -f lama/catatan_lengkap.txt > catatan.txt ||
@@ -81,14 +90,14 @@ jobs:
             --title "Age of Nusantara (versi uji)" --notes "Build otomatis dari commit $GITHUB_SHA"
           # Arsip permanen tiap build; GitHub menyertakan salinan kode sumbernya otomatis.
           {
-            echo "## Perubahan di build $GITHUB_RUN_NUMBER"
+            echo "## Perubahan di build $NOMOR_BUILD"
             cat catatan.txt
             printf '\n## Semua catatan rilis\n\n'
             cat catatan_lengkap.txt
             printf '\nCommit: %s\n' "$GITHUB_SHA"
           } > changelog.md
-          cp AgeOfNusantara.apk "AgeOfNusantara-build-$GITHUB_RUN_NUMBER.apk"
-          gh release view "build-$GITHUB_RUN_NUMBER" >/dev/null 2>&1 ||
-            gh release create "build-$GITHUB_RUN_NUMBER" "AgeOfNusantara-build-$GITHUB_RUN_NUMBER.apk" \
+          cp AgeOfNusantara.apk "AgeOfNusantara-build-$NOMOR_BUILD.apk"
+          gh release view "build-$NOMOR_BUILD" >/dev/null 2>&1 ||
+            gh release create "build-$NOMOR_BUILD" "AgeOfNusantara-build-$NOMOR_BUILD.apk" \
               --prerelease --target "$GITHUB_SHA" \
-              --title "Age of Nusantara build $GITHUB_RUN_NUMBER" --notes-file changelog.md
+              --title "Age of Nusantara build $NOMOR_BUILD" --notes-file changelog.md

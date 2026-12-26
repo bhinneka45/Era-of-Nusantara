@@ -106,6 +106,50 @@ class JalanTest {
         assertTrue(menimpa > 0, "tidak ada bangunan yang bisa menimpa jalan")
     }
 
+    @Test fun jalanBerakhirDiDepanPintu() {
+        val p = kota()
+        val w = p.peta.lebar
+        for (b in p.bangunan) if (b.selesai && !b.runtuh) {
+            assertTrue(b.y * w + b.x + b.setengahX + 1 in p.jalanTanah, "${b.jenis.nama} di ${b.x},${b.y} tanpa jalan di depan pintu")
+        }
+        val potret = p.potretJalan()
+        for (b in p.bangunan) assertTrue(
+            potret.ujung.any { it.x == b.x + b.setengahX + 1 && it.y == b.y && it.dx == -1 && it.dy == 0 },
+            "ujung jalan ${b.jenis.nama} tidak tergambar",
+        )
+    }
+
+    @Test fun ruasLamaDibongkarSesudahBangunannyaRuntuh() {
+        val p = kota(9)
+        val panjang = p.jalanTanah.size
+        for (b in p.bangunan.filter { it.jenis != JenisBangunan.CANDI && it.gambar == null }) b.nyawa = 0
+        p.perbarui(0.05f)
+        assertEquals(panjang, p.jalanTanah.size, "jalan lama hilang sendiri tanpa tukang")
+        p.selesaikanJalan()
+        assertTrue(p.jalanTanah.size < panjang, "ruas lama tidak dibongkar")
+        periksa(p)
+        // Semua petak yang tersisa masih dipakai: tidak ada lagi yang usang.
+        assertEquals(null, p.kota.petakUsang(p.pihak[PEMAIN], p.pihak[MUSUH]))
+    }
+
+    @Test fun potretJalanMembedakanJembatanDanArahnya() {
+        val peta = Sumatera.buat()
+        val w = peta.lebar
+        val sungai = (0 until w * peta.tinggi).first { t ->
+            t % w in 2 until w - 2 && t / w in 2 until peta.tinggi - 2 &&
+                peta.medan(t % w, t / w) == Medan.SUNGAI && peta.medan(t % w + 1, t / w) != Medan.SUNGAI
+        }
+        // Lurus ke timur, lalu petak serong dan siku yang saling menutupi.
+        val potret = PotretJalan(peta, setOf(sungai, sungai + 1, sungai + 1 + w, sungai - 1 + w), emptyList())
+        val x = sungai % w
+        val y = sungai / w
+        assertTrue(potret.jembatanDi(x, y) && !potret.jembatanDi(x + 1, y))
+        assertTrue(sungai + 1 in potret.darat && sungai in potret.jembatan)
+        // (1, 1) tidak dihitung karena sudah tersambung siku lewat (1, 0); (-1, 1) tetap serong.
+        assertEquals(listOf(0, 3), potret.arah(x, y))
+        assertTrue(!potret.ada(-1, 0) && !potret.ada(w, 0))
+    }
+
     @Test fun jalanSamaSesudahDimuat() {
         val p = kota()
         val lagi = Permainan(Sumatera.buat()).also { it.pulihkan(p.simpan()) }
