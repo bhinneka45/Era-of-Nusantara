@@ -105,6 +105,7 @@ class TampilanWilayah(
     private var waktu = 0L
     private var atasAman = 0f
     private var dewasaSampai = 0L
+    private var bawahPesan = 0f
     private var pesanSejak = SystemClock.uptimeMillis()
     private var pesan = "Ketuk warga, atau tahan lalu seret untuk memilih banyak"
         set(nilai) {
@@ -1093,7 +1094,7 @@ class TampilanWilayah(
         val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 40 * dp
         minimap.atur(width - 6 * dp, atasMini)
         minimap.gambar(c, kamera, width, height)
-        var atasKabar = hud.bawahKecepatan + 6 * dp
+        var atasKabar = bawahPesan + 6 * dp
         if (permainan.diserang > 0f) {
             gambarKabar(c, "Kita diserang!", Color.argb(225, 170, 40, 30), atasKabar)
             atasKabar += 32 * dp
@@ -1900,7 +1901,8 @@ class TampilanWilayah(
         // Pesan memudar sesudah beberapa detik, kecuali selagi menaruh bangunan.
         val umur = SystemClock.uptimeMillis() - pesanSejak
         val pekat = if (rencana != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)
-        hud.gambarPesan(c, width.toFloat(), pesan, pekat)
+        val batas = if (minimap.kotak.right > 0f) minimap.kotak.left else width.toFloat()
+        bawahPesan = hud.gambarPesan(c, width.toFloat(), batas - 6 * dp, pesan, pekat)
     }
 
     /** Warga menganggur dan regu, di tepi kanan di bawah minimap; hanya yang sedang berguna. */

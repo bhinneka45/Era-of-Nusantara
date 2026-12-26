@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import id.aon.inti.Sumber
+import kotlin.math.abs
 
 /**
  * Antarmuka di atas permainan: bar sumber daya, waktu dan kekuatan kedua kerajaan, pesan,
@@ -136,16 +137,30 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         tulis(c, zaman, if (kiriKe) x + geser else x - geser, adu.top + 31 * dp, 10f, Gaya.REDUP, rata, lebar - geser)
     }
 
-    /** Pesan singkat di bawah deret kecepatan; [pekat] 0..1 untuk memudarkannya. */
-    fun gambarPesan(c: Canvas, lebarLayar: Float, pesan: String, pekat: Float) {
-        if (pekat <= 0f || pesan.isEmpty()) return
+    /**
+     * Pesan singkat di bawah deret kecepatan, tidak melewati [batas] (tepi minimap) dan jadi dua
+     * baris bila panjang; [pekat] 0..1 untuk memudarkannya. Hasilnya tepi bawah yang terpakai.
+     */
+    fun gambarPesan(c: Canvas, lebarLayar: Float, batas: Float, pesan: String, pekat: Float): Float {
+        if (pekat <= 0f || pesan.isEmpty()) return bawahKecepatan
         lukis.tulisan.textSize = 12 * dp
-        val lebar = minOf(lukis.tulisan.measureText(pesan) + 22 * dp, lebarLayar - 12 * dp)
-        pil.set((lebarLayar - lebar) / 2, adu.bottom + 36 * dp, (lebarLayar + lebar) / 2, adu.bottom + 59 * dp)
+        val ruang = batas - 6 * dp
+        var baris = listOf(pesan)
+        if (lukis.tulisan.measureText(pesan) + 22 * dp > ruang) {
+            // Dipotong di spasi yang paling dekat ke tengah.
+            val potong = pesan.indices.filter { pesan[it] == ' ' }.minByOrNull { abs(it - pesan.length / 2) }
+            if (potong != null) baris = listOf(pesan.take(potong), pesan.drop(potong + 1))
+        }
+        val lebar = minOf(baris.maxOf { lukis.tulisan.measureText(it) } + 22 * dp, ruang)
+        val kanan = minOf((lebarLayar + lebar) / 2, batas)
+        pil.set(kanan - lebar, adu.bottom + 36 * dp, kanan, adu.bottom + (43 + 16 * baris.size) * dp)
         lukis.cat.color = Color.argb((190 * pekat).toInt(), 20, 14, 10)
         c.drawRoundRect(pil, 11 * dp, 11 * dp, lukis.cat)
         val warna = Color.argb((255 * pekat).toInt(), 246, 238, 220)
-        tulis(c, pesan, pil.centerX(), pil.centerY() + 4 * dp, 12f, warna, Paint.Align.CENTER, lebar - 16 * dp)
+        for ((i, isi) in baris.withIndex()) {
+            tulis(c, isi, pil.centerX(), pil.top + (15.5f + 16 * i) * dp, 12f, warna, Paint.Align.CENTER, lebar - 16 * dp)
+        }
+        return pil.bottom
     }
 
     /**
