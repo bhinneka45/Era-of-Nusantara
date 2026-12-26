@@ -26,7 +26,7 @@ class AntarmukaTest {
         val awal = p.kekuatan(PEMAIN)
         assertTrue(awal > 0)
         val lawan = p.kekuatan(MUSUH)
-        p.tambahPasukan(true, 5)
+        p.tambahPasukan(JenisUnit.PRAJURIT, 5)
         // Prajurit zaman pertama: (60 nyawa + 8 daya x 5) / 5 = 20.
         assertEquals(awal + 100, p.kekuatan(PEMAIN))
         assertEquals(lawan, p.kekuatan(MUSUH))

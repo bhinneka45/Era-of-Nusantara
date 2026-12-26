@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import id.aon.inti.JenisUnit
 import id.aon.inti.Pembaruan
 import id.aon.inti.Permainan
 import java.io.FileNotFoundException
@@ -101,16 +102,14 @@ class Pengaturan(
                 setOnCheckedChangeListener { _, v -> ubah(v) }
             },
         )
-        fun tambah(teks: String, prajurit: Boolean) = panel.tombol(teks, wadah = wadah) {
-            val n = p.tambahPasukan(prajurit, 5)
-            val apa = if (prajurit) "prajurit" else "warga"
-            val pesan = if (n > 0) "+$n $apa (total ${p.penduduknya} unit)" else "Sudah maksimum"
+        fun tambah(jenis: JenisUnit, banyak: Int) = panel.tombol("Tambah $banyak ${jenis.nama}", wadah = wadah) {
+            val n = p.tambahPasukan(jenis, banyak)
+            val pesan = if (n > 0) "+$n ${jenis.nama} (penduduk ${p.penduduknya})" else "Sudah maksimum"
             Toast.makeText(layar, pesan, Toast.LENGTH_SHORT).show()
         }
         saklar("Sumber daya tak terbatas", p.sumberTakTerbatas) { p.sumberTakTerbatas = it }
         saklar("Bangun gratis", p.bangunGratis) { p.bangunGratis = it }
-        tambah("Tambah 5 warga", false)
-        tambah("Tambah 5 prajurit", true)
+        for (j in JenisUnit.values()) tambah(j, if (j == JenisUnit.GAJAH) 2 else 5)
     }
 
     private fun tombol(teks: String, aksi: () -> Unit) {

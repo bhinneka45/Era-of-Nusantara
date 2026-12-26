@@ -68,7 +68,7 @@ internal class Komputer(private val permainan: Permainan) {
             alihkanPekerja()
             pekerjakan()
         }
-        if (!menabung()) latih()
+        if (!menabung() && !tempa()) latih()
         serbu()
     }
 
@@ -95,6 +95,9 @@ internal class Komputer(private val permainan: Permainan) {
             // Kayu menumpuk sedangkan makanan kurang: kayunya dijadikan sawah.
             berdiri(JenisBangunan.SAWAH) < tingkat.sawah && s.stok[Sumber.KAYU.ordinal] >= KAYU_LEBIH &&
                 s.stok[Sumber.MAKANAN.ordinal] < MAKANAN_CUKUP -> JenisBangunan.SAWAH
+            tingkat.membela && s.zaman >= JenisBangunan.BENGKEL.zaman && permainan.waktu >= tingkat.seranganPertama &&
+                berdiri(JenisBangunan.BENGKEL) == 0 && s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.BENGKEL.kayu &&
+                s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BENGKEL.batu -> JenisBangunan.BENGKEL
             // Sesudah gelombang pertama siap, supaya istana tidak memperlambat serangan awal.
             s.zaman != Zaman.WANUA && permainan.waktu >= tingkat.seranganPertama && berdiri(JenisBangunan.ISTANA) == 0 &&
                 s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.ISTANA.kayu &&
@@ -144,13 +147,13 @@ internal class Komputer(private val permainan: Permainan) {
         }
     }
 
-    private fun lebih(j: Sumber) = j != Sumber.MAKANAN && s.stok[j.ordinal] >= STOK_LEBIH
+    private fun lebih(j: Sumber) = s.stok[j.ordinal] >= if (j == Sumber.MAKANAN) MAKANAN_LEBIH else STOK_LEBIH
 
     /** Persediaan yang sudah berlebih: seorang pekerjanya dipindahkan ke yang lebih perlu. */
     private fun alihkanPekerja() {
         for (j in Sumber.values()) {
             if (!lebih(j)) continue
-            val w = s.unit.firstOrNull { it.tugas == j && it.muatan == 0 && it.incaran == null } ?: continue
+            val w = s.unit.firstOrNull { it.tugas == j && it.ladang == null && it.muatan == 0 && it.incaran == null } ?: continue
             for (tujuan in Sumber.values().filter { !lebih(it) }.sortedBy { t ->
                 (s.unit.count { it.tugas == t && it.ladang == null } + 1f) / butuh(t)
             }) {
@@ -160,13 +163,21 @@ internal class Komputer(private val permainan: Permainan) {
         }
     }
 
+    private fun perluBengkel() = tingkat.membela && s.zaman >= JenisBangunan.BENGKEL.zaman && berdiri(JenisBangunan.BENGKEL) == 0
+
     private fun perluIstana() = s.zaman != Zaman.WANUA && berdiri(JenisBangunan.ISTANA) == 0
 
     private fun butuh(j: Sumber) = when (j) {
         Sumber.MAKANAN -> if (berdiri(JenisBangunan.KEBUN) < tingkat.kebun || s.stok[j.ordinal] < MAKANAN_CUKUP) 3f else 1f
         Sumber.KAYU -> 3f
-        Sumber.EMAS -> 2f
-        Sumber.BATU -> if (perluIstana() && s.stok[j.ordinal] < JenisBangunan.ISTANA.batu) 2f else if (berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[Sumber.BATU.ordinal] < 50) 2f else 0.3f
+        // Lumbung penuh tetapi emas seret: tambah penambang, sebab semua satuan tempur perlu emas.
+        Sumber.EMAS -> if (s.stok[Sumber.MAKANAN.ordinal] >= STOK_LEBIH && s.stok[j.ordinal] < EMAS_CUKUP) 5f else if (s.zaman == Zaman.WANUA) 2f else 3f
+        Sumber.BATU -> when {
+            perluIstana() && s.stok[j.ordinal] < JenisBangunan.ISTANA.batu -> 2f
+            berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[j.ordinal] < 50 -> 2f
+            perluBengkel() && s.stok[j.ordinal] < JenisBangunan.BENGKEL.batu -> 2f
+            else -> 0.3f
+        }
     }
 
     /**
@@ -189,7 +200,44 @@ internal class Komputer(private val permainan: Permainan) {
         val kurangPrajurit = jumlahWarga >= WARGA_CUKUP && s.unit.count { it.prajurit } < besarGelombang &&
             s.gedung.any { it.jenis == JenisBangunan.BARAK && it.selesai && !it.runtuh }
         if (!kurangPrajurit && jumlahWarga < tingkat.warga && s.candi.antrean == 0) permainan.latih(s.candi)
-        for (b in s.gedung) if (b.jenis == JenisBangunan.BARAK && b.antrean < 2) permainan.latih(b)
+        for (b in s.gedung) if (b.jenis == JenisBangunan.BARAK && b.antrean < 2) {
+            // Selagi pasukannya sedikit, apa pun yang terbeli; sesudah itu sabar menunggu yang paling diperlukan.
+            val cukup = s.unit.count { it.prajurit } >= PENJAGA_SAAT_MENABUNG
+            urutanSatuan().firstOrNull {
+                if (cukup) s.terisi + it.unit.tempat <= s.kapasitas else permainan.alasanTidakBisaLatih(b, it) == null
+            }?.let { permainan.latih(b, it) }
+        }
+    }
+
+    /**
+     * Satuan yang paling kurang dibanding susunan pasukan yang diinginkan, didahulukan. Tingkat yang
+     * mengimbangi memperbanyak satuan yang unggul atas pasukan pemain.
+     */
+    private fun urutanSatuan(): List<Latihan> {
+        val lawan = if (tingkat.imbangi) prajuritPemain() else emptyList()
+        fun bobot(l: Latihan): Float {
+            val dasar = when (l) {
+                Latihan.PRAJURIT -> 3f
+                Latihan.GAJAH -> if (tingkat.membela) 1f else 0f
+                else -> if (tingkat.membela) 2f else 1f
+            }
+            return dasar + if (lawan.isEmpty()) 0f else 6f * lawan.count { l.unit.unggul(it.jenis) > 1f } / lawan.size
+        }
+        fun punya(l: Latihan) = s.unit.count { it.jenis == l.unit } + s.gedung.sumOf { b -> b.daftarLatih.count { it == l } }
+        return Latihan.values().filter { it.tempat == JenisBangunan.BARAK && s.zaman >= it.zaman && bobot(it) > 0f }
+            .sortedBy { (punya(it) + 1) / bobot(it) }
+    }
+
+    /**
+     * Menempa di bengkel. true = latihan ditahan dulu supaya emasnya terkumpul, hanya bila
+     * pasukannya sudah banyak dan kotanya tidak sedang diserang.
+     */
+    private fun tempa(): Boolean {
+        if (!tingkat.membela || s.tempa != null || !s.berbengkel) return false
+        val ilmu = Ilmu.values().filter { s.ilmu[it.ordinal] < Ilmu.TINGKAT_MAKS && s.zaman >= it.zaman(s.ilmu[it.ordinal] + 1) }
+            .sortedBy { s.ilmu[it.ordinal] }
+        if (ilmu.any { permainan.tempa(s, it) }) return false
+        return ilmu.any { it != Ilmu.PERKAKAS } && s.terancam <= 0f && s.unit.count { it.prajurit } >= PASUKAN_SAAT_MENEMPA
     }
 
     private fun prajuritPemain() = permainan.pihak[PEMAIN].unit.filter { it.prajurit && it.nyawa > 0 }
@@ -273,11 +321,14 @@ internal class Komputer(private val permainan: Permainan) {
 
     companion object {
         const val PENJAGA_SAAT_MENABUNG = 6
+        const val PASUKAN_SAAT_MENEMPA = 12
         const val WARGA_CUKUP = 12
         /** Persediaan sebanyak ini tidak perlu ditambah lagi. */
         const val STOK_LEBIH = 400
         const val KAYU_LEBIH = 150
         const val MAKANAN_CUKUP = 150
+        const val MAKANAN_LEBIH = 800
+        const val EMAS_CUKUP = 250
         const val SERBUAN_KECIL = 4
         const val JARI_BELA = 12f
         const val JARI_HITUNG = 6f

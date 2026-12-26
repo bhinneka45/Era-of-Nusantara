@@ -27,8 +27,11 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 - **Jalan, Jembatan & Sumur** — Pegawai tukang menyambung jalan sampai ke depan pintu tiap bangunan, membuat jembatan kayu yang melengkung mengikuti jalannya, menggali sumur, dan membongkar ruas lama yang tidak dipakai. Orang berjalan lebih cepat di jalan.
 - **Siang & Malam** — Siang 2,5 menit dan malam 1,5 menit: obor menyala, warga pulang tidur atau meronda. Perempuan dan anak-anak punya kegiatan sendiri, dan anak yang tumbuh dewasa menjadi warga baru.
 - **Pengatur Kecepatan** — Jeda, 1×, 2×, dan 3×, lengkap dengan jam di dalam gim dan lama bermain.
+- **Pasukan yang Saling Mengalahkan** — Prajurit bertombak unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit, dan gajah perang menerjang kerumunan serta bangunan. Bengkel menempa bilah, perisai, dan perkakas.
+- **Pangkat & Pemulihan** — Satuan yang mengalahkan 3 lawan bersenjata menjadi *Hulubalang* dan 7 lawan menjadi *Senapati*: lebih kuat dan bertanda emas. Pasukan yang terluka pulih perlahan di dekat candi atau istana.
+- **Kendali Pasukan** — Tiga regu, titik kumpul, tombol warga menganggur, dan serang sambil jalan.
 - **Pembangunan & Pertempuran** — Pembangunan tampil dalam 3 tahap; pertempuran mendukung pilihan satuan, blok banyak unit, animasi tempur mulus, unit gugur, dan peringatan serangan.
-- **Tiga Zaman** — Penelitian di Candi (*Wanua* → *Kedatuan* → *Kemaharajaan*) untuk mempercepat kerja warga sekaligus meningkatkan nyawa dan daya serang unit.
+- **Tiga Zaman** — Penelitian di Candi (*Wanua* → *Kedatuan* → *Kemaharajaan*) untuk mempercepat kerja warga, meningkatkan nyawa dan daya serang unit, serta membuka satuan dan bangunan baru.
 - **Audio & Musik Asli per Kerajaan** — Efek suara dan musik latar dirakit dari rekaman berlisensi CC0, dengan tanda bunyi berbeda antara Sriwijaya dan Melayu serta slider volume musik dan efek.
 - **Simpan Otomatis & Pembaruan Dalam Gim** — Permainan tersimpan otomatis tiap 60 detik atau saat aplikasi ditinggalkan. Versi terbaru dapat diperiksa dari menu *Pengaturan*, lalu diunduh lewat browser.
 
@@ -54,13 +57,23 @@ Setiap bangunan menempati lahan `3 × 3` petak.
 | **Candi** | *(Sudah ada)* | — | 1.500 | Melatih warga (50 makanan), meneliti zaman, tempat antar hasil, +10 penduduk |
 | **Rumah** | 30 kayu | 20 detik | 150 | Menambah +5 kapasitas penduduk (maksimum 50) |
 | **Lumbung** | 60 kayu | 25 detik | 150 | Tempat tambahan untuk mengantar kayu, makanan, emas, dan batu |
-| **Barak** | 100 kayu, 50 batu | 40 detik | 250 | Melatih prajurit (60 makanan, 20 emas, 15 detik) |
+| **Barak** | 100 kayu, 50 batu | 40 detik | 250 | Melatih pasukan (lihat tabel di bawah) |
+| **Bengkel** | 120 kayu, 40 batu | 35 detik | 250 | Sejak Kedatuan. Menempa untuk seluruh kerajaan, masing-masing dua tingkat: Bilah (serangan +15%), Perisai (kerusakan −12%), Perkakas (kerja +10%) |
 | **Istana** | 200 kayu, 100 batu | 60 detik | 800 | Kerja +5/10/15% dan penduduk +3/6/9 menurut zaman; 2/4/6 pegawai dan 1/2/3 tukang (hanya satu istana) |
 | **Kebun** | 40 kayu | 15 detik | 100 | 200 makanan/isi, laju 1×, berpagar & berpintu (isi ulang gratis 20 detik) |
 | **Sawah** | 70 kayu | 25 detik | 100 | 350 makanan/isi, laju 1,4× (isi ulang gratis 25 detik) |
 | **Kandang Kerbau** | 100 kayu, 20 batu | 30 detik | 150 | 750 makanan/isi, laju 1,8×, kerbau bergerak & bersuara lenguhan (isi ulang 30 detik) |
 | **Kandang Ayam** | 50 kayu | 20 detik | 100 | 300 makanan/isi, laju 1,2×, ayam bergerak & berkokok (isi ulang 20 detik) |
 | **Kandang Domba** | 80 kayu, 10 batu | 25 detik | 120 | 540 makanan/isi, laju 1,5×, domba bergerak & mengembik (isi ulang 25 detik) |
+
+### Pasukan
+
+| Satuan | Sejak | Biaya | Lama | Nyawa / Daya di Wanua (tambahan tiap zaman) | Unggul atas | Kalah oleh |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Prajurit** | Wanua | 60 makanan, 20 emas | 15 detik | 60 / 8 (+20 / +3) | Pemanah, Gajah perang | Pendekar |
+| **Pemanah** | Kedatuan | 60 kayu, 25 emas | 15 detik | 40 / 8 (+12 / +2), jangkauan 5 petak | Pendekar | Prajurit, Gajah perang |
+| **Pendekar** | Kedatuan | 60 makanan, 25 emas | 15 detik | 50 / 9 (+18 / +3), berjalan 20% lebih cepat | Prajurit | Pemanah, Gajah perang |
+| **Gajah perang** | Kemaharajaan | 160 makanan, 90 emas | 35 detik | 210 / 17 (+55 / +4), 3× terhadap bangunan, memakan 2 tempat tinggal | Pemanah, Pendekar | Prajurit |
 
 ---
 
@@ -69,11 +82,11 @@ Setiap bangunan menempati lahan `3 × 3` petak.
 ### Perkembangan Zaman
 Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh unit:
 
-| Zaman | Biaya Penelitian | Lama | Laju Kerja | Nyawa / Daya Warga | Nyawa / Daya Prajurit |
-| --- | --- | --- | --- | --- | --- |
-| **Wanua** | *(Awal)* | — | 1,0× | 25 / 2 | 60 / 8 |
-| **Kedatuan** | 300 makanan, 100 emas | 40 detik | 1,2× | 30 / 3 | 80 / 11 |
-| **Kemaharajaan** | 600 makanan, 300 emas | 60 detik | 1,4× | 35 / 4 | 100 / 14 |
+| Zaman | Biaya Penelitian | Lama | Laju Kerja | Nyawa / Daya Warga | Nyawa / Daya Prajurit | Yang Terbuka |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Wanua** | *(Awal)* | — | 1,0× | 25 / 2 | 60 / 8 | Prajurit |
+| **Kedatuan** | 300 makanan, 100 emas | 40 detik | 1,2× | 30 / 3 | 80 / 11 | Pemanah, Pendekar, Bengkel (tempaan tingkat 1) |
+| **Kemaharajaan** | 600 makanan, 300 emas | 60 detik | 1,4× | 35 / 4 | 100 / 14 | Gajah perang, tempaan tingkat 2 |
 
 ### Tingkat Kesulitan Lawan AI
 
@@ -83,8 +96,8 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
 | --- | --- | --- | --- | --- | --- |
 | **Sandbox** | *(tanpa lawan)* | — | — | — | — |
 | **Mudah** | Menit ke-12 | 3 → 6 prajurit | 9 | — | 2,0 detik |
-| **Sedang** | Menit ke-7 | 5 → 12 prajurit | 12 | Membela kotanya | 1,5 detik |
-| **Sulit** | Menit ke-5,5 | 5 → 18 prajurit | 18 | + mengimbangi jumlah pasukan pemain | 0,5 detik |
+| **Sedang** | Menit ke-7 | 5 → 12 prajurit | 12 | Membela kotanya, memakai bengkel | 1,5 detik |
+| **Sulit** | Menit ke-5,5 | 5 → 18 prajurit | 18 | + mengimbangi jumlah dan jenis pasukan pemain | 0,5 detik |
 | **Sangat Sulit** | Menit ke-4 | 6 → 24 prajurit | 20 | + menyerbu candi, menyerang saat lengah, mundur saat kalah jumlah | 0,25 detik |
 
 ---
@@ -104,9 +117,12 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
 
 ## Kontrol Singkat
 
-- **Ketuk unit** — Memilih satu warga atau prajurit.
+- **Ketuk unit** — Memilih satu warga atau prajurit; ketuk dua kali untuk memilih semua yang sejenis di layar.
 - **Tahan lalu seret** *(atau tombol **Blok**)* — Memilih banyak unit sekaligus.
-- **Ketuk tanah / seret ke tujuan** — Memerintahkan unit berjalan.
+- **Tombol Warga / Pasukan** — Memilih semua warga atau semua pasukan.
+- **Tombol 1, 2, 3 di tepi kanan** — Regu: tahan untuk menyimpan pilihan, ketuk untuk memilih, ketuk dua kali untuk melihat ke sana. Tombol di atasnya melompat ke warga yang menganggur.
+- **Ketuk tanah / seret ke tujuan** — Memerintahkan unit berjalan. Pasukan melawan musuh yang ditemui di jalan; yang diperintah saat sedang bertempur akan mundur.
+- **Kumpul** *(di kartu candi atau barak)* — Menentukan tempat berkumpul bagi yang baru dilatih. Warga yang dikumpulkan di pohon atau tambang langsung bekerja.
 - **Ketuk pohon, semak, tambang, atau ladang** — Memerintahkan warga mengumpulkan hasil atau menggarap ladang.
 - **Ketuk unit/bangunan lawan** — Memerintahkan pasukan menyerang.
 - **Dua jari** — Geser peta dan cubit untuk zoom.
@@ -119,7 +135,7 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
 
 ```text
 Era-of-Nusantara/
-├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 140 uji unit
+├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 158 uji unit
 ├── app/                     # Aplikasi Android (tampilan isometrik, sentuhan, suara, pembaruan)
 │   └── src/main/assets/     # Sprite PNG (2×), suara OGG, logo, dan catatan_rilis.txt
 ├── situs/                   # Website statis resmi (diterbitkan otomatis ke GitHub Pages)
@@ -168,5 +184,5 @@ Repositori ini adalah pengembangan mandiri (fork) dari [`bhinneka45/Era-of-Nusan
 ## Kredit & Lisensi Aset
 
 - **Sprite & Logo:** Dibuat prosedural di repositori ini (`tools/buat_gambar.py`, `tools/buat_logo.py`). Tekstur dasar rumput memakai `Grass 5.png` (LuminousDragonGames, CC0).
-- **Audio & Musik:** Dirakit melalui `tools/buat_suara.py` dari sumber berlisensi **CC0 1.0** (Versilian Studios VCSL, Kenney & kontributor di CC0-Public-Domain-Sounds, dan DJ WoodZ Animal-Sounds). Rincian lengkap tersedia di [`ASET.md`](ASET.md).
+- **Audio & Musik:** Dirakit melalui `tools/buat_suara.py` dari sumber berlisensi **CC0 1.0** (Versilian Studios VCSL, Kenney & kontributor di CC0-Public-Domain-Sounds, dan DJ WoodZ Animal-Sounds); bunyi panah dibuat sendiri. Rincian lengkap tersedia di [`ASET.md`](ASET.md).
 - **Kunci APK:** build `main` memakai kunci rilis rahasia dari GitHub Secrets; `app/uji.keystore` (sandi `android`) hanya untuk build pengujian.
