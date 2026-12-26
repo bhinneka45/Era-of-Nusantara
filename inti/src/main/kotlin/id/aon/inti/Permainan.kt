@@ -97,6 +97,9 @@ class Bangunan(
     internal var sisaPerbaikan = 0f
     var antrean = 0
         internal set
+    /** Petak titik kumpul prajurit baru dari barak ini; -1 bila tidak diatur. */
+    var titikKumpul = -1
+        internal set
     /** Sisa makanan di ladang. */
     var isi = jenis.isi
         internal set
@@ -566,6 +569,19 @@ class Permainan(
 
     fun batalPilih() { warga.forEach { it.terpilih = false } }
 
+    /** Pilih semua prajurit, atau semua warga biasa, yang juga memenuhi [syarat]. */
+    fun pilihJenis(prajurit: Boolean, syarat: (Warga) -> Boolean = { true }) =
+        pilihYang { it.prajurit == prajurit && syarat(it) }
+
+    /** Atur titik kumpul barak sendiri. false bila petaknya tidak bisa ditempati. */
+    fun aturTitikKumpul(b: Bangunan, x: Int, y: Int): Boolean {
+        if (b.pihak != PEMAIN || b.jenis != JenisBangunan.BARAK || b.runtuh || !peta.bisaDilalui(x, y)) return false
+        b.titikKumpul = y * peta.lebar + x
+        return true
+    }
+
+    fun hapusTitikKumpul(b: Bangunan) { b.titikKumpul = -1 }
+
     /** Pilih semua warga di dalam kotak; urutan sudut bebas. */
     fun pilihKotak(x1: Float, y1: Float, x2: Float, y2: Float) {
         warga.forEach { it.terpilih = !it.pegawai && it.x in minOf(x1, x2)..maxOf(x1, x2) && it.y in minOf(y1, y2)..maxOf(y1, y2) }
@@ -997,11 +1013,19 @@ class Permainan(
             val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l == Latihan.PRAJURIT, s.nomor)
             w.baru = s.nomor == PEMAIN && !w.prajurit
             s.unit.add(w)
-            if (!w.prajurit) kumpulDiAlun(w)
+            if (!w.prajurit) kumpulDiAlun(w) else if (b.titikKumpul >= 0) keTitikKumpul(w, b.titikKumpul)
             b.antrean--
             b.lamaLatih = 0f
             catat(Bunyi.UNIT_JADI, b.x.toFloat(), b.y.toFloat(), s.nomor)
         }
+    }
+
+    /** Prajurit baru berjalan ke titik kumpul baraknya, ke petak di sekitarnya yang belum ditempati. */
+    private fun keTitikKumpul(w: Warga, titik: Int) {
+        val dipakai = pihak[w.pihak].unit.filter { it !== w }
+            .mapTo(HashSet()) { o -> o.jalur.lastOrNull()?.let { it.second.toInt() * peta.lebar + it.first.toInt() } ?: petak(o) }
+        val tujuan = pencari.tujuanSekitar(titik % peta.lebar, titik / peta.lebar, pencari.nomorDaratan(petak(w)), dipakai.size + 1)
+        tujuan.firstOrNull { it !in dipakai }?.let { tuju(w, it) }
     }
 
     /** Warga baru berjalan ke petak alun-alun yang belum ditempati; tengah dan sudutnya untuk hiasan. */
@@ -2096,6 +2120,7 @@ class Permainan(
         for (s in pihak) tulis(s.nomor * 100 + s.unit.count { it.pegawai && !it.tukang }, TANDA_PEGAWAI)
         for (s in pihak) tulis(s.nomor * 100 + s.unit.count { it.tukang }, TANDA_TUKANG)
         for (u in kota.sumur) tulis((u.y * peta.lebar + u.x) * 10 + u.pihak, TANDA_SUMUR)
+        for ((i, b) in saya.gedung.withIndex()) if (b.titikKumpul >= 0) tulis(b.titikKumpul, TANDA_KUMPUL - i)
         return data.toFloatArray()
     }
 
@@ -2171,6 +2196,10 @@ class Permainan(
         while (i + 1 < data.size) {
             val p = angka()
             val v = baca()
+            if (v <= TANDA_KUMPUL) {
+                saya.gedung.getOrNull((TANDA_KUMPUL - v).toInt())?.titikKumpul = p
+                continue
+            }
             when (v) {
                 TANDA_JALAN -> jalanSimpanan.add(p)
                 TANDA_PEGAWAI -> pegawaiSimpanan.add(p)
@@ -2272,6 +2301,8 @@ class Permainan(
         private const val TANDA_PEGAWAI = -2f
         private const val TANDA_SUMUR = -3f
         private const val TANDA_TUKANG = -4f
+        /** Titik kumpul barak: nilainya TANDA_KUMPUL dikurangi nomor bangunan pemain. */
+        private const val TANDA_KUMPUL = -1000f
         const val DETIK_PETANG = 15f
         /** Bangunan sejauh ini dari candi dijaga, dan lawan sedekat ini darinya dihadang. */
         const val JARI_WILAYAH = 12f
