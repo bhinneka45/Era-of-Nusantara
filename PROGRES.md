@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: desain ulang alun-alun (permintaan pemilik 2026-12-26 22:30)
-**Cabang:** `alun-alun`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
+**Cabang:** `alun-alun`, sejak 22:35 diambil alih `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [ ] Alun-alun tampak sebagai lapangan sungguhan: lantai, tepian, jalan masuk, gapura, umbul-umbul, berbeda tiap zaman
 
 ## Di `main` (PR #35, build-143): lapangan candi dan alun-alun (permintaan pemilik 2026-12-26 22:10)

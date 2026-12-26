@@ -116,4 +116,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Jembatan lengkung tersambung; tukang menata ulang jalan tanpa jalan dobel; jalan sampai depan pintu bangunan | Di `main` (PR #35, build-143) |
 | 2026-12-26 | Semua build di workflow memakai kunci rilis supaya mudah dites | Di `main` (PR #35, build-143) |
 | 2026-12-26 | Lapangan tanpa pohon di sekitar candi; alun-alun tempat berkumpul warga baru, berhias menurut zaman, obor kecil | Di `main` (PR #35, build-143) |
-| 2026-12-26 | Alun-alun terlalu polos, desain ulang agar terasa seperti lapangan | Dikerjakan di `alun-alun` |
+| 2026-12-26 | Alun-alun terlalu polos, desain ulang agar terasa seperti lapangan | Dikerjakan di `alun-alun` (sesi 01Hj): sesuaikan dengan zaman, atur dekorasi, fungsi tetap |
