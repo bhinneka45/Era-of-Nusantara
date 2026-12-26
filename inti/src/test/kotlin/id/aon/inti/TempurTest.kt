@@ -105,4 +105,15 @@ class TempurTest {
         assertEquals(p.bangunanMusuh.map { it.nyawa }, q.bangunanMusuh.map { it.nyawa })
         assertEquals(p.warga.map { it.incaranGedung?.gambar }, q.warga.map { it.incaranGedung?.gambar })
     }
+
+    @Test fun lawanYangTidurTidakBisaDiserang() {
+        val p = Permainan(Sumatera.buat())
+        val lawan = p.musuh.first()
+        p.pilihSemua()
+        lawan.tidur = true
+        assertEquals(0, p.serang(lawan))
+        assertTrue(p.warga.none { it.incaran != null })
+        lawan.tidur = false
+        assertTrue(p.serang(lawan) > 0)
+    }
 }

@@ -938,7 +938,7 @@ class Permainan(
 
     /** Suruh warga terpilih menyerang unit lawan. Mengembalikan jumlah yang berangkat. */
     fun serang(sasaran: Warga): Int =
-        if (sasaran.pihak == PEMAIN) 0 else suruhSerang(saya.unit.filter { it.terpilih }, sasaran, null)
+        if (sasaran.pihak == PEMAIN || sasaran.tidur) 0 else suruhSerang(saya.unit.filter { it.terpilih }, sasaran, null)
 
     /** Suruh warga terpilih menyerang bangunan lawan. */
     fun serang(sasaran: Bangunan): Int =

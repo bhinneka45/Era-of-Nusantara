@@ -452,7 +452,7 @@ class TampilanWilayah(
     }
 
     private fun musuhDi(x: Float, y: Float): Warga? =
-        permainan.musuh
+        permainan.musuh.filter { !it.tidur } // yang tidur di rumah tidak tampak
             .minByOrNull { hypot(layarX(it) - x, badanY(it) - y) }
             ?.takeIf { hypot(layarX(it) - x, badanY(it) - y) < 24 * dp }
 

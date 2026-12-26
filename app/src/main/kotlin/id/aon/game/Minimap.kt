@@ -97,6 +97,7 @@ class Minimap(private val permainan: Permainan, private val dp: Float, private v
             c.drawRect(px - s, py - s, px + s, py + s, cat)
         }
         for (daftar in arrayOf(permainan.warga, permainan.musuh)) for (w in daftar) {
+            if (w.tidur) continue
             cat.color = if (w.pihak == PEMAIN) Color.WHITE else Color.rgb(255, 90, 70)
             c.drawCircle(x(w.x, w.y), y(w.x, w.y), 1.5f * dp, cat)
         }
