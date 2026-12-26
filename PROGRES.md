@@ -10,6 +10,8 @@ Terakhir diperbarui: 2026-12-26
 - [ ] 4. Jalan tidak lagi muncul sendiri: dibuat pegawai istana
 - [ ] 5. Jembatan dibuat pegawai istana bila jalan terputus sungai
 
+Tambahan pemilik 2026-12-26 12:37, dikerjakan bersama tahap 4: pengganti pegawai gugur tiap 60 detik; pajak sedikit lebih kecil; pegawai sedikit lebih lemah dari prajurit; pegawai memperbaiki bangunan sendiri.
+
 ## Di `main` (PR #33): kunci rilis dan pembaruan lewat browser (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan ke `main`.
 - [x] Kunci rilis rahasia (dikirim ke pemilik, tidak masuk repositori); workflow memakainya dari GitHub Secrets
