@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
-**Cabang:** `istana`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan.
+**Cabang:** `istana`, diambil alih `session_01HjhGdTpkzErcG5YYHCnT59` atas konfirmasi pemilik (2026-12-26 11:51); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [ ] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
 - [ ] 2. Gedung istana (dibangun warga, khas tiap kerajaan, berubah tiap zaman, memberi buff, juga untuk lawan)
 - [ ] 3. Pegawai istana (jumlah naik tiap zaman): menarik pajak, menyalakan obor, patroli siang dan malam di sekitar bangunan dekat candi, ikut bertahan. Warga langsung pulang saat malam
@@ -25,7 +25,7 @@ Terakhir diperbarui: 2026-12-26
 - [x] Tombol Beta dan Stabil menuju berkas APK
 
 ## Sedang dikerjakan: tulisan saat anak dewasa (permintaan pemilik 2026-12-25 22:40)
-**Cabang:** `kabar-dewasa`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
+**Cabang:** `kabar-dewasa`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Ditunda (pemilik memberi tugas baru 2026-12-26).
 - [ ] Tulisan di layar saat ada anak menjadi dewasa, seperti peringatan diserang
 
 Pemilik 2026-12-25: lag zoom out dilewati dulu (sudah cukup nyaman); jembatan dan kapal nanti.
