@@ -98,15 +98,18 @@ enum class Pangkat(val nama: String, val perlu: Int, val bonus: Float) {
     }
 }
 
-/** Anak panah yang sedang terbang ke [sasaran] atau [gedung]; lukanya terjadi saat tiba. */
+/** Anak panah yang sedang terbang ke [sasaran] atau [gedung]; lukanya terjadi saat tiba. [menara] = dilepas dari menara. */
 class Panah internal constructor(
-    val x0: Float, val y0: Float, internal val penyerang: Warga,
+    val x0: Float, val y0: Float, internal val penyerang: Warga?,
     internal val sasaran: Warga?, internal val gedung: Bangunan?,
     var x1: Float, var y1: Float,
+    val menara: Bangunan? = null,
 ) {
     var terbang = 0f
         internal set
     internal var lama = 0.1f
+    /** Panah beruntun dari menara menunggu gilirannya. */
+    val dilepas get() = terbang >= 0f
     /** 0 (dilepas) sampai 1 (tiba). */
     val fase get() = (terbang / lama).coerceIn(0f, 1f)
 }

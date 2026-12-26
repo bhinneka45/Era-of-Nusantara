@@ -62,6 +62,7 @@ internal class Kota(private val peta: Peta, private val pencari: Array<Jalur>) {
     /** Petak jaringan jalan yang direncanakan tiap pihak. */
     private val rencana = HashMap<Int, Set<Int>>()
     private val keadaan = HashMap<Int, List<Pair<Bangunan, Boolean>>>()
+    private val banyakGedung = HashMap<Int, Int>()
     val sumur = ArrayList<Sumur>()
     /** Banyak petak jalan saat obor dan sumur terakhir ditata. */
     private var jalanDitata = -1
@@ -69,7 +70,7 @@ internal class Kota(private val peta: Peta, private val pencari: Array<Jalur>) {
     fun majukan(pihak: List<Pihak>, detik: Float, malam: Boolean, petang: Boolean) {
         periksa(pihak)
         for (s in pihak) aturPenghuni(s)
-        for (i in insan) hidup(pihak[i.pihak], i, detik, malam)
+        for (i in insan) hidup(pihak[i.pihak], i, detik, malam || pihak[i.pihak].berlindung)
         if (jalan.size != jalanDitata) tata(pihak)
         if (!petang) for (o in obor) { o.nyala = false; o.dipesan = false }
     }
@@ -116,6 +117,13 @@ internal class Kota(private val peta: Peta, private val pencari: Array<Jalur>) {
         if (!malam && i.tidur) { i.tidur = false; i.rehat = acak.nextFloat() * 3 }
         if (malam) { i.niat = null; i.membawaAir = false }
         if (i.tidur) return
+        // Petaknya baru saja ditutup pagar: melangkah keluar.
+        if (i.jalur.isEmpty() && pencari[i.pihak].nomorDaratan(petakDi(i.x, i.y)) < 0) {
+            val x = floor(i.x).toInt()
+            val y = floor(i.y).toInt()
+            (-1..1).flatMap { dy -> (-1..1).map { dx -> x + dx to y + dy } }.firstOrNull { (a, b) -> peta.bisaDilalui(a, b, i.pihak) }
+                ?.let { (a, b) -> i.jalur.add(a + 0.5f to b + 0.5f) }
+        }
         // Jalan baru sampai di tempat cucian: pindah.
         if (i.kegiatan == Kegiatan.MENCUCI && petakDi(i.x, i.y) in jalan) {
             i.kegiatan = Kegiatan.DIAM
@@ -230,21 +238,30 @@ internal class Kota(private val peta: Peta, private val pencari: Array<Jalur>) {
      */
     private fun periksa(pihak: List<Pihak>) {
         val berubah = pihak.filter { s ->
-            val kini = s.gedung.filter { !it.runtuh }.map { it to it.selesai }
-            (kini != keadaan[s.nomor]).also { if (it) keadaan[s.nomor] = kini }
+            // Pagar dan menara hanya berpengaruh bila menimpa jalan yang direncanakan; gerbang boleh dilalui jalan.
+            val kini = s.gedung.filter { !it.runtuh && (!it.jenis.pertahanan || it.jenis.gerbang) }.map { it to it.selesai }
+            val dinding = s.gedung.size
+            val tertimpa = banyakGedung[s.nomor] != dinding && rencana[s.nomor].orEmpty().any(::tertimpa)
+            if (banyakGedung.put(s.nomor, dinding) != dinding) jalanDitata = -1
+            (kini != keadaan[s.nomor] || tertimpa).also { if (it) keadaan[s.nomor] = kini }
         }
         if (berubah.isEmpty()) return
         for (s in pihak) {
             // Rencana pihak lain ikut disusun ulang hanya bila tertimpa bangunan baru.
-            if (s !in berubah && rencana[s.nomor].orEmpty().none { peta.adaBangunan(it % peta.lebar, it / peta.lebar) }) continue
+            if (s !in berubah && rencana[s.nomor].orEmpty().none(::tertimpa)) continue
             jalanDitata = -1
-            val tertimpa = jalan.filter { peta.adaBangunan(it % peta.lebar, it / peta.lebar) }
+            val tertimpa = jalan.filter(::tertimpa)
             for (p in tertimpa) hapus(p)
             susun(s)
             // Ujung jalan di depan pintu ikut digambar ulang.
             for (u in ujungJalan(s)) peta.berubah.add(u.y * peta.lebar + u.x)
         }
     }
+
+    /** Ada bangunan di petak [p]; gerbang tidak menghalangi jalan. */
+    private fun tertimpa(p: Int) = peta.adaBangunan(p % peta.lebar, p / peta.lebar) && !peta.adaGerbang(p % peta.lebar, p / peta.lebar)
+
+    fun bisaDiaspal(p: Int) = !tertimpa(p)
 
     private fun hapus(p: Int) {
         jalan.remove(p)
@@ -272,7 +289,7 @@ internal class Kota(private val peta: Peta, private val pencari: Array<Jalur>) {
      */
     private fun susun(s: Pihak) {
         for (b in urutan[s.nomor].orEmpty()) rute.remove(b)
-        val daftar = s.gedung.filter { it.jenis != JenisBangunan.CANDI && it.selesai && !it.runtuh }
+        val daftar = s.gedung.filter { it.jenis != JenisBangunan.CANDI && !it.jenis.pertahanan && it.selesai && !it.runtuh }
             .sortedBy { hypot((it.x - s.candi.x).toFloat(), (it.y - s.candi.y).toFloat()) }
         urutan[s.nomor] = daftar
         val jaringan = HashSet<Int>()
@@ -310,7 +327,7 @@ internal class Kota(private val peta: Peta, private val pencari: Array<Jalur>) {
 
     private fun pohon(x: Int, y: Int) = peta.sumberDi(x, y) == Sumber.KAYU && peta.medan(x, y) == Medan.HUTAN
 
-    private fun bisaJalan(x: Int, y: Int) = !peta.adaBangunan(x, y) && (peta.bisaDilalui(x, y) || pohon(x, y))
+    private fun bisaJalan(x: Int, y: Int) = (!peta.adaBangunan(x, y) || peta.adaGerbang(x, y)) && (peta.bisaDilalui(x, y) || pohon(x, y))
 
     // Ruang kerja [cariRute], dipakai ulang supaya tidak tersendat saat jaringan disusun.
     private val biaya = FloatArray(peta.lebar * peta.tinggi)
@@ -465,7 +482,7 @@ internal class Kota(private val peta: Peta, private val pencari: Array<Jalur>) {
         }
         // Di depan tiap bangunan, di samping jalan masuknya.
         for (s in pihak) for (b in s.gedung) {
-            if (!b.selesai || b.runtuh) continue
+            if (!b.selesai || b.runtuh || b.jenis.pertahanan) continue
             val ujung = rute[b]?.lastOrNull() ?: pintu(b)
             val arah = listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1).sortedByDescending { (dx, dy) ->
                 if (ujung == null) 0 else (ujung % peta.lebar - b.x) * dx + (ujung / peta.lebar - b.y) * dy

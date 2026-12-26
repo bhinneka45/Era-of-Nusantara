@@ -1,7 +1,11 @@
 package id.aon.inti
 
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Tingkat kesulitan lawan. [kode] ikut tersimpan; 0 = SEDANG supaya simpanan lama tetap terbaca.
@@ -32,14 +36,16 @@ enum class Kesulitan(
     val imbangi: Boolean = false,
     /** Penyerbu langsung menuju candi, menyerang saat pemain lengah, mundur saat kalah jumlah. */
     val cerdik: Boolean = false,
+    /** Menara jaga yang dibangun sesudah gelombang pertama. */
+    val menara: Int = 0,
 ) {
     // Modal dan kecepatan kerja semua tingkat sama dengan pemain; bedanya hanya kecerdasan.
     MUDAH(1, "Mudah", 720f, 3, 6, 9, 2, 1, 1, 2f, 780f, 1500f),
-    SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 2, 1.5f, 480f, 900f, membela = true),
-    SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 3, 0.5f, 360f, 720f, membela = true, imbangi = true),
+    SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 2, 1.5f, 480f, 900f, membela = true, menara = 1),
+    SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 3, 0.5f, 360f, 720f, membela = true, imbangi = true, menara = 2),
     SANGAT_SULIT(
         3, "Sangat Sulit", 240f, 6, 24, 20, 5, 3, 4, 0.25f, 300f, 600f, tambahGelombang = 4,
-        membela = true, imbangi = true, cerdik = true,
+        membela = true, imbangi = true, cerdik = true, menara = 3,
     ),
     SANDBOX(4, "Sandbox", Float.MAX_VALUE, 0, 0, 0, 0, 0, 0, 1f, Float.MAX_VALUE, Float.MAX_VALUE, tanpaMusuh = true),
 }
@@ -50,6 +56,8 @@ enum class Kesulitan(
  */
 internal class Komputer(private val permainan: Permainan) {
     private var jeda = 0f
+    /** Kapan kentongan terakhir dipukul, dalam detik permainan. */
+    private var saatKentongan = -JEDA_KENTONGAN
     /** Prajurit yang dikumpulkan dulu sebelum menyerang; membesar tiap gelombang. */
     var besarGelombang = permainan.kesulitan.gelombangPertama
     private val tingkat get() = permainan.kesulitan
@@ -61,8 +69,9 @@ internal class Komputer(private val permainan: Permainan) {
         jeda -= detik
         if (jeda > 0f) return
         jeda = tingkat.jedaPikir
-        // Malam hari warga beristirahat: tidak diberi pekerjaan baru.
-        if (!permainan.malam) {
+        kentongan()
+        // Malam hari warga beristirahat: tidak diberi pekerjaan baru. Begitu pula selagi berlindung.
+        if (!permainan.malam && !s.berlindung) {
             dirikan()
             garapLadang()
             alihkanPekerja()
@@ -73,7 +82,7 @@ internal class Komputer(private val permainan: Permainan) {
     }
 
     private fun menganggur(w: Warga) =
-        !w.prajurit && !w.pegawai && w.tugas == null && w.proyek == null && w.incaran == null && !w.berjalan
+        !w.prajurit && !w.pegawai && !w.lindung && w.tugas == null && w.proyek == null && w.incaran == null && !w.berjalan
 
     private fun berdiri(jenis: JenisBangunan) = s.gedung.count { it.jenis == jenis && !it.runtuh }
 
@@ -102,16 +111,63 @@ internal class Komputer(private val permainan: Permainan) {
             s.zaman != Zaman.WANUA && permainan.waktu >= tingkat.seranganPertama && berdiri(JenisBangunan.ISTANA) == 0 &&
                 s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.ISTANA.kayu &&
                 s.stok[Sumber.BATU.ordinal] >= JenisBangunan.ISTANA.batu -> JenisBangunan.ISTANA
+            menaraPerlu() -> JenisBangunan.MENARA
+            // Pasukan yang pulang terluka cepat pulih.
+            tingkat.imbangi && berdiri(JenisBangunan.ISTANA) > 0 && s.zaman >= JenisBangunan.BALAI_TABIB.zaman &&
+                berdiri(JenisBangunan.BALAI_TABIB) == 0 && s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.BALAI_TABIB.kayu &&
+                s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BALAI_TABIB.batu -> JenisBangunan.BALAI_TABIB
             else -> return
         }
         // Sisakan kayu untuk barak begitu batunya cukup.
         if (s.stok[Sumber.KAYU.ordinal] < jenis.kayu || s.stok[Sumber.BATU.ordinal] < jenis.batu) return
-        val (x, y) = lahan(jenis) ?: return
+        val (x, y) = (if (jenis == JenisBangunan.MENARA) lahanMenara() else lahan(jenis)) ?: return
         permainan.suruhBangun(s, jenis, x, y, tukang(x, y))
     }
 
     private fun tukang(x: Int, y: Int) = s.unit.filter { !it.prajurit && !it.pegawai && it.incaran == null && it.ladang == null }
         .sortedBy { hypot(it.x - x, it.y - y) }.take(2)
+
+    private fun menaraPerlu() = permainan.waktu >= tingkat.seranganPertama && berdiri(JenisBangunan.MENARA) < tingkat.menara &&
+        s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.MENARA.kayu && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.MENARA.batu
+
+    /** Menara berjajar di sisi kota yang menghadap pemain, tidak di atas jalan dan tidak berdempetan. */
+    private fun lahanMenara(): Pair<Int, Int>? {
+        val lawan = permainan.pihak[PEMAIN].candi
+        val arah = atan2((lawan.y - s.candi.y).toFloat(), (lawan.x - s.candi.x).toFloat())
+        val lama = s.gedung.filter { it.jenis == JenisBangunan.MENARA && !it.runtuh }
+        // Tengah, lalu serong ke kedua sisinya.
+        for (sudut in floatArrayOf(0f, 0.9f, -0.9f, 1.8f, -1.8f)) {
+            val cx = s.candi.x + (JARAK_MENARA * cos(arah + sudut)).roundToInt()
+            val cy = s.candi.y + (JARAK_MENARA * sin(arah + sudut)).roundToInt()
+            if (lama.any { hypot((it.x - cx).toFloat(), (it.y - cy).toFloat()) < JARAK_MENARA / 2 }) continue
+            for (r in 0..3) for (dy in -r..r) for (dx in -r..r) {
+                if (maxOf(abs(dx), abs(dy)) != r || (cy + dy) * permainan.peta.lebar + cx + dx in permainan.jalanTanah) continue
+                // Sekelilingnya lapang, supaya tidak ada yang terkurung.
+                if ((-1..1).any { b -> (-1..1).any { a -> !permainan.peta.bisaDilalui(cx + dx + a, cy + dy + b, MUSUH) } }) continue
+                if (permainan.bisaBangun(JenisBangunan.MENARA, cx + dx, cy + dy)) return cx + dx to cy + dy
+            }
+        }
+        return null
+    }
+
+    /**
+     * Pasukan pemain sudah di dalam kota dan penjaganya kurang: warga berlindung sebentar. Tidak
+     * terlalu lama, supaya pekerjaannya tidak berhenti terus.
+     */
+    private fun kentongan() {
+        if (!tingkat.membela) return
+        val lama = permainan.waktu - saatKentongan
+        val penyerbu = prajuritPemain().filter { m -> s.gedung.any { !it.runtuh && !it.jenis.dinding && hypot(it.x - m.x, it.y - m.y) <= JARI_KENTONGAN } }
+        if (s.berlindung) {
+            if (penyerbu.isEmpty() || lama >= LAMA_KENTONGAN) permainan.kentongan(s, false)
+            return
+        }
+        if (penyerbu.size < PENYERBU_KENTONGAN || lama < JEDA_KENTONGAN) return
+        val penjaga = s.unit.count { w -> w.prajurit && penyerbu.any { hypot(it.x - w.x, it.y - w.y) <= JARI_BELA } }
+        if (penjaga >= penyerbu.size) return
+        saatKentongan = permainan.waktu
+        permainan.kentongan(s, true)
+    }
 
     /** Letak sah terdekat dengan candi. */
     private fun lahan(jenis: JenisBangunan): Pair<Int, Int>? {
@@ -176,6 +232,8 @@ internal class Komputer(private val permainan: Permainan) {
             perluIstana() && s.stok[j.ordinal] < JenisBangunan.ISTANA.batu -> 2f
             berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[j.ordinal] < 50 -> 2f
             perluBengkel() && s.stok[j.ordinal] < JenisBangunan.BENGKEL.batu -> 2f
+            permainan.waktu >= tingkat.seranganPertama && berdiri(JenisBangunan.MENARA) < tingkat.menara &&
+                s.stok[j.ordinal] < JenisBangunan.MENARA.batu -> 1f
             else -> 0.3f
         }
     }
@@ -271,10 +329,12 @@ internal class Komputer(private val permainan: Permainan) {
     }
 
     private fun serbuKe(w: Warga, pemain: Pihak, keCandi: Boolean) {
-        val candi = pemain.candi.takeIf { keCandi && !it.runtuh && permainan.bisaDidatangi(w, it) }
-        // Candi terhalang atau belum waktunya: robohkan yang terdekat dulu.
-        val sasaran = candi ?: pemain.gedung.filter { !it.runtuh }
-            .minByOrNull { hypot(it.x - w.x, it.y - w.y) } ?: return
+        val candi = pemain.candi.takeIf { keCandi && !it.runtuh && permainan.bisaDiserbu(w, it) }
+        // Candi tidak terjangkau atau belum waktunya: robohkan yang terdekat dulu. Pagar hanya bila menghalangi.
+        val sasaran = candi ?: pemain.gedung.filter { !it.runtuh && !it.jenis.dinding }
+            // Menara hanya muat sedikit penyerang; sisanya mencari sasaran lain.
+            .sortedBy { b -> hypot(b.x - w.x, b.y - w.y) + if (b.jenis.pertahanan) 2f * s.unit.count { it.incaranGedung === b || it.incaranAsal === b } else 0f }
+            .firstOrNull { permainan.bisaDiserbu(w, it) } ?: return
         permainan.suruhSerang(listOf(w), null, sasaran)
     }
 
@@ -316,6 +376,7 @@ internal class Komputer(private val permainan: Permainan) {
         w.menyerbu = false
         w.incaran = null
         w.incaranGedung = null
+        w.incaranAsal = null
         w.jalur.clear()
     }
 
@@ -332,5 +393,10 @@ internal class Komputer(private val permainan: Permainan) {
         const val SERBUAN_KECIL = 4
         const val JARI_BELA = 12f
         const val JARI_HITUNG = 6f
+        const val JARAK_MENARA = 7f
+        const val JARI_KENTONGAN = 6f
+        const val PENYERBU_KENTONGAN = 3
+        const val LAMA_KENTONGAN = 40f
+        const val JEDA_KENTONGAN = 100f
     }
 }

@@ -85,7 +85,7 @@ class Peta(
         for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) lahan[(y + dy) * lebar + x + dx] = true
     }
 
-    /** Pemilik gerbang yang sudah berdiri di tiap petak, ditambah satu; 0 = tidak ada. */
+    /** Pemilik gerbang yang sudah berdiri di tiap petak, ditambah satu; 0 = tidak ada, -1 = masih dibangun. */
     private val gerbang = IntArray(lebar * tinggi)
     /** Pagar, benteng, gerbang, dan menara, termasuk yang masih dibangun: boleh berdampingan dengan bangunan lain. */
     private val pertahanan = BooleanArray(lebar * tinggi)
@@ -94,13 +94,13 @@ class Peta(
 
     fun adaPertahanan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && pertahanan[y * lebar + x]
 
-    /** Petak pertahanan satu petak. Fondasinya masih bisa dilewati; [pemilik] >= 0 = gerbang yang sudah berdiri. */
-    internal fun pasangPertahanan(x: Int, y: Int, tertutup: Boolean, pemilik: Int = -1) {
+    /** Pertahanan satu petak. Fondasinya masih bisa dilewati. [gerbang] seperti isi larik di atas. */
+    internal fun pasangPertahanan(x: Int, y: Int, tertutup: Boolean, gerbang: Int) {
         val i = y * lebar + x
         lahan[i] = true
         pertahanan[i] = true
         this.tertutup[i] = tertutup
-        gerbang[i] = pemilik + 1
+        this.gerbang[i] = gerbang
     }
 
     internal fun depanPintuPagar(x: Int, y: Int) = y * lebar + x in depanPintu
@@ -145,7 +145,7 @@ class Peta(
 
     /** Seperti di atas, tetapi gerbang yang sudah berdiri hanya terbuka untuk pemiliknya. */
     fun bisaDilalui(x: Int, y: Int, pihak: Int): Boolean =
-        bisaDilalui(x, y) && gerbang[y * lebar + x].let { it == 0 || it == pihak + 1 }
+        bisaDilalui(x, y) && gerbang[y * lebar + x].let { it <= 0 || it == pihak + 1 }
 
     /** Petak hutan yang benar-benar berpohon (yang lain semak rendah tanpa kayu). */
     fun adaPohon(x: Int, y: Int) = medan(x, y) == Medan.HUTAN && acak(x + 7, y + 13) % 100 < 70
