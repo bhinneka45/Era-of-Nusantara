@@ -2,17 +2,17 @@
 
 Terakhir diperbarui: 2026-12-26
 
-## Sedang dikerjakan: lapangan candi dan alun-alun (permintaan pemilik 2026-12-26 22:10)
+## Selesai, menunggu persetujuan digabung: lapangan candi dan alun-alun (permintaan pemilik 2026-12-26 22:10)
 **Cabang:** `jalan-pintu` (PR #35), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
-- [ ] Tanah lapang tanpa pohon di sekitar candi, cukup untuk istana di sampingnya
-- [ ] Alun-alun di sebelah candi; warga baru dilatih dan anak yang baru dewasa berkumpul di sana
-- [ ] Hiasan alun-alun menurut zaman, obor kecil yang dinyalakan pegawai istana
+- [x] Tanah lapang tanpa pohon di sekitar candi, cukup untuk istana di sampingnya
+- [x] Alun-alun di sebelah candi; warga baru dilatih dan anak yang baru dewasa berkumpul di sana
+- [x] Hiasan alun-alun menurut zaman, obor kecil yang dinyalakan pegawai istana
 
-## Sedang dikerjakan: jembatan lengkung tersambung, jalan sampai pintu, tukang menata ulang jalan (permintaan pemilik 2026-12-26 21:38)
+## Selesai, menunggu persetujuan digabung: jembatan lengkung tersambung, jalan sampai pintu, tukang menata ulang jalan (permintaan pemilik 2026-12-26 21:38)
 **Cabang:** `jalan-pintu`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
-- [ ] Jembatan yang melengkung/berbelok tersambung tanpa bagian terpotong, bentuknya lebih luwes
-- [ ] Tukang terus bekerja: menghapus jalan lama atau dobel, membuat jalur lebih pendek dan ruas baru; tidak ada dua jalan berdampingan
-- [ ] Jalan sampai tepat di depan pintu (tengah pagar) tiap bangunan
+- [x] Jembatan yang melengkung/berbelok tersambung tanpa bagian terpotong, bentuknya lebih luwes
+- [x] Tukang terus bekerja: menghapus jalan lama atau dobel, membuat jalur lebih pendek dan ruas baru; tidak ada dua jalan berdampingan
+- [x] Jalan sampai tepat di depan pintu (tengah pagar) tiap bangunan
 
 ## Di `main` (PR #34): jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
 **Cabang:** `istana` (PR #34), sejak 2026-12-26 17:03 dilanjutkan `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
@@ -494,6 +494,9 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `jalan-pintu` (PR #35). Hutan dalam 8 petak dari ibu kota dihapus di `Sumatera.buat`; `Alun` 5x4 di selatan candi (tidak bisa dibangun atau diaspal), warga baru berjalan ke sana, tugu `tugu_{kerajaan}_{zaman}`, 6 obor kecil. Alun-alun adalah istilah Jawa; hiasannya dibuat bergaya Sumatera (batu tegak, prasasti berkepala naga, arca singa). 138 uji lulus. Belum dicoba di HP.
+- **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Atas permintaan pemilik, semua build workflow APK (termasuk PR) memakai kunci rilis; PR dari fork tetap kunci uji. Di cabang `jalan-pintu` (PR #35).
+- **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `jalan-pintu`. Jembatan: ruas lengkung utuh `jembatan_a_b` (28 sprite) untuk petak dengan dua sambungan. Jalan berujung di petak depan pintu (+x) dan digambar sampai pintu. `susun` menghitung ulang rute ke depan candi (ruas bersama murah, ruas berdampingan dihindari); tukang membongkar jalan lama sesudah ruas baru jadi. 134 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #34 digabung ke `main` atas permintaan pemilik; CI berhasil, terbit sebagai `uji` dan `build-139`. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Cabang `istana`, permintaan 16:57. Jembatan kayu jadi sprite (`jembatan_0..7`, separuh ruas per arah); di `Jalur` berenang dihitung 4x lebih mahal, dan rute tanpa berenang tidak lagi memotong sudut sungai. Tukang (`Warga.tukang`, 1/2/3 menurut zaman, datang/diganti 30 detik, tidak bertarung) mengambil alih jalan, jembatan, dan sumur (10 detik; tidak muncul sendiri lagi, ikut disimpan); bersembunyi di istana saat ada serangan (keluar 8 detik sesudah reda) dan juga malam hari (pilihan saya, menunggu pendapat pemilik). Buku catatan hanya dibuka 2,5 detik saat menagih. 133 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Pegawai datang satu orang tiap 60 detik (dulu 15). Banyaknya ikut disimpan (`TANDA_PEGAWAI`) agar sesudah dimuat tidak menunggu dari nol. Gratis, tanpa tempat tinggal, dan setor pajak di istana sudah berlaku sebelumnya. Belum dicoba di HP.

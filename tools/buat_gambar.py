@@ -569,6 +569,47 @@ def obor_batu():
     m.kerucut(0, 0, 0.263, 0.05, 0.05, 0.006, (52, 40, 32), 8)
     return m
 
+def panji(m, x, y, tinggi, kain, emas):
+    """Umbul-umbul di tiang bambu."""
+    m.batang((x, y, 0), (x, y, tinggi), 0.018, (156, 128, 72))
+    m.segitiga((x, y, tinggi), (x, y, tinggi * 0.45), (x + 0.26, y - 0.1, tinggi * 0.8), kain)
+    m.bola(x, y, tinggi + 0.02, 0.03, 0.03, 0.03, emas, 8, 5)
+
+def tugu_alun(kerajaan, tahap):
+    """Hiasan tengah alun-alun: batu tegak (Wanua), prasasti berpayung naga (Kedatuan),
+    lalu prasasti berarca singa dan payung kebesaran (Kemaharajaan)."""
+    m = Model()
+    kain, selempang = PAKAIAN[kerajaan][0], PAKAIAN[kerajaan][1]
+    batu, tua, emas = (146, 142, 134), (108, 104, 98), (236, 188, 70)
+    if tahap == 0:
+        for x, y, t, r in ((0, 0, 0.5, 0.11), (-0.28, 0.14, 0.3, 0.085), (0.2, -0.26, 0.24, 0.08)):
+            m.kerucut(x, y, 0, r, r * 0.55, t, batu, 7)
+            m.bola(x, y, t, r * 0.55, r * 0.55, 0.05, batu, 7, 4)
+        m.kerucut(0.24, 0.2, 0, 0.15, 0.14, 0.07, tua, 9)
+        panji(m, -0.45, -0.45, 0.8, kain, (112, 78, 46))
+        return m
+    lebar = 0.34 if tahap == 1 else 0.44
+    m.kotak(-lebar, -lebar, 0, lebar, lebar, 0.08, tua)
+    m.kotak(-lebar * 0.7, -lebar * 0.7, 0.08, lebar * 0.7, lebar * 0.7, 0.15, batu)
+    m.kotak(-0.07, -0.17, 0.15, 0.05, 0.17, 0.55, batu)        # prasasti
+    for k in range(5):                                          # baris aksara
+        m.kotak(0.05, -0.13, 0.22 + k * 0.058, 0.056, 0.13, 0.24 + k * 0.058, (78, 74, 68))
+    for i in range(5):                                          # kepala naga memayungi
+        y = -0.16 + i * 0.08
+        m.bola(-0.01, y, 0.59 + (2 - abs(i - 2)) * 0.035, 0.05, 0.045, 0.05, tua, 8, 5)
+    panji(m, -0.55, -0.4, 0.95, kain, emas)
+    panji(m, -0.4, -0.55, 0.95, selempang, emas)
+    if tahap == 2:
+        for y in (-0.3, 0.3):                                   # sepasang arca singa
+            m.kotak(0.2, y - 0.07, 0.08, 0.38, y + 0.07, 0.15, batu)
+            m.bola(0.27, y, 0.2, 0.075, 0.06, 0.07, batu, 8, 6)
+            m.bola(0.33, y, 0.29, 0.055, 0.055, 0.055, batu, 8, 6)
+            m.bola(0.31, y, 0.3, 0.05, 0.068, 0.06, tua, 8, 5)
+        m.batang((-0.25, 0.25, 0.15), (-0.25, 0.25, 1.0), 0.018, emas)    # payung bersusun
+        for z, r in ((0.8, 0.22), (0.92, 0.15), (1.02, 0.09)):
+            m.kerucut(-0.25, 0.25, z, r, 0.02, 0.07, selempang if z < 0.9 else emas, 12)
+    return m
+
 REBAH = 3   # bingkai jatuh sebelum terbaring
 
 def jasad(kerajaan, rebah=1.0, prajurit=False):
@@ -1606,6 +1647,42 @@ def jembatan(arah):
     m.putar(arah * math.pi / 4)
     return m
 
+def jembatan_lengkung(a, b):
+    """Ruas jembatan melengkung dari tepi petak arah [a] lewat tengah ke tepi arah [b]; satu
+    geladak utuh sehingga belokan tersambung tanpa celah."""
+    m = Model()
+    tua, kayu, muda = (78, 52, 32), (132, 94, 58), (164, 122, 76)
+    def ujung(d):
+        r = 0.707 if d % 2 else 0.5
+        return np.array((r * math.cos(d * math.pi / 4), r * math.sin(d * math.pi / 4)))
+    p0, p1 = ujung(a), ujung(b)
+    def titik(t):
+        return (1 - t) ** 2 * p0 + t * t * p1
+    def sisi(t, lebar, z):
+        g = -(1 - t) * p0 + t * p1
+        g = g / np.linalg.norm(g)
+        c, n = titik(t), np.array((-g[1], g[0])) * lebar
+        return (*(c + n), z), (*(c - n), z)
+    def pita(t0, t1, lebar, z0, z1, w):
+        (a0, b0), (a1, b1) = sisi(t0, lebar, z1), sisi(t1, lebar, z1)
+        m.segiempat(a0, a1, b1, b0, w)
+        for s0, s1 in ((a0, a1), (b0, b1)):
+            m.segiempat((*s0[:2], z0), (*s1[:2], z0), s1, s0, warnai(w, 0.7))
+    for y in (0, 1):
+        m.batang(sisi(0.5, 0.27, -0.2)[y], sisi(0.5, 0.27, 0.04)[y], 0.045, tua, 8)
+    n = 10
+    for k in range(n):
+        t0, t1 = k / n, (k + 1) / n
+        pita(t0, t1, 0.31, -0.01, 0.04, warnai(kayu, 0.75))
+        pita(t0 + 0.012, t1 - 0.008, 0.33, 0.035, 0.062, muda if k % 3 else kayu)
+        for y in (0, 1):
+            for z, r in ((0.22, 0.02), (0.13, 0.014)):
+                m.batang(sisi(t0, 0.33, z)[y], sisi(t1, 0.33, z)[y], r, muda if z > 0.2 else kayu, 6)
+    for t in (0.12, 0.88):
+        for y in (0, 1):
+            m.batang(sisi(t, 0.33, 0)[y], sisi(t, 0.33, 0.25)[y], 0.026, tua, 6)
+    return m
+
 def candi_sriwijaya():
     """Stupa bata tinggi dan ramping, terinspirasi Stupa Mahligai di Muara Takus."""
     m = Model()
@@ -1959,6 +2036,10 @@ def main():
     # Peronda berobor, perempuan, dan anak-anak.
     simpan('obor_batu', obor_batu(), 48, 64, 24, 52, bayang=0.14, derau=6)
     simpan('sumur', sumur(), 96, 112, 48, 80, bayang=0.5, derau=6)
+    for kerajaan in PAKAIAN:
+        for tahap in range(3):
+            simpan(f'tugu_{kerajaan}_{tahap}', tugu_alun(kerajaan, tahap), 192, 176, 96, 128, bayang=0.9, derau=6)
+    simpan('obor_alun', obor_batu().skala(0.7, 0.62), 48, 64, 24, 52, bayang=0.1, derau=6)
     def kecil(nama, arah, m):
         m.putar(arah * math.pi / 4)
         simpan(f'{nama}_{arah}', m, 64, 64, 32, 48, bayang=0.22, derau=4)
@@ -2057,6 +2138,9 @@ def main():
             simpan(f'istana_{kerajaan}_{tahap}', istana(kerajaan, tahap), 440, 420, 220, 290, bayang=2.3)
     for arah in range(8):
         simpan(f'jembatan_{arah}', jembatan(arah), 112, 96, 56, 48, garis=False, derau=5)
+    for a in range(8):
+        for b in range(a + 1, 8):
+            simpan(f'jembatan_{a}_{b}', jembatan_lengkung(a, b), 144, 112, 72, 56, garis=False, derau=5)
     petak()
     hiasan()
     nusantara()

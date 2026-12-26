@@ -320,6 +320,8 @@ class Permainan(
     private val kota by lazy { Kota(peta, pencari) }
     val insan: List<Insan> get() = kota.insan
     val obor: List<Obor> get() = kota.obor
+    val alun: List<Alun> get() = peta.alun
+    fun zamanPihak(n: Int): Zaman = pihak[n].zaman
     val sumur: List<Sumur> get() = kota.sumur
     val jalanTanah: Set<Int> get() = kota.jalan
 
@@ -581,6 +583,7 @@ class Permainan(
             val ty = y + dy
             if (peta.adaBangunan(tx, ty)) return false
             if (abs(dx) > r || abs(dy) > r) continue
+            if (peta.diAlun(tx, ty)) return false
             val m = peta.medan(tx, ty)
             if (m != Medan.DATARAN && m != Medan.PANTAI || !peta.bisaDilalui(tx, ty)) return false
         }
@@ -992,9 +995,23 @@ class Permainan(
             val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l == Latihan.PRAJURIT, s.nomor)
             w.baru = s.nomor == PEMAIN && !w.prajurit
             s.unit.add(w)
+            if (!w.prajurit) kumpulDiAlun(w)
             b.antrean--
             b.lamaLatih = 0f
             catat(Bunyi.UNIT_JADI, b.x.toFloat(), b.y.toFloat(), s.nomor)
+        }
+    }
+
+    /** Warga baru berjalan ke petak alun-alun yang belum ditempati; tengahnya untuk tugu. */
+    private fun kumpulDiAlun(w: Warga) {
+        val a = peta.alun.firstOrNull { it.pihak == w.pihak } ?: return
+        val dipakai = pihak[w.pihak].unit.filter { it !== w }
+            .mapTo(HashSet()) { o -> o.jalur.lastOrNull()?.let { it.second.toInt() * peta.lebar + it.first.toInt() } ?: petak(o) }
+        for (y in a.y until a.y + a.tinggi) for (x in a.x until a.x + a.lebar) {
+            val t = y * peta.lebar + x
+            if (x == a.x + a.lebar / 2 && y == a.y + a.tinggi / 2 || t in dipakai || !peta.bisaDilalui(x, y)) continue
+            tuju(w, t)
+            return
         }
     }
 
@@ -1603,13 +1620,15 @@ class Permainan(
     /** Datangi petak jalan berikutnya lalu kerjakan. Di sungai jadinya jembatan. */
     private fun buatJalan(s: Pihak, w: Warga, detik: Float): Boolean {
         var p = w.garapJalan
-        if (p < 0 || p in kota.jalan || peta.adaBangunan(p % peta.lebar, p / peta.lebar)) {
+        // Masih berlaku: ruas lama yang akan dibongkar, atau ruas baru yang belum jadi.
+        if (p < 0 || !(if (p in kota.jalan) kota.usang(p) else !peta.adaBangunan(p % peta.lebar, p / peta.lebar))) {
             w.garapJalan = -1
             val dipesan = s.unit.filter { it !== w }.mapNotNullTo(HashSet()) { o -> o.garapJalan.takeIf { it >= 0 } }
-            p = kota.petakJalanBerikut(s, dipesan) ?: return false
+            p = kota.petakJalanBerikut(s, dipesan) ?: kota.petakJalanUsang(s, berpenghuni, dipesan) ?: return false
             w.garapJalan = p
             w.lamaKerja = 0f
         }
+        val bongkar = p in kota.jalan
         val x = p % peta.lebar
         val y = p / peta.lebar
         if (hypot(x + 0.5f - w.x, y + 0.5f - w.y) > 1.6f) {
@@ -1618,8 +1637,8 @@ class Permainan(
                 val t = (y + dy) * peta.lebar + x + dx
                 if (pergiKe(w, t)) return true
             }
-            // Tak terjangkau: langsung dibuat supaya antrean tidak macet.
-            kota.aspal(p)
+            // Tak terjangkau: langsung diselesaikan supaya antrean tidak macet.
+            if (bongkar) kota.bongkar(p) else kota.aspal(p)
             w.garapJalan = -1
             return false
         }
@@ -1628,8 +1647,8 @@ class Permainan(
         val tadi = w.lamaKerja
         w.lamaKerja += detik
         ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
-        if (w.lamaKerja >= if (peta.medan(x, y) == Medan.SUNGAI) DETIK_JEMBATAN else DETIK_JALAN) {
-            kota.aspal(p)
+        if (w.lamaKerja >= if (bongkar) DETIK_BONGKAR else if (peta.medan(x, y) == Medan.SUNGAI) DETIK_JEMBATAN else DETIK_JALAN) {
+            if (bongkar) kota.bongkar(p) else kota.aspal(p)
             w.garapJalan = -1
         }
         return true
@@ -1655,6 +1674,7 @@ class Permainan(
             w.tingkat = s.zaman.ordinal
             w.baru = s.nomor == PEMAIN
             s.unit.add(w)
+            kumpulDiAlun(w)
             catat(Bunyi.UNIT_JADI, w.x, w.y, s.nomor)
         }
     }
@@ -1997,6 +2017,7 @@ class Permainan(
     internal fun selesaikanJalan() {
         kota.majukan(berpenghuni, 0f, malam, petang)
         for (s in berpenghuni) while (true) kota.aspal(kota.petakJalanBerikut(s) ?: break)
+        for (s in berpenghuni) while (true) kota.bongkar(kota.petakJalanUsang(s, berpenghuni) ?: break)
         for (s in berpenghuni) while (true) kota.bangunSumur(kota.rencanaSumur(s) ?: break)
         kota.majukan(berpenghuni, 0f, malam, petang)
     }
@@ -2218,6 +2239,7 @@ class Permainan(
         const val DETIK_GANTI_PEGAWAI = 60f
         const val DETIK_JALAN = 1.5f
         const val DETIK_JEMBATAN = 4f
+        const val DETIK_BONGKAR = 1f
         const val DETIK_SUMUR = 10f
         /** Tukang datang dan diganti; sekian lama sesudah serangan reda baru keluar lagi. */
         const val DETIK_TUKANG = 30f

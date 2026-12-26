@@ -194,8 +194,8 @@ class PagarTest {
     @Test fun pintuTampakTertutupDiMalamHariWalauDimasuki() {
         val p = Permainan(Sumatera.buat(), modalKayu = 500)
         val b = dirikan(p, JenisBangunan.KANDANG_AYAM)
-        while (p.waktu < Permainan.DETIK_SIANG - 20f) p.perbarui(0.05f)
-        while (b.kawanan == null) p.perbarui(0.05f) // mungkin sedang diisi ulang
+        while (b.kawanan == null) p.perbarui(0.05f) // tunggu sampai jadi
+        assertTrue(!p.malam)
         fun keDepanPintu(w: Warga) { w.x = b.x + 0.5f + Permainan.PINTU_GAMBAR; w.y = b.y + 0.5f }
         val w = p.warga.first()
         for (lain in p.warga) { lain.ladang = null; lain.urusPintu = null }
@@ -206,6 +206,8 @@ class PagarTest {
         assertTrue(!p.pintuTampak(b), "orang lewat biasa tidak membuka pintu")
         w.ladang = b
         assertTrue(p.pintuTampak(b), "siang: terbuka saat penggembala masuk")
+        // Tidak ada yang memanen selama menunggu malam, supaya kandangnya tidak habis.
+        for (lain in p.warga) { lain.ladang = null; lain.tugas = null; lain.urusPintu = null; lain.proyek = null }
         while (!p.malam) p.perbarui(0.05f)
         for (k in b.kawanan!!.ekor) k.diLuar = false
         assertTrue(b.kawanan!!.rapatkan())

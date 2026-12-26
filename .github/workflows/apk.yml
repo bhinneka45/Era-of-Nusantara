@@ -34,9 +34,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      # Kunci rilis dipakai di main dan build manual (hanya pemilik akses tulis); tanpa rahasia memakai kunci uji.
+      # Semua build (main, PR, manual) memakai kunci rilis supaya bisa saling menimpa di HP.
+      # PR dari fork tidak menerima rahasia, jadi memakai kunci uji.
       - name: Siapkan kunci rilis
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         env:
           KUNCI_RILIS: ${{ secrets.KUNCI_RILIS }}
           SANDI_KUNCI: ${{ secrets.SANDI_KUNCI }}

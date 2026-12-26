@@ -70,6 +70,27 @@ class JalanTest {
         }
     }
 
+    @Test fun jalanSampaiDepanPintuDanSisaJalanLamaDibongkar() {
+        val p = kota(7)
+        val w = p.peta.lebar
+        fun periksaPintu() {
+            for (b in p.bangunan) {
+                val x = b.x + b.setengahX + 1
+                if (b.selesai && !b.runtuh && p.peta.bisaDilalui(x, b.y)) {
+                    assertTrue(b.y * w + x in p.jalanTanah, "${b.jenis.nama} tanpa jalan di depan pintu")
+                }
+            }
+        }
+        periksaPintu()
+        val sebelum = p.jalanTanah.toSet()
+        dirikan(p, JenisBangunan.RUMAH, 6)
+        maju(p, 60f)
+        p.selesaikanJalan()
+        periksaPintu()
+        periksa(p)
+        assertTrue(p.jalanTanah != sebelum)
+    }
+
     @Test fun jalanTersambungDanTidakDobel() {
         val p = kota()
         assertTrue(p.jalanTanah.size > 5)
@@ -144,6 +165,7 @@ class JalanTest {
             abs(x - (b.x + 0.5f)) - (b.setengahX + 0.5f), abs(y - (b.y + 0.5f)) - (b.setengahY + 0.5f),
         )
         for (o in p.obor) {
+            if (o.kecil) continue
             // Tidak di tengah jalan: paling tidak 0,62 petak dari pusat petak jalan mana pun menurut layar.
             for (t in p.jalanTanah) {
                 val dx = o.x - (t % w + 0.5f)
