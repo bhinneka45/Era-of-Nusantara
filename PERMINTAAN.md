@@ -115,3 +115,6 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Jembatan realistis dan diutamakan daripada berenang; pegawai tukang (jalan, sumur; 1/2/3; bersembunyi saat diserang; diganti 30 detik); buku catatan hanya dibuka saat menagih | Selesai, digabung ke `main` (PR #34, build-139) |
 | 2026-12-26 | Jembatan lengkung tersambung; tukang menata ulang jalan tanpa jalan dobel; jalan sampai depan pintu bangunan | Dikerjakan di `jalan-pintu` |
 | 2026-12-26 | Tinjau menyeluruh kondisi game saat ini | Selesai; temuan ada di `PROGRES.md` bagian "Tinjauan kondisi game" |
+| 2026-12-26 | Repositori ini (`yourbestregard`, fork) menjadi tempat rilis resmi menggantikan `bhinneka45`: ubah semua tautan dan tombol pembaruan. Repositori asli tidak diganggu; pemiliknya boleh mengambil commit dari sini, dan arah game bisa berbeda | Dikerjakan di PR #1 |
+| 2026-12-26 | Perbaiki temuan tinjauan: ekonomi lawan, lag saat zoom out (dicoba di Motorola Edge 60 Fusion, Android 17: memang lag), dan ketukan pada lawan yang tidur | Dikerjakan di PR #1 |
+| 2026-12-26 | Selesaikan yang tertunda: jembatan lengkung, jalan sampai pintu, tukang menata ulang jalan, tulisan saat anak dewasa; perbarui README | Dikerjakan di PR #1 |
