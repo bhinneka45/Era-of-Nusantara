@@ -10,10 +10,13 @@ Terakhir diperbarui: 2026-12-26
 - [ ] Bangunan bisa dihapus
 - [ ] Pasar jual beli dengan emas
 
+## Sedang dikerjakan: tambahan untuk PR #40 (pemilik 2026-12-27 04:15)
+**Cabang:** `tahap-d`, `session_01HjhGdTpkzErcG5YYHCnT59`; sesi lain jangan mengerjakan dua butir ini.
+- [ ] Tukang merawat: memperbaiki bangunan, menyapu alun-alun (animasi), membantu menyalakan obor
+- [ ] Interaksi sosial: penduduk berhenti dan mengobrol
+
 ## Daftar permintaan pemilik 2026-12-27 03:51 (belum dikerjakan, belum diklaim)
 Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
-- [ ] Tukang kerajaan memperbaiki bangunan, membersihkan dan merawat fasilitas umum termasuk alun-alun (dengan animasi), serta membantu menyalakan obor
-- [ ] Interaksi sosial antarpenduduk, terutama perempuan dan anak-anak; pegawai kerajaan dan tukang juga ikut; untuk para pria sesudah pulang kerja
 - [ ] Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan
 
 ## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)

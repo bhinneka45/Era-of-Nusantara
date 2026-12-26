@@ -134,3 +134,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan | Menunggu |
 | 2026-12-27 | Pasar untuk jual beli sumber daya dengan mata uang emas | Menunggu |
 | 2026-12-27 | Pasar didesain ulang: lebih realistis dan sesuai zaman, lapak terbuka, karung, keranjang, pedagang | Di cabang `daftar-27` (PR #41) |
+| 2026-12-27 | Kerjakan beberapa permintaan lain, gabungkan dengan PR #40 | Sesi 01Hj: tukang merawat dan interaksi sosial |
