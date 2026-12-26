@@ -1,17 +1,19 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-26
+Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan (PR #2): tahap 17, pasukan dan komando (dipilih pemilik 2026-12-27 04:36)
+## Selesai di PR #2, menunggu digabung dan dicoba: tahap 17, pasukan dan komando (dipilih pemilik 2026-12-27 04:36)
 **Cabang:** `claude/project-thread-57ffdl`. Pemilik yang menggabungkan. Rancangan: `RANCANGAN.md`.
 
 Prajurit yang sudah ada ternyata bertombak dan berperisai, jadi satuan baru "tombak" diganti **Pendekar** (pedang, tanpa perisai). Prajurit mengalahkan Pemanah dan Gajah, Pemanah mengalahkan Pendekar, Pendekar mengalahkan Prajurit.
-- [ ] 17a `inti/`: titik kumpul, regu 1-3, serang sambil jalan, daftar warga menganggur, pulih, pangkat
-- [ ] 17b `inti/`: Pemanah, Pendekar, Gajah, antrean campuran, Bengkel dengan tiga ilmu
-- [ ] Komputer memakai semuanya; keseimbangan disimulasikan
-- [ ] Sprite satuan dan bengkel
-- [ ] `app/`: tombol, panah, tanda pangkat, bendera kumpul
-- [ ] README, catatan rilis, APK dirakit di PR
+- [x] 17a `inti/`: titik kumpul, regu 1-3, serang sambil jalan, daftar warga menganggur, pulih, pangkat
+- [x] 17b `inti/`: Pemanah, Pendekar, Gajah, antrean campuran, Bengkel dengan tiga ilmu
+- [x] Komputer memakai semuanya; keseimbangan disimulasikan
+- [x] Sprite satuan dan bengkel, bunyi panah
+- [x] `app/`: tombol, panah, tanda pangkat, bendera kumpul. Tampilannya diperiksa lewat tiruan `android.graphics` di komputer, **belum di HP**
+- [x] README, situs, catatan rilis, APK dirakit di PR
+
+Yang perlu diperhatikan saat dicoba di HP: apakah tombol regu di tepi kanan dan menu bangun dua baris nyaman disentuh, apakah lancar saat banyak pasukan (memori gambar bertambah), dan apakah pertempuran terasa seimbang.
 
 Tahap berikutnya (usulan, belum dipilih): 18 pertahanan kota, 19 kampung/pasar/pusaka, 20 jati diri kerajaan, 21 kabut/malam/musim, 22 kisah dan cara menang, 23 kapal.
 
@@ -530,6 +532,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): Tahap 17 selesai di PR #2. `inti/Pasukan.kt` memuat angka tiap satuan, tempaan, dan pangkat; simulasi biaya setara memastikan urutan saling mengalahkan berlaku di Kedatuan dan Kemaharajaan. Serangan pertama komputer sama cepat atau lebih cepat dari sebelumnya. Komputer berhenti melatih demi menabung biaya tempaan hanya bila pasukannya sudah 12 dan kotanya tidak diserang, supaya serangannya tidak tertunda. Simpanan lama tetap terbaca; tanda baru di `simpan`: -5 (tempaan), -6 (sedang ditempa), -7 (titik kumpul), -8 (tunggul bersih, sebelumnya terbaca kembali sebagai jalan). Sprite baru: `python3 tools/buat_gambar.py satuan` (sekitar 1,5 menit), menambah sekitar 13 MB. `tools/uji_lokal.sh` bisa menyaring nama uji. 158 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Opus 5.6): Menulis `RANCANGAN.md` (usulan tahap 17-23 dari Age of Empires II ditambah ide sendiri). Hanya catatan; kode tidak berubah. Jarak kampung di rancangan dihitung dengan `Jalur` pada peta Sumatera.
 - **2026-12-26** (Claude Opus 5.6): Semua temuan tinjauan dan pekerjaan tertunda dikerjakan di PR #1. 140 uji `inti` lulus, `app/` lolos pemeriksaan tipe terhadap `android-all`, simulasi 30 menit di empat tingkat tanpa macet. APK belum dirakit (SDK tidak terjangkau di sini) dan belum dicoba di HP. `tools/uji_lokal.sh` kini menjalankan uji bersamaan.
 - **2026-12-26** (Claude Opus 5.6): Meninjau kondisi game di fork `yourbestregard`; hanya catatan yang berubah. Temuan di bagian "Tinjauan kondisi game".

@@ -958,6 +958,8 @@ class TampilanWilayah(
         val jenis = rencana ?: b?.jenis?.takeIf { !aturKumpul } ?: return
         val baris = ArrayList(jenis.keterangan)
         baris[1] = "Manfaat: ${baris[1]}"
+        // Yang sudah berdiri tidak perlu harganya; kartunya jadi tidak menutupi peta di layar lebar.
+        if (rencana == null && b?.selesai == true) baris.removeAt(0)
         rencana?.let { r -> permainan.alasanTidakBisaBangun(r)?.let { baris.add("Belum bisa: $it") } }
         if (rencana == null && b != null && b.selesai && jenis.panen > 0f) {
             val pintu = when (b.kawanan?.pintu) {

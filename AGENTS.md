@@ -40,10 +40,10 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 ## Struktur kode
 | Lokasi | Isi |
 |---|---|
-| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`, `Kota` (jalan, sumur, penduduk), `PotretJalan` (jaringan jalan untuk digambar)) |
+| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`, `Pasukan` (jenis satuan, latihan, tempaan, pangkat), `Komputer` (lawan), `Kota` (jalan, sumur, penduduk), `PotretJalan` (jaringan jalan untuk digambar)) |
 | `inti/src/test/` | Uji logika |
 | `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `LapisTanah` dan `LukisJalan` (tanah dan jalan, dibuat di utas latar), `Gambar`, `Lukis` |
-| `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow). Ubah skrip lalu jalankan; jangan sunting PNG dengan tangan |
+| `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow); `satuan` di belakangnya hanya membuat pasukan dan bengkel. Ubah skrip lalu jalankan; jangan sunting PNG dengan tangan |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |
 | `tools/buat_suara.py` | Perakit semua suara dari rekaman berlisensi bebas (cara mengambil sumbernya ada di kepala berkas; perlu numpy dan ffmpeg), hasilnya di `app/src/main/assets/suara/` |
 | `app/src/main/assets/gambar/` | PNG hasil skrip dan `jangkar.txt` (titik kaki sprite) |

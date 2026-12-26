@@ -1,5 +1,16 @@
 YANG BARU
 
+27 Desember 2026
+- Pasukan baru di barak: Pemanah dan Pendekar (sejak Kedatuan), Gajah perang (sejak Kemaharajaan). Prajurit unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit. Lawan juga memakainya.
+- Bangunan baru: Bengkel (120 kayu, 40 batu, sejak Kedatuan). Menempa bilah, perisai, dan perkakas untuk seluruh kerajaan.
+- Pangkat: satuan yang mengalahkan 3 lawan bersenjata menjadi Hulubalang, 7 lawan menjadi Senapati. Lebih kuat dan bertanda emas.
+- Pasukan yang terluka pulih perlahan di dekat candi atau istana.
+- Tombol Kumpul di candi dan barak: yang baru dilatih langsung ke sana. Warga langsung bekerja bila titiknya di pohon atau tambang.
+- Tombol regu 1, 2, 3 di tepi kanan: tahan untuk menyimpan, ketuk untuk memilih, ketuk dua kali untuk melihat ke sana. Di atasnya tombol warga menganggur.
+- Tombol "Semua" diganti "Warga" dan "Pasukan". Ketuk dua kali satu orang untuk memilih semua yang sejenis di layar.
+- Pasukan yang dikirim ke tanah kosong melawan musuh yang ditemui di jalan. Perintah jalan saat bertempur berarti mundur.
+- Perbaikan: tunggul yang sudah dibersihkan tidak lagi berubah menjadi jalan sesudah permainan dilanjutkan.
+
 26 Desember 2026
 - Lebih lancar saat zoom out dan digeser: tanah dan jalan disiapkan di latar belakang.
 - Jembatan melengkung mulus di belokan, dan persimpangannya terbuka tanpa pagar.

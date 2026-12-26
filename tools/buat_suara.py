@@ -8,6 +8,7 @@ Rekaman mentah tidak disimpan di repositori. Ambil dulu ke satu folder:
   git clone --depth 1 https://github.com/karolpiczak/ESC-50 esc   (hanya klip berlisensi CC0)
 lalu, dari akar repositori (perlu numpy dan ffmpeg):
   python3 tools/buat_suara.py FOLDER
+Bunyi panah dibuat sendiri tanpa rekaman: python3 tools/buat_suara.py panah
 """
 import functools, glob, os, subprocess, sys
 import numpy as np
@@ -109,6 +110,27 @@ def efek():
                                             (0.15, baca(f'{CC0}75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_0{i + 1}.ogg'), 1.0),
                                             (0.45, baca(f'{CC0}75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_0{i + 1}.ogg'), 0.7)]), 2.2, 0.6))
     simpan('pilih_0', potong(baca(f'{VCSL}Idiophones/Struck Idiophones/Woodblock/wood_click_mp.wav'), 0.15), 0.4)
+
+
+def panah():
+    """Tali busur dilepas lalu desir anak panah: senar petik buatan (Karplus-Strong) dan derau yang meluncur turun."""
+    for i, nada in enumerate((150, 135, 168)):
+        acak = np.random.default_rng(40 + i)
+        n = int(R / nada)
+        tali = np.convolve(acak.uniform(-1, 1, n), np.ones(6) / 6, 'same')
+        petik = np.zeros(int(R * 0.22))
+        for j in range(len(petik)):
+            petik[j] = tali[j % n]
+            tali[j % n] = 0.488 * (tali[j % n] + tali[(j + 1) % n])
+        petik *= np.exp(-np.arange(len(petik)) / R * 22)
+        t = np.arange(int(R * 0.3)) / R
+        desir, y1, y2 = acak.normal(0, 1, len(t)), 0.0, 0.0
+        for j, f in enumerate(2600 * np.exp(-t * 4) + 500):      # resonansi yang turun mengikuti anak panah menjauh
+            y0 = desir[j] * 0.1 + 2 * 0.94 * np.cos(2 * np.pi * f / R) * y1 - 0.94 ** 2 * y2
+            y1, y2, desir[j] = y0, y1, y0
+        desir *= np.sin(np.pi * np.clip(t / 0.3, 0, 1)) ** 0.7 * np.exp(-t * 7)
+        desir /= np.abs(desir).max()
+        simpan(f'panah_{i}', potong(campur([(0, petik / np.abs(petik).max(), 0.8), (0.015, desir, 0.55)]), 0.32), 0.6)
 
 
 # ---------- musik ----------
@@ -364,6 +386,9 @@ def tanda_melayu():
 
 if __name__ == '__main__':
     os.makedirs(KELUAR, exist_ok=True)
+    panah()
+    if SUMBER == 'panah':
+        raise SystemExit
     efek()
     tanda_sriwijaya()
     tanda_melayu()
