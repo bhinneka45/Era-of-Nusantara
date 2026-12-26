@@ -31,13 +31,13 @@ class CheatTest {
     @Test fun tambahWargaDanPrajurit() {
         val p = Permainan(Sumatera.buat())
         val awal = p.penduduknya
-        assertEquals(5, p.tambahPasukan(false, 5))
-        assertEquals(5, p.tambahPasukan(true, 5))
+        assertEquals(5, p.tambahPasukan(JenisUnit.WARGA, 5))
+        assertEquals(5, p.tambahPasukan(JenisUnit.PRAJURIT, 5))
         assertEquals(awal + 10, p.penduduknya)
         assertEquals(5, p.warga.count { it.prajurit })
         assertEquals(p.warga.size, p.warga.map { it.x.toInt() to it.y.toInt() }.toSet().size)
         assertTrue(p.warga.all { p.peta.bisaDilalui(it.x.toInt(), it.y.toInt()) })
-        repeat(40) { p.tambahPasukan(false, 5) }
+        repeat(40) { p.tambahPasukan(JenisUnit.WARGA, 5) }
         assertEquals(Permainan.UNIT_CHEAT_MAKS, p.penduduknya)
     }
 
@@ -45,7 +45,7 @@ class CheatTest {
         val p = Permainan(Sumatera.buat())
         p.sumberTakTerbatas = true
         p.bangunGratis = true
-        p.tambahPasukan(true, 5)
+        p.tambahPasukan(JenisUnit.PRAJURIT, 5)
         val q = Permainan(Sumatera.buat())
         q.pulihkan(p.simpan())
         assertTrue(q.sumberTakTerbatas && q.bangunGratis)

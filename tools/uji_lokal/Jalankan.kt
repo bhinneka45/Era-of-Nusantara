@@ -1,4 +1,5 @@
-// Menjalankan semua method beranotasi uji di folder kelas yang diberikan.
+// Menjalankan semua method beranotasi uji di folder kelas yang diberikan. Argumen berikutnya
+// (bila ada) menyaring: hanya uji yang "Kelas.method"-nya memuat salah satunya.
 import java.io.File
 
 fun main(args: Array<String>) {
@@ -6,6 +7,7 @@ fun main(args: Array<String>) {
     val uji = akar.walk().filter { it.name.endsWith("Test.class") }.flatMap { f ->
         val kelas = Class.forName(f.relativeTo(akar).path.removeSuffix(".class").replace('/', '.'))
         kelas.declaredMethods.filter { it.isAnnotationPresent(kotlin.test.Test::class.java) }.map { kelas to it }
+            .filter { (_, m) -> args.size < 2 || args.drop(1).any { it in "${kelas.simpleName}.${m.name}" } }
     }.toList()
     // Tiap uji memakai objeknya sendiri, jadi aman dijalankan bersamaan.
     val gagal = uji.parallelStream().filter { (kelas, m) ->
