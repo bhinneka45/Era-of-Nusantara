@@ -2,14 +2,14 @@
 
 Permintaan pemilik 2026-12-26 23:39 WIB: apa saja dari Age of Empires II (AoE II) yang bisa diadaptasi dan belum ada padanannya di game, ditambah improvisasi Claude. Pemilik pribadi lebih suka Red Alert 2 dan Yuri's Revenge (RA2), jadi beberapa ide mengambil rasanya.
 
-**Status: usulan. Belum ada yang dikerjakan; pemilik memilih tahap mana dulu.** Tanda ★ = improvisasi, bukan dari AoE II. Angka hanya nilai awal.
+**Status: pemilik memilih tahap 17 lebih dulu (2026-12-27); tahap lain masih usulan.** Tanda ★ = improvisasi, bukan dari AoE II. Angka hanya nilai awal.
 
 ## Keadaan sekarang (dicek di kode, build 202)
 
 Sudah ada padanannya, jadi tidak diusulkan lagi: empat sumber daya, zaman, ladang, rumah dan batas penduduk, barak, perbaikan bangunan, lawan komputer bertingkat, minimap, simpan game, cheat.
 
 Yang paling terasa kurang:
-1. Satuan tempur hanya **satu jenis** (prajurit pedang), jadi perang ditentukan jumlah, bukan pilihan.
+1. Satuan tempur hanya **satu jenis** (prajurit), jadi perang ditentukan jumlah, bukan pilihan.
 2. Sriwijaya dan Melayu **berbeda rupa dan musik saja**; semua angkanya sama.
 3. Naik zaman hanya menambah angka; tidak membuka satuan atau bangunan baru.
 4. Dua ibu kota berjarak sekitar 50 petak di tenggara peta 180 x 180. **Dua pertiga Sumatera di utara tidak punya alasan untuk didatangi.**
@@ -22,17 +22,17 @@ Didahulukan karena menara, gajah, pusaka, dan kisah semuanya bergantung padanya.
 
 | Dari AoE II | Di game ini |
 |---|---|
-| Satuan saling mengalahkan | **Prajurit** (perisai) mengalahkan **Pemanah**, Pemanah mengalahkan **Tombak**, Tombak mengalahkan Prajurit: kerusakan 1,5x. **Gajah perang** kuat melawan kerumunan dan bangunan, tetapi lemah terhadap Tombak |
-| Zaman membuka satuan baru | Kedatuan: Pemanah dan Tombak. Kemaharajaan: Gajah |
+| Satuan saling mengalahkan | **Prajurit** (tombak dan perisai) mengalahkan **Pemanah**, Pemanah mengalahkan **Pendekar** (pedang, tanpa perisai), Pendekar mengalahkan Prajurit. **Gajah perang** kuat melawan kerumunan dan bangunan, tetapi lemah terhadap tombak Prajurit |
+| Zaman membuka satuan baru | Kedatuan: Pemanah, Pendekar, dan Bengkel. Kemaharajaan: Gajah |
 | Pandai besi | **Bengkel pandai besi**: bilah, perisai, perkakas; masing-masing dua tingkat |
-| Titik kumpul | Ketuk barak atau candi, lalu ketuk tanah, pohon, atau tambang: yang baru dilatih langsung ke sana dan bekerja |
+| Titik kumpul | Ketuk barak atau candi, tekan **Kumpul**, lalu ketuk tanah, pohon, atau tambang: yang baru dilatih langsung ke sana dan bekerja |
 | Kelompok pasukan | Tombol **Regu 1, 2, 3**: tahan untuk menyimpan, ketuk untuk memilih |
 | Serang sambil jalan | Prajurit yang dikirim ke tanah kosong melawan musuh yang ditemui |
 | Tombol warga menganggur | Tombol dengan jumlahnya; ketuk untuk melompat ke warga berikutnya. Tombol "Semua" dipisah: warga atau pasukan (sekarang tercampur) |
 
-- ★ **Pangkat** (rasa RA2): prajurit yang mengalahkan 3 lawan menjadi *Hulubalang*, 7 lawan menjadi *Senapati*. Lebih kuat, tampak dari hiasan kepalanya, dan Senapati pulih sendiri. Pasukan lama jadi berharga, tidak asal dikorbankan.
+- ★ **Pangkat** (rasa RA2): prajurit yang mengalahkan 3 lawan menjadi *Hulubalang*, 7 lawan menjadi *Senapati*. Lebih kuat, bertanda emas di atas kepalanya, dan Senapati pulih sendiri. Pasukan lama jadi berharga, tidak asal dikorbankan.
 - Prajurit pulih pelan di dekat candi atau istana.
-- Dibagi dua: **17a** kendali, pulih, pangkat (hampir tanpa gambar baru); **17b** Pemanah, Tombak, Gajah, bengkel.
+- Dibagi dua: **17a** kendali, pulih, pangkat (hampir tanpa gambar baru); **17b** Pemanah, Pendekar, Gajah, bengkel.
 
 ## Tahap 18: pertahanan kota
 
@@ -97,7 +97,7 @@ Sudah menjadi rencana pemilik sejak 2026-12-24. Dermaga, perahu nelayan, jung pe
 
 ## Sengaja tidak diambil
 - Main bersama lewat internet: game ini offline.
-- Pohon teknologi panjang dan puluhan peradaban: terlalu rumit di layar HP. Tiap bangunan paling banyak tiga pilihan.
+- Pohon teknologi panjang dan puluhan peradaban: terlalu rumit di layar HP. Tiap bangunan paling banyak empat pilihan.
 - Menanam ulang ladang dengan tangan: di sini sudah otomatis, lebih enak.
 
 ## Catatan teknis untuk pelaksana
