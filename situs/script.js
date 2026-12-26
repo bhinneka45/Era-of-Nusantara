@@ -188,8 +188,8 @@
     }
   }
 
-  // Tombol Stabil: linknya tetap (releases/latest). Aktif begitu ada rilis yang bukan
-  // pre-release; arsip build-N dan rilis uji selalu pre-release.
+  // Tombol Stabil: linknya tetap (releases/tag/stabil). Aktif begitu rilis bertag
+  // `stabil` terbit.
   const tombolStabil = document.querySelectorAll(".js-stabil");
   tombolStabil.forEach((t) =>
     t.addEventListener("click", (e) => {
@@ -198,10 +198,8 @@
   );
   async function loadStable() {
     try {
-      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/stabil`);
       if (!res.ok) return;
-      const rel = await res.json();
-      if (buildNumber(rel.tag_name) >= 0 || rel.tag_name === "uji") return;
       tombolStabil.forEach((t) => {
         t.classList.remove("is-segera");
         t.removeAttribute("aria-disabled");

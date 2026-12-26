@@ -52,9 +52,10 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 ## Rilis Beta dan Stabil
 
 - **Beta:** `releases/tag/uji`, dibuat ulang otomatis tiap build. `uji` dan arsip `build-N` selalu **pre-release**; jangan diubah.
-- **Stabil:** `releases/latest`. Tombol di website aktif sendiri, tanpa mengubah kode.
-- Menerbitkan rilis stabil (hanya atas permintaan pemilik): pilih build yang sudah dicoba, lalu buat rilis **bukan** pre-release dengan tag `stabil-X.Y` (bukan `build-N`):
-  `gh release create stabil-1.0 AgeOfNusantara.apk --target <commit> --title "Age of Nusantara 1.0" --latest`
+- **Stabil:** `releases/tag/stabil`. Tombol di website aktif sendiri begitu rilis itu ada, tanpa mengubah kode.
+- Menerbitkan rilis stabil (hanya atas permintaan pemilik): pilih build yang sudah dicoba, lalu buat rilis bertag tepat `stabil`, **bukan** pre-release, berisi APK-nya. Sesi Claude di web tidak diizinkan membuat atau mengubah rilis, jadi dilakukan pemilik di halaman Releases atau lewat alat yang berizin:
+  `gh release create stabil AgeOfNusantara.apk --target <commit> --title "Age of Nusantara (stabil)" --latest`
+  Rilis stabil berikutnya: ganti APK dan judul di rilis `stabil` yang sama (`gh release upload stabil AgeOfNusantara.apk --clobber`), supaya linknya tetap.
 - APK saat ini ditandatangani kunci uji (`app/uji.keystore`). Sebelum rilis stabil pertama, tanyakan pemilik soal kunci rilis tetap.
 
 ## Gaya kode
