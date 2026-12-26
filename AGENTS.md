@@ -56,7 +56,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Menerbitkan rilis stabil (hanya atas permintaan pemilik): pilih build yang sudah dicoba, lalu buat rilis bertag tepat `stabil`, **bukan** pre-release, berisi APK-nya. Sesi Claude di web tidak diizinkan membuat atau mengubah rilis, jadi dilakukan pemilik di halaman Releases atau lewat alat yang berizin:
   `gh release create stabil AgeOfNusantara.apk --target <commit> --title "Age of Nusantara (stabil)" --latest`
   Rilis stabil berikutnya: ganti APK dan judul di rilis `stabil` yang sama (`gh release upload stabil AgeOfNusantara.apk --clobber`), supaya linknya tetap.
-- Build `main` ditandatangani kunci rilis pemilik dari GitHub Secrets (`KUNCI_RILIS` = keystore base64, `SANDI_KUNCI`, alias `rilis`). Kunci itu tidak boleh masuk repositori.
+- Build `main` (dan build manual `workflow_dispatch`) ditandatangani kunci rilis pemilik dari GitHub Secrets (`KUNCI_RILIS` = keystore base64, `SANDI_KUNCI`, alias `rilis`). Kunci itu tidak boleh masuk repositori.
 
 ## Gaya kode
 - Nama kelas, fungsi, dan variabel berbahasa Indonesia, mengikuti kode yang ada.
