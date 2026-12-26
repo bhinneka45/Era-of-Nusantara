@@ -473,8 +473,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         // Obor kecil di tepi alun-alun, dinyalakan pegawai istana bersama obor lainnya.
         for (a in peta.alun) {
             if (pihak.getOrNull(a.pihak)?.candi?.runtuh != false) continue
-            for (x in floatArrayOf(a.x + 0.3f, a.x + a.lebar / 2f, a.x + a.lebar - 0.3f)) {
-                for (y in floatArrayOf(a.y + 0.3f, a.y + a.tinggi - 0.3f)) {
+            for (x in floatArrayOf(a.x + 0.3f, a.x + a.lebar - 0.3f)) {
+                for (y in floatArrayOf(a.y + 0.3f, a.y + a.tinggi / 2f, a.y + a.tinggi - 0.3f)) {
                     baru.add(obor.firstOrNull { it.x == x && it.y == y } ?: Obor(x, y, a.pihak, kecil = true))
                 }
             }

@@ -621,7 +621,8 @@ def bulat(m, x, y, rx, ry, w, z, n=7, putar=0.0):
 
 def lantai_alun(tahap):
     """Lantai alun-alun: tanah padat bertepi batu kali (Wanua), pelataran bata (Kedatuan),
-    lalu bata berpola dengan batu andesit (Kemaharajaan). Jalan masuk dari selatan ke arah candi."""
+    lalu bata berpola dengan batu andesit (Kemaharajaan). Disusun menghadap utara lalu diputar,
+    sehingga candi ada di sisi -x dan gapura di sisi +x."""
     m = Model()
     acak = random.Random(40 + tahap)
     lx, ly = 2.46, 1.96
@@ -708,6 +709,7 @@ def lantai_alun(tahap):
                 if tahap == 2:
                     m.kotak(t[0] - hx * 0.55, t[1] - hy * 0.55, tinggi, t[0] + hx * 0.55, t[1] + hy * 0.55, tinggi + 0.025, (206, 188, 150))
     tepi((-lx, -ly), (lx, -ly)); tepi((-lx, ly), (lx, ly)); tepi((-lx, -ly), (-lx, ly)); tepi((lx, -ly), (lx, ly))
+    m.putar(-math.pi / 2)
     return m
 
 def gapura_alun(tahap):

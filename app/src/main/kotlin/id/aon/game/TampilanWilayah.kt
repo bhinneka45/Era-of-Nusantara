@@ -1041,14 +1041,15 @@ class TampilanWilayah(
                 val y = a.y + a.tinggi / 2f + dy
                 urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
             }
-            hias("tugu_${kerajaan}_$zaman", 0f, 0.5f)
-            hias("beringin_alun", -2.05f, -1.45f)
-            hias("balai_alun_${kerajaan}_$zaman", 2.0f, -1.45f)
-            hias("tabuh_alun_$zaman", -2.05f, 1.35f)
-            hias("payung_alun_${kerajaan}_$zaman", 2.05f, 1.35f)
-            hias("gapura_alun_$zaman", -0.68f, 1.95f)
-            hias("gapura_alun_$zaman", 0.68f, 1.95f)
-            for (dx in floatArrayOf(-2.4f, 2.4f)) hias("panji_alun_${kerajaan}_$zaman", dx, 0f)
+            // Candi di sisi -x (belakang lapangan); gapura di sisi +x.
+            hias("tugu_${kerajaan}_$zaman", 0.5f, 0f)
+            hias("beringin_alun", -1.45f, -2.05f)
+            hias("balai_alun_${kerajaan}_$zaman", 1.45f, -2.0f)
+            hias("tabuh_alun_$zaman", -1.35f, 2.05f)
+            hias("payung_alun_${kerajaan}_$zaman", 1.35f, 2.05f)
+            hias("gapura_alun_$zaman", 1.95f, -0.68f)
+            hias("gapura_alun_$zaman", 1.95f, 0.68f)
+            for (dy in floatArrayOf(-2.4f, 2.4f)) hias("panji_alun_${kerajaan}_$zaman", 0f, dy)
         }
         for (i in permainan.insan) if (!i.tidur) urutanSela.add(
             (i.x + i.y) to { orang(c, rupaInsan(i), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },

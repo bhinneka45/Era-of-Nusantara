@@ -75,8 +75,8 @@ object Sumatera {
             val i = (k.y.toInt() + dy) * UKURAN + k.x.toInt() + dx
             if (petak[i] == Medan.HUTAN) petak[i] = Medan.DATARAN
         }
-        // Alun-alun 5 x 4 di selatan candi.
-        val alun = KERAJAAN.mapIndexed { n, k -> Alun(k.x.toInt() - 1, k.y.toInt() + 2, 5, 4, n) }
+        // Alun-alun 4 x 5 tepat di depan candi (sisi +x), berselang satu petak untuk jalan ke pintunya.
+        val alun = KERAJAAN.mapIndexed { n, k -> Alun(k.x.toInt() + 3, k.y.toInt() - 3, 4, 5, n) }
         for (a in alun) for (y in a.y until a.y + a.tinggi) for (x in a.x until a.x + a.lebar) petak[y * UKURAN + x] = Medan.DATARAN
         val bangunan = KERAJAAN.flatMap { k ->
             val x = k.x.toInt()
@@ -84,8 +84,9 @@ object Sumatera {
             val nama = k.nama.lowercase()
             listOf(
                 Benda("candi_$nama", x, y - 1, 1, 1),
-                Benda("rumah_${nama}_0", x + 3, y - 1, 1, 0),
-                Benda("rumah_${nama}_1", x - 3, y + 1, 1, 0),
+                // Rumah awal agak jauh di belakang candi, menyisakan tempat untuk kompleks istana.
+                Benda("rumah_${nama}_0", x - 4, y - 7, 1, 0),
+                Benda("rumah_${nama}_1", x - 4, y + 5, 1, 0),
             )
         }
         for (b in bangunan) for (dy in -1..1) for (dx in -1..1) petak[(b.y + dy) * UKURAN + b.x + dx] = Medan.DATARAN
