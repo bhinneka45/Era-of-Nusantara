@@ -2,9 +2,9 @@
 
 Terakhir diperbarui: 2026-12-25
 
-## Sedang dikerjakan: jeda pikir Sedang 1,5 detik (2026-12-26)
+## Selesai, menunggu persetujuan digabung: jeda pikir Sedang 1,5 detik (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
-- [ ] Ubah nilai dan tabel di website
+- [x] Ubah nilai dan tabel di website
 
 ## Di `main`: tombol unduh website langsung mengunduh APK (2026-12-26)
 **Cabang:** `situs-rilis`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.

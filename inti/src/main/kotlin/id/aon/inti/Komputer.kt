@@ -33,7 +33,7 @@ enum class Kesulitan(
 ) {
     // Modal dan kecepatan kerja semua tingkat sama dengan pemain; bedanya hanya kecerdasan.
     MUDAH(1, "Mudah", 720f, 3, 6, 9, 2, 1, 2f, 780f, 1500f),
-    SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 1f, 480f, 900f, membela = true),
+    SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 1.5f, 480f, 900f, membela = true),
     SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 0.5f, 360f, 720f, membela = true, imbangi = true),
     SANGAT_SULIT(
         3, "Sangat Sulit", 240f, 6, 24, 20, 5, 3, 0.25f, 300f, 600f, tambahGelombang = 4,

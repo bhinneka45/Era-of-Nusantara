@@ -1,5 +1,8 @@
 YANG BARU
 
+26 Desember 2026
+- Lawan tingkat Sedang berpikir lebih lambat (tiap 1,5 detik).
+
 25 Desember 2026
 - Jam dalam permainan (06:00–18:00 siang, 18:00–06:00 malam) di tengah bar atas bersama lama bermain, plus tombol kecepatan: jeda, 1×, 2×, 3×.
 - Anak tumbuh menjadi warga tiap 10 menit (sebelumnya 4 menit), lalu berdiri di depan candi dan tidak pulang ke rumah saat malam sebelum diberi pekerjaan.
