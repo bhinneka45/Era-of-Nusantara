@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Sedang dikerjakan: lapangan candi dan alun-alun (permintaan pemilik 2026-12-26 22:10)
+**Cabang:** `jalan-pintu` (PR #35), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
+- [ ] Tanah lapang tanpa pohon di sekitar candi, cukup untuk istana di sampingnya
+- [ ] Alun-alun di sebelah candi; warga baru dilatih dan anak yang baru dewasa berkumpul di sana
+- [ ] Hiasan alun-alun menurut zaman, obor kecil yang dinyalakan pegawai istana
+
 ## Sedang dikerjakan: jembatan lengkung tersambung, jalan sampai pintu, tukang menata ulang jalan (permintaan pemilik 2026-12-26 21:38)
 **Cabang:** `jalan-pintu`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [ ] Jembatan yang melengkung/berbelok tersambung tanpa bagian terpotong, bentuknya lebih luwes
