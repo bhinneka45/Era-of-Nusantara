@@ -124,3 +124,18 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Jeda antrean B-D; periksa PR #37 (kontribusi orang lain) dan laporkan apa yang bisa diadopsi | Sudah diperiksa dengan membaca kode (belum diuji jalan); menunggu keputusan pemilik |
 | 2026-12-26 | PR #37: kalau rumah hancur diserang, penghuni yang tidur keluar, tidak langsung hilang atau mati kecuali diserang (tafsiran, perlu dipastikan). Gabungkan PR #37 sesudah disesuaikan, tanpa menolak dan tanpa PR baru, dengan kredit untuk pembuatnya | Digabung ke `main` |
 | 2026-12-27 | Lanjutkan tahap B, C, D (pemilik tidur) | Dikerjakan sesi 01Hj, satu PR per tahap, pemilik yang menggabungkan |
+| 2026-12-27 | Perbaikan bug: perempuan tidak mengambil air atau mencuci di tengah jalan, hanya di tanah atau rumput | Menunggu (laporan ulang; pernah diminta 2026-12-25, PR #32) |
+| 2026-12-27 | Perbaikan bug: warga tidak bisa melewati bagian tengah sumur | Menunggu |
+| 2026-12-27 | Perbaikan bug: penambang emas dan batu (dan pekerja serupa) tiba-tiba diam, tidak mengumpulkan hasil | Menunggu |
+| 2026-12-27 | Warga mengambil rute terdekat saat berjalan dan mengumpulkan barang | Menunggu |
+| 2026-12-27 | Ternak lebih mudah digiring | Menunggu |
+| 2026-12-27 | Tukang dan pegawai kerajaan ikut menggiring ternak bila sudah malam | Menunggu |
+| 2026-12-27 | Tukang kerajaan memperbaiki bangunan, membersihkan dan merawat fasilitas umum termasuk alun-alun (dengan animasi), serta membantu menyalakan obor | Menunggu |
+| 2026-12-27 | Interaksi sosial antarpenduduk, terutama perempuan dan anak-anak; pegawai kerajaan dan tukang juga ikut; untuk para pria sesudah pulang kerja | Menunggu |
+| 2026-12-27 | Ada anak-anak perempuan | Menunggu |
+| 2026-12-27 | Notifikasi saat anak-anak sudah dewasa | Masuk tahap D (sesi 01Hj) |
+| 2026-12-27 | Tombol di bangunan untuk menempatkan warga, pilih yang menganggur atau yang sudah punya tugas | Masuk tahap C (sesi 01Hj) |
+| 2026-12-27 | Bangunan bisa dihapus atau dipindahkan | Menunggu |
+| 2026-12-27 | Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan | Menunggu |
+| 2026-12-27 | Pasar untuk jual beli sumber daya dengan mata uang emas | Menunggu |
+| 2026-12-27 | Tanah luas tanpa pohon di sekitar candi agar istana bisa dibangun di samping candi dan pandangan tidak terhalang | Sudah di `main` (PR #35, build-143) |
