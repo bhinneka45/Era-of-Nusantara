@@ -133,7 +133,7 @@ enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Fl
 }
 
 /** Hal yang baru terjadi dan perlu terdengar. */
-enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, TERNAK_AYAM, TERNAK_DOMBA, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH, KOKOK }
+enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, TERNAK_AYAM, TERNAK_DOMBA, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH, KOKOK, DEWASA }
 
 class Kejadian(val bunyi: Bunyi, val x: Float, val y: Float, val pihak: Int)
 
@@ -324,6 +324,8 @@ class Permainan(
     fun zamanPihak(n: Int): Zaman = pihak[n].zaman
     val sumur: List<Sumur> get() = kota.sumur
     val jalanTanah: Set<Int> get() = kota.jalan
+    /** Jaringan jalan saat ini, untuk digambar. */
+    fun potretJalan() = kota.potret(bangunan + bangunanMusuh)
 
     internal val pihak = listOf(
         Pihak(PEMAIN, peta.kerajaan[pilihan]),
@@ -941,7 +943,7 @@ class Permainan(
 
     /** Suruh warga terpilih menyerang unit lawan. Mengembalikan jumlah yang berangkat. */
     fun serang(sasaran: Warga): Int =
-        if (sasaran.pihak == PEMAIN) 0 else suruhSerang(saya.unit.filter { it.terpilih }, sasaran, null)
+        if (sasaran.pihak == PEMAIN || sasaran.tidur) 0 else suruhSerang(saya.unit.filter { it.terpilih }, sasaran, null)
 
     /** Suruh warga terpilih menyerang bangunan lawan. */
     fun serang(sasaran: Bangunan): Int =
@@ -1677,7 +1679,7 @@ class Permainan(
             w.baru = s.nomor == PEMAIN
             s.unit.add(w)
             kumpulDiAlun(w)
-            catat(Bunyi.UNIT_JADI, w.x, w.y, s.nomor)
+            catat(Bunyi.DEWASA, w.x, w.y, s.nomor)
         }
     }
 
@@ -1962,6 +1964,9 @@ class Permainan(
         if (korban.pihak == MUSUH) panggil(korban.x, korban.y, penyerang)
     }
 
+    /** Hanya untuk uji. */
+    internal fun hantam(b: Bangunan, penyerang: Warga) = gempur(b, penyerang)
+
     private fun gempur(b: Bangunan, penyerang: Warga) {
         if (b.runtuh) return
         if (b.pihak == PEMAIN) peringatkan(b.x.toFloat(), b.y.toFloat())
@@ -1977,11 +1982,26 @@ class Permainan(
         pencari.hitungDaratan()
         b.antrean = 0
         b.sedangDiisi = false
+        if (b.jenis == JenisBangunan.RUMAH) keluarDariRumah(b)
         catat(Bunyi.ROBOH, b.x.toFloat(), b.y.toFloat(), b.pihak)
         if (b.jenis == JenisBangunan.CANDI && hasil == null) {
             hasil = 1 - b.pihak
             catat(if (hasil == PEMAIN) Bunyi.MENANG else Bunyi.KALAH, b.x.toFloat(), b.y.toFloat(), PEMAIN)
         }
+    }
+
+    /** Rumah roboh: yang tidur di dalamnya keluar hidup-hidup, lalu mencari tempat lain. */
+    private fun keluarDariRumah(b: Bangunan) {
+        val t = kota.pintu(b) ?: return
+        val x = t % peta.lebar + 0.5f
+        val y = t / peta.lebar + 0.5f
+        for (w in pihak[b.pihak].unit) if (w.tidur && !w.pegawai && hypot(w.x - x, w.y - y) < 1.5f) {
+            w.tidur = false
+            w.pulangTidur = false
+            w.meronda = false
+            w.singgahan.clear()
+        }
+        for (i in insan) if (i.pihak == b.pihak && i.tidur && hypot(i.x - x, i.y - y) < 1.5f) i.tidur = false
     }
 
     /** Prajurit lawan di sekitar (x, y) datang membantu. */

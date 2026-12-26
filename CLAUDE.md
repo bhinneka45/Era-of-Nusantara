@@ -14,5 +14,5 @@ Game strategi real-time orisinal untuk Android, bertema kerajaan Nusantara.
 - Kerjakan per tahap, lalu berhenti dan minta konfirmasi.
 
 ## Uji dan build
-`gradle :inti:test :app:assembleDebug` (dijalankan GitHub Actions; APK ada di Releases `uji`).
+`gradle :inti:test :app:assembleRelease` (dijalankan GitHub Actions; APK ada di Releases `uji`).
 `app/uji.keystore` hanya untuk build uji, jangan dipakai untuk rilis resmi.

@@ -4,9 +4,9 @@ Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
 **Cabang:** `gabung-pr37` (sesi 01Hj), lalu langsung ke `main` supaya PR #37 tercatat Merged; sesi lain jangan mengerjakan ini.
-- [ ] Gabungkan; posisi rumah dan jalan tetap versi `main`
-- [ ] Peta kecil tetap menampilkan warga sendiri yang tidur
-- [ ] Rumah hancur: penghuni yang tidur keluar hidup-hidup
+- [x] Gabungkan; posisi rumah dan jalan tetap versi `main`
+- [x] Peta kecil tetap menampilkan warga sendiri yang tidur
+- [x] Rumah hancur: penghuni yang tidur keluar hidup-hidup
 - [ ] Uji inti lulus, build sukses
 
 ## Antrean sesudah PR #36 (tiap tahap PR sendiri, berurutan, tunggu pemilik)
@@ -511,12 +511,14 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): PR #37 digabung atas persetujuan pemilik. Jalan, jembatan, gambar, dan posisi rumah tetap versi `main`; penggambaran tanah dan jalan memakai cara PR (utas latar, `PotretJalan`, `LukisJalan`), dan `Kota` kini menandai `peta.berubah` saat jalan berubah. Tambahan: penghuni tidur keluar saat rumahnya roboh; warga sendiri yang tidur tetap tampak di peta kecil. 143 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #37 (fork `yourbestregard`) diperiksa dengan membaca kode saja; tidak digabung, tidak dijalankan. Bisa diambil: ekonomi lawan (491289c), lawan tidur tak bisa diserang (9c97e9e, tapi warga sendiri yang tidur jangan hilang dari peta kecil), tulisan anak dewasa (8af513a), `assembleRelease` dan perbaikan lag (bagian de5f067, perlu disesuaikan). Jalan sampai pintu, bongkar jalan lama, jembatan lengkung sudah ada di `main`; pindah rumah di `Sumatera.kt` sudah usang. Menunggu pemilik; antrean B-D dijeda.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Tahap A di PR #36. Alun-alun 4x5 di `(x+3, y-3)`, lantai dan hiasan diputar menghadap candi; selang satu petak agar `pintuDepan` candi tetap bisa diaspal. Rumah awal di `(x-4, y-7)` dan `(x-4, y+5)`. Uji `makinSulitMakinCepatMenyerang` peka terhadap jarak rumah (sempat gagal saat lebih jauh: perjalanan pagi/malam menunda gelombang pertama). 140 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Cabang `alun-alun`. Lantai jadi sprite (`lantai_alun_0..2`: tanah padat bertepi batu kali, pelataran bata, bata berpola) dengan hiasan di tepi/sudut (beringin, balai, kentongan/gong, tempayan/payung kebesaran, gapura, umbul-umbul) menurut zaman; tugu tetap di tengah. Warga pemain tidak lagi ditempatkan di petak sudut (15 tempat); komputer tetap seperti semula. Tampilan ini tafsiran, bukan rekonstruksi sejarah. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `jalan-pintu` (PR #35). Hutan dalam 8 petak dari ibu kota dihapus di `Sumatera.buat`; `Alun` 5x4 di selatan candi (tidak bisa dibangun atau diaspal), warga baru berjalan ke sana, tugu `tugu_{kerajaan}_{zaman}`, 6 obor kecil. Alun-alun adalah istilah Jawa; hiasannya dibuat bergaya Sumatera (batu tegak, prasasti berkepala naga, arca singa). 138 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Atas permintaan pemilik, semua build workflow APK (termasuk PR) memakai kunci rilis; PR dari fork tetap kunci uji. Di cabang `jalan-pintu` (PR #35).
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `jalan-pintu`. Jembatan: ruas lengkung utuh `jembatan_a_b` (28 sprite) untuk petak dengan dua sambungan. Jalan berujung di petak depan pintu (+x) dan digambar sampai pintu. `susun` menghitung ulang rute ke depan candi (ruas bersama murah, ruas berdampingan dihindari); tukang membongkar jalan lama sesudah ruas baru jadi. 134 uji lulus. Belum dicoba di HP.
+- **2026-12-26** (Claude Opus 5.6, dari fork `yourbestregard`): Ekonomi lawan, lawan tidur, tulisan anak dewasa, serta lag zoom out (tanah dan jalan dibuat di utas latar, APK tanpa mode debug). 140 uji `inti` lulus. Kelancaran belum diukur di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #34 digabung ke `main` atas permintaan pemilik; CI berhasil, terbit sebagai `uji` dan `build-139`. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Cabang `istana`, permintaan 16:57. Jembatan kayu jadi sprite (`jembatan_0..7`, separuh ruas per arah); di `Jalur` berenang dihitung 4x lebih mahal, dan rute tanpa berenang tidak lagi memotong sudut sungai. Tukang (`Warga.tukang`, 1/2/3 menurut zaman, datang/diganti 30 detik, tidak bertarung) mengambil alih jalan, jembatan, dan sumur (10 detik; tidak muncul sendiri lagi, ikut disimpan); bersembunyi di istana saat ada serangan (keluar 8 detik sesudah reda) dan juga malam hari (pilihan saya, menunggu pendapat pemilik). Buku catatan hanya dibuka 2,5 detik saat menagih. 133 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Pegawai datang satu orang tiap 60 detik (dulu 15). Banyaknya ikut disimpan (`TANDA_PEGAWAI`) agar sesudah dimuat tidak menunggu dari nol. Gratis, tanpa tempat tinggal, dan setor pajak di istana sudah berlaku sebelumnya. Belum dicoba di HP.

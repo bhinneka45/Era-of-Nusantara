@@ -1,6 +1,11 @@
 YANG BARU
 
 26 Desember 2026
+- Lebih lancar saat zoom out dan digeser: tanah dan jalan disiapkan di latar belakang.
+- Muncul tulisan "Anak telah dewasa!" saat ada warga baru.
+- Rumah yang roboh: penghuni yang tidur keluar hidup-hidup.
+- Lawan yang sedang tidur tidak bisa lagi terketuk atau tampak di minimap.
+- Lawan lebih pandai mengatur ekonomi: kelebihan kayu dijadikan sawah, dan tingkat Mudah pun bisa naik zaman.
 - Alun-alun didesain ulang: berlantai tanah padat, lalu bata, lalu bata berpola menurut zaman, dengan beringin, balai, gong, gapura, payung, dan umbul-umbul.
 - Alun-alun kini tepat di depan candi, dan rumah awal dijauhkan supaya lahan untuk kompleks istana lebih lega. Mulailah permainan baru.
 - Sekitar candi kini lapang tanpa pohon, dengan alun-alun tempat warga baru berkumpul. Hiasannya berganti tiap zaman dan obor kecilnya dinyalakan pegawai istana.

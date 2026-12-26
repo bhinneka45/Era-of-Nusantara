@@ -23,6 +23,14 @@ android {
             keyPassword = storePassword
         }
     }
+    buildTypes {
+        // Yang dibagikan ke pemain: tanpa mode debug, sehingga jauh lebih lancar di HP.
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+        }
+    }
+    lint { checkReleaseBuilds = false }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

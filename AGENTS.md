@@ -39,9 +39,9 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 ## Struktur kode
 | Lokasi | Isi |
 |---|---|
-| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`) |
+| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`, `Kota` (jalan, sumur, penduduk), `PotretJalan` (jaringan jalan untuk digambar)) |
 | `inti/src/test/` | Uji logika |
-| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `Gambar`, `Lukis` |
+| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `LapisTanah` dan `LukisJalan` (tanah dan jalan, dibuat di utas latar), `Gambar`, `Lukis` |
 | `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow). Ubah skrip lalu jalankan; jangan sunting PNG dengan tangan |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |
 | `tools/buat_suara.py` | Perakit semua suara dari rekaman berlisensi bebas (cara mengambil sumbernya ada di kepala berkas; perlu numpy dan ffmpeg), hasilnya di `app/src/main/assets/suara/` |
@@ -66,7 +66,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Jangan menyimpan token atau kata sandi di repositori (kecuali kunci uji di bawah dan kode cheat di `Pengaturan.kt`).
 
 ## Uji dan build
-- Perintah: `gradle :inti:test :app:assembleDebug` (JDK 17, Gradle 8.11.1, Android SDK 35).
+- Perintah: `gradle :inti:test :app:assembleRelease` (JDK 17, Gradle 8.11.1, Android SDK 35).
 - Belum ada Gradle wrapper di repositori.
 - Tanpa Android SDK/Maven, uji `inti/` dengan `bash tools/uji_lokal.sh`.
 - PR juga diuji dan dirakit oleh GitHub Actions, tanpa menerbitkan rilis.

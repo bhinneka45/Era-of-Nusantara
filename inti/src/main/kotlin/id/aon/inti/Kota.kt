@@ -81,6 +81,12 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         tata(pihak)
     }
 
+    /** Jalan saat ini untuk digambar; ujungnya diteruskan sampai pintu bangunan yang berdiri. */
+    fun potret(gedung: List<Bangunan>) = PotretJalan(peta, jalan, gedung.mapNotNull { b ->
+        val x = b.x + b.setengahX + 1
+        if (!b.runtuh && x < peta.lebar && b.y * peta.lebar + x in jalan) PotretJalan.Ujung(x, b.y, -1, 0) else null
+    })
+
     /** Petak kosong di sisi bangunan; sisi pintu (+x) diutamakan. */
     fun pintu(b: Bangunan): Int? {
         for ((dx, dy) in listOf(b.setengahX + 1 to 0, 0 to b.setengahY + 1, -b.setengahX - 1 to 0, 0 to -b.setengahY - 1)) {
@@ -227,6 +233,10 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         // Jalan buatan tetap ada, kecuali petaknya kini tertimpa bangunan.
         val tertimpa = jalan.filter { peta.adaBangunan(it % peta.lebar, it / peta.lebar) }.toSet()
         for (p in tertimpa) peta.jalanTanah[p] = false
+        peta.berubah.addAll(tertimpa)
+        // Ujung jalan di depan pintu ikut digambar ulang saat bangunannya jadi atau roboh.
+        for (s in pihak) for (b in s.gedung) if (b.x + b.setengahX + 1 < peta.lebar)
+            peta.berubah.add(b.y * peta.lebar + b.x + b.setengahX + 1)
         jalan.removeAll(tertimpa)
         // Sisa jalan lama di luar rencana yang membuat jalan selebar dua petak dibongkar.
         val rencana = rute.values.flatMapTo(HashSet()) { it }
@@ -234,7 +244,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         fun ada(p: Int) = p in jalan || p in rencana
         for (p in jalan.filter { it !in rencana }) {
             val dobel = listOf(-1 to -w, 1 to -w, -1 to w, 1 to w).any { (dx, dy) -> ada(p + dx) && ada(p + dy) && ada(p + dx + dy) }
-            if (dobel) { jalan.remove(p); peta.jalanTanah[p] = false }
+            if (dobel) { jalan.remove(p); peta.jalanTanah[p] = false; peta.berubah.add(p) }
         }
     }
 
@@ -342,6 +352,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         jalan.add(p)
         peta.jalanTanah[p] = true
         peta.adaJalanTanah = true
+        peta.berubah.add(p)
     }
 
     /**
@@ -375,6 +386,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     fun bongkar(p: Int) {
         jalan.remove(p)
         peta.jalanTanah[p] = false
+        peta.berubah.add(p)
         jalanDitata = -1
     }
 
