@@ -946,7 +946,7 @@ class TampilanWilayah(
         }
         riak.gambar(c)
 
-        gambarAlun(c)
+        gambarAlun(c, zoom)
         gambarJalan(c, zoom)
         gambarJembatan(c, zoom)
 
@@ -1029,14 +1029,26 @@ class TampilanWilayah(
         // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
         for (u in permainan.sumur) urutanSela.add((u.x + u.y + 1f) to { sprite(c, gambar["sumur"], u.x + 0.5f, u.y + 0.5f, zoom) })
         for (o in permainan.obor) urutanSela.add((o.x + o.y) to { sprite(c, gambar[if (o.kecil) "obor_alun" else "obor_batu"], o.x, o.y, zoom) })
-        // Tugu di tengah alun-alun, berganti tiap zaman.
+        // Tugu di tengah alun-alun dan hiasan di tepi serta sudutnya, berganti tiap zaman.
         for (a in permainan.alun) {
             val kerajaan = (if (a.pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
             if (a.pihak != PEMAIN && permainan.kesulitan.tanpaMusuh) continue
-            val x = a.x + a.lebar / 2 + 0.5f
-            val y = a.y + a.tinggi / 2 + 0.5f
-            val s = gambar["tugu_${kerajaan}_${permainan.zamanPihak(a.pihak).ordinal}"]
-            urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
+            val zaman = permainan.zamanPihak(a.pihak).ordinal
+            // Letak dihitung dari tengah lapangan.
+            fun hias(nama: String, dx: Float, dy: Float) {
+                val s = gambar[nama]
+                val x = a.x + a.lebar / 2f + dx
+                val y = a.y + a.tinggi / 2f + dy
+                urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
+            }
+            hias("tugu_${kerajaan}_$zaman", 0f, 0.5f)
+            hias("beringin_alun", -2.05f, -1.45f)
+            hias("balai_alun_${kerajaan}_$zaman", 2.0f, -1.45f)
+            hias("tabuh_alun_$zaman", -2.05f, 1.35f)
+            hias("payung_alun_${kerajaan}_$zaman", 2.05f, 1.35f)
+            hias("gapura_alun_$zaman", -0.68f, 1.95f)
+            hias("gapura_alun_$zaman", 0.68f, 1.95f)
+            for (dx in floatArrayOf(-2.4f, 2.4f)) hias("panji_alun_${kerajaan}_$zaman", dx, 0f)
         }
         for (i in permainan.insan) if (!i.tidur) urutanSela.add(
             (i.x + i.y) to { orang(c, rupaInsan(i), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },
@@ -1166,29 +1178,12 @@ class TampilanWilayah(
         }
     }
 
-    /** Tanah alun-alun yang dipadatkan; sejak Kedatuan berbingkai batu. */
-    private fun gambarAlun(c: Canvas) {
+    /** Lantai alun-alun menurut zaman, digambar paling bawah. */
+    private fun gambarAlun(c: Canvas, zoom: Float) {
         for (a in permainan.alun) {
             if (a.pihak != PEMAIN && permainan.kesulitan.tanpaMusuh) continue
-            fun titik(x: Float, y: Float, awal: Boolean) {
-                val px = kamera.keLayarX(x, y)
-                val py = kamera.keLayarY(x, y)
-                if (awal) jalurTapak.moveTo(px, py) else jalurTapak.lineTo(px, py)
-            }
-            val x0 = a.x + 0.1f; val x1 = a.x + a.lebar - 0.1f
-            val y0 = a.y + 0.1f; val y1 = a.y + a.tinggi - 0.1f
-            jalurTapak.rewind()
-            titik(x0, y0, true); titik(x1, y0, false); titik(x1, y1, false); titik(x0, y1, false)
-            jalurTapak.close()
-            catJalan.shader = null
-            catJalan.style = Paint.Style.FILL
-            catJalan.color = Color.argb(190, 176, 146, 100)
-            c.drawPath(jalurTapak, catJalan)
-            catJalan.style = Paint.Style.STROKE
             val zaman = permainan.zamanPihak(a.pihak).ordinal
-            catJalan.color = if (zaman == 0) Color.rgb(132, 108, 72) else Color.rgb(150, 144, 132)
-            catJalan.strokeWidth = kamera.skala * if (zaman == 0) 0.07f else 0.12f + 0.04f * zaman
-            c.drawPath(jalurTapak, catJalan)
+            sprite(c, gambar["lantai_alun_$zaman"], a.x + a.lebar / 2f, a.y + a.tinggi / 2f, zoom)
         }
     }
 

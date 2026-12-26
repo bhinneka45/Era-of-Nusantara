@@ -41,5 +41,7 @@ class AlunTest {
         while (sampai < 90f) { p.perbarui(0.05f); sampai += 0.05f }
         val baru = p.warga.first { it !in lama && !it.pegawai }
         assertTrue(a.berisi(baru.x.toInt(), baru.y.toInt()), "di ${baru.x},${baru.y}")
+        // Sudut lapangan dipakai hiasan.
+        assertTrue(baru.x.toInt() !in listOf(a.x, a.x + a.lebar - 1) || baru.y.toInt() !in listOf(a.y, a.y + a.tinggi - 1))
     }
 }

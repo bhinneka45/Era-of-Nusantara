@@ -610,6 +610,232 @@ def tugu_alun(kerajaan, tahap):
             m.kerucut(-0.25, 0.25, z, r, 0.02, 0.07, selempang if z < 0.9 else emas, 12)
     return m
 
+# ---------- alun-alun (petak 5 x 4; titik asal = tengah lapangan) ----------
+def datar(m, x0, y0, x1, y1, w, z=0.0):
+    m.segiempat((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), w)
+
+def bulat(m, x, y, rx, ry, w, z, n=7, putar=0.0):
+    t = [(x + rx * math.cos(putar + 2 * math.pi * i / n), y + ry * math.sin(putar + 2 * math.pi * i / n), z) for i in range(n)]
+    for i in range(n):
+        m.segitiga((x, y, z), t[i], t[(i + 1) % n], w)
+
+def lantai_alun(tahap):
+    """Lantai alun-alun: tanah padat bertepi batu kali (Wanua), pelataran bata (Kedatuan),
+    lalu bata berpola dengan batu andesit (Kemaharajaan). Jalan masuk dari selatan ke arah candi."""
+    m = Model()
+    acak = random.Random(40 + tahap)
+    lx, ly = 2.46, 1.96
+    if tahap == 0:
+        sel = 0.11
+        nx, ny = int(2 * lx / sel), int(2 * ly / sel)
+        sx, sy = 2 * lx / nx, 2 * ly / ny
+        for i in range(nx):
+            for j in range(ny):
+                pinggir = min(i, j, nx - 1 - i, ny - 1 - j)
+                if pinggir == 0 and acak.random() < 0.4: continue
+                x, y = -lx + i * sx, -ly + j * sy
+                terang = 1.0 + 0.05 * (1 - min(1, math.hypot(x / lx, y / ly)))
+                datar(m, x, y, x + sx, y + sy, warnai((168, 134, 92), terang * acak.uniform(0.94, 1.05)))
+        for _ in range(420):
+            x, y, r = acak.uniform(-lx, lx), acak.uniform(-ly, ly), acak.uniform(0.012, 0.028)
+            bulat(m, x, y, r, r * 0.8, warnai((150, 130, 104), acak.uniform(0.75, 1.3)), 0.006, 5, acak.random())
+        for _ in range(70):                                   # rumput di sela tanah
+            x, y = acak.choice((-1, 1)) * acak.uniform(1.7, lx), acak.uniform(-ly, ly)
+            for k in range(4):
+                a = acak.uniform(-0.05, 0.05)
+                m.segitiga((x + a, y - 0.012, 0), (x + a, y + 0.012, 0), (x + a * 1.6, y, acak.uniform(0.04, 0.07)), (112, 150, 62))
+    else:
+        dasar = (164, 96, 68) if tahap == 1 else (156, 82, 60)
+        datar(m, -lx, -ly, lx, ly, warnai(dasar, 0.66))
+        j, y = 0, -ly
+        while y < ly - 0.01:
+            x = -lx - (j % 2) * 0.12
+            while x < lx:
+                a, b = max(-lx, x), min(lx, x + 0.24)
+                if b - a > 0.03:
+                    lumut = acak.random() < (0.07 if tahap == 1 else 0.02)
+                    w = (128, 112, 70) if lumut else warnai(dasar, acak.uniform(0.9, 1.12))
+                    datar(m, a + 0.008, y + 0.008, b - 0.008, min(ly, y + 0.12) - 0.008, w, 0.004)
+                x += 0.24
+            y += 0.12
+            j += 1
+    andesit = (150, 146, 138)
+    def ubin_batu(x0, y0, x1, y1, z=0.012, w=andesit, sel=0.25):
+        nx, ny = max(1, round((x1 - x0) / sel)), max(1, round((y1 - y0) / sel))
+        datar(m, x0, y0, x1, y1, warnai(w, 0.62), z - 0.003)
+        for i in range(nx):
+            for j in range(ny):
+                sx, sy = (x1 - x0) / nx, (y1 - y0) / ny
+                datar(m, x0 + i * sx + 0.012, y0 + j * sy + 0.012, x0 + (i + 1) * sx - 0.012, y0 + (j + 1) * sy - 0.012,
+                      warnai(w, acak.uniform(0.9, 1.1)), z)
+    if tahap == 0:                                            # batu pijakan dan lingkaran batu tugu
+        for y in (-1.7, -1.33, -0.96, -0.6, 1.5, 1.83):
+            bulat(m, acak.uniform(-0.04, 0.04), y, 0.17, 0.13, (146, 140, 128), 0.012, 8, acak.random())
+        for k in range(22):
+            a = 2 * math.pi * k / 22
+            bulat(m, 0.82 * math.cos(a), 0.5 + 0.82 * math.sin(a), 0.085, 0.085, warnai((142, 136, 126), acak.uniform(0.85, 1.15)), 0.012, 7, a)
+    elif tahap == 1:
+        ubin_batu(-0.3, -1.9, 0.3, -0.35)
+        ubin_batu(-0.3, 1.35, 0.3, 1.9)
+        ubin_batu(-0.85, -0.35, 0.85, 1.35, sel=0.283)
+    else:
+        krem, emas = (206, 188, 150), (222, 176, 66)
+        for r, w in ((1.62, krem), (1.54, (156, 82, 60)), (1.36, andesit), (1.22, (156, 82, 60))):   # belah ketupat bersusun
+            z = 0.008 + (1.7 - r) * 0.012
+            m.segiempat((-r, 0.3, z), (0, 0.3 - r, z), (r, 0.3, z), (0, 0.3 + r, z), w)
+        ubin_batu(-0.36, -1.9, 0.36, -0.5, 0.02)
+        ubin_batu(-0.36, 1.45, 0.36, 1.9, 0.02)
+        ubin_batu(-0.95, -0.45, 0.95, 1.45, 0.022, (160, 156, 148), 0.317)
+        for x, y in ((-0.95, -0.45), (0.95, -0.45), (-0.95, 1.45), (0.95, 1.45), (-1.7, -1.2), (1.7, -1.2), (-1.7, 1.2), (1.7, 1.2)):
+            bulat(m, x, y, 0.17, 0.17, krem, 0.028, 8)
+            bulat(m, x, y, 0.08, 0.08, emas, 0.034, 8)
+    # Tepian: batu kali atau batu andesit, terbuka di jalan masuk.
+    def tepi(a, b):
+        a, b = np.array(a, float), np.array(b, float)
+        n = int(np.linalg.norm(b - a) / (0.14 if tahap == 0 else 0.3))
+        for k in range(n):
+            p, q = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+            t = (p + q) / 2
+            if abs(t[0]) < 0.5 and abs(abs(t[1]) - ly) < 0.1: continue
+            if tahap == 0:
+                r = acak.uniform(0.055, 0.082)
+                m.bola(t[0], t[1], 0.012, r, r, r * 0.75, warnai((148, 142, 132), acak.uniform(0.8, 1.2)), 7, 4)
+            else:
+                tinggi, lebar = (0.07, 0.07) if tahap == 1 else (0.1, 0.085)
+                datar_x = abs(b[0] - a[0]) > 0.1
+                hx, hy = (abs(q[0] - p[0]) / 2 - 0.008, lebar) if datar_x else (lebar, abs(q[1] - p[1]) / 2 - 0.008)
+                m.kotak(t[0] - hx, t[1] - hy, 0, t[0] + hx, t[1] + hy, tinggi, warnai(andesit, acak.uniform(0.9, 1.12)))
+                if tahap == 2:
+                    m.kotak(t[0] - hx * 0.55, t[1] - hy * 0.55, tinggi, t[0] + hx * 0.55, t[1] + hy * 0.55, tinggi + 0.025, (206, 188, 150))
+    tepi((-lx, -ly), (lx, -ly)); tepi((-lx, ly), (lx, ly)); tepi((-lx, -ly), (-lx, ly)); tepi((lx, -ly), (lx, ly))
+    return m
+
+def gapura_alun(tahap):
+    """Satu sisi gapura jalan masuk: tiang bambu berjanur, lalu pilar bata."""
+    m = Model()
+    acak = random.Random(60 + tahap)
+    if tahap == 0:
+        bambu = (170, 142, 78)
+        m.batang((0, 0, 0), (0, 0, 0.78), 0.032, bambu, 8)
+        for z in (0.2, 0.42, 0.62):
+            m.batang((0, 0, z), (0, 0, z + 0.02), 0.04, warnai(bambu, 0.6), 8)
+        for k in range(7):                                    # janur
+            a = 2 * math.pi * k / 7
+            u, v = math.cos(a), math.sin(a)
+            m.segitiga((0, 0, 0.8), (u * 0.11 - v * 0.035, v * 0.11 + u * 0.035, 0.76), (u * 0.19, v * 0.19, 0.5), (218, 206, 96))
+        m.bola(0, 0, 0.81, 0.045, 0.045, 0.045, (200, 176, 70), 8, 5)
+        return m
+    bata, batu = (168, 94, 66), (158, 152, 142)
+    k = 1.0 if tahap == 1 else 1.2
+    m.kotak(-0.17, -0.14, 0, 0.17, 0.14, 0.07, warnai(batu, 0.85))
+    bata_kotak(m, -0.12, -0.1, 0.07, 0.12, 0.1, 0.38 * k, bata, acak)
+    m.kotak(-0.15, -0.125, 0.38 * k, 0.15, 0.125, 0.43 * k, batu)
+    bata_kotak(m, -0.09, -0.075, 0.43 * k, 0.09, 0.075, 0.6 * k, bata, acak)
+    m.kotak(-0.11, -0.095, 0.6 * k, 0.11, 0.095, 0.64 * k, batu)
+    bata_kotak(m, -0.055, -0.05, 0.64 * k, 0.055, 0.05, 0.75 * k, bata, acak)
+    if tahap == 1:
+        m.kerucut(0, 0, 0.75 * k, 0.07, 0.0, 0.12, batu, 8)
+    else:
+        m.kerucut(0, 0, 0.75 * k, 0.085, 0.05, 0.05, batu, 8)
+        m.kerucut(0, 0, 0.75 * k + 0.05, 0.05, 0.0, 0.17, (236, 188, 70), 10)
+        for x, y in ((-0.11, 0.09), (0.11, -0.09), (0.11, 0.09)):
+            m.bola(x, y, 0.45 * k, 0.03, 0.03, 0.045, (236, 188, 70), 8, 5)
+    return m
+
+def beringin_alun():
+    """Pohon peneduh yang dikeramatkan, berpagar batu rendah."""
+    m = Model()
+    acak = random.Random(71)
+    kayu = (112, 92, 66)
+    for i in range(16):
+        a = 2 * math.pi * i / 16
+        m.bola(0.34 * math.cos(a), 0.34 * math.sin(a), 0.03, 0.07, 0.07, 0.055, warnai((148, 142, 132), acak.uniform(0.85, 1.15)), 7, 4)
+    m.kerucut(0, 0, 0, 0.12, 0.075, 0.62, kayu, 10)
+    for i in range(7):                                        # akar gantung
+        a = 2 * math.pi * i / 7 + 0.3
+        m.batang((0.19 * math.cos(a), 0.19 * math.sin(a), 0), (0.08 * math.cos(a), 0.08 * math.sin(a), 0.7), 0.014, warnai(kayu, 1.1))
+    for x, y, z, r in ((0, 0, 1.02, 0.42), (-0.34, 0.08, 0.86, 0.28), (0.32, -0.12, 0.9, 0.28), (0.1, 0.3, 0.84, 0.26), (-0.06, -0.26, 1.16, 0.27)):
+        rimbun(m, acak, x, y, z, r, r * 0.66, (58, 112, 48), daun=190)
+    m.kerucut(0, 0, 0.2, 0.108, 0.104, 0.09, (232, 226, 208), 10)    # kain pengikat batang
+    return m
+
+def balai_alun(kerajaan, tahap):
+    """Balai kecil tempat tetua: panggung bertiang beratap rumbia, ijuk, lalu sirap berhias emas."""
+    m = Model()
+    kayu = (128, 90, 56)
+    atap = ((184, 148, 84), (92, 70, 50), (108, 58, 44))[tahap]
+    kain = PAKAIAN[kerajaan][0]
+    for x in (-0.3, 0.3):
+        for y in (-0.24, 0.24):
+            m.batang((x, y, 0), (x, y, 0.56), 0.026, kayu, 8)
+    m.kotak(-0.37, -0.3, 0.12, 0.37, 0.3, 0.17, warnai(kayu, 1.15))
+    m.kotak(-0.2, -0.16, 0.17, 0.2, 0.16, 0.185, kain)
+    puncak = 0.92
+    s = [(-0.47, -0.4, 0.52), (0.47, -0.4, 0.52), (0.47, 0.4, 0.52), (-0.47, 0.4, 0.52)]
+    a, b = (-0.2, 0, puncak), (0.2, 0, puncak)
+    m.segiempat(s[0], s[1], b, a, warnai(atap, 0.9))
+    m.segiempat(s[3], s[2], b, a, atap)
+    m.segitiga(s[1], s[2], b, warnai(atap, 0.82))
+    m.segitiga(s[0], s[3], a, warnai(atap, 0.82))
+    for f in (0.25, 0.5, 0.75):                               # lapisan atap
+        m.batang((-0.47 + 0.27 * f, 0.4 * (1 - f) + 0.006, 0.52 + 0.4 * f), (0.47 - 0.27 * f, 0.4 * (1 - f) + 0.006, 0.52 + 0.4 * f), 0.008, warnai(atap, 0.7), 4)
+    m.batang(a, b, 0.022, (236, 188, 70) if tahap == 2 else warnai(atap, 0.65), 8)
+    if tahap:
+        for x in (-0.2, 0.2):
+            m.kerucut(x, 0, puncak, 0.035, 0.0, 0.13, (236, 188, 70), 8)
+    return m
+
+def tabuh_alun(tahap):
+    """Kentongan kayu (Wanua) atau gong di gawangan."""
+    m = Model()
+    kayu = (116, 80, 50)
+    for y in (-0.22, 0.22):
+        m.batang((0, y, 0), (0, y, 0.48), 0.026, kayu, 8)
+    m.batang((0, -0.26, 0.47), (0, 0.26, 0.47), 0.024, kayu, 8)
+    if tahap == 0:
+        m.kerucut(0, 0, 0.1, 0.07, 0.065, 0.3, (146, 100, 58), 10)
+        m.kotak(0.05, -0.014, 0.15, 0.075, 0.014, 0.34, (60, 40, 26))
+        m.batang((0, 0, 0.4), (0, 0, 0.47), 0.008, (70, 50, 34))
+    else:
+        logam = (196, 148, 58) if tahap == 1 else (228, 180, 66)
+        for y in (-0.1, 0.1):
+            m.batang((0, y, 0.34), (0, y * 0.5, 0.47), 0.008, (70, 50, 34))
+        m.batang((-0.035, 0, 0.24), (0.035, 0, 0.24), 0.15, logam, 16)
+        for x, r, f in ((0.04, 0.145, 1.05), (0.046, 0.085, 0.8), (0.052, 0.045, 1.2)):
+            t = [(x, r * math.cos(2 * math.pi * i / 16), 0.24 + r * math.sin(2 * math.pi * i / 16)) for i in range(16)]
+            for i in range(16):
+                m.segitiga((x, 0, 0.24), t[i], t[(i + 1) % 16], warnai(logam, f))
+    return m
+
+def payung_alun(kerajaan, tahap):
+    """Tempayan air (Wanua), payung kebesaran (Kedatuan), lalu payung bersusun tiga."""
+    m = Model()
+    if tahap == 0:
+        for x, y, r in ((0, 0, 0.13), (-0.2, 0.16, 0.09), (0.15, -0.2, 0.08)):
+            m.bola(x, y, r * 0.85, r, r, r * 0.9, (158, 92, 62), 12, 8)
+            m.kerucut(x, y, r * 1.6, r * 0.5, r * 0.62, r * 0.4, (140, 80, 54), 12)
+            m.kerucut(x, y, r * 2.0, r * 0.5, r * 0.5, 0.004, (60, 90, 110), 12)
+        return m
+    kain, selempang = PAKAIAN[kerajaan][0], PAKAIAN[kerajaan][1]
+    emas = (236, 188, 70)
+    m.kerucut(0, 0, 0, 0.1, 0.08, 0.07, (150, 144, 134), 10)
+    m.batang((0, 0, 0), (0, 0, 0.9 if tahap == 1 else 1.05), 0.018, emas)
+    for z, r in (((0.72, 0.28),) if tahap == 1 else ((0.66, 0.29), (0.82, 0.21), (0.96, 0.13))):
+        m.kerucut(0, 0, z, r, 0.03, 0.11, kain, 14)
+        m.kerucut(0, 0, z - 0.035, r, r, 0.035, selempang, 14)
+    m.bola(0, 0, 0.9 if tahap == 1 else 1.09, 0.035, 0.035, 0.045, emas, 8, 5)
+    return m
+
+def panji_alun(kerajaan, tahap):
+    m = Model()
+    kain, selempang = PAKAIAN[kerajaan][0], PAKAIAN[kerajaan][1]
+    if tahap:
+        m.kerucut(0, 0, 0, 0.08, 0.06, 0.07, (150, 144, 134), 8)
+    panji(m, 0, 0, 0.95 + 0.08 * tahap, kain, (236, 188, 70))
+    if tahap == 2:
+        m.segitiga((0, 0, 0.55), (0, 0, 0.3), (0.2, -0.08, 0.46), selempang)
+    return m
+
 REBAH = 3   # bingkai jatuh sebelum terbaring
 
 def jasad(kerajaan, rebah=1.0, prajurit=False):
@@ -2040,6 +2266,15 @@ def main():
         for tahap in range(3):
             simpan(f'tugu_{kerajaan}_{tahap}', tugu_alun(kerajaan, tahap), 192, 176, 96, 128, bayang=0.9, derau=6)
     simpan('obor_alun', obor_batu().skala(0.7, 0.62), 48, 64, 24, 52, bayang=0.1, derau=6)
+    for tahap in range(3):
+        simpan(f'lantai_alun_{tahap}', lantai_alun(tahap), 608, 336, 304, 172, garis=False, derau=6)
+        simpan(f'gapura_alun_{tahap}', gapura_alun(tahap), 80, 112, 40, 92, bayang=0.3, derau=5)
+        simpan(f'tabuh_alun_{tahap}', tabuh_alun(tahap), 80, 96, 40, 70, bayang=0.4, derau=5)
+        for kerajaan in PAKAIAN:
+            simpan(f'balai_alun_{kerajaan}_{tahap}', balai_alun(kerajaan, tahap), 144, 144, 72, 104, bayang=0.8, derau=5)
+            simpan(f'payung_alun_{kerajaan}_{tahap}', payung_alun(kerajaan, tahap), 96, 128, 48, 104, bayang=0.35, derau=5)
+            simpan(f'panji_alun_{kerajaan}_{tahap}', panji_alun(kerajaan, tahap), 80, 128, 34, 108, bayang=0.2, derau=5)
+    simpan('beringin_alun', beringin_alun(), 176, 192, 88, 148, bayang=0.9, derau=6)
     def kecil(nama, arah, m):
         m.putar(arah * math.pi / 4)
         simpan(f'{nama}_{arah}', m, 64, 64, 32, 48, bayang=0.22, derau=4)

@@ -4,7 +4,7 @@ Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: desain ulang alun-alun (permintaan pemilik 2026-12-26 22:30)
 **Cabang:** `alun-alun`, sejak 22:35 diambil alih `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
-- [ ] Alun-alun tampak sebagai lapangan sungguhan: lantai, tepian, jalan masuk, gapura, umbul-umbul, berbeda tiap zaman
+- [x] Alun-alun tampak sebagai lapangan sungguhan: lantai, tepian, jalan masuk, gapura, umbul-umbul, berbeda tiap zaman
 
 ## Di `main` (PR #35, build-143): lapangan candi dan alun-alun (permintaan pemilik 2026-12-26 22:10)
 **Cabang:** `jalan-pintu` (PR #35), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
@@ -498,6 +498,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Cabang `alun-alun`. Lantai jadi sprite (`lantai_alun_0..2`: tanah padat bertepi batu kali, pelataran bata, bata berpola) dengan hiasan di tepi/sudut (beringin, balai, kentongan/gong, tempayan/payung kebesaran, gapura, umbul-umbul) menurut zaman; tugu tetap di tengah. Warga pemain tidak lagi ditempatkan di petak sudut (15 tempat); komputer tetap seperti semula. Tampilan ini tafsiran, bukan rekonstruksi sejarah. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `jalan-pintu` (PR #35). Hutan dalam 8 petak dari ibu kota dihapus di `Sumatera.buat`; `Alun` 5x4 di selatan candi (tidak bisa dibangun atau diaspal), warga baru berjalan ke sana, tugu `tugu_{kerajaan}_{zaman}`, 6 obor kecil. Alun-alun adalah istilah Jawa; hiasannya dibuat bergaya Sumatera (batu tegak, prasasti berkepala naga, arca singa). 138 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Atas permintaan pemilik, semua build workflow APK (termasuk PR) memakai kunci rilis; PR dari fork tetap kunci uji. Di cabang `jalan-pintu` (PR #35).
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `jalan-pintu`. Jembatan: ruas lengkung utuh `jembatan_a_b` (28 sprite) untuk petak dengan dua sambungan. Jalan berujung di petak depan pintu (+x) dan digambar sampai pintu. `susun` menghitung ulang rute ke depan candi (ruas bersama murah, ruas berdampingan dihindari); tukang membongkar jalan lama sesudah ruas baru jadi. 134 uji lulus. Belum dicoba di HP.
