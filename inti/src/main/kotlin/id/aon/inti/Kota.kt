@@ -58,8 +58,10 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     private val acak = Random(29)
     private val rute = HashMap<Bangunan, List<Int>>()
     /** Bangunan tiap pihak menurut urutan disambung. */
-    private val urutan = HashMap<Int, ArrayList<Bangunan>>()
-    private var keadaan: List<Pair<Bangunan, Boolean>> = emptyList()
+    private val urutan = HashMap<Int, List<Bangunan>>()
+    /** Petak jaringan jalan yang direncanakan tiap pihak. */
+    private val rencana = HashMap<Int, Set<Int>>()
+    private val keadaan = HashMap<Int, List<Pair<Bangunan, Boolean>>>()
     val sumur = ArrayList<Sumur>()
     /** Banyak petak jalan saat obor dan sumur terakhir ditata. */
     private var jalanDitata = -1
@@ -74,8 +76,9 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
 
     /** Langsung jadi, untuk permainan yang dipulihkan dari simpanan. */
     fun seketika(pihak: List<Pihak>, jalanLama: List<Int>, sumurLama: List<Sumur> = emptyList()) {
-        periksa(pihak)
+        // Jalan lama dulu, supaya rencananya mengikuti yang sudah ada.
         jalanLama.forEach(::aspal)
+        periksa(pihak)
         sumur.addAll(sumurLama)
         tata(pihak)
     }
@@ -83,7 +86,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     /** Petak kosong di sisi bangunan; sisi pintu (+x) diutamakan. */
     fun pintu(b: Bangunan): Int? {
         for ((dx, dy) in listOf(b.setengahX + 1 to 0, 0 to b.setengahY + 1, -b.setengahX - 1 to 0, 0 to -b.setengahY - 1)) {
-            if (peta.bisaDilalui(b.x + dx, b.y + dy)) return (b.y + dy) * peta.lebar + b.x + dx
+            if (peta.bisaDilalui(b.x + dx, b.y + dy) && !peta.adaBangunan(b.x + dx, b.y + dy)) return (b.y + dy) * peta.lebar + b.x + dx
         }
         return null
     }
@@ -213,92 +216,134 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     }
 
     /**
-     * Bila bangunan berubah (berdiri, jadi, atau runtuh), jaringan jalan disusun ulang: petak yang
-     * tertimpa bangunan dibuang, lalu tiap bangunan disambung ke jaringan terdekat. Yang tadinya
-     * sudah tersambung langsung diperbaiki, lewat rute yang sama atau memutar.
+     * Bila bangunan berubah (berdiri, jadi, atau runtuh), jaringan jalan direncanakan ulang: petak
+     * yang tertimpa bangunan dibuang, lalu tiap bangunan disambung ke jaringan terdekat. Ruas yang
+     * tidak lagi masuk rencana dibongkar tukang sesudah gantinya jadi ([petakUsang]).
      */
     private fun periksa(pihak: List<Pihak>) {
-        val kini = pihak.flatMap { s -> s.gedung.filter { !it.runtuh }.map { it to it.selesai } }
-        if (kini == keadaan) return
-        keadaan = kini
-        jalanDitata = -1
-        for (s in pihak) susun(s)
-        // Jalan buatan tetap ada, kecuali petaknya kini tertimpa bangunan.
-        val tertimpa = jalan.filter { peta.adaBangunan(it % peta.lebar, it / peta.lebar) }.toSet()
-        for (p in tertimpa) peta.jalanTanah[p] = false
-        jalan.removeAll(tertimpa)
-        // Sisa jalan lama di luar rencana yang membuat jalan selebar dua petak dibongkar.
-        val rencana = rute.values.flatMapTo(HashSet()) { it }
-        val w = peta.lebar
-        fun ada(p: Int) = p in jalan || p in rencana
-        for (p in jalan.filter { it !in rencana }) {
-            val dobel = listOf(-1 to -w, 1 to -w, -1 to w, 1 to w).any { (dx, dy) -> ada(p + dx) && ada(p + dy) && ada(p + dx + dy) }
-            if (dobel) { jalan.remove(p); peta.jalanTanah[p] = false }
+        val berubah = pihak.filter { s ->
+            val kini = s.gedung.filter { !it.runtuh }.map { it to it.selesai }
+            (kini != keadaan[s.nomor]).also { if (it) keadaan[s.nomor] = kini }
+        }
+        if (berubah.isEmpty()) return
+        for (s in pihak) {
+            // Rencana pihak lain ikut disusun ulang hanya bila tertimpa bangunan baru.
+            if (s !in berubah && rencana[s.nomor].orEmpty().none { peta.adaBangunan(it % peta.lebar, it / peta.lebar) }) continue
+            jalanDitata = -1
+            val tertimpa = jalan.filter { peta.adaBangunan(it % peta.lebar, it / peta.lebar) }
+            for (p in tertimpa) hapus(p)
+            susun(s)
+            // Ujung jalan di depan pintu ikut digambar ulang.
+            for (u in ujungJalan(s)) peta.berubah.add(u.y * peta.lebar + u.x)
         }
     }
 
-    /** Rencana rute semua bangunan satu pihak; urutan lama dipertahankan supaya jalannya tidak berpindah-pindah. */
+    private fun hapus(p: Int) {
+        jalan.remove(p)
+        peta.jalanTanah[p] = false
+        peta.berubah.add(p)
+        jalanDitata = -1
+    }
+
+    private fun ujungJalan(s: Pihak): List<PotretJalan.Ujung> {
+        if (s.candi.runtuh) return emptyList()
+        val pintuCandi = pintu(s.candi)?.let { s.candi to it }
+        val lain = urutan[s.nomor].orEmpty().mapNotNull { b -> rute[b]?.let { b to it.last() } }
+        return (listOfNotNull(pintuCandi) + lain).filter { (b, p) -> p in jalan && !b.runtuh }.map { (b, p) ->
+            val x = p % peta.lebar
+            val y = p / peta.lebar
+            PotretJalan.Ujung(x, y, (b.x - x).coerceIn(-1, 1), (b.y - y).coerceIn(-1, 1))
+        }
+    }
+
+    fun potret(pihak: List<Pihak>) = PotretJalan(peta, jalan, pihak.flatMap(::ujungJalan))
+
+    /**
+     * Rencana rute semua bangunan satu pihak, mulai dari yang terdekat dengan candi. Jalan yang
+     * sudah ada sedikit lebih murah, jadi hanya diganti bila ada jalur yang jelas lebih pendek.
+     */
     private fun susun(s: Pihak) {
-        val daftar = urutan.getOrPut(s.nomor) { ArrayList() }
-        for (b in daftar) rute.remove(b)
-        daftar.removeAll { it.runtuh || it !in s.gedung }
-        daftar.addAll(
-            s.gedung.filter { it.jenis != JenisBangunan.CANDI && it.selesai && !it.runtuh && it !in daftar }
-                .sortedBy { hypot((it.x - s.candi.x).toFloat(), (it.y - s.candi.y).toFloat()) },
-        )
+        for (b in urutan[s.nomor].orEmpty()) rute.remove(b)
+        val daftar = s.gedung.filter { it.jenis != JenisBangunan.CANDI && it.selesai && !it.runtuh }
+            .sortedBy { hypot((it.x - s.candi.x).toFloat(), (it.y - s.candi.y).toFloat()) }
+        urutan[s.nomor] = daftar
+        val jaringan = HashSet<Int>()
+        rencana[s.nomor] = jaringan
         if (s.candi.runtuh) return
-        val asal = pintu(s.candi) ?: return
-        val jaringan = hashSetOf(asal)
+        jaringan.add(pintu(s.candi) ?: return)
         for (b in daftar) {
-            val r = cariRute(b, jaringan) ?: continue
+            // Jalan berakhir tepat di depan pintu; sisi lain hanya bila pintunya terhalang.
+            val r = cariRute(b, jaringan, sisiPintu(b))
+                ?: (if (b.jenis.berpagar) null else cariRute(b, jaringan, sisiLain(b))) ?: continue
             rute[b] = r
             jaringan.addAll(r)
         }
+    }
+
+    private fun sisiPintu(b: Bangunan) = listOf(b.setengahX + 1 to 0)
+
+    private fun sisiLain(b: Bangunan) = listOf(0 to b.setengahY + 1, -b.setengahX - 1 to 0, 0 to -b.setengahY - 1)
+
+    /** Ruas jalan lama di wilayah [s] yang tidak lagi direncanakan; null bila tidak ada. */
+    fun petakUsang(s: Pihak, lawan: Pihak?, dipesan: Set<Int> = emptySet(), hanya: Int = -1): Int? {
+        if (s.candi.runtuh) return null
+        val milik = rencana[s.nomor] ?: return null
+        val lain = lawan?.let { rencana[it.nomor] }.orEmpty()
+        fun jauh(p: Int, o: Pihak) = hypot((p % peta.lebar - o.candi.x).toFloat(), (p / peta.lebar - o.candi.y).toFloat())
+        return (if (hanya in jalan) listOf(hanya) else jalan).firstOrNull {
+            it !in milik && it !in lain && it !in dipesan && (lawan == null || jauh(it, s) <= jauh(it, lawan))
+        }
+    }
+
+    /** Bongkar satu petak jalan lama. */
+    fun bongkar(p: Int) {
+        if (p in jalan) hapus(p)
     }
 
     private fun pohon(x: Int, y: Int) = peta.sumberDi(x, y) == Sumber.KAYU && peta.medan(x, y) == Medan.HUTAN
 
     private fun bisaJalan(x: Int, y: Int) = !peta.adaBangunan(x, y) && (peta.bisaDilalui(x, y) || pohon(x, y))
 
+    // Ruang kerja [cariRute], dipakai ulang supaya tidak tersendat saat jaringan disusun.
+    private val biaya = FloatArray(peta.lebar * peta.tinggi)
+    private val dari = IntArray(peta.lebar * peta.tinggi)
+    private val cap = IntArray(peta.lebar * peta.tinggi)
+    private var pencarian = 0
+
     /**
-     * Rute termurah (Dijkstra) dari sisi bangunan [b] ke petak mana pun di [jaringan], diurutkan dari
-     * jaringan ke bangunan. Pohon boleh ditembus bila jalan memutarnya lebih jauh; petak yang membuat
-     * jalan jadi selebar dua petak dihindari.
+     * Rute termurah (Dijkstra) dari [sisi] bangunan [b] ke petak mana pun di [jaringan], diurutkan
+     * dari jaringan ke bangunan. Pohon boleh ditembus bila jalan memutarnya lebih jauh; petak yang
+     * membuat jalan jadi selebar dua petak dihindari.
      */
-    private fun cariRute(b: Bangunan, jaringan: Set<Int>): List<Int>? {
+    private fun cariRute(b: Bangunan, jaringan: Set<Int>, sisi: List<Pair<Int, Int>>): List<Int>? {
         val w = peta.lebar
-        val biaya = HashMap<Int, Float>()
-        val dari = HashMap<Int, Int>()
+        pencarian++
         val antre = PriorityQueue<Pair<Float, Int>>(compareBy<Pair<Float, Int>> { it.first }.thenBy { it.second })
-        // Jalan yang sudah dibuat tetap ada walau tidak lagi masuk rencana.
-        fun ada(p: Int) = p in jaringan || p in jalan
+        fun ada(p: Int) = p in jaringan
         fun harga(x: Int, y: Int): Float {
             val p = y * w + x
             if (p in jaringan) return 0.1f
-            var h = if (pohon(x, y)) HARGA_POHON else if (p in jalan) 0.6f
+            var h = if (pohon(x, y)) HARGA_POHON
             // Jembatan lebih mahal daripada jalan darat, supaya sungai diseberangi seperlunya.
             else if (peta.medan(x, y) == Medan.SUNGAI) 3f else 1f
-            val dobel = listOf(-1 to -1, 1 to -1, -1 to 1, 1 to 1).any { (dx, dy) ->
-                ada((y * w + x + dx)) && ada((y + dy) * w + x) && ada((y + dy) * w + x + dx)
+            if (p in jalan) h *= HEMAT_JALAN_LAMA
+            for (dy in -1..1 step 2) for (dx in -1..1 step 2) {
+                if (ada(p + dx) && ada(p + dy * w) && ada(p + dy * w + dx)) return h + 6f
             }
-            if (dobel) h += 6f
             return h
         }
-        // Kandang dan kebun berpagar hanya punya pintu di sisi +x.
-        val sisi = if (b.jenis.berpagar) listOf(b.setengahX + 1 to 0)
-        else listOf(b.setengahX + 1 to 0, 0 to b.setengahY + 1, -b.setengahX - 1 to 0, 0 to -b.setengahY - 1)
-        for ((dx, dy) in sisi) {
-            val x = b.x + dx
-            val y = b.y + dy
-            if (!bisaJalan(x, y)) continue
-            val p = y * w + x
-            biaya[p] = harga(x, y)
-            antre.add(biaya.getValue(p) to p)
+        fun catat(p: Int, nilai: Float, asal: Int) {
+            if (cap[p] == pencarian && biaya[p] <= nilai) return
+            cap[p] = pencarian
+            biaya[p] = nilai
+            dari[p] = asal
+            antre.add(nilai to p)
         }
+        for ((dx, dy) in sisi) if (bisaJalan(b.x + dx, b.y + dy)) catat((b.y + dy) * w + b.x + dx, harga(b.x + dx, b.y + dy), -1)
         while (antre.isNotEmpty()) {
             val (k, p) = antre.poll()
-            if (k > biaya.getValue(p)) continue
-            if (p in jaringan) return generateSequence(p) { dari[it] }.toList()
+            if (k > biaya[p]) continue
+            if (p in jaringan) return generateSequence(p) { q -> dari[q].takeIf { it >= 0 } }.toList()
             if (k > BATAS_RUTE) break
             val x = p % w
             val y = p / w
@@ -307,13 +352,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
                 val serong = dx != 0 && dy != 0
                 // Serong tidak memotong sudut.
                 if (serong && (!peta.bisaDilalui(x + dx, y) || !peta.bisaDilalui(x, y + dy))) continue
-                val t = (y + dy) * w + x + dx
-                val baru = k + harga(x + dx, y + dy) * if (serong) 1.414f else 1f
-                if (baru < (biaya[t] ?: Float.MAX_VALUE)) {
-                    biaya[t] = baru
-                    dari[t] = p
-                    antre.add(baru to t)
-                }
+                catat((y + dy) * w + x + dx, k + harga(x + dx, y + dy) * if (serong) 1.414f else 1f, p)
             }
         }
         return null
@@ -330,6 +369,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         // Tidak ada tunggul atau bekas semak di tengah jalan.
         peta.bersihkan(p)
         jalan.add(p)
+        peta.berubah.add(p)
         peta.jalanTanah[p] = true
         peta.adaJalanTanah = true
     }
@@ -394,7 +434,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     }
 
     /** Petak yang sudah atau akan menjadi jalan. */
-    fun calonJalan(p: Int) = p in jalan || rute.values.any { p in it }
+    fun calonJalan(p: Int) = p in jalan || rencana.values.any { p in it }
 
     private fun petakDi(x: Float, y: Float) = floor(y).toInt() * peta.lebar + floor(x).toInt()
 
@@ -506,6 +546,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     companion object {
         /** Harga menembus petak berpohon, dibanding 1 untuk tanah biasa. */
         const val HARGA_POHON = 2.5f
+        /** Potongan harga petak yang sudah berupa jalan. */
+        private const val HEMAT_JALAN_LAMA = 0.8f
         private const val BATAS_RUTE = 90f
         const val MAKS_SUMUR = 3
         /** Sejauh ini perempuan pergi mengambil air. */

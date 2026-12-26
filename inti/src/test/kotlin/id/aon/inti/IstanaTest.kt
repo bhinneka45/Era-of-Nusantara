@@ -89,6 +89,29 @@ class IstanaTest {
         assertEquals(p.jalanTanah, q.jalanTanah)
     }
 
+    @Test fun tukangMembongkarJalanLamaPetakDemiPetak() {
+        val p = berIstana()
+        p.selesaikanJalan()
+        val awal = p.jalanTanah.size
+        // Rumah yang dirikan pemain roboh; ruas menuju ke sana tidak dipakai lagi.
+        p.bangunan.first { it.jenis == JenisBangunan.RUMAH && it.gambar == null }.nyawa = 0
+        p.perbarui(0.05f)
+        val target = p.kota.run {
+            generateSequence(emptySet<Int>()) { s -> petakUsang(p.pihak[PEMAIN], p.pihak[MUSUH], s)?.let { s + it } }.last()
+        }
+        assertTrue(target.isNotEmpty(), "tidak ada ruas yang usang")
+        assertEquals(awal, p.jalanTanah.size)
+        var turun = 0
+        var lalu = awal
+        while (p.waktu < 130f && p.jalanTanah.size > awal - target.size) {
+            p.perbarui(0.05f)
+            assertTrue(lalu - p.jalanTanah.size <= 2, "dibongkar sekaligus")
+            if (p.jalanTanah.size < lalu) turun++
+            lalu = p.jalanTanah.size
+        }
+        assertTrue(turun > 0 && target.none { it in p.jalanTanah }, "tersisa ${target.count { it in p.jalanTanah }}")
+    }
+
     @Test fun pajakHanyaDuaSampaiTigaRumahSehari() {
         val p = berIstana()
         val emas = p.pihak[PEMAIN].stok[Sumber.EMAS.ordinal]

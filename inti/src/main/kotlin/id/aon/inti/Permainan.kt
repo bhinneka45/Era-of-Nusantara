@@ -154,6 +154,8 @@ class Warga(
     val siaga get() = incaran != null
     /** Petak jalan yang sedang digarap pegawai; -1 bila tidak. */
     internal var garapJalan = -1
+    /** Ruas jalan lama yang sedang dibongkar tukang; -1 bila tidak. */
+    internal var bongkarJalan = -1
     /** Sumur yang sedang digali tukang. */
     internal var garapSumur: Sumur? = null
     /** Sisa waktu pegawai mencatat di bukunya sesudah menerima pajak. */
@@ -317,11 +319,13 @@ class Permainan(
     private val pencari = Jalur(peta)
     private val acakPintu = kotlin.random.Random(17)
 
-    private val kota by lazy { Kota(peta, pencari) }
+    internal val kota by lazy { Kota(peta, pencari) }
     val insan: List<Insan> get() = kota.insan
     val obor: List<Obor> get() = kota.obor
     val sumur: List<Sumur> get() = kota.sumur
     val jalanTanah: Set<Int> get() = kota.jalan
+    /** Jaringan jalan saat ini, untuk digambar. */
+    fun potretJalan() = kota.potret(berpenghuni)
 
     internal val pihak = listOf(
         Pihak(PEMAIN, peta.kerajaan[pilihan]),
@@ -1504,13 +1508,13 @@ class Permainan(
         }
     }
 
-    /** Tukang: gali sumur, lalu buat jalan dan jembatan. Malam atau ada serangan: masuk istana. */
+    /** Tukang: gali sumur, buat jalan dan jembatan, lalu bongkar ruas lama. Malam atau ada serangan: masuk istana. */
     private fun tugasTukang(s: Pihak, w: Warga, istana: Bangunan, detik: Float) {
         w.meronda = false
         w.bekerja = false
         w.membangun = false
         val bersembunyi = petang || s.terancam > 0f
-        if (!bersembunyi && (buatSumur(s, w, detik) || buatJalan(s, w, detik))) return
+        if (!bersembunyi && (buatSumur(s, w, detik) || buatJalan(s, w, detik) || bongkarJalan(s, w, detik))) return
         if (!bersebelahan(w, istana)) {
             val t = kota.pintu(istana)
             if (t != null && pergiKe(w, t)) return
@@ -1634,6 +1638,37 @@ class Permainan(
         }
         return true
     }
+
+    /** Sesudah semua jalan baru jadi: bongkar ruas lama yang dobel atau lebih jauh. */
+    private fun bongkarJalan(s: Pihak, w: Warga, detik: Float): Boolean {
+        var p = w.bongkarJalan
+        if (p < 0 || p !in kota.jalan) {
+            w.bongkarJalan = -1
+            val dipesan = s.unit.filter { it !== w }.mapNotNullTo(HashSet()) { o -> o.bongkarJalan.takeIf { it >= 0 } }
+            // Ruas milik jalan baru yang masih dikerjakan tukang lain ditunggu dulu.
+            if (s.unit.any { it.garapJalan >= 0 }) return false
+            p = usang(s, dipesan) ?: return false
+            w.bongkarJalan = p
+            w.lamaKerja = 0f
+        }
+        val x = p % peta.lebar
+        val y = p / peta.lebar
+        if (hypot(x + 0.5f - w.x, y + 0.5f - w.y) > 1.6f && pergiKe(w, p)) return true
+        w.membangun = true
+        w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
+        val tadi = w.lamaKerja
+        w.lamaKerja += detik
+        ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
+        if (w.lamaKerja >= DETIK_BONGKAR) {
+            // Rencana bisa berubah selama dikerjakan.
+            if (usang(s, emptySet(), p) == p) kota.bongkar(p)
+            w.bongkarJalan = -1
+        }
+        return true
+    }
+
+    private fun usang(s: Pihak, dipesan: Set<Int>, hanya: Int = -1) =
+        kota.petakUsang(s, pihak[1 - s.nomor].takeIf { it in berpenghuni }, dipesan, hanya)
 
     /** Obor di dekat peronda menyala. */
     private fun nyalakanObor() {
@@ -1997,6 +2032,7 @@ class Permainan(
     internal fun selesaikanJalan() {
         kota.majukan(berpenghuni, 0f, malam, petang)
         for (s in berpenghuni) while (true) kota.aspal(kota.petakJalanBerikut(s) ?: break)
+        for (s in berpenghuni) while (true) kota.bongkar(usang(s, emptySet()) ?: break)
         for (s in berpenghuni) while (true) kota.bangunSumur(kota.rencanaSumur(s) ?: break)
         kota.majukan(berpenghuni, 0f, malam, petang)
     }
@@ -2218,6 +2254,7 @@ class Permainan(
         const val DETIK_GANTI_PEGAWAI = 60f
         const val DETIK_JALAN = 1.5f
         const val DETIK_JEMBATAN = 4f
+        const val DETIK_BONGKAR = 1f
         const val DETIK_SUMUR = 10f
         /** Tukang datang dan diganti; sekian lama sesudah serangan reda baru keluar lagi. */
         const val DETIK_TUKANG = 30f

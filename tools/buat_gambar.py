@@ -134,6 +134,16 @@ def simpan(nama, model, lebar, tinggi, ax, ay, **k):
     daftar_gambar(nama, render(model, lebar, tinggi, ax, ay, **k), ax * R, ay * R)
 
 
+def simpan_jembatan():
+    ukuran = dict(lebar=148, tinggi=128, ax=74, ay=60, garis=False, derau=5)
+    for a in range(8):
+        simpan(f'jembatan_{a}', jembatan(a), **ukuran)
+        simpan(f'jembatan_cabang_{a}', jembatan(a, cabang=True), **ukuran)
+        # Arah yang bersebelahan (45 derajat) tidak pernah tersambung di satu petak.
+        for b in range(a + 2, min(8, a + 7)):
+            simpan(f'jembatan_{a}_{b}', jembatan_belok(a, b), **ukuran)
+
+
 # ---------- warga: menghadap +x, lalu diputar ke 8 arah ----------
 PAKAIAN = {
     # kain bawah, selempang, sabuk, ikat kepala
@@ -1584,27 +1594,59 @@ def istana(kerajaan, tahap):
             m.bola(x, y, 1.48, 0.035, 0.035, 0.035, emas, 8, 5)
     return m
 
-def jembatan(arah):
-    """Separuh ruas jembatan kayu dari tengah petak ke arah [arah] (kelipatan 45 derajat):
-    tiang pancang, gelagar, geladak papan, dan pagar. Disambung-sambung oleh aplikasi."""
+ARAH_JEMBATAN = ((1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1))
+
+def ruas_jembatan(titik, pagar_dari=0.0, tiang=(0.5,)):
+    """Jembatan kayu sepanjang lengkung [titik] (fungsi 0..1 ke (x, y)): tiang pancang, gelagar,
+    papan geladak, dan pagar. Papan selalu tegak lurus arah jalannya, jadi belokannya mulus."""
     m = Model()
-    panjang = 0.707 if arah % 2 else 0.5
     tua, kayu, muda = (78, 52, 32), (132, 94, 58), (164, 122, 76)
-    for y in (-0.27, 0.27):     # tiang pancang tercelup dan gelagar
-        m.batang((panjang * 0.55, y, -0.2), (panjang * 0.55, y, 0.04), 0.045, tua, 8)
-        m.kotak(-0.02, y - 0.04, -0.01, panjang + 0.02, y + 0.04, 0.035, tua)
-    n = round(panjang / 0.11)
-    for k in range(n):          # papan geladak melintang
-        a, b = k * panjang / n, (k + 1) * panjang / n
-        m.kotak(a + 0.008, -0.33, 0.035, b - 0.006, 0.33, 0.062, muda if (k + arah) % 3 else kayu)
-    m.kotak(-0.02, -0.31, 0.02, panjang, 0.31, 0.04, warnai(kayu, 0.75))
-    for y in (-0.33, 0.33):     # pagar: tiang dan dua palang
-        for x in (panjang * 0.18, panjang * 0.82):
-            m.batang((x, y, 0.0), (x, y, 0.25), 0.026, tua, 6)
+    def di(t, samping, z):
+        """Titik di sebelah lengkung, sejauh [samping] dari garis tengahnya."""
+        h = 1e-3
+        a, b = np.array(titik(max(0, t - h)), float), np.array(titik(min(1, t + h)), float)
+        d = (b - a) / np.linalg.norm(b - a)
+        x, y = titik(t)
+        return (x - d[1] * samping, y + d[0] * samping, z)
+    contoh = [np.array(titik(k / 40), float) for k in range(41)]
+    panjang = sum(np.linalg.norm(b - a) for a, b in zip(contoh, contoh[1:]))
+    n = max(2, round(panjang / 0.11))
+    for k in range(n):          # papan geladak melintang, dengan celah tipis di antaranya
+        a, b = k / n, (k + 1) / n
+        w = muda if k % 3 else kayu
+        c = b - 0.07 / n
+        for z, warna, ujung in ((0.035, warnai(kayu, 0.6), b), (0.062, w, c)):
+            m.segiempat(di(a, -0.33, z), di(ujung, -0.33, z), di(ujung, 0.33, z), di(a, 0.33, z), warna)
+        for sisi in (-0.33, 0.33):
+            m.segiempat(di(a, sisi, 0.0), di(b, sisi, 0.0), di(b, sisi, 0.062), di(a, sisi, 0.062), warnai(w, 0.8))
+    for sisi in (-0.27, 0.27):  # tiang pancang tercelup
+        for t in tiang:
+            x, y, _ = di(t, sisi, 0)
+            m.batang((x, y, -0.2), (x, y, 0.04), 0.045, tua, 8)
+    ruas = max(3, round(panjang / 0.12))
+    for sisi in (-0.33, 0.33):  # pagar: dua palang mengikuti lengkung, lalu tiangnya
+        letak = [pagar_dari + (1 - pagar_dari) * k / ruas for k in range(ruas + 1)]
         for z, r in ((0.22, 0.02), (0.13, 0.014)):
-            m.batang((0.0, y, z), (panjang + 0.01, y, z), r, muda if z > 0.2 else kayu, 6)
-    m.putar(arah * math.pi / 4)
+            for a, b in zip(letak, letak[1:]):
+                p, q = di(a, sisi, z), di(b, sisi, z)
+                if math.dist(p, q) > 1e-3: m.batang(p, q, r, muda if z > 0.2 else kayu, 6)
+        banyak = max(1, round(panjang * (1 - pagar_dari) / 0.42))
+        for k in range(banyak):
+            x, y, _ = di(pagar_dari + (1 - pagar_dari) * (k + 0.5) / banyak, sisi, 0)
+            m.batang((x, y, 0.0), (x, y, 0.25), 0.026, tua, 6)
     return m
+
+def jembatan_belok(a, b):
+    """Satu petak jembatan dari tepi arah [a] ke tepi arah [b], melengkung lewat tengah petak."""
+    p, q = ARAH_JEMBATAN[a], ARAH_JEMBATAN[b]
+    return ruas_jembatan(lambda t: tuple(0.5 * (p[i] * (1 - t) ** 2 + q[i] * t ** 2) for i in (0, 1)), tiang=(0.25, 0.75))
+
+def jembatan(arah, cabang=False):
+    """Separuh ruas dari tengah petak ke arah [arah]: ujung jembatan, atau [cabang] persimpangan
+    (pagarnya baru mulai di luar persimpangan)."""
+    d = ARAH_JEMBATAN[arah]
+    dari = (0.68 if arah % 2 == 0 else 0.5) if cabang else 0.0
+    return ruas_jembatan(lambda t: (d[0] * 0.5 * t, d[1] * 0.5 * t), pagar_dari=dari, tiang=(0.55,))
 
 def candi_sriwijaya():
     """Stupa bata tinggi dan ramping, terinspirasi Stupa Mahligai di Muara Takus."""
@@ -2055,8 +2097,7 @@ def main():
     for kerajaan in ('sriwijaya', 'melayu'):
         for tahap in range(3):
             simpan(f'istana_{kerajaan}_{tahap}', istana(kerajaan, tahap), 440, 420, 220, 290, bayang=2.3)
-    for arah in range(8):
-        simpan(f'jembatan_{arah}', jembatan(arah), 112, 96, 56, 48, garis=False, derau=5)
+    simpan_jembatan()
     petak()
     hiasan()
     nusantara()

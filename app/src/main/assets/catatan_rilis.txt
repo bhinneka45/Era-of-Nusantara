@@ -1,6 +1,8 @@
 YANG BARU
 
 26 Desember 2026
+- Jembatan melengkung mulus di belokan, dan persimpangannya terbuka tanpa pagar.
+- Jalan sampai tepat di depan pintu tiap bangunan; tukang membongkar ruas lama yang tidak dipakai lagi.
 - Muncul tulisan "Anak telah dewasa!" saat ada warga baru.
 - Lawan yang sedang tidur tidak bisa lagi terketuk atau tampak di minimap.
 - Lawan lebih pandai mengatur ekonomi: kelebihan kayu dijadikan sawah, dan tingkat Mudah pun bisa naik zaman.
