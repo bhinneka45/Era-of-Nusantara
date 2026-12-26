@@ -217,6 +217,14 @@ class Warga(
     var meronda = false
         internal set
     internal var pulangTidur = false
+    /** Tukang sedang menyapu alun-alun. */
+    var menyapu = false
+        internal set
+    /** Sedang mengobrol sepulang kerja sebelum tidur. */
+    var mengobrol = false
+        internal set
+    /** Waktu mulai mengobrol malam ini; -1 bila belum. */
+    internal var mulaiNgobrol = -1f
     /** Petak tunggul atau bekas semak yang sedang dibersihkan; -1 bila tidak. Tidak disimpan. */
     var bersihkan = -1
         internal set
@@ -745,6 +753,7 @@ class Permainan(
 
     private fun Warga.bangunkan() {
         tidur = false
+        mengobrol = false
         meronda = false
         pulangTidur = false
         singgahan.clear()
@@ -1477,8 +1486,7 @@ class Permainan(
             tuju(w, t)
             return
         }
-        w.tidur = true
-        w.meronda = false
+        tidurkan(w)
     }
 
     private fun pulangKeRumah(w: Warga) {
@@ -1494,7 +1502,47 @@ class Permainan(
             tuju(w, t)
             return
         }
+        tidurkan(w)
+    }
+
+    /** Sampai di rumah: mengobrol sebentar bila ada teman di dekatnya, baru tidur. */
+    private fun tidurkan(w: Warga) {
+        if (w.pihak == PEMAIN && !w.prajurit) {
+            if (w.mulaiNgobrol < 0f || waktu - w.mulaiNgobrol > DETIK_SIANG) w.mulaiNgobrol = waktu
+            fun lain(jarak: Float) = saya.unit.firstOrNull {
+                it !== w && !it.pegawai && !it.prajurit && !it.tidur && hypot(it.x - w.x, it.y - w.y) < jarak
+            }
+            // Menunggu sebentar bila masih ada yang berjalan pulang; mengobrol bila sudah berdekatan.
+            if (waktu - w.mulaiNgobrol < DETIK_NGOBROL_MALAM && lain(JARI_TUNGGU_TEMAN) != null) {
+                val teman = lain(2f)
+                w.mengobrol = true
+                if (teman != null) w.arah = arahKe(teman.x - w.x, teman.y - w.y)
+                // Tetap terhitung meronda supaya tidak kembali bekerja.
+                w.meronda = true
+                return
+            }
+        }
+        w.mengobrol = false
         w.tidur = true
+        w.meronda = false
+    }
+
+    /**
+     * Yang sedang tampak mengobrol: perempuan dan anak, warga sepulang kerja, serta pegawai atau
+     * tukang yang berdiri di dekat mereka. Untuk digambar.
+     */
+    fun yangMengobrol(): List<Pair<Float, Float>> {
+        val hasil = ArrayList<Pair<Float, Float>>()
+        for (i in insan) if (!i.tidur && i.kegiatan == Kegiatan.NGOBROL) hasil.add(i.x to i.y)
+        // Balon hanya bila temannya sudah dekat.
+        for (w in saya.unit) if (!w.tidur && w.mengobrol && w.jalur.isEmpty() &&
+            saya.unit.any { it !== w && !it.tidur && hypot(it.x - w.x, it.y - w.y) < 2f }
+        ) hasil.add(w.x to w.y)
+        val inti = hasil.size
+        for (w in saya.unit) if (w.pegawai && !w.tidur && !w.menyapu && !w.membangun && w.jalur.isEmpty() &&
+            (0 until inti).any { hypot(hasil[it].first - w.x, hasil[it].second - w.y) < 2f }
+        ) hasil.add(w.x to w.y)
+        return hasil
     }
 
     /** Bangunan di sekitar candi, yang dijaga pegawai istana. */
@@ -1617,14 +1665,7 @@ class Permainan(
             w.muatan = 0
             w.jenisMuatan = null
         }
-        if (petang) {
-            val gelap = kota.obor.filter { it.pihak == w.pihak && !it.nyala && !it.dipesan }
-                .sortedBy { hypot(it.x - w.x, it.y - w.y) }
-            for (o in gelap) {
-                o.dipesan = true
-                if (pergiKe(w, o.y.toInt() * peta.lebar + o.x.toInt())) return
-            }
-        }
+        if (petang && datangiObor(w)) return
         if (perbaikiSendiri(w, detik)) return
         if (!petang && tarikPajak(s, w)) return
         val titik = wilayah(s).mapNotNull { kota.pintu(it) }
@@ -1634,13 +1675,49 @@ class Permainan(
         }
     }
 
+    /** Berjalan ke obor terdekat yang belum menyala dan belum didatangi orang lain. */
+    private fun datangiObor(w: Warga): Boolean {
+        val gelap = kota.obor.filter { it.pihak == w.pihak && !it.nyala && !it.dipesan }
+            .sortedBy { hypot(it.x - w.x, it.y - w.y) }
+        for (o in gelap) {
+            o.dipesan = true
+            if (pergiKe(w, o.y.toInt() * peta.lebar + o.x.toInt())) return true
+        }
+        return false
+    }
+
+    /** Menyapu alun-alun petak demi petak. false bila alun-alunnya tidak ada atau tidak terjangkau. */
+    private fun sapuAlun(w: Warga, detik: Float): Boolean {
+        val a = peta.alun.firstOrNull { it.pihak == w.pihak } ?: return false
+        val di = floor(w.x).toInt() in a.x until a.x + a.lebar && floor(w.y).toInt() in a.y until a.y + a.tinggi
+        if (di && w.lamaKerja < DETIK_SAPU) {
+            w.menyapu = true
+            w.lamaKerja += detik
+            return true
+        }
+        w.lamaKerja = 0f
+        repeat(6) {
+            val x = a.x + acakPintu.nextInt(a.lebar)
+            val y = a.y + acakPintu.nextInt(a.tinggi)
+            if (peta.bisaDilalui(x, y) && pergiKe(w, y * peta.lebar + x)) return true
+        }
+        return false
+    }
+
     /** Tukang: gali sumur, lalu buat jalan dan jembatan. Malam atau ada serangan: masuk istana. */
     private fun tugasTukang(s: Pihak, w: Warga, istana: Bangunan, detik: Float) {
         w.meronda = false
         w.bekerja = false
         w.membangun = false
+        w.menyapu = false
         val bersembunyi = petang || s.terancam > 0f
-        if (!bersembunyi && (buatSumur(s, w, detik) || buatJalan(s, w, detik))) return
+        if (!bersembunyi && (buatSumur(s, w, detik) || buatJalan(s, w, detik) ||
+                perbaikiSendiri(w, detik) || sapuAlun(w, detik))) return
+        // Menjelang malam, sebelum bersembunyi, ikut menyalakan obor.
+        if (petang && s.terancam <= 0f && !w.tidur && datangiObor(w)) {
+            w.meronda = true
+            return
+        }
         if (!bersebelahan(w, istana)) {
             val t = kota.pintu(istana)
             if (t != null && pergiKe(w, t)) return
@@ -1929,6 +2006,8 @@ class Permainan(
             w.tidur = false
             w.meronda = false
             w.pulangTidur = false
+            w.mengobrol = false
+            w.mulaiNgobrol = -1f
             w.singgahan.clear()
             w.jalur.clear()
         }
@@ -2374,6 +2453,11 @@ class Permainan(
         const val DETIK_DIAM = 60f
         /** Menganggur selama ini sebelum pemain diberi tahu. */
         const val DETIK_KABAR_DIAM = 5f
+        /** Lama tukang menyapu satu petak alun-alun. */
+        const val DETIK_SAPU = 5f
+        /** Lama warga mengobrol sepulang kerja sebelum tidur. */
+        const val DETIK_NGOBROL_MALAM = 6f
+        const val JARI_TUNGGU_TEMAN = 8f
         const val JARI_BANTU = 15
         /** Obor sejauh ini dari rumah masih dinyalakan penghuninya. */
         const val JARI_RONDA = 9f

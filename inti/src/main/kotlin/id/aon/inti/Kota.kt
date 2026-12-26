@@ -11,7 +11,7 @@ import kotlin.random.Random
 /** Penghuni yang tidak bekerja dan tidak memakai jatah tempat tinggal. */
 enum class Jiwa { PEREMPUAN, ANAK }
 
-enum class Kegiatan { DIAM, MENCUCI, MENYAPU, BERMAIN, MENIMBA }
+enum class Kegiatan { DIAM, MENCUCI, MENYAPU, BERMAIN, MENIMBA, NGOBROL }
 
 /** Sumur kayu beratap di petak (x, y): tempat mencuci dan mengambil air. */
 class Sumur internal constructor(val x: Int, val y: Int, val pihak: Int)
@@ -36,6 +36,8 @@ class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, 
         internal set
     /** Kegiatan yang dituju, dan petak air yang dihadapi sesampainya. */
     internal var niat: Kegiatan? = null
+    /** Orang yang didatangi untuk diajak mengobrol. */
+    internal var teman: Insan? = null
     internal var air = 0
     internal val jalur = ArrayDeque<Pair<Float, Float>>()
     internal var rehat = 0f
@@ -118,7 +120,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         val milik = rumah[insan.indexOf(i) % rumah.size]
         i.lama += detik
         if (!malam && i.tidur) { i.tidur = false; i.rehat = acak.nextFloat() * 3 }
-        if (malam) { i.niat = null; i.membawaAir = false }
+        if (malam) { i.niat = null; i.membawaAir = false; i.teman = null }
         if (i.tidur) return
         // Jalan baru sampai di tempat cucian: pindah.
         if (i.kegiatan == Kegiatan.MENCUCI && petakDi(i.x, i.y) in jalan) {
@@ -143,8 +145,11 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             if (i.jalur.isEmpty()) {
                 i.lama = 0f
                 val niat = i.niat
+                val teman = i.teman
+                i.teman = null
                 i.kegiatan = when {
                     malam || i.membawaAir -> Kegiatan.DIAM
+                    teman != null -> if (mengobrol(i, teman)) Kegiatan.NGOBROL else Kegiatan.DIAM
                     i.jenis == Jiwa.ANAK -> Kegiatan.BERMAIN
                     // Mencuci hanya di tanah atau rumput, bukan di jalan atau calon jalan.
                     niat != null -> if (niat == Kegiatan.MENCUCI && calonJalan(petakDi(i.x, i.y))) Kegiatan.MENIMBA else niat
@@ -163,7 +168,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
                     i.x += dx * 0.2f
                     i.y += dy * 0.2f
                 }
-                i.rehat = if (i.jenis == Jiwa.ANAK) 2f + acak.nextFloat() * 3 else 7f + acak.nextFloat() * 6
+                i.rehat = if (i.kegiatan == Kegiatan.NGOBROL) DETIK_NGOBROL
+                else if (i.jenis == Jiwa.ANAK) 2f + acak.nextFloat() * 3 else 7f + acak.nextFloat() * 6
             }
             return
         }
@@ -175,6 +181,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         }
         i.rehat -= detik
         if (i.rehat > 0f) return
+        if (i.kegiatan != Kegiatan.MENIMBA && acak.nextFloat() < PELUANG_NGOBROL && datangiTeman(i)) return
         if (i.jenis == Jiwa.PEREMPUAN) {
             // Selesai menimba: kendi dibawa pulang.
             if (i.kegiatan == Kegiatan.MENIMBA) {
@@ -207,6 +214,34 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             }
         }
         i.rehat = 2f
+    }
+
+    private fun bisaDiajak(o: Insan) = !o.tidur && o.jalur.isEmpty() && !o.membawaAir &&
+        o.kegiatan != Kegiatan.MENCUCI && o.kegiatan != Kegiatan.MENIMBA && o.kegiatan != Kegiatan.NGOBROL
+
+    /** Berjalan ke samping orang terdekat yang sedang senggang, untuk mengobrol. */
+    private fun datangiTeman(i: Insan): Boolean {
+        val teman = insan.filter { it !== i && it.pihak == i.pihak && bisaDiajak(it) && hypot(it.x - i.x, it.y - i.y) <= JARI_NGOBROL }
+            .minByOrNull { hypot(it.x - i.x, it.y - i.y) } ?: return false
+        val x = floor(teman.x).toInt()
+        val y = floor(teman.y).toInt()
+        for ((dx, dy) in listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)) {
+            if (!peta.bisaDilalui(x + dx, y + dy) || !pergi(i, (y + dy) * peta.lebar + x + dx)) continue
+            i.teman = teman
+            return true
+        }
+        return false
+    }
+
+    /** Sesampai di samping [o]: keduanya saling berhadapan bila ia masih senggang di situ. */
+    private fun mengobrol(i: Insan, o: Insan): Boolean {
+        if (!bisaDiajak(o) || hypot(o.x - i.x, o.y - i.y) > 1.6f) return false
+        i.arah = (atan2(o.y - i.y, o.x - i.x) / (Math.PI / 4)).roundToInt().mod(8)
+        o.arah = (i.arah + 4) % 8
+        o.kegiatan = Kegiatan.NGOBROL
+        o.lama = 0f
+        o.rehat = DETIK_NGOBROL
+        return true
     }
 
     private fun pergi(i: Insan, t: Int, tanpaSungai: Boolean = false): Boolean {
@@ -565,6 +600,10 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         /** Sejauh ini perempuan pergi mengambil air. */
         const val JARI_AIR = 10
         private const val BATAS_AMBIL_AIR = 30f
+        const val DETIK_NGOBROL = 6f
+        /** Peluang seseorang mencari teman mengobrol sesudah rehat. */
+        const val PELUANG_NGOBROL = 0.3f
+        const val JARI_NGOBROL = 7f
         private const val MAKS_COBA_AIR = 8
         /** Lebar jalan di layar, dalam satuan setengah lebar petak. */
         const val LEBAR_JALAN = 0.66f

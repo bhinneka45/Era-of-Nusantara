@@ -1,6 +1,8 @@
 YANG BARU
 
 27 Desember 2026
+- Tukang istana yang senggang memperbaiki bangunan dan menyapu alun-alun, serta ikut menyalakan obor menjelang malam.
+- Penduduk saling mendatangi dan mengobrol; warga juga mengobrol sebentar sepulang kerja.
 - Muncul tulisan saat ada warga menganggur, beserta sebabnya.
 - Ketuk bangunan yang butuh tenaga lalu tekan "+ Menganggur" atau "+ Bertugas" untuk mengirim warga ke sana.
 - Barak punya titik kumpul: pilih barak, tekan "Titik kumpul", lalu ketuk tanah.
