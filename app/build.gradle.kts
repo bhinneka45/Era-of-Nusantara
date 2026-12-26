@@ -13,7 +13,7 @@ android {
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.8-bangunan"
     }
-    // Build main di CI memakai kunci rilis dari GitHub Secrets; selain itu kunci uji.
+    // Build di CI memakai kunci rilis dari GitHub Secrets; build lokal dan PR dari fork memakai kunci uji.
     signingConfigs {
         getByName("debug") {
             val rilis = System.getenv("BERKAS_KUNCI")
