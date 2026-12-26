@@ -1485,6 +1485,46 @@ def lahan(tahap):
         m.kotak(0.88, 0.66, 0.02, 1.02, 0.8, 0.06, (168, 170, 180))
     return m
 
+def istana(kerajaan, tahap):
+    """Keraton: balai panggung di atas teras. Tiap zaman terasnya meninggi, balainya membesar,
+    lalu bertambah pendopo samping, gapura, dan panji (rekaan, mengikuti rumah adat kerajaannya)."""
+    melayu = kerajaan == 'melayu'
+    emas, kayu = (236, 188, 70), (92, 62, 38)
+    kain = (36, 104, 92) if melayu else (190, 40, 46)
+    batu = (178, 128, 88) if melayu else (190, 112, 76)
+    atap = ((72, 58, 46), (64, 54, 52), (40, 84, 70))[tahap] if melayu else ((150, 92, 50), (162, 70, 46), (132, 40, 36))[tahap]
+    rumah = rumah_melayu if melayu else rumah_sriwijaya
+    m = Model()
+    acak = random.Random(31 + tahap)
+
+    def tempel(bagian, x, y, z, xy, tz):
+        for p, w in bagian.tri:
+            m.tri.append((p * np.array([xy, xy, tz]) + np.array([x, y, z]), w))
+
+    tinggi = 0.1 + tahap * 0.09
+    bata_kotak(m, -1.2, -1.2, 0, 1.2, 1.2, 0.09, batu, acak)
+    if tahap:
+        bata_kotak(m, -0.98, -0.98, 0.09, 0.98, 0.98, tinggi, warnai(batu, 1.1), acak)
+    if tahap:       # pendopo samping
+        for x, y in ((-0.72, 0.72), (0.68, -0.72)):
+            tempel(rumah(atap), x, y, tinggi, 0.42, 0.5 + tahap * 0.08)
+    tempel(rumah(atap), -0.14, -0.12, tinggi, 0.92 + tahap * 0.1, 0.98 + tahap * 0.14)
+    tangga(m, 0.98 if tahap else 0.8, 3, tinggi, warnai(batu, 1.15))
+    # gapura dan payung kebesaran di depan
+    for y in (-0.34, 0.34):
+        bata_kotak(m, 1.08, y - 0.08, 0.09, 1.2, y + 0.08, 0.34 + tahap * 0.14, batu, acak)
+        m.kerucut(1.14, y, 0.34 + tahap * 0.14, 0.08, 0, 0.16, emas, 8)
+    for x, y in ((0.95, 0.85), (-0.2, 1.05))[:1 + (tahap > 0)]:
+        m.batang((x, y, 0.09), (x, y, 0.72), 0.015, kayu)
+        m.kerucut(x, y, 0.66, 0.19, 0.02, 0.14, kain, 14)
+        m.bola(x, y, 0.82, 0.025, 0.025, 0.025, emas, 8, 5)
+    if tahap == 2:  # panji di sudut teras
+        for x, y in ((-1.1, 1.1), (1.1, -1.1)):
+            m.batang((x, y, 0.09), (x, y, 1.45), 0.022, kayu)
+            m.segitiga((x, y, 1.45), (x, y, 1.05), (x, y + 0.42, 1.25), kain)
+            m.bola(x, y, 1.48, 0.035, 0.035, 0.035, emas, 8, 5)
+    return m
+
 def candi_sriwijaya():
     """Stupa bata tinggi dan ramping, terinspirasi Stupa Mahligai di Muara Takus."""
     m = Model()
@@ -1917,6 +1957,9 @@ def main():
     simpan('barak_melayu', barak('melayu'), 360, 320, 170, 225, bayang=2.0)
     simpan('candi_sriwijaya', candi_sriwijaya(), 360, 420, 180, 320, bayang=2.5)
     simpan('candi_melayu', candi_melayu(), 360, 420, 180, 320, bayang=2.5)
+    for kerajaan in ('sriwijaya', 'melayu'):
+        for tahap in range(3):
+            simpan(f'istana_{kerajaan}_{tahap}', istana(kerajaan, tahap), 440, 420, 220, 290, bayang=2.3)
     petak()
     hiasan()
     nusantara()

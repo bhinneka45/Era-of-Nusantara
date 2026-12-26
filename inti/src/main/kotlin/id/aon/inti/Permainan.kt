@@ -16,7 +16,8 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     PETERNAKAN("Kandang Kerbau", 100, 20, 30f, 150),
     // Ditambahkan di akhir: simpanan lama memakai nomor urut.
     KANDANG_AYAM("Kandang Ayam", 50, 0, 20f, 100),
-    KANDANG_DOMBA("Kandang Domba", 80, 10, 25f, 120);
+    KANDANG_DOMBA("Kandang Domba", 80, 10, 25f, 120),
+    ISTANA("Istana", 200, 100, 60f, 800);
 
     val setengah get() = 1
     /** Hewan yang dipelihara di sini; null = bukan kandang. */
@@ -45,6 +46,10 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                     "Tempat mengantar hasil; menampung ${Permainan.KAPASITAS_AWAL} penduduk",
                 )
                 RUMAH -> listOf("Menambah ${Permainan.PER_RUMAH} penduduk")
+                ISTANA -> listOf(
+                    "Wibawa raja: kerja lebih cepat dan penduduk bertambah, naik tiap zaman",
+                    Zaman.values().joinToString(" · ") { "${it.nama} +${(it.bonusIstana * 100).roundToInt()}% +${it.pendudukIstana}" },
+                )
                 LUMBUNG -> listOf("Tempat warga mengantar kayu, makanan, emas, batu")
                 BARAK -> listOf(
                     "Melatih prajurit: ${Latihan.PRAJURIT.makanan} makanan, ${Latihan.PRAJURIT.emas} emas, ${Latihan.PRAJURIT.lama.toInt()} detik",
@@ -117,6 +122,9 @@ enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Fl
 
     /** Pengali kecepatan mengumpulkan, bertani, dan membangun. */
     val lajuKerja get() = 1f + 0.2f * ordinal
+    /** Tambahan laju kerja dan daya tampung penduduk selama istana berdiri. */
+    val bonusIstana get() = 0.05f * (ordinal + 1)
+    val pendudukIstana get() = 3 * (ordinal + 1)
 }
 
 /** Hal yang baru terjadi dan perlu terdengar. */
@@ -239,7 +247,12 @@ internal class Pihak(val nomor: Int, val kerajaan: Kerajaan) {
     var naik = -1f
 
     /** Ibu kota menampung [Permainan.KAPASITAS_AWAL]; tiap rumah yang didirikan menambah. */
-    val kapasitas get() = minOf(
+    /** Istana yang sudah jadi memberi buff; hanya boleh satu. */
+    val berIstana get() = gedung.any { it.jenis == JenisBangunan.ISTANA && it.selesai && !it.runtuh }
+    /** Pengali kecepatan kerja: zaman, ditambah wibawa istana. */
+    val lajuKerja get() = zaman.lajuKerja * (if (berIstana) 1f + zaman.bonusIstana else 1f)
+    /** Tambahan dari istana berlaku juga di atas batas rumah. */
+    val kapasitas get() = (if (berIstana) zaman.pendudukIstana else 0) + minOf(
         Permainan.KAPASITAS_MAKS,
         Permainan.KAPASITAS_AWAL + gedung.count {
             it.jenis == JenisBangunan.RUMAH && it.gambar == null && it.selesai && !it.runtuh
@@ -544,6 +557,7 @@ class Permainan(
     }
 
     private fun alasanBiaya(s: Pihak, jenis: JenisBangunan): String? = when {
+        jenis == JenisBangunan.ISTANA && s.gedung.any { it.jenis == jenis && !it.runtuh } -> "Istana hanya boleh satu"
         s === saya && bangunGratis -> null
         punya(s, Sumber.KAYU) < jenis.kayu -> "Kayu kurang (perlu ${jenis.kayu})"
         punya(s, Sumber.BATU) < jenis.batu -> "Batu kurang (perlu ${jenis.batu})"
@@ -1020,7 +1034,7 @@ class Permainan(
         w.bekerja = true
         w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
         val tadi = w.lamaKerja
-        w.lamaKerja += detik * pihak[w.pihak].zaman.lajuKerja
+        w.lamaKerja += detik * pihak[w.pihak].lajuKerja
         val kayu = jenis == Sumber.KAYU
         ketukan(w, tadi, DETIK_PER_SATUAN, if (kayu) Bunyi.TEBANG else Bunyi.PETIK)
         if (w.lamaKerja >= if (kayu) DETIK_BERSIH_TUNGGUL else DETIK_BERSIH_SEMAK) {
@@ -1170,7 +1184,7 @@ class Permainan(
         }
         w.membangun = true
         w.arah = arahKe(b.x + 0.5f - w.x, b.y + 0.5f - w.y)
-        val kerja = detik * pihak[w.pihak].zaman.lajuKerja
+        val kerja = detik * pihak[w.pihak].lajuKerja
         val tadi = w.lamaKerja
         w.lamaKerja += kerja
         ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
@@ -1377,7 +1391,7 @@ class Permainan(
         w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
         val sebelum = (w.lamaKerja / DETIK_PER_SATUAN).toInt()
         val tadi = w.lamaKerja
-        w.lamaKerja += detik * pihak[w.pihak].zaman.lajuKerja
+        w.lamaKerja += detik * pihak[w.pihak].lajuKerja
         ketukan(w, tadi, DETIK_PER_SATUAN, when (jenis) {
             Sumber.KAYU -> Bunyi.TEBANG
             Sumber.MAKANAN -> Bunyi.PETIK
@@ -1405,7 +1419,7 @@ class Permainan(
         val per = DETIK_PER_SATUAN / b.jenis.panen
         val sebelum = (w.lamaKerja / per).toInt()
         val tadi = w.lamaKerja
-        w.lamaKerja += detik * pihak[w.pihak].zaman.lajuKerja
+        w.lamaKerja += detik * pihak[w.pihak].lajuKerja
         ketukan(w, tadi, per, bunyiLadang(b))
         if ((w.lamaKerja / per).toInt() > sebelum) {
             w.jenisMuatan = Sumber.MAKANAN

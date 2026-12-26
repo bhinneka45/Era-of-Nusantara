@@ -89,6 +89,9 @@ internal class Komputer(private val permainan: Permainan) {
             s.kapasitas - s.terisi <= 2 && s.kapasitas < Permainan.KAPASITAS_MAKS -> JenisBangunan.RUMAH
             berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BARAK.batu -> JenisBangunan.BARAK
             berdiri(JenisBangunan.KEBUN) < tingkat.kebun -> JenisBangunan.KEBUN
+            s.zaman != Zaman.WANUA && berdiri(JenisBangunan.ISTANA) == 0 &&
+                s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.ISTANA.kayu &&
+                s.stok[Sumber.BATU.ordinal] >= JenisBangunan.ISTANA.batu -> JenisBangunan.ISTANA
             else -> return
         }
         // Sisakan kayu untuk barak begitu batunya cukup.

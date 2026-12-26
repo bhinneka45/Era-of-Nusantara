@@ -41,6 +41,7 @@ import id.aon.inti.Peta
 import id.aon.inti.Sumber
 import id.aon.inti.Sumatera
 import id.aon.inti.Warga
+import kotlin.math.roundToInt
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -521,6 +522,7 @@ class TampilanWilayah(
                 !b.selesai -> "${b.jenis.nama}: ${(b.kemajuan / b.jenis.lamaBangun * 100).toInt()}% (pilih warga untuk melanjutkan)"
                 b.rusak -> "${b.jenis.nama} rusak ${b.nyawa}/${b.jenis.nyawa}: pilih warga untuk memperbaiki"
                 b.jenis == JenisBangunan.RUMAH -> "Rumah: menambah ${Permainan.PER_RUMAH} penduduk"
+                b.jenis == JenisBangunan.ISTANA -> "Istana: kerja +${(permainan.zaman.bonusIstana * 100).roundToInt()}%, penduduk +${permainan.zaman.pendudukIstana}"
                 b.jenis == JenisBangunan.LUMBUNG -> "Lumbung: tempat mengantar hasil"
                 b.sedangDiisi -> "${b.jenis.nama} sedang diisi ulang"
                 b.kosong -> "${b.jenis.nama} kosong: pilih warga, ketuk untuk mengisi ulang"
@@ -897,6 +899,10 @@ class TampilanWilayah(
             JenisBangunan.RUMAH -> gambar["rumah_${kerajaan}_$ragam"]
             JenisBangunan.LUMBUNG, JenisBangunan.BARAK ->
                 gambar[jenis.name.lowercase() + if (kerajaan == "sriwijaya") "" else "_$kerajaan"]
+            JenisBangunan.ISTANA -> {
+                val zaman = if (pihak == PEMAIN) permainan.zaman else permainan.zamanLawan
+                gambar["istana_${kerajaan}_${zaman.ordinal}"]
+            }
             else -> gambar[jenis.name.lowercase()] // kebun, sawah, kandang
         }
     }
@@ -1110,7 +1116,7 @@ class TampilanWilayah(
                 w.nyawa.toFloat() / w.nyawaPenuh, if (w.pihak == PEMAIN) hijau else merahLawan, 11 * dp)
         }
         for (b in semuaGedung) if (!b.runtuh && b.nyawa < b.jenis.nyawa) {
-            val tinggi = if (b.jenis == JenisBangunan.CANDI) 3.2f else 1.8f
+            val tinggi = when (b.jenis) { JenisBangunan.CANDI -> 3.2f; JenisBangunan.ISTANA -> 2.8f; else -> 1.8f }
             bilah(c, kamera.keLayarX(b.x + 0.5f, b.y + 0.5f), kamera.keLayarY(b.x + 0.5f, b.y + 0.5f) - sk * tinggi,
                 b.nyawa.toFloat() / b.jenis.nyawa, if (b.pihak == PEMAIN) hijau else merahLawan, 24 * dp)
         }

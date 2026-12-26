@@ -1,6 +1,7 @@
 YANG BARU
 
 26 Desember 2026
+- Bangunan baru: Istana (200 kayu, 100 batu), khas tiap kerajaan dan makin megah tiap zaman. Memberi kerja lebih cepat (+5/10/15%) dan tambahan penduduk (+3/6/9). Lawan juga membangunnya sejak Kedatuan.
 - Lama bermain kini hanya angka waktunya, di sisi kanan sejajar tombol kecepatan.
 - Lawan tingkat Sedang berpikir lebih lambat (tiap 1,5 detik).
 - Tombol pembaruan kini membuka browser untuk mengunduh APK.
