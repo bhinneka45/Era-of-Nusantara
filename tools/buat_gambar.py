@@ -455,7 +455,7 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     ayun = 0 if fase == 0 else 0.045 * math.cos(langkah)
     naik = 0 if fase == 0 else 0.01 * abs(math.sin(langkah))
     g = math.sin(t / 4 * math.tau)
-    jongkok = 0.09 if aksi == 'cuci' else 0.07 if aksi == 'timba' else 0
+    jongkok = 0.09 if aksi in ('cuci', 'duduk') else 0.07 if aksi == 'timba' else 0
     for sisi, a in ((-0.035, ayun), (0.035, -ayun)):
         m.kotak(a - 0.02, sisi - 0.025, 0, a + 0.05, sisi + 0.025, 0.022, (150, 100, 68))
         m.batang((0, sisi, 0.1), (a, sisi, 0.015), 0.022, kulit)
@@ -468,7 +468,7 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     m.kerucut(0, 0, z + 0.09, 0.062, 0.05, 0.02, kulit, 10)
     for sisi in (-1, 1):
         bahu = (0, sisi * 0.072, z + 0.09)
-        if aksi == 'cuci':
+        if aksi in ('cuci', 'duduk'):
             ujung = (0.17 + 0.025 * g, sisi * 0.04, 0.12 + 0.015 * sisi * g)
         elif aksi == 'sapu':
             ujung = (0.11 + 0.04 * g, sisi * 0.02 + 0.06 * g, 0.22 + sisi * 0.04)
@@ -1957,23 +1957,145 @@ def candi_sriwijaya():
         arca(m, 0.78, y, 0.16)
     return m.skala(1.15, 1.15)
 
-def pasar():
-    """Pasar beratap rumbia: los bertiang dengan lapak, keranjang hasil bumi, dan tempayan."""
+def _tempel(m, sub, x, y, z=0.0, sudut=0.0):
+    sub.putar(sudut)
+    m.tri += [(p + np.array([x, y, z]), w) for p, w in sub.tri]
+
+def _keranjang(m, x, y, isi, r=0.11):
+    """Keranjang anyaman bambu berisi hasil bumi."""
+    m.kerucut(x, y, 0.01, r * 0.7, r, 0.1, (170, 132, 72), 10)
+    m.kerucut(x, y, 0.09, r * 1.08, r * 1.08, 0.025, (128, 96, 50), 10)
+    for i, (dx, dy, dz) in enumerate(((0, 0, 0.04), (0.5, 0, 0), (-0.5, 0, 0), (0, 0.5, 0), (0, -0.5, 0), (0.3, 0.3, 0.01), (-0.3, -0.3, 0.01))):
+        m.bola(x + dx * r, y + dy * r, 0.12 + dz, r * 0.4, r * 0.4, r * 0.36, warnai(isi, 1.1 if i % 2 else 0.9), 7, 5)
+
+def _karung(m, x, y, isi):
+    goni = (184, 158, 108)
+    m.kerucut(x, y, 0.01, 0.11, 0.095, 0.17, goni, 9)
+    m.kerucut(x, y, 0.17, 0.11, 0.1, 0.025, warnai(goni, 0.8), 9)
+    m.bola(x, y, 0.19, 0.085, 0.085, 0.035, isi, 9, 5)
+
+def _guci(m, x, y, warna, besar=1.0):
+    b = besar
+    m.kerucut(x, y, 0.0, 0.06 * b, 0.075 * b, 0.02 * b, warnai(warna, 0.8), 10)
+    m.bola(x, y, 0.11 * b, 0.11 * b, 0.11 * b, 0.11 * b, warna, 12, 7)
+    m.kerucut(x, y, 0.19 * b, 0.055 * b, 0.04 * b, 0.05 * b, warna, 10)
+    m.kerucut(x, y, 0.235 * b, 0.05 * b, 0.065 * b, 0.02 * b, warnai(warna, 0.82), 10)
+
+def _timbangan(m, x, y):
+    kayu, kuningan = (104, 72, 44), (214, 170, 70)
+    m.batang((x, y, 0), (x, y, 0.42), 0.018, kayu)
+    m.batang((x - 0.17, y + 0.06, 0.41), (x + 0.17, y - 0.06, 0.41), 0.012, kayu)
+    for d in (-1, 1):
+        cx, cy = x + d * 0.17, y - d * 0.06
+        m.batang((cx, cy, 0.41), (cx, cy, 0.23), 0.004, kuningan, 4)
+        m.kerucut(cx, cy, 0.2, 0.05, 0.085, 0.03, kuningan, 10)
+
+def pasar(tahap=0, kerajaan='sriwijaya'):
+    """Pasar 3 x 3 petak. Wanua: hamparan tikar dan teratak bambu; Kedatuan: lapak panggung
+    beratap ijuk dengan karung rempah dan timbangan; Kemaharajaan: lantai bata, tiang berukir,
+    kain peneduh, dan tempayan keramik Cina (dagang laut Sriwijaya). Atap hanya di sisi belakang
+    supaya dagangan dan orangnya terlihat."""
     m = Model()
-    kayu, rumbia = (122, 86, 52), (176, 142, 78)
-    m.kotak(-1.25, -1.25, 0, 1.25, 1.25, 0.03, (170, 138, 96))
-    for cx, cy, atap in ((-0.55, -0.55, rumbia), (0.55, 0.45, (160, 92, 60))):
-        for dx in (-0.5, 0.5):
-            for dy in (-0.38, 0.38):
-                m.batang((cx + dx, cy + dy, 0), (cx + dx, cy + dy, 0.78), 0.03, kayu)
-        m.kerucut(cx, cy, 0.76, 0.78, 0.02, 0.42, atap, 4)
-        m.kotak(cx - 0.42, cy - 0.22, 0.2, cx + 0.42, cy + 0.22, 0.28, (150, 108, 66))
-        for i, w in enumerate(((214, 176, 70), (150, 60, 44), (96, 140, 60))):
-            m.bola(cx - 0.27 + i * 0.27, cy, 0.31, 0.11, 0.11, 0.07, w, 8, 5)
-    for x, y in ((-0.75, 0.7), (-0.45, 0.95), (0.85, -0.7)):
-        m.bola(x, y, 0.14, 0.15, 0.15, 0.15, (168, 92, 58), 10, 6)
-        m.kerucut(x, y, 0.26, 0.07, 0.09, 0.06, (140, 76, 48), 8)
+    acak = random.Random(70 + tahap)
+    bambu, kayu, ijuk, rumbia = (176, 150, 84), (110, 78, 48), (72, 58, 46), (172, 140, 76)
+    def alas(x0, y0, x1, y1, w, z):
+        m.segiempat((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), w)
+    if tahap < 2:
+        alas(-1.4, -1.4, 1.4, 1.4, (166, 130, 86), 0.002)
+        for _ in range(260):
+            x, y, r = acak.uniform(-1.3, 1.25), acak.uniform(-1.3, 1.25), acak.uniform(0.03, 0.1)
+            alas(x, y, x + r, y + r, warnai((166, 130, 86), acak.uniform(0.86, 1.14)), 0.004)
+    else:
+        alas(-1.4, -1.4, 1.4, 1.4, (108, 74, 54), 0.002)
+        for i in range(14):
+            for j in range(20):
+                x, y = -1.38 + i * 0.198, -1.38 + j * 0.138
+                alas(x, y, x + 0.186, y + 0.126, warnai((176, 96, 62), acak.uniform(0.88, 1.12)), 0.004)
+    def teratak(x0, y0, x1, y1, belakang_y):
+        """Atap miring satu sisi: tinggi di belakang, rendah di depan."""
+        atap = rumbia if tahap == 0 else ijuk
+        tb, td = (0.82 + 0.07 * tahap, 0.64 + 0.07 * tahap)
+        sudut = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        tinggi = [tb if (y == y0 if belakang_y else x == x0) else td for x, y in sudut]
+        for (x, y), t in zip(sudut, tinggi):
+            m.batang((x, y, 0), (x, y, t), 0.028, bambu if tahap == 0 else kayu)
+            if tahap == 2:
+                m.bola(x, y, t - 0.05, 0.05, 0.05, 0.035, (214, 170, 70), 8, 5)
+        n = 7
+        for k in range(n):      # bilah atap berlapis
+            def titik(u, v):
+                if belakang_y:
+                    return (x0 - 0.08 + u * (x1 - x0 + 0.16), y0 - 0.08 + v * (y1 - y0 + 0.12), tb + 0.05 + (td - tb) * v)
+                return (x0 - 0.08 + v * (x1 - x0 + 0.12), y0 - 0.08 + u * (y1 - y0 + 0.16), tb + 0.05 + (td - tb) * v)
+            v0, v1 = k / n, (k + 1) / n
+            m.segiempat(titik(0, v0), titik(1, v0), titik(1, v1), titik(0, v1), warnai(atap, 1.18 if k % 2 else 0.88))
+    teratak(-1.25, -1.3, 0.05, -0.85, True)
+    teratak(-1.3, -0.45, -0.85, 0.95, False)
+    if tahap:
+        teratak(0.35, -1.3, 1.25, -0.85, True)
+    def lapak(x0, y0, x1, y1):
+        if tahap == 0:          # tikar pandan di tanah
+            alas(x0, y0, x1, y1, (198, 170, 108), 0.012)
+            for k in range(1, 6):
+                x = x0 + k * (x1 - x0) / 6
+                alas(x - 0.008, y0, x + 0.008, y1, (150, 118, 66), 0.014)
+            return 0.0
+        for x in (x0 + 0.04, x1 - 0.04):
+            for y in (y0 + 0.04, y1 - 0.04):
+                m.batang((x, y, 0), (x, y, 0.14), 0.022, kayu)
+        m.kotak(x0, y0, 0.13, x1, y1, 0.165, (148, 106, 66))
+        if tahap == 2:
+            m.kotak(x0, y1 - 0.012, 0.09, x1, y1 + 0.008, 0.165, (168, 52, 42) if kerajaan == 'sriwijaya' else (44, 120, 96))
+        return 0.155
+    def taruh(z, fungsi, x, y, *arg):
+        sub = Model()
+        fungsi(sub, 0, 0, *arg)
+        _tempel(m, sub, x, y, z)
+    padi, lada, damar, cabai, pisang, ikan = (222, 188, 96), (58, 46, 38), (206, 130, 46), (176, 52, 38), (214, 188, 62), (150, 166, 176)
+    # Lapak belakang kanan: beras dan rempah.
+    z = lapak(-1.12, -1.12, -0.08, -0.72)
+    for x, isi in ((-0.92, padi), (-0.6, lada), (-0.28, damar if tahap else cabai)):
+        taruh(z, _karung if tahap else _keranjang, x, -0.9, isi)
+    # Lapak belakang kiri: tembikar, dan keramik Cina di Kemaharajaan.
+    z = lapak(-1.12, -0.32, -0.72, 0.82)
+    for i, y in enumerate((-0.12, 0.22, 0.56)):
+        warna = ((132, 168, 146), (206, 214, 208), (132, 168, 146))[i] if tahap == 2 else (168, 92, 58)
+        taruh(z, _guci, -0.92, y, warna, 1.0 - 0.12 * (i % 2))
+    if tahap:                   # lapak kain
+        z = lapak(0.4, -1.12, 1.18, -0.72)
+        for i, w in enumerate(((168, 52, 42), (44, 120, 96), (236, 188, 70), (70, 66, 130))):
+            m.kotak(0.47 + i * 0.17, -1.04, z, 0.6 + i * 0.17, -0.8, z + 0.07 + 0.02 * (i % 2), w)
+    else:
+        taruh(0, _guci, 0.55, -0.95, (168, 92, 58), 1.3)
+        taruh(0, _guci, 0.85, -0.85, (150, 80, 52), 1.0)
+    # Hamparan depan: buah, sayur, dan ikan.
+    z = lapak(-0.3, 0.55, 0.55, 1.15)
+    for x, y, isi in ((-0.12, 0.72, pisang), (0.18, 0.98, cabai), (0.38, 0.72, (96, 140, 60))):
+        taruh(z, _keranjang, x, y, isi)
+    z = lapak(0.65, -0.3, 1.2, 0.45)
+    for i in range(6):
+        x, y = 0.78 + 0.13 * (i % 3), -0.12 + 0.3 * (i // 3)
+        m.bola(x, y, z + 0.035, 0.045, 0.11, 0.028, warnai(ikan, 1.1 if i % 2 else 0.9), 8, 5)
+        m.segitiga((x, y - 0.1, z + 0.035), (x - 0.04, y - 0.17, z + 0.035), (x + 0.04, y - 0.17, z + 0.035), ikan)
+    taruh(0, _keranjang, 1.05, 0.72, padi, 0.13)
+    if tahap:
+        _timbangan(m, 0.12, -0.2)
+        taruh(0, _karung, -0.22, -0.3, lada)
+    if tahap == 2:
+        taruh(0, _guci, -1.1, 1.15, (132, 168, 146), 1.4)
+        taruh(0, _guci, 1.15, -0.55, (206, 214, 208), 1.2)
+    # Pedagang duduk di belakang lapak dan pembeli yang datang.
+    for x, y, aksi, sudut in ((-0.5, -0.55, 'duduk', math.pi / 2), (-0.55, 0.2, 'duduk', math.pi),
+                              (0.08, 0.35, 'duduk', math.pi / 2)):
+        _tempel(m, perempuan(0, kerajaan, aksi, 1).skala(0.95, 0.95), x, y, 0, sudut)
+    _tempel(m, perempuan(2, kerajaan, 'air'), 0.55, 0.15, 0, 0.0)
+    _tempel(m, perempuan(0, kerajaan), 0.35, -0.5, 0, -math.pi / 2)
     return m
+
+def hias_pasar():
+    for kerajaan in PAKAIAN:
+        for tahap in range(3):
+            simpan(f'pasar_{kerajaan}_{tahap}', pasar(tahap, kerajaan), 384, 300, 192, 180, bayang=0.35, derau=6)
 
 def candi_melayu():
     """Candi bata berteras lebar dengan bilik beratap ijuk, terinspirasi Muaro Jambi (atapnya rekaan)."""
@@ -2395,7 +2517,7 @@ def main():
     simpan('rumah_melayu_0', rumah_melayu((72, 58, 46)), 320, 290, 152, 215, bayang=1.7)
     simpan('rumah_melayu_1', rumah_melayu((118, 92, 56)), 320, 290, 152, 215, bayang=1.7)
     simpan('lumbung', lumbung(), 320, 290, 152, 210, bayang=1.7)
-    simpan('pasar', pasar(), 384, 300, 192, 196, bayang=0.6)
+    hias_pasar()
     simpan('barak', barak(), 360, 320, 170, 225, bayang=2.0)
     simpan('lumbung_melayu', lumbung('melayu'), 320, 290, 152, 210, bayang=1.7)
     simpan('barak_melayu', barak('melayu'), 360, 320, 170, 225, bayang=2.0)

@@ -5004,4 +5004,9 @@ lompat_melayu_0_7 64 96 128 128
 lompat_melayu_1_7 64 96 128 128
 lompat_melayu_2_7 64 96 128 128
 lompat_melayu_3_7 64 96 128 128
-pasar 384 392 768 600
+pasar_sriwijaya_0 384 360 768 600
+pasar_sriwijaya_1 384 360 768 600
+pasar_sriwijaya_2 384 360 768 600
+pasar_melayu_0 384 360 768 600
+pasar_melayu_1 384 360 768 600
+pasar_melayu_2 384 360 768 600

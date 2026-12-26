@@ -935,6 +935,10 @@ class TampilanWilayah(
                 val zaman = if (pihak == PEMAIN) permainan.zaman else permainan.zamanLawan
                 gambar["istana_${kerajaan}_${zaman.ordinal}"]
             }
+            JenisBangunan.PASAR -> {
+                val zaman = if (pihak == PEMAIN) permainan.zaman else permainan.zamanLawan
+                gambar["pasar_${kerajaan}_${zaman.ordinal}"]
+            }
             else -> gambar[jenis.name.lowercase()] // kebun, sawah, kandang
         }
     }
