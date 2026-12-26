@@ -27,6 +27,24 @@ class KomputerTest {
 
     @Test fun komputerSriwijayaMembangunLaluMenang() = komputerMenang(1)
 
+    @Test fun komputerTidakMenimbunKayuSaatMakananKurang() {
+        val p = baru()
+        // Bertahan cukup lama: pemain dijaga pasukan supaya permainan tidak keburu selesai.
+        p.tambahPasukan(true, 50)
+        val s = p.pihak[MUSUH]
+        while (p.waktu < 900f && p.hasil == null) p.perbarui(0.1f)
+        assertTrue(s.stok[Sumber.KAYU.ordinal] < 700, "kayu menumpuk ${s.stok.toList()}")
+        assertTrue(s.gedung.any { it.jenis == JenisBangunan.SAWAH }, "kelebihan kayu tidak dijadikan sawah")
+        assertTrue(s.unit.any { it.prajurit })
+    }
+
+    @Test fun komputerMudahPunNaikZaman() {
+        val p = Permainan(Sumatera.buat(), cerdas = true, kesulitan = Kesulitan.MUDAH)
+        p.tambahPasukan(true, 50)
+        while (p.waktu < 1500f && p.zamanLawan == Zaman.WANUA && p.hasil == null) p.perbarui(0.1f)
+        assertTrue(p.zamanLawan != Zaman.WANUA, "lawan Mudah tidak pernah naik zaman")
+    }
+
     @Test fun pemainBisaMemilihMelayu() {
         val p = baru(1)
         assertEquals("Melayu", p.kerajaan.nama)

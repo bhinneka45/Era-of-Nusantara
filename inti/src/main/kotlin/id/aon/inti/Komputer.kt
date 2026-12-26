@@ -16,6 +16,8 @@ enum class Kesulitan(
     val warga: Int,
     val kebun: Int,
     val barak: Int,
+    /** Sawah tambahan yang dibangun dari kelebihan kayu. */
+    val sawah: Int,
     /** Detik antara dua keputusan komputer. */
     val jedaPikir: Float,
     val saatKedatuan: Float,
@@ -32,14 +34,14 @@ enum class Kesulitan(
     val cerdik: Boolean = false,
 ) {
     // Modal dan kecepatan kerja semua tingkat sama dengan pemain; bedanya hanya kecerdasan.
-    MUDAH(1, "Mudah", 720f, 3, 6, 9, 2, 1, 2f, 780f, 1500f),
-    SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 1.5f, 480f, 900f, membela = true),
-    SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 0.5f, 360f, 720f, membela = true, imbangi = true),
+    MUDAH(1, "Mudah", 720f, 3, 6, 9, 2, 1, 1, 2f, 780f, 1500f),
+    SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 2, 1.5f, 480f, 900f, membela = true),
+    SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 3, 0.5f, 360f, 720f, membela = true, imbangi = true),
     SANGAT_SULIT(
-        3, "Sangat Sulit", 240f, 6, 24, 20, 5, 3, 0.25f, 300f, 600f, tambahGelombang = 4,
+        3, "Sangat Sulit", 240f, 6, 24, 20, 5, 3, 4, 0.25f, 300f, 600f, tambahGelombang = 4,
         membela = true, imbangi = true, cerdik = true,
     ),
-    SANDBOX(4, "Sandbox", Float.MAX_VALUE, 0, 0, 0, 0, 0, 1f, Float.MAX_VALUE, Float.MAX_VALUE, tanpaMusuh = true),
+    SANDBOX(4, "Sandbox", Float.MAX_VALUE, 0, 0, 0, 0, 0, 0, 1f, Float.MAX_VALUE, Float.MAX_VALUE, tanpaMusuh = true),
 }
 
 /**
@@ -63,6 +65,7 @@ internal class Komputer(private val permainan: Permainan) {
         if (!permainan.malam) {
             dirikan()
             garapLadang()
+            alihkanPekerja()
             pekerjakan()
         }
         if (!menabung()) latih()
@@ -89,6 +92,9 @@ internal class Komputer(private val permainan: Permainan) {
             s.kapasitas - s.terisi <= 2 && s.kapasitas < Permainan.KAPASITAS_MAKS -> JenisBangunan.RUMAH
             berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BARAK.batu -> JenisBangunan.BARAK
             berdiri(JenisBangunan.KEBUN) < tingkat.kebun -> JenisBangunan.KEBUN
+            // Kayu menumpuk sedangkan makanan kurang: kayunya dijadikan sawah.
+            berdiri(JenisBangunan.SAWAH) < tingkat.sawah && s.stok[Sumber.KAYU.ordinal] >= KAYU_LEBIH &&
+                s.stok[Sumber.MAKANAN.ordinal] < MAKANAN_CUKUP -> JenisBangunan.SAWAH
             // Sesudah gelombang pertama siap, supaya istana tidak memperlambat serangan awal.
             s.zaman != Zaman.WANUA && permainan.waktu >= tingkat.seranganPertama && berdiri(JenisBangunan.ISTANA) == 0 &&
                 s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.ISTANA.kayu &&
@@ -131,17 +137,36 @@ internal class Komputer(private val permainan: Permainan) {
                 (s.unit.count { it.tugas == j && it.ladang == null } + 1f) / butuh(j)
             }
             for (j in urut) {
+                if (lebih(j)) continue
                 val (x, y) = permainan.cariSumber(s, j) ?: continue
                 if (permainan.suruhKumpul(listOf(w), x, y) > 0) break
             }
         }
     }
 
+    private fun lebih(j: Sumber) = j != Sumber.MAKANAN && s.stok[j.ordinal] >= STOK_LEBIH
+
+    /** Persediaan yang sudah berlebih: seorang pekerjanya dipindahkan ke yang lebih perlu. */
+    private fun alihkanPekerja() {
+        for (j in Sumber.values()) {
+            if (!lebih(j)) continue
+            val w = s.unit.firstOrNull { it.tugas == j && it.muatan == 0 && it.incaran == null } ?: continue
+            for (tujuan in Sumber.values().filter { !lebih(it) }.sortedBy { t ->
+                (s.unit.count { it.tugas == t && it.ladang == null } + 1f) / butuh(t)
+            }) {
+                val (x, y) = permainan.cariSumber(s, tujuan) ?: continue
+                if (permainan.suruhKumpul(listOf(w), x, y) > 0) break
+            }
+        }
+    }
+
+    private fun perluIstana() = s.zaman != Zaman.WANUA && berdiri(JenisBangunan.ISTANA) == 0
+
     private fun butuh(j: Sumber) = when (j) {
-        Sumber.MAKANAN -> if (berdiri(JenisBangunan.KEBUN) < tingkat.kebun) 3f else 1f
+        Sumber.MAKANAN -> if (berdiri(JenisBangunan.KEBUN) < tingkat.kebun || s.stok[j.ordinal] < MAKANAN_CUKUP) 3f else 1f
         Sumber.KAYU -> 3f
         Sumber.EMAS -> 2f
-        Sumber.BATU -> if (berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[Sumber.BATU.ordinal] < 50) 2f else 0.3f
+        Sumber.BATU -> if (perluIstana() && s.stok[j.ordinal] < JenisBangunan.ISTANA.batu) 2f else if (berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[Sumber.BATU.ordinal] < 50) 2f else 0.3f
     }
 
     /**
@@ -155,7 +180,7 @@ internal class Komputer(private val permainan: Permainan) {
             Zaman.KEMAHARAJAAN -> false
         }
         if (!saatnya || s.naik >= 0f) return false
-        return !permainan.naikZaman(s) && s.unit.count { it.prajurit } >= PENJAGA_SAAT_MENABUNG
+        return !permainan.naikZaman(s) && s.unit.count { it.prajurit } >= minOf(PENJAGA_SAAT_MENABUNG, tingkat.gelombangPertama)
     }
 
     private fun latih() {
@@ -249,6 +274,10 @@ internal class Komputer(private val permainan: Permainan) {
     companion object {
         const val PENJAGA_SAAT_MENABUNG = 6
         const val WARGA_CUKUP = 12
+        /** Persediaan sebanyak ini tidak perlu ditambah lagi. */
+        const val STOK_LEBIH = 400
+        const val KAYU_LEBIH = 150
+        const val MAKANAN_CUKUP = 150
         const val SERBUAN_KECIL = 4
         const val JARI_BELA = 12f
         const val JARI_HITUNG = 6f
