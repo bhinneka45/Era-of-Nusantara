@@ -10,6 +10,7 @@ Terakhir diperbarui: 2026-12-26
 - [x] Uji inti lulus, build sukses
 
 ## Antrean sesudah PR #36 (tiap tahap PR sendiri, berurutan, tunggu pemilik)
+Dikerjakan sejak 2026-12-27 03:50 oleh `session_01HjhGdTpkzErcG5YYHCnT59` di cabang `tahap-b`, `tahap-c`, `tahap-d` (bertumpuk; gabungkan berurutan); sesi lain jangan mengerjakan ini.
 - [ ] B: titik kumpul barak; pilih semua per jenis unit; ketuk tiga kali = semua sejenis di layar
 - [ ] C: tombol bangunan untuk menempatkan warga (menganggur atau sudah bertugas)
 - [ ] D: notifikasi anak menjadi warga, dan warga menganggur beserta penyebabnya
