@@ -188,6 +188,31 @@
     }
   }
 
+  // Tombol Stabil: linknya tetap (releases/latest). Aktif begitu ada rilis yang bukan
+  // pre-release; arsip build-N dan rilis uji selalu pre-release.
+  const tombolStabil = document.querySelectorAll(".js-stabil");
+  tombolStabil.forEach((t) =>
+    t.addEventListener("click", (e) => {
+      if (t.classList.contains("is-segera")) e.preventDefault();
+    })
+  );
+  async function loadStable() {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+      if (!res.ok) return;
+      const rel = await res.json();
+      if (buildNumber(rel.tag_name) >= 0 || rel.tag_name === "uji") return;
+      tombolStabil.forEach((t) => {
+        t.classList.remove("is-segera");
+        t.removeAttribute("aria-disabled");
+        t.textContent = "Unduh Stabil";
+      });
+    } catch {
+      // Tombol tetap "segera hadir"
+    }
+  }
+
+  loadStable();
   loadReleaseInfo();
   loadReleaseNotes();
 })();

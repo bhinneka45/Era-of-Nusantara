@@ -75,5 +75,5 @@ jobs:
           cp AgeOfNusantara.apk "AgeOfNusantara-build-$GITHUB_RUN_NUMBER.apk"
           gh release view "build-$GITHUB_RUN_NUMBER" >/dev/null 2>&1 ||
             gh release create "build-$GITHUB_RUN_NUMBER" "AgeOfNusantara-build-$GITHUB_RUN_NUMBER.apk" \
-              --latest --target "$GITHUB_SHA" \
+              --prerelease --target "$GITHUB_SHA" \
               --title "Age of Nusantara build $GITHUB_RUN_NUMBER" --notes-file changelog.md

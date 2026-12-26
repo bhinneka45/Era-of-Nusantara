@@ -31,9 +31,8 @@
       </nav>
 
       <div class="nav-actions">
-        <!-- SLOT TOMBOL STABIL (HEADER): bila build stabil sudah tersedia, aktifkan tautan di bawah ini bersebelahan dengan tombol Beta -->
-        <!-- <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/STABLE_TAG" class="btn btn-stable btn-sm" id="navStableBtn" target="_blank" rel="noopener">Unduh Stabil</a> -->
-        <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases" class="btn btn-primary btn-sm" id="navDownloadBtn" target="_blank" rel="noopener">
+        <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/latest" class="btn btn-stable btn-sm js-stabil is-segera" id="navStableBtn" target="_blank" rel="noopener" aria-disabled="true">Stabil · segera hadir</a>
+        <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji" class="btn btn-primary btn-sm" id="navDownloadBtn" target="_blank" rel="noopener">
           <span>Unduh</span>
           <span class="badge-beta-btn">Beta</span>
         </a>
@@ -56,18 +55,8 @@
             Game strategi real-time (RTS) bertema kerajaan Nusantara untuk Android. Bangun pemukiman Sriwijaya atau Melayu, kelola ladang, jalan, dan siklus siang–malam, teliti zaman baru, lalu pimpin pasukan secara offline melawan komputer—atau bermain bebas di mode Sandbox.
           </p>
           <div class="hero-cta">
-            <!-- SLOT TOMBOL STABIL (HERO): bila rilis stabil sudah ada, hapus tanda komentar dan isi URL rilis stabil agar bersebelahan dengan tombol Beta -->
-            <!--
-            <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/STABLE_TAG" class="btn btn-stable btn-lg" id="heroStableBtn" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              <span>Unduh Versi Stabil</span>
-            </a>
-            -->
-            <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases" class="btn btn-primary btn-lg" id="heroDownloadBtn" target="_blank" rel="noopener">
+            <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/latest" class="btn btn-stable btn-lg js-stabil is-segera" id="heroStableBtn" target="_blank" rel="noopener" aria-disabled="true">Stabil · segera hadir</a>
+            <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji" class="btn btn-primary btn-lg" id="heroDownloadBtn" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
@@ -80,7 +69,7 @@
           </div>
           <div class="release-meta" id="heroReleaseMeta">
             <span>Status: <strong class="meta-beta">Beta (Uji)</strong></span>
-            <span>Build: <strong id="metaBuild">Build 123</strong></span>
+            <span>Build: <strong id="metaBuild">Beta terbaru</strong></span>
             <span>Ukuran: <strong id="metaSize">±43,0 MB</strong></span>
             <span>Platform: <strong>Android 8.0+ (Offline)</strong></span>
             <span>Diperbarui: <strong id="metaDate">25 Des 2026</strong></span>
@@ -579,13 +568,13 @@
             <p class="dl-sub" id="dlSubtitle">Rilis saat ini masih tahap <strong>Beta (Uji)</strong> dan terus dikembangkan. Pilih rilis terbaru di halaman GitHub Releases.</p>
 
             <div class="beta-notice">
-              <strong>Keterangan Beta:</strong> Versi yang tersedia sekarang adalah build uji (beta). Ketika build <strong>stabil</strong> sudah dirilis nanti, tombol unduh versi stabil akan ditambahkan bersebelahan dengan tombol beta di sini.
+              <strong>Beta</strong> adalah build uji terbaru. <strong>Stabil</strong> adalah rilis yang sudah dinyatakan matang; tombolnya aktif sendiri begitu rilis stabil pertama terbit.
             </div>
 
             <div class="dl-specs">
               <div class="dl-spec">
                 <div class="dl-spec-label">Build Terbaru</div>
-                <div class="dl-spec-value" id="dlBuild">Build 123 (Beta)</div>
+                <div class="dl-spec-value" id="dlBuild">Beta terbaru</div>
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Ukuran Berkas</div>
@@ -602,23 +591,8 @@
             </div>
 
             <div class="dl-actions">
-              <!--
-              SLOT TOMBOL STABIL (BAGIAN UNDUH):
-              Saat build stabil resmi sudah tersedia di GitHub Releases, hapus tanda komentar blok <a> di bawah ini
-              dan ganti URL-nya dengan tautan rilis stabil (mis. /releases/tag/v1.0.0 atau /releases/latest bila rilis stabil dijadikan latest).
-              Tombol akan tampil otomatis bersebelahan dengan tombol Beta.
-              -->
-              <!--
-              <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/STABLE_TAG" class="btn btn-stable btn-lg" id="mainStableBtn" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                <span>Unduh Versi Stabil</span>
-              </a>
-              -->
-              <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases" class="btn btn-primary btn-lg" id="mainDownloadBtn" target="_blank" rel="noopener">
+              <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/latest" class="btn btn-stable btn-lg js-stabil is-segera" id="mainStableBtn" target="_blank" rel="noopener" aria-disabled="true">Stabil · segera hadir</a>
+              <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji" class="btn btn-primary btn-lg" id="mainDownloadBtn" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="7 10 12 15 17 10" />

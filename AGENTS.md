@@ -46,8 +46,16 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |
 | `tools/buat_suara.py` | Perakit semua suara dari rekaman berlisensi bebas (cara mengambil sumbernya ada di kepala berkas; perlu numpy dan ffmpeg), hasilnya di `app/src/main/assets/suara/` |
 | `app/src/main/assets/gambar/` | PNG hasil skrip dan `jangkar.txt` (titik kaki sprite) |
-| `situs/` | Website statis resmi (`index.html`, `style.css`, `script.js`), terbit lewat `pages.yml`. Tombol unduh diarahkan ke GitHub Releases berlabel **Beta**; bila build stabil sudah ada, ikuti komentar `SLOT TOMBOL STABIL` di `situs/index.html` dan tugas di `PROGRES.md` |
+| `situs/` | Website statis resmi (`index.html`, `style.css`, `script.js`), terbit lewat `pages.yml`. Dua tombol berlink tetap, lihat "Rilis Beta dan Stabil" |
 | `.github/workflows/apk.yml` | Uji, rakit APK, terbitkan ke Releases |
+
+## Rilis Beta dan Stabil
+
+- **Beta:** `releases/tag/uji`, dibuat ulang otomatis tiap build. `uji` dan arsip `build-N` selalu **pre-release**; jangan diubah.
+- **Stabil:** `releases/latest`. Tombol di website aktif sendiri, tanpa mengubah kode.
+- Menerbitkan rilis stabil (hanya atas permintaan pemilik): pilih build yang sudah dicoba, lalu buat rilis **bukan** pre-release dengan tag `stabil-X.Y` (bukan `build-N`):
+  `gh release create stabil-1.0 AgeOfNusantara.apk --target <commit> --title "Age of Nusantara 1.0" --latest`
+- APK saat ini ditandatangani kunci uji (`app/uji.keystore`). Sebelum rilis stabil pertama, tanyakan pemilik soal kunci rilis tetap.
 
 ## Gaya kode
 - Nama kelas, fungsi, dan variabel berbahasa Indonesia, mengikuti kode yang ada.

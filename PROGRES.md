@@ -10,11 +10,11 @@ Pemilik 2026-12-25: lag zoom out dilewati dulu (sudah cukup nyaman); jembatan da
 
 ## Sedang dikerjakan: tombol Beta dan Stabil di website, urutan rilis (permintaan pemilik 2026-12-25 22:03)
 **Cabang:** `situs-rilis`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
-- [ ] Cocokkan isi website dengan repositori
-- [ ] Tombol Beta ke `releases/tag/uji`, tombol Stabil ke `releases/latest`
+- [x] Cocokkan isi website dengan repositori
+- [x] Tombol Beta ke `releases/tag/uji`, tombol Stabil ke `releases/latest`
 - [ ] `build-N` menjadi pre-release (workflow dan rilis lama)
 - [ ] `build-99` diganti nama `build-099`
-- [ ] Cara menerbitkan rilis stabil dicatat
+- [x] Cara menerbitkan rilis stabil dicatat
 
 ## Di `main`: sinkronisasi website resmi dan halaman unduh Beta (permintaan pemilik 2026-12-25)
 **Cabang:** `main` (hanya `situs/` dan berkas `.md`; tidak menyentuh kode game `inti/`, `app/`, atau workflow APK).
@@ -23,8 +23,7 @@ Pemilik 2026-12-25: lag zoom out dilewati dulu (sudah cukup nyaman); jembatan da
 - [x] Perbaiki pengurutan arsip build di `situs/script.js` agar selalu menampilkan `build-N` tertinggi
 - [x] Siapkan slot komentar HTML (`SLOT TOMBOL STABIL`) dan gaya `.btn-stable` di `situs/` serta panduan bagi AI berikutnya di `AGENTS.md` dan `PROGRES.md`
 
-### Tugas lanjutan untuk AI berikutnya (saat build stabil sudah tersedia)
-- [ ] **Tambahkan tombol unduh Versi Stabil bersebelahan dengan tombol Beta** di `situs/index.html` (cari komentar `SLOT TOMBOL STABIL` pada header `#navStableBtn`, hero `#heroStableBtn`, dan bagian unduh `#mainStableBtn`), ganti `STABLE_TAG` dengan tag rilis stabil resmi (atau `/releases/latest` bila rilis stabil dijadikan *latest*), perbarui teks `.beta-notice`, lalu centang butir ini dan catat di "Catatan kerja" sebelum push ke `main` (deploy otomatis lewat `pages.yml`).
+Tombol Stabil sudah terpasang; cara menerbitkan rilis stabil ada di `AGENTS.md` bagian "Rilis Beta dan Stabil".
 
 ## Di `main`: jam dalam game dan pengatur kecepatan (permintaan pemilik 2026-12-25)
 Dikerjakan di `main` (Antigravity).

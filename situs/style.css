@@ -232,6 +232,17 @@ code {
   box-shadow: 0 10px 26px rgba(52, 122, 87, 0.36);
 }
 
+.btn.is-segera {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  #navStableBtn {
+    display: none;
+  }
+}
+
 .badge-beta-btn {
   display: inline-flex;
   align-items: center;
