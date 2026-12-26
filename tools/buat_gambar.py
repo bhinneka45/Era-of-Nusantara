@@ -147,6 +147,12 @@ DINAS = {
     'melayu': ((40, 56, 128), (236, 188, 70), (240, 236, 224), (36, 104, 92)),
 }
 
+# Pakaian kerja pegawai tukang (jalan, jembatan, sumur): baju cokelat bata, caping.
+TUKANG = {
+    'sriwijaya': ((150, 84, 40), (190, 40, 46), (70, 46, 30), (190, 40, 46)),
+    'melayu': ((110, 100, 46), (36, 104, 92), (70, 46, 30), (36, 104, 92)),
+}
+
 # Warna muatan yang dipikul, menurut jenis sumber daya.
 MUATAN = ('kayu', 'makanan', 'emas', 'batu', 'telur', 'daging')
 KERJA = ('tebang', 'petik', 'tambang', 'bangun')
@@ -212,13 +218,13 @@ TUSUK = ((0, 0.19, 1.0), (0.12, 0.17, 0.9), (0.4, 0.03, 0.35), (0.6, -0.01, 0.2)
 PUKUL = ((0, 0.17, 0.27, 1.9, 1.0), (0.15, 0.13, 0.31, 1.6, 0.8), (0.45, 0.04, 0.4, 0.3, 0.25),
          (0.8, -0.06, 0.47, -1.1, 0.0), (1, 0.17, 0.27, 1.9, 1.0))
 
-def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False):
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False):
     """fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
     serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak.
     tongkat = membawa kayu gembala; halau = saat (0..1) mengayunkannya untuk memanggil hewan."""
     m = Model()
     kulit, hitam, emas = (188, 128, 88), (30, 22, 18), (236, 188, 70)
-    kain, selempang, sabuk, ikat = (DINAS if pegawai else PAKAIAN)[kerajaan]
+    kain, selempang, sabuk, ikat = (TUKANG if tukang else DINAS if pegawai else PAKAIAN)[kerajaan]
     langkah = 2 * math.pi * (fase - 1) / JALAN
     ayun = 0 if fase == 0 else 0.07 * math.cos(langkah)
     naik = 0 if fase == 0 else 0.012 * abs(math.sin(langkah))
@@ -251,7 +257,11 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             m.bola(a * 0.86, sisi, 0.045, 0.034, 0.034, 0.009, logam, 8, 4)    # gelang kaki
     pinggang = len(m.tri)
     tanda = (168, 52, 42) if sri else (44, 120, 96)     # warna kerajaan pada warga
-    if pegawai and not tentara:     # baju lengan pendek, kain panjang, dan selempang
+    if tukang:                      # baju kerja pendek dan sabuk kain
+        m.kerucut(0, 0, 0.11 + naik, 0.096, 0.078, 0.12, warnai(kain, 0.7), 12)
+        m.kerucut(0, 0, 0.215 + naik, 0.08, 0.092, 0.12, kain, 10)
+        m.kerucut(0, 0, 0.215 + naik, 0.083, 0.083, 0.03, selempang, 10)
+    elif pegawai and not tentara:     # baju lengan pendek, kain panjang, dan selempang
         m.kerucut(0, 0, 0.07 + naik, 0.097, 0.078, 0.16, kain, 12)
         m.kerucut(0, 0, 0.09 + naik, 0.098, 0.096, 0.016, selempang, 12)
         m.kerucut(0, 0, 0.215 + naik, 0.08, 0.092, 0.12, kain, 10)
@@ -345,7 +355,10 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         m.batang((0.061, sisi - 0.016, 0.415 + naik), (0.061, sisi + 0.016, 0.415 + naik), 0.0035, hitam, 4)
     m.batang((0.058, -0.016, 0.37 + naik), (0.058, 0.016, 0.37 + naik), 0.004, (120, 60, 50), 4)
     m.bola(-0.014, 0, 0.418 + naik, 0.07, 0.07, 0.052, hitam)
-    if not tentara and not pegawai:
+    if tukang:      # caping bambu berikat warna kerajaan
+        m.kerucut(0, 0, 0.458 + naik, 0.07, 0.068, 0.016, ikat, 12)
+        m.kerucut(0, 0, 0.468 + naik, 0.122, 0.01, 0.072, (206, 170, 96), 14)
+    elif not tentara and not pegawai:
         m.bola(-0.02, 0, 0.482 + naik, 0.033, 0.033, 0.033, hitam, 8, 5)     # sanggul
         m.kerucut(0, 0, 0.424 + naik, 0.072, 0.07, 0.018, tanda, 12)         # ikat kepala sederhana
     else:
@@ -377,6 +390,10 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             m.batang(h + arah_ * 0.03, h + arah_ * 0.05, 0.034, emas)
             m.batang(h + arah_ * 0.05, h + arah_ * 0.27, 0.019, besi)
             m.batang(h + arah_ * 0.27, h + arah_ * 0.33, 0.01, besi)
+    if tukang and not aksi:     # cangkul dipanggul di bahu kanan
+        gagang, besi = (126, 88, 50), (150, 152, 160)
+        m.batang((0.13, -0.115, 0.22 + naik), (-0.17, -0.105, 0.47 + naik), 0.016, gagang)
+        m.kotak(-0.2, -0.165, 0.37 + naik, -0.165, -0.05, 0.49 + naik, besi)
     if buku:    # catatan lontar: bilah daun bertumpuk diikat tali
         for k in range(3):
             z = 0.285 + naik + k * 0.017
@@ -1567,6 +1584,28 @@ def istana(kerajaan, tahap):
             m.bola(x, y, 1.48, 0.035, 0.035, 0.035, emas, 8, 5)
     return m
 
+def jembatan(arah):
+    """Separuh ruas jembatan kayu dari tengah petak ke arah [arah] (kelipatan 45 derajat):
+    tiang pancang, gelagar, geladak papan, dan pagar. Disambung-sambung oleh aplikasi."""
+    m = Model()
+    panjang = 0.707 if arah % 2 else 0.5
+    tua, kayu, muda = (78, 52, 32), (132, 94, 58), (164, 122, 76)
+    for y in (-0.27, 0.27):     # tiang pancang tercelup dan gelagar
+        m.batang((panjang * 0.55, y, -0.2), (panjang * 0.55, y, 0.04), 0.045, tua, 8)
+        m.kotak(-0.02, y - 0.04, -0.01, panjang + 0.02, y + 0.04, 0.035, tua)
+    n = round(panjang / 0.11)
+    for k in range(n):          # papan geladak melintang
+        a, b = k * panjang / n, (k + 1) * panjang / n
+        m.kotak(a + 0.008, -0.33, 0.035, b - 0.006, 0.33, 0.062, muda if (k + arah) % 3 else kayu)
+    m.kotak(-0.02, -0.31, 0.02, panjang, 0.31, 0.04, warnai(kayu, 0.75))
+    for y in (-0.33, 0.33):     # pagar: tiang dan dua palang
+        for x in (panjang * 0.18, panjang * 0.82):
+            m.batang((x, y, 0.0), (x, y, 0.25), 0.026, tua, 6)
+        for z, r in ((0.22, 0.02), (0.13, 0.014)):
+            m.batang((0.0, y, z), (panjang + 0.01, y, z), r, muda if z > 0.2 else kayu, 6)
+    m.putar(arah * math.pi / 4)
+    return m
+
 def candi_sriwijaya():
     """Stupa bata tinggi dan ramping, terinspirasi Stupa Mahligai di Muara Takus."""
     m = Model()
@@ -1907,9 +1946,13 @@ def main():
     for kerajaan in PAKAIAN:
         for arah in range(8):
             for fase in range(JALAN + 1):
-                pose(f'pegawai_{kerajaan}_{fase}', kerajaan, arah, fase=fase, buku=True, pegawai=True)
+                pose(f'pegawai_{kerajaan}_{fase}', kerajaan, arah, fase=fase, pegawai=True)
+                pose(f'tukang_{kerajaan}_{fase}', kerajaan, arah, fase=fase, pegawai=True, tukang=True)
                 pose(f'siaga_{kerajaan}_{fase}', kerajaan, arah, fase=fase, pedang=True, pegawai=True)
                 pose(f'obor_pegawai_{kerajaan}_{fase}', kerajaan, arah, fase=fase, obor=True, pegawai=True)
+            pose(f'tagih_{kerajaan}', kerajaan, arah, buku=True, pegawai=True)
+            for fase in range(GERAK):
+                pose(f'gali_{kerajaan}_{fase}', kerajaan, arah, fase=fase, aksi='tambang', pegawai=True, tukang=True)
             for t in range(TEMPUR):
                 m = warga(0, kerajaan, pukul=t / TEMPUR, pegawai=True, pedang=True); m.putar(arah * math.pi / 4)
                 simpan(f'tindak_{kerajaan}_{t}_{arah}', m, 100, 80, 50, 62, bayang=0.28, derau=4)
@@ -2012,6 +2055,8 @@ def main():
     for kerajaan in ('sriwijaya', 'melayu'):
         for tahap in range(3):
             simpan(f'istana_{kerajaan}_{tahap}', istana(kerajaan, tahap), 440, 420, 220, 290, bayang=2.3)
+    for arah in range(8):
+        simpan(f'jembatan_{arah}', jembatan(arah), 112, 96, 56, 48, garis=False, derau=5)
     petak()
     hiasan()
     nusantara()

@@ -50,7 +50,7 @@ class IstanaTest {
         val terisi = p.pihak[PEMAIN].terisi
         val emas = p.pihak[PEMAIN].stok[Sumber.EMAS.ordinal]
         jalankan(p, 60f)
-        assertEquals(Zaman.WANUA.pegawai, p.warga.count { it.pegawai })
+        assertEquals(Zaman.WANUA.pegawai, p.warga.count { it.pegawai && !it.tukang })
         assertEquals(terisi, p.pihak[PEMAIN].terisi)
         assertTrue(p.pihak[PEMAIN].stok[Sumber.EMAS.ordinal] >= emas + Zaman.WANUA.pajak)
         p.pilihSemua()
@@ -62,13 +62,14 @@ class IstanaTest {
         jalankan(p, Permainan.DETIK_SIANG + 40f)
         assertTrue(p.warga.none { !it.pegawai && it.meronda })
         assertTrue(p.obor.any { it.pihak == PEMAIN && it.nyala })
-        assertTrue(p.warga.none { it.pegawai && it.tidur })
+        assertTrue(p.warga.none { it.pegawai && !it.tukang && it.tidur })
+        assertTrue(p.warga.filter { it.tukang }.all { it.tidur }, "tukang belum masuk istana")
     }
 
     @Test fun pegawaiMenghadangLawanDiSekitarCandiDanTidakDisimpan() {
         val p = berIstana()
         jalankan(p, 40f)
-        val pegawai = p.warga.first { it.pegawai }
+        val pegawai = p.warga.first { it.pegawai && !it.tukang }
         val lawan = Warga(pegawai.x, pegawai.y, false, MUSUH)
         p.tambah(lawan)
         jalankan(p, 20f)
@@ -101,18 +102,19 @@ class IstanaTest {
         jalankan(p, 40f)
         val istana = p.pihak[PEMAIN].istana!!
         istana.nyawa -= 40
-        p.warga.first { it.pegawai }.nyawa = 0
+        fun banyak() = p.warga.count { it.pegawai && !it.tukang }
+        p.warga.first { it.pegawai && !it.tukang }.nyawa = 0
         jalankan(p, 30f)
-        assertEquals(Zaman.WANUA.pegawai - 1, p.warga.count { it.pegawai })
+        assertEquals(Zaman.WANUA.pegawai - 1, banyak())
         assertTrue(istana.nyawa > istana.jenis.nyawa - 40, "tidak diperbaiki")
         jalankan(p, 40f)
-        assertEquals(Zaman.WANUA.pegawai, p.warga.count { it.pegawai })
+        assertEquals(Zaman.WANUA.pegawai, banyak())
     }
 
     @Test fun pegawaiDatangSatuSatuTiapMenit() {
         val p = permainan()
         dirikan(p, JenisBangunan.ISTANA).let { it.kemajuan = it.jenis.lamaBangun }
-        fun banyak() = p.warga.count { it.pegawai }
+        fun banyak() = p.warga.count { it.pegawai && !it.tukang }
         jalankan(p, 55f)
         assertEquals(0, banyak())
         jalankan(p, 10f)
@@ -127,6 +129,77 @@ class IstanaTest {
             val prajurit = Warga(0f, 0f, prajurit = true).also { it.tingkat = tingkat }
             assertTrue(pegawai.daya < prajurit.daya && pegawai.nyawaPenuh < prajurit.nyawaPenuh)
         }
+    }
+
+    @Test fun tukangDatangTiapSetengahMenitSesuaiZaman() {
+        val p = permainan()
+        dirikan(p, JenisBangunan.ISTANA).let { it.kemajuan = it.jenis.lamaBangun }
+        fun banyak() = p.warga.count { it.tukang }
+        jalankan(p, 25f)
+        assertEquals(0, banyak())
+        jalankan(p, 10f)
+        assertEquals(1, banyak())
+        jalankan(p, 40f)
+        assertEquals(1, banyak())
+        p.warga.first { it.tukang }.nyawa = 0
+        jalankan(p, 25f)
+        assertEquals(0, banyak())
+        jalankan(p, 10f)
+        assertEquals(1, banyak())
+        p.pihak[PEMAIN].zaman = Zaman.KEMAHARAJAAN
+        jalankan(p, 100f)
+        assertEquals(3, banyak())
+    }
+
+    @Test fun sumurDigaliTukangDanIkutDisimpan() {
+        val p = berIstana()
+        assertTrue(p.sumur.isEmpty())
+        jalankan(p, 60f)
+        assertTrue(p.sumur.any { it.pihak == PEMAIN }, "tukang belum menggali sumur")
+        val q = permainan()
+        q.pulihkan(p.simpan())
+        assertEquals(p.sumur.map { it.x to it.y }.toSet(), q.sumur.map { it.x to it.y }.toSet())
+        assertEquals(p.warga.count { it.tukang }, q.warga.count { it.tukang })
+    }
+
+    @Test fun tukangBersembunyiSaatDiserangDanKeluarLagi() {
+        val p = berIstana()
+        jalankan(p, 5f)
+        val tukang = p.warga.first { it.tukang }
+        val istana = p.pihak[PEMAIN].istana!!
+        val lawan = Warga(istana.x + istana.setengahX + 1.5f, istana.y + 0.5f, false, MUSUH)
+        lawan.nyawa = 100000
+        p.tambah(lawan)
+        jalankan(p, 30f)
+        assertTrue(tukang.tidur, "tukang belum bersembunyi")
+        assertTrue(tukang.incaran == null)
+        lawan.nyawa = 0
+        jalankan(p, 15f)
+        assertTrue(!tukang.tidur, "tukang belum keluar lagi")
+    }
+
+    @Test fun pegawaiMembukaBukuHanyaSesudahMenagih() {
+        val p = berIstana()
+        assertTrue(p.warga.none { it.lamaTagih > 0f })
+        var pernah = false
+        repeat(2000) {
+            p.perbarui(0.05f)
+            if (p.warga.any { it.pegawai && !it.tukang && it.lamaTagih > 0f }) pernah = true
+        }
+        assertTrue(pernah)
+    }
+
+    @Test fun orangMemilihJembatanDaripadaBerenang() {
+        // Sungai membujur di x = 5, jembatan satu petak di bawah garis lurus.
+        val w = 12
+        val peta = Peta(w, 10, Array(w * 10) { if (it % w == 5) Medan.SUNGAI else Medan.DATARAN }, emptyList())
+        val jalur = Jalur(peta)
+        fun p(x: Int, y: Int) = y * w + x
+        assertTrue(p(5, 5) in jalur.cari(p(4, 5), p(6, 5)))
+        peta.jalanTanah[p(5, 6)] = true
+        peta.adaJalanTanah = true
+        val rute = jalur.cari(p(4, 5), p(6, 5))
+        assertTrue(p(5, 6) in rute && p(5, 5) !in rute)
     }
 
     @Test fun jembatanDilewatiTanpaBerenang() {

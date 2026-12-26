@@ -128,6 +128,7 @@ enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Fl
     val pendudukIstana get() = 3 * (ordinal + 1)
     /** Banyak pegawai istana dan emas tiap kali menarik pajak satu rumah. */
     val pegawai get() = 2 * (ordinal + 1)
+    val tukang get() = ordinal + 1
     val pajak get() = 4 + 2 * ordinal
 }
 
@@ -146,17 +147,24 @@ class Warga(
     var x: Float, var y: Float, val prajurit: Boolean = false, val pihak: Int = PEMAIN,
     /** Pegawai istana: bekerja sendiri, tidak bisa diperintah, tidak memakan tempat tinggal. */
     val pegawai: Boolean = false,
+    /** Pegawai tukang: hanya membuat jalan, jembatan, dan sumur; tidak bertarung. */
+    val tukang: Boolean = false,
 ) {
     /** Sedang menghadang lawan: pedang dicabut. */
     val siaga get() = incaran != null
     /** Petak jalan yang sedang digarap pegawai; -1 bila tidak. */
     internal var garapJalan = -1
+    /** Sumur yang sedang digali tukang. */
+    internal var garapSumur: Sumur? = null
+    /** Sisa waktu pegawai mencatat di bukunya sesudah menerima pajak. */
+    var lamaTagih = 0f
+        internal set
     /** Rumah yang sedang didatangi pegawai untuk ditarik pajaknya. */
     internal var pajakDari: Bangunan? = null
     /** Nomor zaman kerajaannya; menentukan nyawa dan daya serang. */
     internal var tingkat = 0
-    val nyawaPenuh get() = if (prajurit) 60 + 20 * tingkat else if (pegawai) 50 + 17 * tingkat else 25 + 5 * tingkat
-    val daya get() = if (prajurit) 8 + 3 * tingkat else if (pegawai) 6 + 2 * tingkat else 2 + tingkat
+    val nyawaPenuh get() = if (prajurit) 60 + 20 * tingkat else if (pegawai && !tukang) 50 + 17 * tingkat else 25 + 5 * tingkat
+    val daya get() = if (prajurit) 8 + 3 * tingkat else if (pegawai && !tukang) 6 + 2 * tingkat else 2 + tingkat
     var nyawa = nyawaPenuh
         internal set
     /** Sisa waktu kedip sesudah terkena pukulan, untuk tampilan. */
@@ -281,6 +289,9 @@ internal class Pihak(val nomor: Int, val kerajaan: Kerajaan) {
     var giliranPajak = 0
     /** Jeda sebelum pegawai baru datang. */
     var jedaPegawai = Permainan.DETIK_PEGAWAI
+    var jedaTukang = Permainan.DETIK_TUKANG
+    /** Sisa waktu tukang menganggap keadaan belum aman. */
+    var terancam = 0f
 }
 
 /**
@@ -1361,26 +1372,36 @@ class Permainan(
         !it.runtuh && hypot((it.x - s.candi.x).toFloat(), (it.y - s.candi.y).toFloat()) <= JARI_WILAYAH
     }
 
-    /** Pegawai datang satu per satu, bubar bila istananya roboh, dan menghadang lawan di wilayahnya. */
+    /**
+     * Pegawai dan tukang datang satu per satu, bubar bila istananya roboh. Pegawai menghadang lawan
+     * di wilayahnya; tukang bersembunyi di istana selagi ada serangan dan malam hari.
+     */
     private fun aturPegawai(detik: Float) {
         for (s in pihak) {
             if (s.istana == null) {
                 s.unit.removeAll { it.pegawai }
                 s.jedaPegawai = DETIK_PEGAWAI
+                s.jedaTukang = DETIK_TUKANG
                 continue
             }
-            // Satu orang tiap menit, tidak sekaligus; saat lengkap hitungannya diam.
-            if (s.unit.count { it.pegawai } >= s.zaman.pegawai) s.jedaPegawai = DETIK_PEGAWAI
+            // Satu orang tiap kali, tidak sekaligus; saat lengkap hitungannya diam.
+            if (s.unit.count { it.pegawai && !it.tukang } >= s.zaman.pegawai) s.jedaPegawai = DETIK_PEGAWAI
             else {
                 s.jedaPegawai -= detik
                 if (s.jedaPegawai <= 0f && datangkanPegawai(s)) s.jedaPegawai = DETIK_PEGAWAI
             }
+            if (s.unit.count { it.tukang } >= s.zaman.tukang) s.jedaTukang = DETIK_TUKANG
+            else {
+                s.jedaTukang -= detik
+                if (s.jedaTukang <= 0f && datangkanPegawai(s, tukang = true)) s.jedaTukang = DETIK_TUKANG
+            }
+            awasiSerangan(s, detik)
             if (s.unit.none { it.pegawai }) continue
             val dijaga = wilayah(s)
             fun diWilayah(o: Warga) = dijaga.any { hypot(it.x + 0.5f - o.x, it.y + 0.5f - o.y) <= JARI_JAGA_PEGAWAI }
             val lawan = pihak[1 - s.nomor].unit.filter { it.nyawa > 0 && !it.tidur && diWilayah(it) }
             for (w in s.unit) {
-                if (!w.pegawai) continue
+                if (!w.pegawai || w.tukang) continue
                 val sasaran = w.incaran
                 if (sasaran != null && sasaran !in lawan) {
                     w.incaran = null
@@ -1396,19 +1417,39 @@ class Permainan(
         }
     }
 
-    /** Seorang pegawai keluar dari istana, tanpa biaya. */
-    private fun datangkanPegawai(s: Pihak): Boolean {
+    private fun awasiSerangan(s: Pihak, detik: Float) {
+        val tadi = s.terancam
+        s.terancam = maxOf(0f, tadi - detik)
+        val diserbu = pihak[1 - s.nomor].unit.any { o ->
+            o.nyawa > 0 && !o.tidur && (
+                s.gedung.any { !it.runtuh && hypot(it.x + 0.5f - o.x, it.y + 0.5f - o.y) <= JARI_JAGA_PEGAWAI } ||
+                    s.unit.any { it.tukang && !it.tidur && hypot(it.x - o.x, it.y - o.y) <= JARI_JAGA_PEGAWAI })
+        }
+        if (diserbu) s.terancam = DETIK_AMAN
+        for (w in s.unit) {
+            if (!w.tukang) continue
+            // Serangan baru: tinggalkan tujuan, langsung lari ke istana.
+            if (tadi <= 0f && s.terancam > 0f) w.jalur.clear()
+            if (w.tidur && s.terancam <= 0f && !petang) w.tidur = false
+        }
+    }
+
+    /** Seorang pegawai atau tukang keluar dari istana, tanpa biaya. */
+    private fun datangkanPegawai(s: Pihak, tukang: Boolean = false): Boolean {
         val t = petakKeluar(s.istana ?: return false) ?: return false
-        val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, pihak = s.nomor, pegawai = true)
+        val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, pihak = s.nomor, pegawai = true, tukang = tukang)
         w.tingkat = s.zaman.ordinal
         w.nyawa = w.nyawaPenuh
         s.unit.add(w)
         return true
     }
 
-    /** Untuk uji: semua pegawai langsung datang. */
+    /** Untuk uji: semua pegawai dan tukang langsung datang. */
     internal fun lengkapiPegawai() {
-        for (s in pihak) while (s.unit.count { it.pegawai } < s.zaman.pegawai && datangkanPegawai(s)) Unit
+        for (s in pihak) {
+            while (s.unit.count { it.pegawai && !it.tukang } < s.zaman.pegawai && datangkanPegawai(s)) Unit
+            while (s.unit.count { it.tukang } < s.zaman.tukang && datangkanPegawai(s, tukang = true)) Unit
+        }
     }
 
     /** Berjalan ke [t] bila bisa dicapai dan belum di sana. */
@@ -1420,14 +1461,20 @@ class Permainan(
 
     /**
      * Pegawai yang senggang: setor pajak, nyalakan obor, perbaiki bangunan, tarik pajak (siang),
-     * buat jalan dan jembatan (siang), atau berpatroli. Malam hari selalu membawa obor.
+     * atau berpatroli. Malam hari selalu membawa obor.
      */
     private fun tugasPegawai(w: Warga, detik: Float) {
         val s = pihak[w.pihak]
         val istana = s.istana ?: return
+        if (w.tukang) return tugasTukang(s, w, istana, detik)
         w.meronda = petang
         w.bekerja = false
         w.membangun = false
+        // Berhenti sebentar mencatat pajak yang baru diterima.
+        if (w.lamaTagih > 0f) {
+            w.lamaTagih = maxOf(0f, w.lamaTagih - detik)
+            return
+        }
         if (w.muatan > 0) {
             if (!bersebelahan(w, istana)) {
                 val t = kota.pintu(istana)
@@ -1449,17 +1496,52 @@ class Permainan(
             }
         }
         if (perbaikiSendiri(w, detik)) return
-        if (!petang) {
-            val tukangJalan = s.unit.filter { it.pegawai }.indexOf(w) % 2 == 0
-            if (tukangJalan && buatJalan(s, w, detik)) return
-            if (tarikPajak(s, w)) return
-            if (buatJalan(s, w, detik)) return
-        }
+        if (!petang && tarikPajak(s, w)) return
         val titik = wilayah(s).mapNotNull { kota.pintu(it) }
         if (titik.isEmpty()) return
         repeat(4) {
             if (pergiKe(w, titik[acakPintu.nextInt(titik.size)])) return
         }
+    }
+
+    /** Tukang: gali sumur, lalu buat jalan dan jembatan. Malam atau ada serangan: masuk istana. */
+    private fun tugasTukang(s: Pihak, w: Warga, istana: Bangunan, detik: Float) {
+        w.meronda = false
+        w.bekerja = false
+        w.membangun = false
+        val bersembunyi = petang || s.terancam > 0f
+        if (!bersembunyi && (buatSumur(s, w, detik) || buatJalan(s, w, detik))) return
+        if (!bersebelahan(w, istana)) {
+            val t = kota.pintu(istana)
+            if (t != null && pergiKe(w, t)) return
+        }
+        if (bersembunyi) w.tidur = true
+    }
+
+    /** Satu sumur digali oleh satu tukang. */
+    private fun buatSumur(s: Pihak, w: Warga, detik: Float): Boolean {
+        var u = w.garapSumur
+        if (u == null) {
+            if (s.unit.any { it.garapSumur != null }) return false
+            u = kota.rencanaSumur(s) ?: return false
+            w.garapSumur = u
+            w.garapJalan = -1
+            w.lamaKerja = 0f
+        }
+        if (!bersebelahan(w, u.x, u.y, 0, 0)) {
+            val t = tempatBerdiri(w, u.x, u.y, 0, 0)
+            if (t != null && pergiKe(w, t)) return true
+        }
+        w.membangun = true
+        w.arah = arahKe(u.x + 0.5f - w.x, u.y + 0.5f - w.y)
+        val tadi = w.lamaKerja
+        w.lamaKerja += detik
+        ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
+        if (w.lamaKerja >= DETIK_SUMUR) {
+            kota.bangunSumur(u)
+            w.garapSumur = null
+        }
+        return true
     }
 
     private fun perbaikiSendiri(w: Warga, detik: Float): Boolean {
@@ -1510,6 +1592,7 @@ class Permainan(
             w.pajakDari = null
             w.jenisMuatan = Sumber.EMAS
             w.muatan = s.zaman.pajak
+            w.lamaTagih = DETIK_TAGIH
             return true
         }
         if (pergiKe(w, ibu.y.toInt() * peta.lebar + ibu.x.toInt())) return true
@@ -1522,8 +1605,8 @@ class Permainan(
         var p = w.garapJalan
         if (p < 0 || p in kota.jalan || peta.adaBangunan(p % peta.lebar, p / peta.lebar)) {
             w.garapJalan = -1
-            p = kota.petakJalanBerikut(s) ?: return false
-            if (s.unit.any { it.garapJalan == p }) return false
+            val dipesan = s.unit.filter { it !== w }.mapNotNullTo(HashSet()) { o -> o.garapJalan.takeIf { it >= 0 } }
+            p = kota.petakJalanBerikut(s, dipesan) ?: return false
             w.garapJalan = p
             w.lamaKerja = 0f
         }
@@ -1719,7 +1802,8 @@ class Permainan(
         for (s in pihak) for (w in s.unit) maju(w, detik)
         for (s in pihak) {
             // Pegawai yang gugur baru diganti sesudah jeda panjang.
-            if (s.unit.any { it.pegawai && it.nyawa <= 0 }) s.jedaPegawai = DETIK_GANTI_PEGAWAI
+            if (s.unit.any { it.pegawai && !it.tukang && it.nyawa <= 0 }) s.jedaPegawai = DETIK_GANTI_PEGAWAI
+            if (s.unit.any { it.tukang && it.nyawa <= 0 }) s.jedaTukang = DETIK_TUKANG
             s.unit.removeAll { it.nyawa <= 0 }
         }
         majukanLatihan(detik)
@@ -1851,7 +1935,8 @@ class Permainan(
         }
         // Balas: lawan selalu; unit pemain hanya bila tidak sedang diperintah mengerjakan hal lain.
         val bebas = !korban.berjalan && (korban.prajurit || korban.tugas == null && korban.proyek == null)
-        if (korban.incaran == null && !korban.mundur && (korban.pihak == MUSUH || korban.pegawai || bebas)) korban.incaran = penyerang
+        if (korban.tukang) pihak[korban.pihak].terancam = DETIK_AMAN
+        if (korban.incaran == null && !korban.mundur && !korban.tukang && (korban.pihak == MUSUH || korban.pegawai || bebas)) korban.incaran = penyerang
         if (korban.pihak == MUSUH) panggil(korban.x, korban.y, penyerang)
     }
 
@@ -1859,6 +1944,7 @@ class Permainan(
         if (b.runtuh) return
         if (b.pihak == PEMAIN) peringatkan(b.x.toFloat(), b.y.toFloat())
         catat(Bunyi.PUKUL, b.x.toFloat(), b.y.toFloat(), b.pihak)
+        pihak[b.pihak].terancam = DETIK_AMAN
         b.nyawa = maxOf(0, b.nyawa - penyerang.daya)
         if (b.pihak == MUSUH) panggil(b.x + 0.5f, b.y + 0.5f, penyerang)
         if (b.runtuh) runtuhkan(b)
@@ -1911,6 +1997,7 @@ class Permainan(
     internal fun selesaikanJalan() {
         kota.majukan(berpenghuni, 0f, malam, petang)
         for (s in berpenghuni) while (true) kota.aspal(kota.petakJalanBerikut(s) ?: break)
+        for (s in berpenghuni) while (true) kota.bangunSumur(kota.rencanaSumur(s) ?: break)
         kota.majukan(berpenghuni, 0f, malam, petang)
     }
 
@@ -1963,7 +2050,9 @@ class Permainan(
         // Petak jalan, ditandai nilai -1 di tempat waktu tunas.
         for (p in kota.jalan) tulis(p, TANDA_JALAN)
         // Banyak pegawai per pihak, supaya sesudah dimuat tidak menunggu dari nol.
-        for (s in pihak) tulis(s.nomor * 100 + s.unit.count { it.pegawai }, TANDA_PEGAWAI)
+        for (s in pihak) tulis(s.nomor * 100 + s.unit.count { it.pegawai && !it.tukang }, TANDA_PEGAWAI)
+        for (s in pihak) tulis(s.nomor * 100 + s.unit.count { it.tukang }, TANDA_TUKANG)
+        for (u in kota.sumur) tulis((u.y * peta.lebar + u.x) * 10 + u.pihak, TANDA_SUMUR)
         return data.toFloatArray()
     }
 
@@ -2034,12 +2123,16 @@ class Permainan(
         repeat(angka()) { peta.aturSisa(angka(), angka()) }
         val jalanSimpanan = ArrayList<Int>()
         val pegawaiSimpanan = ArrayList<Int>()
+        val tukangSimpanan = ArrayList<Int>()
+        val sumurSimpanan = ArrayList<Sumur>()
         while (i + 1 < data.size) {
             val p = angka()
             val v = baca()
             when (v) {
                 TANDA_JALAN -> jalanSimpanan.add(p)
                 TANDA_PEGAWAI -> pegawaiSimpanan.add(p)
+                TANDA_TUKANG -> tukangSimpanan.add(p)
+                TANDA_SUMUR -> sumurSimpanan.add(Sumur((p / 10) % peta.lebar, (p / 10) / peta.lebar, p % 10))
                 else -> peta.aturWaktuTunas(p, v)
             }
         }
@@ -2051,8 +2144,9 @@ class Permainan(
         waktu = lama
         hasil = pemenang.takeIf { it >= 0 }
         komputer?.besarGelombang = gelombang % KODE_KESULITAN
-        kota.seketika(berpenghuni, jalanSimpanan)
+        kota.seketika(berpenghuni, jalanSimpanan, sumurSimpanan)
         for (p in pegawaiSimpanan) repeat(p % 100) { datangkanPegawai(pihak[p / 100]) }
+        for (p in tukangSimpanan) repeat(p % 100) { datangkanPegawai(pihak[p / 100], tukang = true) }
     }
 
     /** Petak sumber [jenis] terdekat dari candi [s] yang bisa didatangi; dipakai komputer. */
@@ -2124,8 +2218,16 @@ class Permainan(
         const val DETIK_GANTI_PEGAWAI = 60f
         const val DETIK_JALAN = 1.5f
         const val DETIK_JEMBATAN = 4f
+        const val DETIK_SUMUR = 10f
+        /** Tukang datang dan diganti; sekian lama sesudah serangan reda baru keluar lagi. */
+        const val DETIK_TUKANG = 30f
+        const val DETIK_AMAN = 8f
+        /** Lama pegawai membuka bukunya saat menagih pajak. */
+        const val DETIK_TAGIH = 2.5f
         private const val TANDA_JALAN = -1f
         private const val TANDA_PEGAWAI = -2f
+        private const val TANDA_SUMUR = -3f
+        private const val TANDA_TUKANG = -4f
         const val DETIK_PETANG = 15f
         /** Bangunan sejauh ini dari candi dijaga, dan lawan sedekat ini darinya dihadang. */
         const val JARI_WILAYAH = 12f

@@ -73,9 +73,10 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     }
 
     /** Langsung jadi, untuk permainan yang dipulihkan dari simpanan. */
-    fun seketika(pihak: List<Pihak>, jalanLama: List<Int>) {
+    fun seketika(pihak: List<Pihak>, jalanLama: List<Int>, sumurLama: List<Sumur> = emptyList()) {
         periksa(pihak)
         jalanLama.forEach(::aspal)
+        sumur.addAll(sumurLama)
         tata(pihak)
     }
 
@@ -333,11 +334,14 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         peta.adaJalanTanah = true
     }
 
-    /** Petak jalan berikutnya yang perlu dibuat pegawai istana; null bila semua sudah tersambung. */
-    fun petakJalanBerikut(s: Pihak): Int? {
+    /**
+     * Petak jalan berikutnya yang perlu dibuat tukang istana, di luar yang sudah [dipesan];
+     * null bila tidak ada lagi.
+     */
+    fun petakJalanBerikut(s: Pihak, dipesan: Set<Int> = emptySet()): Int? {
         if (s.candi.runtuh) return null
         for (b in urutan[s.nomor] ?: return null) {
-            return rute[b]?.firstOrNull { it !in jalan } ?: continue
+            return rute[b]?.firstOrNull { it !in jalan && it !in dipesan } ?: continue
         }
         return null
     }
@@ -442,28 +446,43 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         peta.medan(x, y) == Medan.DATARAN && peta.bisaDilalui(x, y) && peta.sumberDi(x, y) == null &&
             y * peta.lebar + x !in jalan && (-1..1).all { dy -> (-1..1).all { dx -> !peta.adaBangunan(x + dx, y + dy) } }
 
-    /** Satu sumur, ditambah satu tiap tiga rumah, paling banyak [MAKS_SUMUR]. */
+    /** Sumur yang tertimpa bangunan atau jalan hilang. */
     private fun tataSumur(s: Pihak) {
         sumur.removeAll { it.pihak == s.nomor && !tempatSumur(it.x, it.y) }
-        if (s.candi.runtuh) return
+    }
+
+    /** Sumur yang dibuat tukang istana. */
+    fun bangunSumur(u: Sumur) {
+        if (!tempatSumur(u.x, u.y)) return
+        sumur.add(u)
+        jalanDitata = -1
+    }
+
+    /**
+     * Tempat sumur berikutnya: satu sumur, ditambah satu tiap tiga rumah, paling banyak
+     * [MAKS_SUMUR]; null bila sudah cukup atau tidak ada tempat.
+     */
+    fun rencanaSumur(s: Pihak): Sumur? {
+        if (s.candi.runtuh) return null
         val rumah = rumah(s)
-        val ingin = minOf(MAKS_SUMUR, 1 + rumah.size / 3)
+        if (sumur.count { it.pihak == s.nomor } >= minOf(MAKS_SUMUR, 1 + rumah.size / 3)) return null
         var ke = 0
-        while (sumur.count { it.pihak == s.nomor } < ingin && ke < rumah.size + 2) {
+        while (ke < rumah.size + 2) {
             val b = rumah[(ke++ * 3) % rumah.size]
             var pilihan: Sumur? = null
             var nilai = Float.MAX_VALUE
             for (dy in -7..7) for (dx in -7..7) {
                 val x = b.x + dx
                 val y = b.y + dy
-                if (!tempatSumur(x, y) || sumur.any { hypot((it.x - x).toFloat(), (it.y - y).toFloat()) < 6f }) continue
+                if (!tempatSumur(x, y) || calonJalan(y * peta.lebar + x) || sumur.any { hypot((it.x - x).toFloat(), (it.y - y).toFloat()) < 6f }) continue
                 // Dekat rumah, sebaiknya di tepi jalan.
                 val tepiJalan = (-1..1).any { a -> (-1..1).any { c -> (y + a) * peta.lebar + x + c in jalan } }
                 val n = hypot(dx.toFloat(), dy.toFloat()) - if (tepiJalan) 2f else 0f
                 if (n < nilai) { nilai = n; pilihan = Sumur(x, y, s.nomor) }
             }
-            pilihan?.let { sumur.add(it) }
+            if (pilihan != null) return pilihan
         }
+        return null
     }
 
     /** Tempat berdiri di tepi sumur atau sungai dekat [b], beserta petak airnya. */
