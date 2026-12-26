@@ -70,7 +70,7 @@ internal class Komputer(private val permainan: Permainan) {
     }
 
     private fun menganggur(w: Warga) =
-        !w.prajurit && w.tugas == null && w.proyek == null && w.incaran == null && !w.berjalan
+        !w.prajurit && !w.pegawai && w.tugas == null && w.proyek == null && w.incaran == null && !w.berjalan
 
     private fun berdiri(jenis: JenisBangunan) = s.gedung.count { it.jenis == jenis && !it.runtuh }
 
@@ -89,6 +89,10 @@ internal class Komputer(private val permainan: Permainan) {
             s.kapasitas - s.terisi <= 2 && s.kapasitas < Permainan.KAPASITAS_MAKS -> JenisBangunan.RUMAH
             berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BARAK.batu -> JenisBangunan.BARAK
             berdiri(JenisBangunan.KEBUN) < tingkat.kebun -> JenisBangunan.KEBUN
+            // Sesudah gelombang pertama siap, supaya istana tidak memperlambat serangan awal.
+            s.zaman != Zaman.WANUA && permainan.waktu >= tingkat.seranganPertama && berdiri(JenisBangunan.ISTANA) == 0 &&
+                s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.ISTANA.kayu &&
+                s.stok[Sumber.BATU.ordinal] >= JenisBangunan.ISTANA.batu -> JenisBangunan.ISTANA
             else -> return
         }
         // Sisakan kayu untuk barak begitu batunya cukup.
@@ -97,7 +101,7 @@ internal class Komputer(private val permainan: Permainan) {
         permainan.suruhBangun(s, jenis, x, y, tukang(x, y))
     }
 
-    private fun tukang(x: Int, y: Int) = s.unit.filter { !it.prajurit && it.incaran == null && it.ladang == null }
+    private fun tukang(x: Int, y: Int) = s.unit.filter { !it.prajurit && !it.pegawai && it.incaran == null && it.ladang == null }
         .sortedBy { hypot(it.x - x, it.y - y) }.take(2)
 
     /** Letak sah terdekat dengan candi. */
@@ -113,7 +117,7 @@ internal class Komputer(private val permainan: Permainan) {
     private fun garapLadang() {
         for (b in s.gedung) {
             if (!b.selesai || b.runtuh || b.jenis.panen <= 0f || s.unit.any { it.ladang === b }) continue
-            val w = s.unit.filter { !it.prajurit && it.ladang == null && it.proyek == null && it.incaran == null }
+            val w = s.unit.filter { !it.prajurit && !it.pegawai && it.ladang == null && it.proyek == null && it.incaran == null }
                 .minByOrNull { hypot(it.x - b.x, it.y - b.y) } ?: return
             permainan.suruhGarap(listOf(w), b)
         }
@@ -155,8 +159,11 @@ internal class Komputer(private val permainan: Permainan) {
     }
 
     private fun latih() {
-        val jumlahWarga = s.unit.count { !it.prajurit } + s.candi.antrean
-        if (jumlahWarga < tingkat.warga && s.candi.antrean == 0) permainan.latih(s.candi)
+        val jumlahWarga = s.unit.count { !it.prajurit && !it.pegawai } + s.candi.antrean
+        // Setelah warganya cukup dan barak berdiri, gelombang pertama didahulukan daripada warga tambahan.
+        val kurangPrajurit = jumlahWarga >= WARGA_CUKUP && s.unit.count { it.prajurit } < besarGelombang &&
+            s.gedung.any { it.jenis == JenisBangunan.BARAK && it.selesai && !it.runtuh }
+        if (!kurangPrajurit && jumlahWarga < tingkat.warga && s.candi.antrean == 0) permainan.latih(s.candi)
         for (b in s.gedung) if (b.jenis == JenisBangunan.BARAK && b.antrean < 2) permainan.latih(b)
     }
 
@@ -241,6 +248,7 @@ internal class Komputer(private val permainan: Permainan) {
 
     companion object {
         const val PENJAGA_SAAT_MENABUNG = 6
+        const val WARGA_CUKUP = 12
         const val SERBUAN_KECIL = 4
         const val JARI_BELA = 12f
         const val JARI_HITUNG = 6f

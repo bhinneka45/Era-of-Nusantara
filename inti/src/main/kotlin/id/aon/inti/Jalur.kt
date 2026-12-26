@@ -137,8 +137,13 @@ class Jalur(private val peta: Peta) {
             tetangga(p) { t, jarak ->
                 val sungai = peta.medan(t % peta.lebar, t / peta.lebar) == Medan.SUNGAI
                 // Lewat jalan lebih murah, sebanding dengan lebih cepatnya berjalan di sana.
-                val baru = biaya[p] + if (peta.jalanTanah[t] && !sungai) jarak / LAJU_JALAN else jarak
-                if (!(tanpaSungai && sungai) && baru <= batas && (cap[t] != pencarian || baru < biaya[t])) {
+                // Berenang dihitung jauh lebih mahal: jalan dan jembatan lebih dipilih.
+                val baru = biaya[p] + if (peta.jalanTanah[t]) jarak / LAJU_JALAN else if (sungai) jarak * BIAYA_RENANG else jarak
+                // Tanpa berenang, langkah serong juga tidak boleh memotong sudut petak sungai.
+                fun basah(q: Int) = !peta.jalanTanah[q] && peta.medan(q % peta.lebar, q / peta.lebar) == Medan.SUNGAI
+                val dilarang = tanpaSungai && (sungai && !peta.jalanTanah[t] ||
+                    basah(p / peta.lebar * peta.lebar + t % peta.lebar) || basah(t / peta.lebar * peta.lebar + p % peta.lebar))
+                if (!dilarang && baru <= batas && (cap[t] != pencarian || baru < biaya[t])) {
                     cap[t] = pencarian
                     biaya[t] = baru
                     asal[t] = p
@@ -157,6 +162,8 @@ class Jalur(private val peta: Peta) {
     companion object {
         /** Berjalan di jalan tanah sekian kali lebih cepat daripada di tanah biasa. */
         const val LAJU_JALAN = 1.5f
+        /** Seberapa enggan orang berenang: memutar lewat jembatan sejauh sekian kali masih dipilih. */
+        const val BIAYA_RENANG = 4f
         private val ARAH = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)
     }
 }

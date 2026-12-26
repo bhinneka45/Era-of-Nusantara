@@ -28,6 +28,7 @@ class JalanTest {
             maju(p, 60f)
         }
         maju(p, 60f)
+        p.selesaikanJalan()
         return p
     }
 
@@ -96,9 +97,10 @@ class JalanTest {
                 ?: return@repeat
             menimpa++
             // Langsung sesudah tertimpa pun tidak boleh ada yang terputus.
-            p.perbarui(0.05f)
+            p.selesaikanJalan()
             periksa(p)
             maju(p, 60f)
+            p.selesaikanJalan()
             periksa(p)
         }
         assertTrue(menimpa > 0, "tidak ada bangunan yang bisa menimpa jalan")
@@ -239,6 +241,7 @@ class JalanTest {
                 assertTrue(i.y.toInt() * w + i.x.toInt() !in p.jalanTanah, "mencuci di jalan")
             }
         }
+        p.selesaikanJalan()
         assertTrue(p.jalanTanah.isNotEmpty())
         assertTrue(p.jalanTanah.none { p.peta.tunasDi(it % w, it / w) != null }, "ada tunggul di jalan")
     }

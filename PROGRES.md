@@ -4,22 +4,22 @@ Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
 **Cabang:** `istana` (PR #34), sejak 2026-12-26 17:03 dilanjutkan `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
-- [ ] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
-- [ ] 2. Gedung istana (dibangun warga, khas tiap kerajaan, berubah tiap zaman, memberi buff, juga untuk lawan)
-- [ ] 3. Pegawai istana (jumlah naik tiap zaman): menarik pajak, menyalakan obor, patroli siang dan malam di sekitar bangunan dekat candi, ikut bertahan. Warga langsung pulang saat malam
-- [ ] 4. Jalan tidak lagi muncul sendiri: dibuat pegawai istana
-- [ ] 5. Jembatan dibuat pegawai istana bila jalan terputus sungai
+- [x] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
+- [x] 2. Gedung istana (dibangun warga, khas tiap kerajaan, berubah tiap zaman, memberi buff, juga untuk lawan)
+- [x] 3. Pegawai istana (jumlah naik tiap zaman): menarik pajak, menyalakan obor, patroli siang dan malam di sekitar bangunan dekat candi, ikut bertahan. Warga langsung pulang saat malam
+- [x] 4. Jalan tidak lagi muncul sendiri: dibuat pegawai istana
+- [x] 5. Jembatan dibuat pegawai istana bila jalan terputus sungai
 
 Tambahan pemilik 2026-12-26 12:37, dikerjakan bersama tahap 4: pengganti pegawai gugur tiap 60 detik; pajak sedikit lebih kecil; pegawai sedikit lebih lemah dari prajurit; pegawai memperbaiki bangunan sendiri.
 
 Tambahan pemilik 2026-12-26 15:58:
-- [ ] Pegawai berpatroli membawa buku catatan; pedang tersarung di pinggang
-- [ ] Pajak hanya siang hari, dengan menemui perempuan penghuni rumah; bergiliran 2-3 rumah per hari
-- [ ] Malam berpatroli membawa obor; bila musuh mendekat mencabut pedang
-- [ ] Pegawai gratis, datang satu orang tiap 1 menit (tidak sekaligus), tidak memakan tempat tinggal, menyetor pajak ke istana (16:15)
-- [ ] (16:57) Jembatan didesain ulang agar realistis; orang memilih jalan dan jembatan daripada berenang
-- [ ] (16:57) Pegawai tukang berseragam dan beralat sendiri: membuat jalan dan sumur, 1/2/3 orang, bersembunyi di istana bila ada serangan, diganti 30 detik
-- [ ] (16:57) Pegawai biasa membuka buku catatan hanya saat menagih pajak
+- [x] Pegawai berpatroli membawa buku catatan; pedang tersarung di pinggang
+- [x] Pajak hanya siang hari, dengan menemui perempuan penghuni rumah; bergiliran 2-3 rumah per hari
+- [x] Malam berpatroli membawa obor; bila musuh mendekat mencabut pedang
+- [x] Pegawai gratis, datang satu orang tiap 1 menit (tidak sekaligus), tidak memakan tempat tinggal, menyetor pajak ke istana (16:15)
+- [x] (16:57) Jembatan didesain ulang agar realistis; orang memilih jalan dan jembatan daripada berenang
+- [x] (16:57) Pegawai tukang berseragam dan beralat sendiri: membuat jalan dan sumur, 1/2/3 orang, bersembunyi di istana bila ada serangan, diganti 30 detik
+- [x] (16:57) Pegawai biasa membuka buku catatan hanya saat menagih pajak
 
 ## Di `main` (PR #33): kunci rilis dan pembaruan lewat browser (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan ke `main`.
@@ -482,6 +482,12 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Cabang `istana`, permintaan 16:57. Jembatan kayu jadi sprite (`jembatan_0..7`, separuh ruas per arah); di `Jalur` berenang dihitung 4x lebih mahal, dan rute tanpa berenang tidak lagi memotong sudut sungai. Tukang (`Warga.tukang`, 1/2/3 menurut zaman, datang/diganti 30 detik, tidak bertarung) mengambil alih jalan, jembatan, dan sumur (10 detik; tidak muncul sendiri lagi, ikut disimpan); bersembunyi di istana saat ada serangan (keluar 8 detik sesudah reda) dan juga malam hari (pilihan saya, menunggu pendapat pemilik). Buku catatan hanya dibuka 2,5 detik saat menagih. 133 uji lulus. Belum dicoba di HP.
+- **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Pegawai datang satu orang tiap 60 detik (dulu 15). Banyaknya ikut disimpan (`TANDA_PEGAWAI`) agar sesudah dimuat tidak menunggu dari nol. Gratis, tanpa tempat tinggal, dan setor pajak di istana sudah berlaku sebelumnya. Belum dicoba di HP.
+- **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `istana`, tahap 4-5 dan tambahan pemilik. Jalan tidak otomatis: pegawai (indeks genap) membuatnya satu petak tiap 1,5 detik, jembatan 4 detik; jalan ikut disimpan (pasangan petak, -1 di ekor data). Pajak 4/6/8 emas per rumah, 2-3 rumah per hari, diterima dari `Insan` perempuan. Pegawai 50/67/84 nyawa, daya 6/8/10, diganti 60 detik, memperbaiki bangunan. Sprite lontar, obor, pedang. Komputer mendahulukan prajurit setelah 12 warga. 127 uji lulus. Belum dicoba di HP.
+- **2026-12-26** (Claude Sonnet 5.6): Cabang `istana`, tahap 3: `Warga.pegawai` (2/4/6), `aturPegawai` dan `tugasPegawai` di `Permainan` (pajak 5/7/9 emas per rumah tiap 60 detik, obor sejak 15 detik sebelum malam, ronda bangunan sejauh 12 petak dari candi, hadang lawan 5 petak darinya). Tidak memakan tempat tinggal, tidak disimpan. Tanpa istana, warga meronda seperti dulu. Komputer juga mendapat pegawai. Belum dicoba di HP. Berikutnya tahap 4 (jalan dibuat pegawai).
+- **2026-12-26** (Claude Sonnet 5.6): Cabang `istana`, tahap 2: `JenisBangunan.ISTANA` (di akhir daftar, aman untuk simpanan), buff `Pihak.lajuKerja` +5/10/15% dan penduduk +3/6/9 di atas batas rumah, komputer membangunnya sejak Kedatuan, enam sprite `istana_*`. Belum dicoba di HP. Berikutnya tahap 3 (pegawai istana).
+- **2026-12-26** (Claude Sonnet 5.6): Cabang `istana`, tahap 1: lama bermain jadi angka saja di kanan, sejajar tombol kecepatan. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6): Cabang `jeda-sedang`. Kunci rilis RSA 4096 dibuat dan diserahkan ke pemilik (tidak di repositori). `apk.yml` memakainya di `main` bila rahasia ada. Pembaruan membuka APK di browser; `HasilPasang` dan `REQUEST_INSTALL_PACKAGES` dihapus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6): Cabang `situs-rilis`, langsung ke `main`. Website: Beta ke `releases/tag/uji`, Stabil ke `releases/tag/stabil` (nonaktif sampai rilisnya ada). `apk.yml` menerbitkan `build-N` sebagai pre-release. Mengubah rilis lewat API ditolak (403).
 - **2026-12-25** (Antigravity): Menambahkan `situs/**` dan `.github/workflows/pages.yml` ke `paths-ignore` di `.github/workflows/apk.yml` supaya perubahan website saja tidak lagi memicu build ulang APK atau menimpa rilis `uji`. Run APK sebelumnya (`51798297402`) dan run Pages (`51798297358`) sudah selesai dengan status berhasil.

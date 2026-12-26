@@ -1,6 +1,17 @@
 YANG BARU
 
 26 Desember 2026
+- Jembatan kayu baru bertiang dan berpagar; orang lebih memilih jalan dan jembatan daripada berenang.
+- Pegawai tukang bercaping (1/2/3 orang menurut zaman) membuat jalan, jembatan, dan sumur; bersembunyi di istana saat ada serangan atau malam, dan diganti sesudah 30 detik bila gugur. Sumur tidak muncul sendiri lagi.
+- Pegawai istana hanya membuka buku catatan saat menagih pajak.
+- Pegawai istana gratis, datang satu orang tiap 1 menit, tidak memakan tempat tinggal, dan membawa pajak pulang ke istana.
+- Pegawai istana berpatroli (membawa obor saat malam), dan mencabut pedang bila musuh mendekat. Sedikit lebih lemah dari prajurit.
+- Pajak hanya ditarik siang hari, dari perempuan penghuni rumah, bergiliran 2-3 rumah per hari.
+- Pegawai istana memperbaiki bangunan yang rusak; pegawai yang gugur diganti sesudah 1 menit.
+- Jalan tidak muncul sendiri lagi: dibuat tukang istana. Di sungai mereka membuat jembatan.
+- Pegawai istana (2/4/6 orang menurut zaman): menyalakan obor menjelang malam, dan berjaga di sekitar candi siang malam serta menghadang lawan. Setelah ada istana, warga langsung pulang saat malam.
+- Bangunan baru: Istana (200 kayu, 100 batu), khas tiap kerajaan dan makin megah tiap zaman. Memberi kerja lebih cepat (+5/10/15%) dan tambahan penduduk (+3/6/9). Lawan juga membangunnya sejak Kedatuan.
+- Lama bermain kini hanya angka waktunya, di sisi kanan sejajar tombol kecepatan.
 - Lawan tingkat Sedang berpikir lebih lambat (tiap 1,5 detik).
 - Tombol pembaruan kini membuka browser untuk mengunduh APK.
 - Kunci aplikasi diganti: bila APK gagal dipasang, hapus game lama lalu pasang lagi (simpanan hilang).

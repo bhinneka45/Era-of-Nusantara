@@ -102,6 +102,15 @@ class Gambar(private val aset: AssetManager) {
         /** Penggembala bertongkat: berjalan (bingkai seperti [warga]) dan menghalau. */
         val gembala = deret(9) { f, a -> "gembala_${kerajaan}_${f}_$a" }
         val halau = deret(4) { f, a -> "halau_${kerajaan}_${f}_$a" }
+        val pegawai = deret(9) { f, a -> "pegawai_${kerajaan}_${f}_$a" }
+        val siaga = deret(9) { f, a -> "siaga_${kerajaan}_${f}_$a" }
+        val pegawaiObor = deret(9) { f, a -> "obor_pegawai_${kerajaan}_${f}_$a" }
+        val pegawaiPukul = deret(12) { f, a -> "tindak_${kerajaan}_${f}_$a" }
+        /** Pegawai membuka buku catatan saat menagih pajak. */
+        val tagih = Array(8) { this@Gambar["tagih_${kerajaan}_$it"] }
+        /** Tukang bercaping: berjalan memanggul cangkul, dan mengayunkannya. */
+        val tukang = deret(9) { f, a -> "tukang_${kerajaan}_${f}_$a" }
+        val gali = deret(8) { f, a -> "gali_${kerajaan}_${f}_$a" }
         val ronda = deret(9) { f, a -> "ronda_${kerajaan}_${f}_$a" }
         val perempuan = deret(9) { f, a -> "perempuan_${kerajaan}_${f}_$a" }
         val air = deret(9) { f, a -> "air_${kerajaan}_${f}_$a" }
@@ -118,6 +127,9 @@ class Gambar(private val aset: AssetManager) {
 
     private val rupa = listOf("sriwijaya", "melayu").associateWith { Rupa(it) }
     fun rupa(kerajaan: String) = rupa.getValue(kerajaan.lowercase())
+
+    /** Separuh ruas jembatan dari tengah petak, menurut delapan arah mulai (1,0) memutar ke (0,1). */
+    val jembatan = Array(8) { this["jembatan_$it"] }
 
     /** Pohon tropis: 0-2 rimba, 3-4 peneduh, 5-6 meranti, 7 pisang. */
     val pohon = Array(8) { this["pohon_$it"] }
