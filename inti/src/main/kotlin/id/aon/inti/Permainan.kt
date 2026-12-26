@@ -320,6 +320,8 @@ class Permainan(
     private val kota by lazy { Kota(peta, pencari) }
     val insan: List<Insan> get() = kota.insan
     val obor: List<Obor> get() = kota.obor
+    val alun: List<Alun> get() = peta.alun
+    fun zamanPihak(n: Int): Zaman = pihak[n].zaman
     val sumur: List<Sumur> get() = kota.sumur
     val jalanTanah: Set<Int> get() = kota.jalan
 
@@ -581,6 +583,7 @@ class Permainan(
             val ty = y + dy
             if (peta.adaBangunan(tx, ty)) return false
             if (abs(dx) > r || abs(dy) > r) continue
+            if (peta.diAlun(tx, ty)) return false
             val m = peta.medan(tx, ty)
             if (m != Medan.DATARAN && m != Medan.PANTAI || !peta.bisaDilalui(tx, ty)) return false
         }
@@ -992,9 +995,23 @@ class Permainan(
             val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l == Latihan.PRAJURIT, s.nomor)
             w.baru = s.nomor == PEMAIN && !w.prajurit
             s.unit.add(w)
+            if (!w.prajurit) kumpulDiAlun(w)
             b.antrean--
             b.lamaLatih = 0f
             catat(Bunyi.UNIT_JADI, b.x.toFloat(), b.y.toFloat(), s.nomor)
+        }
+    }
+
+    /** Warga baru berjalan ke petak alun-alun yang belum ditempati; tengahnya untuk tugu. */
+    private fun kumpulDiAlun(w: Warga) {
+        val a = peta.alun.firstOrNull { it.pihak == w.pihak } ?: return
+        val dipakai = pihak[w.pihak].unit.filter { it !== w }
+            .mapTo(HashSet()) { o -> o.jalur.lastOrNull()?.let { it.second.toInt() * peta.lebar + it.first.toInt() } ?: petak(o) }
+        for (y in a.y until a.y + a.tinggi) for (x in a.x until a.x + a.lebar) {
+            val t = y * peta.lebar + x
+            if (x == a.x + a.lebar / 2 && y == a.y + a.tinggi / 2 || t in dipakai || !peta.bisaDilalui(x, y)) continue
+            tuju(w, t)
+            return
         }
     }
 
@@ -1657,6 +1674,7 @@ class Permainan(
             w.tingkat = s.zaman.ordinal
             w.baru = s.nomor == PEMAIN
             s.unit.add(w)
+            kumpulDiAlun(w)
             catat(Bunyi.UNIT_JADI, w.x, w.y, s.nomor)
         }
     }

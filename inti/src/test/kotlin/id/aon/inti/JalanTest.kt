@@ -165,6 +165,7 @@ class JalanTest {
             abs(x - (b.x + 0.5f)) - (b.setengahX + 0.5f), abs(y - (b.y + 0.5f)) - (b.setengahY + 0.5f),
         )
         for (o in p.obor) {
+            if (o.kecil) continue
             // Tidak di tengah jalan: paling tidak 0,62 petak dari pusat petak jalan mana pun menurut layar.
             for (t in p.jalanTanah) {
                 val dx = o.x - (t % w + 0.5f)

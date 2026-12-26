@@ -946,6 +946,7 @@ class TampilanWilayah(
         }
         riak.gambar(c)
 
+        gambarAlun(c)
         gambarJalan(c, zoom)
         gambarJembatan(c, zoom)
 
@@ -1027,7 +1028,16 @@ class TampilanWilayah(
         }
         // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
         for (u in permainan.sumur) urutanSela.add((u.x + u.y + 1f) to { sprite(c, gambar["sumur"], u.x + 0.5f, u.y + 0.5f, zoom) })
-        for (o in permainan.obor) urutanSela.add((o.x + o.y) to { sprite(c, gambar["obor_batu"], o.x, o.y, zoom) })
+        for (o in permainan.obor) urutanSela.add((o.x + o.y) to { sprite(c, gambar[if (o.kecil) "obor_alun" else "obor_batu"], o.x, o.y, zoom) })
+        // Tugu di tengah alun-alun, berganti tiap zaman.
+        for (a in permainan.alun) {
+            val kerajaan = (if (a.pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
+            if (a.pihak != PEMAIN && permainan.kesulitan.tanpaMusuh) continue
+            val x = a.x + a.lebar / 2 + 0.5f
+            val y = a.y + a.tinggi / 2 + 0.5f
+            val s = gambar["tugu_${kerajaan}_${permainan.zamanPihak(a.pihak).ordinal}"]
+            urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
+        }
         for (i in permainan.insan) if (!i.tidur) urutanSela.add(
             (i.x + i.y) to { orang(c, rupaInsan(i), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },
         )
@@ -1153,6 +1163,32 @@ class TampilanWilayah(
             i.kegiatan == Kegiatan.MENCUCI -> r.cuci[kerja][i.arah]
             i.kegiatan == Kegiatan.MENYAPU -> r.sapu[kerja][i.arah]
             else -> r.perempuan[jalan][i.arah]
+        }
+    }
+
+    /** Tanah alun-alun yang dipadatkan; sejak Kedatuan berbingkai batu. */
+    private fun gambarAlun(c: Canvas) {
+        for (a in permainan.alun) {
+            if (a.pihak != PEMAIN && permainan.kesulitan.tanpaMusuh) continue
+            fun titik(x: Float, y: Float, awal: Boolean) {
+                val px = kamera.keLayarX(x, y)
+                val py = kamera.keLayarY(x, y)
+                if (awal) jalurTapak.moveTo(px, py) else jalurTapak.lineTo(px, py)
+            }
+            val x0 = a.x + 0.1f; val x1 = a.x + a.lebar - 0.1f
+            val y0 = a.y + 0.1f; val y1 = a.y + a.tinggi - 0.1f
+            jalurTapak.rewind()
+            titik(x0, y0, true); titik(x1, y0, false); titik(x1, y1, false); titik(x0, y1, false)
+            jalurTapak.close()
+            catJalan.shader = null
+            catJalan.style = Paint.Style.FILL
+            catJalan.color = Color.argb(190, 176, 146, 100)
+            c.drawPath(jalurTapak, catJalan)
+            catJalan.style = Paint.Style.STROKE
+            val zaman = permainan.zamanPihak(a.pihak).ordinal
+            catJalan.color = if (zaman == 0) Color.rgb(132, 108, 72) else Color.rgb(150, 144, 132)
+            catJalan.strokeWidth = kamera.skala * if (zaman == 0) 0.07f else 0.12f + 0.04f * zaman
+            c.drawPath(jalurTapak, catJalan)
         }
     }
 
@@ -1295,7 +1331,7 @@ class TampilanWilayah(
             lukis.cat.color = Color.rgb(240, 196, 92)
             c.drawOval(px - sk * 0.024f, py - sk * 0.06f * kedipan, px + sk * 0.024f, py + sk * 0.01f, lukis.cat)
         }
-        for ((i, o) in permainan.obor.withIndex()) if (o.nyala) api(o.x, o.y, 0.3f, i)
+        for ((i, o) in permainan.obor.withIndex()) if (o.nyala) api(o.x, o.y, if (o.kecil) 0.19f else 0.3f, i)
         for ((i, w) in (permainan.warga + permainan.musuh).withIndex()) if (w.meronda && !w.tidur) {
             // Ujung obor di tangan kanan, ikut arah hadap.
             val sudut = w.arah * (Math.PI / 4).toFloat()

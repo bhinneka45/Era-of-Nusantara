@@ -4761,3 +4761,10 @@ jembatan_4_7 144 112 288 224
 jembatan_5_6 144 112 288 224
 jembatan_5_7 144 112 288 224
 jembatan_6_7 144 112 288 224
+tugu_sriwijaya_0 192 256 384 352
+tugu_sriwijaya_1 192 256 384 352
+tugu_sriwijaya_2 192 256 384 352
+tugu_melayu_0 192 256 384 352
+tugu_melayu_1 192 256 384 352
+tugu_melayu_2 192 256 384 352
+obor_alun 48 104 96 128

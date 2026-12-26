@@ -42,7 +42,7 @@ class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, 
 }
 
 /** Obor batu kecil di persimpangan jalan dan di depan bangunan; dinyalakan pegawai istana, atau warga sebelum ada istana. */
-class Obor internal constructor(val x: Float, val y: Float, val pihak: Int) {
+class Obor internal constructor(val x: Float, val y: Float, val pihak: Int, val kecil: Boolean = false) {
     var nyala = false
         internal set
     internal var dipesan = false
@@ -268,7 +268,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
 
     private fun pohon(x: Int, y: Int) = peta.sumberDi(x, y) == Sumber.KAYU && peta.medan(x, y) == Medan.HUTAN
 
-    private fun bisaJalan(x: Int, y: Int) = !peta.adaBangunan(x, y) && (peta.bisaDilalui(x, y) || pohon(x, y))
+    private fun bisaJalan(x: Int, y: Int) = !peta.adaBangunan(x, y) && !peta.diAlun(x, y) && (peta.bisaDilalui(x, y) || pohon(x, y))
 
     /**
      * Rute termurah (Dijkstra) dari depan pintu bangunan [b] ke depan candi ([asal]), diurutkan dari
@@ -443,7 +443,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         for (s in pihak) tataSumur(s)
         val baru = ArrayList<Obor>()
         fun coba(x: Float, y: Float, pemilik: Int, jarak: Float): Boolean {
-            if (!lowong(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false
+            if (peta.diAlun(floor(x).toInt(), floor(y).toInt()) || !lowong(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false
             baru.add(obor.firstOrNull { it.x == x && it.y == y && it.pihak == pemilik } ?: Obor(x, y, pemilik))
             return true
         }
@@ -470,12 +470,21 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             if (baru.any { hypot(it.x - cx, it.y - cy) < 1.8f }) continue
             SEKITAR_SIMPANG.any { (dx, dy) -> coba(cx + dx, cy + dy, pemilik, 1.8f) }
         }
+        // Obor kecil di tepi alun-alun, dinyalakan pegawai istana bersama obor lainnya.
+        for (a in peta.alun) {
+            if (pihak.getOrNull(a.pihak)?.candi?.runtuh != false) continue
+            for (x in floatArrayOf(a.x + 0.3f, a.x + a.lebar / 2f, a.x + a.lebar - 0.3f)) {
+                for (y in floatArrayOf(a.y + 0.3f, a.y + a.tinggi - 0.3f)) {
+                    baru.add(obor.firstOrNull { it.x == x && it.y == y } ?: Obor(x, y, a.pihak, kecil = true))
+                }
+            }
+        }
         obor.clear()
         obor.addAll(baru)
     }
 
     private fun tempatSumur(x: Int, y: Int): Boolean =
-        peta.medan(x, y) == Medan.DATARAN && peta.bisaDilalui(x, y) && peta.sumberDi(x, y) == null &&
+        peta.medan(x, y) == Medan.DATARAN && peta.bisaDilalui(x, y) && peta.sumberDi(x, y) == null && !peta.diAlun(x, y) &&
             y * peta.lebar + x !in jalan && (-1..1).all { dy -> (-1..1).all { dx -> !peta.adaBangunan(x + dx, y + dy) } }
 
     /** Sumur yang tertimpa bangunan atau jalan hilang. */

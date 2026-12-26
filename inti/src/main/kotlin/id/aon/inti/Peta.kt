@@ -13,6 +13,11 @@ data class Kerajaan(val nama: String, val x: Float, val y: Float)
 /** Bangunan di petak (x, y) yang menutup petak di sekitarnya sejauh setengahX dan setengahY. */
 data class Benda(val gambar: String, val x: Int, val y: Int, val setengahX: Int, val setengahY: Int)
 
+/** Lapangan alun-alun di sebelah candi: tempat warga baru berkumpul, tidak bisa dibangun atau diaspal. */
+data class Alun(val x: Int, val y: Int, val lebar: Int, val tinggi: Int, val pihak: Int) {
+    fun berisi(px: Int, py: Int) = px >= x && px < x + lebar && py >= y && py < y + tinggi
+}
+
 /** Peta petak. Dipakai untuk peta Nusantara maupun peta wilayah. */
 class Peta(
     val lebar: Int,
@@ -22,6 +27,7 @@ class Peta(
     benda: List<Benda> = emptyList(),
     /** Endapan selain kayu (semak, tambang), menurut nomor petak. */
     endapan: Map<Int, Sumber> = emptyMap(),
+    val alun: List<Alun> = emptyList(),
 ) {
     // Larik (bukan HashMap/Set) karena diperiksa ribuan kali tiap bingkai.
     private val endapan = arrayOfNulls<Sumber>(lebar * tinggi).also { for ((p, s) in endapan) it[p] = s }
@@ -110,6 +116,8 @@ class Peta(
 
     fun adaBangunan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi &&
         (tertutup[y * lebar + x] || lahan[y * lebar + x])
+
+    fun diAlun(x: Int, y: Int) = alun.any { it.berisi(x, y) }
 
     fun medan(x: Int, y: Int): Medan =
         if (x in 0 until lebar && y in 0 until tinggi) petak[y * lebar + x] else Medan.LAUT

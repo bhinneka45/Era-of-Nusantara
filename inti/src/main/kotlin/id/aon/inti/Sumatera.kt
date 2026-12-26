@@ -3,6 +3,7 @@ package id.aon.inti
 /** Peta wilayah Sumatera (95 BT sampai 107 BT, 6 LU sampai 6 LS), 1 petak = 1/15 derajat. */
 object Sumatera {
     const val UKURAN = 180
+    private const val JARI_LAPANG = 8
     private const val PER_DERAJAT = 15f
 
     fun keX(bujur: Float) = (bujur - 95f) * PER_DERAJAT
@@ -69,6 +70,14 @@ object Sumatera {
             val i = (k.y.toInt() + dy) * UKURAN + k.x.toInt() + dx
             if (petak[i] != Medan.LAUT && petak[i] != Medan.SUNGAI) petak[i] = Medan.DATARAN
         }
+        // Lapangan tanpa pohon di sekitar candi, supaya istana muat di sampingnya dan pandangan lega.
+        for (k in KERAJAAN) for (dy in -JARI_LAPANG..JARI_LAPANG) for (dx in -JARI_LAPANG..JARI_LAPANG) {
+            val i = (k.y.toInt() + dy) * UKURAN + k.x.toInt() + dx
+            if (petak[i] == Medan.HUTAN) petak[i] = Medan.DATARAN
+        }
+        // Alun-alun 5 x 4 di selatan candi.
+        val alun = KERAJAAN.mapIndexed { n, k -> Alun(k.x.toInt() - 1, k.y.toInt() + 2, 5, 4, n) }
+        for (a in alun) for (y in a.y until a.y + a.tinggi) for (x in a.x until a.x + a.lebar) petak[y * UKURAN + x] = Medan.DATARAN
         val bangunan = KERAJAAN.flatMap { k ->
             val x = k.x.toInt()
             val y = k.y.toInt()
@@ -80,7 +89,7 @@ object Sumatera {
             )
         }
         for (b in bangunan) for (dy in -1..1) for (dx in -1..1) petak[(b.y + dy) * UKURAN + b.x + dx] = Medan.DATARAN
-        return Peta(UKURAN, UKURAN, petak, KERAJAAN, bangunan, endapan(petak))
+        return Peta(UKURAN, UKURAN, petak, KERAJAAN, bangunan, endapan(petak), alun)
     }
 
     /** Letak endapan di sekitar tiap ibu kota, relatif terhadap petak ibu kota. */
