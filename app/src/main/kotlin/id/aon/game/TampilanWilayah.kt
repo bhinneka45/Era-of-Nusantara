@@ -96,6 +96,7 @@ class TampilanWilayah(
     private var kameraAwal: FloatArray? = null
     private var waktu = 0L
     private var atasAman = 0f
+    private var dewasaSampai = 0L
     private var pesanSejak = SystemClock.uptimeMillis()
     private var pesan = "Ketuk warga, atau tahan lalu seret untuk memilih banyak"
         set(nilai) {
@@ -206,6 +207,11 @@ class TampilanWilayah(
                 minimap.diserang(k.x, k.y)
             }
             Bunyi.MENANG, Bunyi.KALAH, Bunyi.KOKOK -> suara.bunyikan(k.bunyi)
+            Bunyi.DEWASA -> if (milikku) {
+                suara.bunyikan(k.bunyi)
+                dewasaSampai = SystemClock.uptimeMillis() + LAMA_KABAR
+                pesan = "Seorang anak telah dewasa dan siap bekerja di depan candi"
+            }
             Bunyi.BANGUNAN_SELESAI, Bunyi.UNIT_JADI -> if (milikku) suara.bunyikan(k.bunyi)
             Bunyi.ZAMAN -> {
                 suara.bunyikan(k.bunyi)
@@ -785,7 +791,14 @@ class TampilanWilayah(
         val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 40 * dp
         minimap.atur(width - 6 * dp, atasMini)
         minimap.gambar(c, kamera, width, height)
-        if (permainan.diserang > 0f) gambarPeringatan(c, hud.bawahKecepatan + 6 * dp)
+        var atasKabar = hud.bawahKecepatan + 6 * dp
+        if (permainan.diserang > 0f) {
+            gambarKabar(c, "Kita diserang!", Color.argb(225, 170, 40, 30), atasKabar)
+            atasKabar += 32 * dp
+        }
+        if (SystemClock.uptimeMillis() < dewasaSampai) {
+            gambarKabar(c, "Anak telah dewasa!", Color.argb(225, 40, 120, 60), atasKabar)
+        }
         gambarTombol(c)
         gambarKartu(c)
     }
@@ -818,10 +831,11 @@ class TampilanWilayah(
         }
     }
 
-    private fun gambarPeringatan(c: Canvas, atas: Float) {
-        lukis.cat.color = Color.argb(225, 170, 40, 30)
-        c.drawRoundRect(6 * dp, atas, 126 * dp, atas + 26 * dp, 13 * dp, 13 * dp, lukis.cat)
-        hud.tulis(c, "Kita diserang!", 66 * dp, atas + 17 * dp, 12f, Color.WHITE, tebal = true)
+    /** Tulisan kabar penting di kiri atas. */
+    private fun gambarKabar(c: Canvas, isi: String, warna: Int, atas: Float) {
+        lukis.cat.color = warna
+        c.drawRoundRect(6 * dp, atas, 146 * dp, atas + 26 * dp, 13 * dp, 13 * dp, lukis.cat)
+        hud.tulis(c, isi, 76 * dp, atas + 17 * dp, 12f, Color.WHITE, tebal = true)
     }
 
     private fun gambarHasil(c: Canvas, menang: Boolean) {
@@ -1516,7 +1530,8 @@ class TampilanWilayah(
     }
 
     private companion object {
-        /** Setengah dari delapan arah, supaya tiap sambungan jalan digambar sekali. */
+        /** Lama kabar di kiri atas tampak, dalam milidetik. */
+        const val LAMA_KABAR = 6000L
         /** Bagian badan yang terendam saat berenang, dalam satuan setengah lebar petak. */
         const val TENGGELAM = 0.3f
         val ARAH_JALAN = listOf(1 to 0, 0 to 1, 1 to 1, 1 to -1)

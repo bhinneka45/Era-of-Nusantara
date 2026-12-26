@@ -1,6 +1,7 @@
 YANG BARU
 
 26 Desember 2026
+- Muncul tulisan "Anak telah dewasa!" saat ada warga baru.
 - Lawan yang sedang tidur tidak bisa lagi terketuk atau tampak di minimap.
 - Lawan lebih pandai mengatur ekonomi: kelebihan kayu dijadikan sawah, dan tingkat Mudah pun bisa naik zaman.
 - Jembatan kayu baru bertiang dan berpagar; orang lebih memilih jalan dan jembatan daripada berenang.
