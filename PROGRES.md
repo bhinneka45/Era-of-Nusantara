@@ -2,17 +2,19 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Sedang dikerjakan: daftar 2026-12-27 (pemilik tidur)
+**Cabang:** `daftar-27`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan butir ini. Pemilik yang menggabungkan.
+- [ ] Sumur tidak dilewati warga
+- [ ] Anak-anak perempuan
+- [ ] Tukang dan pegawai ikut menggiring ternak saat malam
+- [ ] Bangunan bisa dihapus
+- [ ] Pasar jual beli dengan emas
+
 ## Daftar permintaan pemilik 2026-12-27 03:51 (belum dikerjakan, belum diklaim)
 Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
-- [ ] Perbaikan bug: warga tidak bisa melewati bagian tengah sumur
-- [ ] Perbaikan bug: penambang emas dan batu (dan pekerja serupa) tiba-tiba diam, tidak mengumpulkan hasil
-- [ ] Tukang dan pegawai kerajaan ikut menggiring ternak bila sudah malam
 - [ ] Tukang kerajaan memperbaiki bangunan, membersihkan dan merawat fasilitas umum termasuk alun-alun (dengan animasi), serta membantu menyalakan obor
 - [ ] Interaksi sosial antarpenduduk, terutama perempuan dan anak-anak; pegawai kerajaan dan tukang juga ikut; untuk para pria sesudah pulang kerja
-- [ ] Ada anak-anak perempuan
-- [ ] Bangunan bisa dihapus atau dipindahkan
 - [ ] Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan
-- [ ] Pasar untuk jual beli sumber daya dengan mata uang emas
 
 ## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
 **Cabang:** `gabung-pr37` (sesi 01Hj), lalu langsung ke `main` supaya PR #37 tercatat Merged; sesi lain jangan mengerjakan ini.

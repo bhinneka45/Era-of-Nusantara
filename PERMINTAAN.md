@@ -125,7 +125,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | PR #37: kalau rumah hancur diserang, penghuni yang tidur keluar, tidak langsung hilang atau mati kecuali diserang (tafsiran, perlu dipastikan). Gabungkan PR #37 sesudah disesuaikan, tanpa menolak dan tanpa PR baru, dengan kredit untuk pembuatnya | Digabung ke `main` |
 | 2026-12-27 | Lanjutkan tahap B, C, D (pemilik tidur) | Dikerjakan sesi 01Hj, satu PR per tahap, pemilik yang menggabungkan |
 | 2026-12-27 | Perbaikan bug: warga tidak bisa melewati bagian tengah sumur | Menunggu |
-| 2026-12-27 | Perbaikan bug: penambang emas dan batu (dan pekerja serupa) tiba-tiba diam, tidak mengumpulkan hasil | Menunggu |
+| 2026-12-27 | Perbaikan bug: penambang emas dan batu (dan pekerja serupa) tiba-tiba diam, tidak mengumpulkan hasil | Sudah diperbaiki (keterangan pemilik) |
 | 2026-12-27 | Tukang dan pegawai kerajaan ikut menggiring ternak bila sudah malam | Menunggu |
 | 2026-12-27 | Tukang kerajaan memperbaiki bangunan, membersihkan dan merawat fasilitas umum termasuk alun-alun (dengan animasi), serta membantu menyalakan obor | Menunggu |
 | 2026-12-27 | Interaksi sosial antarpenduduk, terutama perempuan dan anak-anak; pegawai kerajaan dan tukang juga ikut; untuk para pria sesudah pulang kerja | Menunggu |
