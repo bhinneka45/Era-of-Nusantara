@@ -86,7 +86,7 @@
     return m ? parseInt(m[1], 10) : -1;
   }
 
-  // Fetch latest release metadata from GitHub Releases API (hanya info & arsip; tombol unduh tetap menuju halaman Releases)
+  // Fetch latest release metadata from GitHub Releases API (hanya info & arsip; tombol unduh berlink tetap ke berkas APK)
   async function loadReleaseInfo() {
     try {
       const [ujiRes, listRes] = await Promise.all([
@@ -131,7 +131,7 @@
       setText("dlBuild", `${buildLabel} (Beta)`);
       setText("dlSize", `${sizeLabel} (APK)`);
       if (dateLabel) setText("dlDate", dateLabel);
-      setText("dlSubtitle", `Rilis saat ini masih tahap Beta (Uji). Tombol di bawah membuka halaman GitHub Releases resmi (${REPO}).`);
+      setText("dlSubtitle", `Rilis saat ini masih tahap Beta (Uji). Tombol di bawah langsung mengunduh APK dari GitHub Releases resmi (${REPO}).`);
     } catch {
       // Nilai fallback pada HTML tetap ditampilkan dan tombol tetap mengarah ke RELEASES_URL
       void RELEASES_URL;
