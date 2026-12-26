@@ -2,6 +2,10 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Sedang dikerjakan: desain ulang alun-alun (permintaan pemilik 2026-12-26 22:30)
+**Cabang:** `alun-alun`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
+- [ ] Alun-alun tampak sebagai lapangan sungguhan: lantai, tepian, jalan masuk, gapura, umbul-umbul, berbeda tiap zaman
+
 ## Di `main` (PR #35, build-143): lapangan candi dan alun-alun (permintaan pemilik 2026-12-26 22:10)
 **Cabang:** `jalan-pintu` (PR #35), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
 - [x] Tanah lapang tanpa pohon di sekitar candi, cukup untuk istana di sampingnya
