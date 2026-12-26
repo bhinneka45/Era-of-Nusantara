@@ -18,7 +18,7 @@ android {
         getByName("debug") {
             val rilis = System.getenv("BERKAS_KUNCI")
             storeFile = if (rilis != null) file(rilis) else file("uji.keystore")
-            storePassword = if (rilis != null) System.getenv("SANDI_KUNCI") else "android"
+            storePassword = if (rilis != null) System.getenv("SANDI_KUNCI").trim() else "android"
             keyAlias = if (rilis != null) "rilis" else "uji"
             keyPassword = storePassword
         }
