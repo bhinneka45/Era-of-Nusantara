@@ -2,6 +2,18 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Usulan, menunggu pilihan pemilik: tahap 17-23 (permintaan pemilik 2026-12-26 23:39)
+**Cabang:** `claude/project-thread-57ffdl`. Rancangan lengkap di `RANCANGAN.md`; belum ada kode yang berubah.
+- [x] Bandingkan game dengan Age of Empires II dan catat yang belum ada padanannya
+- [ ] Pemilik memilih tahap yang dikerjakan lebih dulu (saran: 17)
+- [ ] 17: pasukan dan komando (17a kendali, pulih, pangkat; 17b Pemanah, Tombak, Gajah, bengkel)
+- [ ] 18: pertahanan kota (menara, pagar, kentongan, tabib)
+- [ ] 19: kampung merdeka, pasar, pusaka
+- [ ] 20: jati diri kerajaan (keunggulan, satuan khas, tuah candi)
+- [ ] 21: kabut, malam, musim (sesudah lag zoom out dipastikan beres)
+- [ ] 22: kisah Nusantara dan cara menang lain
+- [ ] 23: kapal
+
 ## Di PR #1: perbaikan temuan dan rilis dari repositori ini (permintaan pemilik 2026-12-26 22:36)
 **Cabang:** `claude/project-thread-t3ya5g`. Pemilik yang menggabungkan.
 - [x] Tautan, tombol pembaruan, dan situs menuju `yourbestregard/Era-of-Nusantara`; nomor build = 200 + nomor run
@@ -499,7 +511,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 
 ## Keputusan terbuka
 - Fitur kapal direncanakan pemilik (2026-12-24); rancangan dan tahapnya belum dibahas.
-- Belum ditentukan: bonus tiap kerajaan, apakah antarpulau butuh kapal (dan di tahap berapa).
+- Belum ditentukan (usulan ada di `RANCANGAN.md`): bonus tiap kerajaan, apakah antarpulau butuh kapal (dan di tahap berapa).
 - Kerajaan yang ditandai berasal dari zaman berbeda; ini disengaja sebagai game, bukan peta sejarah.
 
 ## Kendala yang pernah dihadapi
@@ -517,6 +529,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Opus 5.6): Menulis `RANCANGAN.md` (usulan tahap 17-23 dari Age of Empires II ditambah ide sendiri). Hanya catatan; kode tidak berubah. Jarak kampung di rancangan dihitung dengan `Jalur` pada peta Sumatera.
 - **2026-12-26** (Claude Opus 5.6): Semua temuan tinjauan dan pekerjaan tertunda dikerjakan di PR #1. 140 uji `inti` lulus, `app/` lolos pemeriksaan tipe terhadap `android-all`, simulasi 30 menit di empat tingkat tanpa macet. APK belum dirakit (SDK tidak terjangkau di sini) dan belum dicoba di HP. `tools/uji_lokal.sh` kini menjalankan uji bersamaan.
 - **2026-12-26** (Claude Opus 5.6): Meninjau kondisi game di fork `yourbestregard`; hanya catatan yang berubah. Temuan di bagian "Tinjauan kondisi game".
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #34 digabung ke `main` atas permintaan pemilik; CI berhasil, terbit sebagai `uji` dan `build-139`. Belum dicoba di HP.

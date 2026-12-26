@@ -1,0 +1,112 @@
+# Rancangan fitur: dari Age of Empires II, dengan rasa Nusantara
+
+Permintaan pemilik 2026-12-26 23:39 WIB: apa saja dari Age of Empires II (AoE II) yang bisa diadaptasi dan belum ada padanannya di game, ditambah improvisasi Claude. Pemilik pribadi lebih suka Red Alert 2 dan Yuri's Revenge (RA2), jadi beberapa ide mengambil rasanya.
+
+**Status: usulan. Belum ada yang dikerjakan; pemilik memilih tahap mana dulu.** Tanda ★ = improvisasi, bukan dari AoE II. Angka hanya nilai awal.
+
+## Keadaan sekarang (dicek di kode, build 202)
+
+Sudah ada padanannya, jadi tidak diusulkan lagi: empat sumber daya, zaman, ladang, rumah dan batas penduduk, barak, perbaikan bangunan, lawan komputer bertingkat, minimap, simpan game, cheat.
+
+Yang paling terasa kurang:
+1. Satuan tempur hanya **satu jenis** (prajurit pedang), jadi perang ditentukan jumlah, bukan pilihan.
+2. Sriwijaya dan Melayu **berbeda rupa dan musik saja**; semua angkanya sama.
+3. Naik zaman hanya menambah angka; tidak membuka satuan atau bangunan baru.
+4. Dua ibu kota berjarak sekitar 50 petak di tenggara peta 180 x 180. **Dua pertiga Sumatera di utara tidak punya alasan untuk didatangi.**
+5. Prajurit yang sedang berjalan tidak meladeni lawan, dan yang terluka **tidak pernah pulih** (kecuali sedikit saat naik zaman).
+6. Seluruh peta dan lawan selalu terlihat; tidak ada pengintaian.
+7. Hanya satu cara menang (merobohkan candi) dan layar akhirnya hanya menampilkan lama bermain.
+
+## Tahap 17: pasukan dan komando
+Didahulukan karena menara, gajah, pusaka, dan kisah semuanya bergantung padanya.
+
+| Dari AoE II | Di game ini |
+|---|---|
+| Satuan saling mengalahkan | **Prajurit** (perisai) mengalahkan **Pemanah**, Pemanah mengalahkan **Tombak**, Tombak mengalahkan Prajurit: kerusakan 1,5x. **Gajah perang** kuat melawan kerumunan dan bangunan, tetapi lemah terhadap Tombak |
+| Zaman membuka satuan baru | Kedatuan: Pemanah dan Tombak. Kemaharajaan: Gajah |
+| Pandai besi | **Bengkel pandai besi**: bilah, perisai, perkakas; masing-masing dua tingkat |
+| Titik kumpul | Ketuk barak atau candi, lalu ketuk tanah, pohon, atau tambang: yang baru dilatih langsung ke sana dan bekerja |
+| Kelompok pasukan | Tombol **Regu 1, 2, 3**: tahan untuk menyimpan, ketuk untuk memilih |
+| Serang sambil jalan | Prajurit yang dikirim ke tanah kosong melawan musuh yang ditemui |
+| Tombol warga menganggur | Tombol dengan jumlahnya; ketuk untuk melompat ke warga berikutnya. Tombol "Semua" dipisah: warga atau pasukan (sekarang tercampur) |
+
+- ★ **Pangkat** (rasa RA2): prajurit yang mengalahkan 3 lawan menjadi *Hulubalang*, 7 lawan menjadi *Senapati*. Lebih kuat, tampak dari hiasan kepalanya, dan Senapati pulih sendiri. Pasukan lama jadi berharga, tidak asal dikorbankan.
+- Prajurit pulih pelan di dekat candi atau istana.
+- Dibagi dua: **17a** kendali, pulih, pangkat (hampir tanpa gambar baru); **17b** Pemanah, Tombak, Gajah, bengkel.
+
+## Tahap 18: pertahanan kota
+
+| Dari AoE II | Di game ini |
+|---|---|
+| Menara | **Menara jaga** kayu yang memanah; lebih jauh bila diisi orang |
+| Tembok dan gerbang | **Pagar kayu** lalu **benteng bata**, ditarik dengan jari dari titik ke titik; gerbang terbuka sendiri untuk kawan dan jalan tetap tersambung |
+| Lonceng kota dan berlindung | ★ **Kentongan**: satu ketukan, semua warga, perempuan, dan anak masuk candi, istana, rumah, atau menara; ketuk lagi dan semua kembali ke pekerjaan semula |
+| Biksu menyembuhkan | **Balai tabib**: menyembuhkan yang mendekat |
+
+## Tahap 19: kampung, pasar, dan pusaka
+Memberi alasan keluar kota dan menghidupkan utara Sumatera.
+
+- ★ **Kampung merdeka** (gabungan dagang AoE II dan kilang minyak RA2 yang bisa direbut): kampung netral yang memberi hasil terus-menerus kepada yang memegangnya. Direbut dengan menempatkan pasukan di sana, atau **dirangkul dengan upeti** tanpa perang. Letaknya sudah dicek bisa dicapai lewat darat:
+
+| Kampung | Hasil | Jarak dari Sriwijaya / Melayu |
+|---|---|---|
+| Pasemah | gajah lebih murah | 24 / 37 petak |
+| Bengkulu | makanan | 36 / 28 |
+| Muaro Jambi | biksu | 45 / 28 |
+| Kerinci | emas | 60 / 16 |
+| Lampung | gaharu (emas) | 23 / 65 |
+| Muara Takus | pusaka | 94 / 51 |
+| Barus | kapur barus (emas terbanyak) | 139 / 95 |
+
+- **Pasar dan pedagang**: tukar sumber daya dengan harga naik turun. Pedagang berjalan ke kampung yang bersahabat dan membawa pulang emas; lebih cepat bila ada jalan, jadi tukang jalan makin berguna.
+- **Pusaka** (relik AoE II): tiga pusaka di reruntuhan candi. Dibawa ke candi sendiri, menghasilkan emas; memegang ketiganya selama 5 menit berarti menang.
+- ★ **Sumpah setia** (pengganti biksu yang mengubah kubu): dari Prasasti Telaga Batu, tempat air sumpah dialirkan di atas batu lalu diminum. Prajurit lawan yang hampir gugur di dekat biksu bisa menyerah dan bersumpah setia, bukan berpindah kubu begitu saja.
+
+## Tahap 20: jati diri kerajaan
+
+| | Sriwijaya | Melayu |
+|---|---|---|
+| Keunggulan | Pedagang membawa 25% lebih banyak; orang berenang dan (nanti) berlayar lebih cepat | Emas ditambang 20% lebih cepat; bangunan bata lebih kuat |
+| Satuan khas | **Puhawang**: pelaut bertombak lempar, tidak melambat di sungai | **Pengawal Batanghari**: berperisai besar, kuat menjaga bangunan |
+| ★ Tuah candi | **Kutukan Telaga Batu**: lawan di satu daerah melemah 30 detik | **Amuk gajah rimba**: kawanan gajah liar menerjang satu jalur |
+
+★ **Tuah candi** meniru senjata pamungkas RA2: butuh Kemaharajaan, mengisi sekitar 6 menit, dan **hitung mundurnya terlihat kedua pihak**. Bisa dimatikan saat memulai permainan.
+
+Nama dan satuan sengaja dibuat berbeda dari peradaban Malay di AoE II (Karambit Warrior dan Harbor), supaya tetap orisinal.
+
+## Tahap 21: kabut, malam, dan musim
+- **Kabut perang** seperti AoE II: yang belum didatangi gelap, yang sudah ditinggalkan meredup.
+- ★ **Malam mengubah perang**: jarak pandang menyusut dan obor meneranginya. Pasukan bisa **memadamkan obor** untuk menyergap, tetapi berjalan lebih lambat.
+- ★ **Harimau** berkeliaran di hutan pada malam hari dan mengincar warga yang masih di luar. Rusa bisa diburu dan nelayan mencari ikan di sungai.
+- ★ **Musim hujan dan kemarau**: hujan membuat sawah lebih banyak hasilnya tetapi sungai terlalu deras untuk direnangi, jadi jembatan menjadi rebutan.
+
+Dikerjakan sesudah lag zoom out dipastikan beres di HP, karena kabut dan hujan menambah beban gambar.
+
+## Tahap 22: kisah dan cara menang
+- **Kisah Nusantara** (kampanye): dipilih dari peta Nusantara yang sekarang baru satu wilayahnya bisa dimainkan. Usulan babak:
+  1. *Perjalanan Jaya* (abad ke-7): membawa 1.312 orang (diperkecil) lewat darat dan mendirikan kota, dari Prasasti Kedukan Bukit.
+  2. *Air Sumpah*: menumpas datu yang berkhianat, dari Prasasti Telaga Batu.
+  3. *Badai dari Seberang* (1025): bertahan dari serbuan Chola ke Palembang.
+  4. *Pamalayu* (1275): sebagai Melayu, menghadapi atau merangkul utusan Singhasari.
+- **Mahligai Agung** (keajaiban dunia AoE II): bangunan raksasa; bertahan 10 menit setelah berdiri berarti menang.
+- **Lindungi Datu** (mode raja AoE II): rajamu turun ke peta sebagai pahlawan yang menyemangati pasukan; bila gugur, kalah.
+- **Layar akhir**: grafik kekuatan sepanjang permainan, hasil kumpul, lawan yang dikalahkan, dan gelar.
+
+## Tahap 23: kapal
+Sudah menjadi rencana pemilik sejak 2026-12-24. Dermaga, perahu nelayan, jung pengangkut, kapal perang, dan **cukai selat**: menguasai Selat Malaka memberi emas dari kapal dagang yang lewat. Membuka Bangka (timah). Pekerjaan terbesar: jalur laut, pendaratan, dan lawan yang bisa berlayar.
+
+## Sengaja tidak diambil
+- Main bersama lewat internet: game ini offline.
+- Pohon teknologi panjang dan puluhan peradaban: terlalu rumit di layar HP. Tiap bangunan paling banyak tiga pilihan.
+- Menanam ulang ladang dengan tangan: di sini sudah otomatis, lebih enak.
+
+## Catatan teknis untuk pelaksana
+- `Warga.prajurit` (Boolean, dipakai di 36 baris) diganti jenis satuan. Di `Permainan.simpan` nilainya sudah ditulis 0/1, jadi bisa diperluas menjadi kode jenis + 10 x pangkat tanpa menaikkan `VERSI_SIMPAN`. Jenis bangunan baru ditambahkan di akhir enum.
+- `Komputer` harus memakai setiap fitur di tahap yang sama. Komputer sekarang melihat semua pasukan pemain; sesudah ada kabut harus diputuskan apakah ia ikut terbatas.
+- Satu satuan baru untuk dua kerajaan sekitar 144 gambar jalan dan 192 gambar serang, sekitar 4 MB (ukuran prajurit sekarang), dibuat lewat `tools/buat_gambar.py`.
+- Anak panah dan pemulihan dihitung di `inti/` dengan uji. Keseimbangan satuan diperiksa lewat simulasi sebelum diserahkan.
+
+## Sumber
+- AoE II: [Wikipedia](https://en.wikipedia.org/wiki/Age_of_Empires_2), [Harbor](https://ageofempires.fandom.com/wiki/Harbor_(Age_of_Empires_II)). RA2: [Wikipedia](https://en.wikipedia.org/wiki/Red_Alert_2), [bangunan yang bisa direbut](https://cncnz.com/games/yuris-revenge/new-tech-buildings/).
+- Sejarah: [Kedukan Bukit](https://en.wikipedia.org/wiki/Kedukan_Bukit_inscription), [Telaga Batu](https://en.wikipedia.org/wiki/Telaga_Batu_inscription) (memuat *senāpati*, *puhāvam* atau nakhoda, pembuat senjata, dan pedagang), [Sriwijaya](https://en.wikipedia.org/wiki/Srivijaya) (kapur barus, gaharu, gading, timah, emas; cukai kapal; tambang emas Melayu; serbuan Chola 1025), [Pamalayu](https://en.wikipedia.org/wiki/Pamalayu).
+- Rekaan, bukan catatan sejarah: Hulubalang sebagai pangkat, gajah perang Sriwijaya, Pengawal Batanghari, amuk gajah, dan pembagian hasil tiap kampung.
