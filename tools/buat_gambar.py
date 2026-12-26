@@ -212,7 +212,7 @@ TUSUK = ((0, 0.19, 1.0), (0.12, 0.17, 0.9), (0.4, 0.03, 0.35), (0.6, -0.01, 0.2)
 PUKUL = ((0, 0.17, 0.27, 1.9, 1.0), (0.15, 0.13, 0.31, 1.6, 0.8), (0.45, 0.04, 0.4, 0.3, 0.25),
          (0.8, -0.06, 0.47, -1.1, 0.0), (1, 0.17, 0.27, 1.9, 1.0))
 
-def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False):
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False):
     """fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
     serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak.
     tongkat = membawa kayu gembala; halau = saat (0..1) mengayunkannya untuk memanggil hewan."""
@@ -303,6 +303,10 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         elif halau is not None:
             g = math.sin(halau * math.tau)
             ujung = (0.13, -0.13 - 0.03 * g, 0.31 + 0.03 * g) if sisi < 0 else (0.08 + 0.05 * g, 0.15, 0.4 + 0.05 * g)
+        elif buku and sisi < 0:
+            ujung = (0.13, -0.075, 0.29 + naik)
+        elif pedang and sisi < 0 and pukul is None:
+            ujung = (0.13, -0.13, 0.27 + naik)
         elif obor and sisi < 0:
             ujung = (0.11, -0.13, 0.34 + naik)
         elif tongkat and sisi < 0:
@@ -355,7 +359,32 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         m.bola(0.072, 0, 0.438 + naik, 0.012, 0.017, 0.017, (60, 150, 120) if sri else (200, 60, 60), 6, 4)
         for sisi in (-0.068, 0.068):
             m.bola(0.008, sisi, 0.378 + naik, 0.012, 0.012, 0.016, logam, 6, 4)    # anting
-    if hantam:
+    if pegawai:
+        besi, gagang, sarung = (206, 210, 220), (140, 96, 52), (96, 62, 38)
+        if not pedang:    # pedang tersarung di pinggang kiri
+            m.batang((0.05, 0.105, 0.235 + naik), (-0.11, 0.125, 0.11 + naik), 0.022, sarung)
+            m.batang((0.05, 0.105, 0.235 + naik), (0.11, 0.1, 0.285 + naik), 0.018, gagang)
+            m.bola(0.05, 0.106, 0.235 + naik, 0.022, 0.022, 0.022, emas, 6, 4)
+        else:             # sarung kosong, bilah di tangan kanan
+            m.batang((0.05, 0.105, 0.235 + naik), (-0.11, 0.125, 0.11 + naik), 0.018, sarung)
+            if hantam:
+                h = np.array((hantam[0][0], -0.04, hantam[0][1]))
+                arah_ = np.array((math.sin(hantam[1]), 0, math.cos(hantam[1])))
+            else:
+                h = np.array((0.13, -0.13, 0.27 + naik))
+                arah_ = np.array((0.55, 0, 0.83))
+            m.batang(h - arah_ * 0.05, h + arah_ * 0.03, 0.02, gagang)
+            m.batang(h + arah_ * 0.03, h + arah_ * 0.05, 0.034, emas)
+            m.batang(h + arah_ * 0.05, h + arah_ * 0.27, 0.019, besi)
+            m.batang(h + arah_ * 0.27, h + arah_ * 0.33, 0.01, besi)
+    if buku:    # catatan lontar: bilah daun bertumpuk diikat tali
+        for k in range(3):
+            z = 0.285 + naik + k * 0.017
+            m.kotak(0.115, -0.15, z, 0.2, -0.005, z + 0.012, (222, 196, 136) if k % 2 == 0 else (196, 164, 104))
+        m.kotak(0.152, -0.152, 0.283 + naik, 0.165, -0.003, 0.337 + naik, (150, 60, 44))
+    if hantam and pedang:
+        pass
+    elif hantam:
         alat(m, 'tebang', *hantam)
     elif aksi in ('tebang', 'tambang', 'bangun'):
         alat(m, aksi, tangan, antara((-0.9, 0.0, 1.9, 1.0), fase))
@@ -1874,14 +1903,15 @@ def main():
                 pose(f'gembala_{kerajaan}_{fase}', kerajaan, arah, fase=fase, tongkat=True)
             for t in range(4):
                 pose(f'halau_{kerajaan}_{t}', kerajaan, arah, halau=t / 4)
-    # Pegawai istana: berjalan bertongkat, membawa obor, dan memukul.
+    # Pegawai istana: berjalan membawa catatan lontar atau obor, dan menghunus pedang.
     for kerajaan in PAKAIAN:
         for arah in range(8):
             for fase in range(JALAN + 1):
-                pose(f'pegawai_{kerajaan}_{fase}', kerajaan, arah, fase=fase, tongkat=True, pegawai=True)
+                pose(f'pegawai_{kerajaan}_{fase}', kerajaan, arah, fase=fase, buku=True, pegawai=True)
+                pose(f'siaga_{kerajaan}_{fase}', kerajaan, arah, fase=fase, pedang=True, pegawai=True)
                 pose(f'obor_pegawai_{kerajaan}_{fase}', kerajaan, arah, fase=fase, obor=True, pegawai=True)
             for t in range(TEMPUR):
-                m = warga(0, kerajaan, pukul=t / TEMPUR, pegawai=True); m.putar(arah * math.pi / 4)
+                m = warga(0, kerajaan, pukul=t / TEMPUR, pegawai=True, pedang=True); m.putar(arah * math.pi / 4)
                 simpan(f'tindak_{kerajaan}_{t}_{arah}', m, 100, 80, 50, 62, bayang=0.28, derau=4)
     # Peronda berobor, perempuan, dan anak-anak.
     simpan('obor_batu', obor_batu(), 48, 64, 24, 52, bayang=0.14, derau=6)

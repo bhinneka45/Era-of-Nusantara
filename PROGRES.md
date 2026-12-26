@@ -2,20 +2,20 @@
 
 Terakhir diperbarui: 2026-12-26
 
-## Sedang dikerjakan: jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
+## Selesai, menunggu persetujuan digabung: jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
 **Cabang:** `istana` (PR #34), sejak 2026-12-26 15:58 dilanjutkan `session_01LWUWLYgSe3X1puSGNN3BBs` atas permintaan pemilik; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [x] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
 - [x] 2. Gedung istana (dibangun warga, khas tiap kerajaan, berubah tiap zaman, memberi buff, juga untuk lawan)
 - [x] 3. Pegawai istana (jumlah naik tiap zaman): menarik pajak, menyalakan obor, patroli siang dan malam di sekitar bangunan dekat candi, ikut bertahan. Warga langsung pulang saat malam
-- [ ] 4. Jalan tidak lagi muncul sendiri: dibuat pegawai istana
-- [ ] 5. Jembatan dibuat pegawai istana bila jalan terputus sungai
+- [x] 4. Jalan tidak lagi muncul sendiri: dibuat pegawai istana
+- [x] 5. Jembatan dibuat pegawai istana bila jalan terputus sungai
 
 Tambahan pemilik 2026-12-26 12:37, dikerjakan bersama tahap 4: pengganti pegawai gugur tiap 60 detik; pajak sedikit lebih kecil; pegawai sedikit lebih lemah dari prajurit; pegawai memperbaiki bangunan sendiri.
 
 Tambahan pemilik 2026-12-26 15:58:
-- [ ] Pegawai berpatroli membawa buku catatan; pedang tersarung di pinggang
-- [ ] Pajak hanya siang hari, dengan menemui perempuan penghuni rumah; bergiliran 2-3 rumah per hari
-- [ ] Malam berpatroli membawa obor; bila musuh mendekat mencabut pedang
+- [x] Pegawai berpatroli membawa buku catatan; pedang tersarung di pinggang
+- [x] Pajak hanya siang hari, dengan menemui perempuan penghuni rumah; bergiliran 2-3 rumah per hari
+- [x] Malam berpatroli membawa obor; bila musuh mendekat mencabut pedang
 
 ## Di `main` (PR #33): kunci rilis dan pembaruan lewat browser (2026-12-26)
 **Cabang:** `jeda-sedang`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Pemilik yang menggabungkan ke `main`.
@@ -478,6 +478,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `istana`, tahap 4-5 dan tambahan pemilik. Jalan tidak otomatis: pegawai (indeks genap) membuatnya satu petak tiap 1,5 detik, jembatan 4 detik; jalan ikut disimpan (pasangan petak, -1 di ekor data). Pajak 4/6/8 emas per rumah, 2-3 rumah per hari, diterima dari `Insan` perempuan. Pegawai 50/67/84 nyawa, daya 6/8/10, diganti 60 detik, memperbaiki bangunan. Sprite lontar, obor, pedang. Komputer mendahulukan prajurit setelah 12 warga. 127 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6): Cabang `istana`, tahap 3: `Warga.pegawai` (2/4/6), `aturPegawai` dan `tugasPegawai` di `Permainan` (pajak 5/7/9 emas per rumah tiap 60 detik, obor sejak 15 detik sebelum malam, ronda bangunan sejauh 12 petak dari candi, hadang lawan 5 petak darinya). Tidak memakan tempat tinggal, tidak disimpan. Tanpa istana, warga meronda seperti dulu. Komputer juga mendapat pegawai. Belum dicoba di HP. Berikutnya tahap 4 (jalan dibuat pegawai).
 - **2026-12-26** (Claude Sonnet 5.6): Cabang `istana`, tahap 2: `JenisBangunan.ISTANA` (di akhir daftar, aman untuk simpanan), buff `Pihak.lajuKerja` +5/10/15% dan penduduk +3/6/9 di atas batas rumah, komputer membangunnya sejak Kedatuan, enam sprite `istana_*`. Belum dicoba di HP. Berikutnya tahap 3 (pegawai istana).
 - **2026-12-26** (Claude Sonnet 5.6): Cabang `istana`, tahap 1: lama bermain jadi angka saja di kanan, sejajar tombol kecepatan. Belum dicoba di HP.

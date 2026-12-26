@@ -947,6 +947,7 @@ class TampilanWilayah(
         riak.gambar(c)
 
         gambarJalan(c, zoom)
+        gambarJembatan(c)
 
         // Ladang rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
         val semuaGedung = permainan.bangunan + permainan.bangunanMusuh
@@ -1164,7 +1165,7 @@ class TampilanWilayah(
         if (jalan.isEmpty()) return
         val sk = kamera.skala
         val gedung = semuaGedungBerdiri()
-        // Tidak ada jembatan: jalan putus di tepi sungai dan orang berenang menyeberang.
+        // Di sungai jalan digambar sebagai jembatan kayu, terpisah dari jalan tanah.
         fun ada(x: Int, y: Int) = x >= 0 && y >= 0 && x < peta.lebar && y < peta.tinggi && y * peta.lebar + x in jalan &&
             peta.medan(x, y) != Medan.SUNGAI &&
             gedung.none { abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }
@@ -1223,6 +1224,53 @@ class TampilanWilayah(
                 sprite(c, hiasan, gx(x, y) + dx * jauh - dy * geser, gy(x, y) + dy * jauh + dx * geser, zoom * HIASAN_JALAN)
             }
         }
+    }
+
+    /** Jembatan kayu di petak jalan yang berada di sungai: balok, geladak, lalu celah papan. */
+    private fun gambarJembatan(c: Canvas) {
+        val jalan = permainan.jalanTanah
+        val sk = kamera.skala
+        lintasanJalan.rewind()
+        val papan = ArrayList<FloatArray>()
+        for (t in jalan) {
+            val x = t % peta.lebar
+            val y = t / peta.lebar
+            if (peta.medan(x, y) != Medan.SUNGAI) continue
+            val px = kamera.keLayarX(x + 0.5f, y + 0.5f)
+            val py = kamera.keLayarY(x + 0.5f, y + 0.5f)
+            if (px < -2 * sk || px > width + 2 * sk || py < -2 * sk || py > height + 2 * sk) continue
+            for ((dx, dy) in ARAH_JALAN) {
+                if ((y + dy) * peta.lebar + x + dx !in jalan) continue
+                if (dx != 0 && dy != 0 && ((y * peta.lebar + x + dx) in jalan || ((y + dy) * peta.lebar + x) in jalan)) continue
+                // Sampai tepi seberang bila tetangganya daratan, separuh bila masih sungai.
+                val jauh = if (peta.medan(x + dx, y + dy) == Medan.SUNGAI) 0.5f else 0.9f
+                val ux = kamera.keLayarX(x + 0.5f + dx * jauh, y + 0.5f + dy * jauh)
+                val uy = kamera.keLayarY(x + 0.5f + dx * jauh, y + 0.5f + dy * jauh)
+                lintasanJalan.moveTo(px, py)
+                lintasanJalan.lineTo(ux, uy)
+                for (k in 1..3) {
+                    val f = k / 3.5f * jauh
+                    val cx = x + 0.5f + dx * f
+                    val cy = y + 0.5f + dy * f
+                    // Tegak lurus arah jembatan di atas tanah.
+                    papan.add(floatArrayOf(
+                        kamera.keLayarX(cx - dy * 0.24f, cy + dx * 0.24f), kamera.keLayarY(cx - dy * 0.24f, cy + dx * 0.24f),
+                        kamera.keLayarX(cx + dy * 0.24f, cy - dx * 0.24f), kamera.keLayarY(cx + dy * 0.24f, cy - dx * 0.24f),
+                    ))
+                }
+            }
+        }
+        if (papan.isEmpty()) return
+        catJalan.shader = null
+        catJalan.color = Color.rgb(72, 48, 30)
+        catJalan.strokeWidth = sk * 0.66f
+        c.drawPath(lintasanJalan, catJalan)
+        catJalan.color = Color.rgb(150, 108, 66)
+        catJalan.strokeWidth = sk * 0.5f
+        c.drawPath(lintasanJalan, catJalan)
+        catJalan.color = Color.rgb(96, 66, 40)
+        catJalan.strokeWidth = sk * 0.035f
+        for (p in papan) c.drawLine(p[0], p[1], p[2], p[3], catJalan)
     }
 
     private fun semuaGedungBerdiri() = (permainan.bangunan + permainan.bangunanMusuh).filter { !it.runtuh }
@@ -1307,7 +1355,8 @@ class TampilanWilayah(
             return (if (w.prajurit) r.serang else if (w.pegawai) r.pegawaiPukul else r.pukul)[f][w.arah]
         }
         if (w.prajurit) return r.prajurit[jalan][w.arah]
-        if (w.pegawai) return (if (w.meronda) r.pegawaiObor else r.pegawai)[jalan][w.arah]
+        // Pedang dicabut saat menghadang lawan; selain itu obor di malam hari, catatan di siang hari.
+        if (w.pegawai) return (if (w.siaga) r.siaga else if (w.meronda) r.pegawaiObor else r.pegawai)[jalan][w.arah]
         val muatan = w.jenisMuatan?.takeIf { w.muatan > 0 }
         val kerja = (w.lamaKerja * 12f).toInt() % 8
         if (w.meronda) return r.ronda[jalan][w.arah]
@@ -1381,7 +1430,8 @@ class TampilanWilayah(
         sprite(c, s, x + 0.5f + gx, y + 0.5f + gy, zoom)
     }
 
-    private fun diSungai(x: Float, y: Float) = peta.medan(x.toInt(), y.toInt()) == Medan.SUNGAI
+    private fun diSungai(x: Float, y: Float) = peta.medan(x.toInt(), y.toInt()) == Medan.SUNGAI &&
+        y.toInt() * peta.lebar + x.toInt() !in permainan.jalanTanah
 
     /** Sprite orang; di sungai hanya bagian atas badan yang tampak, dengan riak dan cipratan kayuhan. */
     private fun orang(c: Canvas, s: Gambar.Sprite, x: Float, y: Float, zoom: Float, tenggelam: Float, benih: Int) {

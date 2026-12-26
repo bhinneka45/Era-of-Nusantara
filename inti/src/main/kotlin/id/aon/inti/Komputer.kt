@@ -89,7 +89,8 @@ internal class Komputer(private val permainan: Permainan) {
             s.kapasitas - s.terisi <= 2 && s.kapasitas < Permainan.KAPASITAS_MAKS -> JenisBangunan.RUMAH
             berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BARAK.batu -> JenisBangunan.BARAK
             berdiri(JenisBangunan.KEBUN) < tingkat.kebun -> JenisBangunan.KEBUN
-            s.zaman != Zaman.WANUA && berdiri(JenisBangunan.ISTANA) == 0 &&
+            // Sesudah gelombang pertama siap, supaya istana tidak memperlambat serangan awal.
+            s.zaman != Zaman.WANUA && permainan.waktu >= tingkat.seranganPertama && berdiri(JenisBangunan.ISTANA) == 0 &&
                 s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.ISTANA.kayu &&
                 s.stok[Sumber.BATU.ordinal] >= JenisBangunan.ISTANA.batu -> JenisBangunan.ISTANA
             else -> return
@@ -159,7 +160,10 @@ internal class Komputer(private val permainan: Permainan) {
 
     private fun latih() {
         val jumlahWarga = s.unit.count { !it.prajurit && !it.pegawai } + s.candi.antrean
-        if (jumlahWarga < tingkat.warga && s.candi.antrean == 0) permainan.latih(s.candi)
+        // Setelah warganya cukup dan barak berdiri, gelombang pertama didahulukan daripada warga tambahan.
+        val kurangPrajurit = jumlahWarga >= WARGA_CUKUP && s.unit.count { it.prajurit } < besarGelombang &&
+            s.gedung.any { it.jenis == JenisBangunan.BARAK && it.selesai && !it.runtuh }
+        if (!kurangPrajurit && jumlahWarga < tingkat.warga && s.candi.antrean == 0) permainan.latih(s.candi)
         for (b in s.gedung) if (b.jenis == JenisBangunan.BARAK && b.antrean < 2) permainan.latih(b)
     }
 
@@ -244,6 +248,7 @@ internal class Komputer(private val permainan: Permainan) {
 
     companion object {
         const val PENJAGA_SAAT_MENABUNG = 6
+        const val WARGA_CUKUP = 12
         const val SERBUAN_KECIL = 4
         const val JARI_BELA = 12f
         const val JARI_HITUNG = 6f

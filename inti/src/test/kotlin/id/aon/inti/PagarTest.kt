@@ -298,6 +298,8 @@ class PagarTest {
         dirikan(p, JenisBangunan.LUMBUNG)
         assertTrue(p.jalanTanah.isEmpty())
         sampai(p, 100f)
+        assertTrue(p.jalanTanah.isEmpty(), "tanpa istana tidak ada jalan")
+        p.selesaikanJalan()
         assertTrue(p.jalanTanah.isNotEmpty() && p.obor.isNotEmpty())
         assertTrue(p.obor.none { it.nyala })
         sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)

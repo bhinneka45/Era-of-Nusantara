@@ -1,7 +1,11 @@
 YANG BARU
 
 26 Desember 2026
-- Pegawai istana (2/4/6 orang menurut zaman): menarik pajak rumah menjadi emas, menyalakan obor menjelang malam, dan berjaga di sekitar candi siang malam serta menghadang lawan. Setelah ada istana, warga langsung pulang saat malam.
+- Pegawai istana berpatroli membawa catatan lontar (siang) atau obor (malam), dan mencabut pedang bila musuh mendekat. Sedikit lebih lemah dari prajurit.
+- Pajak hanya ditarik siang hari, dari perempuan penghuni rumah, bergiliran 2-3 rumah per hari.
+- Pegawai istana memperbaiki bangunan yang rusak; pegawai yang gugur diganti sesudah 1 menit.
+- Jalan tidak muncul sendiri lagi: dibuat pegawai istana. Di sungai mereka membuat jembatan.
+- Pegawai istana (2/4/6 orang menurut zaman): menyalakan obor menjelang malam, dan berjaga di sekitar candi siang malam serta menghadang lawan. Setelah ada istana, warga langsung pulang saat malam.
 - Bangunan baru: Istana (200 kayu, 100 batu), khas tiap kerajaan dan makin megah tiap zaman. Memberi kerja lebih cepat (+5/10/15%) dan tambahan penduduk (+3/6/9). Lawan juga membangunnya sejak Kedatuan.
 - Lama bermain kini hanya angka waktunya, di sisi kanan sejajar tombol kecepatan.
 - Lawan tingkat Sedang berpikir lebih lambat (tiap 1,5 detik).

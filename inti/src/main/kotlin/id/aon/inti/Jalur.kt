@@ -137,8 +137,8 @@ class Jalur(private val peta: Peta) {
             tetangga(p) { t, jarak ->
                 val sungai = peta.medan(t % peta.lebar, t / peta.lebar) == Medan.SUNGAI
                 // Lewat jalan lebih murah, sebanding dengan lebih cepatnya berjalan di sana.
-                val baru = biaya[p] + if (peta.jalanTanah[t] && !sungai) jarak / LAJU_JALAN else jarak
-                if (!(tanpaSungai && sungai) && baru <= batas && (cap[t] != pencarian || baru < biaya[t])) {
+                val baru = biaya[p] + if (peta.jalanTanah[t]) jarak / LAJU_JALAN else jarak
+                if (!(tanpaSungai && sungai && !peta.jalanTanah[t]) && baru <= batas && (cap[t] != pencarian || baru < biaya[t])) {
                     cap[t] = pencarian
                     biaya[t] = baru
                     asal[t] = p
