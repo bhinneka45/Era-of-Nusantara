@@ -2,7 +2,17 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Di `main` (PR #2), menunggu dicoba: tahap 17, pasukan dan komando (dipilih pemilik 2026-12-27 04:36)
+## Sedang dikerjakan: orang tidak menumpuk dan tahap 18, pertahanan kota (permintaan pemilik 2026-12-27 05:56)
+**Cabang:** `claude/project-thread-57ffdl`. Pemilik yang menggabungkan. Rancangan: `RANCANGAN.md`, tahap 18.
+- [ ] Orang yang berhenti (diam, bekerja, bertempur) tidak berdiri di titik yang sama; saat berjalan boleh berpapasan
+- [ ] Menara jaga yang memanah, lebih kuat bila diisi orang
+- [ ] Pagar kayu, benteng bata, dan gerbang yang terbuka sendiri untuk kawan; ditarik dengan jari
+- [ ] Kentongan: semua warga berlindung, ketuk lagi untuk kembali bekerja
+- [ ] Balai tabib yang menyembuhkan
+- [ ] Komputer membangun pertahanan dan bisa menembusnya
+- [ ] Sprite, tampilan, README, catatan rilis, APK dirakit di PR
+
+## Di `main` (PR #2, build 208), sudah dicoba pemilik: tahap 17, pasukan dan komando (dipilih pemilik 2026-12-27 04:36)
 **Cabang:** `claude/project-thread-57ffdl`, digabung Claude atas permintaan pemilik (2026-12-27 05:16). Rancangan: `RANCANGAN.md`.
 
 Prajurit yang sudah ada ternyata bertombak dan berperisai, jadi satuan baru "tombak" diganti **Pendekar** (pedang, tanpa perisai). Prajurit mengalahkan Pemanah dan Gajah, Pemanah mengalahkan Pendekar, Pendekar mengalahkan Prajurit.
@@ -10,12 +20,10 @@ Prajurit yang sudah ada ternyata bertombak dan berperisai, jadi satuan baru "tom
 - [x] 17b `inti/`: Pemanah, Pendekar, Gajah, antrean campuran, Bengkel dengan tiga ilmu
 - [x] Komputer memakai semuanya; keseimbangan disimulasikan
 - [x] Sprite satuan dan bengkel, bunyi panah
-- [x] `app/`: tombol, panah, tanda pangkat, bendera kumpul. Tampilannya diperiksa lewat tiruan `android.graphics` di komputer, **belum di HP**
+- [x] `app/`: tombol, panah, tanda pangkat, bendera kumpul. Tampilannya diperiksa lewat tiruan `android.graphics` di komputer, lalu dicoba pemilik di HP: tombol regu nyaman, pasukan banyak lancar, pertempuran baik
 - [x] README, situs, catatan rilis, APK dirakit di PR
 
-Yang perlu diperhatikan saat dicoba di HP: apakah tombol regu di tepi kanan dan menu bangun dua baris nyaman disentuh, apakah lancar saat banyak pasukan (memori gambar bertambah), dan apakah pertempuran terasa seimbang.
-
-Tahap berikutnya (usulan, belum dipilih): 18 pertahanan kota, 19 kampung/pasar/pusaka, 20 jati diri kerajaan, 21 kabut/malam/musim, 22 kisah dan cara menang, 23 kapal.
+Tahap berikutnya (usulan, belum dipilih): 19 kampung/pasar/pusaka, 20 jati diri kerajaan, 21 kabut/malam/musim, 22 kisah dan cara menang, 23 kapal.
 
 ## Di PR #1: perbaikan temuan dan rilis dari repositori ini (permintaan pemilik 2026-12-26 22:36)
 **Cabang:** `claude/project-thread-t3ya5g`. Pemilik yang menggabungkan.
