@@ -2,8 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Selesai di PR #2, menunggu digabung dan dicoba: tahap 17, pasukan dan komando (dipilih pemilik 2026-12-27 04:36)
-**Cabang:** `claude/project-thread-57ffdl`. Pemilik yang menggabungkan. Rancangan: `RANCANGAN.md`.
+## Di `main` (PR #2), menunggu dicoba: tahap 17, pasukan dan komando (dipilih pemilik 2026-12-27 04:36)
+**Cabang:** `claude/project-thread-57ffdl`, digabung Claude atas permintaan pemilik (2026-12-27 05:16). Rancangan: `RANCANGAN.md`.
 
 Prajurit yang sudah ada ternyata bertombak dan berperisai, jadi satuan baru "tombak" diganti **Pendekar** (pedang, tanpa perisai). Prajurit mengalahkan Pemanah dan Gajah, Pemanah mengalahkan Pendekar, Pendekar mengalahkan Prajurit.
 - [x] 17a `inti/`: titik kumpul, regu 1-3, serang sambil jalan, daftar warga menganggur, pulih, pangkat
