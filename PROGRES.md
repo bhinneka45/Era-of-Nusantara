@@ -2,13 +2,13 @@
 
 Terakhir diperbarui: 2026-12-26
 
-## Selesai, menunggu persetujuan digabung: lapangan candi dan alun-alun (permintaan pemilik 2026-12-26 22:10)
+## Di `main` (PR #35, build-143): lapangan candi dan alun-alun (permintaan pemilik 2026-12-26 22:10)
 **Cabang:** `jalan-pintu` (PR #35), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
 - [x] Tanah lapang tanpa pohon di sekitar candi, cukup untuk istana di sampingnya
 - [x] Alun-alun di sebelah candi; warga baru dilatih dan anak yang baru dewasa berkumpul di sana
 - [x] Hiasan alun-alun menurut zaman, obor kecil yang dinyalakan pegawai istana
 
-## Selesai, menunggu persetujuan digabung: jembatan lengkung tersambung, jalan sampai pintu, tukang menata ulang jalan (permintaan pemilik 2026-12-26 21:38)
+## Di `main` (PR #35, build-143): jembatan lengkung tersambung, jalan sampai pintu, tukang menata ulang jalan (permintaan pemilik 2026-12-26 21:38)
 **Cabang:** `jalan-pintu`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [x] Jembatan yang melengkung/berbelok tersambung tanpa bagian terpotong, bentuknya lebih luwes
 - [x] Tukang terus bekerja: menghapus jalan lama atau dobel, membuat jalur lebih pendek dan ruas baru; tidak ada dua jalan berdampingan
