@@ -1,6 +1,7 @@
 YANG BARU
 
 26 Desember 2026
+- Lebih lancar saat zoom out dan digeser: tanah dan jalan disiapkan di latar belakang.
 - Jembatan melengkung mulus di belokan, dan persimpangannya terbuka tanpa pagar.
 - Jalan sampai tepat di depan pintu tiap bangunan; tukang membongkar ruas lama yang tidak dipakai lagi.
 - Muncul tulisan "Anak telah dewasa!" saat ada warga baru.

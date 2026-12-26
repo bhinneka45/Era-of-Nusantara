@@ -22,6 +22,7 @@ class Minimap(private val permainan: Permainan, private val dp: Float, private v
     private val piksel = IntArray(peta.lebar * peta.tinggi)
     private val medan = Bitmap.createBitmap(peta.lebar, peta.tinggi, Bitmap.Config.ARGB_8888)
     private var diperbarui = 0L
+    private var baris = 0
     private val cat = Paint(Paint.ANTI_ALIAS_FLAG)
     private val matriks = Matrix()
     val kotak = RectF()
@@ -62,8 +63,10 @@ class Minimap(private val permainan: Permainan, private val dp: Float, private v
         seranganSampai = SystemClock.uptimeMillis() + 6000
     }
 
-    private fun perbaruiMedan() {
-        for (my in 0 until peta.tinggi) for (mx in 0 until peta.lebar) {
+    /** Susun sebagian baris medan; seluruhnya sekaligus akan membuat gerak tersendat. */
+    private fun perbaruiMedan(banyak: Int) {
+        val sampai = minOf(baris + banyak, peta.tinggi)
+        for (my in baris until sampai) for (mx in 0 until peta.lebar) {
             piksel[my * peta.lebar + mx] = when (peta.sumberDi(mx, my)) {
                 Sumber.EMAS -> Color.rgb(240, 200, 60)
                 Sumber.BATU -> Color.rgb(165, 165, 170)
@@ -71,16 +74,17 @@ class Minimap(private val permainan: Permainan, private val dp: Float, private v
                 else -> lukis.warna(peta.medan(mx, my))
             }
         }
+        baris = sampai
+        if (baris < peta.tinggi) return
+        baris = 0
+        diperbarui = SystemClock.uptimeMillis()
         medan.setPixels(piksel, 0, peta.lebar, 0, 0, peta.lebar, peta.tinggi)
     }
 
     fun gambar(c: Canvas, kamera: KameraIso, lebarLayar: Int, tinggiLayar: Int) {
         val kini = SystemClock.uptimeMillis()
         // Medan jarang berubah, jadi cukup disusun ulang tiap dua detik.
-        if (diperbarui == 0L || kini - diperbarui > 2000) {
-            perbaruiMedan()
-            diperbarui = kini
-        }
+        if (diperbarui == 0L) perbaruiMedan(peta.tinggi) else if (kini - diperbarui > 2000) perbaruiMedan(4)
         cat.style = Paint.Style.FILL
         cat.color = Color.argb(190, 0, 0, 0)
         c.drawRoundRect(kotak, 8 * dp, 8 * dp, cat)

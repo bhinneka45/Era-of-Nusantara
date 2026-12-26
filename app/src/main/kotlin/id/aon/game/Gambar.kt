@@ -128,8 +128,13 @@ class Gambar(private val aset: AssetManager) {
     private val rupa = listOf("sriwijaya", "melayu").associateWith { Rupa(it) }
     fun rupa(kerajaan: String) = rupa.getValue(kerajaan.lowercase())
 
-    /** Separuh ruas jembatan dari tengah petak, menurut delapan arah mulai (1,0) memutar ke (0,1). */
+    /** Separuh ruas jembatan dari tengah petak (ujung jembatan), menurut arah [id.aon.inti.PotretJalan.ARAH]. */
     val jembatan = Array(8) { this["jembatan_$it"] }
+    /** Seperti [jembatan], untuk persimpangan: tanpa pagar di dekat tengah petak. */
+    val jembatanCabang = Array(8) { this["jembatan_cabang_$it"] }
+    private val jembatanBelok = Array(64) { sprite["jembatan_${it / 8}_${it % 8}"] }
+    /** Satu petak jembatan utuh yang melengkung dari arah [a] ke arah [b] ([a] < [b]). */
+    fun jembatanBelok(a: Int, b: Int) = jembatanBelok[a * 8 + b]
 
     /** Pohon tropis: 0-2 rimba, 3-4 peneduh, 5-6 meranti, 7 pisang. */
     val pohon = Array(8) { this["pohon_$it"] }
@@ -155,6 +160,14 @@ class Gambar(private val aset: AssetManager) {
     /** Tiga tahap pembangunan: gedung, dan ladang. */
     val fondasi = Array(3) { this["fondasi_$it"] }
     val lahan = Array(3) { this["lahan_$it"] }
+
+    /** Muat gambar alam lebih dulu (di utas latar), supaya menggeser peta tidak tersendat. */
+    fun siapkanAlam() {
+        for (deret in arrayOf(pohon, kelapa, gunung, gunungEmas, semak, emas, batu, jembatan)) for (s in deret) {
+            s.isi
+            s.bitmap.prepareToDraw()
+        }
+    }
 
     val rumput = Array(6) { this["rumput_$it"] }
     val bunga = Array(3) { this["bunga_$it"] }

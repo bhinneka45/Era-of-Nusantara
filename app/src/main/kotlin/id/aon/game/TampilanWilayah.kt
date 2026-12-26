@@ -7,8 +7,6 @@ import android.graphics.LightingColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
-import android.graphics.Matrix
-import android.graphics.BitmapShader
 import android.graphics.Shader
 import android.graphics.Rect
 import android.graphics.RectF
@@ -38,6 +36,7 @@ import id.aon.inti.Medan
 import id.aon.inti.PEMAIN
 import id.aon.inti.Permainan
 import id.aon.inti.Peta
+import id.aon.inti.PotretJalan
 import id.aon.inti.Sumber
 import id.aon.inti.Sumatera
 import id.aon.inti.Warga
@@ -74,7 +73,7 @@ class TampilanWilayah(
     private val catHasil = RectF()
     private val tombolLagi = RectF()
     private val tombolKePeta = RectF()
-    private val tanah = LapisTanah(peta, gambar)
+    private val tanah = LapisTanah(peta, gambar, permainan::potretJalan) { postInvalidateOnAnimation() }
     private val catGambar = Paint(Paint.FILTER_BITMAP_FLAG)
     /** Kilatan pada unit yang baru terkena pukulan. */
     private val kedip = LightingColorFilter(Color.WHITE, Color.rgb(90, 40, 30))
@@ -142,16 +141,6 @@ class TampilanWilayah(
 
     // Permainan dimajukan seirama layar (vsync), bukan saat menggambar.
     private var berputar = false
-    private val catJalan = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-    }
-    private val lintasanJalan = Path()
-    private val matriksJalan = Matrix()
-    private val teksturJalan by lazy {
-        BitmapShader(gambar.teksturJalan(), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
-    }
     private val catRiak = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         color = Color.rgb(214, 238, 242)
@@ -438,6 +427,10 @@ class TampilanWilayah(
         pilihKandang = false
         gedungPilihan = null
         tunggulPilihan = null
+    }
+
+    init {
+        LapisTanah.diLatar(gambar::siapkanAlam)
     }
 
     private fun petakDi(x: Float, y: Float) =
@@ -929,8 +922,7 @@ class TampilanWilayah(
         c.drawColor(Color.rgb(38, 104, 142))
         val sk = kamera.skala
         val zoom = sk * 2 / Gambar.PETAK // dari piksel gambar ke layar
-        // Masih ada potongan tanah yang belum dibuat: lanjutkan di bingkai berikutnya.
-        if (tanah.gambar(c, kamera)) postInvalidateOnAnimation()
+        tanah.gambar(c, kamera)
 
         // Rentang diagonal (x+y) dan selisih (x-y) yang terlihat, dengan ruang untuk benda tinggi.
         val tengahD = kamera.pusatX + kamera.pusatY
@@ -960,7 +952,6 @@ class TampilanWilayah(
         }
         riak.gambar(c)
 
-        gambarJalan(c, zoom)
         gambarJembatan(c, zoom)
 
         // Ladang rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
@@ -1171,112 +1162,25 @@ class TampilanWilayah(
     }
 
     /**
-     * Jalan tanah: bahu jalan yang membaur ke rumput, badan jalan bertekstur kerikil dan batu kali,
-     * lalu rumput dan kerikil di tepinya. Tiap lapis digambar sebagai satu lintasan supaya tidak belang.
-     */
-    private fun gambarJalan(c: Canvas, zoom: Float) {
-        val jalan = permainan.jalanTanah
-        if (jalan.isEmpty()) return
-        val sk = kamera.skala
-        val gedung = semuaGedungBerdiri()
-        // Di sungai jalan digambar sebagai jembatan kayu, terpisah dari jalan tanah.
-        fun ada(x: Int, y: Int) = x >= 0 && y >= 0 && x < peta.lebar && y < peta.tinggi && y * peta.lebar + x in jalan &&
-            peta.medan(x, y) != Medan.SUNGAI &&
-            gedung.none { abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }
-        // Titik tengah tiap petak digeser sedikit (tetap untuk petak yang sama) supaya jalannya berkelok alami.
-        fun gx(x: Int, y: Int) = x + 0.5f + (Peta.acak(x, y) % 21 - 10) / 100f
-        fun gy(x: Int, y: Int) = y + 0.5f + (Peta.acak(y, x + 5) % 21 - 10) / 100f
-        fun sx(x: Int, y: Int) = kamera.keLayarX(gx(x, y), gy(x, y))
-        fun sy(x: Int, y: Int) = kamera.keLayarY(gx(x, y), gy(x, y))
-        val tampak = jalan.filter {
-            val x = it % peta.lebar
-            val y = it / peta.lebar
-            val px = kamera.keLayarX(x + 0.5f, y + 0.5f)
-            val py = kamera.keLayarY(x + 0.5f, y + 0.5f)
-            px > -2 * sk && px < width + 2 * sk && py > -2 * sk && py < height + 2 * sk && ada(x, y)
-        }
-        lintasanJalan.rewind()
-        for (t in tampak) {
-            val x = t % peta.lebar
-            val y = t / peta.lebar
-            lintasanJalan.moveTo(sx(x, y), sy(x, y))
-            lintasanJalan.lineTo(sx(x, y) + 0.1f, sy(x, y))
-            for ((dx, dy) in ARAH_JALAN) {
-                if (!ada(x + dx, y + dy)) continue
-                // Serong hanya bila tidak ada sambungan siku.
-                if (dx != 0 && dy != 0 && (ada(x + dx, y) || ada(x, y + dy))) continue
-                lintasanJalan.moveTo(sx(x, y), sy(x, y))
-                lintasanJalan.lineTo(sx(x + dx, y + dy), sy(x + dx, y + dy))
-            }
-            // Jalan diteruskan sampai ke ujung jembatan.
-            for ((dx, dy) in ARAH_PUTAR) {
-                val u = x + dx
-                val v = y + dy
-                if (v * peta.lebar + u !in jalan || peta.medan(u, v) != Medan.SUNGAI) continue
-                if (dx != 0 && dy != 0 && (v * peta.lebar + x in jalan || y * peta.lebar + u in jalan)) continue
-                lintasanJalan.moveTo(sx(x, y), sy(x, y))
-                lintasanJalan.lineTo(kamera.keLayarX(x + 0.5f + dx * 0.55f, y + 0.5f + dy * 0.55f), kamera.keLayarY(x + 0.5f + dx * 0.55f, y + 0.5f + dy * 0.55f))
-            }
-        }
-        catJalan.shader = null
-        for ((warna, lebar) in LAPIS_BAHU) {
-            catJalan.color = warna
-            catJalan.strokeWidth = sk * lebar
-            c.drawPath(lintasanJalan, catJalan)
-        }
-        // Tekstur menempel pada tanah, bukan pada layar.
-        matriksJalan.setScale(zoom * 0.8f, zoom * 0.4f)
-        matriksJalan.postTranslate(kamera.keLayarX(0f, 0f), kamera.keLayarY(0f, 0f))
-        teksturJalan.setLocalMatrix(matriksJalan)
-        catJalan.shader = teksturJalan
-        catJalan.color = Color.BLACK
-        catJalan.strokeWidth = sk * 0.58f
-        c.drawPath(lintasanJalan, catJalan)
-        catJalan.shader = null
-        // Rumput dan kerikil menutupi tepi supaya menyatu dengan lingkungan.
-        for (t in tampak) {
-            val x = t % peta.lebar
-            val y = t / peta.lebar
-            var acak = Peta.acak(x * 7 + 3, y * 11 + 1)
-            for ((dx, dy) in SISI_JALAN) {
-                acak = Peta.acak(acak, dx * 3 + dy)
-                if (ada(x + dx, y + dy) || acak % 3 == 0) continue
-                val geser = (acak / 3 % 41 - 20) / 100f
-                val jauh = 0.36f + (acak / 128 % 10) / 100f
-                val hiasan = if (acak % 7 == 1) gambar.kerikil[acak / 7 % 3] else gambar.rumput[acak / 7 % 6]
-                sprite(c, hiasan, gx(x, y) + dx * jauh - dy * geser, gy(x, y) + dy * jauh + dx * geser, zoom * HIASAN_JALAN)
-            }
-        }
-    }
-
-    /**
-     * Jembatan kayu di petak jalan yang berada di sungai: tiap petak disusun dari separuh ruas
-     * menuju tiap petak jalan tetangganya, digambar dari yang paling belakang.
+     * Jembatan kayu di petak jalan yang berada di sungai, dari yang paling belakang: petak yang
+     * tersambung ke dua arah memakai satu gambar melengkung, selain itu disusun dari separuh ruas.
+     * Jalan di darat sudah tergambar di [tanah].
      */
     private fun gambarJembatan(c: Canvas, zoom: Float) {
-        val jalan = permainan.jalanTanah
-        val sk = kamera.skala
-        val tampak = jalan.filter {
-            val x = it % peta.lebar
-            val y = it / peta.lebar
-            val px = kamera.keLayarX(x + 0.5f, y + 0.5f)
-            val py = kamera.keLayarY(x + 0.5f, y + 0.5f)
-            peta.medan(x, y) == Medan.SUNGAI && px > -2 * sk && px < width + 2 * sk && py > -2 * sk && py < height + 2 * sk
-        }.sortedBy { it % peta.lebar + it / peta.lebar }
-        for (t in tampak) {
+        val potret = tanah.potret
+        for (t in potret.jembatan) {
             val x = t % peta.lebar
             val y = t / peta.lebar
-            for (d in URUTAN_JEMBATAN) {
-                val (dx, dy) = ARAH_PUTAR[d]
-                if ((y + dy) * peta.lebar + x + dx !in jalan) continue
-                // Serong hanya bila tidak ada sambungan siku.
-                if (dx != 0 && dy != 0 && ((y * peta.lebar + x + dx) in jalan || ((y + dy) * peta.lebar + x) in jalan)) continue
-                sprite(c, gambar.jembatan[d], x + 0.5f, y + 0.5f, zoom)
+            val arah = potret.arah(x, y)
+            val belok = if (arah.size == 2) gambar.jembatanBelok(arah[0], arah[1]) else null
+            if (belok != null) {
+                sprite(c, belok, x + 0.5f, y + 0.5f, zoom)
+                continue
             }
+            val ruas = if (arah.size > 2) gambar.jembatanCabang else gambar.jembatan
+            for (d in URUTAN_JEMBATAN) if (d in arah) sprite(c, ruas[d], x + 0.5f, y + 0.5f, zoom)
         }
     }
-
-    private fun semuaGedungBerdiri() = (permainan.bangunan + permainan.bangunanMusuh).filter { !it.runtuh }
 
     /** Api obor batu dan obor peronda, digambar sesudah gelap supaya menyala. */
     private fun gambarApi(c: Canvas) {
@@ -1534,18 +1438,7 @@ class TampilanWilayah(
         const val LAMA_KABAR = 6000L
         /** Bagian badan yang terendam saat berenang, dalam satuan setengah lebar petak. */
         const val TENGGELAM = 0.3f
-        val ARAH_JALAN = listOf(1 to 0, 0 to 1, 1 to 1, 1 to -1)
-        /** Delapan arah menurut urutan gambar jembatan, dan urutan menggambarnya (belakang dulu). */
-        val ARAH_PUTAR = listOf(1 to 0, 1 to 1, 0 to 1, -1 to 1, -1 to 0, -1 to -1, 0 to -1, 1 to -1)
-        val URUTAN_JEMBATAN = ARAH_PUTAR.indices.sortedBy { ARAH_PUTAR[it].first + ARAH_PUTAR[it].second }
-        val SISI_JALAN = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
-        /** Bahu jalan: dari yang paling lebar dan samar ke yang paling pekat. */
-        val LAPIS_BAHU = listOf(
-            Color.argb(60, 150, 122, 76) to 0.92f,
-            Color.argb(120, 140, 112, 70) to 0.76f,
-            Color.argb(255, 122, 96, 62) to 0.64f,
-        )
-        /** Rumput tepi jalan sedikit lebih kecil daripada hiasan tanah. */
-        const val HIASAN_JALAN = 0.8f
+        /** Urutan menggambar ruas jembatan: arah yang di belakang dulu. */
+        val URUTAN_JEMBATAN = PotretJalan.ARAH.indices.sortedBy { PotretJalan.ARAH[it].first + PotretJalan.ARAH[it].second }
     }
 }
