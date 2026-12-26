@@ -3,7 +3,7 @@
 Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: jam bermain di kanan, istana dan pegawai kerajaan (permintaan pemilik 2026-12-26 11:46)
-**Cabang:** `istana` (PR #34), sejak 2026-12-26 15:58 dilanjutkan `session_01LWUWLYgSe3X1puSGNN3BBs` atas permintaan pemilik; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
+**Cabang:** `istana` (PR #34), sejak 2026-12-26 17:03 dilanjutkan `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [ ] 1. Tulisan "Lama bermain" dihapus, sisa waktunya saja, di sisi kanan
 - [ ] 2. Gedung istana (dibangun warga, khas tiap kerajaan, berubah tiap zaman, memberi buff, juga untuk lawan)
 - [ ] 3. Pegawai istana (jumlah naik tiap zaman): menarik pajak, menyalakan obor, patroli siang dan malam di sekitar bangunan dekat candi, ikut bertahan. Warga langsung pulang saat malam
