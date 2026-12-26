@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Selesai, menunggu persetujuan digabung: lapangan candi dan alun-alun (permintaan pemilik 2026-12-26 22:10)
+**Cabang:** `jalan-pintu` (PR #35), sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
+- [x] Tanah lapang tanpa pohon di sekitar candi, cukup untuk istana di sampingnya
+- [x] Alun-alun di sebelah candi; warga baru dilatih dan anak yang baru dewasa berkumpul di sana
+- [x] Hiasan alun-alun menurut zaman, obor kecil yang dinyalakan pegawai istana
+
 ## Selesai, menunggu persetujuan digabung: jembatan lengkung tersambung, jalan sampai pintu, tukang menata ulang jalan (permintaan pemilik 2026-12-26 21:38)
 **Cabang:** `jalan-pintu`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [x] Jembatan yang melengkung/berbelok tersambung tanpa bagian terpotong, bentuknya lebih luwes
@@ -488,6 +494,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `jalan-pintu` (PR #35). Hutan dalam 8 petak dari ibu kota dihapus di `Sumatera.buat`; `Alun` 5x4 di selatan candi (tidak bisa dibangun atau diaspal), warga baru berjalan ke sana, tugu `tugu_{kerajaan}_{zaman}`, 6 obor kecil. Alun-alun adalah istilah Jawa; hiasannya dibuat bergaya Sumatera (batu tegak, prasasti berkepala naga, arca singa). 138 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Atas permintaan pemilik, semua build workflow APK (termasuk PR) memakai kunci rilis; PR dari fork tetap kunci uji. Di cabang `jalan-pintu` (PR #35).
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01LW): Cabang `jalan-pintu`. Jembatan: ruas lengkung utuh `jembatan_a_b` (28 sprite) untuk petak dengan dua sambungan. Jalan berujung di petak depan pintu (+x) dan digambar sampai pintu. `susun` menghitung ulang rute ke depan candi (ruas bersama murah, ruas berdampingan dihindari); tukang membongkar jalan lama sesudah ruas baru jadi. 134 uji lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #34 digabung ke `main` atas permintaan pemilik; CI berhasil, terbit sebagai `uji` dan `build-139`. Belum dicoba di HP.

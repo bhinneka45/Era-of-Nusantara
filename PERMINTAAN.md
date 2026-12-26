@@ -115,3 +115,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-26 | Jembatan realistis dan diutamakan daripada berenang; pegawai tukang (jalan, sumur; 1/2/3; bersembunyi saat diserang; diganti 30 detik); buku catatan hanya dibuka saat menagih | Selesai, digabung ke `main` (PR #34, build-139) |
 | 2026-12-26 | Jembatan lengkung tersambung; tukang menata ulang jalan tanpa jalan dobel; jalan sampai depan pintu bangunan | Selesai di `jalan-pintu`, menunggu digabung |
 | 2026-12-26 | Semua build di workflow memakai kunci rilis supaya mudah dites | Selesai di `jalan-pintu` (PR #35), menunggu digabung |
+| 2026-12-26 | Lapangan tanpa pohon di sekitar candi; alun-alun tempat berkumpul warga baru, berhias menurut zaman, obor kecil | Selesai di `jalan-pintu` (PR #35), menunggu digabung |
