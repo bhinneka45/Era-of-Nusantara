@@ -27,4 +27,21 @@ class DaftarBaruTest {
         assertTrue(!p.jual(Sumber.KAYU), "tanpa pasar tidak bisa berdagang")
         assertTrue(!p.bongkar(p.candi))
     }
+
+    @Test fun wargaPerempuanDanAnakMasukPasar() {
+        val p = Permainan(Sumatera.buat(), modalKayu = 2000)
+        p.bangunGratis = true
+        p.pilihSemua()
+        var b: Bangunan? = null
+        for (r in 4..14) for (dy in -r..r) for (dx in -r..r) if (b == null) b = p.bangun(JenisBangunan.PASAR, p.candi.x + dx, p.candi.y + dy)
+        val pasar = b!!
+        assertTrue(p.peta.bisaDilalui(pasar.x, pasar.y), "pasar bisa dimasuki")
+        pasar.kemajuan = pasar.jenis.lamaBangun
+        val pengunjung = HashSet<Any>()
+        repeat(3000) {
+            p.perbarui(0.1f)
+            for (i in p.insan) if (kotlin.math.abs(i.x - pasar.x - 0.5f) < 1f && kotlin.math.abs(i.y - pasar.y - 0.5f) < 1f) pengunjung.add(i)
+        }
+        assertTrue(pengunjung.isNotEmpty())
+    }
 }

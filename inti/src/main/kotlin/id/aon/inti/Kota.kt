@@ -176,6 +176,14 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         }
         i.rehat -= detik
         if (i.rehat > 0f) return
+        // Sesekali berbelanja atau bermain di pasar.
+        if (i.kegiatan != Kegiatan.MENIMBA && acak.nextFloat() < 0.3f) {
+            val titik = titikPasar(s)
+            if (titik != null && pergi(i, petakDi(titik.first, titik.second))) {
+                i.jalur.add(titik)
+                return
+            }
+        }
         if (i.jenis == Jiwa.PEREMPUAN) {
             // Selesai menimba: kendi dibawa pulang.
             if (i.kegiatan == Kegiatan.MENIMBA) {
@@ -208,6 +216,15 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             }
         }
         i.rehat = 2f
+    }
+
+    /** Tempat berdiri di lorong salah satu pasar milik [s], atau null bila belum ada pasar. */
+    fun titikPasar(s: Pihak): Pair<Float, Float>? {
+        val pasar = s.gedung.filter { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh }
+        if (pasar.isEmpty()) return null
+        val b = pasar[acak.nextInt(pasar.size)]
+        val (dx, dy) = LORONG_PASAR[acak.nextInt(LORONG_PASAR.size)]
+        return b.x + 0.5f + dx + (acak.nextFloat() - 0.5f) * 0.25f to b.y + 0.5f + dy + (acak.nextFloat() - 0.5f) * 0.25f
     }
 
     private fun pergi(i: Insan, t: Int, tanpaSungai: Boolean = false): Boolean {
@@ -573,6 +590,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         private const val BATAS_RUTE = 150f
         private const val HARGA_BERSAMA = 0.35f
         const val MAKS_SUMUR = 3
+        /** Celah di antara lapak, dihitung dari tengah pasar. */
+        private val LORONG_PASAR = listOf(-0.45f to 0.05f, 0.2f to 0.3f, 0.45f to -0.35f, -0.2f to -0.45f, 0.75f to 0.75f, 0.35f to -0.05f)
         /** Sejauh ini perempuan pergi mengambil air. */
         const val JARI_AIR = 10
         private const val BATAS_AMBIL_AIR = 30f

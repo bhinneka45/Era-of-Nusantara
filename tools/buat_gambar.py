@@ -1961,6 +1961,32 @@ def _tempel(m, sub, x, y, z=0.0, sudut=0.0):
     sub.putar(sudut)
     m.tri += [(p + np.array([x, y, z]), w) for p, w in sub.tri]
 
+# Titik urut tiap bagian pasar, dihitung dari tengahnya; harus sama dengan BAGIAN_PASAR di aplikasi.
+BAGIAN_PASAR = ((-0.6, -1.0), (0.8, -1.0), (-1.0, 0.2), (0.1, 0.85), (0.92, 0.15), (-0.85, 1.1), (1.05, 1.0), (-0.5, -0.55), (-0.55, 0.2), (0.08, 0.35))
+
+def _bagian_pasar(x, y):
+    if y < -0.6:
+        return 0 if x < 0.3 else 1
+    if x < -0.68:
+        return 2 if y < 0.92 else 5
+    if y >= 0.5 and x < 0.65:
+        return 3
+    if x >= 0.65:
+        return 4 if y < 0.6 else 6
+    return min((7, 8, 9), key=lambda k: math.hypot(x - BAGIAN_PASAR[k][0], y - BAGIAN_PASAR[k][1]))
+
+def pecah_pasar(model):
+    """Lantai (boleh diinjak, selalu di bawah orang) dan bagian-bagian yang diurutkan menurut letak."""
+    lantai, bagian = Model(), [Model() for _ in BAGIAN_PASAR]
+    for p, w in model.tri:
+        if p[:, 2].max() < 0.02:
+            lantai.tri.append((p, w))
+        else:
+            k = _bagian_pasar(float(p[:, 0].mean()), float(p[:, 1].mean()))
+            x, y = BAGIAN_PASAR[k]
+            bagian[k].tri.append((p - np.array([x, y, 0]), w))
+    return lantai, bagian
+
 def _keranjang(m, x, y, isi, r=0.11):
     """Keranjang anyaman bambu berisi hasil bumi."""
     m.kerucut(x, y, 0.01, r * 0.7, r, 0.1, (170, 132, 72), 10)
@@ -2070,6 +2096,10 @@ def pasar(tahap=0, kerajaan='sriwijaya'):
         m.batang(titik(0, 0, 1, 0.025), titik(1, 0, 1, 0.025), 0.035, warnai(atap, 0.6))
         for u in (0.12, 0.5, 0.88):      # pengikat bubungan
             m.batang(titik(u, 0.13, -1, 0.04), titik(u, 0.13, 1, 0.04), 0.009, bambu)
+    for x0, y0, x1, y1 in ((-1.2, -1.2, 0.05, -0.7), (-1.22, -0.45, -0.7, 0.9)) + (((0.4, -1.2, 1.2, -0.7),) if tahap else ()):
+        for k in range(3):      # teduhan di bawah atap, makin pekat ke tengah
+            d = k * 0.07
+            alas(x0 + d, y0 + d, x1 - d, y1 - d, warnai((166, 130, 86) if tahap < 2 else (160, 90, 60), 0.9 - k * 0.09), 0.007 + k * 0.001)
     teratak(-1.2, -1.28, 0.05, -0.86, True)
     teratak(-1.28, -0.45, -0.86, 0.9, False)
     if tahap:
@@ -2150,10 +2180,6 @@ def pasar(tahap=0, kerajaan='sriwijaya'):
                               (0.08, 0.35, 'duduk', math.pi / 2)):
         warna = (((150, 104, 52), (58, 80, 96)), ((86, 110, 70), (132, 74, 60)), ((120, 66, 112), (96, 84, 60)))[int(sudut > 2) + 2 * int(x > 0)]
         _tempel(m, _ragam(perempuan(0, kerajaan, aksi, 1).skala(0.95, 0.95), *warna), x, y, 0, sudut)
-    _tempel(m, perempuan(2, kerajaan, 'air'), 0.55, 0.15, 0, 0.0)
-    _tempel(m, _ragam(perempuan(0, kerajaan), (66, 74, 120), (206, 160, 70)), 0.35, -0.5, 0, -math.pi / 2)
-    _tempel(m, warga(0, kerajaan).skala(0.92, 0.92), 0.85, 0.9, 0, -math.pi * 0.75)
-    _tempel(m, warga(3, kerajaan).skala(0.92, 0.92), -0.25, 0.1, 0, math.pi)
     # Pikulan, kelapa, pisang setandan, dan kayu bakar.
     for i in range(9):
         x, y = -0.95 + 0.1 * (i % 3) + 0.05 * (i // 3), 1.02 + 0.09 * (i // 3)
@@ -2167,10 +2193,27 @@ def pasar(tahap=0, kerajaan='sriwijaya'):
         m.batang((1.14, y + 0.62, z), (1.38, y + 0.56, z), 0.019, warnai((118, 84, 52), acak.uniform(0.8, 1.2)), 6)
     return m
 
+def _pangkas(nama):
+    """Buang tepi kosong dan sesuaikan jangkarnya."""
+    n, ax, ay, _, _ = jangkar[-1].split()
+    g = Image.open(f'{KELUAR}/{nama}.png').convert('RGBA')
+    x0, y0, x1, y1 = g.getchannel('A').getbbox() or (0, 0, 2, 2)
+    jangkar.pop()
+    daftar_gambar(nama, g.crop((x0, y0, x1, y1)), int(ax) - x0, int(ay) - y0)
+
 def hias_pasar():
     for kerajaan in PAKAIAN:
         for tahap in range(3):
-            simpan(f'pasar_{kerajaan}_{tahap}', pasar(tahap, kerajaan), 384, 300, 192, 180, bayang=0.35, derau=6)
+            utuh = pasar(tahap, kerajaan)
+            lantai, bagian = pecah_pasar(utuh)
+            simpan(f'pasar_{kerajaan}_{tahap}', utuh, 384, 300, 192, 180, bayang=0.35, derau=9)
+            simpan(f'pasar_lantai_{kerajaan}_{tahap}', lantai, 384, 210, 192, 105, garis=False, derau=10)
+            for k, m in enumerate(bagian):
+                nama = f'pasar_{k}_{kerajaan}_{tahap}'
+                if not m.tri:       # Wanua belum punya lapak kain
+                    m.segitiga((0, 0, 0), (0.001, 0, 0), (0, 0.001, 0), (0, 0, 0))
+                simpan(nama, m, 220, 210, 110, 150, bayang=0.3, derau=9)
+                _pangkas(nama)
 
 def candi_melayu():
     """Candi bata berteras lebar dengan bilik beratap ijuk, terinspirasi Muaro Jambi (atapnya rekaan)."""

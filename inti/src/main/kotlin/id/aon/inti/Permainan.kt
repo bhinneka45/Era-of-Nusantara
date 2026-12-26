@@ -218,6 +218,8 @@ class Warga(
     internal var begadang = -1
     /** Kandang yang pintunya akan dibuka atau ditutup warga ini. */
     var urusPintu: Bangunan? = null
+    /** Sudah mampir ke pasar sejak terakhir diberi tugas. */
+    internal var mampirPasar = false
         internal set
     var inginBuka = false
         internal set
@@ -644,7 +646,8 @@ class Permainan(
                 // Selama masih dibangun pagarnya belum ada.
                 if (b.selesai) peta.pagari(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
             }
-        } else peta.tutup(b.x, b.y, b.setengahX, b.setengahY)
+        } else if (b.jenis == JenisBangunan.PASAR) peta.tandaiLahan(b.x, b.y, b.setengahX, b.setengahY) // bisa dimasuki
+        else peta.tutup(b.x, b.y, b.setengahX, b.setengahY)
     }
 
     /** Jalur yang kini terhalang bangunan baru dicari ulang. */
@@ -693,6 +696,7 @@ class Permainan(
     }
 
     private fun Warga.berhenti() {
+        mampirPasar = false
         baru = false
         bangunkan()
         urusPintu = null
@@ -1287,6 +1291,10 @@ class Permainan(
                 w.urusPintu == null && w.bersihkan < 0 && w.jalur.isEmpty() && !w.bertempur && !w.meronda && !w.tidur
             if (!diam) { w.lamaDiam = 0f; continue }
             w.lamaDiam += detik
+            if (!w.mampirPasar && w.lamaDiam >= DETIK_DIAM / 4) {
+                w.mampirPasar = true
+                if (keLorong(w)) continue
+            }
             if (w.lamaDiam < DETIK_DIAM) continue
             w.lamaDiam = 0f
             val proyek = saya.gedung.filter { !it.runtuh && (!it.selesai || it.rusak) }
@@ -1479,6 +1487,29 @@ class Permainan(
     }
 
     /** Berjalan ke [t] bila bisa dicapai dan belum di sana. */
+    /** Berjalan masuk ke lorong pasar. */
+    private fun keLorong(w: Warga): Boolean {
+        val (x, y) = kota.titikPasar(pihak[w.pihak]) ?: return false
+        if (!pergiKe(w, floor(y).toInt() * peta.lebar + floor(x).toInt())) return false
+        w.jalur.add(x to y)
+        return true
+    }
+
+    /** Siapa pun yang sedang berhenti di pasar menghadap orang terdekat, seperti mengobrol. */
+    private fun obrolanPasar() {
+        for (s in pihak) for (b in s.gedung) {
+            if (b.jenis != JenisBangunan.PASAR || b.runtuh || !b.selesai) continue
+            fun di(x: Float, y: Float) = abs(x - b.x - 0.5f) < 1.5f && abs(y - b.y - 0.5f) < 1.5f
+            val orang = kota.insan.filter { !it.tidur && di(it.x, it.y) }
+            val unit = s.unit.filter { !it.tidur && di(it.x, it.y) }
+            val letak = orang.map { it.x to it.y } + unit.map { it.x to it.y }
+            fun arahTeman(x: Float, y: Float) = letak.filter { hypot(it.first - x, it.second - y) in 0.05f..1.2f }
+                .minByOrNull { hypot(it.first - x, it.second - y) }?.let { arahKe(it.first - x, it.second - y) }
+            for (i in orang) if (!i.berjalan) arahTeman(i.x, i.y)?.let { i.arah = it }
+            for (w in unit) if (!w.berjalan && w.tugas == null && w.proyek == null) arahTeman(w.x, w.y)?.let { w.arah = it }
+        }
+    }
+
     private fun pergiKe(w: Warga, t: Int): Boolean {
         if (t == petak(w) || pencari.nomorDaratan(t) != pencari.nomorDaratan(petak(w))) return false
         tuju(w, t)
@@ -1524,6 +1555,7 @@ class Permainan(
         }
         if (perbaikiSendiri(w, detik)) return
         if (!petang && tarikPajak(s, w)) return
+        if (!petang && acakPintu.nextInt(4) == 0 && keLorong(w)) return
         val titik = wilayah(s).mapNotNull { kota.pintu(it) }
         if (titik.isEmpty()) return
         repeat(4) {
@@ -1560,6 +1592,11 @@ class Permainan(
         w.membangun = false
         val bersembunyi = petang || s.terancam > 0f
         if (!bersembunyi && (buatSumur(s, w, detik) || buatJalan(s, w, detik))) return
+        // Siang tanpa pekerjaan: tukang mampir ke pasar.
+        if (!bersembunyi && s.gedung.any { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh }) {
+            if (w.jalur.isEmpty() && acakPintu.nextInt(200) == 0) keLorong(w)
+            return
+        }
         if (!bersebelahan(w, istana)) {
             val t = kota.pintu(istana)
             if (t != null && pergiKe(w, t)) return
@@ -1864,6 +1901,7 @@ class Permainan(
         if (bantuOtomatis) bantu(detik)
         kota.majukan(berpenghuni, detik, malam, petang)
         nyalakanObor()
+        obrolanPasar()
         if ((waktu / DETIK_TUMBUH).toInt() != dewasaKe) tumbuhDewasa()
         majukanZaman(detik)
         samakanTingkat()

@@ -925,6 +925,12 @@ class TampilanWilayah(
         null -> null
     }
 
+    private fun gambarPasar(b: Bangunan, bagian: String): Gambar.Sprite {
+        val kerajaan = (if (b.pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
+        val zaman = if (b.pihak == PEMAIN) permainan.zaman else permainan.zamanLawan
+        return gambar["pasar_${bagian}_${kerajaan}_${zaman.ordinal}"]
+    }
+
     private fun gambarJadi(jenis: JenisBangunan, pihak: Int, ragam: Int): Gambar.Sprite {
         val kerajaan = (if (pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
         return when (jenis) {
@@ -1047,7 +1053,10 @@ class TampilanWilayah(
             urutanBenda.add((b.x + b.y) to { sprite(c, gambar[b.gambar], b.x + 0.5f, b.y + 0.5f, zoom) })
         }
         for (b in didirikan) {
-            if (b.jenis.panen <= 0f) {
+            if (b.jenis == JenisBangunan.PASAR && b.selesai) {
+                // Hanya lantainya; lapak diurutkan bersama orang supaya pengunjung tampak di dalam.
+                urutanBenda.add((b.x + b.y - 2) to { sprite(c, gambarPasar(b, "lantai"), b.x + 0.5f, b.y + 0.5f, zoom) })
+            } else if (b.jenis.panen <= 0f) {
                 urutanBenda.add((b.x + b.y) to { sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom) })
             } else if (b.selesai) teduhan(b.jenis)?.let { s ->
                 urutanBenda.add((b.x + b.y - 2) to { sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom) })
@@ -1059,6 +1068,12 @@ class TampilanWilayah(
         for (b in didirikan) if (b.selesai && b.jenis.berpagar) {
             pagarDepan(b.x, b.y, permainan.pintuTampak(b)) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
             if (!b.kosong) b.jenis.ternak?.let { ternak(c, b, it, zoom) }
+        }
+        for (b in didirikan) if (b.jenis == JenisBangunan.PASAR && b.selesai) for ((k, letak) in BAGIAN_PASAR.withIndex()) {
+            val s = gambarPasar(b, "$k")
+            val x = b.x + 0.5f + letak.first
+            val y = b.y + 0.5f + letak.second
+            urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
         }
         // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
         for (u in permainan.sumur) urutanSela.add((u.x + u.y + 1f) to { sprite(c, gambar["sumur"], u.x + 0.5f, u.y + 0.5f, zoom) })
@@ -1496,6 +1511,11 @@ class TampilanWilayah(
     }
 
     private companion object {
+        /** Titik urut bagian pasar, sama dengan BAGIAN_PASAR di tools/buat_gambar.py. */
+        private val BAGIAN_PASAR = listOf(
+            -0.6f to -1.0f, 0.8f to -1.0f, -1.0f to 0.2f, 0.1f to 0.85f, 0.92f to 0.15f,
+            -0.85f to 1.1f, 1.05f to 1.0f, -0.5f to -0.55f, -0.55f to 0.2f, 0.08f to 0.35f,
+        )
         /** Lama kabar di kiri atas tampak, dalam milidetik. */
         const val LAMA_KABAR = 6000L
         /** Bagian badan yang terendam saat berenang, dalam satuan setengah lebar petak. */
