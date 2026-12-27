@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Untuk tombol pembaruan di Pengaturan. Permainannya sendiri tetap offline. -->
+    <!-- Untuk main bersama dan tombol pembaruan di Pengaturan. Main sendiri tetap offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="@string/app_name"

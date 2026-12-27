@@ -8,6 +8,7 @@ YANG BARU
 - Lawan bisa lebih dari satu dan mereka juga saling menyerang. Yang terakhir berdiri menang. Bila kalah, kamu bisa terus menonton.
 - Belum ada kapal: hanya kerajaan sepulau yang bisa saling mendatangi. Kapal datang di pembaruan berikutnya.
 - Permainan yang tersimpan dari versi sebelumnya tidak bisa dilanjutkan, karena petanya berbeda.
+- Baru: main bersama lewat internet. Buat room atau masuk ke room yang tersedia, ikut bermain atau menonton saja, dan tambahkan bot sesuka hati. Tekan "Main bersama" di layar Permainan baru.
 - Baru: tombol "Cara bermain" di layar awal dan di menu jeda. Isinya kapan menang dan kapan kalah, langkah awal, arti tombol, semua bangunan dan pasukan, cara bertahan dan menyerang, serta jawaban bila bingung.
 - Baru: petunjuk langkah demi langkah di permainan baru. Tempat yang perlu diketuk dilingkari kuning. Tutup dengan tanda silang; nyalakan lagi di "Cara bermain".
 - Layar akhir menjelaskan sebab menang atau kalah.

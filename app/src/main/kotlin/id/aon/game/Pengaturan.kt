@@ -31,6 +31,8 @@ class Pengaturan(
     private val diAwal: Boolean,
     private val permainan: () -> Permainan?,
     private val ditutup: () -> Unit = {},
+    /** false saat bermain bersama: cheat di satu HP akan membuat permainannya berbeda dari yang lain. */
+    private val bolehCheat: Boolean = true,
 ) {
     private companion object {
         const val RILIS = "https://github.com/yourbestregard/Era-of-Nusantara/releases/download/uji"
@@ -51,10 +53,12 @@ class Pengaturan(
     fun tampilkan() {
         panel.bagian("Audio")
         panel.isi.addView(panelAudio(layar, suara))
-        panel.bagian("Cheat")
-        val cheat = LinearLayout(layar).apply { orientation = LinearLayout.VERTICAL }
-        panel.isi.addView(cheat)
-        panel.tombol("Buka cheat", wadah = cheat) { mintaSandi(cheat) }
+        if (bolehCheat) {
+            panel.bagian("Cheat")
+            val cheat = LinearLayout(layar).apply { orientation = LinearLayout.VERTICAL }
+            panel.isi.addView(cheat)
+            panel.tombol("Buka cheat", wadah = cheat) { mintaSandi(cheat) }
+        }
         if (diAwal) {
             panel.bagian("Pembaruan")
             keterangan = panel.teks("", 12f, Gaya.REDUP)

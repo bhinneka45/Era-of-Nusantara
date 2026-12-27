@@ -9,19 +9,29 @@ import android.view.WindowInsetsController
 import android.os.Build
 import id.aon.inti.DaftarKerajaan
 import id.aon.inti.Kendali
+import id.aon.inti.Nusantara
+import id.aon.inti.Permainan
+import id.aon.inti.Persiapan
 import id.aon.inti.Susunan
+import id.aon.inti.jaringan.DuniaPermainan
 
 class MainActivity : Activity() {
     private lateinit var nusantara: TampilanPeta
     private var wilayah: TampilanWilayah? = null
     private var persiapan: LayarPersiapan? = null
-    private enum class Tampak { NUSANTARA, PERSIAPAN, WILAYAH }
+    private enum class Tampak { NUSANTARA, PERSIAPAN, WILAYAH, ROOM, BERSAMA }
     private var tampak = Tampak.NUSANTARA
     private val diWilayah get() = tampak == Tampak.WILAYAH
     // Sprite dimuat sekali saja, juga saat memulai permainan baru.
     private val gambar by lazy { Gambar(assets) }
     private val simpanan by lazy { BerkasSimpan(this) }
     private val suara by lazy { Suara(this) }
+
+    /** Multiplayer; ada sejak "Main bersama" dibuka sampai pemain kembali ke layar persiapan. */
+    private var bersama: Bersama? = null
+    private var layarRoom: LayarRoom? = null
+    /** Permainan bersama yang sedang berjalan; tidak pernah menyentuh simpanan permainan sendiri. */
+    private var wilayahBersama: TampilanWilayah? = null
 
     // Simpan berkala, berjaga bila aplikasi mati mendadak.
     private val berkala = Handler(Looper.getMainLooper())
@@ -43,7 +53,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         // Permainan yang sudah tamat tidak memutar musik lagi.
-        suara.putarMusik(wilayah?.takeIf { diWilayah && !it.tamat }?.let(::musik))
+        val layar = if (tampak == Tampak.BERSAMA) wilayahBersama else wilayah.takeIf { diWilayah }
+        suara.putarMusik(layar?.takeIf { !it.tamat }?.let(::musik))
         berkala.postDelayed(simpanBerkala, SELANG_SIMPAN)
     }
 
@@ -68,7 +79,7 @@ class MainActivity : Activity() {
     private fun musik(layar: TampilanWilayah) = RupaKerajaan.dari(layar.permainan.kerajaan.kode).rumpun
 
     private fun buatWilayah(susunan: Susunan) = TampilanWilayah(
-        this, gambar, suara, susunan,
+        this, gambar, suara, Permainan(Nusantara.buat(), susunan),
         menu = { bukaMenu() }, keluar = { bukaNusantara() }, mainLagi = { siapkan() },
     )
 
@@ -92,6 +103,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         suara.lepas()
+        bersama?.putuskan()
         super.onDestroy()
     }
 
@@ -139,7 +151,7 @@ class MainActivity : Activity() {
 
     /** Panduan bergambar kerajaan yang sedang dimainkan. */
     private fun bukaPanduan(ditutup: () -> Unit = {}) =
-        PanelPanduan(this, wilayah?.permainan?.kerajaan?.kode ?: "sriwijaya", ditutup).tampilkan()
+        PanelPanduan(this, (wilayahBersama ?: wilayah)?.permainan?.kerajaan?.kode ?: "sriwijaya", ditutup).tampilkan()
 
     /** Layar sebelum bermain. Permainan yang sedang ada baru diganti sesudah tombol mulai ditekan. */
     private fun siapkan() {
@@ -159,12 +171,100 @@ class MainActivity : Activity() {
         setContentView(persiapan)
     }
 
-    /** Bermain dengan pemain lain lewat internet. */
+    /** Bermain dengan pemain lain lewat internet: daftar room, isi room, lalu permainannya. */
     private fun mainBersama() {
-        val panel = Panel(this, "Main bersama")
-        panel.isi.addView(panel.teks("Bermain dengan pemain lain lewat internet sedang disiapkan dan datang di pembaruan berikutnya. Untuk sekarang, lawannya komputer."))
-        panel.tombol("Mengerti", utama = true) { panel.tutup() }
+        @Suppress("DEPRECATION")
+        val versi = packageManager.getPackageInfo(packageName, 0).versionCode
+        val b = Bersama(this, versi) { m, potret -> DuniaPermainan.buat(m, potret, Nusantara.buat()) }
+        b.pendengar = object : Bersama.Pendengar {
+            override fun berubah() {
+                // Room ditutup server, mis. karena server dinyalakan ulang.
+                if (tampak == Tampak.BERSAMA && b.ruang == null && wilayahBersama?.permainan?.hasil == null) {
+                    bukaRoom()
+                    layarRoom?.kabar("Permainannya sudah tidak ada di server")
+                } else if (tampak == Tampak.ROOM) layarRoom?.susun()
+                else wilayahBersama?.invalidate()
+            }
+
+            override fun kabar(pesan: String) {
+                if (tampak == Tampak.BERSAMA) wilayahBersama?.beriTahu(pesan) else layarRoom?.kabar(pesan)
+            }
+
+            override fun dimulai() = bukaBersama(b)
+            override fun tamat(pemenang: Int) = Unit
+        }
+        bersama = b
+        val awal = Persiapan.dari(getSharedPreferences("persiapan", MODE_PRIVATE).getString("terakhir", null))
+        val lawan = awal.terjangkau.firstOrNull() ?: Persiapan.sepulau(awal.saya).firstOrNull() ?: DaftarKerajaan.semua.first { it.kode != awal.saya }.kode
+        layarRoom = LayarRoom(this, b, listOf(awal.saya, lawan), versi) { tutupBersama() }
+        bukaRoom()
+        b.sambungkan()
+    }
+
+    private fun bukaRoom() {
+        val layar = layarRoom ?: return
+        tampak = Tampak.ROOM
+        persiapan = null
+        wilayahBersama = null
+        suara.putarMusik(null)
+        setContentView(layar)
+        layar.susun()
+    }
+
+    private fun tutupBersama() {
+        bersama?.putuskan()
+        bersama = null
+        layarRoom = null
+        siapkan()
+    }
+
+    /** Permainan bersama siap dimainkan: baru dimulai, atau dimuat ulang sesudah sambungan terputus. */
+    private fun bukaBersama(b: Bersama) {
+        val dunia = b.main.dunia as? DuniaPermainan ?: return
+        val lama = wilayahBersama?.takeIf { tampak == Tampak.BERSAMA && it.permainan.hasil == null }
+        lama?.let { dunia.teruskanPilihan(it.permainan) }
+        // Permainan sendiri tidak ikut memakan memori; nanti dimuat lagi dari simpanannya.
+        simpanGame()
+        wilayah = null
+        val layar = TampilanWilayah(
+            this, gambar, suara, dunia.permainan,
+            menu = { menuBersama() }, keluar = { selesaiBersama() }, mainLagi = {}, bersama = b,
+        )
+        lama?.let(layar::teruskan)
+        wilayahBersama = layar
+        tampak = Tampak.BERSAMA
+        setContentView(layar)
+        suara.putarMusik(musik(layar))
+    }
+
+    /** Menu saat bermain bersama; permainannya tetap berjalan. */
+    private fun menuBersama() {
+        val panel = Panel(this, "Permainan tetap berjalan")
+        fun pilihan(judul: String, utama: Boolean = false, aksi: () -> Unit) = panel.tombol(judul, utama) { panel.tutup(); aksi() }
+        pilihan("Kembali bermain", utama = true) {}
+        pilihan("Cara bermain") { bukaPanduan { menuBersama() } }
+        pilihan("Pengaturan") {
+            Pengaturan(this, suara, diAwal = false, { null }, ditutup = { menuBersama() }, bolehCheat = false).tampilkan()
+        }
+        pilihan("Keluar dari permainan") { tanyaKeluarBersama() }
         panel.tampil()
+    }
+
+    private fun tanyaKeluarBersama() {
+        val p = wilayahBersama?.permainan ?: return
+        if (p.penonton || p.kalah(p.sudut) || p.hasil != null) return selesaiBersama()
+        val panel = Panel(this, "Keluar dari permainan?")
+        panel.isi.addView(panel.teks("Kerajaan ${p.kerajaan.nama} akan diteruskan komputer, dan kamu tidak bisa memainkannya lagi."))
+        panel.tombol("Keluar", utama = true) { panel.tutup(); selesaiBersama() }
+        panel.tombol("Tetap bermain") { panel.tutup() }
+        panel.tampil()
+    }
+
+    /** Kembali ke room bila permainannya selesai; selain itu keluar dari roomnya. */
+    private fun selesaiBersama() {
+        val belumSelesai = wilayahBersama?.permainan?.hasil == null
+        bukaRoom()
+        if (belumSelesai) bersama?.keluarRoom()
     }
 
     /** Keterangan permainan yang bisa dilanjutkan, atau null. */
@@ -202,6 +302,8 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         when (tampak) {
             Tampak.WILAYAH -> if (wilayah?.tutupPeta() != true) bukaMenu()
+            Tampak.BERSAMA -> if (wilayahBersama?.tutupPeta() != true) if (wilayahBersama?.tamat == true) selesaiBersama() else menuBersama()
+            Tampak.ROOM -> layarRoom?.mundur()
             Tampak.PERSIAPAN -> persiapan?.kembali?.invoke()
             Tampak.NUSANTARA -> super.onBackPressed()
         }
