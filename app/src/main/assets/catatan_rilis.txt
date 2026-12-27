@@ -1,6 +1,9 @@
 YANG BARU
 
 27 Desember 2026
+- Baru: tombol "Cara bermain" di layar awal dan di menu jeda. Isinya kapan menang dan kapan kalah, langkah awal, arti tombol, semua bangunan dan pasukan, cara bertahan dan menyerang, serta jawaban bila bingung.
+- Baru: petunjuk langkah demi langkah di permainan baru. Tempat yang perlu diketuk dilingkari kuning. Tutup dengan tanda silang; nyalakan lagi di "Cara bermain".
+- Layar akhir menjelaskan sebab menang atau kalah.
 - Tiap unit kini punya kecepatan jalan dan kecepatan serang sendiri. Pendekar tercepat dengan tebasan beruntun, pemanah lama membidik, gajah lamban tetapi hantamannya berat. Pilih satu orang untuk melihat angkanya.
 - Bangunan hanya bisa didirikan di kawasan kota, paling jauh 20 petak dari candi (pagar dan menara 22 petak). Batasnya tampak bergaris emas saat memilih letak. Lawan mengikuti aturan yang sama; bangunan yang sudah telanjur berdiri di luar tidak hilang.
 - Panah tidak lagi terbuang ke lawan yang sudah pasti tumbang, dan pasukan langsung meneruskan serangan ke lawan di sebelahnya.

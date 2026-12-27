@@ -2,15 +2,27 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Di `main` (PR #6), menunggu dicoba pemilik: panduan cara main (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-2qvt0a`, digabung Claude atas permintaan pemilik (2026-12-27 12:16). Hanya menjelaskan game yang ada sekarang (build 216). Peta seluruh Nusantara, kerajaan lain, kapal, layar pengaturan sebelum bermain, dan multiplayer dikerjakan di cabang lain; panduannya ditambah sesudah fiturnya ada.
+- [x] Isi panduan di `inti/` (`Panduan.kt`, 14 bab): cara menang dan kalah, langkah awal, kendali, layar, sumber daya, bangunan, pasukan, zaman, kota, pertahanan, menyerang, tingkat lawan, kalau bingung, istilah. Angkanya diambil dari kode; bangunan, satuan, dan tingkat baru muncul sendiri
+- [x] Layar "Cara bermain" di layar awal dan di menu jeda (`PanelPanduan.kt`)
+- [x] Petunjuk 11 langkah di dalam permainan (`Pemandu.kt`, `KartuPemandu.kt`): tempat yang perlu diketuk dilingkari dan kamera bergeser ke sana, bisa ditutup dan dinyalakan lagi. Permainan yang tersimpan sebelum ada fitur ini tidak diganggu
+- [x] Layar akhir menyebut sebab menang atau kalah; saran untuk pemula di pilihan tingkat
+- [x] 8 uji baru, README, situs, catatan rilis
+
+Untuk cabang lain (peta Nusantara, kerajaan, kapal, layar pengaturan, multiplayer): sesudah fiturnya jadi, perbarui `Panduan.kt`, terutama bab "Langkah awal" (memilih kerajaan) dan "Menang dan kalah" (bila lawannya lebih dari satu), serta nama gambar kerajaan baru di `Cuplikan.kt`.
+
+Tampilannya diperiksa dengan menjalankan aplikasi asli di komputer lewat Robolectric (portrait dan landscape). **Belum dicoba di HP.**
+
 ## Sedang dikerjakan: multiplayer online (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`; `Permainan.kt` dan kawan-kawannya tidak disentuh dari sini sampai cabang itu masuk `main`.
 
 Rancangan: lockstep. Server hanya mengurus room dan meneruskan perintah; setiap HP menjalankan `inti` yang sama dengan langkah tetap, bot ikut dihitung di tiap HP. Berkas baru saja: `server/`, `inti/.../jaringan/`, dan layar room di `app/`.
 - [x] Server room: daftar room, bergabung sebagai pemain atau spectator, bot, mulai, giliran perintah, tersambung lagi
 - [x] Sambungan dari game ke server dan pengatur giliran, beserta ujinya
-- [ ] Layar daftar room dan layar persiapan room
+- [x] Layar daftar room dan layar persiapan room (dicoba di emulator Android 11 dengan server percobaan; belum ada tombol menuju ke sana)
 - [ ] Kelas perintah disambungkan ke `Permainan` (sesudah cabang Nusantara masuk `main`)
-- [ ] Program dipasang di server Altare (perlu izin dan akses pemilik)
+- [ ] Program dipasang di server Altare: pemilik meneruskan `nusantara-server.zip` ke proyek pengurus server (2026-12-27 12:16), belum dipastikan terpasang
 
 ## Di `main` (PR #4), menunggu dicoba pemilik: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
 **Cabang:** `claude/project-thread-iwgrlp`, digabung Claude atas permintaan pemilik (2026-12-27 09:51). Diminta sebelum tahap 19; tahap 19-23 belum dipilih.
@@ -559,6 +571,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): Panduan cara main. Isinya data di `inti/Panduan.kt` (`Bab` dan `Butir`), layarnya `PanelPanduan`; `PanduanTest` gagal bila ada bangunan, satuan, tempaan, zaman, atau tingkat yang belum disebut. `Pemandu` hanya mengamati `Permainan` dan tidak mengubahnya; kemajuan petunjuk disimpan di pengaturan HP, bukan di berkas simpanan, jadi format simpanan tidak berubah. Judul `Panel` kini diam di atas saat isinya digulir. Aplikasi asli bisa dijalankan tanpa HP lewat Robolectric 4.14.1 (jar `android-all` dari cermin Maven Central milik Google, `aapt` dari apt); alatnya tidak dimasukkan ke repositori. 201 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): PR #4. Angka laju dan jeda tiap satuan di `inti/Pasukan.kt`, semuanya berbeda; adu berbiaya setara di Kedatuan dan Kemaharajaan tetap mengikuti urutan saling mengalahkan. Di `Permainan`: `akanGugur` dan `lawanSejangkau` (panah dan ayunan tidak terbuang; 16 pemanah lawan 12 orang setitik dulu 68 dari 106 panah sia-sia, kini 3 dari 31), `injak` menurut jarak, `pulihSerang` (ganti sasaran tidak mempercepat serangan), dan `diKawasan` (dipakai pemain, pagar, dan komputer). Radius 20 petak dipilih karena kedua kota masih muat sedikitnya 24 bangunan berjarak satu petak, dan dua candi berjarak 47 petak. Simulasi empat tingkat: waktu serangan pertama komputer tidak berubah. 193 uji lulus. Tampilan diperiksa lewat tiruan `android.graphics` di komputer, belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Tahap 18 selesai. Logika di `inti/Pertahanan.kt` (rencana pagar, gerbang, menara, berlindung) dan `Permainan` (`terhalang`, `penghalang`, `mendekat`: lawan hanya menjebol pagar yang benar-benar menghalangi, lalu melanjutkan sasarannya). Pagar tidak bisa menutup jalan (petaknya jadi gerbang) dan melewati petak yang tidak terjangkau warga. Orang yang baru dilatih kini keluar di petak yang tersambung dengan candi (dulu bisa terjebak di celah hutan). Simpanan lama tetap terbaca; tanda baru: -9 (berlindung), -10 (di dalam bangunan). Komputer belum membuat pagar, hanya menara (1/2/3 menurut tingkat), balai tabib, dan kentongan. Simulasi: penyerang tidak ada yang macet di kota berpagar, putaran terlama sekitar 7 ms. Sprite: `python3 tools/buat_gambar.py pertahanan` (5 detik, menambah 2,5 MB); bunyi: `python3 tools/buat_suara.py kentongan`. 181 uji `inti` lulus. Pesan singkat (`Hud.gambarPesan`) kini berhenti di tepi minimap dan jadi dua baris bila panjang; kabar "Kita diserang!" turun di bawahnya. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Orang yang berhenti tidak lagi menumpuk (`Kerapatan`, `Permainan.renggangkan`). Petak tujuan dibagikan tanpa memakai petak orang lain, yang senggang menepi ke petak kosong, yang bekerja atau bertarung bergeser tanpa meninggalkan tugasnya, dan pengeroyok yang datang dari titik yang sama menyebar. Pencari jalur kini satu untuk tiap pihak (persiapan gerbang). Simulasi 14 menit di Sedang dan Sangat Sulit: tidak ada pasangan yang menumpuk lebih dari 2 detik; urutan saling mengalahkan tidak berubah. Belum dicoba di HP.

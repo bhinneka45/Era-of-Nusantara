@@ -115,6 +115,7 @@ class TampilanWilayah(
         }
 
     private val hud = Hud(dp, lukis)
+    private val petunjuk = KartuPemandu(context, permainan, dp, lukis, hud)
     private val namaTombol = listOf("Warga", "Pasukan", "Blok", "Batal")
     private val tombol = List(namaTombol.size) { RectF() }
     /** Di tepi kanan, di bawah minimap: 0 = warga menganggur, 1..3 = regu, 4 = kentongan. Kosong = sedang tidak tampil. */
@@ -348,6 +349,7 @@ class TampilanWilayah(
         if (data.size < 3) return
         kameraAwal = data.copyOfRange(0, 3)
         permainan.pulihkan(data.copyOfRange(3, data.size))
+        petunjuk.lanjutkan()
     }
 
     private fun layarX(w: Warga) = kamera.keLayarX(w.x, w.y)
@@ -376,6 +378,7 @@ class TampilanWilayah(
         cubit.onTouchEvent(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                petunjuk.disentuh()
                 awalX = e.x; awalY = e.y; kiniX = e.x; kiniY = e.y
                 val t = if (hud.tombolMenu.contains(e.x, e.y) || hud.tombolKecepatan.any { it.contains(e.x, e.y) }) namaTombol.size
                 else tombol.indexOfFirst { it.contains(e.x, e.y) }
@@ -663,6 +666,10 @@ class TampilanWilayah(
 
     private fun ketuk(x: Float, y: Float) {
         tunggulPilihan = null
+        if (petunjuk.kena(x, y)) {
+            petunjuk.ketuk(x, y)?.let { pesan = it }
+            return
+        }
         if (rencana != null) {
             val (px, py) = petakDi(x, y)
             if (rencana!!.dinding) {
@@ -1071,6 +1078,7 @@ class TampilanWilayah(
         geserTepi()
         gedungPilihan?.let { if (it.runtuh) gedungPilihan = null }
         gambarDunia(c)
+        if (rencana == null) petunjuk.gambarPenanda(c, kamera)
 
         if (sentuhan == Sentuhan.KOTAK) {
             lukis.cat.color = Color.argb(60, 255, 255, 255)
@@ -1100,7 +1108,9 @@ class TampilanWilayah(
         val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 40 * dp
         minimap.atur(width - 6 * dp, atasMini)
         minimap.gambar(c, kamera, width, height)
-        var atasKabar = bawahPesan + 6 * dp
+        val atasTombol = aksi.minOfOrNull { it.kotak.top } ?: tombol[0].top
+        if (petunjuk.gambar(c, kamera, atasAman, minimap.kotak.left, atasTombol)) postInvalidateOnAnimation()
+        var atasKabar = maxOf(bawahPesan, petunjuk.bawah) + 6 * dp
         if (permainan.diserang > 0f) {
             gambarKabar(c, "Kita diserang!", Color.argb(225, 170, 40, 30), atasKabar)
             atasKabar += 32 * dp
@@ -1170,8 +1180,11 @@ class TampilanWilayah(
         lukis.tulisan.color = Color.WHITE
         val roboh = if (menang) permainan.kerajaanLawan.nama else permainan.kerajaan.nama
         c.drawText("Candi $roboh telah roboh · ${lamaMain(permainan.waktu)}", x, y - 12 * dp, lukis.tulisan)
-        tombolLagi.set(x - setengah + 16 * dp, y + 16 * dp, x - 6 * dp, y + 66 * dp)
-        tombolKePeta.set(x + 6 * dp, y + 16 * dp, x + setengah - 16 * dp, y + 66 * dp)
+        val sebab = if (menang) "Merobohkan candi lawan adalah cara menang." else "Kiat bertahan ada di menu Cara bermain."
+        hud.tulis(c, sebab, x, y + 7 * dp, 11f, Gaya.REDUP, lebar = 2 * setengah - 24 * dp)
+        lukis.tulisan.color = Color.WHITE
+        tombolLagi.set(x - setengah + 16 * dp, y + 22 * dp, x - 6 * dp, y + 72 * dp)
+        tombolKePeta.set(x + 6 * dp, y + 22 * dp, x + setengah - 16 * dp, y + 72 * dp)
         for ((t, judul) in listOf(tombolLagi to "Main lagi", tombolKePeta to "Ke peta")) {
             hud.gambarTombol(c, t, Gaya.UTAMA)
             lukis.tulisan.textSize = 14 * dp

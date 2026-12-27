@@ -21,24 +21,32 @@ class Panel(private val layar: Activity, judul: String) {
 
     val isi = LinearLayout(layar).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(px(18), px(14), px(18), px(16))
+        setPadding(px(18), 0, px(18), px(16))
+    }
+    val judul = teks(judul, 19f, Gaya.EMAS).apply {
+        gravity = Gravity.CENTER
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(px(18), px(14), px(18), px(6))
+    }
+    val gulir = ScrollView(layar).apply { addView(isi) }
+    /** Deret mendatar yang tetap tampak di bawah isi yang digulir; kosong bila tidak dipakai. */
+    val kaki = LinearLayout(layar).apply {
+        orientation = LinearLayout.HORIZONTAL
+        setPadding(px(14), 0, px(14), 0)
     }
     val dialog = Dialog(layar).apply {
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         setContentView(
-            ScrollView(layar).apply {
+            LinearLayout(layar).apply {
+                orientation = LinearLayout.VERTICAL
                 background = latar(Gaya.DASAR, 14)
-                addView(isi)
+                val lebar = ViewGroup.LayoutParams.MATCH_PARENT
+                addView(this@Panel.judul, LinearLayout.LayoutParams(lebar, ViewGroup.LayoutParams.WRAP_CONTENT))
+                // Hanya isinya yang menyusut dan digulir bila layarnya pendek.
+                addView(gulir, LinearLayout.LayoutParams(lebar, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(kaki, LinearLayout.LayoutParams(lebar, ViewGroup.LayoutParams.WRAP_CONTENT))
             },
         )
-    }
-
-    init {
-        isi.addView(teks(judul, 19f, Gaya.EMAS).apply {
-            gravity = Gravity.CENTER
-            typeface = Typeface.DEFAULT_BOLD
-            setPadding(0, 0, 0, px(6))
-        })
     }
 
     private fun latar(warna: Int, sudut: Int) = GradientDrawable().apply {
@@ -81,11 +89,16 @@ class Panel(private val layar: Activity, judul: String) {
         return t
     }
 
-    fun tampil() {
+    /** [penuh] = setinggi layar, supaya ukurannya tetap walau isinya berganti. */
+    fun tampil(lebarMaks: Int = 380, penuh: Boolean = false) {
         dialog.show()
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setLayout(minOf(layar.resources.displayMetrics.widthPixels - px(32), px(380)), ViewGroup.LayoutParams.WRAP_CONTENT)
+            val ukuran = layar.resources.displayMetrics
+            setLayout(
+                minOf(ukuran.widthPixels - px(32), px(lebarMaks)),
+                if (penuh) ukuran.heightPixels - px(24) else ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
         }
     }
 

@@ -21,6 +21,8 @@ Perbarui `PROGRES.md` **di commit yang sama** dengan kodenya:
 - bila terasa oleh pemain, satu baris di bagian atas `app/src/main/assets/catatan_rilis.txt` (tampil di game),
 - kendala baru, atau tandai yang sudah beres.
 
+Fitur yang terasa oleh pemain juga dijelaskan di `inti/.../Panduan.kt` (layar "Cara bermain"). Bangunan, satuan, tempaan, zaman, dan tingkat lawan baru muncul sendiri dari enumnya; selain itu tulis di bab yang cocok atau tambahkan bab baru. Jangan menjelaskan fitur yang belum ada.
+
 Kalau pekerjaan terputus di tengah, tulis apa yang belum selesai dan langkah berikutnya.
 Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 
@@ -40,11 +42,11 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 ## Struktur kode
 | Lokasi | Isi |
 |---|---|
-| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`, `Pasukan` (jenis satuan, latihan, tempaan, pangkat), `Pertahanan` (pagar, gerbang, menara, berlindung), `Kerapatan` (supaya orang tidak menumpuk), `Komputer` (lawan), `Kota` (jalan, sumur, penduduk), `PotretJalan` (jaringan jalan untuk digambar)) |
+| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`, `Pasukan` (jenis satuan, latihan, tempaan, pangkat), `Pertahanan` (pagar, gerbang, menara, berlindung), `Kerapatan` (supaya orang tidak menumpuk), `Komputer` (lawan), `Kota` (jalan, sumur, penduduk), `PotretJalan` (jaringan jalan untuk digambar), `Panduan` (isi layar "Cara bermain"), `Pemandu` (petunjuk langkah demi langkah)) |
 | `inti/src/main/kotlin/id/aon/inti/jaringan/` | Multiplayer: WebSocket (`SoketWeb`), pesan server (`Pesan`), sambungan (`Sambungan`), dan pengatur giliran lockstep (`MainBersama`) |
 | `inti/src/test/` | Uji logika |
+| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `LapisTanah` dan `LukisJalan` (tanah dan jalan, dibuat di utas latar), `Gambar`, `Lukis`, `PanelPanduan` (layar "Cara bermain"), `KartuPemandu` (kartu petunjuk di dalam permainan), `Cuplikan` (gambar kecil untuk keduanya), `Bersama` dan `LayarRoom` (multiplayer: sambungan, daftar room, isi room) |
 | `server/` | Server room multiplayer (Node, tanpa pustaka); cara kerja dan pemasangannya di `server/README.md` |
-| `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `LapisTanah` dan `LukisJalan` (tanah dan jalan, dibuat di utas latar), `Gambar`, `Lukis` |
 | `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow); `satuan` di belakangnya hanya membuat pasukan dan bengkel, `pertahanan` hanya menara, pagar, benteng, gerbang, dan balai tabib. Ubah skrip lalu jalankan; jangan sunting PNG dengan tangan |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |
 | `tools/buat_suara.py` | Perakit semua suara dari rekaman berlisensi bebas (cara mengambil sumbernya ada di kepala berkas; perlu numpy dan ffmpeg), hasilnya di `app/src/main/assets/suara/` |
