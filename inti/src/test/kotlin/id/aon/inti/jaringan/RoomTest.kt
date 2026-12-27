@@ -36,12 +36,25 @@ class RoomTest {
 
     @Test fun botMengisiSisanyaLaluTingkatnyaDisamakan() {
         val awal = listOf(Kursi("sriwijaya", orang = 1), Kursi("melayu"))
-        val penuh = awal.dengan(AturanRoom.sisanyaBot(awal, Kesulitan.MUDAH))
+        val penuh = awal.dengan(AturanRoom.sisanyaBot(awal, slot = 2, acuan = "sriwijaya", tingkat = Kesulitan.MUDAH))
         assertEquals(DaftarKerajaan.semua.size, penuh.size)
         assertEquals(listOf("melayu", "sriwijaya"), penuh.yang(Izin.TERBUKA))
         val sulit = penuh.dengan(AturanRoom.tingkatSemuaBot(penuh, Kesulitan.SULIT))
         assertTrue(sulit.filter { it.bot }.all { AturanRoom.tingkat(it.tingkat) == Kesulitan.SULIT })
         assertEquals(awal.map { it.kerajaan }, sulit.dengan(AturanRoom.tanpaBot(sulit)).map { it.kerajaan })
+    }
+
+    @Test fun botMenyisakanKerajaanUntukSlotKosong() {
+        val semua = DaftarKerajaan.semua.map { Kursi(it.kode, orang = if (it.kode == "majapahit") 1 else 0) }
+        val tiga = semua.dengan(AturanRoom.sisanyaBot(semua, slot = 3, acuan = "majapahit", tingkat = Kesulitan.SULIT))
+        assertEquals(semua.size, tiga.size)
+        val terbuka = tiga.yang(Izin.TERBUKA)
+        assertEquals(3, terbuka.size)
+        assertTrue(terbuka.all { DaftarKerajaan.dari(it)?.pulau == "Jawa" })
+        // Tanpa slot kosong, semua yang tidak dimainkan orang menjadi bot; ditekan lagi tidak mengubah apa pun.
+        val penuh = tiga.dengan(AturanRoom.sisanyaBot(tiga, slot = 1, acuan = "majapahit", tingkat = Kesulitan.SULIT))
+        assertEquals(listOf("majapahit"), penuh.yang(Izin.TERBUKA))
+        assertTrue(AturanRoom.sisanyaBot(penuh, slot = 1, acuan = "majapahit", tingkat = Kesulitan.SULIT).isEmpty())
     }
 
     private fun ucapan(no: Int, dari: Int) = Ucapan(no, dari, "O$dari", false, "", "ke-$no")

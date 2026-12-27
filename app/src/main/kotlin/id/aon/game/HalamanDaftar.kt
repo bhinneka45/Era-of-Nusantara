@@ -51,7 +51,10 @@ class HalamanDaftar(
     private fun susunKartuNama() = kotak().apply {
         gravity = Gravity.CENTER_HORIZONTAL
         addView(gambarPusat(kerajaan), LayoutParams(px(110), px(96)))
-        addView(alat.teks("Siapa namamu?", 20f, Gaya.EMAS).apply { typeface = Typeface.DEFAULT_BOLD })
+        addView(alat.teks("Siapa namamu?", 20f, Gaya.EMAS).apply {
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+        })
         addView(alat.teks("Nama ini dilihat pemain lain di room dan di obrolan. Nanti bisa diubah lagi.", 13f, Gaya.REDUP).apply {
             gravity = Gravity.CENTER
             setPadding(0, px(4), 0, px(12))

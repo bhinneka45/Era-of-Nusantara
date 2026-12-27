@@ -3,7 +3,11 @@ package id.aon.game
 import android.app.Activity
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -45,10 +49,23 @@ class HalamanRoom(
     private val daftar = wadah()
     private val barisObrolan = LinearLayout(layar)
     private var kepalaKini = ""
+    private var tertata = false
     /** Tingkat untuk bot yang baru ditambahkan. */
     private var tingkat = Kesulitan.SEDANG
 
-    init { tanda.text = "◉ boleh dipilih    ● dimainkan    • tidak ikut" }
+    init {
+        // Bentuknya sama dengan titik di peta: berlubang, penuh, dan kelabu.
+        tanda.text = SpannableStringBuilder().apply {
+            for ((bentuk, warna, arti) in listOf(Triple("◉", TITIK_IKUT, "boleh dipilih"), Triple("●", TITIK_IKUT, "dimainkan"), Triple("●", TITIK_KOSONG, "tidak ikut"))) {
+                append(if (isEmpty()) "" else "     ")
+                val awal = length
+                append(bentuk, ForegroundColorSpan(warna), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(RelativeSizeSpan(1.5f), awal, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                append(" $arti")
+            }
+        }
+        tanda.setPadding(0, px(4), 0, px(6))
+    }
 
     private fun bawahJudul() = when {
         !bersama.tersambung -> "Terputus, menyambung lagi…"
@@ -63,6 +80,9 @@ class HalamanRoom(
     fun segarkan() {
         r = bersama.ruang ?: return
         aku = r.aku ?: return
+        // Yang baru masuk langsung diperlihatkan kerajaan yang masih bisa ia ambil.
+        if (!tertata && !r.akuTuan && r.kursiku == null) r.kursi.firstOrNull(::bebas)?.let { dilihat = it.kerajaan }
+        tertata = true
         if (r.bermain) {
             kepalaKini = ""
             return tampilkanBerjalan()
@@ -163,7 +183,7 @@ class HalamanRoom(
             alat.kecil(kepala, "−", 40, nyala = r.slot > maxOf(1, r.pemain.size)) { server?.aturSlot(r.slot - 1) }.contentDescription = "Kurangi slot pemain"
             alat.kecil(kepala, "+", 40, nyala = r.slot < DaftarKerajaan.MAKS_PESERTA) { server?.aturSlot(r.slot + 1) }.contentDescription = "Tambah slot pemain"
         }
-        orang.addView(kepala, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        orang.addView(kepala, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(8) })
         for (o in r.pemain) kartuPemain(o)
         for (i in 0 until minOf(r.slotKosong, SLOT_TAMPAK)) kartuSlot(if (i == SLOT_TAMPAK - 1) r.slotKosong - i else 1, pertama = i == 0)
 
@@ -246,7 +266,7 @@ class HalamanRoom(
         }
         alat.bagian("Bot", cepat)
         alat.deret(cepat, listOf("Isi sisanya dengan bot", "Tanpa bot"), ukuran = 12f) {
-            server?.ubah(if (it == 0) AturanRoom.sisanyaBot(r.kursi, tingkat) else AturanRoom.tanpaBot(r.kursi))
+            server?.ubah(if (it == 0) AturanRoom.sisanyaBot(r.kursi, r.slot, acuan, tingkat) else AturanRoom.tanpaBot(r.kursi))
         }
         val bot = r.kursi.filter { it.bot }
         if (bot.isNotEmpty()) {
@@ -298,7 +318,7 @@ class HalamanRoom(
         val catatan = listOfNotNull(
             "Kerajaan yang boleh dipilih lebih sedikit daripada pemainnya.".takeIf { kurangKerajaan },
             r.peringatan(),
-            alasan.takeIf { r.akuTuan || aku.siap },
+            alasan?.let { "$it." }.takeIf { r.akuTuan || aku.siap },
             "Pilih kerajaan di peta atau di daftar.".takeIf { !r.akuTuan && !aku.penonton && r.kursiku == null },
             "Kamu menonton. Permainannya tampil begitu dimulai.".takeIf { aku.penonton && !r.akuTuan },
         )
@@ -355,5 +375,7 @@ class HalamanRoom(
         val PEMILIK = Color.rgb(134, 100, 34)
         val BELUM = Color.rgb(84, 72, 58)
         val TERPUTUS = Color.rgb(120, 44, 34)
+        val TITIK_IKUT = Color.rgb(88, 176, 96)
+        val TITIK_KOSONG = Color.rgb(150, 146, 136)
     }
 }

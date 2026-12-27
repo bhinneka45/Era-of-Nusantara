@@ -12,7 +12,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.HorizontalScrollView
@@ -30,10 +29,11 @@ class PanelObrolan(private val layar: Activity, private val bersama: Bersama, pr
         panel.kaki.setPadding(panel.px(12), panel.px(6), panel.px(12), panel.px(12))
         val cepat = LinearLayout(layar)
         for (t in Obrolan.CEPAT) panel.kecil(cepat, t, lebar = 0) { bersama.server?.ucapkan(t) }
-        panel.kaki.addView(HorizontalScrollView(layar).apply {
+        val geser = HorizontalScrollView(layar).apply {
             isHorizontalScrollBarEnabled = false
             addView(cepat)
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        }
+        panel.kaki.addView(geser, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         val tulis = LinearLayout(layar).apply { gravity = Gravity.CENTER_VERTICAL }
         tulis.addView(isian, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         panel.kecil(tulis, "Kirim", 72, utama = true) { kirim(isian.text.toString()) }
@@ -43,11 +43,17 @@ class PanelObrolan(private val layar: Activity, private val bersama: Bersama, pr
             bersama.obrolanDibaca()
             ditutup()
         }
-        // Papan ketik menyusutkan daftarnya, bukan menutupi tempat menulis.
-        @Suppress("DEPRECATION")
-        panel.dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
         segarkan()
-        panel.tampil(lebarMaks = 520, penuh = true)
+        // Di dalam permainan jendelanya pendek dan tidak menggelapkan layar, supaya kotanya tetap terlihat.
+        val bermain = bersama.ruang?.bermain == true
+        panel.tampilUntukMengetik(lebarMaks = 520, tinggi = if (bermain) 360 else 640) { pendek ->
+            // Saat mengetik dengan HP mendatar, sisa tingginya dipakai untuk pesannya.
+            val tampak = if (pendek) View.GONE else View.VISIBLE
+            panel.judul.visibility = tampak
+            geser.visibility = tampak
+            gulirKeBawah()
+        }
+        if (bermain) panel.dialog.window?.setDimAmount(0.15f)
     }
 
     fun tutup() = panel.tutup()
@@ -73,8 +79,10 @@ class PanelObrolan(private val layar: Activity, private val bersama: Bersama, pr
             tadi = u
         }
         bersama.obrolanDibaca()
-        panel.gulir.post { panel.gulir.fullScroll(View.FOCUS_DOWN); isian.requestFocus() }
+        gulirKeBawah()
     }
+
+    private fun gulirKeBawah() = panel.gulir.post { panel.gulir.scrollTo(0, panel.isi.height) }
 
     private fun tambah(u: Ucapan, berturut: Boolean) {
         val px = panel::px

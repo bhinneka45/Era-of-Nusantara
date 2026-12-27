@@ -39,9 +39,21 @@ object AturanRoom {
         }
     }
 
-    /** Semua kerajaan yang tidak ikut dimainkan bot [tingkat]. */
-    fun sisanyaBot(kursi: List<Kursi>, tingkat: Kesulitan): List<Ubahan> =
-        DaftarKerajaan.semua.filter { p -> kursi.none { it.kerajaan == p.kode } }.map { Ubahan(it.kode, Izin.BOT, tingkat.kode) }
+    /**
+     * Semua kerajaan yang tidak dimainkan orang menjadi bot [tingkat]. Yang terbuka disisakan secukupnya
+     * untuk [slot] pemain, mendahulukan yang sepulau dengan [acuan].
+     */
+    fun sisanyaBot(kursi: List<Kursi>, slot: Int, acuan: String, tingkat: Kesulitan): List<Ubahan> {
+        val sepulau = Persiapan.sepulau(acuan).toSet() + acuan
+        val tetap = kursi.filter { !it.bot && it.orang == 0 }
+            .sortedBy { it.kerajaan !in sepulau }
+            .take(maxOf(0, slot - kursi.count { it.orang != 0 }))
+            .map { it.kerajaan }
+        return DaftarKerajaan.semua.filter { p ->
+            val k = kursi.firstOrNull { it.kerajaan == p.kode }
+            k == null || !k.bot && k.orang == 0 && p.kode !in tetap
+        }.map { Ubahan(it.kode, Izin.BOT, tingkat.kode) }
+    }
 
     fun tanpaBot(kursi: List<Kursi>): List<Ubahan> = kursi.filter { it.bot }.map { Ubahan(it.kerajaan, Izin.TUTUP) }
 

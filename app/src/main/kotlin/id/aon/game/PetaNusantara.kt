@@ -114,7 +114,7 @@ class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
             }
             val kiri = (tengah - setengah).coerceIn(kotak.left, maxOf(kotak.left, kotak.right - 2 * setengah))
             label.set(kiri, atas, kiri + 2 * setengah, atas + tinggi)
-            if (label.bottom > kotak.bottom + 6 * dp || terpakai.any { RectF.intersects(it, label) }) continue
+            if (label.bottom > kotak.bottom + 3 * dp || terpakai.any { RectF.intersects(it, label) }) continue
             terpakai.add(RectF(label))
             lukis.cat.color = Color.argb(if (dipilih) 235 else 170, 30, 22, 16)
             c.drawRoundRect(label, 5 * dp, 5 * dp, lukis.cat)
