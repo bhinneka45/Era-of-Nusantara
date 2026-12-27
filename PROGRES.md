@@ -2,6 +2,10 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: kelancaran gambar tiap bingkai (pemilik 2026-12-27 16:59, sisa kuota 8%)
+`session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. Bila terhenti, sesi lain boleh meneruskan: kurangi daftar baru per bingkai dan `insan.indexOf` di `GambarDunia.kt`.
+- [ ] Kurangi alokasi per bingkai
+
 ## Selesai, menunggu dicoba: laporan pemain (pemilik 2026-12-27 16:36)
 `session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. Sesi lain jangan mengerjakan ini.
 - [x] 1. Sandbox: alun-alun Melayu harus di wilayah Melayu
