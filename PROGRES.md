@@ -2,6 +2,14 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: laporan pemain (pemilik 2026-12-27 16:36)
+`session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. Sesi lain jangan mengerjakan ini.
+- [ ] 1. Sandbox: alun-alun Melayu harus di wilayah Melayu
+- [ ] 2. Warga/pegawai musuh tidak menyeberang ke wilayah pemain untuk menyalakan obor; tidak menyalakan obor siang hari
+- [ ] 3. Warga baru (anak yang dewasa) darahnya penuh
+- [ ] 4. Penganggur tidak mampir ke pasar
+- Susulan sesudah 1-4: [ ] bersihkan sumur tanpa sapu · [ ] obor di tangan bergagang · [ ] obor tidak menembus pohon
+
 ## Selesai: pasar, penganggur, jarak bangunan, pindah (pemilik 2026-12-27 11:28)
 `session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. Menunggu dicoba di HP.
 - [x] 1. Pasar: 2 pedagang lelaki dan 2 perempuan, sprite terpisah dari lapak (`penjual_*`), lebih sibuk bila ada pembeli
