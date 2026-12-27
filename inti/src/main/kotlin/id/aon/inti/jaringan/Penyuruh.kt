@@ -33,7 +33,11 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
     fun jalan(x: Int, y: Int) = suruh(Perintah.Jenis.JALAN, terpilih, x, y)
     fun serang(w: Warga) = if (w.pihak == p.sudut || w.tidur) 0 else suruh(Perintah.Jenis.SERANG_UNIT, terpilih, w.id)
     fun serang(b: Bangunan) = if (b.pihak == p.sudut || b.runtuh) 0 else suruh(Perintah.Jenis.SERANG_GEDUNG, terpilih, b.id)
-    fun kumpulkan(x: Int, y: Int) = if (p.peta.sumberDi(x, y) == null) 0 else suruh(Perintah.Jenis.KUMPULKAN, wargaTerpilih, x, y)
+    fun kumpulkan(x: Int, y: Int) = when {
+        p.peta.ikanDi(x, y) -> suruh(Perintah.Jenis.KUMPULKAN, terpilih.filter { it.jenis == JenisUnit.PERAHU }, x, y)
+        p.peta.sumberDi(x, y) == null -> 0
+        else -> suruh(Perintah.Jenis.KUMPULKAN, wargaTerpilih, x, y)
+    }
     fun bersihkan(x: Int, y: Int) = if (p.peta.tunasDi(x, y) == null) 0 else suruh(Perintah.Jenis.BERSIHKAN, wargaTerpilih, x, y)
     fun garap(b: Bangunan) =
         if (!milikku(b) || !b.selesai || b.jenis.panen <= 0f) 0 else suruh(Perintah.Jenis.GARAP, wargaTerpilih, b.id)
@@ -52,10 +56,19 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
 
     fun isiMenara(b: Bangunan): Int {
         if (!milikku(b) || b.jenis != JenisBangunan.MENARA || !b.selesai) return 0
-        val regu = terpilih.filter { it.jenis != JenisUnit.GAJAH }
+        val regu = terpilih.filter { it.jenis != JenisUnit.GAJAH && !it.jenis.laut }
         val muat = maxOf(0, b.jenis.tampung - b.penghuni)
         return if (muat == 0) 0 else suruh(Perintah.Jenis.ISI_MENARA, regu, b.id, perkiraan = minOf(regu.size, muat))
     }
+
+    /** Yang darat dari unit terpilih naik ke [kapal]; keduanya bertemu di pantai terdekat. */
+    fun naikKapal(kapal: Warga): Int {
+        if (kapal.pihak != p.sudut || kapal.jenis.muat == 0) return 0
+        val regu = terpilih.filter { !it.jenis.laut }
+        return if (kapal.isiKapal >= kapal.jenis.muat) 0 else suruh(Perintah.Jenis.NAIK_KAPAL, regu, kapal.id)
+    }
+
+    fun turunkanPenumpang() = suruh(Perintah.Jenis.TURUN_KAPAL, terpilih.filter { it.penumpang.isNotEmpty() })
 
     fun kosongkanMenara(b: Bangunan) = milikku(b) && suruh(Perintah.Jenis.KOSONGKAN_MENARA, b.id)
     fun gerbang(b: Bangunan) = p.alasanTidakBisaGerbang(b) == null && suruh(Perintah.Jenis.GERBANG, b.id)

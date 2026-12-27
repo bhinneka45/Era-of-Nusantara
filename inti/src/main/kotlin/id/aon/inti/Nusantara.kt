@@ -279,6 +279,7 @@ object Nusantara {
         for (b in benda) for (dy in -1..1) for (dx in -1..1) petak[(b.y + dy) * LEBAR + b.x + dx] = Medan.DATARAN
         val endapan = HashMap(TataKota.endapan(petak, LEBAR, TINGGI, KERAJAAN) { x, y -> dekatGunung[y * LEBAR + x] })
         for (k in KERAJAAN) cukupkan(petak, endapan, k)
+        tebarIkan(petak, nomor, endapan)
         return Peta(LEBAR, TINGGI, petak, KERAJAAN, benda, endapan)
     }
 
@@ -322,6 +323,44 @@ object Nusantara {
                 endapan[y * LEBAR + x] = jenis
                 kurang--
             }
+        }
+    }
+
+    /**
+     * Gerombolan ikan di laut dangkal: tidak menempel ke pantai, supaya hanya bisa diambil perahu,
+     * dan setiap kota mendapat beberapa gerombolan yang tidak jauh.
+     */
+    private fun tebarIkan(petak: Array<Medan>, darat: IntArray, endapan: MutableMap<Int, Sumber>) {
+        fun laut(x: Int, y: Int) = x in 0 until LEBAR && y in 0 until TINGGI && petak[y * LEBAR + x] == Medan.LAUT && darat[y * LEBAR + x] < 0
+        fun lapang(x: Int, y: Int) = (-3..3).all { dy -> (-3..3).all { dx -> laut(x + dx, y + dy) } }
+        val pusat = ArrayList<Pair<Int, Int>>()
+        fun tebar(x: Int, y: Int) {
+            pusat.add(x to y)
+            for (dy in -1..1) for (dx in -1..1) {
+                if (dx == 0 && dy == 0 || Peta.acak(x + dx, y + dy) % 100 < 45) endapan[(y + dy) * LEBAR + x + dx] = Sumber.MAKANAN
+            }
+        }
+        fun jauh(x: Int, y: Int) = pusat.minOfOrNull { hypot((it.first - x).toFloat(), (it.second - y).toFloat()) } ?: Float.MAX_VALUE
+        // Dekat kota lebih dulu, lalu sepanjang pesisir lain.
+        for (k in KERAJAAN) {
+            val x0 = k.x.toInt()
+            val y0 = k.y.toInt()
+            val calon = (-JARI_IKAN..JARI_IKAN).flatMap { dy -> (-JARI_IKAN..JARI_IKAN).map { dx -> x0 + dx to y0 + dy } }
+                .filter { (x, y) -> hypot((x - x0).toFloat(), (y - y0).toFloat()) <= JARI_IKAN && lapang(x, y) }
+                .sortedBy { (x, y) -> hypot((x - x0).toFloat(), (y - y0).toFloat()) + Peta.acak(x + 11, y + 5) % 100 * 0.06f }
+            var banyak = 0
+            for ((x, y) in calon) {
+                if (banyak >= IKAN_KOTA) break
+                if (jauh(x, y) < 6f) continue
+                tebar(x, y)
+                banyak++
+            }
+        }
+        for (b in 0 until TINGGI / PETAK_IKAN) for (a in 0 until LEBAR / PETAK_IKAN) {
+            val x = a * PETAK_IKAN + Peta.acak(a, b + 40) % PETAK_IKAN
+            val y = b * PETAK_IKAN + Peta.acak(a + 40, b) % PETAK_IKAN
+            val pesisir = lapang(x, y) && (-9..9 step 3).any { dy -> (-9..9 step 3).any { dx -> x + dx in 0 until LEBAR && y + dy in 0 until TINGGI && darat[(y + dy) * LEBAR + x + dx] >= 0 } }
+            if (pesisir && jauh(x, y) >= 9f) tebar(x, y)
         }
     }
 
@@ -383,6 +422,10 @@ object Nusantara {
     /** Di sekitar tiap kota ada paling sedikit sekian petak emas dan sekian petak batu. */
     private const val CUKUP = 14
     private const val CUKUP_KAYU = 110
+    /** Tiap kota mendapat sekian gerombolan ikan sejauh paling banyak [JARI_IKAN]; di tempat lain satu tiap kotak [PETAK_IKAN]. */
+    private const val IKAN_KOTA = 4
+    private const val JARI_IKAN = 30
+    private const val PETAK_IKAN = 14
     private const val JARI_CUKUP = 18
     private const val PANJANG_RUAS = 4.5f
     private const val LEKUK = 1.6f

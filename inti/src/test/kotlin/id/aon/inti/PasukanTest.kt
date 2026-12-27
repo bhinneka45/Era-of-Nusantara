@@ -85,7 +85,7 @@ class PasukanTest {
     }
 
     @Test fun tiapUnitPunyaLajuDanSeranganSendiri() {
-        val semua = JenisUnit.values()
+        val semua = JenisUnit.values().filter { !it.laut }
         assertEquals(semua.size, semua.map { it.laju }.toSet().size, "ada laju yang sama")
         assertEquals(semua.size, semua.map { it.jeda }.toSet().size, "ada kecepatan serang yang sama")
         // Penangkal harus bisa mengejar mangsanya, atau menembaknya dari jauh.

@@ -4,7 +4,7 @@ import kotlin.math.abs
 
 /**
  * Ruang gerak orang: yang berhenti tidak berdiri di titik yang sama. Yang sedang berjalan boleh
- * berpapasan. Gajah perlu ruang lebih lapang.
+ * berpapasan. Gajah dan kapal besar perlu ruang lebih lapang.
  */
 internal class Kerapatan(private val peta: Peta) {
     // Larik bertanda nomor pencatatan, supaya tidak perlu dikosongkan tiap kali dipakai.
@@ -26,18 +26,26 @@ internal class Kerapatan(private val peta: Peta) {
     fun pakai(t: Int, jenis: JenisUnit) {
         untukOrang[t] = catatan
         untukGajah[t] = catatan
-        if (jenis != JenisUnit.GAJAH) return
+        if (!jenis.besar) return
         val x = t % peta.lebar
+        if (jenis.laut) {
+            // Kapal juga tidak bersebelahan serong.
+            for (dy in -1..1) for (dx in -1..1) {
+                val p = t + dy * peta.lebar + dx
+                if (x + dx in 0 until peta.lebar && p in untukGajah.indices) untukGajah[p] = catatan
+            }
+            return
+        }
         if (x > 0) untukGajah[t - 1] = catatan
         if (x < peta.lebar - 1) untukGajah[t + 1] = catatan
         if (t >= peta.lebar) untukGajah[t - peta.lebar] = catatan
         if (t + peta.lebar < untukGajah.size) untukGajah[t + peta.lebar] = catatan
     }
 
-    fun lapang(t: Int, jenis: JenisUnit) = (if (jenis == JenisUnit.GAJAH) untukGajah else untukOrang)[t] != catatan
+    fun lapang(t: Int, jenis: JenisUnit) = (if (jenis.besar) untukGajah else untukOrang)[t] != catatan
 
     /** Bagikan petak di sekitar (x, y) kepada [regu] tanpa ada yang menumpuk, terdekat dulu. */
-    fun bagikan(regu: List<Warga>, pencari: Jalur, x: Int, y: Int, nomor: Int): List<Pair<Warga, Int>> {
+    fun bagikan(regu: List<Warga>, pencari: Pencari, x: Int, y: Int, nomor: Int): List<Pair<Warga, Int>> {
         val sisa = regu.toMutableList()
         val hasil = ArrayList<Pair<Warga, Int>>()
         pencari.tujuanSekitar(x, y, nomor, regu.size) { t ->
@@ -71,8 +79,8 @@ internal class Kerapatan(private val peta: Peta) {
         val dekat = ArrayList<Int>()
         for (i in diam.indices) {
             val a = diam[i]
-            // Hanya sesama gajah yang bisa terlalu rapat dari dua petak jauhnya.
-            val r = if (a.jenis == JenisUnit.GAJAH) 2 else 1
+            // Hanya sesama gajah atau kapal yang bisa terlalu rapat dari dua petak jauhnya.
+            val r = if (a.jenis.besar) 2 else 1
             val t = petakAkhir(a)
             val x = t % peta.lebar
             val y = t / peta.lebar
@@ -94,6 +102,8 @@ internal class Kerapatan(private val peta: Peta) {
     fun terlaluRapat(x: Float, y: Float, jenis: JenisUnit, b: Warga) = hypot(x - b.x, y - b.y) < jarak(jenis, b.jenis)
 
     private fun jarak(a: JenisUnit, b: JenisUnit) = when {
+        a.laut != b.laut -> 0f
+        a.laut -> if (a.besar && b.besar) JARAK_KAPAL else JARAK_PERAHU
         a == JenisUnit.GAJAH && b == JenisUnit.GAJAH -> JARAK_GAJAH
         a == JenisUnit.GAJAH || b == JenisUnit.GAJAH -> JARAK_ORANG_GAJAH
         else -> JARAK_ORANG
@@ -114,8 +124,11 @@ internal class Kerapatan(private val peta: Peta) {
         const val JARAK_ORANG = 0.7f
         const val JARAK_ORANG_GAJAH = 0.95f
         const val JARAK_GAJAH = 1.35f
+        const val JARAK_KAPAL = 1.7f
+        const val JARAK_PERAHU = 1.1f
         /** Sedekat ini dianggap menumpuk: yang datang belakangan mencari tempat lain untuk berhenti. */
         const val JARAK_TUMPUK = 0.4f
+        const val JARAK_TUMPUK_KAPAL = 1f
         /** Petak per detik saat yang sedang bekerja atau bertarung bergeser memberi ruang. */
         const val LAJU_GESER = 0.9f
     }
