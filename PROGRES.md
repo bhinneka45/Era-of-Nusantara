@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Menunggu digabung (PR #11): tahap 21, unit khas tiap kerajaan (permintaan pemilik 2026-12-27 17:50)
+## Di `main` (PR #11), menunggu dicoba pemilik: tahap 21, unit khas tiap kerajaan (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-5zhizx`, dimulai lagi dari `main` sesudah kapal (PR #9) dan menu Main bersama (PR #10) masuk; PR #11. Menyentuh `inti/` (`Khas.kt` baru; `Pasukan`, `Kelebihan`, `Permainan`, `Komputer`, `Armada`, `Keadaan`, `Panduan`), skrip gambar `tools/gambar_khas.py`, dan layar yang menampilkan satuan (`Postur.kt` baru). Tidak menyentuh `server/` dan layar room.
 
 Rancangan (improvisasi Claude atas izin pemilik, boleh diubah):
@@ -660,6 +660,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): PR #11 (satuan khas tiap kerajaan) digabung ke `main` atas permintaan pemilik (2026-12-27 19:53). Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Tahap 21, satuan khas tiap kerajaan. Kemampuannya di `Khas.kt` (satu objek tiap satuan, dibaca `Permainan` saat menyerang, terluka, dan berjalan); satuannya di belakang `JenisUnit` dan `Latihan`, dan `JenisUnit.golongan` menentukan untung-rugi, kelebihan kerajaan, kerapatan, serta cara komputer memakainya. `Permainan.latihan(b)` mengembalikan yang boleh dilatih pemilik bangunan itu, jadi jangan memakai `Bangunan.latihan` untuk tombol. `Keadaan.VERSI` menjadi 11; simpanan versi 8 sampai 10 tetap bisa dibuka. Diadu dengan biaya sama: tiap satuan khas mengalahkan golongannya sendiri, dan penangkal golongannya tetap menang kecuali terhadap tubarani dan penunggang jara, yang memang dibuat untuk itu. Komputer Sulit dengan 21 kerajaan melatih satuan khasnya sejak menit 8-14 (kora-kora sekitar menit 20); yang ditemukan dan diperbaiki: komputer menimbun makanan sampai kehabisan kayu, kini petaninya dialihkan. Gambarnya dari `tools/gambar_khas.py`, langsung berwarna kerajaannya, WebP mutu 80 (15 MB). 321 uji `inti` lulus. Tampilan diperiksa di aplikasi asli lewat Robolectric. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): PR #10 (menu Main bersama dan chat, berisi juga kapal dari PR #9) digabung ke `main` atas permintaan pemilik, rilis `uji` build 243. Gabungannya dicoba di emulator: dermaga, jung, dan naik kapal berjalan bersama chat, melawan pemain JVM, tanpa selisih. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Cabang kapal (PR #9) digabung ke cabang main bersama (PR #10) atas pilihan pemilik, supaya keduanya terbit dalam satu build. Bentroknya hanya di berkas catatan; 293 uji `inti` lulus sesudah disatukan. Modul server versi 2 sudah terpasang di Altare dan tidak berubah karena kapal.
