@@ -131,7 +131,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Untuk sementara **tidak** ingin mode kampanye/story | Dicatat; tahap kisah di `RANCANGAN.md` ditunda |
 | 2026-12-27 | Area permainan diperluas menjadi seluruh pulau Nusantara, lebih besar dari 180x180, supaya semua kerajaan muat membangun kotanya masing-masing (mengganti keputusan 2026-12-22 "jangan main di satu peta Nusantara penuh") | Di `main` (PR #5, tahap 19, build 231), menunggu dicoba di HP |
 | 2026-12-27 | Kerajaan lain di Nusantara ditambahkan lengkap sesuai sejarah, di pulau dan bagian yang benar; tahap awal minimal satu kerajaan di setiap pulau sedang dan besar | Di `main` (PR #5, tahap 19, build 231), menunggu dicoba di HP: 21 kerajaan |
-| 2026-12-27 | Pemain memilih kerajaan mana yang dimainkan; tiap kerajaan punya kelebihan khas dan unit khas | Memilih kerajaan dan kelebihannya di `main` (PR #5), menunggu dicoba; unit khas di tahap 21 |
+| 2026-12-27 | Pemain memilih kerajaan mana yang dimainkan; tiap kerajaan punya kelebihan khas dan unit khas | Memilih kerajaan dan kelebihannya di `main` (PR #5), menunggu dicoba; unit khas dikerjakan di tahap 21, daftarnya di `RANCANGAN.md` |
 | 2026-12-27 | Sebelum mulai: pilih singleplayer (melawan bot) atau multiplayer, kerajaan mana saja yang ikut, kerajaan sendiri, dan tingkat bot | Di `main` (PR #5), menunggu dicoba; isi multiplayer dikerjakan cabang `claude/project-thread-x0rmj8` |
 | 2026-12-27 | Ada unit darat dan unit laut: kapal angkut dan kapal perang, bukan kapal modern | Dikerjakan di tahap 20, cabang `claude/project-thread-5zhizx` |
 | 2026-12-27 | Panduan cara main, cara menang dan kalah untuk pemain awam | Dikerjakan di cabang `claude/project-thread-2qvt0a` |
@@ -139,6 +139,6 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Di layar room: daftar pemain dan penonton yang hadir, keterangan pemilik room, tombol untuk mengisi slot pemain atau penonton; pemilik menentukan kerajaan yang boleh dipilih pemain, kerajaan yang dimainkan bot, dan tingkat botnya; pemain lain memilih kerajaannya sendiri | Dikerjakan di cabang `claude/project-thread-x0rmj8` |
 | 2026-12-27 | Chat di room sebelum bermain dan di dalam permainan | Dikerjakan di cabang `claude/project-thread-x0rmj8` |
 | 2026-12-27 | Claude dipersilakan berimprovisasi dan berkreasi | Berlaku terus |
-| 2026-12-27 | Lanjut ke kapal angkut dan kapal perang; ide lain untuk macam-macam unit dan unit khas dipersilakan | Kapal di tahap 20 (cabang `claude/project-thread-5zhizx`), lalu unit khas di tahap 21 |
+| 2026-12-27 | Lanjut ke kapal angkut dan kapal perang; ide lain untuk macam-macam unit dan unit khas dipersilakan | Kapal di `main` (PR #9 lewat PR #10), menunggu dicoba; unit khas tiap kerajaan sedang dikerjakan di tahap 21 |
 | 2026-12-27 | Kawasan bangun bertambah di sekitar bangunan yang sudah berdiri, tidak lagi hanya bergantung pada jarak tetap dari bangunan utama | Di `main` (PR #8, digabung atas permintaan pemilik 2026-12-27 18:47), menunggu dicoba |
 | 2026-12-27 | Stats semua unit disesuaikan, terutama gajah perang: dua kali serang saja kebanyakan bangunan sudah hancur | Di `main` (PR #8, digabung atas permintaan pemilik 2026-12-27 18:47), menunggu dicoba |

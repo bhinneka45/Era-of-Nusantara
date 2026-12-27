@@ -16,6 +16,8 @@ internal class Armada(private val permainan: Permainan, private val s: Pihak) {
 
     private val dermaga get() = s.gedung.firstOrNull { it.jenis.pesisir && it.selesai && !it.runtuh }
     private fun kapal(jenis: JenisUnit) = s.unit.filter { it.jenis == jenis && it.nyawa > 0 }
+    /** Kapal perang cepatnya: yang khas kerajaannya bila ada. */
+    private val gesit = Latihan.khas(s.kerajaan.kode)?.takeIf { it.unit.golongan == JenisUnit.LANCARAN } ?: Latihan.LANCARAN
     private val perang get() = s.unit.filter { it.jenis.laut && it.tempur && it.nyawa > 0 }
     private val pulauSendiri get() = pulau(s)
 
@@ -42,6 +44,9 @@ internal class Armada(private val permainan: Permainan, private val s: Pihak) {
     fun menungguJung(lawan: Pihak?) = seberang(lawan) && permainan.waktu >= tingkat.seranganPertama * SAAT_DERMAGA &&
         s.unit.none { it.jenis == JenisUnit.JUNG && it.nyawa > 0 } && dermaga?.daftarLatih?.contains(Latihan.JUNG) != true
 
+    /** Lawannya di seberang, tetapi belum ada satu pun kapal perang yang mengawal ke sana. */
+    fun tanpaPengawal(lawan: Pihak?) = seberang(lawan) && s.zaman >= gesit.zaman && tingkat.kapalPerang > 0 && dermaga != null && perang.isEmpty()
+
     private fun jungPerlu(gelombang: Int) = ((gelombang + JenisUnit.JUNG.muat - 1) / JenisUnit.JUNG.muat).coerceIn(1, JUNG_MAKS)
 
     /** Kapal berikutnya yang perlu dilatih; null bila sudah cukup. [gelombang] = banyaknya prajurit yang akan dikirim. */
@@ -63,7 +68,7 @@ internal class Armada(private val permainan: Permainan, private val s: Pihak) {
             ada(Latihan.PERAHU) < minOf(1, tingkat.perahu) -> Latihan.PERAHU
             ada(Latihan.JUNG) < jung -> Latihan.JUNG
             ada(Latihan.PERAHU) < tingkat.perahu -> Latihan.PERAHU
-            s.zaman >= Latihan.LANCARAN.zaman && ada(Latihan.LANCARAN) < pengawal -> Latihan.LANCARAN
+            s.zaman >= gesit.zaman && ada(gesit) < pengawal -> gesit
             ada(Latihan.JUNG_PERANG) < berat -> Latihan.JUNG_PERANG
             else -> null
         }
@@ -79,8 +84,8 @@ internal class Armada(private val permainan: Permainan, private val s: Pihak) {
         val l = perluKapal(lawan, gelombang) ?: return false
         if (hanyaKayu && l.biaya.any { it.first != Sumber.KAYU }) return false
         if (permainan.latih(b, l)) return false
-        // Jung ditunggu, sebab tanpanya pasukan yang sudah siap tidak bisa berangkat.
-        return l == Latihan.JUNG && s.unit.count { it.tempur && !it.jenis.laut } >= gelombang && s.terisi + l.unit.tempat <= s.kapasitas
+        // Jung ditunggu, sebab tanpanya pasukan yang sudah siap tidak bisa berangkat; begitu pula pengawal pertamanya.
+        return (l == Latihan.JUNG || l == gesit && tanpaPengawal(lawan)) && s.unit.count { it.tempur && !it.jenis.laut } >= gelombang && s.terisi + l.unit.tempat <= s.kapasitas
     }
 
     /** Pasukan yang tertinggal di pulau yang bukan pulaunya dan bukan pulau kerajaan yang sedang diserang. */

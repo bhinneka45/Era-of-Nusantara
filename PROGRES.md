@@ -2,6 +2,22 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: tahap 21, unit khas tiap kerajaan (permintaan pemilik 2026-12-27 17:50)
+**Cabang:** `claude/project-thread-5zhizx`, dimulai lagi dari `main` sesudah kapal (PR #9) dan menu Main bersama (PR #10) masuk; PR baru dibuka sesudah selesai. Menyentuh `inti/` (`Khas.kt` baru; `Pasukan`, `Kelebihan`, `Permainan`, `Komputer`, `Armada`, `Keadaan`, `Panduan`), skrip gambar `tools/gambar_khas.py`, dan layar yang menampilkan satuan. Tidak menyentuh `server/` dan layar room.
+
+Rancangan (improvisasi Claude atas izin pemilik, boleh diubah):
+- Tiap kerajaan punya **satu** satuan khas, dilatih di barak (atau dermaga) sejak zaman Kedatuan. Yang lain tetap sama untuk semua, jadi pemain lama tidak perlu belajar ulang.
+- Tiap satuan khas punya **golongan** (prajurit, pemanah, pendekar, gajah, atau lancaran). Untung-rugi melawan satuan lain dan kelebihan kerajaan mengikuti golongannya, jadi penangkalnya mudah ditebak.
+- Tiap satuan khas punya **satu kemampuan** yang tidak dimiliki yang lain; angkanya sedikit lebih baik dan harganya sekitar seperempat sampai separuh lebih mahal daripada golongannya.
+- Daftar lengkap, dasar sejarahnya, dan mana yang rekaan ada di `RANCANGAN.md`, tahap 21.
+- [x] 21a `inti/`: 21 satuan, golongan, kemampuan, latihan menurut kerajaan, simpanan, beserta ujinya
+- [x] 21b Komputer melatih dan memakainya
+- [ ] 21c Gambar tiap satuan khas
+- [ ] 21d `app/`: barak, dermaga, layar memilih kerajaan, tanda racun dan tertahan
+- [ ] 21e Panduan, README, situs, catatan rilis
+- [ ] 21f Keseimbangan disimulasikan; diperiksa portrait dan landscape; APK dirakit di PR
+- [ ] Dicoba di HP
+
 ## Sedang dikerjakan: tahap 20, kapal angkut dan kapal perang (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-5zhizx`. Kawasan bangun dan stats unit darat dikerjakan di cabang lain; layar room dan chat di `claude/project-thread-x0rmj8`. Cabang ini menyentuh `inti/` (berkas baru `Perairan`, `Pelayaran`, `Armada`; sambungannya di `Permainan`, `Pasukan`, `Komputer`, `Keadaan`, `Peta`, `Nusantara`), perintah baru di `Perintah`/`Penyuruh`, tampilan permainan, dan skrip gambar.
 
@@ -23,7 +39,7 @@ Rancangan:
 
 Yang perlu dilihat saat dicoba di HP: letak dermaga (mudah dipasang atau tidak), menaikkan dan menurunkan pasukan, keseimbangan lancaran dan jung perang, volume cetbang, dan kelancaran saat banyak kapal tampak.
 
-Sesudah ini berhenti dan minta konfirmasi sebelum tahap 21 (unit khas tiap kerajaan).
+Tahap 21 (unit khas) sudah termasuk permintaan pemilik 2026-12-27 17:50, jadi langsung dilanjutkan di cabang terpisah.
 
 ## Sedang dikerjakan: menu Main bersama dan chat (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-x0rmj8`. Kawasan bangun dan stats unit dikerjakan di cabang lain, begitu juga kapal dan unit baru; cabang ini hanya menyentuh `server/`, `inti/.../jaringan/`, layar room, layar sebelum bermain (bagian yang dipakai bersama dipisah ke berkas sendiri), dan tombol chat di permainan.

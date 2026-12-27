@@ -1,6 +1,7 @@
 package id.aon.inti
 
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
@@ -63,6 +64,10 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
      */
     val isi get() = when (this) { KEBUN -> 200; SAWAH -> 350; PETERNAKAN -> 750; KANDANG_AYAM -> 300; KANDANG_DOMBA -> 540; else -> 0 }
     val lamaIsiUlang get() = when (this) { KEBUN -> 20f; SAWAH -> 25f; PETERNAKAN -> 30f; KANDANG_AYAM -> 20f; KANDANG_DOMBA -> 25f; else -> 0f }
+    /** Satu baris tiap satuan yang dilatih di sini; yang khas satu kerajaan tidak ikut. */
+    private val satuan get() = Latihan.values().filter { it.tempat == this && it.unit.khas == null }.map { l ->
+        "${l.nama.replaceFirstChar(Char::uppercase)}: ${l.unit.keunggulan}" + if (l.zaman == Zaman.WANUA) "" else " (${l.zaman.nama})"
+    }
     /** Baris keterangan untuk pemain: biaya, lama mendirikan, dan hasilnya. */
     val keterangan: List<String>
         get() {
@@ -83,15 +88,9 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                 )
                 LUMBUNG -> listOf("Tempat warga mengantar kayu, makanan, emas, batu")
                 BARAK -> listOf("Melatih pasukan; satuan baru terbuka saat naik zaman") +
-                    Latihan.values().filter { it.tempat == this }.map { l ->
-                        "${l.nama.replaceFirstChar(Char::uppercase)}: ${l.unit.keunggulan}" +
-                            if (l.zaman == Zaman.WANUA) "" else " (${l.zaman.nama})"
-                    }
+                    satuan
                 DERMAGA -> listOf("Di air, di tepi pantai kota. Tempat mengantar ikan dan memperbaiki kapal") +
-                    Latihan.values().filter { it.tempat == this }.map { l ->
-                        "${l.nama.replaceFirstChar(Char::uppercase)}: ${l.unit.keunggulan}" +
-                            if (l.zaman == Zaman.WANUA) "" else " (${l.zaman.nama})"
-                    }
+                    satuan
                 BENGKEL -> listOf("Pandai besi: menempa untuk seluruh kerajaan, dua tingkat") +
                     Ilmu.values().map { "${it.nama}: ${it.manfaat} tiap tingkat" }
                 MENARA -> listOf(
@@ -171,7 +170,8 @@ class Bangunan(
     /** Waktu sejak menara terakhir memanah. */
     internal var lamaTembak = 0f
     /** Satuan yang bisa dilatih di sini, termasuk yang zamannya belum tiba. */
-    val latihan get() = Latihan.values().filter { it.tempat == jenis }
+    /** Yang bisa dilatih di sini oleh semua kerajaan; lihat juga [Permainan.latihan]. */
+    val latihan get() = Latihan.values().filter { it.tempat == jenis && it.unit.khas == null }
 }
 
 /** Zaman diteliti di candi; tiap naik, warga bekerja lebih cepat dan unit lebih kuat. */
@@ -263,7 +263,8 @@ class Warga(
     val daya get() = if (pegawai && !tukang) 6 + 2 * tingkat
     else ((jenis.daya + jenis.dayaZaman * tingkat) * (1f + pangkat.bonus) * sifat.daya(jenis)).roundToInt()
     /** Detik antara dua serangan. */
-    val jedaSerang get() = if (pegawai && !tukang) JEDA_PEGAWAI else jenis.jeda
+    val jedaSerang get() = if (pegawai && !tukang) JEDA_PEGAWAI else if (tabuh == 0) jenis.jeda
+    else jenis.jeda / (1f + jenis.khas!!.giat * tabuh / Khas.TABUH_PENUH)
     /** Pengali kecepatan berjalan. */
     val laju get() = if (pegawai && !tukang) LAJU_PEGAWAI else jenis.laju * sifat.laju(jenis)
     var nyawa = nyawaPenuh
@@ -271,6 +272,20 @@ class Warga(
     /** Sisa waktu kedip sesudah terkena pukulan, untuk tampilan. */
     var kena = 0f
         internal set
+    /** Sisa detik terkena damak beracun, luka tiap detiknya, dan siapa yang menyumpitnya. */
+    var racun = 0f
+        internal set
+    internal var dayaRacun = 0
+    internal var racunDari: Warga? = null
+    /** Sisa detik tertahan tali tempuling. */
+    var tertahan = 0f
+        internal set
+    /** Jarak yang sudah ditempuhnya sejak terakhir berhenti atau menyerang, untuk [Khas.terjang]. */
+    internal var lari = 0f
+    /** Banyak serangan beruntun, untuk [Khas.giat]. */
+    internal var tabuh = 0
+    /** Banyak pukulan jarak dekat yang sudah datang, untuk [Khas.tangkis]. */
+    internal var tangkisan = 0
     /** Unit lawan yang sedang diserang; didahulukan daripada [incaranGedung]. */
     var incaran: Warga? = null
         internal set
@@ -291,7 +306,7 @@ class Warga(
      */
     val faseSerang: Float get() {
         val gerak = minOf(jedaSerang, GERAK_TERLAMA)
-        val siap = if (jenis == JenisUnit.GAJAH) 0.15f else 0.5f
+        val siap = if (jenis.golongan == JenisUnit.GAJAH) 0.15f else 0.5f
         val sisa = jedaSerang - lamaSerang
         return when {
             lamaSerang < gerak * siap -> lamaSerang / gerak
@@ -413,6 +428,8 @@ class Warga(
 /** Satu kubu: unit, bangunan, dan persediaannya. Bangunan pusatnya selalu yang pertama. */
 internal class Pihak(val nomor: Int, val kerajaan: Kerajaan, var kendali: Kendali, var kesulitan: Kesulitan) {
     val profil = DaftarKerajaan.dari(kerajaan.kode)
+    /** Satuan yang hanya dimiliki kerajaan ini. */
+    val satuanKhas = JenisUnit.khas(kerajaan.kode)
     val kelebihan = profil?.kelebihan ?: Kelebihan.BIASA
     val manusia get() = kendali == Kendali.MANUSIA
     /** Yang memutuskan bila [kendali] = KOMPUTER. */
@@ -1062,7 +1079,7 @@ class Permainan(
     internal fun suruhIsi(calon: List<Warga>, b: Bangunan): Int {
         if (b.jenis != JenisBangunan.MENARA || !b.selesai || b.runtuh) return 0
         val muat = b.jenis.tampung - b.orangDalam.size - pihak[b.pihak].unit.count { it.masukKe === b }
-        val regu = calon.filter { it.pihak == b.pihak && it.jenis != JenisUnit.GAJAH && !it.jenis.laut && it.diKapal == null && it.didalam !== b }
+        val regu = calon.filter { it.pihak == b.pihak && it.jenis.muatMenara && it.diKapal == null && it.didalam !== b }
             .sortedBy { hypot(it.x - b.x, it.y - b.y) }.sortedByDescending { it.jenis.jarakJauh }.take(maxOf(0, muat))
         for (w in regu) {
             w.berhenti()
@@ -1493,10 +1510,14 @@ class Permainan(
         return regu.size
     }
 
+    /** Semua yang bisa dilatih di [b]; satuan khas kerajaannya paling belakang. */
+    fun latihan(b: Bangunan): List<Latihan> =
+        b.latihan + listOfNotNull(Latihan.khas(pihak[b.pihak].kerajaan.kode)?.takeIf { it.tempat == b.jenis })
+
     /** null bila [b] bisa melatih satu lagi [l]; selain itu alasannya. */
     fun alasanTidakBisaLatih(b: Bangunan, l: Latihan? = b.latihan.firstOrNull()): String? {
-        if (l == null || l.tempat != b.jenis) return "Tidak bisa melatih di sini"
         val s = pihak[b.pihak]
+        if (l == null || l.tempat != b.jenis || !l.milik(s.kerajaan.kode)) return "Tidak bisa melatih di sini"
         return when {
             !b.selesai -> "Belum selesai dibangun"
             b.antrean >= ANTREAN_MAKS -> "Antrean penuh"
@@ -2595,6 +2616,8 @@ class Permainan(
     private fun maju(w: Warga, detik: Float) {
         if (w.nyawa <= 0) return
         if (w.kena > 0f) w.kena = maxOf(0f, w.kena - detik)
+        if (w.tertahan > 0f) w.tertahan = maxOf(0f, w.tertahan - detik)
+        if (w.racun > 0f) { keracunan(w, detik); if (w.nyawa <= 0) return }
         if (w.pulihSerang > 0f) w.pulihSerang = maxOf(0f, w.pulihSerang - detik)
         if (w.didalam != null) return
         w.diKapal?.let { w.x = it.x; w.y = it.y; w.arah = it.arah; return }
@@ -2613,7 +2636,7 @@ class Permainan(
                 if (w.tempur && !manusia(w) && !w.menyerbu && !w.bertempur) pulang(w)
             }
         }
-        if (w.jalur.isNotEmpty()) { w.bekerja = false; w.membangun = false }
+        if (w.jalur.isNotEmpty()) { w.bekerja = false; w.membangun = false } else if (!w.bertempur) w.lari = 0f
         val dari = petak(w)
         var sisa = detik * laju(w)
         while (sisa > 0f && w.jalur.isNotEmpty()) {
@@ -2622,6 +2645,7 @@ class Permainan(
             if (jarak > 0.001f) {
                 w.arah = arahKe(tx - w.x, ty - w.y)
                 w.tempuh += minOf(jarak, sisa)
+                w.lari += minOf(jarak, sisa)
             }
             if (jarak <= sisa) {
                 w.x = tx; w.y = ty
@@ -2789,9 +2813,11 @@ class Permainan(
                 w.pulihSerang = w.jedaSerang
                 when {
                     w.jenis.jarakJauh -> lepasPanah(w, u, g)
-                    u != null -> { lukai(u, w); if (w.jenis == JenisUnit.GAJAH) injak(w, u) }
+                    u != null -> { lukai(u, w); if (w.jenis == JenisUnit.GAJAH) injak(w, u) else if (w.jenis.khas != null) sapu(w, u) }
                     else -> gempur(g!!, w)
                 }
+                w.lari = 0f
+                if (w.tabuh < Khas.TABUH_PENUH && (w.jenis.khas?.giat ?: 0f) > 0f) w.tabuh++
             }
             return true
         }
@@ -2882,13 +2908,49 @@ class Permainan(
 
     private fun tingkatIlmu(w: Warga, i: Ilmu) = if (w.prajurit) pihak[w.pihak].ilmu[i.ordinal] else 0
 
-    /** Kerusakan satu serangan sesudah keunggulan jenis dan tempaan bengkel; paling sedikit 1. */
+    /** Kerusakan satu serangan sesudah keunggulan jenis, tempaan bengkel, dan satuan khas; paling sedikit 1. */
     internal fun kerusakan(penyerang: Warga, korban: Warga): Int = maxOf(
         1,
-        (penyerang.daya * penyerang.jenis.unggul(korban.jenis) *
+        (penyerang.daya * penyerang.jenis.unggul(korban.jenis) * seranganKhas(penyerang, korban) * tahananKhas(korban, penyerang.jenis.jarakJauh) *
             (1f + Ilmu.BILAH_PER_TINGKAT * tingkatIlmu(penyerang, Ilmu.BILAH)) *
             (1f - Ilmu.PERISAI_PER_TINGKAT * tingkatIlmu(korban, Ilmu.PERISAI))).roundToInt(),
     )
+
+    /** Pengali serangan [w] dari kemampuannya sendiri, kawan yang menyemangatinya, dan lawan yang menggentarkannya. */
+    private fun seranganKhas(w: Warga, korban: Warga): Float {
+        var n = 1f
+        w.jenis.khas?.let { k ->
+            if (korban.nyawa >= korban.nyawaPenuh) n *= k.utuh
+            if (korban.nyawa * 2 <= korban.nyawaPenuh) n *= k.sekarat
+            if (w.lari >= Khas.JARAK_TERJANG) n *= k.terjang
+            n *= 1f + k.amuk * (1f - w.nyawa.toFloat() / w.nyawaPenuh).coerceIn(0f, 1f)
+        }
+        pihak[w.pihak].satuanKhas?.let { if (it.khas!!.semangat != 1f && didampingi(w, it, w.pihak)) n *= it.khas.semangat }
+        pihak[korban.pihak].satuanKhas?.let { if (it.khas!!.gentar != 1f && didampingi(w, it, korban.pihak)) n *= it.khas.gentar }
+        return n
+    }
+
+    /** Pengali kerusakan yang diterima [w] dari kemampuannya sendiri dan kawan yang melindunginya. */
+    private fun tahananKhas(w: Warga, jauh: Boolean): Float {
+        var n = 1f
+        w.jenis.khas?.let { k ->
+            if (jauh) n *= k.tahanPanah
+            if (k.tahanHutan != 1f && diHutan(w)) n *= k.tahanHutan
+            if (k.tahanKota != 1f && pihak[w.pihak].gedung.any { it.selesai && !it.runtuh && jarakKe(w, it) <= Khas.JARI_KOTA }) n *= k.tahanKota
+        }
+        pihak[w.pihak].satuanKhas?.let { if (it.khas!!.lindungi != 1f && didampingi(w, it, w.pihak)) n *= it.khas.lindungi }
+        return n
+    }
+
+    /** Ada [jenis] lain milik pihak [nomor] di dekat [w]. */
+    private fun didampingi(w: Warga, jenis: JenisUnit, nomor: Int): Boolean {
+        sekitar(w.x, w.y, Khas.JARI_PENGARUH) { o ->
+            if (o !== w && o.jenis == jenis && o.pihak == nomor && o.nyawa > 0 && !o.tidur && hypot(o.x - w.x, o.y - w.y) <= Khas.JARI_PENGARUH) return true
+        }
+        return false
+    }
+
+    private fun diHutan(w: Warga) = peta.medan(w.x.toInt(), w.y.toInt()) == Medan.HUTAN
 
     /** Pemanah bisa mengenai lawan di balik pagar. */
     private fun terpanah(w: Warga, o: Warga) = w.jenis.jarakJauh && hypot(o.x - w.x, o.y - w.y) <= jangkauan(w)
@@ -3028,7 +3090,36 @@ class Permainan(
         }
     }
 
-    private fun lukaMenara(b: Bangunan, korban: Warga) = (pertahanan.daya(b) * (if (korban.jenis.laut) MENARA_KE_KAPAL else JenisUnit.PEMANAH.unggul(korban.jenis)) *
+    /** Ayunan senjata yang ikut mengenai lawan di sebelah sasarannya. */
+    private fun sapu(w: Warga, sasaran: Warga) {
+        val bagian = w.jenis.khas!!.ayun
+        if (bagian <= 0f) return
+        val dekat = ArrayList<Warga>()
+        lawanSekitar(w.pihak, sasaran.x, sasaran.y, Khas.JARI_AYUN) { o, _ -> if (o !== sasaran && !o.jenis.laut) dekat.add(o) }
+        for (o in dekat) lukai(o, w, bagian)
+    }
+
+    /** Racun melukai sekali tiap detik; yang gugur karenanya terhitung kemenangan penyumpitnya. */
+    private fun keracunan(w: Warga, detik: Float) {
+        val sebelum = ceil(w.racun).toInt()
+        w.racun = maxOf(0f, w.racun - detik)
+        if (ceil(w.racun).toInt() < sebelum) {
+            kurangi(w, w.dayaRacun)
+            if (w.nyawa <= 0) w.racunDari?.let { menang(it, w) }
+        }
+        if (w.racun <= 0f || w.nyawa <= 0) { w.racun = 0f; w.racunDari = null }
+    }
+
+    /** [w] baru saja menumbangkan [korban]. */
+    private fun menang(w: Warga, korban: Warga) {
+        if (!korban.tempur && (!korban.pegawai || korban.tukang)) return
+        naikkanPangkat(w)
+        val k = w.jenis.khas ?: return
+        if (k.upeti > 0) pihak[w.pihak].stok[Sumber.EMAS.ordinal] += k.upeti
+        if (k.pulihMenang > 0f && w.nyawa > 0) w.nyawa = minOf(w.nyawaPenuh, w.nyawa + (w.nyawaPenuh * k.pulihMenang).roundToInt())
+    }
+
+    private fun lukaMenara(b: Bangunan, korban: Warga) = (pertahanan.daya(b) * tahananKhas(korban, true) * (if (korban.jenis.laut) MENARA_KE_KAPAL else JenisUnit.PEMANAH.unggul(korban.jenis)) *
         (1f - Ilmu.PERISAI_PER_TINGKAT * tingkatIlmu(korban, Ilmu.PERISAI))).roundToInt()
 
     private fun lukaiOlehMenara(korban: Warga, b: Bangunan) {
@@ -3041,10 +3132,18 @@ class Permainan(
 
     private fun lukai(korban: Warga, penyerang: Warga, bagian: Float = 1f) {
         if (korban.nyawa <= 0 || korban.tidur) return
-        kurangi(korban, (kerusakan(penyerang, korban) * bagian).roundToInt())
-        if (korban.nyawa <= 0) {
-            if (korban.tempur || korban.pegawai && !korban.tukang) naikkanPangkat(penyerang)
-            return
+        if (tertangkis(korban, penyerang)) catat(Bunyi.PUKUL, korban.x, korban.y, korban.pihak)
+        else {
+            kurangi(korban, (kerusakan(penyerang, korban) * bagian).roundToInt())
+            if (korban.nyawa <= 0) { menang(penyerang, korban); return }
+            penyerang.jenis.khas?.let { k ->
+                if (k.racun > 0 && !korban.jenis.laut) {
+                    korban.racun = Khas.LAMA_RACUN
+                    korban.dayaRacun = k.racun + penyerang.tingkat / 2
+                    korban.racunDari = penyerang
+                }
+                if (k.menahan) korban.tertahan = Khas.LAMA_TERTAHAN
+            }
         }
         // Panah bisa datang dari pemanah yang sudah gugur.
         if (penyerang.nyawa <= 0) return
@@ -3055,6 +3154,14 @@ class Permainan(
             (!manusia(korban) || korban.pegawai || bebas) && bisaMelawan(korban, penyerang)
         ) korban.incaran = penyerang
         if (!manusia(korban)) panggil(pihak[korban.pihak], korban.x, korban.y, penyerang)
+    }
+
+    /** Pukulan ini ditangkis [korban]; hantaman gajah dan panah tidak bisa ditangkis. */
+    private fun tertangkis(korban: Warga, penyerang: Warga): Boolean {
+        val tiap = korban.jenis.khas?.tangkis ?: 0
+        if (tiap == 0 || penyerang.jenis.jarakJauh || penyerang.jenis.golongan == JenisUnit.GAJAH) return false
+        korban.tangkisan = (korban.tangkisan + 1) % tiap
+        return korban.tangkisan == 0
     }
 
     private fun kurangi(korban: Warga, luka: Int) {
@@ -3092,11 +3199,12 @@ class Permainan(
             for (w in s.unit) {
                 w.pulih = false
                 w.lamaTenang = if (w.menyerang) 0f else w.lamaTenang + detik
+                if (w.lamaTenang > Khas.LAMA_GIAT) w.tabuh = 0
                 if (w.nyawa <= 0 || w.nyawa >= w.nyawaPenuh || w.lamaTenang < DETIK_TABIB) continue
                 // Kapal diperbaiki di dermaga, orang diobati tabib.
                 val diobati = (if (w.jenis.laut) dermaga else tabib).any { jarakKe(w, it) <= JARI_TABIB }
                 if (!diobati && w.lamaTenang < DETIK_TENANG) continue
-                val dekat = w.didalam != null || !w.jenis.laut && (!s.candi.runtuh && jarakKe(w, s.candi) <= JARI_PULIH ||
+                val dekat = w.didalam != null || w.jenis.khas?.tahanHutan.let { it != null && it != 1f } && diHutan(w) || !w.jenis.laut && (!s.candi.runtuh && jarakKe(w, s.candi) <= JARI_PULIH ||
                     s.istana?.let { jarakKe(w, it) <= JARI_PULIH } == true)
                 if (!diobati && !dekat && w.pangkat != Pangkat.SENAPATI) continue
                 w.pulih = true
@@ -3132,7 +3240,7 @@ class Permainan(
         if (b.pihak == sudut) peringatkan(b.x.toFloat(), b.y.toFloat())
         catat(Bunyi.PUKUL, b.x.toFloat(), b.y.toFloat(), b.pihak)
         pihak[b.pihak].terancam = DETIK_AMAN
-        val luka = penyerang.daya * penyerang.jenis.gempur * (if (penyerang.jenis == JenisUnit.GAJAH) 1f else b.jenis.tahan) * (1f + Ilmu.BILAH_PER_TINGKAT * tingkatIlmu(penyerang, Ilmu.BILAH))
+        val luka = penyerang.daya * penyerang.jenis.gempur * (if (penyerang.jenis.golongan == JenisUnit.GAJAH) 1f else b.jenis.tahan) * (1f + Ilmu.BILAH_PER_TINGKAT * tingkatIlmu(penyerang, Ilmu.BILAH))
         b.nyawa = maxOf(0, b.nyawa - maxOf(1, luka.roundToInt()))
         if (!pihak[b.pihak].manusia && penyerang.nyawa > 0) panggil(pihak[b.pihak], b.x + 0.5f, b.y + 0.5f, penyerang)
         if (b.runtuh) runtuhkan(b)
@@ -3296,9 +3404,11 @@ class Permainan(
 
     /** Petak per detik: di jalan kecepatan jalan kaki biasa, di tanah dan rumput lebih pelan. */
     // Di sungai orang berenang, kecuali di atas jembatan.
-    private fun laju(w: Warga) = if (w.jenis.laut) w.laju * LAJU_LAUT else w.laju * if (peta.jalanTanah[petak(w)]) LAJU_DI_JALAN
+    private fun laju(w: Warga) = lajuMedan(w) * if (w.tertahan > 0f) Khas.LAJU_TERTAHAN else 1f
+
+    private fun lajuMedan(w: Warga) = if (w.jenis.laut) w.laju * LAJU_LAUT else w.laju * if (peta.jalanTanah[petak(w)]) LAJU_DI_JALAN
     else LAJU_DI_JALAN / Jalur.LAJU_JALAN * when (peta.medan(w.x.toInt(), w.y.toInt())) {
-        Medan.SUNGAI -> LAJU_RENANG * w.sifat.lajuSungai
+        Medan.SUNGAI -> if (w.jenis.khas?.perenang == true) 1f else LAJU_RENANG * w.sifat.lajuSungai
         Medan.HUTAN -> if (w.sifat.paham) 1f else 0.7f
         else -> 1f
     }
