@@ -2,6 +2,11 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Sedang dikerjakan: pindah bangunan dan petak diperkecil (pemilik 2026-12-27 10:41)
+**Cabang:** `pindah-petak`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
+- [ ] Bangunan bisa dipindahkan
+- [ ] Petak (tapak) bangunan diperkecil, gambar tetap
+
 ## Selesai dan digabung: daftar 2026-12-27 (PR #41, build-162)
 **Cabang:** `daftar-27`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan butir ini. Pemilik yang menggabungkan.
 - [x] Sumur tidak dilewati warga
@@ -18,7 +23,6 @@ Terakhir diperbarui: 2026-12-26
 ## Daftar permintaan pemilik 2026-12-27 03:51 (belum dikerjakan, belum diklaim)
 Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
 - [x] Tukang membersihkan dan merawat sumur juga (dengan animasi); menyapu alun-alun sudah ada (PR #40). Pemilik: untuk sesi berikutnya
-- [ ] Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan
 
 ## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
 **Cabang:** `gabung-pr37` (sesi 01Hj), lalu langsung ke `main` supaya PR #37 tercatat Merged; sesi lain jangan mengerjakan ini.
