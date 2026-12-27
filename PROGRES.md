@@ -16,14 +16,17 @@ Rancangan: tiap kerajaan di room punya satu dari tiga keadaan yang diatur pemili
 - [ ] Modul server baru dipasang pemilik di Altare
 - [ ] Dicoba di HP
 
-## Sedang dikerjakan: kawasan bangun yang meluas dan stats unit terhadap bangunan (permintaan pemilik 2026-12-27 17:50)
-**Cabang:** `claude/project-thread-iwgrlp`. Menyentuh aturan kawasan dan nyawa bangunan di `Permainan.kt`, `Pasukan.kt`, `Pertahanan.kt`, `Komputer.kt`, dan gambar batas kawasan di `TampilanWilayah.kt`. Kapal dan unit baru di cabang lain memakai patokan angka dari sini.
+## Menunggu digabung: kawasan bangun yang meluas dan stats unit terhadap bangunan (permintaan pemilik 2026-12-27 17:50)
+**Cabang:** `claude/project-thread-iwgrlp`. Kapal dan unit baru di cabang `claude/project-thread-5zhizx` memakai patokan angka dari sini.
 
-Rancangan: (1) tiap bangunan yang sudah jadi (selain pagar dan menara) membuka tanah di sekitarnya, bersambung dari kota; kawasan kerajaan lain tetap tertutup, dan kawasan inti di sekitar pusat kota selalu milik sendiri. (2) Bangunan lebih kokoh dan ikut menguat tiap zaman, daya gempur tiap satuan diatur ulang, sehingga gajah tetap yang terbaik merobohkan bangunan tetapi tidak dalam dua hantaman.
-- [ ] Nyawa bangunan dan daya gempur tiap satuan, disimulasikan
-- [ ] Kawasan bangun yang meluas, berlaku juga untuk komputer dan main bersama
-- [ ] Batas kawasan di layar mengikuti bentuknya
-- [ ] Uji, panduan, README, situs, catatan rilis, PR
+Rancangan: (1) tiap bangunan yang sudah jadi (selain pagar dan menara) membuka tanah 10 petak di sekitarnya, bersambung dari kota; kawasan kerajaan lain tetap tertutup, dan 20 petak di sekitar pusat kota selalu milik sendiri. (2) Bangunan lebih kokoh dan ikut menguat tiap zaman, daya gempur tiap satuan diatur ulang, sehingga gajah tetap yang terbaik merobohkan bangunan tetapi tidak dalam dua hantaman.
+- [x] Nyawa bangunan dan daya gempur tiap satuan, disimulasikan
+- [x] Kawasan bangun yang meluas (`Kawasan.kt`), berlaku juga untuk komputer dan main bersama
+- [x] Batas kawasan di layar mengikuti bentuknya (`BatasKawasan.kt`), diperiksa dengan menjalankan aplikasi asli lewat Robolectric
+- [x] Uji, panduan, README, situs, catatan rilis
+- [ ] Dicoba di HP
+
+Simpanan lama (versi 8) tetap bisa dibuka; semua bangunannya dianggap utuh. **Belum dicoba di HP.**
 
 ## Di `main` (PR #5), menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-5zhizx`. Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
@@ -615,6 +618,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): Kawasan bangun dan stats terhadap bangunan. Dulu seekor gajah merobohkan rumah dalam 2 hantaman dan barak dalam 3; lima prajurit merobohkan candi dalam 21 detik. Kini di Kemaharajaan tanpa tempaan: seekor gajah 12 hantaman (24 detik) untuk rumah, 22 (46 detik) untuk barak, 100 untuk candi; lima gajah 4, 9, dan 42 detik; lima prajurit 15, 31, dan 144 detik. Pengalinya di `JenisUnit.gempur`, nyawanya di `JenisBangunan` dikali `Zaman.kokoh`. Angka antarunit tidak diubah, jadi urutan saling mengalahkan tetap. Simulasi empat tingkat: waktu serangan pertama komputer sama, kemenangannya atas pemain yang hanya bertahan mundur sekitar 1 sampai 7 menit (sekali malah lebih cepat 2 menit). 21 komputer sekaligus tetap sekitar 1 md tiap langkah. Perbaikan 8 nyawa per detik, 3 selagi diserang; tanda `terancam` kini juga reda sebelum ada istana. Komputer mencari lahan sampai 32 petak bila tanah intinya penuh, dan hanya yang bisa didatangi lewat darat.
 - **2026-12-27** (Claude Opus 5.6): PR #7 (multiplayer) digabung ke `main` atas persetujuan pemilik, rilis `uji` build 234. Belum dicoba lewat server Altare maupun di HP.
 - **2026-12-27** (Claude Opus 5.6): PR #5 masuk `main` dan digabung ke cabang multiplayer tanpa bentrok; 259 uji `inti` lulus. Pemilik memasang program room versi terbaru di server Altare (`/health` memuat `"kursi":32`). Permainan lewat server itu belum pernah dicoba.
 - **2026-12-27** (Claude Opus 5.6): Multiplayer dicoba di emulator melawan pemain JVM yang memakai `inti` yang sama; tidak pernah berselisih. Yang ditemukan dan diperbaiki: pemenang sekarang dikabarkan di langkah itu juga (dulu pemain lain bisa menunggu lebih dari 20 detik), sambungan yang mati diam-diam diketahui dalam 6 detik, HP lambat bisa menyusul (jatah hitung ikut lamanya bingkai), layar room tidak digambar ulang tiap giliran, tombol selesai di papan ketik meneruskan, dan yang kalah diberi tahu pemenangnya. `server/` tidak berubah, jadi `nusantara-server.zip` tetap sama.

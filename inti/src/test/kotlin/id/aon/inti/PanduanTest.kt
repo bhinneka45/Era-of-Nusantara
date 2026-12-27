@@ -35,7 +35,7 @@ class PanduanTest {
     }
 
     @Test fun angkanyaSesuaiKode() {
-        assertTrue("1.500 nyawa" in semua)
+        assertTrue("3.500 nyawa" in semua)
         assertTrue("Siang berlangsung 2,5 menit, malam 1,5 menit." in semua)
         assertTrue("Biaya: 300 makanan, 100 emas, 40 detik." in semua)
         assertTrue("Serangan pertama paling cepat 5,5 menit sesudah mulai, dengan 5 orang." in semua)

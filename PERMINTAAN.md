@@ -139,5 +139,5 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Di layar room: daftar pemain dan penonton yang hadir, keterangan pemilik room, tombol untuk mengisi slot pemain atau penonton; pemilik menentukan kerajaan yang boleh dipilih pemain, kerajaan yang dimainkan bot, dan tingkat botnya; pemain lain memilih kerajaannya sendiri | Dikerjakan di cabang `claude/project-thread-x0rmj8` |
 | 2026-12-27 | Chat di room sebelum bermain dan di dalam permainan | Dikerjakan di cabang `claude/project-thread-x0rmj8` |
 | 2026-12-27 | Claude dipersilakan berimprovisasi dan berkreasi | Berlaku terus |
-| 2026-12-27 | Kawasan bangun bertambah di sekitar bangunan yang sudah berdiri, tidak lagi hanya bergantung pada jarak tetap dari bangunan utama | Dikerjakan di cabang `claude/project-thread-iwgrlp` |
-| 2026-12-27 | Stats semua unit disesuaikan, terutama gajah perang: dua kali serang saja kebanyakan bangunan sudah hancur | Dikerjakan di cabang `claude/project-thread-iwgrlp` |
+| 2026-12-27 | Kawasan bangun bertambah di sekitar bangunan yang sudah berdiri, tidak lagi hanya bergantung pada jarak tetap dari bangunan utama | Selesai di cabang `claude/project-thread-iwgrlp`, menunggu digabung dan dicoba |
+| 2026-12-27 | Stats semua unit disesuaikan, terutama gajah perang: dua kali serang saja kebanyakan bangunan sudah hancur | Selesai di cabang `claude/project-thread-iwgrlp`, menunggu digabung dan dicoba |

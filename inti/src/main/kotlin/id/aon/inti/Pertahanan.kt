@@ -9,9 +9,11 @@ class RencanaPagar internal constructor(
     val jenis: JenisBangunan,
     /** Yang akan didirikan, menurut urutan garisnya. */
     val ruas: List<Ruas>,
-    /** Ada bagian garis yang dilewati karena di luar kawasan kota. */
-    val terpotong: Boolean = false,
+    /** Sebab ada bagian garis yang dilewati, yaitu di luar kawasan kota; null bila tidak ada. */
+    val sebabTerpotong: String? = null,
 ) {
+    val terpotong get() = sebabTerpotong != null
+
     class Ruas(val x: Int, val y: Int, val jenis: JenisBangunan)
 
     val kayu get() = ruas.sumOf { it.jenis.kayu }
@@ -36,11 +38,12 @@ internal class Pertahanan(private val p: Permainan) {
             x + dx in 0 until peta.lebar && y + dy in 0 until peta.tinggi && cari.nomorDaratan((y + dy) * peta.lebar + x + dx).let { it >= 0 && it in daratan }
         } }
         var tadiGerbang = false
-        var terpotong = false
+        var terpotong: String? = null
         for ((x, y) in garis(x0, y0, x1, y1)) {
             // Pagar yang sudah telanjur berdiri di luar kawasan masih boleh ditingkatkan.
-            if (!p.diKawasan(jenis, x, y, s.nomor) && s.gedung.none { !it.runtuh && it.x == x && it.y == y && it.jenis.dinding }) {
-                terpotong = true
+            val sebab = p.tanah.alasan(s, jenis, x, y)
+            if (sebab != null && s.gedung.none { !it.runtuh && it.x == x && it.y == y && it.jenis.dinding }) {
+                if (terpotong == null) terpotong = sebab
                 continue
             }
             val lama = s.gedung.firstOrNull { !it.runtuh && it.x == x && it.y == y && it.jenis.dinding }
@@ -72,7 +75,7 @@ internal class Pertahanan(private val p: Permainan) {
     }
 
     fun alasan(s: Pihak, r: RencanaPagar): String? = when {
-        r.ruas.isEmpty() -> if (r.terpotong) Permainan.TERLALU_JAUH else "Tidak bisa dibangun di sini"
+        r.ruas.isEmpty() -> r.sebabTerpotong ?: "Tidak bisa dibangun di sini"
         s.zaman < r.jenis.zaman -> "Perlu Zaman ${r.jenis.zaman.nama}"
         p.gratis(s) -> null
         p.punya(s, Sumber.KAYU) < r.kayu -> "Kayu kurang (perlu ${r.kayu})"
