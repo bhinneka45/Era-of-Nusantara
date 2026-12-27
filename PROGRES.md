@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: tahap 20, kapal angkut dan kapal perang (permintaan pemilik 2026-12-27 17:50)
+## Di `main` (PR #9 lewat PR #10, build 243), menunggu dicoba pemilik: tahap 20, kapal angkut dan kapal perang (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-5zhizx`. Kawasan bangun dan stats unit darat dikerjakan di cabang lain; layar room dan chat di `claude/project-thread-x0rmj8`. Cabang ini menyentuh `inti/` (berkas baru `Perairan`, `Pelayaran`, `Armada`; sambungannya di `Permainan`, `Pasukan`, `Komputer`, `Keadaan`, `Peta`, `Nusantara`), perintah baru di `Perintah`/`Penyuruh`, tampilan permainan, dan skrip gambar.
 
 PR #9, sudah berisi PR #8 (kawasan bangun dan stats terhadap bangunan) supaya keduanya terbit dalam satu build. Cetbang jung perang memakai patokan yang sama: pengali 1 terhadap bangunan, sedikit di bawah gajah.
@@ -25,7 +25,7 @@ Yang perlu dilihat saat dicoba di HP: letak dermaga (mudah dipasang atau tidak),
 
 Sesudah ini berhenti dan minta konfirmasi sebelum tahap 21 (unit khas tiap kerajaan).
 
-## Sedang dikerjakan: menu Main bersama dan chat (permintaan pemilik 2026-12-27 17:50)
+## Di `main` (PR #10, build 243), menunggu dicoba pemilik: menu Main bersama dan chat (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-x0rmj8`. Kawasan bangun dan stats unit dikerjakan di cabang lain, begitu juga kapal dan unit baru; cabang ini hanya menyentuh `server/`, `inti/.../jaringan/`, layar room, layar sebelum bermain (bagian yang dipakai bersama dipisah ke berkas sendiri), dan tombol chat di permainan.
 
 Rancangan: tiap kerajaan di room punya satu dari tiga keadaan yang diatur pemilik room: boleh dipilih pemain, dimainkan bot (dengan tingkatnya), atau tidak ikut. Slot pemain dihitung terpisah, dan yang masuk memilih kerajaannya sendiri. Chat lewat server, terpisah dari giliran permainan, jadi tidak memengaruhi hitungannya. **Modul server berubah dan harus dipasang ulang di Altare**; modul baru tetap melayani build 234.
@@ -641,6 +641,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): PR #10 (menu Main bersama dan chat, berisi juga kapal dari PR #9) digabung ke `main` atas permintaan pemilik, rilis `uji` build 243. Gabungannya dicoba di emulator: dermaga, jung, dan naik kapal berjalan bersama chat, melawan pemain JVM, tanpa selisih. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Cabang kapal (PR #9) digabung ke cabang main bersama (PR #10) atas pilihan pemilik, supaya keduanya terbit dalam satu build. Bentroknya hanya di berkas catatan; 293 uji `inti` lulus sesudah disatukan. Modul server versi 2 sudah terpasang di Altare dan tidak berubah karena kapal.
 - **2026-12-27** (Claude Opus 5.6): Menu Main bersama dan obrolan dicoba di emulator melawan pemain JVM: sebagai pemilik room, pemain lain, dan penonton, portrait dan landscape, sampai permainan selesai dan kembali ke room; tidak pernah berselisih. Yang ditemukan dan diperbaiki: papan ketik menutupi tempat menulis (`Panel.tampilUntukMengetik` menyusut mengikutinya; semua dialog kini naik di atas papan ketik), obrolan di dalam permainan dibuat pendek supaya kotanya tetap terlihat, dan "Isi sisanya dengan bot" kini menyisakan kerajaan terbuka secukupnya untuk slot kosong. 267 uji `inti` dan 32 uji server lulus. Protokol server naik ke 2, jadi modul di Altare harus dipasang ulang; modul baru tetap melayani build 234.
 - **2026-12-27** (Claude Opus 5.6): PR #8 (kawasan bangun yang meluas dan stats terhadap bangunan) digabung ke `main` atas permintaan pemilik, rilis `uji` build 239. Belum dicoba di HP.
