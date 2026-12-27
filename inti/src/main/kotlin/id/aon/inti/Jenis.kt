@@ -60,7 +60,7 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                 )
                 PASAR -> listOf(
                     "Jual beli kayu, makanan, batu dengan emas",
-                    "Jual ${Permainan.PAKET_PASAR} dapat ${Permainan.JUAL_PASAR} emas · beli ${Permainan.PAKET_PASAR} seharga ${Permainan.BELI_PASAR} emas",
+                    "Harga per ${Permainan.PAKET_PASAR} berubah mengikuti jual beli · tutup malam hari",
                 )
                 LUMBUNG -> listOf("Tempat warga mengantar kayu, makanan, emas, batu")
                 BARAK -> listOf(

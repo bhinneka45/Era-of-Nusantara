@@ -242,7 +242,8 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         val y = b.y + 0.5f + letak.second
         urutanSela.tambah(x + y, gambarPasar(b, "$k"), x, y, tutup = x + y)
     }
-    for (b in semuaGedung) if (b.jenis == JenisBangunan.PASAR && b.selesai && !b.runtuh) for (n in PENJUAL.indices) {
+    // Malam hari pasar tutup: tanpa pedagang.
+    for (b in semuaGedung) if (!permainan.malam && b.jenis == JenisBangunan.PASAR && b.selesai && !b.runtuh) for (n in PENJUAL.indices) {
         val x = b.x + 0.5f + PENJUAL[n].first
         val y = b.y + 0.5f + PENJUAL[n].second
         urutanSela.tambah(x + y, rupaPenjual(b, n, x, y), x, y)
@@ -466,8 +467,18 @@ internal fun TampilanWilayah.gambarKehidupan(c: Canvas) {
 /** Bergantian bicara: sebentar menggerakkan tangan, sebentar diam menyimak. */
 internal fun TampilanWilayah.bingkaiIsyarat(n: Int): Int {
     val jam = SystemClock.uptimeMillis()
-    return if ((jam / 1400 + n) % 2 == 0L) ((jam / 260 + n) % 4).toInt() else 0
+    if ((jam / 2340 + n) % 2 != 0L) return 0
+    return bingkaiHalus(URUTAN_ISYARAT, jam + n * 260L, 260L)
 }
+
+/** Antara diam dan suatu gerak disisipkan bingkai tengah (4..6) supaya tidak meloncat. */
+private fun bingkaiHalus(urutan: IntArray, jam: Long, lama: Long): Int {
+    val kini = urutan[(jam / lama % urutan.size).toInt()]
+    val tadi = urutan[((jam - 120) / lama % urutan.size).toInt()]
+    return if (kini != tadi && (kini == 0 || tadi == 0)) 3 + maxOf(kini, tadi) else kini
+}
+
+private val URUTAN_ISYARAT = intArrayOf(0, 1, 1, 0, 2, 2, 0, 3, 3)
 
 /** Pedagang menawarkan dagangan; lebih sibuk bila ada pembeli di dekatnya. */
 internal fun TampilanWilayah.rupaPenjual(b: Bangunan, n: Int, x: Float, y: Float): Gambar.Sprite {
@@ -476,8 +487,8 @@ internal fun TampilanWilayah.rupaPenjual(b: Bangunan, n: Int, x: Float, y: Float
     val dilayani = permainan.insan.any { !it.tidur && kotlin.math.hypot(it.x - x, it.y - y) < 1f } ||
         permainan.warga.any { !it.tidur && kotlin.math.hypot(it.x - x, it.y - y) < 1f }
     // Tanpa pembeli: sesekali merapikan dan menawarkan dagangannya.
-    val f = if (dilayani) ((jam / 260 + n) % 4).toInt()
-    else IRAMA_PENJUAL[((jam / 450 + n * 5) % IRAMA_PENJUAL.size).toInt()]
+    val f = if (dilayani) bingkaiHalus(URUTAN_ISYARAT, jam + n * 260L, 260L)
+    else bingkaiHalus(IRAMA_PENJUAL, jam + n * 2250L, 450L)
     return gambar["penjual_${n}_${kerajaan}_$f"]
 }
 

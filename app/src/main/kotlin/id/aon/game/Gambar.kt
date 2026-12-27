@@ -121,9 +121,9 @@ class Gambar(private val aset: AssetManager) {
         val sapu = deret(4) { f, a -> "sapu_${kerajaan}_${f}_$a" }
         val main = deret(4) { f, a -> "main_${kerajaan}_${f}_$a" }
         /** Gerak tangan saat bercakap: perempuan, warga, dan pegawai. */
-        val isyarat = deret(4) { f, a -> "isyarat_${kerajaan}_${f}_$a" }
-        val bicara = deret(4) { f, a -> "bicara_${kerajaan}_${f}_$a" }
-        val pegawaiBicara = deret(4) { f, a -> "bicara_pegawai_${kerajaan}_${f}_$a" }
+        val isyarat = deret(7) { f, a -> "isyarat_${kerajaan}_${f}_$a" }
+        val bicara = deret(7) { f, a -> "bicara_${kerajaan}_${f}_$a" }
+        val pegawaiBicara = deret(7) { f, a -> "bicara_pegawai_${kerajaan}_${f}_$a" }
         val oborTukang = deret(9) { f, a -> "obor_tukang_${kerajaan}_${f}_$a" }
         val kuras = deret(4) { f, a -> "kuras_${kerajaan}_${f}_$a" }
         val mainPutri = deret(4) { f, a -> "lompat_${kerajaan}_${f}_$a" }

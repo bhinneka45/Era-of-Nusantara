@@ -3,6 +3,8 @@ package id.aon.inti
 import id.aon.inti.Permainan.Companion.KODE_KESULITAN
 import id.aon.inti.Permainan.Companion.TANDA_JALAN
 import id.aon.inti.Permainan.Companion.TANDA_JALUR
+import id.aon.inti.Permainan.Companion.TANDA_HARGA
+import kotlin.math.roundToInt
 import id.aon.inti.Permainan.Companion.TANDA_KUMPUL
 import id.aon.inti.Permainan.Companion.TANDA_PEGAWAI
 import id.aon.inti.Permainan.Companion.TANDA_PUING
@@ -54,6 +56,7 @@ fun Permainan.simpan(): FloatArray {
     for ((i, b) in saya.gedung.withIndex()) if (b.titikKumpul >= 0) tulis(b.titikKumpul, TANDA_KUMPUL - i)
     for ((i, b) in saya.gedung.withIndex()) if (b.puingDi >= 0 && !b.selesai) tulis(b.puingDi, TANDA_PUING - i)
     for (s in pihak) for (b in s.gedung) if (b.runtuh && b.puingBersih) tulis(b.y * peta.lebar + b.x, TANDA_PUING_BERSIH)
+    for ((i, h) in hargaPasar.withIndex()) if (h != 1f) tulis(i * 1000 + (h * 100).roundToInt(), TANDA_HARGA)
     return data.toFloatArray()
 }
 
@@ -153,6 +156,7 @@ fun Permainan.pulihkan(data: FloatArray) {
         }
         when (v) {
             TANDA_JALAN -> jalanSimpanan.add(p)
+            TANDA_HARGA -> hargaPasar[p / 1000] = p % 1000 / 100f
             TANDA_JALUR -> kota.ramai[p % 10].add(p / 10)
             TANDA_PUING_BERSIH -> puingBersih.add(p)
             TANDA_PEGAWAI -> pegawaiSimpanan.add(p)
@@ -170,6 +174,7 @@ fun Permainan.pulihkan(data: FloatArray) {
     for (b in semua) if (!b.runtuh) tempati(b)
     pencari.hitungDaratan()
     waktu = lama
+    hariPasar = hari
     hasil = pemenang.takeIf { it >= 0 }
     komputer?.besarGelombang = gelombang % KODE_KESULITAN
     kota.seketika(berpenghuni, jalanSimpanan, sumurSimpanan)

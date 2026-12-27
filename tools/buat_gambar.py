@@ -221,6 +221,9 @@ PUKUL = ((0, 0.17, 0.27, 1.9, 1.0), (0.15, 0.13, 0.31, 1.6, 0.8), (0.45, 0.04, 0
 # Letak tangan (kiri, kanan) tiap bingkai isyarat: menyodorkan, menunjuk, membuka tangan, melambai.
 ISYARAT = (((0.11, -0.09, 0.22), (0.11, 0.09, 0.22)), ((0.16, -0.09, 0.38), (0.03, 0.11, 0.19)),
            ((0.15, -0.17, 0.3), (0.15, 0.17, 0.3)), ((0.06, -0.17, 0.47), (0.08, 0.09, 0.25)))
+# Bingkai 4..6: tengah jalan dari diam ke gerak 1..3, supaya gerakannya halus.
+ISYARAT += tuple(tuple(tuple(round((a + b) / 2, 3) for a, b in zip(diam, gerak)) for diam, gerak in zip(ISYARAT[0], ISYARAT[t]))
+                 for t in (1, 2, 3))
 
 def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False, isyarat=None, duduk=False, kuras=None):
     """isyarat = 0..3 gerak tangan saat bercakap atau menawarkan dagangan; duduk = bersila.
@@ -2313,7 +2316,7 @@ def _pangkas(nama):
 def hias_pasar():
     for kerajaan in PAKAIAN:
         for n in range(len(PENJUAL)):
-            for t in range(4):
+            for t in range(len(ISYARAT)):
                 simpan(f'penjual_{n}_{kerajaan}_{t}', penjual(n, kerajaan, t), 80, 80, 40, 60, bayang=0.22, derau=4)
         for tahap in range(3):
             utuh = pasar(tahap, kerajaan)
@@ -2681,10 +2684,11 @@ def main():
                 kecil(f'sapu_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'sapu', t))
                 kecil(f'timba_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'timba', t))
                 kecil(f'main_{kerajaan}_{t}', arah, anak(0, kerajaan, main=t))
+                kecil(f'lompat_{kerajaan}_{t}', arah, anak(0, kerajaan, main=t, putri=True))
+            for t in range(len(ISYARAT)):
                 kecil(f'isyarat_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'isyarat', t))
                 pose(f'bicara_{kerajaan}_{t}', kerajaan, arah, isyarat=t)
                 pose(f'bicara_pegawai_{kerajaan}_{t}', kerajaan, arah, isyarat=t, pegawai=True)
-                kecil(f'lompat_{kerajaan}_{t}', arah, anak(0, kerajaan, main=t, putri=True))
     # Pertempuran, untuk kedua kerajaan.
     def adegan(nama, arah, m):
         m.putar(arah * math.pi / 4)

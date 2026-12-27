@@ -144,9 +144,13 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     /** Banyak petak jalan saat obor dan sumur terakhir ditata. */
     private var jalanDitata = -1
 
+    /** Malam hari pasar tutup: tidak ada yang didatangi. */
+    private var pasarTutup = false
+
     fun majukan(pihak: List<Pihak>, detik: Float, malam: Boolean, petang: Boolean) {
         periksa(pihak)
         for (s in pihak) aturPenghuni(s)
+        pasarTutup = malam
         for (i in insan) hidup(pihak[i.pihak], i, detik, malam)
         if (jalan.size != jalanDitata) tata(pihak)
         if (!petang) for (o in obor) { o.nyala = false; o.dipesan = false }
@@ -331,7 +335,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     /** Tempat berdiri di lorong salah satu pasar milik [s], atau null bila belum ada pasar. */
     fun titikPasar(s: Pihak): Pair<Float, Float>? {
         val pasar = s.gedung.filter { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh }
-        if (pasar.isEmpty()) return null
+        if (pasarTutup || pasar.isEmpty()) return null
         val b = pasar[acak.nextInt(pasar.size)]
         val (dx, dy) = LORONG_PASAR[acak.nextInt(LORONG_PASAR.size)]
         return b.x + 0.5f + dx + (acak.nextFloat() - 0.5f) * 0.25f to b.y + 0.5f + dy + (acak.nextFloat() - 0.5f) * 0.25f

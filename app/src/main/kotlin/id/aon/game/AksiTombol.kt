@@ -153,9 +153,11 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
     val l = b?.latihan
     if (b != null && b.jenis == JenisBangunan.PASAR && b.selesai) {
         val barang = listOf(Sumber.KAYU to "kayu", Sumber.MAKANAN to "makanan", Sumber.BATU to "batu")
+        val buka = permainan.pasarBuka
         val daftar = barang.map { (s, nama) ->
-            if (pasarBeli) Aksi("Beli $nama", "${Permainan.BELI_PASAR} emas", permainan.stok(Sumber.EMAS) >= Permainan.BELI_PASAR) { permainan.beli(s) }
-            else Aksi("Jual $nama", "+${Permainan.JUAL_PASAR} emas", permainan.stok(s) >= Permainan.PAKET_PASAR) { permainan.jual(s) }
+            val beli = permainan.hargaBeli(s)
+            if (pasarBeli) Aksi("Beli $nama", if (buka) "$beli emas" else "tutup malam", buka && permainan.stok(Sumber.EMAS) >= beli) { permainan.beli(s) }
+            else Aksi("Jual $nama", if (buka) "+${permainan.hargaJual(s)} emas" else "tutup malam", buka && permainan.stok(s) >= Permainan.PAKET_PASAR) { permainan.jual(s) }
         }
         return daftar + Aksi(if (pasarBeli) "Mode jual" else "Mode beli", "ganti", true) { pasarBeli = !pasarBeli } + aksiPindah(b) + aksiBongkar(b) + aksiPekerja(b)
     }

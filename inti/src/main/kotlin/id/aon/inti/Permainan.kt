@@ -579,6 +579,7 @@ class Permainan(
             w.petakJejak = p
         }
         kota.telaahJejak(berpenghuni, detik)
+        segarkanHarga()
         nyalakanObor()
         for (u in kota.sumur) u.lamaKotor += detik
         tandaiIsyarat()
@@ -670,20 +671,48 @@ class Permainan(
 
     val adaPasar get() = saya.gedung.any { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh }
 
+    /** Pasar hanya melayani di siang hari. */
+    val pasarBuka get() = adaPasar && !malam
+
+    /** Pengali harga tiap sumber: naik bila sering dibeli, turun bila sering dijual, lalu kembali tiap hari. */
+    internal val hargaPasar = FloatArray(Sumber.values().size) { 1f }
+    internal var hariPasar = 0
+
+    /** Emas yang didapat dari menjual satu paket [jenis] saat ini. */
+    fun hargaJual(jenis: Sumber) = (JUAL_PASAR * hargaPasar[jenis.ordinal]).roundToInt()
+    /** Emas untuk membeli satu paket [jenis] saat ini. */
+    fun hargaBeli(jenis: Sumber) = (BELI_PASAR * hargaPasar[jenis.ordinal]).roundToInt()
+
     /** Jual satu paket [jenis] menjadi emas. */
     fun jual(jenis: Sumber): Boolean {
-        if (!adaPasar || jenis == Sumber.EMAS || stok(jenis) < PAKET_PASAR) return false
+        if (!pasarBuka || jenis == Sumber.EMAS || stok(jenis) < PAKET_PASAR) return false
+        saya.stok[Sumber.EMAS.ordinal] += hargaJual(jenis)
         bayar(saya, jenis, PAKET_PASAR)
-        saya.stok[Sumber.EMAS.ordinal] += JUAL_PASAR
+        geserHarga(jenis, -TURUN_HARGA)
         return true
     }
 
     /** Beli satu paket [jenis] dengan emas. */
     fun beli(jenis: Sumber): Boolean {
-        if (!adaPasar || jenis == Sumber.EMAS || stok(Sumber.EMAS) < BELI_PASAR) return false
-        bayar(saya, Sumber.EMAS, BELI_PASAR)
+        if (!pasarBuka || jenis == Sumber.EMAS || stok(Sumber.EMAS) < hargaBeli(jenis)) return false
+        bayar(saya, Sumber.EMAS, hargaBeli(jenis))
         saya.stok[jenis.ordinal] += PAKET_PASAR
+        geserHarga(jenis, NAIK_HARGA)
         return true
+    }
+
+    private fun geserHarga(jenis: Sumber, d: Float) {
+        hargaPasar[jenis.ordinal] = (hargaPasar[jenis.ordinal] + d).coerceIn(HARGA_TERENDAH, HARGA_TERTINGGI)
+    }
+
+    /** Pergantian hari: harga mendekati wajar lagi, dengan naik turun kecil. */
+    internal fun segarkanHarga() {
+        if (hari == hariPasar) return
+        hariPasar = hari
+        for (i in hargaPasar.indices) {
+            val goyang = kotlin.random.Random(hari * 31 + i).nextFloat() * 0.3f - 0.15f
+            hargaPasar[i] = (1f + (hargaPasar[i] - 1f) * 0.6f + goyang).coerceIn(HARGA_TERENDAH, HARGA_TERTINGGI)
+        }
     }
 
     /** Hanya untuk uji: semua jalan yang direncanakan langsung jadi. */
@@ -731,6 +760,10 @@ class Permainan(
         const val PAKET_PASAR = 100
         const val JUAL_PASAR = 60
         const val BELI_PASAR = 100
+        private const val TURUN_HARGA = 0.08f
+        private const val NAIK_HARGA = 0.1f
+        const val HARGA_TERENDAH = 0.5f
+        const val HARGA_TERTINGGI = 1.7f
         /** Sedekat ini gembala sudah bisa menghalau seekor hewan. */
         internal const val JARAK_GIRING = 1.3f
         internal const val KODE_KESULITAN = 1000
@@ -796,6 +829,7 @@ class Permainan(
         internal const val TANDA_TUKANG = -4f
         internal const val TANDA_PUING_BERSIH = -5f
         internal const val TANDA_JALUR = -6f
+        internal const val TANDA_HARGA = -7f
         /** Titik kumpul barak: nilainya TANDA_KUMPUL dikurangi nomor bangunan pemain. */
         internal const val TANDA_KUMPUL = -1000f
         internal const val TANDA_PUING = -100000f

@@ -5,9 +5,9 @@ Terakhir diperbarui: 2026-12-27
 ## Sedang dikerjakan: jalan, pasar, animasi (pemilik 2026-12-28 00:19)
 `session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. Sesi lain jangan mengerjakan ini.
 - [x] 1. Tukang membuat jalan di jalur yang sering dilalui (rapi)
-- [ ] 2. Pasar tutup malam
-- [ ] 3. Harga pasar berubah-ubah
-- [ ] 4. Animasi interaksi lebih halus
+- [x] 2. Pasar tutup malam
+- [x] 3. Harga pasar berubah-ubah
+- [x] 4. Animasi interaksi lebih halus
 - [ ] 5. Periksa optimasi, laporkan
 
 ## Selesai: pecah `Permainan.kt` (pemilik 2026-12-27 23:33)
@@ -625,6 +625,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-28** (Claude Sonnet 5.6, sesi 01Hj): pasar tutup malam; harga jual beli berubah (`hargaPasar`, 0.5-1.7 kali, pulih tiap hari, tersimpan); bingkai tengah 4..6 untuk gerak tangan (`bingkaiHalus`). Belum dicoba di HP.
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01Hj): jalan dari jejak warga (`Kota.telaahJejak`/`ramai`: ambang `AMBANG_JEJAK`, maks `MAKS_RAMAI` petak per pihak, tanpa menebang pohon, ikut tersimpan). Uji `JalurRamaiTest`. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): `Permainan.kt` dipecah (rincian di atas). Tidak ada perubahan perilaku, jadi tidak ada baris catatan rilis.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): puing bisa dibersihkan; catatan dirapikan. Pemilik sudah mencoba di HP: rumah berdempetan, seret blueprint, dan bermain sebagai Melayu oke. Tukang menimba sumur belum dilaporkan. Puing sendiri belum dicoba di HP.
