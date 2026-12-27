@@ -126,3 +126,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Sebelum tahap berikutnya, setiap unit punya kecepatan jalan, kecepatan serang, dan karakter masing-masing | Di `main` (PR #4, digabung atas permintaan pemilik 2026-12-27 09:51), menunggu dicoba |
 | 2026-12-27 | Cek dan optimalkan damage satu sasaran dan damage area pada unit yang bertumpuk | Di `main` (PR #4, digabung atas permintaan pemilik 2026-12-27 09:51), menunggu dicoba |
 | 2026-12-27 | Bangunan hanya boleh didirikan di kawasan dekat bangunan utama (sekarang bisa di mana saja, bahkan di tengah markas musuh): tetap ada ruang antar bangunan, tetapi tidak terlalu jauh | Di `main` (PR #4, digabung atas permintaan pemilik 2026-12-27 09:51), menunggu dicoba |
+| 2026-12-27 | Panduan cara main di dalam game: penjelasan kapan dikatakan menang dan kapan kalah, dan lainnya yang membantu pemain awam | Dikerjakan di cabang `claude/project-thread-2qvt0a` |

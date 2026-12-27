@@ -2,6 +2,13 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Dikerjakan: panduan cara main (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-2qvt0a`. Hanya menjelaskan game yang ada sekarang (build 216). Peta seluruh Nusantara, kerajaan lain, kapal, layar pengaturan sebelum bermain, dan multiplayer dikerjakan di cabang lain; panduannya ditambah sesudah fiturnya ada.
+- [ ] Isi panduan di `inti/` (`Panduan.kt`): cara menang dan kalah, langkah awal, kendali, layar, sumber daya, bangunan, pasukan, zaman, pertahanan, menyerang, tingkat lawan, tanya jawab, istilah. Angkanya diambil dari kode supaya tidak ketinggalan
+- [ ] Layar "Cara bermain" di layar awal dan di menu jeda
+- [ ] Petunjuk langkah demi langkah di dalam permainan, bisa dimatikan
+- [ ] Uji, README, situs, catatan rilis, dan APK dirakit di PR
+
 ## Di `main` (PR #4), menunggu dicoba pemilik: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
 **Cabang:** `claude/project-thread-iwgrlp`, digabung Claude atas permintaan pemilik (2026-12-27 09:51). Diminta sebelum tahap 19; tahap 19-23 belum dipilih.
 - [x] Tiap unit punya kecepatan jalan, kecepatan serang, dan karakter sendiri; tampak di keterangan unit
