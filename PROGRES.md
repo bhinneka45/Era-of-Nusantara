@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Temuan pemeriksaan 2026-12-27 (sesi 01LW, belum diperbaiki, menunggu pemilik)
+- [ ] Bug: rumah awal yang dipindahkan masih tergambar di tempat lama, dan kembali ke tempat lama sesudah dimuat (dari PR #42)
+- [ ] APK 62 MB: sprite PNG bisa jadi WebP lossless (contoh acak sekitar 37% lebih kecil)
+- [ ] Gambar tiap bingkai membuat banyak daftar baru; `insan.indexOf` per anak per bingkai
+- [ ] Catatan basi di PERMINTAAN.md dan PROGRES.md
+
 ## Selesai dan digabung: pindah bangunan dan petak diperkecil (PR #42, build-164)
 **Cabang:** `pindah-petak`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
 - [x] Bangunan bisa dipindahkan
