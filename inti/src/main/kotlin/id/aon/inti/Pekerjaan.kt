@@ -158,10 +158,6 @@ internal fun Permainan.bantu(detik: Float) {
                 continue
             }
         } else w.lamaDiPasar = 0f
-        if (!w.mampirPasar && w.lamaDiam >= DETIK_DIAM / 4) {
-            w.mampirPasar = true
-            if (keLorong(w)) continue
-        }
         if (w.lamaDiam < DETIK_DIAM) continue
         w.lamaDiam = 0f
         val proyek = saya.gedung.filter { !it.runtuh && (!it.selesai || it.rusak) }
@@ -212,6 +208,7 @@ internal fun Permainan.tumbuhDewasa() {
         kota.insan.remove(anak)
         val w = Warga(wx, wy, false, s.nomor)
         w.tingkat = s.zaman.ordinal
+        w.nyawa = w.nyawaPenuh
         w.baru = s.nomor == PEMAIN
         s.unit.add(w)
         kumpulDiAlun(w)

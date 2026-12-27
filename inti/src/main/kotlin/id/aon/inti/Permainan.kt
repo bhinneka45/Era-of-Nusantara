@@ -260,10 +260,8 @@ class Warga(
     /** Kandang yang pintunya akan dibuka atau ditutup warga ini. */
     var urusPintu: Bangunan? = null
     /** Sudah mampir ke pasar sejak terakhir diberi tugas. */
-    internal var mampirPasar = false
-    /** Lama berdiri menganggur di pasar, dan petak asal sebelum mampir. */
+    /** Lama berdiri menganggur di pasar, misalnya sesudah membangunnya. */
     internal var lamaDiPasar = 0f
-    internal var asalPasar = -1
     /** Sedang bercakap dengan orang di dekatnya: digambar dengan gerak tangan. */
     var berisyarat = false
         internal set
@@ -373,7 +371,8 @@ class Permainan(
     internal val kota by lazy { Kota(peta, pencari) }
     val insan: List<Insan> get() = kota.insan
     val obor: List<Obor> get() = kota.obor
-    val alun: List<Alun> get() = peta.alun
+    /** Di peta alun-alun bernomor kerajaan; di sini bernomor pihak ([PEMAIN] atau [MUSUH]). */
+    val alun: List<Alun> = peta.alun.map { it.copy(pihak = if (it.pihak == pilihan) PEMAIN else MUSUH) }
     fun zamanPihak(n: Int): Zaman = pihak[n].zaman
     val sumur: List<Sumur> get() = kota.sumur
     val jalanTanah: Set<Int> get() = kota.jalan
@@ -563,6 +562,8 @@ class Permainan(
     val malam get() = jam >= DETIK_SIANG
     /** Menjelang malam dan sepanjang malam: saatnya obor dinyalakan pegawai. */
     internal val petang get() = jam >= DETIK_SIANG - DETIK_PETANG
+    /** Langit mulai gelap: baru saat ini obor dibawa dan dinyalakan. */
+    internal val saatObor get() = jam >= DETIK_SIANG - DETIK_OBOR
     internal val hari get() = (waktu / (DETIK_SIANG + DETIK_MALAM)).toInt()
     /** Paruh hari: genap siang, ganjil malam. */
     internal val fase get() = hari * 2 + if (malam) 1 else 0
@@ -809,7 +810,6 @@ class Permainan(
     }
 
     internal fun Warga.berhenti() {
-        mampirPasar = false
         baru = false
         alasanDiam = AlasanDiam.SUDAH_SAMPAI
         lamaNganggur = 0f
@@ -980,7 +980,7 @@ class Permainan(
 
     /** Warga baru berjalan ke petak alun-alun yang belum ditempati; tengah dan sudutnya untuk hiasan. */
     internal fun kumpulDiAlun(w: Warga) {
-        val a = peta.alun.firstOrNull { it.pihak == w.pihak } ?: return
+        val a = alun.firstOrNull { it.pihak == w.pihak } ?: return
         val dipakai = pihak[w.pihak].unit.filter { it !== w }
             .mapTo(HashSet()) { o -> o.jalur.lastOrNull()?.let { it.second.toInt() * peta.lebar + it.first.toInt() } ?: petak(o) }
         for (y in a.y until a.y + a.tinggi) for (x in a.x until a.x + a.lebar) {
@@ -1158,7 +1158,7 @@ class Permainan(
         waktu += detik
         // Kokok ayam menandai pagi.
         if (hari != kemarin) catat(Bunyi.KOKOK, saya.candi.x.toFloat(), saya.candi.y.toFloat(), PEMAIN)
-        if (!petang) for (s in pihak) for (w in s.unit) if (w.pegawai) w.meronda = false
+        if (!saatObor) for (s in pihak) for (w in s.unit) if (w.pegawai) w.meronda = false
         if (!malam) for (s in pihak) for (w in s.unit) if (!w.pegawai && (w.tidur || w.meronda)) {
             w.tidur = false
             w.meronda = false
@@ -1184,7 +1184,7 @@ class Permainan(
         majukanKawanan(detik)
         kabariYangDiam(detik)
         if (bantuOtomatis) bantu(detik)
-        kota.majukan(berpenghuni, detik, malam, petang)
+        kota.majukan(berpenghuni, detik, malam, saatObor)
         nyalakanObor()
         for (u in kota.sumur) u.lamaKotor += detik
         tandaiIsyarat()
@@ -1620,6 +1620,8 @@ class Permainan(
         internal const val TANDA_KUMPUL = -1000f
         private const val TANDA_PUING = -100000f
         const val DETIK_PETANG = 15f
+        /** Sekitar pukul 17.40 di jam permainan. */
+        const val DETIK_OBOR = 4f
         /** Bangunan sejauh ini dari candi dijaga, dan lawan sedekat ini darinya dihadang. */
         const val JARI_WILAYAH = 12f
         const val JARI_JAGA_PEGAWAI = 5f

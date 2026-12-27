@@ -1,9 +1,12 @@
 YANG BARU
 
 27 Desember 2026
+- Perbaikan: bermain sebagai Melayu, alun-alun kini di samping candi Melayu; warga dan pegawai musuh tidak lagi datang ke alun-alunmu.
+- Obor baru dinyalakan saat hari mulai gelap.
+- Warga yang baru dewasa darahnya penuh.
+- Warga yang menganggur tidak lagi mendatangi pasar.
 - Pedagang pasar kini lelaki dan perempuan, dan bergerak menawarkan dagangan.
 - Balon obrolan diganti gerakan tangan.
-- Warga yang menganggur hanya mampir sebentar di pasar, lalu keluar lagi.
 - Rumah dan lumbung bisa dibangun jauh lebih rapat; penanda petak kembali ke ukuran semula.
 - Memindahkan bangunan berarti membangunnya ulang (30% lebih murah); puing di tempat lama hilang sesudah selesai.
 - Ukuran APK jauh lebih kecil (sekitar 40 MB, dari 62 MB).

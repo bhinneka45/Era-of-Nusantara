@@ -4,10 +4,10 @@ Terakhir diperbarui: 2026-12-27
 
 ## Sedang dikerjakan: laporan pemain (pemilik 2026-12-27 16:36)
 `session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. Sesi lain jangan mengerjakan ini.
-- [ ] 1. Sandbox: alun-alun Melayu harus di wilayah Melayu
-- [ ] 2. Warga/pegawai musuh tidak menyeberang ke wilayah pemain untuk menyalakan obor; tidak menyalakan obor siang hari
-- [ ] 3. Warga baru (anak yang dewasa) darahnya penuh
-- [ ] 4. Penganggur tidak mampir ke pasar
+- [x] 1. Sandbox: alun-alun Melayu harus di wilayah Melayu
+- [x] 2. Warga/pegawai musuh tidak menyeberang ke wilayah pemain untuk menyalakan obor; tidak menyalakan obor siang hari
+- [x] 3. Warga baru (anak yang dewasa) darahnya penuh
+- [x] 4. Penganggur tidak mampir ke pasar
 - Susulan sesudah 1-4: [ ] bersihkan sumur tanpa sapu · [ ] obor di tangan bergagang · [ ] obor tidak menembus pohon
 
 ## Selesai: pasar, penganggur, jarak bangunan, pindah (pemilik 2026-12-27 11:28)
@@ -562,6 +562,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): laporan pemain 1-4. Sebab 1 dan 2: `Alun.pihak` bernomor kerajaan dipakai sebagai nomor pihak (salah bila pemain Melayu); kini `Permainan.alun` dan `Kota` memetakannya. Obor dibawa dan dinyalakan mulai `DETIK_OBOR` (±17.40), bukan `petang` (16.48). Warga dewasa `nyawa = nyawaPenuh`. Penganggur tidak mampir pasar; yang berdiri di sana (sesudah membangun) tetap keluar. 164 uji inti lulus, belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): lima permintaan pasar, penganggur, jarak bangunan, dan pindah bangunan (rincian di atas), dipasang di atas berkas yang sudah dipecah. 161 uji inti lulus. Obor di depan bangunan diberi dua letak cadangan supaya deretan rapat tetap kebagian. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `webp`): sprite kini WebP lossless (`tools/buat_gambar.py` menulis .webp; `Gambar` memuat .webp). Piksel tampak diverifikasi sama. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `perbaiki-pindah`): `geser` memindahkan `Benda` rumah awal, `pulihkan` memakai letak tersimpan. Belum dicoba di HP.
