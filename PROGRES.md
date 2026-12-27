@@ -10,13 +10,14 @@ Terakhir diperbarui: 2026-12-26
 - [ ] Bangunan bisa dihapus
 - [ ] Pasar jual beli dengan emas
 
-## Sedang dikerjakan: tambahan untuk PR #40 (pemilik 2026-12-27 04:15)
+## Selesai dan digabung: tambahan PR #40 (pemilik 2026-12-27 04:15)
 **Cabang:** `tahap-d`, `session_01HjhGdTpkzErcG5YYHCnT59`; sesi lain jangan mengerjakan dua butir ini.
-- [ ] Tukang merawat: memperbaiki bangunan, menyapu alun-alun (animasi), membantu menyalakan obor
-- [ ] Interaksi sosial: penduduk berhenti dan mengobrol
+- [x] Tukang merawat: memperbaiki bangunan, menyapu alun-alun (animasi), membantu menyalakan obor
+- [x] Interaksi sosial: penduduk berhenti dan mengobrol
 
 ## Daftar permintaan pemilik 2026-12-27 03:51 (belum dikerjakan, belum diklaim)
 Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
+- [ ] Tukang membersihkan dan merawat sumur juga (dengan animasi); menyapu alun-alun sudah ada (PR #40). Pemilik: untuk sesi berikutnya
 - [ ] Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan
 
 ## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
@@ -529,6 +530,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): PR #38, #39, #40 digabung ke `main` atas permintaan pemilik (687e9fc). PR #41 belum digabung.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Tambahan di `tahap-d` (PR #40). Tukang senggang memperbaiki, menyapu alun-alun (`Warga.menyapu`), dan menyalakan obor menjelang malam. `Kegiatan.NGOBROL` untuk perempuan dan anak; warga pemain mengobrol paling lama 6 detik sebelum tidur; pegawai di dekatnya ikut (`yangMengobrol`). 152 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-d` (di atas `tahap-c`). `AlasanDiam` dan `kabarDiam`: warga pemain yang menganggur 5 detik di siang hari dikabarkan sekali beserta sebabnya. Tulisan anak dewasa sudah ada dari PR #37. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-c` (di atas `tahap-b`). `butuhPekerja`, `calonPekerja`, `tempatkan` (satu warga per tekan, terdekat dulu) untuk bangunan yang dibangun, rusak, atau bisa digarap. Belum dicoba di HP.
