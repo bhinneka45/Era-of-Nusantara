@@ -1,0 +1,70 @@
+package id.aon.inti.jaringan
+
+/**
+ * Satu perintah pemain, cukup kecil untuk dikirim ke semua HP. [unit] dan bangunan ditunjuk dengan
+ * id tetapnya; petak dan pilihan lain ada di [angka], urutannya diterangkan di tiap [Jenis].
+ */
+class Perintah(val jenis: Jenis, val unit: List<Int> = emptyList(), vararg val angka: Int) {
+    /** [kode] dipakai di jaringan: jangan mengubah yang sudah ada. [banyak] = banyaknya [angka]. */
+    enum class Jenis(val kode: String, val banyak: Int, val perluUnit: Boolean = true) {
+        /** x, y */
+        JALAN("j", 2),
+        /** id unit lawan */
+        SERANG_UNIT("su", 1),
+        /** id bangunan lawan */
+        SERANG_GEDUNG("sg", 1),
+        /** x, y */
+        KUMPULKAN("k", 2),
+        /** x, y */
+        BERSIHKAN("b", 2),
+        /** id ladang */
+        GARAP("g", 1),
+        /** jenis bangunan, x, y */
+        BANGUN("d", 3),
+        /** id bangunan: melanjutkan atau memperbaiki */
+        LANJUTKAN("l", 1),
+        /** jenis pagar, x0, y0, x1, y1 */
+        PAGAR("p", 5),
+        /** id menara */
+        ISI_MENARA("im", 1),
+        /** id menara */
+        KOSONGKAN_MENARA("km", 1, false),
+        /** id ruas pagar */
+        GERBANG("gb", 1, false),
+        /** id bangunan pertahanan */
+        BONGKAR("bk", 1, false),
+        /** id kandang */
+        PINTU("pt", 1, false),
+        /** id bangunan, jenis latihan */
+        LATIH("lt", 2, false),
+        /** id bangunan, x, y */
+        TITIK_KUMPUL("tk", 3, false),
+        NAIK_ZAMAN("z", 0, false),
+        /** jenis ilmu */
+        TEMPA("t", 1, false),
+        KENTONGAN("kt", 0, false),
+    }
+
+    fun tulis() = "${jenis.kode};${unit.joinToString(",")};${angka.joinToString(",")}"
+
+    companion object {
+        private const val UNIT_MAKS = 1000
+        private val MENURUT_KODE = Jenis.values().associateBy { it.kode }
+
+        /** null bila rusak: perintah dari jaringan tidak pernah dipercaya begitu saja. */
+        fun baca(isi: String): Perintah? {
+            val bagian = isi.split(';')
+            if (bagian.size != 3) return null
+            val jenis = MENURUT_KODE[bagian[0]] ?: return null
+            val unit = deret(bagian[1]) ?: return null
+            val angka = deret(bagian[2]) ?: return null
+            if (angka.size != jenis.banyak || unit.size > UNIT_MAKS || unit.isEmpty() && jenis.perluUnit) return null
+            return Perintah(jenis, unit.distinct(), *angka.toIntArray())
+        }
+
+        private fun deret(s: String): List<Int>? {
+            if (s.isEmpty()) return emptyList()
+            return s.split(',').map { it.toIntOrNull() ?: return null }
+        }
+    }
+}

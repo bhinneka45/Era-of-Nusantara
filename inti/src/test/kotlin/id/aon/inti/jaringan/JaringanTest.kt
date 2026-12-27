@@ -180,4 +180,19 @@ class JaringanTest {
         assertTrue(kecil.size < 20_000)
         assertEquals(data.toList(), Sambungan.kembangkan(ByteArray(8) + kecil, 8).toList())
     }
+
+    @Test fun perintahBolakBalik() {
+        val p = Perintah.baca(Perintah(Perintah.Jenis.BANGUN, listOf(4, 9, 4), 2, 30, -1).tulis())!!
+        assertEquals(Perintah.Jenis.BANGUN, p.jenis)
+        assertEquals(listOf(4, 9), p.unit)
+        assertEquals(listOf(2, 30, -1), p.angka.toList())
+        assertEquals("z;;", Perintah(Perintah.Jenis.NAIK_ZAMAN).tulis())
+        assertEquals(Perintah.Jenis.values().size, Perintah.Jenis.values().map { it.kode }.toSet().size)
+    }
+
+    @Test fun perintahRusakDitolak() {
+        for (s in listOf("", "z", "zz;;", "j;;1,2", "j;1;2", "j;1;2,x", "j;1,;2,3", "j;1;2,3;4", "z;;1", "j;99999999999;1,2")) {
+            assertEquals(null, Perintah.baca(s), "seharusnya ditolak: $s")
+        }
+    }
 }
