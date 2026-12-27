@@ -33,6 +33,37 @@ class JalurRamaiTest {
         assertTrue(!q.kota.usang(t), "tidak dibongkar sesudah dimuat")
     }
 
+    @Test fun sungaiYangSeringDirenangiDiberiJembatanTersambung() {
+        val p = Permainan(Sumatera.buat())
+        p.perbarui(0.05f)
+        val w = p.peta.lebar
+        var t = -1
+        for (r in 5..40) for (dy in -r..r) for (dx in -r..r) {
+            if (t >= 0) continue
+            val x = p.candi.x + dx
+            val y = p.candi.y + dy
+            if (p.peta.medan(x, y) != Medan.SUNGAI || y * w + x in p.kota.jalan) continue
+            repeat(20) { p.kota.injak(PEMAIN, y * w + x) }
+            p.kota.telaahJejak(p.berpenghuni, 7f)
+            if (y * w + x in p.kota.ramai[PEMAIN]) t = y * w + x
+        }
+        assertTrue(t >= 0, "tidak ada jembatan")
+        val jalur = p.kota.ramai[PEMAIN]
+        assertTrue(jalur.count { p.peta.medan(it % w, it / w) != Medan.SUNGAI } >= 2, "kedua tepi ikut")
+        p.selesaikanJalan()
+        assertTrue(t in p.kota.jalan && p.peta.jalanTanah[t], "jembatannya jadi")
+    }
+
+    @Test fun jalurYangLamaSepiDipangkas() {
+        val p = Permainan(Sumatera.buat())
+        p.perbarui(0.05f)
+        val t = ramaikan(p)
+        val awal = p.kota.ramai[PEMAIN].size
+        repeat(40) { p.kota.telaahJejak(p.berpenghuni, 100f) }
+        assertTrue(p.kota.ramai[PEMAIN].size < awal, "tidak dipangkas")
+        assertTrue(t !in p.kota.ramai[PEMAIN], "ujungnya masih ada")
+    }
+
     @Test fun petakJarangDilewatiTidakDijadikanJalan() {
         val p = Permainan(Sumatera.buat())
         p.perbarui(0.05f)
