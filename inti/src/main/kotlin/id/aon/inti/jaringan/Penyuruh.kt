@@ -31,8 +31,11 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
     private fun milikku(b: Bangunan) = b.pihak == p.sudut && !b.runtuh
 
     fun jalan(x: Int, y: Int) = suruh(Perintah.Jenis.JALAN, terpilih, x, y)
-    fun serang(w: Warga) = if (w.pihak == p.sudut || w.tidur) 0 else suruh(Perintah.Jenis.SERANG_UNIT, terpilih, w.id)
-    fun serang(b: Bangunan) = if (b.pihak == p.sudut || b.runtuh) 0 else suruh(Perintah.Jenis.SERANG_GEDUNG, terpilih, b.id)
+    /** Yang tidak bersenjata, atau kapal yang tidak bisa mencapai sasarannya, tidak ikut. */
+    fun serang(w: Warga) = if (w.pihak == p.sudut || w.tidur) 0
+    else suruh(Perintah.Jenis.SERANG_UNIT, terpilih.filter { it.jenis.daya > 0 && (it.jenis.laut == w.jenis.laut || p.bisaMelawan(it, w)) }, w.id)
+    fun serang(b: Bangunan) = if (b.pihak == p.sudut || b.runtuh) 0
+    else suruh(Perintah.Jenis.SERANG_GEDUNG, terpilih.filter { it.jenis.daya > 0 && (!it.jenis.laut || p.bisaDiserbu(it, b)) }, b.id)
     fun kumpulkan(x: Int, y: Int) = when {
         p.peta.ikanDi(x, y) -> suruh(Perintah.Jenis.KUMPULKAN, terpilih.filter { it.jenis == JenisUnit.PERAHU }, x, y)
         p.peta.sumberDi(x, y) == null -> 0

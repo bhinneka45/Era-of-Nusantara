@@ -1640,6 +1640,18 @@ class Permainan(
         return hasil
     }
 
+    /** Sisi dermaga di (x, y) yang menghadap daratan: 0 = -x, 1 = -y, 2 = +x, 3 = +y. */
+    fun sisiDermaga(x: Int, y: Int): Int {
+        fun darat(tx: Int, ty: Int) = if (tx in 0 until peta.lebar && ty in 0 until peta.tinggi && peta.medan(tx, ty) != Medan.LAUT) 1 else 0
+        return (0..3).maxByOrNull { s ->
+            (-1..1).sumOf { i ->
+                (1..2).sumOf { j ->
+                    j * when (s) { 0 -> darat(x - j, y + i); 1 -> darat(x + i, y - j); 2 -> darat(x + j, y + i); else -> darat(x + i, y + j) }
+                }
+            }
+        }!!
+    }
+
     /** Suruh warga terpilih mengumpulkan sumber di petak (x, y). Mengembalikan jumlah yang berangkat. */
     fun kumpulkan(x: Int, y: Int): Int = suruhKumpul(saya.unit.filter { it.terpilih }, x, y)
 

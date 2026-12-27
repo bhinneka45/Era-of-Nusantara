@@ -135,6 +135,12 @@ class Gambar(private val aset: AssetManager) {
             Array(8) { ambil("jasad_${nama}_${kerajaan}_$it") },
         )
 
+        /** Kapal: jung 0 = layar digulung, 1 = terkembang; perahu dan lancaran 0 = diam, 1..8 = mendayung. */
+        val kapal = mapOf(JenisUnit.PERAHU to 9, JenisUnit.JUNG to 2, JenisUnit.LANCARAN to 9, JenisUnit.JUNG_PERANG to 2)
+            .mapValues { (j, n) -> deret(n) { f, a -> "${j.name.lowercase()}_${kerajaan}_${f}_$a" } }
+        /** Perahu nelayan menebar lalu menarik jala. */
+        val jala = deret(4) { f, a -> "jala_${kerajaan}_${f}_$a" }
+
         /** Satu pukulan warga; bingkai 0 = saat menghantam. */
         val pukul = deret(12) { f, a -> "pukul_${kerajaan}_${f}_$a" }
         val rebah = deret(3) { f, a -> "rebah_${kerajaan}_${f}_$a" }
@@ -216,13 +222,17 @@ class Gambar(private val aset: AssetManager) {
     val ayamMakan = deret(4) { f, a -> "ayam_makan_${f}_$a" }
     val dombaJalan = deret(4) { f, a -> "domba_jalan_${f}_$a" }
     val dombaMakan = deret(4) { f, a -> "domba_makan_${f}_$a" }
+    /** Kawanan ikan di laut: tiga ragam, enam belas bingkai. */
+    val ikan = Array(3) { r -> Array(16) { this["ikan_${r}_$it"] } }
+    /** Tahap mendirikan dermaga, menurut sisi yang menghadap daratan. */
+    val fondasiDermaga = Array(3) { t -> Array(4) { this["fondasi_dermaga_${t}_$it"] } }
     /** Tiga tahap pembangunan: gedung, dan ladang. */
     val fondasi = Array(3) { this["fondasi_$it"] }
     val lahan = Array(3) { this["lahan_$it"] }
 
     /** Muat gambar alam lebih dulu (di utas latar), supaya menggeser peta tidak tersendat. */
     fun siapkanAlam() {
-        for (deret in arrayOf(pohon, kelapa, gunung, gunungEmas, semak, emas, batu, jembatan)) for (s in deret) {
+        for (deret in arrayOf(pohon, kelapa, gunung, gunungEmas, semak, emas, batu, jembatan, *ikan)) for (s in deret) {
             s.isi
             s.bitmap.prepareToDraw()
         }

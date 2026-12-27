@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import id.aon.inti.JenisUnit
 import id.aon.inti.KameraIso
 import id.aon.inti.Permainan
 
@@ -68,6 +69,15 @@ class PetaBesar(
         cat.color = Color.WHITE
         // Yang tampak di layar permainan, digambar sebagai lingkaran di sekitar tempatnya.
         c.drawCircle(peta.keLayarX(kamera.pusatX), peta.keLayarY(kamera.pusatY), 12 * dp, cat)
+        // Kapal sendiri yang sedang jauh dari kota tetap mudah ditemukan.
+        cat.style = Paint.Style.FILL
+        for (w in permainan.warga) if (w.jenis.laut && w.jenis != JenisUnit.PERAHU) {
+            cat.color = Color.BLACK
+            c.drawCircle(peta.keLayarX(w.x), peta.keLayarY(w.y), 3 * dp, cat)
+            cat.color = Color.WHITE
+            c.drawCircle(peta.keLayarX(w.x), peta.keLayarY(w.y), 2 * dp, cat)
+        }
+        cat.style = Paint.Style.STROKE
         minimap.serangan()?.let { (x, y) ->
             cat.color = Color.rgb(255, 60, 40)
             c.drawCircle(peta.keLayarX(x), peta.keLayarY(y), 9 * dp, cat)
