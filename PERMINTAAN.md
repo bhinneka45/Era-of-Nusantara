@@ -146,4 +146,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Bangunan tidak boleh menempel gunung: beri jarak sekitar 2 petak kecil | Di `main`, menunggu dicoba |
 | 2026-12-27 | Rumah awal dekat gunung digeser; blueprint bangun/pindah bisa diseret; garis kotak kecil penunjuk bisa/tidaknya dibangun | Di `main` (PR #47, build-182), menunggu dicoba |
 | 2026-12-27 | Laporan: lag saat zoom out dan digeser sejauh ini tidak ditemukan di HP pemilik | Dicatat, tidak diubah |
-| 2026-12-27 | Lahan bangunan tidak boleh tumpang tindih (tangkapan layar), tetapi tetap bisa berdampingan rapat. Mengganti "rapat tanpa jarak" yang membolehkan atap menimpa | Dikerjakan sesi 01LWUWLbJ |
+| 2026-12-27 | Lahan bangunan tidak boleh tumpang tindih (tangkapan layar), tetapi tetap bisa berdampingan rapat. Mengganti "rapat tanpa jarak" yang membolehkan atap menimpa | Di `main` (build-183), menunggu dicoba |
