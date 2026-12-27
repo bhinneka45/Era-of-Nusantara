@@ -1,6 +1,7 @@
 YANG BARU
 
 27 Desember 2026
+- Api obor tidak lagi tembus di depan bangunan.
 - Tukang membersihkan sumur dengan menimba memakai ember, bukan menyapu.
 - Obor di tangan selalu bergagang, dan apinya tidak lagi tembus di depan pohon.
 - Perbaikan: bermain sebagai Melayu, alun-alun kini di samping candi Melayu; warga dan pegawai musuh tidak lagi datang ke alun-alunmu.

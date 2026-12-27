@@ -138,9 +138,12 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     gambarJembatan(c, zoom)
 
     // Ladang rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
-    val semuaGedung = permainan.bangunan + permainan.bangunanMusuh
+    semuaGedung.clear()
+    for (b in permainan.bangunan) semuaGedung.add(b)
+    for (b in permainan.bangunanMusuh) semuaGedung.add(b)
     // Yang didirikan selama permainan; bangunan awal digambar bersama benda peta.
-    val didirikan = semuaGedung.filter { it.gambar == null && !it.runtuh }
+    didirikan.clear()
+    for (b in semuaGedung) if (b.gambar == null && !b.runtuh) didirikan.add(b)
     for (b in didirikan) if (b.jenis.panen > 0f) {
         sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom)
     }
@@ -197,45 +200,52 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
 
     urutanBenda.clear()
     // Bangunan awal yang sudah runtuh diganti puing.
-    for (b in peta.benda) if (semuaGedung.none { it.runtuh && it.gambar == b.gambar }) {
+    for (b in peta.benda) {
+        var runtuh = false
         // Yang sedang dibangun ulang sesudah dipindahkan tampak sebagai fondasi.
-        val ulang = semuaGedung.firstOrNull { it.gambar == b.gambar && !it.selesai }
-        val s = if (ulang != null) gambarGedung(ulang) else gambar[b.gambar]
-        urutanBenda.add((b.x + b.y) to { sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom) })
+        var ulang: Bangunan? = null
+        for (g in semuaGedung) if (g.gambar == b.gambar) {
+            if (g.runtuh) runtuh = true
+            if (!g.selesai && ulang == null) ulang = g
+        }
+        if (runtuh) continue
+        val letak = (b.x + b.y).toFloat()
+        urutanBenda.tambah(letak, ulang?.let { gambarGedung(it) } ?: gambar[b.gambar], b.x + 0.5f, b.y + 0.5f, tutup = letak + 1f)
     }
     for (b in didirikan) {
+        val letak = (b.x + b.y).toFloat()
+        val x = b.x + 0.5f
+        val y = b.y + 0.5f
         if (b.jenis == JenisBangunan.PASAR && b.selesai) {
             // Hanya lantainya; lapak diurutkan bersama orang supaya pengunjung tampak di dalam.
-            urutanBenda.add((b.x + b.y - 2) to { sprite(c, gambarPasar(b, "lantai"), b.x + 0.5f, b.y + 0.5f, zoom) })
+            urutanBenda.tambah(letak - 2, gambarPasar(b, "lantai"), x, y)
         } else if (b.jenis.panen <= 0f) {
-            urutanBenda.add((b.x + b.y) to { sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom) })
-        } else if (b.selesai) teduhan(b.jenis)?.let { s ->
-            urutanBenda.add((b.x + b.y - 2) to { sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom) })
-        }
+            urutanBenda.tambah(letak, gambarGedung(b), x, y, tutup = letak + 1f)
+        } else if (b.selesai) teduhan(b.jenis)?.let { urutanBenda.tambah(letak - 2, it, x, y, tutup = letak - 1f) }
     }
-    urutanBenda.sortBy { it.first }
+    urutanBenda.urutkan()
 
     urutanSela.clear()
+    penutup.clear()
     jumlahPohon = 0
     for (b in didirikan) if (b.selesai && b.jenis.berpagar) {
-        pagarDepan(b.x, b.y, permainan.pintuTampak(b)) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
+        pagarDepan(b.x, b.y, permainan.pintuTampak(b)) { s, x, y -> urutanSela.tambah(x + y, s, x, y) }
         if (!b.kosong) b.jenis.ternak?.let { ternak(c, b, it, zoom) }
     }
-    for (b in didirikan) if (b.jenis == JenisBangunan.PASAR && b.selesai) for ((k, letak) in BAGIAN_PASAR.withIndex()) {
-        val s = gambarPasar(b, "$k")
+    for (b in didirikan) if (b.jenis == JenisBangunan.PASAR && b.selesai) for (k in BAGIAN_PASAR.indices) {
+        val letak = BAGIAN_PASAR[k]
         val x = b.x + 0.5f + letak.first
         val y = b.y + 0.5f + letak.second
-        urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
+        urutanSela.tambah(x + y, gambarPasar(b, "$k"), x, y, tutup = x + y)
     }
-    for (b in semuaGedung) if (b.jenis == JenisBangunan.PASAR && b.selesai && !b.runtuh) for ((n, letak) in PENJUAL.withIndex()) {
-        val x = b.x + 0.5f + letak.first
-        val y = b.y + 0.5f + letak.second
-        val s = rupaPenjual(b, n, x, y)
-        urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
+    for (b in semuaGedung) if (b.jenis == JenisBangunan.PASAR && b.selesai && !b.runtuh) for (n in PENJUAL.indices) {
+        val x = b.x + 0.5f + PENJUAL[n].first
+        val y = b.y + 0.5f + PENJUAL[n].second
+        urutanSela.tambah(x + y, rupaPenjual(b, n, x, y), x, y)
     }
     // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
-    for (u in permainan.sumur) urutanSela.add((u.x + u.y + 1f) to { sprite(c, gambar[if (u.kotor) "sumur_kotor" else "sumur"], u.x + 0.5f, u.y + 0.5f, zoom) })
-    for (o in permainan.obor) urutanSela.add((o.x + o.y) to { sprite(c, gambar[if (o.kecil) "obor_alun" else "obor_batu"], o.x, o.y, zoom) })
+    for (u in permainan.sumur) urutanSela.tambah(u.x + u.y + 1f, gambar[if (u.kotor) "sumur_kotor" else "sumur"], u.x + 0.5f, u.y + 0.5f)
+    for (o in permainan.obor) urutanSela.tambah(o.x + o.y, gambar[if (o.kecil) "obor_alun" else "obor_batu"], o.x, o.y)
     // Tugu di tengah alun-alun dan hiasan di tepi serta sudutnya, berganti tiap zaman.
     for (a in permainan.alun) {
         val kerajaan = (if (a.pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
@@ -246,7 +256,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             val s = gambar[nama]
             val x = a.x + a.lebar / 2f + dx
             val y = a.y + a.tinggi / 2f + dy
-            urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
+            urutanSela.tambah(x + y, s, x, y, tutup = x + y)
         }
         // Candi di sisi -x (belakang lapangan); gapura di sisi +x.
         hias("tugu_${kerajaan}_$zaman", 0.5f, 0f)
@@ -260,17 +270,17 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     }
     for (n in permainan.insan.indices) {
         val i = permainan.insan[n]
-        if (!i.tidur) urutanSela.add(
-            (i.x + i.y) to { orang(c, rupaInsan(i, n), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },
+        if (!i.tidur) urutanSela.tambah(
+            i.x + i.y, rupaInsan(i, n), i.x, i.y, tenggelam = if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, benih = i.arah,
         )
     }
-    urutanSela.sortBy { it.first }
+    urutanSela.urutkan()
     var sela = 0
 
     var iu = 0
     var ib = 0
     for (d in 0..peta.lebar + peta.tinggi - 2) {
-        while (ib < urutanBenda.size && urutanBenda[ib].first == d) urutanBenda[ib++].second()
+        while (ib < urutanBenda.size && urutanBenda[ib].letak <= d) gambarLapis(c, urutanBenda[ib++], zoom)
         if (d in dAwal..dAkhir) {
             val xAwal = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
             val xAkhir = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
@@ -278,10 +288,10 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         }
         while (true) {
             val unit = if (iu < urutanUnit.size) urutanUnit[iu].x + urutanUnit[iu].y else Float.MAX_VALUE
-            val lain = if (sela < urutanSela.size) urutanSela[sela].first else Float.MAX_VALUE
+            val lain = if (sela < urutanSela.size) urutanSela[sela].letak else Float.MAX_VALUE
             if (minOf(unit, lain) >= d + 2f) break
             if (lain < unit) {
-                urutanSela[sela++].second()
+                gambarLapis(c, urutanSela[sela++], zoom)
                 continue
             }
             val w = urutanUnit[iu++]
@@ -482,11 +492,11 @@ internal fun TampilanWilayah.gambarJembatan(c: Canvas, zoom: Float) {
 internal fun TampilanWilayah.gambarApi(c: Canvas) {
     val sk = kamera.skala
     val jam = SystemClock.uptimeMillis()
-    fun api(x: Float, y: Float, tinggi: Float, benih: Int) {
+    fun api(x: Float, y: Float, tinggi: Float, benih: Int, letak: Float = x + y) {
         val px = kamera.keLayarX(x, y)
         val py = kamera.keLayarY(x, y) - sk * 1.22f * tinggi
         if (px < -sk * 2 || px > width + sk * 2 || py < -sk * 2 || py > height + sk * 2) return
-        if (tertutupPohon(px, py, x + y)) return
+        if (tertutupPohon(px, py, letak) || tertutupBangunan(px, py, letak, sk * 2 / Gambar.PETAK)) return
         val kedipan = 1f + 0.12f * kotlin.math.sin(jam / 90f + benih * 2.3f)
         c.save()
         c.translate(px, py)
@@ -513,7 +523,7 @@ internal fun TampilanWilayah.gambarApi(c: Canvas) {
         val sn = kotlin.math.sin(sudut)
         // Yang berenang lebih rendah, apinya ikut turun.
         val tinggi = if (diSungai(w.x, w.y)) 0.53f - TENGGELAM / 1.22f else 0.53f
-        api(w.x + 0.12f * cs + 0.13f * sn, w.y + 0.12f * sn - 0.13f * cs, tinggi, i + 7)
+        api(w.x + 0.12f * cs + 0.13f * sn, w.y + 0.12f * sn - 0.13f * cs, tinggi, i + 7, w.x + w.y)
     }
 }
 
@@ -548,7 +558,7 @@ internal fun TampilanWilayah.ternak(c: Canvas, b: Bangunan, hewan: Ternak, zoom:
         val y = b.y + 0.5f + k.dy
         val deret = if (k.berjalan) jalan else makan
         val s = deret[(k.lama * if (k.berjalan) langkah else suap).toInt() % deret.size][k.arah]
-        urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
+        urutanSela.tambah(x + y, s, x, y)
     }
 }
 
@@ -673,6 +683,27 @@ private fun TampilanWilayah.tertutupPohon(px: Float, py: Float, letak: Float): B
         if (kotakPohon[i + 4] > letak && px >= kotakPohon[i] && px <= kotakPohon[i + 2] &&
             py >= kotakPohon[i + 1] && py <= kotakPohon[i + 3]
         ) return true
+    }
+    return false
+}
+
+private fun TampilanWilayah.gambarLapis(c: Canvas, l: Lapis, zoom: Float) {
+    if (l.tenggelam >= 0f) orang(c, l.s, l.x, l.y, zoom, l.tenggelam, l.benih) else sprite(c, l.s, l.x, l.y, zoom)
+    if (l.tutup >= 0f) penutup.add(l)
+}
+
+/** Benar bila titik layar ini tertimpa piksel bangunan yang berdiri di depan [letak]. */
+private fun TampilanWilayah.tertutupBangunan(px: Float, py: Float, letak: Float, zoom: Float): Boolean {
+    for (n in penutup.indices) {
+        val l = penutup[n]
+        if (l.tutup <= letak) continue
+        val s = l.s
+        val gx = (px - kamera.keLayarX(l.x, l.y)) / zoom + s.jangkarX
+        val gy = (py - kamera.keLayarY(l.x, l.y)) / zoom + s.jangkarY
+        if (gx < 0f || gy < 0f || gx >= s.lebar || gy >= s.tinggi) continue
+        val b = s.bitmap
+        // Bayangan yang tembus pandang tidak dihitung menutupi.
+        if (b.getPixel((gx * b.width / s.lebar).toInt(), (gy * b.height / s.tinggi).toInt()) ushr 24 > 200) return true
     }
     return false
 }
