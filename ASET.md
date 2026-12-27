@@ -1,6 +1,6 @@
 # Aset dan lisensi
 
-Sprite di `app/src/main/assets/gambar/` dibuat sendiri oleh `tools/buat_gambar.py` (lisensi mengikuti proyek). Satu aset gambar dari luar:
+Sprite di `app/src/main/assets/gambar/` dibuat sendiri oleh `tools/buat_gambar.py` dan `tools/gambar_kerajaan.py` (lisensi mengikuti proyek). Satu aset gambar dari luar:
 
 | Berkas | Dipakai untuk | Sumber | Pembuat | Lisensi |
 |---|---|---|---|---|

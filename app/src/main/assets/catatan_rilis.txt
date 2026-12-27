@@ -1,6 +1,13 @@
 YANG BARU
 
 27 Desember 2026
+- Baru: peta seluruh Nusantara, dari Aceh sampai Papua, sekitar tujuh kali lebih luas dari peta Sumatera yang lama.
+- Baru: 21 kerajaan menurut sejarahnya, antara lain Majapahit, Mataram Kuno, Pajajaran, Kutai, Gowa, Ternate, dan Onin. Masing-masing berada di pulaunya sendiri, dengan kelebihan, bangunan, dan warna pakaian yang berbeda.
+- Baru: layar sebelum bermain. Pilih kerajaanmu di peta, kerajaan mana saja yang menjadi lawan (sepulau, semua, atau pilih sendiri), dan tingkat tiap lawan. Pilihannya diingat.
+- Baru: tombol "Peta" di dalam permainan membuka peta besar dan daftar kerajaan. Ketuk satu kerajaan untuk melihat kotanya.
+- Lawan bisa lebih dari satu dan mereka juga saling menyerang. Yang terakhir berdiri menang. Bila kalah, kamu bisa terus menonton.
+- Belum ada kapal: hanya kerajaan sepulau yang bisa saling mendatangi. Kapal datang di pembaruan berikutnya.
+- Permainan yang tersimpan dari versi sebelumnya tidak bisa dilanjutkan, karena petanya berbeda.
 - Baru: main bersama lewat internet. Buat room atau masuk ke room yang tersedia, ikut bermain atau menonton saja, dan tambahkan bot sesuka hati. Tekan "Main bersama" di layar Permainan baru.
 - Baru: tombol "Cara bermain" di layar awal dan di menu jeda. Isinya kapan menang dan kapan kalah, langkah awal, arti tombol, semua bangunan dan pasukan, cara bertahan dan menyerang, serta jawaban bila bingung.
 - Baru: petunjuk langkah demi langkah di permainan baru. Tempat yang perlu diketuk dilingkari kuning. Tutup dengan tanda silang; nyalakan lagi di "Cara bermain".

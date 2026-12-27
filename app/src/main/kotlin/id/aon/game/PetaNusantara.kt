@@ -88,15 +88,25 @@ class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
 
     private fun nama(c: Canvas, t: Titik, dipilih: Boolean) {
         val tulisan = lukis.tulisan
-        tulisan.textSize = (if (t.peran == Peran.TIDAK_IKUT && !dipilih) 9f else 10.5f) * dp
+        tulisan.textSize = (if (dipilih) 10.5f else 9f) * dp
         val x = keLayarX(t.x)
         val y = keLayarY(t.y)
         val setengah = tulisan.measureText(t.nama) / 2 + 4 * dp
         val tinggi = 14 * dp
-        // Di bawah titiknya; bila sudah terpakai dicoba di atas, kanan, lalu kirinya.
-        for (letak in 0..3) {
-            val atas = if (letak == 0) y + 8 * dp else if (letak == 1) y - 8 * dp - tinggi else y - tinggi / 2
-            val tengah = if (letak < 2) x else if (letak == 2) x + setengah + 8 * dp else x - setengah - 8 * dp
+        // Di bawah titiknya; bila sudah terpakai dicoba di atas, kanan, kiri, lalu serong.
+        for (letak in 0..7) {
+            val atas = when (letak) {
+                0, 4, 5 -> y + 8 * dp
+                1, 6, 7 -> y - 8 * dp - tinggi
+                else -> y - tinggi / 2
+            }
+            val tengah = when (letak) {
+                2 -> x + setengah + 8 * dp
+                3 -> x - setengah - 8 * dp
+                4, 6 -> x + setengah - 6 * dp
+                5, 7 -> x - setengah + 6 * dp
+                else -> x
+            }
             val kiri = (tengah - setengah).coerceIn(kotak.left, maxOf(kotak.left, kotak.right - 2 * setengah))
             label.set(kiri, atas, kiri + 2 * setengah, atas + tinggi)
             if (label.bottom > kotak.bottom + 6 * dp || terpakai.any { RectF.intersects(it, label) }) continue

@@ -2,8 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
-**Cabang:** `claude/project-thread-5zhizx`. Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
+## Di PR #5, menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-5zhizx`. Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
 
 Aturan yang dipegang bersama cabang multiplayer: `Susunan` berisi daftar `Peserta` (kerajaan, manusia atau komputer, tingkat); nomor pihak = urutan di daftar itu; hitungan `inti` harus sama persis di setiap HP. Kerajaan kalah saat bangunan pusatnya roboh; yang terakhir berdiri menang.
 - [x] 19a `inti/`: banyak kerajaan sekaligus, perintah atas nama pihak mana pun, hitungan yang sama di semua HP, simpanan utuh, sidik jari keadaan (`cap`)
@@ -11,9 +11,12 @@ Aturan yang dipegang bersama cabang multiplayer: `Susunan` berisi daftar `Pesert
 - [x] 19c Komputer melawan banyak kerajaan; kecepatan hitung diukur
 - [x] 19d Bangunan pusat, rumah, istana, dan pakaian khas tiap kerajaan; gambar diubah ke WebP supaya APK tidak membengkak
 - [x] 19e `app/`: layar sebelum bermain (mode, peserta, kerajaan sendiri, tingkat bot), peta kecil, tampilan banyak kerajaan
-- [ ] 19f README, situs, catatan rilis, APK dirakit di PR
+- [x] 19f Panduan "Cara bermain", README, situs, catatan rilis, APK dirakit di PR (sekitar 36 MB)
 
 Belum ada kapal: kerajaan di pulau lain baru bisa didatangi di tahap 20.
+
+Yang perlu dilihat saat dicoba di HP: kelancaran dengan 21 kerajaan sekaligus, terutama saat zoom out dan saat melompat ke kota lain (sprite dimuat dan diwarnai saat pertama tampak).
+
 ## Di `main` (PR #6), menunggu dicoba pemilik: panduan cara main (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-2qvt0a`, digabung Claude atas permintaan pemilik (2026-12-27 12:16). Hanya menjelaskan game yang ada sekarang (build 216). Peta seluruh Nusantara, kerajaan lain, kapal, layar pengaturan sebelum bermain, dan multiplayer dikerjakan di cabang lain; panduannya ditambah sesudah fiturnya ada.
 - [x] Isi panduan di `inti/` (`Panduan.kt`, 14 bab): cara menang dan kalah, langkah awal, kendali, layar, sumber daya, bangunan, pasukan, zaman, kota, pertahanan, menyerang, tingkat lawan, kalau bingung, istilah. Angkanya diambil dari kode; bangunan, satuan, dan tingkat baru muncul sendiri
@@ -27,17 +30,18 @@ Untuk cabang lain (peta Nusantara, kerajaan, kapal, layar pengaturan, multiplaye
 Tampilannya diperiksa dengan menjalankan aplikasi asli di komputer lewat Robolectric (portrait dan landscape). **Belum dicoba di HP.**
 
 ## Sedang dikerjakan: multiplayer online (permintaan pemilik 2026-12-27 11:45)
-**Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`. Cabang ini sudah memuat isinya sampai tahap 19e, jadi PR #5 harus masuk `main` lebih dulu.
+**Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`. Cabang ini sudah memuat isinya sampai tahap 19f, jadi PR #5 harus masuk `main` lebih dulu.
 
 Rancangan: lockstep. Server hanya mengurus room dan meneruskan perintah; setiap HP menjalankan `inti` yang sama dengan langkah tetap, bot ikut dihitung di tiap HP. Berkas baru saja: `server/`, `inti/.../jaringan/`, dan layar room di `app/`.
 - [x] Server room: daftar room, bergabung sebagai pemain atau spectator, bot, mulai, giliran perintah, tersambung lagi
 - [x] Sambungan dari game ke server dan pengatur giliran, beserta ujinya
-- [x] Layar daftar room dan layar persiapan room (dicoba di emulator Android 11 dengan server percobaan; belum ada tombol menuju ke sana)
+- [x] Layar daftar room dan layar persiapan room (dicoba di emulator Android 11 dengan server percobaan)
 - [x] Room menerima sampai 32 kerajaan (peta Nusantara punya 21); peta dimuat di utas latar supaya layar tidak membeku
 - [x] Perintah pemain dijalankan di `Permainan` sungguhan (`DuniaPermainan`), dan layar menyuruh lewat satu kelas (`Penyuruh`), baik main sendiri maupun bersama
 - [x] Tombol "Main bersama" membuka daftar room; permainan bersama tanpa jeda, kecepatan, dan cheat; penonton bisa berganti kerajaan; terputus lalu kembali
 - [x] Bab "Main bersama" di panduan, README, catatan rilis
-- [ ] Dicoba dari game sampai server percobaan di emulator
+- [x] Dicoba dari game di emulator Android 11 dengan server percobaan di komputer: membuat room, lawan online ditambah bot, memberi perintah, putus lalu kembali, game ditutup lalu dibuka lagi, kalah, menonton, selesai, main lagi; portrait dan landscape
+- [ ] Dicoba lewat server Altare dan di HP
 - [ ] Program dipasang di server Altare: pemilik meneruskan `nusantara-server.zip` ke proyek pengurus server (2026-12-27 12:16), belum dipastikan terpasang
 
 ## Di `main` (PR #4), menunggu dicoba pemilik: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
@@ -587,6 +591,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): Multiplayer dicoba di emulator melawan pemain JVM yang memakai `inti` yang sama; tidak pernah berselisih. Yang ditemukan dan diperbaiki: pemenang sekarang dikabarkan di langkah itu juga (dulu pemain lain bisa menunggu lebih dari 20 detik), sambungan yang mati diam-diam diketahui dalam 6 detik, HP lambat bisa menyusul (jatah hitung ikut lamanya bingkai), layar room tidak digambar ulang tiap giliran, tombol selesai di papan ketik meneruskan, dan yang kalah diberi tahu pemenangnya. `server/` tidak berubah, jadi `nusantara-server.zip` tetap sama.
 - **2026-12-27** (Claude Opus 5.6): Multiplayer tersambung ke permainan. `TampilanWilayah` menerima `Permainan` jadi dan `Bersama?`; bila ada, waktunya diatur `MainBersama` dan perintahnya dikirim lewat server. Perintah baru dari layar harus ditambahkan di `Perintah.Jenis`, `Perintah.jalankan`, dan `Penyuruh`; memanggil `Permainan` langsung dari layar akan membuat HP lain berselisih. `DuniaPermainanTest` memberi tiga HP ribuan perintah acak dan membandingkan `cap()`. Permainan bersama tidak menyentuh simpanan permainan sendiri. Kerajaan di pulau berbeda belum bisa saling menyerang sampai ada kapal, jadi room menampilkan peringatan.
 - **2026-12-27** (Claude Opus 5.6): Multiplayer, persiapan untuk peta besar. `MainBersama.buat` boleh selesai belakangan (`siap`), jadi `Bersama` memuat permainan di utas latar dan `LayarRoom` menampilkan "Menyiapkan peta…". Batas server `KURSI_MAKS` 16 menjadi 32, terlihat di `/health` (`kursi`), sehingga versi server yang terpasang bisa dibedakan. Perintah kentongan membawa keadaan yang diminta, bukan membalik, supaya ketukan ganda tidak saling membatalkan.
 - **2026-12-27** (Claude Opus 5.6): Tahap 19d-19e. Layar sebelum bermain (`LayarPersiapan`, aturannya di `inti/Persiapan.kt`, pilihan terakhir diingat), peta besar di dalam permainan (`PetaBesar`), dan peta kecil yang kini hanya memuat sekitar kamera. Pemain yang kalah bisa menonton kerajaan lain; keadaan itu ikut tersimpan. `RupaKerajaan` menentukan gambar dan warna: bangunan pusat, rumah, istana, lumbung, dan barak tiap kerajaan punya sprite sendiri (`tools/gambar_kerajaan.py`), sedangkan orang, menara, benteng, gerbang, bengkel, dan balai tabib memakai sprite Sriwijaya atau Melayu yang kainnya diwarnai saat dimuat (`Pewarna`), supaya APK tidak membengkak. Semua sprite kini WebP mutu 90 (75 MB menjadi 25 MB). Titik sambung untuk multiplayer: `MainActivity.mainBersama()`. Diperiksa dengan menjalankan aplikasi asli di komputer lewat Robolectric, portrait dan landscape: layar awal, persiapan, permainan 21 kerajaan, kota tiap kerajaan, peta besar, kalah lalu menonton, simpan dan lanjutkan. 228 uji `inti` lulus. Belum dicoba di HP.
