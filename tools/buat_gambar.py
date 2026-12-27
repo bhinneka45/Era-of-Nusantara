@@ -127,7 +127,7 @@ jangkar = []
 
 def daftar_gambar(nama, gambar, ax, ay):
     """Jangkar dan ukuran dicatat supaya game bisa menata sprite sebelum berkasnya dimuat."""
-    gambar.save(f'{KELUAR}/{nama}.png', optimize=True)
+    gambar.save(f'{KELUAR}/{nama}.webp', lossless=True, quality=100, method=6)
     jangkar.append(f'{nama} {ax} {ay} {gambar.width} {gambar.height}')
 
 def simpan(nama, model, lebar, tinggi, ax, ay, **k):
@@ -2210,7 +2210,7 @@ def pasar(tahap=0, kerajaan='sriwijaya'):
 def _pangkas(nama):
     """Buang tepi kosong dan sesuaikan jangkarnya."""
     n, ax, ay, _, _ = jangkar[-1].split()
-    g = Image.open(f'{KELUAR}/{nama}.png').convert('RGBA')
+    g = Image.open(f'{KELUAR}/{nama}.webp').convert('RGBA')
     x0, y0, x1, y1 = g.getchannel('A').getbbox() or (0, 0, 2, 2)
     jangkar.pop()
     daftar_gambar(nama, g.crop((x0, y0, x1, y1)), int(ax) - x0, int(ay) - y0)
@@ -2338,14 +2338,14 @@ def petak():
         else:
             ragam = [lambda u, v, t=tekstur(nama, i * 10 + k): t[indeks(u, v)] for k in range(3)]
         for k, ambil in enumerate(ragam):
-            ketupat(ambil, lambda u, v: 255).save(f'{KELUAR}/petak_{nama}_{k}.png', optimize=True)
+            ketupat(ambil, lambda u, v: 255).save(f'{KELUAR}/petak_{nama}_{k}.webp', lossless=True, quality=100, method=6)
         # tepian: medan ini meluber halus ke petak tetangga dari salah satu dari 4 sisi
         acak = np.random.default_rng(500 + i)
         bergerigi = derau_halus(acak, N, 9 * R) * 16
         rampa = np.arange(64 * R)[None, :].repeat(N, 0) / R   # 0 di sisi -x
         for sisi, jarak in (('xm', rampa), ('xp', 63 - rampa), ('ym', rampa.T), ('yp', 63 - rampa.T)):
             a = np.clip((22 - jarak - bergerigi) / 16, 0, 1) * 255
-            ketupat(ragam[0], lambda u, v: a[indeks(u, v)]).save(f'{KELUAR}/tepi_{nama}_{sisi}.png', optimize=True)
+            ketupat(ragam[0], lambda u, v: a[indeks(u, v)]).save(f'{KELUAR}/tepi_{nama}_{sisi}.webp', lossless=True, quality=100, method=6)
 
 
 # ---------- tekstur jalan: tanah padat bercampur kerikil dan batu kali ----------
@@ -2378,7 +2378,7 @@ def buat_jalan():
             lonjong(x, y, rx, ry, (162 + t, 148 + t, 122 + t))
             if rx > 4:
                 lonjong(x - rx // 4, y - ry // 3, rx // 2, ry // 3, (184 + t, 170 + t, 144 + t))
-    kain.save(f'{KELUAR}/jalan.png', optimize=True)
+    kain.save(f'{KELUAR}/jalan.webp', lossless=True, quality=100, method=6)
 
 
 # ---------- hiasan tanah: rumpun rumput, bunga, kerikil (sudah dalam piksel tajam) ----------
@@ -2493,7 +2493,7 @@ def nusantara():
         d.polygon([atas, kiri, tengah], fill=(150, 130, 96))
         d.polygon([atas, tengah, kanan], fill=(96, 82, 66))
         d.polygon([atas, (x - r * 0.3, y - r * 0.6), (x, y - r * 0.72), (x + r * 0.28, y - r * 0.68)], fill=(204, 192, 166))
-    kanvas.save(f'{KELUAR}/nusantara.png', optimize=True)
+    kanvas.save(f'{KELUAR}/nusantara.webp', lossless=True, quality=100, method=6)
 
 
 def main():
