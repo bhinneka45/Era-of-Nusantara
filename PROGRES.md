@@ -2,6 +2,15 @@
 
 Terakhir diperbarui: 2026-12-28
 
+## Sedang dikerjakan: pesan chat tampil jelas di layar saat bermain (permintaan pemilik 2026-12-28 00:46)
+**Cabang:** `claude/project-thread-x0rmj8`, dari `main` sesudah PR #11. Terbit dalam satu PR dan satu build dengan darah unit baru dari `claude/project-thread-iwgrlp`. Server tidak berubah.
+
+Sejak build 243 pesan yang datang sudah melayang 8 detik di kiri atas, tetapi hurufnya kecil dan rupanya sama dengan pesan permainan biasa, tertutup peta besar, dan yang datang selagi sambungan terputus sebentar tidak ditampilkan. Rencana:
+- [ ] Pesan tampil besar dan berbeda dari pesan permainan, dengan nama pengirimnya, utuh tanpa perlu membuka chat
+- [ ] Lamanya mengikuti panjang pesan; tampil juga di atas peta besar dan sesudah tersambung lagi
+- [ ] Dicoba di emulator, portrait dan landscape, sebagai pemain dan penonton
+- [ ] Dicoba di HP
+
 ## Selesai di cabang, menunggu digabung bersama tampilan pesan chat: darah unit penuh saat baru dibuat (permintaan pemilik 2026-12-28 00:46)
 **Cabang:** `claude/project-thread-iwgrlp`. Hanya menyentuh `Permainan.daftarkan` dan ujinya; pesan chat yang tampil saat bermain dikerjakan di cabang `claude/project-thread-x0rmj8`, supaya terbit dalam satu build.
 
@@ -52,7 +61,7 @@ Yang perlu dilihat saat dicoba di HP: letak dermaga (mudah dipasang atau tidak),
 
 Tahap 21 (unit khas) sudah termasuk permintaan pemilik 2026-12-27 17:50, jadi langsung dilanjutkan di cabang terpisah.
 
-## Di `main` (PR #10, build 243), menunggu dicoba pemilik: menu Main bersama dan chat (permintaan pemilik 2026-12-27 17:50)
+## Di `main` (PR #10, build 243), sudah dicoba pemilik di HP: menu Main bersama dan chat (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-x0rmj8`. Kawasan bangun dan stats unit dikerjakan di cabang lain, begitu juga kapal dan unit baru; cabang ini hanya menyentuh `server/`, `inti/.../jaringan/`, layar room, layar sebelum bermain (bagian yang dipakai bersama dipisah ke berkas sendiri), dan tombol chat di permainan.
 
 Rancangan: tiap kerajaan di room punya satu dari tiga keadaan yang diatur pemilik room: boleh dipilih pemain, dimainkan bot (dengan tingkatnya), atau tidak ikut. Slot pemain dihitung terpisah, dan yang masuk memilih kerajaannya sendiri. Chat lewat server, terpisah dari giliran permainan, jadi tidak memengaruhi hitungannya. **Modul server berubah dan harus dipasang ulang di Altare**; modul baru tetap melayani build 234.
@@ -64,7 +73,7 @@ Rancangan: tiap kerajaan di room punya satu dari tiga keadaan yang diatur pemili
 - [x] Panduan, README, situs, catatan rilis
 - [x] Dicoba di emulator, portrait dan landscape
 - [x] Modul server baru dipasang pemilik di Altare (2026-12-27 18:55; `/health` memuat `"nusantara":{"versi":2,"kursi":32`)
-- [ ] Dicoba di HP
+- [x] Dicoba pemilik di HP: "room dan chat lancar" (2026-12-28 00:46)
 
 ## Di `main` (PR #8, build 239), menunggu dicoba pemilik: kawasan bangun yang meluas dan stats unit terhadap bangunan (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-iwgrlp`, digabung Claude atas permintaan pemilik (2026-12-27 18:47). Kapal dan unit baru di cabang `claude/project-thread-5zhizx` memakai patokan angka dari sini.
