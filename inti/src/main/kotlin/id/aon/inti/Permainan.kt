@@ -590,14 +590,15 @@ class Permainan(
         }
     }
 
-    /** Orang atau bangunan pihak [nomor] menurut nomor tetapnya. */
-    /** Kota [a] dan [b] tersambung lewat darat, dengan gerbang dianggap tertutup hanya bila bisa dirobohkan. */
-    internal fun sedaratan(a: Pihak, b: Pihak): Boolean {
-        val dari = kota.pintu(a.candi) ?: return false
-        val ke = kota.pintu(b.candi) ?: return false
-        return peta.pulau(dari) == peta.pulau(ke)
-    }
+    /** Kota [a] dan [b] sepulau, jadi bisa saling didatangi lewat darat. */
+    internal fun sedaratan(a: Pihak, b: Pihak) = pulauKota(a) == pulauKota(b)
 
+    private fun pulauKota(s: Pihak) = peta.pulau(s.kerajaan.y.toInt() * peta.lebar + s.kerajaan.x.toInt())
+
+    /** Nomor pihak lain yang sepulau dengan pihak [nomor], termasuk yang sudah kalah. */
+    fun lawanSedaratan(nomor: Int = sudut): List<Int> = pihak.filter { it.nomor != nomor && sedaratan(it, pihak[nomor]) }.map { it.nomor }
+
+    /** Orang atau bangunan pihak [nomor] menurut nomor tetapnya. */
     internal fun wargaBerId(nomor: Int, id: Int) = pihak[nomor].unit.firstOrNull { it.id == id }
     internal fun bangunanBerId(nomor: Int, id: Int) = pihak[nomor].gedung.firstOrNull { it.id == id }
 

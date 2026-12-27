@@ -1,0 +1,453 @@
+package id.aon.inti
+
+import kotlin.math.roundToInt
+
+/** Satu pokok di dalam bab: judul, beberapa kalimat pendek, dan gambar kecil bila ada. */
+class Butir(val judul: String, val isi: List<String>, val contoh: Contoh? = null) {
+    constructor(judul: String, vararg isi: String, contoh: Contoh? = null) : this(judul, isi.toList(), contoh)
+}
+
+class Bab(val judul: String, val ringkas: String, val butir: List<Butir>)
+
+/**
+ * Isi layar "Cara bermain".
+ *
+ * Menambah fitur: tulis penjelasannya di bab yang cocok, atau buat fungsi bab baru dan daftarkan di
+ * [bab]. Bangunan, satuan, tempaan, zaman, dan tingkat lawan muncul sendiri dari enumnya masing-masing.
+ * Angka diambil dari kode, jangan diketik ulang. Hanya jelaskan yang sudah bisa dimainkan.
+ */
+object Panduan {
+    /** Saran di layar pilihan tingkat kesulitan. */
+    const val SARAN_PEMULA = "Baru pertama bermain? Pakai satu lawan bertingkat Mudah, atau tanpa lawan (Sandbox) untuk belajar tanpa diserang."
+
+    /** Bab pertama sengaja tentang menang dan kalah: itu yang paling dulu ditanyakan pemain baru. */
+    val bab: List<Bab> by lazy {
+        listOf(
+            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(),
+            zaman(), kehidupanKota(), bertahan(), menyerang(), tingkatLawan(), kalauBingung(), istilah(),
+        )
+    }
+
+    private fun menangKalah() = Bab(
+        "Menang dan kalah", "Robohkan candi lawan, lindungi candimu",
+        listOf(
+            Butir(
+                "Kamu MENANG bila candi lawan roboh",
+                "Bila lawannya lebih dari satu, kerajaan terakhir yang candinya masih berdiri menjadi pemenang.",
+                "Cukup candinya. Bangunan, warga, dan pasukan lawan yang lain tidak perlu dihabiskan.",
+                "Candi punya ${ribuan(JenisBangunan.CANDI.nyawa)} nyawa, jadi bawalah pasukan yang cukup banyak.",
+                contoh = Contoh.Gedung(JenisBangunan.CANDI),
+            ),
+            Butir(
+                "Kamu KALAH bila candimu roboh",
+                "Walaupun pasukan dan bangunanmu yang lain masih banyak, permainan langsung berakhir.",
+                "Candi yang rusak bisa diperbaiki gratis: pilih warga, lalu ketuk candi.",
+            ),
+            Butir(
+                "Selama candi berdiri, kamu belum kalah",
+                "Kehilangan rumah, warga, atau seluruh pasukan belum berarti kalah. Latih lagi warga dari candi, lalu bangun kembali.",
+            ),
+            Butir(
+                "Yang tidak menentukan menang",
+                "Angka di sebelah gambar pedang hanya perbandingan kekuatan, bukan nilai akhir.",
+                "Tidak ada batas waktu dan tidak ada seri.",
+                "Keluar dari permainan bukan berarti kalah: permainanmu tersimpan dan bisa dilanjutkan.",
+            ),
+            Butir(
+                "Bangunan pusat tiap kerajaan bernama sendiri",
+                "Ada yang memakai candi, keraton, puri, kedaton, atau rumah adat. Di panduan ini semuanya disebut candi.",
+                "Bila candi sebuah kerajaan roboh, seluruh kotanya ikut runtuh dan kerajaan itu keluar dari permainan.",
+            ),
+            Butir(
+                "Tanpa lawan (Sandbox)",
+                "Bila tidak ada kerajaan lain yang ikut, tidak ada menang atau kalah. Cocok untuk belajar membangun kota.",
+            ),
+        ),
+    )
+
+    private fun kerajaan() = Bab(
+        "Kerajaan dan kelebihannya", "${DaftarKerajaan.semua.size} kerajaan di seluruh Nusantara",
+        listOf(
+            Butir(
+                "Kerajaan menentukan letak dan cara bermain",
+                "Kotamu berada di pulau tempat kerajaan itu dulu berdiri. Ukuran pulau di peta tidak sama dengan aslinya, supaya semua kota muat.",
+                "Kerajaan di pulau yang sama bisa saling mendatangi lewat darat. Menyeberang laut belum bisa, sebab kapal belum ada.",
+            ),
+        ) + DaftarKerajaan.semua.map { k ->
+            Butir("${k.nama}, ${k.pulau}", k.kelebihan.teks + k.sejarah)
+        },
+    )
+
+    private fun langkahAwal() = Bab(
+        "Langkah awal", "Urutan yang aman untuk permainan pertama",
+        listOf(
+            Butir(
+                "Sebelum mulai",
+                "Pilih kerajaanmu, lalu kerajaan mana saja yang menjadi lawan. Tiap lawan punya tingkatnya sendiri: pakai ${Kesulitan.MUDAH.nama} untuk pertama kali.",
+                "Tanpa lawan juga boleh, untuk belajar tanpa diserang.",
+                "Di dalam permainan, kartu petunjuk menuntunmu melewati langkah-langkah di bawah ini.",
+            ),
+        ) + Langkah.values().mapIndexed { i, l -> Butir("${i + 1}. ${l.judul}", l.petunjuk, contoh = l.contoh) },
+    )
+
+    private fun kendali() = Bab(
+        "Tombol dan gerakan jari", "Memilih, memerintah, membangun, melatih",
+        listOf(
+            Butir(
+                "Memilih orang",
+                "Ketuk satu orang untuk memilihnya. Ketuk dua kali untuk memilih semua yang sejenis di layar.",
+                "Tahan jari sebentar lalu seret untuk memilih banyak orang. Bisa juga dengan tombol Blok, lalu seret.",
+                "Tombol Warga dan Pasukan memilih semuanya sekaligus. Tombol Batal melepas pilihan.",
+                contoh = Contoh.Orang(JenisUnit.WARGA),
+            ),
+            Butir(
+                "Memberi perintah",
+                "Pilih orangnya dulu, lalu ketuk tujuannya:",
+                "• tanah: berjalan ke sana",
+                "• pohon, semak, batu, atau emas: warga mengumpulkannya",
+                "• kebun, sawah, atau kandang: warga menggarapnya",
+                "• bangunan yang belum jadi atau rusak: warga membangun atau memperbaikinya",
+                "• orang atau bangunan lawan: menyerang",
+            ),
+            Butir(
+                "Menggeser dan memperbesar peta",
+                "Seret satu jari di tanah untuk menggeser. Cubit dengan dua jari untuk memperbesar atau memperkecil.",
+                "Ketuk peta kecil di kanan atas untuk melompat ke tempat itu.",
+            ),
+            Butir(
+                "Membangun",
+                "Pilih warga, lalu ketuk gambar bangunan di bawah layar. Ketuk tanah untuk memindah letaknya, lalu tekan Letakkan.",
+                "Gambar yang pudar berarti bahannya belum cukup atau zamannya belum tiba. Ketuk saja untuk membaca syaratnya.",
+                "Makin banyak warga yang membangun, makin cepat jadinya.",
+                contoh = Contoh.Gedung(JenisBangunan.RUMAH),
+            ),
+            Butir(
+                "Melatih orang",
+                "Ketuk candi untuk melatih warga, atau barak untuk melatih pasukan, lalu ketuk gambar orangnya.",
+                "Satu bangunan bisa mengantrekan ${Permainan.ANTREAN_MAKS} orang.",
+                "Tombol Kumpul menentukan ke mana yang baru dilatih langsung pergi. Bila kamu memilih pohon atau tambang, warga baru langsung bekerja di sana.",
+                contoh = Contoh.Gedung(JenisBangunan.BARAK),
+            ),
+            Butir(
+                "Jeda dan kecepatan",
+                "Tombol di kiri atas: jeda, normal, 2×, dan 3×. Selagi dijeda kamu tetap bisa memilih orang dan memberi perintah.",
+            ),
+            Butir(
+                "Menyimpan dan keluar",
+                "Ketuk tanda tiga garis di kanan atas untuk menyimpan, membuka pengaturan, membaca panduan ini, atau keluar.",
+                "Permainan juga tersimpan sendiri secara berkala dan saat kamu meninggalkan aplikasi.",
+            ),
+        ),
+    )
+
+    private fun layar() = Bab(
+        "Membaca layar", "Arti angka, warna, dan tombol di tepi layar",
+        listOf(
+            Butir(
+                "Baris paling atas",
+                "Persediaanmu, dari kiri: kayu, makanan, emas, batu, lalu penduduk.",
+                "Penduduk 6/${Permainan.KAPASITAS_AWAL} berarti ada 6 orang dan tempat tinggal untuk ${Permainan.KAPASITAS_AWAL} orang.",
+            ),
+            Butir(
+                "Baris kedua",
+                "Biru di kiri adalah kerajaanmu, merah di kanan adalah lawan. Angka di sebelah gambar pedang menunjukkan kekuatannya.",
+                "Di tengah ada jam di dalam permainan. Di bawahnya, di kanan, ada lama kamu bermain.",
+            ),
+            Butir(
+                "Peta kecil",
+                "Kotak biru dan titik putih milikmu; yang merah milik lawan.",
+                "Kuning berarti emas, kelabu berarti batu, merah muda berarti semak makanan.",
+                "Lingkaran merah yang berdenyut menunjukkan tempat kamu diserang.",
+            ),
+            Butir(
+                "Tombol di tepi kanan",
+                "Kentongan: semua warga berlindung. Ketuk lagi bila sudah aman.",
+                "Gambar warga dengan angka: banyaknya warga yang menganggur. Ketuk untuk menemukannya.",
+                "Angka 1, 2, 3: regu. Pilih pasukan lalu tahan tombolnya untuk menyimpan; ketuk untuk memanggilnya; ketuk dua kali untuk melihat ke sana.",
+            ),
+            Butir(
+                "Pesan singkat",
+                "Bila perintahmu tidak bisa dilakukan, alasannya muncul di bawah tombol kecepatan, misalnya \"Kayu kurang\".",
+            ),
+        ),
+    )
+
+    private fun sumberDaya() = Bab(
+        "Sumber daya dan makanan", "Kayu, makanan, emas, batu",
+        listOf(
+            Butir(
+                "Kayu", "Dari pohon. Dipakai untuk hampir semua bangunan dan untuk melatih pemanah.",
+                contoh = Contoh.Hasil(Sumber.KAYU),
+            ),
+            Butir(
+                "Makanan", "Dari semak buah, kebun, sawah, dan kandang. Dipakai untuk melatih orang dan naik zaman.",
+                contoh = Contoh.Hasil(Sumber.MAKANAN),
+            ),
+            Butir("Emas", "Dari tambang emas dan pajak istana. Dipakai untuk pasukan, tempaan, dan naik zaman.", contoh = Contoh.Hasil(Sumber.EMAS)),
+            Butir("Batu", "Dari tambang batu. Dipakai untuk barak, istana, menara, dan benteng.", contoh = Contoh.Hasil(Sumber.BATU)),
+            Butir(
+                "Mengantar hasil",
+                "Seorang warga membawa ${Permainan.MUATAN_MAKS} sekali jalan ke candi atau lumbung terdekat, lalu kembali bekerja sendiri.",
+                "Dirikan lumbung di dekat tempat kerja supaya jalannya pendek dan hasilnya lebih cepat terkumpul.",
+                contoh = Contoh.Gedung(JenisBangunan.LUMBUNG),
+            ),
+            Butir(
+                "Habis dan tumbuh lagi",
+                "Pohon dan semak tumbuh lagi sesudah sekitar ${menit(Sumber.KAYU.tumbuh)} menit. Emas dan batu tidak tumbuh lagi, tetapi isi gunung sangat banyak.",
+                "Tunggul pohon bisa dibersihkan supaya ada tempat membangun: pilih warga, ketuk tunggulnya, lalu Bersihkan.",
+            ),
+            Butir(
+                "Ladang dan kandang",
+                "Pilih warga, lalu ketuk ladangnya. Satu ladang bisa digarap beberapa warga.",
+                "Bila isinya habis, penggarapnya mengisi ulang sendiri dan gratis.",
+                contoh = Contoh.Gedung(JenisBangunan.SAWAH),
+            ),
+            Butir(
+                "Warga menganggur",
+                "Warga yang diam sekitar ${menit(Permainan.DETIK_DIAM)} menit di siang hari akan membantu sendiri: membangun, atau mengumpulkan yang terdekat.",
+            ),
+        ),
+    )
+
+    private fun bangunan(): Bab {
+        fun kelompok(j: JenisBangunan) = if (j.pertahanan) 2 else if (j.panen > 0f) 1 else 0
+        return Bab(
+            "Bangunan", "Biaya dan kegunaan tiap bangunan",
+            listOf(
+                Butir(
+                    "Aturan membangun",
+                    "Hanya warga yang bisa membangun.",
+                    "Letaknya paling jauh ${Permainan.JARI_KAWASAN.toInt()} petak dari candi; pagar dan menara ${(Permainan.JARI_KAWASAN + Permainan.LEBIH_PAGAR).toInt()} petak. Batasnya tampak bergaris emas saat kamu memilih letak.",
+                ),
+            ) + JenisBangunan.values().sortedBy(::kelompok).map { j ->
+                Butir(j.nama + sejak(j.zaman), j.keterangan, Contoh.Gedung(j))
+            },
+        )
+    }
+
+    private fun pasukan() = Bab(
+        "Pasukan", "Siapa kuat melawan siapa",
+        listOf(
+            Butir(
+                "Saling mengalahkan",
+                "Prajurit unggul atas pemanah dan gajah perang.",
+                "Pemanah unggul atas pendekar.",
+                "Pendekar unggul atas prajurit.",
+                "Gajah perang kuat melawan kerumunan dan bangunan.",
+                "Lihat dulu pasukan lawan, lalu latih yang unggul atasnya. Pasukan campuran paling aman.",
+            ),
+        ) + Latihan.values().map { l ->
+            val u = l.unit
+            Butir(
+                besar(l.nama) + sejak(l.zaman),
+                listOfNotNull(
+                    besar(u.keunggulan) + ".",
+                    "Dilatih di ${l.tempat.nama.lowercase()}: ${biaya(l.biaya)}, ${l.lama.roundToInt()} detik.",
+                    "Nyawa ${u.nyawa}, daya serang ${u.daya}; bertambah tiap naik zaman." +
+                        if (u.jarakJauh) " Memanah sejauh ${u.jangkau.roundToInt()} petak." else "",
+                    "Memakan ${u.tempat} tempat tinggal.".takeIf { u.tempat > 1 },
+                ),
+                Contoh.Orang(u),
+            )
+        } + listOf(
+            Butir(
+                "Naik pangkat",
+                Pangkat.values().filter { it.perlu > 0 }.map {
+                    "Mengalahkan ${it.perlu} lawan bersenjata: ${it.nama}, ${persen(it.bonus)} lebih kuat."
+                } + "Tandanya emas di atas kepala. Pasukan lama lebih berharga, jangan asal dikorbankan.",
+            ),
+            Butir(
+                "Memulihkan yang terluka",
+                "Pasukan pulih perlahan bila beristirahat di dekat candi atau istana, dan lebih cepat di dekat balai tabib.",
+                contoh = Contoh.Gedung(JenisBangunan.BALAI_TABIB),
+            ),
+        ),
+    )
+
+    private fun zaman() = Bab(
+        "Zaman dan bengkel", "Cara menjadi lebih kuat",
+        listOf(
+            Butir(
+                "Naik zaman",
+                "Ketuk candi, lalu gambar zaman berikutnya. Warga bekerja lebih cepat, semua orang lebih kuat, dan pilihan baru terbuka.",
+            ),
+        ) + Zaman.values().filter { it != Zaman.WANUA }.map { z ->
+            val baru = Latihan.values().filter { it.zaman == z }.map { it.nama } +
+                JenisBangunan.values().filter { it.zaman == z && !it.gerbang }.map { it.nama.lowercase() }
+            Butir(
+                "Zaman ${z.nama}",
+                "Biaya: ${biaya(listOf(Sumber.MAKANAN to z.makanan, Sumber.EMAS to z.emas))}, ${z.lama.roundToInt()} detik.",
+                "Terbuka: ${baru.joinToString(", ")}.",
+            )
+        } + Butir(
+            "Bengkel",
+            listOf("Menempa untuk seluruh kerajaan, satu per satu, masing-masing ${Ilmu.TINGKAT_MAKS} tingkat:") +
+                Ilmu.values().map { "• ${it.nama}: ${it.manfaat} tiap tingkat" } +
+                "Tingkat 2 memerlukan Zaman ${Ilmu.BILAH.zaman(2).nama}.",
+            Contoh.Gedung(JenisBangunan.BENGKEL),
+        ),
+    )
+
+    private fun kehidupanKota() = Bab(
+        "Kota, siang, dan malam", "Istana, pegawai, dan kehidupan warga",
+        listOf(
+            Butir(
+                "Siang dan malam",
+                "Siang berlangsung ${menit(Permainan.DETIK_SIANG)} menit, malam ${menit(Permainan.DETIK_MALAM)} menit.",
+                "Malam hari warga pulang dan tidur, lalu bekerja lagi saat pagi. Warga yang kamu perintah di malam hari tetap bekerja malam itu.",
+                "Pasukan tidak tidur dan tetap berjaga.",
+            ),
+            Butir(
+                "Penduduk",
+                "Candi menampung ${Permainan.KAPASITAS_AWAL} orang dan tiap rumah ${Permainan.PER_RUMAH} orang, sampai ${Permainan.KAPASITAS_MAKS}. Istana menambah sedikit lagi.",
+                "Tiap ${menit(Permainan.DETIK_TUMBUH)} menit seorang anak tumbuh menjadi warga, selama masih ada tempat tinggal.",
+                "Perempuan dan anak-anak menghidupkan kota. Mereka tidak bisa diperintah dan tidak memakan tempat.",
+            ),
+            Butir(
+                "Istana dan pegawainya",
+                "Istana mempercepat kerja dan menambah tempat tinggal. Pegawainya datang sendiri tanpa biaya: menarik pajak emas, menyalakan obor, berpatroli, dan memperbaiki bangunan.",
+                "Pegawai tukang membuat jalan, jembatan, dan sumur. Orang berjalan lebih cepat di jalan, dan lebih pelan saat berenang di sungai.",
+                contoh = Contoh.Gedung(JenisBangunan.ISTANA),
+            ),
+        ),
+    )
+
+    private fun bertahan() = Bab(
+        "Bertahan dari serangan", "Supaya candimu tidak roboh",
+        listOf(
+            Butir(
+                "Saat muncul \"Kita diserang!\"",
+                "Ketuk kentongan di tepi kanan. Warga berlindung di candi, istana, rumah, atau menara.",
+                "Ketuk tombol Pasukan, lalu ketuk lawan yang datang.",
+                "Sesudah aman, ketuk kentongan lagi supaya warga kembali bekerja.",
+            ),
+            Butir(
+                "Menara jaga",
+                "Memanah lawan yang mendekat. Pilih orang lalu ketuk menara untuk mengisinya: panahnya bertambah dan lebih jauh.",
+                "Untuk mengeluarkan mereka, ketuk menaranya, lalu Keluarkan.",
+                contoh = Contoh.Gedung(JenisBangunan.MENARA),
+            ),
+            Butir(
+                "Pagar dan benteng",
+                "Pilih warga, buka Pertahanan, pilih pagarnya, lalu tarik dengan satu jari dari titik ke titik dan tekan Letakkan. Dua jari menggeser peta.",
+                "Pagar yang memotong jalan menjadi gerbang. Gerbang terbuka sendiri untuk orangmu dan tertutup bagi lawan.",
+                "Ketuk satu petak pagar untuk menjadikannya gerbang atau membongkarnya.",
+                contoh = Contoh.Gedung(JenisBangunan.PAGAR),
+            ),
+            Butir(
+                "Memperbaiki",
+                "Pilih warga, lalu ketuk bangunan yang rusak. Gratis, paling banyak ${Permainan.TUKANG_PERBAIKAN} warga untuk satu bangunan.",
+            ),
+            Butir(
+                "Kiat",
+                "Jangan menunggu diserang: siapkan barak dan beberapa prajurit lebih awal, dan letakkan menara di dekat candi.",
+                "Simpan pasukan di sekitar candi. Pasukan yang diam menyerang sendiri lawan yang mendekat.",
+            ),
+        ),
+    )
+
+    private fun menyerang() = Bab(
+        "Menyerang lawan", "Dari kota sendiri sampai candi lawan",
+        listOf(
+            Butir(
+                "Berangkat",
+                "Kumpulkan pasukan dulu, jangan mengirim satu per satu. Simpan sebagai regu supaya mudah dipanggil.",
+                "Kota lawan bisa dicari lewat kotak merah di peta kecil.",
+                "Pasukan yang berjalan ke tanah kosong akan melawan musuh yang ditemui di jalan.",
+            ),
+            Butir(
+                "Merobohkan bangunan",
+                "Ketuk bangunannya. Gajah perang merusak bangunan ${JenisUnit.GAJAH.gempur.roundToInt()} kali lebih kuat, sedangkan pemanah hampir tidak berpengaruh.",
+                contoh = Contoh.Orang(JenisUnit.GAJAH),
+            ),
+            Butir(
+                "Mundur",
+                "Pilih pasukan yang sedang bertempur, lalu ketuk tanah yang aman. Pulihkan di dekat candi, lalu serang lagi.",
+            ),
+            Butir(
+                "Penentu kemenangan",
+                "Arahkan pasukan ke candi lawan. Begitu candi itu roboh, kamu menang.",
+                contoh = Contoh.Gedung(JenisBangunan.CANDI),
+            ),
+        ),
+    )
+
+    private fun tingkatLawan() = Bab(
+        "Tingkat lawan", "Dari Mudah sampai Sangat Sulit",
+        listOf(
+            Butir("Adil di semua tingkat", "Modal dan kecepatan kerja lawan selalu sama denganmu. Yang berbeda hanya kecerdasannya."),
+        ) + Kesulitan.values().sortedBy { -it.seranganPertama }.map { k ->
+            Butir(
+                k.nama,
+                listOfNotNull(
+                    "Serangan pertama paling cepat ${menit(k.seranganPertama)} menit sesudah mulai, dengan ${k.gelombangPertama} orang.",
+                    "Tiap serangan membesar, sampai ${k.gelombangTerbesar} orang.",
+                    "Pasukannya pulang membela kotanya bila diserang.".takeIf { k.membela },
+                    "Menyesuaikan jumlah dan jenis pasukannya dengan pasukanmu.".takeIf { k.imbangi },
+                    "Langsung mengincar candimu, menyerang saat kamu lengah, dan mundur bila kalah jumlah.".takeIf { k.cerdik },
+                ),
+            )
+        },
+    )
+
+    private fun kalauBingung() = Bab(
+        "Kalau bingung", "Jawaban untuk masalah yang sering muncul",
+        listOf(
+            Butir(
+                "Tidak bisa melatih orang",
+                "\"Penduduk penuh\": dirikan rumah. \"Antrean penuh\": tunggu sebentar. Selain itu, bahannya belum cukup.",
+            ),
+            Butir(
+                "Bangunan tidak bisa diletakkan",
+                "Tapak merah berarti tempatnya tidak cocok: terlalu jauh dari candi, terlalu dekat bangunan lain, atau ada pohon, air, dan orang. Geser ke tanah lapang sampai hijau.",
+            ),
+            Butir("Gambar bangunan tidak muncul", "Pilih warga dulu. Pasukan tidak bisa membangun."),
+            Butir("Warga menghilang", "Hari sudah malam dan mereka tidur, atau sedang berlindung karena kentongan."),
+            Butir(
+                "Makanan selalu kurang",
+                "Tambah kebun, sawah, atau kandang, dan beri tiap ladang beberapa warga. Jangan hanya mengandalkan semak.",
+            ),
+            Butir(
+                "Selalu kalah saat diserang",
+                "Pilih tingkat yang lebih mudah, dirikan barak lebih awal, dan isi menara dengan orang. Baca bab Bertahan dari serangan.",
+            ),
+            Butir(
+                "Tidak tahu harus berbuat apa",
+                "Lihat tombol warga menganggur di tepi kanan dan beri mereka kerja. Lalu ikuti bab Langkah awal.",
+            ),
+        ),
+    )
+
+    private fun istilah() = Bab(
+        "Arti istilah", "Kata-kata yang dipakai di game ini",
+        listOf(
+            Butir("Candi", "Bangunan utama kerajaan. Menang dan kalah ditentukan olehnya."),
+            Butir(
+                Zaman.values().joinToString(", ") { it.nama },
+                "Nama tiga zaman di game ini, dari permukiman kecil, pusat kekuasaan seorang datu, sampai kerajaan besar.",
+            ),
+            Butir("Kentongan", "Alat bunyi dari kayu atau bambu yang dipukul sebagai tanda bahaya."),
+            Butir("Hulubalang dan Senapati", "Pangkat pasukan yang sudah banyak mengalahkan lawan."),
+            Butir("Petak", "Satuan jarak di peta. Satu bangunan biasa menempati 3 × 3 petak."),
+            Butir("Nyawa", "Ketahanan orang atau bangunan. Bila habis, ia gugur atau roboh."),
+            Butir("Daya", "Besar luka dari satu serangan."),
+            Butir("Regu", "Kelompok pasukan yang disimpan di tombol 1, 2, atau 3."),
+        ),
+    )
+
+    private fun sejak(z: Zaman) = if (z == Zaman.WANUA) "" else " (sejak ${z.nama})"
+
+    private fun biaya(daftar: List<Pair<Sumber, Int>>) = daftar.joinToString(", ") { (s, n) -> "$n ${s.name.lowercase()}" }
+
+    private fun besar(teks: String) = teks.replaceFirstChar(Char::uppercase)
+
+    private fun persen(n: Float) = "${(n * 100).roundToInt()}%"
+
+    private fun ribuan(n: Int) = n.toString().reversed().chunked(3).joinToString(".").reversed()
+
+    /** Detik sebagai menit, mis. 150 = "2,5". */
+    private fun menit(detik: Float): String {
+        val m = (detik / 6f).roundToInt()
+        return if (m % 10 == 0) "${m / 10}" else "${m / 10},${m % 10}"
+    }
+}

@@ -20,6 +20,7 @@
 Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk berjalan **sepenuhnya offline** (koneksi internet hanya dipakai saat menekan tombol *Periksa pembaruan* di menu Pengaturan).
 
 ### Fitur Utama
+- **Panduan Cara Bermain** — Tombol *Cara bermain* di layar awal dan menu jeda menjelaskan kapan menang dan kalah, kendali, bangunan, pasukan, dan jawaban untuk masalah yang sering muncul. Pemain baru dituntun 11 langkah pertama dengan lingkaran di tempat yang perlu diketuk; petunjuk ini bisa ditutup.
 - **Peta Wilayah Sumatera (180 × 180 petak)** — Tampilan isometrik 2× tajam dengan Bukit Barisan, Danau Toba, Sungai Musi, Batanghari, Kampar, animasi air bergerak, serta minimap interaktif.
 - **Lawan Komputer Cerdas** — Empat tingkat (*Mudah*, *Sedang*, *Sulit*, *Sangat Sulit*) dengan modal dan kecepatan kerja yang sama dengan pemain; bedanya hanya kecerdasan. Komputer mengumpulkan sumber daya, membangun, bertani, naik zaman, dan menyerang bergelombang. Ada juga mode *Sandbox* tanpa lawan.
 - **Siklus Alam & Pangan Hidup** — Pohon dan semak buah tumbuh kembali setelah 7 menit; gunung berisi emas/batu (2.500 per petak). Ladang meliputi Kebun, Sawah, Kandang Kerbau, Kandang Ayam, dan Kandang Domba dengan pintu pagar yang dibuka-tutup warga serta hewan yang bergerak dan beranimasi.
@@ -126,6 +127,16 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
 
 ---
 
+## Menang dan Kalah
+
+- **Menang:** candi lawan roboh. Bangunan dan pasukan lawan yang lain tidak perlu dihabiskan.
+- **Kalah:** candimu sendiri roboh, walaupun pasukan dan bangunanmu yang lain masih banyak.
+- Selama candi berdiri permainan berlanjut: tidak ada batas waktu dan tidak ada seri. Di tingkat *Sandbox* tidak ada menang atau kalah.
+
+Penjelasan lengkapnya ada di dalam gim, tombol **Cara bermain**.
+
+---
+
 ## Kontrol Singkat
 
 - **Ketuk unit** — Memilih satu warga atau prajurit; ketuk dua kali untuk memilih semua yang sejenis di layar.
@@ -149,7 +160,7 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
 
 ```text
 Era-of-Nusantara/
-├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 181 uji unit
+├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 201 uji unit
 ├── app/                     # Aplikasi Android (tampilan isometrik, sentuhan, suara, pembaruan)
 │   └── src/main/assets/     # Sprite PNG (2×), suara OGG, logo, dan catatan_rilis.txt
 ├── situs/                   # Website statis resmi (diterbitkan otomatis ke GitHub Pages)
