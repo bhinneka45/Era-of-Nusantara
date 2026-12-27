@@ -9,7 +9,7 @@ import id.aon.inti.Sumber
 import kotlin.math.abs
 
 /**
- * Antarmuka di atas permainan: bar sumber daya, waktu dan kekuatan kedua kerajaan, pesan,
+ * Antarmuka di atas permainan: bar sumber daya, waktu, kekuatan kerajaan kita dan satu lawan, pesan,
  * serta letak tombol di bawah layar. Hanya menggambar; tidak menyimpan keadaan permainan.
  */
 class Hud(private val dp: Float, private val lukis: Lukis) {
@@ -43,6 +43,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
     val bawahKecepatan get() = pilLama.bottom
     val kananKecepatan get() = tombolKecepatan.last().right
     fun diJam(x: Float, y: Float) = pilLama.contains(x, y)
+    /** Di nama lawan, bagian kanan bar kedua. */
+    fun diLawan(x: Float, y: Float) = adu.contains(x, y) && x > adu.centerX() + 30 * dp
     /** Tepi kiri dan kanan bar. */
     val kiri get() = bar.left
     val kanan get() = bar.right

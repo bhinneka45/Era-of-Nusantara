@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import id.aon.inti.Contoh
 import id.aon.inti.JenisBangunan
-import id.aon.inti.JenisUnit
 import id.aon.inti.Sumber
 import java.io.IOException
 
@@ -14,19 +13,24 @@ import java.io.IOException
  * [Gambar] yang besar, supaya panduan di layar awal langsung terbuka.
  */
 class Cuplikan(private val aset: AssetManager, kerajaan: String) {
-    private val kerajaan = kerajaan.lowercase()
+    private val rupa = RupaKerajaan.dari(kerajaan)
     private val tembolok = HashMap<String, Bitmap?>()
 
+    /** Bangunan pusat kerajaan ini. */
+    fun pusat() = ambil(Contoh.Gedung(JenisBangunan.CANDI))
+
     /** Bagian gambar yang berisi saja, atau null bila gambarnya tidak ada. */
-    fun ambil(contoh: Contoh): Bitmap? = nama(contoh).let { n -> tembolok.getOrPut(n) { muat(n) } }
+    fun ambil(contoh: Contoh): Bitmap? = nama(contoh).let { n -> tembolok.getOrPut(n) { muat(n, warna(contoh)) } }
+
+    private fun warna(contoh: Contoh) = when (contoh) {
+        is Contoh.Gedung -> rupa.warnaGedung(contoh.jenis)
+        is Contoh.Orang -> rupa.pewarna
+        is Contoh.Hasil -> null
+    }
 
     private fun nama(contoh: Contoh) = when (contoh) {
-        is Contoh.Gedung -> gedung(contoh.jenis)
-        is Contoh.Orang -> when (contoh.jenis) {
-            JenisUnit.WARGA -> "warga_${kerajaan}_1_0"
-            JenisUnit.PRAJURIT -> "prajurit${akhiran()}_0_1"
-            else -> "${contoh.jenis.name.lowercase()}_${kerajaan}_0_1"
-        }
+        is Contoh.Gedung -> rupa.gedung(contoh.jenis)
+        is Contoh.Orang -> rupa.orang(contoh.jenis)
         is Contoh.Hasil -> when (contoh.jenis) {
             Sumber.KAYU -> "pohon_0"
             Sumber.MAKANAN -> "semak_0"
@@ -35,23 +39,9 @@ class Cuplikan(private val aset: AssetManager, kerajaan: String) {
         }
     }
 
-    private fun gedung(j: JenisBangunan): String = when (j) {
-        JenisBangunan.CANDI -> "candi_$kerajaan"
-        JenisBangunan.RUMAH, JenisBangunan.ISTANA, JenisBangunan.MENARA -> "${j.name.lowercase()}_${kerajaan}_0"
-        JenisBangunan.LUMBUNG, JenisBangunan.BARAK -> j.name.lowercase() + akhiran()
-        JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BENTENG -> "${j.name.lowercase()}_$kerajaan"
-        JenisBangunan.PAGAR -> "pagar_kayu"
-        JenisBangunan.GERBANG_KAYU -> "gerbang_kayu_0_0"
-        JenisBangunan.GERBANG_BATA -> "gerbang_${kerajaan}_0_0"
-        else -> j.name.lowercase() // kebun, sawah, kandang
-    }
-
-    /** Beberapa sprite Sriwijaya tidak berakhiran nama kerajaan. */
-    private fun akhiran() = if (kerajaan == "sriwijaya") "" else "_$kerajaan"
-
-    private fun muat(nama: String): Bitmap? {
+    private fun muat(nama: String, pewarna: Pewarna?): Bitmap? {
         val b = try {
-            aset.open("gambar/$nama.png").use { BitmapFactory.decodeStream(it) } ?: return null
+            aset.open("gambar/$nama.webp").use { BitmapFactory.decodeStream(it) }?.let { pewarna?.ubah(it) ?: it } ?: return null
         } catch (e: IOException) {
             return null
         }

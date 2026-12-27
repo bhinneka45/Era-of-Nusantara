@@ -18,12 +18,12 @@ class Bab(val judul: String, val ringkas: String, val butir: List<Butir>)
  */
 object Panduan {
     /** Saran di layar pilihan tingkat kesulitan. */
-    const val SARAN_PEMULA = "Baru pertama bermain? Pilih Mudah, atau Sandbox untuk belajar tanpa diserang."
+    const val SARAN_PEMULA = "Baru pertama bermain? Pakai satu lawan bertingkat Mudah, atau tanpa lawan (Sandbox) untuk belajar tanpa diserang."
 
     /** Bab pertama sengaja tentang menang dan kalah: itu yang paling dulu ditanyakan pemain baru. */
     val bab: List<Bab> by lazy {
         listOf(
-            menangKalah(), langkahAwal(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(),
+            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(),
             zaman(), kehidupanKota(), bertahan(), menyerang(), tingkatLawan(), kalauBingung(), istilah(),
         )
     }
@@ -33,13 +33,15 @@ object Panduan {
         listOf(
             Butir(
                 "Kamu MENANG bila candi lawan roboh",
+                "Bila lawannya lebih dari satu, kerajaan terakhir yang candinya masih berdiri menjadi pemenang.",
                 "Cukup candinya. Bangunan, warga, dan pasukan lawan yang lain tidak perlu dihabiskan.",
                 "Candi punya ${ribuan(JenisBangunan.CANDI.nyawa)} nyawa, jadi bawalah pasukan yang cukup banyak.",
                 contoh = Contoh.Gedung(JenisBangunan.CANDI),
             ),
             Butir(
                 "Kamu KALAH bila candimu roboh",
-                "Walaupun pasukan dan bangunanmu yang lain masih banyak, permainan langsung berakhir.",
+                "Walaupun pasukan dan bangunanmu yang lain masih banyak, permainanmu langsung berakhir.",
+                "Bila kerajaan lain masih bertarung, kamu boleh terus melihat dengan tombol Tonton.",
                 "Candi yang rusak bisa diperbaiki gratis: pilih warga, lalu ketuk candi.",
             ),
             Butir(
@@ -53,10 +55,28 @@ object Panduan {
                 "Keluar dari permainan bukan berarti kalah: permainanmu tersimpan dan bisa dilanjutkan.",
             ),
             Butir(
-                "Tingkat ${Kesulitan.SANDBOX.nama}",
-                "Tidak ada lawan, jadi tidak ada menang atau kalah. Cocok untuk belajar membangun kota.",
+                "Bangunan pusat tiap kerajaan bernama sendiri",
+                "Ada yang memakai candi, keraton, puri, kedaton, atau rumah adat. Di panduan ini semuanya disebut candi.",
+                "Bila candi sebuah kerajaan roboh, seluruh kotanya ikut runtuh dan kerajaan itu keluar dari permainan.",
+            ),
+            Butir(
+                "Tanpa lawan (Sandbox)",
+                "Bila tidak ada kerajaan lain yang ikut, tidak ada menang atau kalah. Cocok untuk belajar membangun kota.",
             ),
         ),
+    )
+
+    private fun kerajaan() = Bab(
+        "Kerajaan dan kelebihannya", "${DaftarKerajaan.semua.size} kerajaan di seluruh Nusantara",
+        listOf(
+            Butir(
+                "Kerajaan menentukan letak dan cara bermain",
+                "Kotamu berada di pulau tempat kerajaan itu dulu berdiri. Ukuran pulau di peta tidak sama dengan aslinya, supaya semua kota muat.",
+                "Kerajaan di pulau yang sama bisa saling mendatangi lewat darat. Menyeberang laut belum bisa, sebab kapal belum ada.",
+            ),
+        ) + DaftarKerajaan.semua.map { k ->
+            Butir("${k.nama}, ${k.pulau}", k.kelebihan.teks + k.sejarah)
+        },
     )
 
     private fun langkahAwal() = Bab(
@@ -64,11 +84,13 @@ object Panduan {
         listOf(
             Butir(
                 "Sebelum mulai",
-                "Pilih kerajaan. Keduanya sama kuat; yang berbeda letak kota, bentuk bangunan, pakaian, dan musiknya.",
-                "Lalu pilih tingkat lawan: ${Kesulitan.MUDAH.nama} untuk pertama kali, atau ${Kesulitan.SANDBOX.nama} untuk belajar tanpa diserang.",
+                "Di layar sebelum bermain, ketuk sebuah kerajaan di peta untuk membaca kelebihannya, lalu tekan Mainkan kerajaan ini atau Jadikan lawan.",
+                "Lawan bisa dipilih sekaligus: Sepulau, Semua kerajaan, atau Tanpa lawan. Yang sepulau bisa saling mendatangi; yang di pulau lain belum, karena kapal belum ada.",
+                "Tiap lawan punya tingkatnya sendiri; ketuk tingkatnya di daftar untuk mengganti. Pakai ${Kesulitan.MUDAH.nama} untuk pertama kali, atau tanpa lawan supaya bisa belajar tanpa diserang.",
+                "Pilihanmu diingat untuk permainan berikutnya.",
                 "Di dalam permainan, kartu petunjuk menuntunmu melewati langkah-langkah di bawah ini.",
             ),
-        ) + Langkah.values().mapIndexed { i, l -> Butir("${i + 1}. ${l.judul}", l.petunjuk, contoh = l.contoh) },
+        ) + Langkah.values().mapIndexed { i, l -> Butir("${i + 1}. ${l.judul}", l.petunjuk(), contoh = l.contoh) },
     )
 
     private fun kendali() = Bab(
@@ -93,7 +115,7 @@ object Panduan {
             Butir(
                 "Menggeser dan memperbesar peta",
                 "Seret satu jari di tanah untuk menggeser. Cubit dengan dua jari untuk memperbesar atau memperkecil.",
-                "Ketuk peta kecil di kanan atas untuk melompat ke tempat itu.",
+                "Ketuk peta kecil di kanan atas untuk melompat ke tempat itu. Untuk pergi jauh, tekan tombol Peta di bawahnya, lalu ketuk sebuah tempat atau nama kerajaan.",
             ),
             Butir(
                 "Membangun",
@@ -132,13 +154,19 @@ object Panduan {
             Butir(
                 "Baris kedua",
                 "Biru di kiri adalah kerajaanmu, merah di kanan adalah lawan. Angka di sebelah gambar pedang menunjukkan kekuatannya.",
+                "Bila lawannya lebih dari satu, ketuk nama lawan untuk melihat lawan berikutnya.",
                 "Di tengah ada jam di dalam permainan. Di bawahnya, di kanan, ada lama kamu bermain.",
             ),
             Butir(
                 "Peta kecil",
-                "Kotak biru dan titik putih milikmu; yang merah milik lawan.",
+                "Menampilkan daerah di sekitar tempat yang sedang kamu lihat. Kotak biru dan titik putih milikmu; yang merah milik lawan.",
                 "Kuning berarti emas, kelabu berarti batu, merah muda berarti semak makanan.",
                 "Lingkaran merah yang berdenyut menunjukkan tempat kamu diserang.",
+            ),
+            Butir(
+                "Tombol Peta",
+                "Membuka peta seluruh Nusantara beserta daftar kerajaan yang ikut bermain, zamannya, dan kekuatannya.",
+                "Ketuk sebuah kerajaan untuk melihat kotanya. Tanda silang merah berarti kerajaan itu sudah runtuh.",
             ),
             Butir(
                 "Tombol di tepi kanan",
@@ -333,7 +361,8 @@ object Panduan {
             Butir(
                 "Berangkat",
                 "Kumpulkan pasukan dulu, jangan mengirim satu per satu. Simpan sebagai regu supaya mudah dipanggil.",
-                "Kota lawan bisa dicari lewat kotak merah di peta kecil.",
+                "Cari kota lawan dengan tombol Peta, atau lewat kotak merah di peta kecil.",
+                "Pilih lawan yang sepulau denganmu. Laut belum bisa diseberangi, karena kapal belum ada.",
                 "Pasukan yang berjalan ke tanah kosong akan melawan musuh yang ditemui di jalan.",
             ),
             Butir(
@@ -354,12 +383,11 @@ object Panduan {
     )
 
     private fun tingkatLawan() = Bab(
-        "Tingkat lawan", "Dari Sandbox sampai Sangat Sulit",
+        "Tingkat lawan", "Dari Mudah sampai Sangat Sulit",
         listOf(
             Butir("Adil di semua tingkat", "Modal dan kecepatan kerja lawan selalu sama denganmu. Yang berbeda hanya kecerdasannya."),
-        ) + Kesulitan.values().sortedBy { if (it.tanpaMusuh) -1f else -it.seranganPertama }.map { k ->
-            if (k.tanpaMusuh) Butir(k.nama, "Tanpa lawan. Bebas membangun dan mencoba apa saja.")
-            else Butir(
+        ) + Kesulitan.values().sortedBy { -it.seranganPertama }.map { k ->
+            Butir(
                 k.nama,
                 listOfNotNull(
                     "Serangan pertama paling cepat ${menit(k.seranganPertama)} menit sesudah mulai, dengan ${k.gelombangPertama} orang.",

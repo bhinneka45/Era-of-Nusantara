@@ -11,17 +11,17 @@ sealed interface Contoh {
 
 /**
  * Langkah pertama pemain baru, berurutan. Dipakai kartu petunjuk di dalam permainan dan bab
- * "Langkah awal" di [Panduan]. [petunjuk] singkat: harus muat di kartu selebar HP.
+ * "Langkah awal" di [Panduan]. Kalimatnya singkat: harus muat di kartu selebar HP.
  */
-enum class Langkah(val judul: String, val petunjuk: String, val contoh: Contoh) {
+enum class Langkah(val judul: String, private val isi: String, val contoh: Contoh) {
     PILIH(
         "Pilih seorang warga",
-        "Ketuk seorang warga di dekat candi. Tanda kuning di atas kepalanya berarti ia siap diperintah.",
+        "Ketuk seorang warga di dekat {pusat}. Tanda kuning di atas kepalanya berarti ia siap diperintah.",
         Contoh.Orang(JenisUnit.WARGA),
     ),
     MAKANAN(
         "Kumpulkan makanan",
-        "Selagi warga terpilih, ketuk semak berbuah. Ia memetik lalu mengantarnya sendiri ke candi.",
+        "Selagi warga terpilih, ketuk semak berbuah. Ia memetik lalu mengantarnya sendiri ke {pusat}.",
         Contoh.Hasil(Sumber.MAKANAN),
     ),
     KAYU(
@@ -31,7 +31,7 @@ enum class Langkah(val judul: String, val petunjuk: String, val contoh: Contoh) 
     ),
     LATIH(
         "Latih warga baru",
-        "Ketuk candi, lalu gambar Warga di bawah (${Latihan.WARGA.makanan} makanan). Makin banyak warga, makin cepat kotamu tumbuh.",
+        "Ketuk {pusat}, lalu gambar Warga di bawah (${Latihan.WARGA.makanan} makanan). Makin banyak warga, makin cepat kotamu tumbuh.",
         Contoh.Gedung(JenisBangunan.CANDI),
     ),
     RUMAH(
@@ -56,22 +56,25 @@ enum class Langkah(val judul: String, val petunjuk: String, val contoh: Contoh) 
     ),
     PASUKAN(
         "Latih prajurit",
-        "Ketuk barak, lalu Prajurit (${Latihan.PRAJURIT.makanan} makanan, ${Latihan.PRAJURIT.emas} emas). Siapkan beberapa untuk menjaga candi.",
+        "Ketuk barak, lalu Prajurit (${Latihan.PRAJURIT.makanan} makanan, ${Latihan.PRAJURIT.emas} emas). Siapkan beberapa untuk menjaga {pusat}.",
         Contoh.Orang(JenisUnit.PRAJURIT),
     ),
     ZAMAN(
         "Naik zaman",
-        "Ketuk candi, lalu Zaman ${Zaman.KEDATUAN.nama} (${Zaman.KEDATUAN.makanan} makanan, ${Zaman.KEDATUAN.emas} emas). Pasukan dan bangunan baru terbuka.",
+        "Ketuk {pusat}, lalu Zaman ${Zaman.KEDATUAN.nama} (${Zaman.KEDATUAN.makanan} makanan, ${Zaman.KEDATUAN.emas} emas). Pasukan dan bangunan baru terbuka.",
         Contoh.Gedung(JenisBangunan.ISTANA),
     ),
     SERBU(
-        "Robohkan candi lawan",
-        "Kumpulkan pasukan, lalu ketuk candi lawan. Itulah cara menang. Jaga candimu: bila roboh, kamu kalah.",
+        "Robohkan pusat kota lawan",
+        "Kumpulkan pasukan, lalu ketuk bangunan pusat kota lawan. Itulah cara menang. Jaga {pusat}: bila roboh, kamu kalah.",
         Contoh.Gedung(JenisBangunan.CANDI),
     );
 
-    /** Butir terakhir hanya berlaku bila ada lawan. */
-    internal fun berlaku(p: Permainan) = this != SERBU || !p.kesulitan.tanpaMusuh
+    /** Kalimatnya, dengan nama bangunan pusat kerajaan yang dimainkan. */
+    fun petunjuk(pusat: String = "candi") = isi.replace("{pusat}", pusat)
+
+    /** Butir terakhir hanya berlaku bila ada lawan yang bisa didatangi. */
+    internal fun berlaku(p: Permainan) = this != SERBU || p.lawanSedaratan().isNotEmpty()
 }
 
 /**
@@ -126,7 +129,8 @@ class Pemandu(private val p: Permainan, nomor: Int = 0) {
         Langkah.TAMBANG -> sumber(if (mengambil(Sumber.BATU)) Sumber.EMAS else Sumber.BATU)
         Langkah.LATIH, Langkah.ZAMAN -> tengah(p.candi)
         Langkah.PASUKAN -> p.bangunan.firstOrNull { it.jenis == JenisBangunan.BARAK && !it.runtuh }?.let(::tengah)
-        Langkah.SERBU -> p.bangunanMusuh.firstOrNull { it.jenis == JenisBangunan.CANDI }?.let(::tengah)
+        Langkah.SERBU -> p.lawanSedaratan().filter { !p.kalah(it) }.map { p.pihak[it].candi }
+            .minByOrNull { hypot((it.x - p.candi.x).toFloat(), (it.y - p.candi.y).toFloat()) }?.let(::tengah)
         Langkah.RUMAH, Langkah.LADANG, Langkah.BARAK, null -> null
     }
 

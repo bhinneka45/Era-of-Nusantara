@@ -1,14 +1,10 @@
 package id.aon.inti
 
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /**
- * Tingkat kesulitan lawan. [kode] ikut tersimpan; 0 = SEDANG supaya simpanan lama tetap terbaca.
+ * Tingkat kesulitan lawan komputer. [kode] ikut tersimpan dan dikirim antar HP.
  * [seranganPertama] = detik permainan sebelum gelombang pertama boleh berangkat.
  */
 enum class Kesulitan(
@@ -28,13 +24,11 @@ enum class Kesulitan(
     val saatKemaharajaan: Float,
     /** Tambahan besar gelombang sesudah tiap serangan. */
     val tambahGelombang: Int = 2,
-    /** Sandbox: tidak ada unit lawan sama sekali. */
-    val tanpaMusuh: Boolean = false,
     /** Menarik pasukan untuk membela kotanya saat diserang. */
     val membela: Boolean = false,
-    /** Menyesuaikan jumlah pasukan dan barak dengan pasukan pemain. */
+    /** Menyesuaikan jumlah pasukan dan barak dengan pasukan lawannya. */
     val imbangi: Boolean = false,
-    /** Penyerbu langsung menuju candi, menyerang saat pemain lengah, mundur saat kalah jumlah. */
+    /** Penyerbu langsung menuju candi, menyerang saat lawannya lengah, mundur saat kalah jumlah. */
     val cerdik: Boolean = false,
     /** Menara jaga yang dibangun sesudah gelombang pertama. */
     val menara: Int = 0,
@@ -47,28 +41,28 @@ enum class Kesulitan(
         3, "Sangat Sulit", 240f, 6, 24, 20, 5, 3, 4, 0.25f, 300f, 600f, tambahGelombang = 4,
         membela = true, imbangi = true, cerdik = true, menara = 3,
     ),
-    SANDBOX(4, "Sandbox", Float.MAX_VALUE, 0, 0, 0, 0, 0, 0, 1f, Float.MAX_VALUE, Float.MAX_VALUE, tanpaMusuh = true),
 }
 
 /**
- * Lawan komputer. Berpikir berkala, memakai perintah yang sama dengan pemain:
+ * Komputer yang menjalankan kerajaan [s]. Berpikir berkala, memakai perintah yang sama dengan pemain:
  * mengumpulkan, membangun, bertani, melatih, lalu menyerang bergelombang.
  */
-internal class Komputer(private val permainan: Permainan) {
-    private var jeda = 0f
+internal class Komputer(private val permainan: Permainan, private val s: Pihak) {
+    // Giliran berpikirnya disebar supaya tidak semua komputer menghitung di langkah yang sama.
+    internal var jeda = s.nomor * 0.13f
     /** Kapan kentongan terakhir dipukul, dalam detik permainan. */
-    private var saatKentongan = -JEDA_KENTONGAN
+    internal var saatKentongan = -JEDA_KENTONGAN
+    private val tingkat get() = s.kesulitan
     /** Prajurit yang dikumpulkan dulu sebelum menyerang; membesar tiap gelombang. */
-    var besarGelombang = permainan.kesulitan.gelombangPertama
-    private val tingkat get() = permainan.kesulitan
-
-    private val s get() = permainan.pihak[MUSUH]
+    var besarGelombang = tingkat.gelombangPertama
+    /** Nomor pihak yang sedang diincar; -1 = tidak ada yang bisa didatangi. */
+    internal var incaran = -1
 
     fun pikir(detik: Float) {
-        if (tingkat.tanpaMusuh) return
         jeda -= detik
         if (jeda > 0f) return
         jeda = tingkat.jedaPikir
+        if (incaran < 0 || permainan.pihak[incaran].kalah) pilihIncaran()
         kentongan()
         // Malam hari warga beristirahat: tidak diberi pekerjaan baru. Begitu pula selagi berlindung.
         if (!permainan.malam && !s.berlindung) {
@@ -79,6 +73,15 @@ internal class Komputer(private val permainan: Permainan) {
         }
         if (!menabung() && !tempa()) latih()
         serbu()
+    }
+
+    private val lawan get() = if (incaran < 0) null else permainan.pihak[incaran]
+
+    /** Kerajaan terdekat yang bisa didatangi; yang pasukannya lemah sedikit lebih menarik. */
+    private fun pilihIncaran() {
+        incaran = permainan.pihak.filter { it !== s && !it.kalah && permainan.sedaratan(s, it) }.minWithOrNull(
+            compareBy<Pihak> { o -> hypot(o.candi.x - s.candi.x + 0f, o.candi.y - s.candi.y + 0f) + 2f * o.unit.count { it.prajurit } }.thenBy { it.nomor },
+        )?.nomor ?: -1
     }
 
     private fun menganggur(w: Warga) =
@@ -132,34 +135,36 @@ internal class Komputer(private val permainan: Permainan) {
         s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.MENARA.kayu &&
         s.stok[Sumber.BATU.ordinal] >= JenisBangunan.MENARA.batu + if (berdiri(JenisBangunan.BENGKEL) == 0) JenisBangunan.BENGKEL.batu else 0
 
-    /** Menara berjajar di sisi kota yang menghadap pemain, tidak di atas jalan dan tidak berdempetan. */
+    /** Menara berjajar di sisi kota yang menghadap lawan, tidak di atas jalan dan tidak berdempetan. */
     private fun lahanMenara(): Pair<Int, Int>? {
-        val lawan = permainan.pihak[PEMAIN].candi
-        val arah = atan2((lawan.y - s.candi.y).toFloat(), (lawan.x - s.candi.x).toFloat())
+        val sasaran = (lawan ?: permainan.pihak.firstOrNull { it !== s && !it.kalah } ?: return null).candi
+        val jauh = hypot(sasaran.x - s.candi.x + 0f, sasaran.y - s.candi.y + 0f).coerceAtLeast(1f)
+        val ux = (sasaran.x - s.candi.x) / jauh
+        val uy = (sasaran.y - s.candi.y) / jauh
         val lama = s.gedung.filter { it.jenis == JenisBangunan.MENARA && !it.runtuh }
         // Tengah, lalu serong ke kedua sisinya.
-        for (sudut in floatArrayOf(0f, 0.9f, -0.9f, 1.8f, -1.8f)) {
-            val cx = s.candi.x + (JARAK_MENARA * cos(arah + sudut)).roundToInt()
-            val cy = s.candi.y + (JARAK_MENARA * sin(arah + sudut)).roundToInt()
+        for (i in PUTAR_X.indices) {
+            val cx = s.candi.x + (JARAK_MENARA * (ux * PUTAR_X[i] - uy * PUTAR_Y[i])).roundToInt()
+            val cy = s.candi.y + (JARAK_MENARA * (ux * PUTAR_Y[i] + uy * PUTAR_X[i])).roundToInt()
             if (lama.any { hypot((it.x - cx).toFloat(), (it.y - cy).toFloat()) < JARAK_MENARA / 2 }) continue
             for (r in 0..3) for (dy in -r..r) for (dx in -r..r) {
                 if (maxOf(abs(dx), abs(dy)) != r || (cy + dy) * permainan.peta.lebar + cx + dx in permainan.jalanTanah) continue
                 // Sekelilingnya lapang, supaya tidak ada yang terkurung.
-                if ((-1..1).any { b -> (-1..1).any { a -> !permainan.peta.bisaDilalui(cx + dx + a, cy + dy + b, MUSUH) } }) continue
-                if (permainan.bisaBangun(JenisBangunan.MENARA, cx + dx, cy + dy, MUSUH)) return cx + dx to cy + dy
+                if ((-1..1).any { b -> (-1..1).any { a -> !permainan.peta.bisaDilalui(cx + dx + a, cy + dy + b, s.nomor) } }) continue
+                if (permainan.bisaBangun(JenisBangunan.MENARA, cx + dx, cy + dy, s.nomor)) return cx + dx to cy + dy
             }
         }
         return null
     }
 
     /**
-     * Pasukan pemain sudah di dalam kota dan penjaganya kurang: warga berlindung sebentar. Tidak
+     * Pasukan lawan sudah di dalam kota dan penjaganya kurang: warga berlindung sebentar. Tidak
      * terlalu lama, supaya pekerjaannya tidak berhenti terus.
      */
     private fun kentongan() {
         if (!tingkat.membela) return
         val lama = permainan.waktu - saatKentongan
-        val penyerbu = prajuritPemain().filter { m -> s.gedung.any { !it.runtuh && !it.jenis.dinding && hypot(it.x - m.x, it.y - m.y) <= JARI_KENTONGAN } }
+        val penyerbu = prajuritDekat(JARI_KENTONGAN, dinding = false)
         if (s.berlindung) {
             if (penyerbu.isEmpty() || lama >= LAMA_KENTONGAN) permainan.kentongan(s, false)
             return
@@ -175,7 +180,7 @@ internal class Komputer(private val permainan: Permainan) {
     private fun lahan(jenis: JenisBangunan): Pair<Int, Int>? {
         for (r in 4..Permainan.JARI_KAWASAN.toInt()) for (dy in -r..r) for (dx in -r..r) {
             if (maxOf(abs(dx), abs(dy)) != r) continue
-            if (permainan.bisaBangun(jenis, s.candi.x + dx, s.candi.y + dy, MUSUH)) return s.candi.x + dx to s.candi.y + dy
+            if (permainan.bisaBangun(jenis, s.candi.x + dx, s.candi.y + dy, s.nomor)) return s.candi.x + dx to s.candi.y + dy
         }
         return null
     }
@@ -271,10 +276,10 @@ internal class Komputer(private val permainan: Permainan) {
 
     /**
      * Satuan yang paling kurang dibanding susunan pasukan yang diinginkan, didahulukan. Tingkat yang
-     * mengimbangi memperbanyak satuan yang unggul atas pasukan pemain.
+     * mengimbangi memperbanyak satuan yang unggul atas pasukan lawannya.
      */
     private fun urutanSatuan(): List<Latihan> {
-        val lawan = if (tingkat.imbangi) prajuritPemain() else emptyList()
+        val lawan = if (tingkat.imbangi) prajuritLawan() else emptyList()
         fun bobot(l: Latihan): Float {
             val dasar = when (l) {
                 Latihan.PRAJURIT -> 3f
@@ -300,23 +305,34 @@ internal class Komputer(private val permainan: Permainan) {
         return ilmu.any { it != Ilmu.PERKAKAS } && s.terancam <= 0f && s.unit.count { it.prajurit } >= PASUKAN_SAAT_MENEMPA
     }
 
-    private fun prajuritPemain() = permainan.pihak[PEMAIN].unit.filter { it.prajurit && it.nyawa > 0 }
+    private fun prajuritLawan() = lawan?.unit?.filter { it.prajurit && it.nyawa > 0 }.orEmpty()
 
-    /** Satu barak tambahan bila pasukan pemain lebih banyak. */
+    /** Prajurit kerajaan mana pun yang sejauh paling banyak [jari] dari bangunan kota. */
+    private fun prajuritDekat(jari: Float, dinding: Boolean = true): List<Warga> {
+        val hasil = ArrayList<Warga>()
+        permainan.lawanSekitar(s.nomor, s.candi.x + 0.5f, s.candi.y + 0.5f, Permainan.JARI_KAWASAN + Permainan.LEBIH_PAGAR + jari) { m, _ ->
+            if (m.prajurit && s.gedung.any { !it.runtuh && (dinding || !it.jenis.dinding) && hypot(it.x - m.x, it.y - m.y) <= jari }) hasil.add(m)
+        }
+        return hasil
+    }
+
+    /** Satu barak tambahan bila pasukan lawannya lebih banyak. */
     private fun barakPerlu() = tingkat.barak +
-        if (tingkat.imbangi && prajuritPemain().size > s.unit.count { it.prajurit }) 1 else 0
+        if (tingkat.imbangi && prajuritLawan().size > s.unit.count { it.prajurit }) 1 else 0
 
     private fun serbu() {
-        val pemain = permainan.pihak[PEMAIN]
-        val musuh = prajuritPemain()
         val prajurit = s.unit.filter { it.prajurit }
-        if (tingkat.membela && bela(prajurit, musuh)) return
-        if (tingkat.cerdik) mundur(prajurit, musuh)
+        if (tingkat.membela && bela(prajurit)) return
+        val lawan = lawan ?: return
+        val musuh = prajuritLawan()
+        if (tingkat.cerdik) mundur(prajurit)
         val siaga = prajurit.filter { !it.menyerbu && !it.mundur }
         var perlu = besarGelombang
         if (tingkat.imbangi) perlu = maxOf(perlu, minOf(tingkat.gelombangTerbesar, musuh.size + 2))
         val lengah = tingkat.cerdik && siaga.size >= SERBUAN_KECIL && siaga.size > musuh.size * 2
         if (permainan.waktu >= tingkat.seranganPertama && (siaga.size >= perlu || lengah)) {
+            // Tiap gelombang memilih lagi siapa yang diserang.
+            pilihIncaran()
             siaga.forEach { it.menyerbu = true }
             besarGelombang = minOf(tingkat.gelombangTerbesar, besarGelombang + tingkat.tambahGelombang)
         }
@@ -325,26 +341,24 @@ internal class Komputer(private val permainan: Permainan) {
         val keCandi = tingkat.cerdik || permainan.waktu >= tingkat.seranganPertama * 2
         for (w in s.unit) {
             if (!w.menyerbu || w.incaran != null || w.incaranGedung != null) continue
-            serbuKe(w, pemain, keCandi)
+            serbuKe(w, lawan, keCandi)
             w.menyerbu = true
         }
     }
 
-    private fun serbuKe(w: Warga, pemain: Pihak, keCandi: Boolean) {
-        val candi = pemain.candi.takeIf { keCandi && !it.runtuh && permainan.bisaDiserbu(w, it) }
+    private fun serbuKe(w: Warga, lawan: Pihak, keCandi: Boolean) {
+        val candi = lawan.candi.takeIf { keCandi && !it.runtuh && permainan.bisaDiserbu(w, it) }
         // Candi tidak terjangkau atau belum waktunya: robohkan yang terdekat dulu. Pagar hanya bila menghalangi.
-        val sasaran = candi ?: pemain.gedung.filter { !it.runtuh && !it.jenis.dinding }
+        val sasaran = candi ?: lawan.gedung.filter { !it.runtuh && !it.jenis.dinding }
             // Menara hanya muat sedikit penyerang; sisanya mencari sasaran lain.
             .sortedBy { b -> hypot(b.x - w.x, b.y - w.y) + if (b.jenis.pertahanan) 2f * s.unit.count { it.incaranGedung === b || it.incaranAsal === b } else 0f }
             .firstOrNull { permainan.bisaDiserbu(w, it) } ?: return
         permainan.suruhSerang(listOf(w), null, sasaran)
     }
 
-    /** Prajurit pemain di dekat kota dilawan; penyerbu ditarik pulang bila penjaga kurang. true = sedang bertahan. */
-    private fun bela(prajurit: List<Warga>, musuh: List<Warga>): Boolean {
-        val ancaman = musuh.filter { m ->
-            s.gedung.any { !it.runtuh && hypot(it.x - m.x, it.y - m.y) <= JARI_BELA }
-        }
+    /** Prajurit lawan di dekat kota dilawan; penyerbu ditarik pulang bila penjaga kurang. true = sedang bertahan. */
+    private fun bela(prajurit: List<Warga>): Boolean {
+        val ancaman = prajuritDekat(JARI_BELA)
         if (ancaman.isEmpty()) return false
         val tarik = prajurit.count { !it.menyerbu } < ancaman.size
         for (w in prajurit) {
@@ -352,7 +366,7 @@ internal class Komputer(private val permainan: Permainan) {
             if (w.menyerbu) pulangkan(w)
             w.mundur = false
             if (w.incaran != null) continue
-            val sasaran = ancaman.minByOrNull { hypot(it.x - w.x, it.y - w.y) } ?: continue
+            val sasaran = ancaman.minWithOrNull(compareBy<Warga> { hypot(it.x - w.x, it.y - w.y) }.thenBy { it.id }) ?: continue
             // Yang masih jauh dari posnya pulang dulu.
             if (hypot(sasaran.x - w.posX, sasaran.y - w.posY) <= JARI_BELA &&
                 hypot(w.x - w.posX, w.y - w.posY) <= JARI_BELA
@@ -362,12 +376,14 @@ internal class Komputer(private val permainan: Permainan) {
     }
 
     /** Penyerbu yang jauh kalah jumlah kembali ke kotanya. */
-    private fun mundur(prajurit: List<Warga>, musuh: List<Warga>) {
+    private fun mundur(prajurit: List<Warga>) {
         for (w in prajurit) {
             if (!w.menyerbu) continue
-            val lawan = musuh.count { hypot(it.x - w.x, it.y - w.y) <= JARI_HITUNG }
+            var lawan = 0
+            permainan.lawanSekitar(s.nomor, w.x, w.y, JARI_HITUNG) { o, _ -> if (o.prajurit) lawan++ }
+            if (lawan < 2) continue
             val kawan = prajurit.count { hypot(it.x - w.x, it.y - w.y) <= JARI_HITUNG }
-            if (lawan >= 2 && lawan * 2 > kawan * 3) {
+            if (lawan * 2 > kawan * 3) {
                 pulangkan(w)
                 w.mundur = true
             }
@@ -384,6 +400,9 @@ internal class Komputer(private val permainan: Permainan) {
 
     companion object {
         const val PENJAGA_SAAT_MENABUNG = 6
+        /** Kosinus dan sinus 0; 0,9; -0,9; 1,8; dan -1,8 radian: arah menara dari garis ke lawan. */
+        private val PUTAR_X = floatArrayOf(1f, 0.62161f, 0.62161f, -0.2272f, -0.2272f)
+        private val PUTAR_Y = floatArrayOf(0f, 0.78333f, -0.78333f, 0.97385f, -0.97385f)
         const val PASUKAN_SAAT_MENEMPA = 12
         const val WARGA_CUKUP = 12
         /** Persediaan sebanyak ini tidak perlu ditambah lagi. */

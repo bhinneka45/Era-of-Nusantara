@@ -19,13 +19,11 @@ import id.aon.inti.Panduan
 
 /**
  * Layar "Cara bermain": daftar bab, lalu isi bab dengan tombol sebelumnya dan berikutnya.
- * Isinya seluruhnya dari [Panduan]; di sini hanya tampilannya. [kerajaan] menentukan rupa gambarnya.
+ * Isinya seluruhnya dari [Panduan]; di sini hanya tampilannya. [kerajaan] = kode kerajaan yang rupanya dipakai untuk gambarnya.
  */
 class PanelPanduan(private val layar: Activity, kerajaan: String, private val ditutup: () -> Unit = {}) {
-    private val dp = layar.resources.displayMetrics.density
-    private fun px(n: Int) = (n * dp).toInt()
-
     private val panel = Panel(layar, JUDUL)
+    private fun px(n: Int) = panel.px(n)
     private val cuplikan = Cuplikan(layar.assets, kerajaan)
     private val petunjuk = PilihanPetunjuk(layar)
     /** Nomor bab yang sedang dibaca; -1 = daftar isi. */

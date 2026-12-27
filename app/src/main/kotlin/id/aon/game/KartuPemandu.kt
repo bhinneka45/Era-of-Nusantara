@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
+import id.aon.inti.JenisBangunan
 import id.aon.inti.KameraIso
 import id.aon.inti.Langkah
 import id.aon.inti.Pemandu
@@ -33,7 +34,7 @@ class PilihanPetunjuk(konteks: Context) {
  */
 class KartuPemandu(konteks: Context, private val permainan: Permainan, private val dp: Float, private val lukis: Lukis, private val hud: Hud) {
     private val pilihan = PilihanPetunjuk(konteks)
-    private val cuplikan = Cuplikan(konteks.assets, permainan.kerajaan.nama)
+    private val cuplikan = Cuplikan(konteks.assets, permainan.kerajaan.kode)
     private var pemandu = Pemandu(permainan)
     private var baru = true
     private val kotak = RectF()
@@ -62,7 +63,7 @@ class KartuPemandu(konteks: Context, private val permainan: Permainan, private v
 
     /** Langkah yang harus tampil sekarang, atau null. Nomor langkah di [pilihan] yang menentukan. */
     private fun kini(): Langkah? {
-        if (!pilihan.nyala || permainan.hasil != null) return null
+        if (!pilihan.nyala || permainan.hasil != null || permainan.penonton || permainan.kalah(permainan.sudut)) return null
         val saat = SystemClock.uptimeMillis()
         if (baru) {
             baru = false
@@ -159,7 +160,7 @@ class KartuPemandu(konteks: Context, private val permainan: Permainan, private v
         c.drawLine(x - 5 * dp, y + 5 * dp, x + 5 * dp, y - 5 * dp, lukis.cat)
 
         if (periksaLetak > 0 && --periksaLetak == 0) {
-            // Candi lawan jauh; ke sana hanya bila pemain mengetuk kartunya.
+            // Kota lawan jauh; ke sana hanya bila pemain mengetuk kartunya.
             if (l != Langkah.SERBU) geserKe = pemandu.letak()?.takeIf { (mx, my) ->
                 val sx = kamera.keLayarX(mx, my)
                 val sy = kamera.keLayarY(mx, my)
@@ -201,7 +202,8 @@ class KartuPemandu(konteks: Context, private val permainan: Permainan, private v
         t.textSize = UKURAN * dp
         t.isFakeBoldText = false
         val hasil = ArrayList<String>()
-        val isi = if (l == Langkah.SERBU) "${l.petunjuk} Ketuk kartu ini untuk melihatnya." else l.petunjuk
+        val petunjuk = l.petunjuk(permainan.namaBangunan(JenisBangunan.CANDI))
+        val isi = if (l == Langkah.SERBU) "$petunjuk Ketuk kartu ini untuk melihatnya." else petunjuk
         for (kata in isi.split(' ')) {
             val coba = if (hasil.isEmpty()) kata else "${hasil.last()} $kata"
             if (hasil.isEmpty()) hasil.add(kata)

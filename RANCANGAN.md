@@ -2,7 +2,7 @@
 
 Permintaan pemilik 2026-12-26 23:39 WIB: apa saja dari Age of Empires II (AoE II) yang bisa diadaptasi dan belum ada padanannya di game, ditambah improvisasi Claude. Pemilik pribadi lebih suka Red Alert 2 dan Yuri's Revenge (RA2), jadi beberapa ide mengambil rasanya.
 
-**Status: tahap 17 selesai (build 208), tahap 18 selesai dan sudah dicoba (build 212, 2026-12-27); tahap lain masih usulan.** Tanda ★ = improvisasi, bukan dari AoE II. Angka hanya nilai awal.
+**Status: tahap 17 dan 18 selesai dan sudah dicoba. Pada 2026-12-27 11:45 pemilik memberi arah baru: seluruh Nusantara dengan banyak kerajaan, kapal, dan multiplayer; mode kampanye/kisah ditunda.** Tahap 19-21 di bawah adalah arah baru itu; usulan lama sesudahnya diberi nomor ulang. Tanda ★ = improvisasi, bukan dari AoE II. Angka hanya nilai awal.
 
 ## Keadaan sekarang (dicek di kode, build 202)
 
@@ -43,7 +43,20 @@ Didahulukan karena menara, gajah, pusaka, dan kisah semuanya bergantung padanya.
 | Lonceng kota dan berlindung | ★ **Kentongan**: satu ketukan, semua warga, perempuan, dan anak masuk candi, istana, rumah, atau menara; ketuk lagi dan semua kembali ke pekerjaan semula |
 | Biksu menyembuhkan | **Balai tabib**: menyembuhkan yang mendekat |
 
-## Tahap 19: kampung, pasar, dan pusaka
+## Tahap 19: seluruh Nusantara (dipilih pemilik 2026-12-27, selesai di PR #5)
+Satu peta berisi semua pulau besar dan sedang. Ukuran pulau **simbolis**: Jawa, Bali, dan pulau-pulau di Nusa Tenggara dan Maluku diperbesar supaya setiap kerajaan muat membangun kota; letak dan arahnya tetap menurut sejarah.
+
+- Pemain memilih mode, kerajaan mana saja yang ikut, kerajaan sendiri, dan tingkat tiap bot. Tanah kerajaan yang tidak ikut dibiarkan kosong.
+- Tiap kerajaan punya bangunan pusat, istana, rumah, pakaian, dan satu **kelebihan** sendiri.
+- Kerajaan kalah saat bangunan pusatnya roboh; yang terakhir berdiri menang.
+
+## Tahap 20: kapal (dipilih pemilik 2026-12-27)
+Dermaga, kapal angkut, dan kapal perang bergaya zaman itu (jung, lancaran, kora-kora, padewakang), jalur laut, pendaratan, dan komputer yang bisa berlayar. Sesudah ini semua kerajaan bisa saling mendatangi. Usulan tambahan: perahu nelayan dan **cukai selat**.
+
+## Tahap 21: satuan khas (dipilih pemilik 2026-12-27)
+Tiap kerajaan punya satuan yang tidak dimiliki kerajaan lain, dengan gambar sendiri. Usulan awal untuk Sriwijaya dan Melayu ada di "Usulan: jati diri kerajaan" di bawah.
+
+## Usulan: kampung, pasar, dan pusaka
 Memberi alasan keluar kota dan menghidupkan utara Sumatera.
 
 - ★ **Kampung merdeka** (gabungan dagang AoE II dan kilang minyak RA2 yang bisa direbut): kampung netral yang memberi hasil terus-menerus kepada yang memegangnya. Direbut dengan menempatkan pasukan di sana, atau **dirangkul dengan upeti** tanpa perang. Letaknya sudah dicek bisa dicapai lewat darat:
@@ -62,7 +75,7 @@ Memberi alasan keluar kota dan menghidupkan utara Sumatera.
 - **Pusaka** (relik AoE II): tiga pusaka di reruntuhan candi. Dibawa ke candi sendiri, menghasilkan emas; memegang ketiganya selama 5 menit berarti menang.
 - ★ **Sumpah setia** (pengganti biksu yang mengubah kubu): dari Prasasti Telaga Batu, tempat air sumpah dialirkan di atas batu lalu diminum. Prajurit lawan yang hampir gugur di dekat biksu bisa menyerah dan bersumpah setia, bukan berpindah kubu begitu saja.
 
-## Tahap 20: jati diri kerajaan
+## Usulan: jati diri kerajaan
 
 | | Sriwijaya | Melayu |
 |---|---|---|
@@ -74,7 +87,7 @@ Memberi alasan keluar kota dan menghidupkan utara Sumatera.
 
 Nama dan satuan sengaja dibuat berbeda dari peradaban Malay di AoE II (Karambit Warrior dan Harbor), supaya tetap orisinal.
 
-## Tahap 21: kabut, malam, dan musim
+## Usulan: kabut, malam, dan musim
 - **Kabut perang** seperti AoE II: yang belum didatangi gelap, yang sudah ditinggalkan meredup.
 - ★ **Malam mengubah perang**: jarak pandang menyusut dan obor meneranginya. Pasukan bisa **memadamkan obor** untuk menyergap, tetapi berjalan lebih lambat.
 - ★ **Harimau** berkeliaran di hutan pada malam hari dan mengincar warga yang masih di luar. Rusa bisa diburu dan nelayan mencari ikan di sungai.
@@ -82,7 +95,9 @@ Nama dan satuan sengaja dibuat berbeda dari peradaban Malay di AoE II (Karambit 
 
 Dikerjakan sesudah lag zoom out dipastikan beres di HP, karena kabut dan hujan menambah beban gambar.
 
-## Tahap 22: kisah dan cara menang
+## Usulan: kisah dan cara menang
+**Kisah Nusantara ditunda atas permintaan pemilik (2026-12-27).** Butir lain di bawah tetap usulan.
+
 - **Kisah Nusantara** (kampanye): dipilih dari peta Nusantara yang sekarang baru satu wilayahnya bisa dimainkan. Usulan babak:
   1. *Perjalanan Jaya* (abad ke-7): membawa 1.312 orang (diperkecil) lewat darat dan mendirikan kota, dari Prasasti Kedukan Bukit.
   2. *Air Sumpah*: menumpas datu yang berkhianat, dari Prasasti Telaga Batu.
@@ -92,12 +107,9 @@ Dikerjakan sesudah lag zoom out dipastikan beres di HP, karena kabut dan hujan m
 - **Lindungi Datu** (mode raja AoE II): rajamu turun ke peta sebagai pahlawan yang menyemangati pasukan; bila gugur, kalah.
 - **Layar akhir**: grafik kekuatan sepanjang permainan, hasil kumpul, lawan yang dikalahkan, dan gelar.
 
-## Tahap 23: kapal
-Sudah menjadi rencana pemilik sejak 2026-12-24. Dermaga, perahu nelayan, jung pengangkut, kapal perang, dan **cukai selat**: menguasai Selat Malaka memberi emas dari kapal dagang yang lewat. Membuka Bangka (timah). Pekerjaan terbesar: jalur laut, pendaratan, dan lawan yang bisa berlayar.
-
 ## Sengaja tidak diambil
-- Main bersama lewat internet: game ini offline.
-- Pohon teknologi panjang dan puluhan peradaban: terlalu rumit di layar HP. Tiap bangunan paling banyak empat pilihan.
+- ~~Main bersama lewat internet~~: diminta pemilik 2026-12-27, dikerjakan di cabang `claude/project-thread-x0rmj8`.
+- Pohon teknologi panjang: terlalu rumit di layar HP. Tiap bangunan paling banyak empat pilihan.
 - Menanam ulang ladang dengan tangan: di sini sudah otomatis, lebih enak.
 
 ## Catatan teknis untuk pelaksana

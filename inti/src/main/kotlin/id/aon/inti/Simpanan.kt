@@ -1,48 +1,60 @@
 package id.aon.inti
 
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.DataInputStream
-import java.io.DataOutputStream
-import java.io.IOException
+import java.io.EOFException
 
-/** Bentuk berkas simpan game: posisi kamera dan seluruh keadaan [Permainan]. */
+/** Bentuk berkas simpan game: posisi kamera, siapa yang bermain, dan seluruh keadaan [Permainan]. */
 object Simpanan {
-    private const val TANDA = 0x414F4E31 // "AON1"
-    private const val KAMERA = 3
+    private const val TANDA = 0x414F4E32 // "AON2"
 
-    class Isi(val kamera: FloatArray, val data: FloatArray) {
-        /** Lihat urutan di [Permainan.simpan]. */
-        val pilihan get() = data[1].toInt()
-        val waktu get() = data[2]
-        val kesulitan get() = Kesulitan.values()
-            .firstOrNull { it.kode == data[4].toInt() / Permainan.KODE_KESULITAN } ?: Kesulitan.SEDANG
-    }
+    class Isi internal constructor(val kamera: FloatArray, val susunan: Susunan, val waktu: Float, val data: ByteArray)
 
-    fun tulis(kamera: FloatArray, data: FloatArray): ByteArray {
-        require(kamera.size == KAMERA)
-        val hasil = ByteArrayOutputStream(16 + data.size * 4)
-        DataOutputStream(hasil).use { keluar ->
-            keluar.writeInt(TANDA)
-            keluar.writeInt(data.size)
-            for (v in kamera) keluar.writeFloat(v)
-            for (v in data) keluar.writeFloat(v)
+    fun tulis(kamera: FloatArray, p: Permainan): ByteArray {
+        val k = PenulisBerkas()
+        k.bulat(TANDA)
+        k.bulat(Keadaan.VERSI)
+        k.bulat(kamera.size)
+        for (v in kamera) k.pecahan(v)
+        k.bulat(if (p.penonton) -1 else p.susunan.saya)
+        k.benar(p.susunan.bantuOtomatis)
+        k.bulat(p.banyakPihak)
+        for (i in 0 until p.banyakPihak) {
+            k.teks(p.kerajaanDari(i).kode)
+            k.bulat(p.kendali(i).ordinal)
+            k.bulat(p.kesulitan(i).kode)
         }
-        return hasil.toByteArray()
+        k.pecahan(p.waktu)
+        val data = p.simpan()
+        k.bulat(data.size)
+        return k.hasil() + data
     }
 
     /** null bila berkasnya rusak, terpotong, atau dari versi game yang simpanannya berbeda. */
     fun baca(isi: ByteArray): Isi? = try {
-        DataInputStream(ByteArrayInputStream(isi)).use { masuk ->
-            if (masuk.readInt() != TANDA) return null
-            val banyak = masuk.readInt()
-            if (banyak < 7 || isi.size != 8 + (KAMERA + banyak) * 4) return null
-            val kamera = FloatArray(KAMERA) { masuk.readFloat() }
-            val data = FloatArray(banyak) { masuk.readFloat() }
-            if (data[0] != Permainan.VERSI_SIMPAN.toFloat() || data[1].toInt() !in 0..1) null
-            else Isi(kamera, data)
+        val k = Pembaca(isi)
+        if (k.bulat() != TANDA || k.bulat() != Keadaan.VERSI) null
+        else {
+            val kamera = FloatArray(k.bulat().coerceIn(0, 8)) { k.pecahan() }
+            val saya = k.bulat()
+            val bantu = k.benar()
+            val peserta = List(k.bulat().coerceIn(1, 64)) {
+                val kode = k.teks()
+                val kendali = Kendali.values()[k.bulat()]
+                val tingkat = k.bulat()
+                Peserta(kode, kendali, Kesulitan.values().first { it.kode == tingkat })
+            }
+            val waktu = k.pecahan()
+            val banyak = k.bulat()
+            val mulai = k.letak
+            if (banyak != isi.size - mulai) null
+            else Isi(kamera, Susunan(peserta, saya, bantu), waktu, isi.copyOfRange(mulai, isi.size))
         }
-    } catch (e: IOException) {
+    } catch (e: EOFException) {
+        null
+    } catch (e: IllegalArgumentException) {
+        null
+    } catch (e: NoSuchElementException) {
+        null
+    } catch (e: IndexOutOfBoundsException) {
         null
     }
 }

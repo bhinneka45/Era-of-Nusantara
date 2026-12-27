@@ -97,7 +97,7 @@ class IstanaTest {
         p.bangunan.first { it.jenis == JenisBangunan.RUMAH && it.gambar == null }.nyawa = 0
         p.perbarui(0.05f)
         val target = p.kota.run {
-            generateSequence(emptySet<Int>()) { s -> petakUsang(p.pihak[PEMAIN], p.pihak[MUSUH], s)?.let { s + it } }.last()
+            generateSequence(emptySet<Int>()) { s -> petakUsang(p.pihak[PEMAIN], s)?.let { s + it } }.last()
         }
         assertTrue(target.isNotEmpty(), "tidak ada ruas yang usang")
         assertEquals(awal, p.jalanTanah.size)

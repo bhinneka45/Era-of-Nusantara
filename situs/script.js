@@ -29,40 +29,26 @@
     });
   });
 
-  // Kingdom tabs
-  const tabBtns = document.querySelectorAll(".tab-btn");
-  const panels = document.querySelectorAll(".kingdom-panel");
-  tabBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.kingdom;
-      tabBtns.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      panels.forEach((p) => {
-        p.classList.toggle("active", p.id === `panel-${target}`);
+  // Filters: buildings by category, kingdoms by region
+  function saring(gridId, key) {
+    const grid = document.getElementById(gridId);
+    const btns = document.querySelectorAll(`.filter-btn[data-${key[0]}]`);
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pilih = btn.dataset[key[0]];
+        btns.forEach((b) => b.classList.toggle("active", b === btn));
+        grid.querySelectorAll(".building-card").forEach((card) => {
+          card.classList.toggle("hidden", pilih !== "all" && card.dataset[key[1]] !== pilih);
+        });
       });
     });
-  });
-
-  // Buildings filter
-  const filterBtns = document.querySelectorAll(".filter-btn");
-  const cards = document.querySelectorAll(".building-card");
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const filter = btn.dataset.filter;
-      filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
-      cards.forEach((card) => {
-        const show = filter === "all" || card.dataset.category === filter;
-        card.classList.toggle("hidden", !show);
-      });
-    });
-  });
+  }
+  saring("buildingsGrid", ["filter", "category"]);
+  saring("kingdomsGrid", ["region", "region"]);
 
   // Formatting helpers
   function formatMB(bytes) {
-    if (!bytes || isNaN(bytes)) return "±43,0 MB";
+    if (!bytes || isNaN(bytes)) return "±36 MB";
     return (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
   }
 
