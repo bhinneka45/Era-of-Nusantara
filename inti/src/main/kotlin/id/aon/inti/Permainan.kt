@@ -655,6 +655,16 @@ class Permainan(
     internal fun bisaBangunLonggar(jenis: JenisBangunan, x: Int, y: Int): Boolean =
         muat(jenis, x, y, jenis.setengah, jenis.setengah, rapat = false)
 
+    /**
+     * Benar bila ada gunung dalam [JARAK_GUNUNG] petak dari penanda bangunan. Penanda di layar
+     * selalu minimal 3 x 3, juga untuk bangunan yang tapaknya satu petak.
+     */
+    private fun dekatGunung(x: Int, y: Int, sx: Int, sy: Int): Boolean {
+        val jx = maxOf(sx, 1) + JARAK_GUNUNG
+        val jy = maxOf(sy, 1) + JARAK_GUNUNG
+        return (-jy..jy).any { dy -> (-jx..jx).any { dx -> peta.medan(x + dx, y + dy) == Medan.GUNUNG } }
+    }
+
     /** Apakah tapak selebar (2 [sx] + 1) x (2 [sy] + 1) bisa ditempati; rumah awal tapaknya melebar. */
     private fun muat(jenis: JenisBangunan, x: Int, y: Int, sx: Int, sy: Int, rapat: Boolean): Boolean {
         val r = jenis.setengah
@@ -665,6 +675,7 @@ class Permainan(
             val m = peta.medan(tx, ty)
             if (m != Medan.DATARAN && m != Medan.PANTAI || !peta.bisaDilalui(tx, ty)) return false
         }
+        if (dekatGunung(x, y, sx, sy)) return false
         // Rumah dan lumbung boleh berderet rapat; bangunan lain dijaga jaraknya supaya gambarnya
         // tidak saling menimpa, dan pintu pagar tetangga tidak tertutup.
         for (p in pihak) for (g in p.gedung) {
@@ -1575,6 +1586,8 @@ class Permainan(
         /** Nyawa bangunan yang dipulihkan satu warga per detik (naik bersama zaman). */
         const val PULIH_PER_DETIK = 4f
         const val TUKANG_PERBAIKAN = 3
+        /** Petak kosong di antara penanda bangunan dan gunung. */
+        const val JARAK_GUNUNG = 2
         const val DETIK_JENAZAH = 8f
         const val DETIK_SIANG = 150f
         /** Jarak pintu pagar dari pusat kandang (sisi +x). */

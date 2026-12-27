@@ -1,6 +1,7 @@
 YANG BARU
 
 27 Desember 2026
+- Bangunan tidak bisa lagi dibuat menempel gunung; harus berjarak 2 petak dari penanda bangunan.
 - Api obor tidak lagi tembus di depan bangunan.
 - Tukang membersihkan sumur dengan menimba memakai ember, bukan menyapu.
 - Obor di tangan selalu bergagang, dan apinya tidak lagi tembus di depan pohon.

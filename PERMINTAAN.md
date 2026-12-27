@@ -143,4 +143,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Sesudah prioritas (bila token masih ada): (5) tukang membersihkan sumur tampak menyapu membelakangi tanpa gagang: jangan pakai sapu; (6) api obor yang dipegang melayang tanpa gagang; (7) obor menembus pohon | Di `main` (sesi 01Hj), menunggu dicoba |
 | 2026-12-27 | Sisa kuota 8%: kerjakan salah satu dari tiga hal tersisa yang sempat selesai, dan tinggalkan catatan agar akun AI lain bisa melanjutkan | Sebagian di `main` (sesi 01Hj: kelancaran gambar); sisanya tercatat di `PROGRES.md` |
 | 2026-12-27 | Teruskan pekerjaan sesi terakhir | Di `main` (PR #46, build-179), menunggu dicoba |
-| 2026-12-27 | Bangunan tidak boleh menempel gunung: beri jarak sekitar 2 petak kecil | Dikerjakan sesi 01LWUWLbJ |
+| 2026-12-27 | Bangunan tidak boleh menempel gunung: beri jarak sekitar 2 petak kecil | Di `main`, menunggu dicoba |

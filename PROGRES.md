@@ -2,9 +2,10 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: jarak bangunan dari gunung (pemilik 2026-12-27 17:52)
-`session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`. Sesi lain jangan mengerjakan ini.
-- [ ] Bangunan baru atau dipindahkan berjarak 2 petak dari gunung (dihitung dari penanda 3x3), dengan uji
+## Selesai, menunggu dicoba: jarak bangunan dari gunung (pemilik 2026-12-27 17:52)
+`session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`.
+- [x] Bangunan baru atau dipindahkan berjarak 2 petak dari gunung (dihitung dari penanda 3x3, `JARAK_GUNUNG`), dengan uji
+- Satu rumah awal di 102,127 (pihak Melayu) masih di dalam jarak ini; tidak digeser, menunggu pemilik
 
 ## Selesai, menunggu dicoba: sisa kelancaran gambar dan api obor (PR #46, build-179)
 `session_01LWUWLbJojJRGcH2PVWJJse`, meneruskan `session_01HjhG...`.
@@ -581,6 +582,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): jarak 2 petak dari gunung dipasang di `muat`, berlaku untuk pemain, pindah bangunan, dan komputer. Uji sawah komputer diubah agar membuat sendiri keadaan kayu berlebih dan makanan kurang (dulu bergantung jalannya permainan). Semua uji inti lulus; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): api obor tertutup bangunan di depannya (piksel, bukan kotak), dan lapisan gambar dipakai ulang tanpa Pair/lambda tiap bingkai. Hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): alokasi per bingkai dikurangi sebagian (rincian dan sisanya di atas). Kuota pemilik hampir habis, jadi tidak diteruskan. Hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): susulan 5-7. Api melayang karena digambar juga saat sprite tidak memegang obor (tukang, sedang mengobrol). Sapu alun-alun kini mengikuti arah hadap. Kode tampilan hanya dikompilasi CI; belum dicoba di HP.
