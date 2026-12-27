@@ -23,10 +23,15 @@ class Obrolan {
         if (daftar.size > MAKS) daftar.removeAt(0)
     }
 
-    /** Riwayat dari server saat masuk atau tersambung lagi. */
-    fun ganti(riwayat: List<Ucapan>) {
+    /**
+     * Riwayat dari server saat masuk atau tersambung lagi. Hasilnya ucapan yang datang selagi terputus;
+     * kosong bila baru masuk, sebab semuanya ucapan lama.
+     */
+    fun ganti(riwayat: List<Ucapan>): List<Ucapan> {
+        val sampai = daftar.lastOrNull()?.no
         daftar.clear()
         daftar.addAll(riwayat.takeLast(MAKS))
+        return if (sampai == null) emptyList() else daftar.filter { it.no > sampai && !it.kabar }
     }
 
     fun dibaca() { dibacaSampai = daftar.lastOrNull()?.no ?: dibacaSampai }
@@ -41,6 +46,8 @@ class Obrolan {
         const val MAKS = 100
         /** Panjang satu ucapan; server memotong yang lebih panjang. */
         const val PANJANG = 200
+        /** Berapa milidetik [isi] tampil di atas permainan: makin panjang makin lama, supaya sempat dibaca. */
+        fun lamaTampil(isi: String) = 8000L + 50L * isi.length
         /** Sekali ketuk, sebab mengetik di tengah permainan memakan waktu. */
         val CEPAT = listOf("Halo!", "Siap!", "Tunggu sebentar", "Serang bersama!", "Tolong bantu!", "Bagus!", "Terima kasih")
     }

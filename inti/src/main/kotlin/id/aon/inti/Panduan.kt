@@ -481,8 +481,8 @@ object Panduan {
             ),
             Butir(
                 "Obrolan",
-                "Ketuk baris obrolan di room, atau tombol balon percakapan di kiri atas saat bermain. Permainan tetap berjalan selama kamu menulis.",
-                "Kalimat siap pakai di atas tempat menulis cukup diketuk sekali. Pesan yang baru datang tampil sebentar di kiri atas.",
+                "Ketuk baris obrolan di room, atau tombol balon percakapan di kiri atas saat bermain. Permainan tetap berjalan selama kamu menulis, dan kalimat siap pakai cukup diketuk sekali.",
+                "Pesan yang datang selama bermain tampil utuh di kiri atas untuk beberapa saat, jadi obrolannya tidak perlu dibuka. Ketuk pesannya untuk membalas.",
                 "Semua orang di room membacanya, termasuk lawan dan penonton. Jangan menulis kata sandi atau data pribadi.",
             ),
             Butir(
