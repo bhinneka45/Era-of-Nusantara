@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Di PR #5, menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
+## Di `main` (PR #5), menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-5zhizx`. Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
 
 Aturan yang dipegang bersama cabang multiplayer: `Susunan` berisi daftar `Peserta` (kerajaan, manusia atau komputer, tingkat); nomor pihak = urutan di daftar itu; hitungan `inti` harus sama persis di setiap HP. Kerajaan kalah saat bangunan pusatnya roboh; yang terakhir berdiri menang.
@@ -29,15 +29,21 @@ Untuk cabang lain (peta Nusantara, kerajaan, kapal, layar pengaturan, multiplaye
 
 Tampilannya diperiksa dengan menjalankan aplikasi asli di komputer lewat Robolectric (portrait dan landscape). **Belum dicoba di HP.**
 
-## Sedang dikerjakan: multiplayer online (permintaan pemilik 2026-12-27 11:45)
-**Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`; `Permainan.kt` dan kawan-kawannya tidak disentuh dari sini sampai cabang itu masuk `main`.
+## Di PR #7, menunggu keputusan pemilik: multiplayer online (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`. PR #5 sudah masuk `main` dan sudah digabung ke cabang ini.
 
 Rancangan: lockstep. Server hanya mengurus room dan meneruskan perintah; setiap HP menjalankan `inti` yang sama dengan langkah tetap, bot ikut dihitung di tiap HP. Berkas baru saja: `server/`, `inti/.../jaringan/`, dan layar room di `app/`.
-- [ ] Server room: daftar room, bergabung sebagai pemain atau spectator, bot, mulai, giliran perintah, tersambung lagi
-- [ ] Sambungan dari game ke server dan pengatur giliran, beserta ujinya
-- [ ] Layar daftar room dan layar persiapan room
-- [ ] Kelas perintah disambungkan ke `Permainan` (sesudah cabang Nusantara masuk `main`)
-- [ ] Program dipasang di server Altare (perlu izin dan akses pemilik)
+- [x] Server room: daftar room, bergabung sebagai pemain atau spectator, bot, mulai, giliran perintah, tersambung lagi
+- [x] Sambungan dari game ke server dan pengatur giliran, beserta ujinya
+- [x] Layar daftar room dan layar persiapan room (dicoba di emulator Android 11 dengan server percobaan)
+- [x] Room menerima sampai 32 kerajaan (peta Nusantara punya 21); peta dimuat di utas latar supaya layar tidak membeku
+- [x] Perintah pemain dijalankan di `Permainan` sungguhan (`DuniaPermainan`), dan layar menyuruh lewat satu kelas (`Penyuruh`), baik main sendiri maupun bersama
+- [x] Tombol "Main bersama" membuka daftar room; permainan bersama tanpa jeda, kecepatan, dan cheat; penonton bisa berganti kerajaan; terputus lalu kembali
+- [x] Bab "Main bersama" di panduan, README, catatan rilis
+- [x] Dicoba dari game di emulator Android 11 dengan server percobaan di komputer: membuat room, lawan online ditambah bot, memberi perintah, putus lalu kembali, game ditutup lalu dibuka lagi, kalah, menonton, selesai, main lagi; portrait dan landscape
+- [x] Program terpasang di server Altare (`/health` memuat `nusantara`, dilihat 2026-12-27 14:02)
+- [x] Server Altare memakai versi terbaru, 32 kursi (dipasang pemilik 2026-12-27 14:07; berkasnya sama persis dengan `server/nusantara`)
+- [ ] Dicoba lewat server Altare dari HP. Tidak bisa dicoba dari komputer Claude karena jaringannya tidak meneruskan WebSocket
 
 ## Di `main` (PR #4), menunggu dicoba pemilik: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
 **Cabang:** `claude/project-thread-iwgrlp`, digabung Claude atas permintaan pemilik (2026-12-27 09:51). Diminta sebelum tahap 19; tahap 19-23 belum dipilih.
@@ -586,6 +592,10 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): PR #5 masuk `main` dan digabung ke cabang multiplayer tanpa bentrok; 259 uji `inti` lulus. Pemilik memasang program room versi terbaru di server Altare (`/health` memuat `"kursi":32`). Permainan lewat server itu belum pernah dicoba.
+- **2026-12-27** (Claude Opus 5.6): Multiplayer dicoba di emulator melawan pemain JVM yang memakai `inti` yang sama; tidak pernah berselisih. Yang ditemukan dan diperbaiki: pemenang sekarang dikabarkan di langkah itu juga (dulu pemain lain bisa menunggu lebih dari 20 detik), sambungan yang mati diam-diam diketahui dalam 6 detik, HP lambat bisa menyusul (jatah hitung ikut lamanya bingkai), layar room tidak digambar ulang tiap giliran, tombol selesai di papan ketik meneruskan, dan yang kalah diberi tahu pemenangnya. `server/` tidak berubah, jadi `nusantara-server.zip` tetap sama.
+- **2026-12-27** (Claude Opus 5.6): Multiplayer tersambung ke permainan. `TampilanWilayah` menerima `Permainan` jadi dan `Bersama?`; bila ada, waktunya diatur `MainBersama` dan perintahnya dikirim lewat server. Perintah baru dari layar harus ditambahkan di `Perintah.Jenis`, `Perintah.jalankan`, dan `Penyuruh`; memanggil `Permainan` langsung dari layar akan membuat HP lain berselisih. `DuniaPermainanTest` memberi tiga HP ribuan perintah acak dan membandingkan `cap()`. Permainan bersama tidak menyentuh simpanan permainan sendiri. Kerajaan di pulau berbeda belum bisa saling menyerang sampai ada kapal, jadi room menampilkan peringatan.
+- **2026-12-27** (Claude Opus 5.6): Multiplayer, persiapan untuk peta besar. `MainBersama.buat` boleh selesai belakangan (`siap`), jadi `Bersama` memuat permainan di utas latar dan `LayarRoom` menampilkan "Menyiapkan peta…". Batas server `KURSI_MAKS` 16 menjadi 32, terlihat di `/health` (`kursi`), sehingga versi server yang terpasang bisa dibedakan. Perintah kentongan membawa keadaan yang diminta, bukan membalik, supaya ketukan ganda tidak saling membatalkan.
 - **2026-12-27** (Claude Opus 5.6): Tahap 19d-19e. Layar sebelum bermain (`LayarPersiapan`, aturannya di `inti/Persiapan.kt`, pilihan terakhir diingat), peta besar di dalam permainan (`PetaBesar`), dan peta kecil yang kini hanya memuat sekitar kamera. Pemain yang kalah bisa menonton kerajaan lain; keadaan itu ikut tersimpan. `RupaKerajaan` menentukan gambar dan warna: bangunan pusat, rumah, istana, lumbung, dan barak tiap kerajaan punya sprite sendiri (`tools/gambar_kerajaan.py`), sedangkan orang, menara, benteng, gerbang, bengkel, dan balai tabib memakai sprite Sriwijaya atau Melayu yang kainnya diwarnai saat dimuat (`Pewarna`), supaya APK tidak membengkak. Semua sprite kini WebP mutu 90 (75 MB menjadi 25 MB). Titik sambung untuk multiplayer: `MainActivity.mainBersama()`. Diperiksa dengan menjalankan aplikasi asli di komputer lewat Robolectric, portrait dan landscape: layar awal, persiapan, permainan 21 kerajaan, kota tiap kerajaan, peta besar, kalah lalu menonton, simpan dan lanjutkan. 228 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Tahap 19b-19c. `inti/Nusantara.kt`: peta 756 x 320 petak dengan 21 kota; tiap gugus pulau punya skala sendiri dan garis pantai dalam bujur-lintang. Hutan menipis di dekat kota dan kayu, emas, serta batu di sekitarnya dicukupkan supaya adil: tiap kerajaan yang bermain sendirian (komputer Sulit) mencapai Kedatuan pada 400-581 detik dan Kemaharajaan pada 811-921 detik. 21 komputer sekaligus sekitar 0,2-0,3 md tiap langkah di komputer, jadi semua kerajaan boleh ikut (`DaftarKerajaan.MAKS_PESERTA`). Peta Sumatera lama kini hanya untuk uji. Kecepatan di HP belum diukur.
 - **2026-12-27** (Claude Opus 5.6): Tahap 19a. `Permainan` kini memegang sebanyak apa pun `Pihak` dari `Susunan`; tiap perintah punya versi atas nama pihak (`berangkatkan`, `suruhBangun`, `latih(b, l)`, ...) dan versi untuk layar yang memakai `sudut`. Hitungannya sama persis di semua HP: `Hitung.kt` (jarak, arah, dan `Acak` sendiri), urutan orang dan bangunan menurut `id`, dan `Keadaan.kt` menulis seluruh keadaan sehingga yang dipulihkan berjalan sama (`KeadaanTest`). `cap()` = sidik jari untuk membandingkan dua HP. Supaya kuat untuk peta besar: `Kisi` (orang per kotak 8x8) dan `Daratan` (satu peta daratan untuk semua pihak, gerbang dihubungkan per pemilik, diperbarui sebagian). Simpanan lama tidak bisa dibuka lagi. `Kesulitan.SANDBOX` diganti bermain tanpa lawan. 201 uji lulus.

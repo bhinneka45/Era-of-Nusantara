@@ -32,7 +32,11 @@ class PilihanPetunjuk(konteks: Context) {
  * Kartu petunjuk untuk pemain baru di kiri atas, beserta lingkaran berdenyut di tempat yang perlu
  * diketuk. Langkahnya diatur [Pemandu]; kartu ini menggambar, menerima ketukan, dan mengingatnya.
  */
-class KartuPemandu(konteks: Context, private val permainan: Permainan, private val dp: Float, private val lukis: Lukis, private val hud: Hud) {
+class KartuPemandu(
+    konteks: Context, private val permainan: Permainan, private val dp: Float, private val lukis: Lukis, private val hud: Hud,
+    /** false saat bermain bersama: pemain lain tidak menunggu orang yang sedang belajar. */
+    private val aktif: Boolean = true,
+) {
     private val pilihan = PilihanPetunjuk(konteks)
     private val cuplikan = Cuplikan(konteks.assets, permainan.kerajaan.kode)
     private var pemandu = Pemandu(permainan)
@@ -63,7 +67,7 @@ class KartuPemandu(konteks: Context, private val permainan: Permainan, private v
 
     /** Langkah yang harus tampil sekarang, atau null. Nomor langkah di [pilihan] yang menentukan. */
     private fun kini(): Langkah? {
-        if (!pilihan.nyala || permainan.hasil != null || permainan.penonton || permainan.kalah(permainan.sudut)) return null
+        if (!aktif || !pilihan.nyala || permainan.hasil != null || permainan.penonton || permainan.kalah(permainan.sudut)) return null
         val saat = SystemClock.uptimeMillis()
         if (baru) {
             baru = false

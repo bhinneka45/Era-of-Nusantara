@@ -41,10 +41,13 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
     val bawah get() = adu.bottom
     /** Tepi bawah deret tombol kecepatan dan jam lama bermain. */
     val bawahKecepatan get() = pilLama.bottom
-    val kananKecepatan get() = tombolKecepatan.last().right
+    var kananKecepatan = 0f
+        private set
     fun diJam(x: Float, y: Float) = pilLama.contains(x, y)
     /** Di nama lawan, bagian kanan bar kedua. */
     fun diLawan(x: Float, y: Float) = adu.contains(x, y) && x > adu.centerX() + 30 * dp
+    /** Di nama kerajaan kita, bagian kiri bar kedua. */
+    fun diKita(x: Float, y: Float) = adu.contains(x, y) && x < adu.centerX() - 30 * dp
     /** Tepi kiri dan kanan bar. */
     val kiri get() = bar.left
     val kanan get() = bar.right
@@ -121,6 +124,25 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
                 else -> tulis(c, "${i}×", r.centerX(), r.centerY() + 4.5f * dp, 12f, warna, Paint.Align.CENTER, lebar - 6 * dp, true)
             }
         }
+        kananKecepatan = tombolKecepatan.last().right
+        gambarLama(c, lama, atas, tinggi)
+    }
+
+    /** Pengganti tombol kecepatan saat bermain bersama: [status] di kiri, lama bermain di kanan. */
+    fun gambarStatus(c: Canvas, status: String, lama: String) {
+        val atas = adu.bottom + 4 * dp
+        val tinggi = 28 * dp
+        for (r in tombolKecepatan) r.setEmpty()
+        gambarLama(c, lama, atas, tinggi)
+        lukis.tulisan.textSize = 12 * dp
+        val lebar = minOf(lukis.tulisan.measureText(status) + 22 * dp, pilLama.left - adu.left - 6 * dp)
+        pil.set(adu.left, atas, adu.left + lebar, atas + tinggi)
+        kananKecepatan = pil.right
+        Gaya.panel(c, lukis.cat, pil, 7 * dp, dp)
+        tulis(c, status, pil.centerX(), pil.centerY() + 4.5f * dp, 12f, Gaya.EMAS, Paint.Align.CENTER, lebar - 14 * dp)
+    }
+
+    private fun gambarLama(c: Canvas, lama: String, atas: Float, tinggi: Float) {
         pilLama.set(adu.right - 74 * dp, atas, adu.right, atas + tinggi)
         Gaya.panel(c, lukis.cat, pilLama, 7 * dp, dp)
         tulis(c, lama, pilLama.centerX(), pilLama.centerY() + 4.5f * dp, 13f, Gaya.TEKS, Paint.Align.CENTER, pilLama.width() - 10 * dp, true)

@@ -17,12 +17,13 @@
 
 **Age of Nusantara** adalah game strategi real-time orisinal untuk perangkat Android yang terinspirasi oleh gim strategi klasik era *Age of Empires II*. Pemain memilih satu dari 21 kerajaan Nusantara, membangun pemukiman, mengelola sumber daya, bertani dan beternak, meneliti zaman baru, serta memimpin pasukan melawan satu sampai dua puluh kerajaan komputer di peta seluruh kepulauan.
 
-Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk berjalan **sepenuhnya offline** (koneksi internet hanya dipakai saat menekan tombol *Periksa pembaruan* di menu Pengaturan).
+Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk berjalan **sepenuhnya offline** saat main sendiri (koneksi internet hanya dipakai untuk *Main bersama* dan tombol *Periksa pembaruan* di menu Pengaturan).
 
 ### Fitur Utama
 - **Panduan Cara Bermain** — Tombol *Cara bermain* di layar awal dan menu jeda menjelaskan kapan menang dan kalah, kendali, bangunan, pasukan, dan jawaban untuk masalah yang sering muncul. Pemain baru dituntun 11 langkah pertama dengan lingkaran di tempat yang perlu diketuk; petunjuk ini bisa ditutup.
 - **Peta Seluruh Nusantara (756 × 320 petak)** — Dari Aceh sampai Papua dalam tampilan isometrik 2× tajam, dengan gunung, danau, dan sungai besar tiap pulau. Peta kecil menampilkan sekitar kamera; tombol *Peta* membuka seluruh kepulauan dan daftar kerajaannya.
 - **Layar Sebelum Bermain** — Pilih kerajaan sendiri di peta, kerajaan mana saja yang menjadi lawan (sepulau, semua, atau satu per satu), dan tingkat tiap lawan. Pilihan terakhir diingat.
+- **Main Bersama Lewat Internet** — Buat room atau masuk ke room yang tersedia, ikut bermain atau menonton saja. Pembuat room menentukan kerajaan yang ikut, mana yang dimainkan orang atau komputer, dan tingkatnya. Pemain yang terputus bisa kembali; sementara itu kerajaannya dijalankan komputer.
 - **Lawan Komputer Cerdas** — Empat tingkat (*Mudah*, *Sedang*, *Sulit*, *Sangat Sulit*) dengan modal dan kecepatan kerja yang sama dengan pemain; bedanya hanya kecerdasan. Komputer mengumpulkan sumber daya, membangun, bertani, naik zaman, dan menyerang bergelombang, juga terhadap sesama komputer. Bisa juga bermain tanpa lawan.
 - **Siklus Alam & Pangan Hidup** — Pohon dan semak buah tumbuh kembali setelah 7 menit; gunung berisi emas/batu (2.500 per petak). Ladang meliputi Kebun, Sawah, Kandang Kerbau, Kandang Ayam, dan Kandang Domba dengan pintu pagar yang dibuka-tutup warga serta hewan yang bergerak dan beranimasi.
 - **Istana & Pegawai Kerajaan** — Istana mempercepat kerja dan menambah penduduk. Pegawainya menarik pajak dari rumah ke rumah, menyalakan obor, berpatroli, memperbaiki bangunan, dan ikut bertahan.
