@@ -16,6 +16,11 @@ data class Kerajaan(val nama: String, val x: Float, val y: Float, val kode: Stri
 /** Bangunan di petak (x, y) yang menutup petak di sekitarnya sejauh setengahX dan setengahY. */
 data class Benda(val gambar: String, val x: Int, val y: Int, val setengahX: Int, val setengahY: Int)
 
+/** Lapangan di dekat bangunan pusat kerajaan [kode]: tempat warga baru berkumpul, tidak bisa dibangun atau dijadikan jalan. */
+data class Alun(val x: Int, val y: Int, val lebar: Int, val tinggi: Int, val kode: String) {
+    fun berisi(tx: Int, ty: Int) = tx in x until x + lebar && ty in y until y + tinggi
+}
+
 /** Peta petak. Dipakai untuk peta Nusantara maupun peta wilayah. */
 class Peta(
     val lebar: Int,
@@ -25,6 +30,7 @@ class Peta(
     benda: List<Benda> = emptyList(),
     /** Endapan selain kayu (semak, tambang, dan ikan di laut), menurut nomor petak. */
     endapan: Map<Int, Sumber> = emptyMap(),
+    alun: List<Alun> = emptyList(),
 ) {
     // Larik (bukan HashMap/Set) karena diperiksa ribuan kali tiap bingkai.
     private val endapan = arrayOfNulls<Sumber>(lebar * tinggi).also { for ((p, s) in endapan) it[p] = s }
@@ -125,7 +131,36 @@ class Peta(
     /** Buang benda peta (mis. kota kerajaan yang tidak ikut bermain). */
     internal fun singkirkan(b: Benda) { benda = benda - b }
 
-    init { for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY) }
+    /** Rumah yang sudah berdiri sejak awal dipindahkan ke (x, y). */
+    internal fun geserBenda(gambar: String, x: Int, y: Int) {
+        benda = benda.map { if (it.gambar == gambar) it.copy(x = x, y = y) else it }
+    }
+
+    var alun = alun
+        private set
+    private val lapangan = BooleanArray(lebar * tinggi)
+
+    fun diAlun(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && lapangan[y * lebar + x]
+
+    private fun aturAlun(baru: List<Alun>) {
+        alun = baru
+        lapangan.fill(false)
+        for (a in baru) for (y in a.y until a.y + a.tinggi) for (x in a.x until a.x + a.lebar) lapangan[y * lebar + x] = true
+    }
+
+    internal fun singkirkanAlun(kode: String) = aturAlun(alun.filter { it.kode != kode })
+
+    /** Petak bersumur tidak bisa dilewati, tetapi masih boleh ditimpa bangunan. */
+    private val bersumur = BooleanArray(lebar * tinggi)
+
+    fun adaSumur(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && bersumur[y * lebar + x]
+    internal fun aturSumur(x: Int, y: Int, ada: Boolean) { bersumur[y * lebar + x] = ada }
+    internal fun tanpaSumur() = bersumur.fill(false)
+
+    init {
+        for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY)
+        aturAlun(alun)
+    }
 
     /** Nomor pulau tiap petak menurut medan saat peta dibuat, tanpa menghitung bangunan; -1 = laut atau gunung. */
     private val nomorPulau = IntArray(lebar * tinggi) { -1 }.also { nomor ->
@@ -181,7 +216,7 @@ class Peta(
         if (x !in 0 until lebar || y !in 0 until tinggi) return false
         val m = medan(x, y)
         val i = y * lebar + x
-        return m != Medan.LAUT && m != Medan.GUNUNG && !tertutup[i] && endapan[i] == null
+        return m != Medan.LAUT && m != Medan.GUNUNG && !tertutup[i] && endapan[i] == null && !bersumur[i]
     }
 
     /** Seperti di atas, tetapi gerbang yang sudah berdiri hanya terbuka untuk pemiliknya. */
@@ -299,10 +334,12 @@ class Peta(
         val pintu = depanPintu.sorted()
         k.bulat(pintu.size)
         for (p in pintu) k.bulat(p)
+        k.bulat(alun.size)
+        for (a in alun) k.teks(a.kode)
     }
 
-    /** Hanya untuk peta yang baru dibuat. */
-    internal fun baca(k: Pembaca) {
+    /** Hanya untuk peta yang baru dibuat. [adaAlun] = simpanannya mencatat alun-alun. */
+    internal fun baca(k: Pembaca, adaAlun: Boolean) {
         repeat(k.bulat()) { val p = k.bulat(); aturSisa(p, k.bulat()) }
         // Yang sudah tumbuh lagi tidak punya sisa; tunas yang tersisa memakai waktu simpanannya.
         val waktu = LinkedHashMap<Int, Float>()
@@ -327,6 +364,10 @@ class Peta(
         }
         depanPintu.clear()
         repeat(k.bulat()) { depanPintu.add(k.bulat()) }
+        if (adaAlun) {
+            val kode = List(k.bulat()) { k.teks() }
+            aturAlun(alun.filter { it.kode in kode })
+        }
         berubah.clear()
     }
 

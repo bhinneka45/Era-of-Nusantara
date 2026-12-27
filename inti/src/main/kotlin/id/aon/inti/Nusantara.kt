@@ -277,10 +277,11 @@ object Nusantara {
         for (k in KERAJAAN) TataKota.lapangkan(petak, LEBAR, k, 3)
         val benda = KERAJAAN.flatMap(TataKota::benda)
         for (b in benda) for (dy in -1..1) for (dx in -1..1) petak[(b.y + dy) * LEBAR + b.x + dx] = Medan.DATARAN
+        val alun = KERAJAAN.mapNotNull { TataKota.alun(petak, LEBAR, it) }
         val endapan = HashMap(TataKota.endapan(petak, LEBAR, TINGGI, KERAJAAN) { x, y -> dekatGunung[y * LEBAR + x] })
         for (k in KERAJAAN) cukupkan(petak, endapan, k)
         tebarIkan(petak, nomor, endapan)
-        return Peta(LEBAR, TINGGI, petak, KERAJAAN, benda, endapan)
+        return Peta(LEBAR, TINGGI, petak, KERAJAAN, benda, endapan, alun)
     }
 
     /**

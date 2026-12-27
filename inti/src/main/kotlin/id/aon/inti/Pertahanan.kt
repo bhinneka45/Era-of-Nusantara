@@ -68,7 +68,7 @@ internal class Pertahanan(private val p: Permainan) {
 
     private fun bisaPagar(s: Pihak, jenis: JenisBangunan, x: Int, y: Int): Boolean {
         if (peta.depanPintuPagar(x, y)) return false
-        if (!peta.adaBangunan(x, y)) return peta.bisaDilalui(x, y)
+        if (!peta.adaBangunan(x, y)) return (peta.bisaDilalui(x, y) || peta.adaSumur(x, y)) && !peta.diAlun(x, y)
         // Meningkatkan kayu menjadi bata; yang sudah direncanakan tidak didobel.
         val lama = s.gedung.filter { !it.runtuh && it.x == x && it.y == y && it.jenis.dinding }
         return lama.size == 1 && lama[0].selesai && lama[0].jenis.bahanKayu && !jenis.bahanKayu

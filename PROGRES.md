@@ -8,6 +8,7 @@ Terakhir diperbarui: 2026-12-28
 Repositori asal menambah 96 commit sejak fork (`06ba90b`), termasuk PR #37 dari sini yang sudah digabungnya. Riwayatnya digabung ke sini supaya fork tidak lagi tertinggal, tetapi isinya dipilih satu per satu.
 
 Diambil dan disesuaikan (21 kerajaan, main bersama, simpanan):
+- [x] Logika semuanya di `inti/` (`Dagang`, `Penataan`, `Keseharian`, `TugasIstana`; simpanan versi 12) beserta 32 uji; butir di bawah dicentang sesudah gambar dan tombolnya jadi
 - [ ] Alun-alun di depan candi: lantai dan hiasan menurut zaman, tempat berkumpul warga baru
 - [ ] Pasar: jual beli kayu, makanan, dan batu dengan emas; harga naik turun; tutup malam hari; ada pedagang dan pengunjung
 - [ ] Bangunan bisa dibongkar (separuh bahan kembali) dan dipindahkan (dibangun ulang, 30% lebih murah)

@@ -46,7 +46,8 @@ class NusantaraTest {
                 assertTrue(jauh < 13f, "${jenis.nama} ${s.kerajaan.nama} sejauh $jauh")
             }
             val bisa = (-20..20).sumOf { dy -> (-20..20).count { dx -> p.bisaBangun(JenisBangunan.RUMAH, s.candi.x + dx, s.candi.y + dy, s.nomor) } }
-            assertTrue(bisa > 180, "${s.kerajaan.nama} hanya $bisa tempat untuk rumah")
+            // Alun-alun memakan sekitar 40 di antaranya.
+            assertTrue(bisa > 150, "${s.kerajaan.nama} hanya $bisa tempat untuk rumah")
         }
     }
 
