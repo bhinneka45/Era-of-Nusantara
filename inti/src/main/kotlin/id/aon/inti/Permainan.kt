@@ -638,9 +638,13 @@ class Permainan(
     private fun Bangunan.menempati(tx: Int, ty: Int) = abs(tx - x) <= setengahX && abs(ty - y) <= setengahY
 
     /** Petak tempat bangunan harus lapang: tanah datar, tanpa sumber, unit, atau menempel bangunan lain. */
-    fun bisaBangun(jenis: JenisBangunan, x: Int, y: Int): Boolean {
+    fun bisaBangun(jenis: JenisBangunan, x: Int, y: Int): Boolean =
+        muat(jenis, x, y, jenis.setengah, jenis.setengah)
+
+    /** Apakah tapak selebar (2 [sx] + 1) x (2 [sy] + 1) bisa ditempati; rumah awal tapaknya melebar. */
+    private fun muat(jenis: JenisBangunan, x: Int, y: Int, sx: Int, sy: Int): Boolean {
         val r = jenis.setengah
-        for (dy in -r..r) for (dx in -r..r) {
+        for (dy in -sy..sy) for (dx in -sx..sx) {
             val tx = x + dx
             val ty = y + dy
             if (peta.adaBangunan(tx, ty) || peta.diAlun(tx, ty)) return false
@@ -2290,20 +2294,30 @@ class Permainan(
         val lamaX = b.x
         val lamaY = b.y
         // Diangkat dulu supaya tapak lamanya tidak menghalangi geseran dekat.
-        saya.gedung.remove(b)
+        // Urutannya dipertahankan: simpanan mengenali bangunan awal dari nomor urutnya.
+        val urut = saya.gedung.indexOf(b)
+        if (urut < 0) return false
+        saya.gedung.removeAt(urut)
         peta.lepas(lamaX, lamaY, b.setengahX, b.setengahY)
-        val bisa = bisaBangun(b.jenis, x, y)
+        val bisa = muat(b.jenis, x, y, b.setengahX, b.setengahY)
         if (bisa) {
             for (w in saya.unit) if (w.ladang === b || w.proyek === b || w.urusPintu === b) w.berhenti()
-            b.x = x
-            b.y = y
+            geser(b, x, y)
         }
-        dirikan(b)
+        saya.gedung.add(urut, b)
+        tempati(b)
+        pencari.hitungDaratan()
         if (bisa) {
             alihkanJalur()
             kota.segarkan()
         }
         return bisa
+    }
+
+    private fun geser(b: Bangunan, x: Int, y: Int) {
+        b.x = x
+        b.y = y
+        b.gambar?.let { peta.geserBenda(it, x, y) }
     }
 
     /** Pemain membongkar bangunannya sendiri; separuh biayanya kembali. */
@@ -2486,8 +2500,21 @@ class Permainan(
                 val jenis = jenisBangunan[angka()]
                 val x = angka()
                 val y = angka()
-                val b = if (k < bangunanAwal[s.nomor]) s.gedung[k]
-                else Bangunan(jenis, x, y, s.nomor).also { s.gedung.add(it) }
+                val awal = if (k < bangunanAwal[s.nomor]) s.gedung[k] else null
+                val b = if (awal?.jenis == jenis) awal else Bangunan(jenis, x, y, s.nomor).also { baru ->
+                    if (awal == null) s.gedung.add(baru)
+                    else {
+                        // Simpanan build-164: urutannya teracak sesudah rumah awal dipindahkan.
+                        peta.lepas(awal.x, awal.y, awal.setengahX, awal.setengahY)
+                        peta.benda.firstOrNull { it.gambar == awal.gambar }?.let { peta.singkirkan(it) }
+                        s.gedung[k] = baru
+                    }
+                }
+                // Bangunan awal yang pernah dipindahkan pemain.
+                if (b.x != x || b.y != y) {
+                    peta.lepas(b.x, b.y, b.setengahX, b.setengahY)
+                    geser(b, x, y)
+                }
                 b.kemajuan = baca()
                 b.antrean = angka()
                 b.lamaLatih = baca()

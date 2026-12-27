@@ -97,6 +97,11 @@ class Peta(
     /** Buang benda peta (mis. kota kerajaan yang tidak ikut bermain). */
     internal fun singkirkan(b: Benda) { benda = benda - b }
 
+    /** Gambar bangunan awal ikut pindah bersama bangunannya. */
+    internal fun geserBenda(gambar: String, x: Int, y: Int) {
+        benda = benda.map { if (it.gambar == gambar) Benda(gambar, x, y, it.setengahX, it.setengahY) else it }
+    }
+
     init { for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY) }
 
     /** Tandai petak-petak yang ditempati bangunan. */

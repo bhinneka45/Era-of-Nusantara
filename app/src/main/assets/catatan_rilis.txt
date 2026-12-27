@@ -8,6 +8,7 @@ YANG BARU
 - Orang tidak lagi berjalan menembus sumur.
 - Sumur lama-lama kotor, lalu dibersihkan tukang.
 - Bangunan bisa dipindahkan.
+- Perbaikan: rumah awal yang dipindahkan kini ikut pindah gambarnya dan tetap di tempat baru sesudah dimuat.
 - Rumah, lumbung, dan barak bisa dibangun berdempetan.
 - Tukang istana yang senggang memperbaiki bangunan dan menyapu alun-alun, serta ikut menyalakan obor menjelang malam.
 - Penduduk saling mendatangi dan mengobrol; warga juga mengobrol sebentar sepulang kerja.
