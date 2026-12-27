@@ -148,6 +148,8 @@ class Bersama(
             else -> if (!keluarNanti) {
                 main.terima(p)
                 if (p is Pesan.Tamat) pendengar?.tamat(p.pemenang)
+                // Giliran datang sepuluh kali sedetik dan tidak mengubah isi layar room.
+                if (p is Pesan.Giliran) return
             }
         }
         pendengar?.berubah()

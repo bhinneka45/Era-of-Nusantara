@@ -161,6 +161,54 @@ class JaringanTest {
         assertEquals(jalankan(1f / 120), jalankan(1f / 24))
     }
 
+    @Test fun sambunganYangTersendatDiketahui() {
+        mulai()
+        giliran(1)
+        bingkai(30)
+        assertTrue(!main.tersendat)
+        bingkai(120)
+        assertTrue(main.tersendat)
+        giliran(2)
+        bingkai(1)
+        assertTrue(!main.tersendat)
+        // Diam karena menunggu pemain lain bukan salah sambungan.
+        main.terima(Pesan.Tunggu(listOf("Ayu")))
+        bingkai(300)
+        assertTrue(!main.tersendat)
+    }
+
+    /** Selama giliran berdatangan, putusnya harus ketahuan jauh lebih cepat daripada di room. */
+    @Test fun batasDiamLebihPendekSelamaBermain() {
+        val datang = java.util.concurrent.LinkedBlockingQueue<String>()
+        val batas = java.util.concurrent.LinkedBlockingQueue<Int>()
+        val s = Sambungan("Ayu", "kunci", 1, buka = {
+            object : Saluran {
+                override fun baca(): Any? = try { datang.take() } catch (_: InterruptedException) { null }
+                override fun kirim(isi: String) = Unit
+                override fun kirim(isi: ByteArray) = Unit
+                override fun tutup() = Unit
+                override fun batasDiam(milidetik: Int) { batas.add(milidetik) }
+            }
+        }) { }
+        s.mulai()
+        fun sesudah(isi: String) = datang.add(isi).let { batas.poll(5, java.util.concurrent.TimeUnit.SECONDS) }
+        assertTrue(sesudah("{\"t\":\"g\",\"n\":1}")!! < 10_000)
+        assertEquals(SoketWeb.DIAM_MAKS, sesudah("{\"t\":\"tunggu\",\"siapa\":[\"Bima\"]}"))
+        s.tutup()
+    }
+
+    /** Layar berhenti begitu ada pemenang, jadi kabarnya harus terkirim di langkah itu juga, bukan di akhir giliran. */
+    @Test fun pemenangDikabarkanDiTengahGiliran() {
+        mulai()
+        giliran(1, 0 to "menang")
+        giliran(2)
+        while (main.majukan(1f / 60) == 0) Unit
+        assertEquals(0, main.n)
+        assertEquals(listOf("usai 0"), kirim.isi.filter { it.startsWith("usai") })
+        bingkai(30)
+        assertEquals(1, kirim.isi.count { it.startsWith("usai") })
+    }
+
     /** HP lambat: menggambar satu bingkai butuh satu detik dan satu langkah 5 milidetik. */
     @Test fun hpLambatTetapBisaMenyusul() {
         var jam = 0L

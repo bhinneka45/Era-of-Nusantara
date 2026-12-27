@@ -18,6 +18,8 @@ interface Saluran {
     fun kirim(isi: String)
     fun kirim(isi: ByteArray)
     fun tutup()
+    /** [baca] gagal bila tidak ada apa pun yang datang selama ini. */
+    fun batasDiam(milidetik: Int)
 }
 
 /** WebSocket sisi pemain (RFC 6455) di atas soket biasa, tanpa pustaka tambahan. */
@@ -51,6 +53,8 @@ class SoketWeb private constructor(private val soket: Socket, private val masuk:
             }
         }
     }
+
+    override fun batasDiam(milidetik: Int) { soket.soTimeout = milidetik }
 
     override fun kirim(isi: String) = bingkai(TEKS, isi.toByteArray(Charsets.UTF_8))
     override fun kirim(isi: ByteArray) = bingkai(BINER, isi)
@@ -87,7 +91,7 @@ class SoketWeb private constructor(private val soket: Socket, private val masuk:
         private const val PESAN_MAKS = 16L * 1024 * 1024
         private const val SAMBUNG_MAKS = 8_000
         /** Server mengirim ping tiap 10 detik; diam selama ini berarti sambungannya mati. */
-        private const val DIAM_MAKS = 25_000
+        const val DIAM_MAKS = 25_000
 
         fun buka(alamat: AlamatServer): SoketWeb {
             val soket = Socket()

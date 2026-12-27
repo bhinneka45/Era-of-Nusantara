@@ -88,6 +88,7 @@ class Sambungan(
 
     private fun jalan() {
         var gagal = 0
+        var batas = SoketWeb.DIAM_MAKS
         while (!berhenti) {
             terima(Pesan.Sambungan(Keadaan.MENYAMBUNG))
             var sebab = "Sambungan terputus"
@@ -96,8 +97,12 @@ class Sambungan(
                 antre.clear()
                 s.kirim(Json.tulis(mapOf("t" to "halo", "protokol" to PROTOKOL, "nama" to nama, "kunci" to kunci, "versi" to versi)))
                 saluran = s
+                batas = SoketWeb.DIAM_MAKS
                 while (true) {
                     val isi = s.baca() ?: break
+                    // Selama bermain, giliran datang sepuluh kali sedetik, jadi putusnya bisa diketahui lebih cepat.
+                    val baru = if (isi is String && isi.startsWith(GILIRAN)) DIAM_BERMAIN else SoketWeb.DIAM_MAKS
+                    if (baru != batas) { batas = baru; s.batasDiam(baru) }
                     gagal = 0
                     if (olah(isi)) { berhenti = true; break }
                 }
@@ -146,6 +151,9 @@ class Sambungan(
     companion object {
         const val PROTOKOL = 1
         private val JEDA = longArrayOf(500, 1000, 2000, 4000, 8000)
+        /** Awal pesan giliran; bila sesudahnya diam selama DIAM_BERMAIN (milidetik), sambungannya dianggap putus. */
+        private const val GILIRAN = "{\"t\":\"g\""
+        private const val DIAM_BERMAIN = 6_000
 
         internal fun mampatkan(data: ByteArray): ByteArray {
             val hasil = ByteArrayOutputStream(data.size / 3 + 64)

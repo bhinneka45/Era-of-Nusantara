@@ -60,6 +60,10 @@ class MainBersama(
     private var cadangan = CADANGAN_AWAL
     private var lancar = 0f
     private var kehabisan = true
+    /** Lama tidak ada giliran baru padahal tidak sedang menunggu pemain mana pun, dalam detik. */
+    private var sepi = 0f
+    /** Giliran berhenti datang tanpa kabar: sambungan sedang buruk atau sudah putus. */
+    val tersendat get() = siap && !usai && ditunggu.isEmpty() && sepi > SEPI_MAKS
     private var mintaPotret = false
     private var usai = false
     private var majuTerkirim = -1
@@ -76,6 +80,7 @@ class MainBersama(
                 isi.clear()
                 langkahKe = 0
                 sisa = 0f
+                sepi = 0f
                 kehabisan = true
                 mintaPotret = false
                 usai = false
@@ -111,7 +116,7 @@ class MainBersama(
     private fun pesan(m: Pesan.Mulai, potret: ByteArray?) {
         val nomor = ++pesanan
         buat(m, potret) { baru ->
-            if (nomor == pesanan) { dunia = baru; siap = true }
+            if (nomor == pesanan) { dunia = baru; siap = true; kabarkanUsai(baru) }
         }
     }
 
@@ -122,6 +127,7 @@ class MainBersama(
     fun majukan(detik: Float, sesudah: () -> Unit = {}): Int {
         val m = mulai ?: return 0
         val d = dunia?.takeIf { siap } ?: return 0
+        sepi = if (diterima > n || ditunggu.isNotEmpty()) 0f else sepi + detik
         val awal = jam()
         // Di HP yang lambat menggambar, jatah tetap per bingkai terlalu kecil untuk menyusul; jatahnya ikut lamanya bingkai.
         val anggaran = maxOf(ANGGARAN, (minOf(detik, BINGKAI_MAKS) * 0.5e9f).toLong())
@@ -168,6 +174,8 @@ class MainBersama(
             for ((pihak, perintah) in g.perintah) d.perintah(pihak, perintah)
         }
         d.langkah()
+        // Tidak menunggu gilirannya habis: layar berhenti begitu ada pemenang, dan pemain lain menunggu kabar ini.
+        kabarkanUsai(d)
         if (++langkahKe < m.langkah) return
         langkahKe = 0
         n++
@@ -177,15 +185,18 @@ class MainBersama(
             mintaPotret = false
             pengirim.potret(n, m.sesi, d.potret())
         }
-        val pemenang = d.pemenang
-        if (pemenang != null && !usai) {
-            usai = true
-            pengirim.usai(pemenang)
-        }
+    }
+
+    private fun kabarkanUsai(d: Dunia) {
+        val pemenang = d.pemenang ?: return
+        if (usai) return
+        usai = true
+        pengirim.usai(pemenang)
     }
 
     companion object {
         const val DETIK_LANGKAH = 1f / 60
+        private const val SEPI_MAKS = 1.5f
         private const val CADANGAN_AWAL = 1f
         private const val CADANGAN_MAKS = 5f
         private const val KEJAR = 15

@@ -208,6 +208,8 @@ class TampilanWilayah(
             if (bersama != null) {
                 bersama.main.majukan(dt) { permainan.kejadian.forEach(::dengar) }
                 periksaPemain()
+                // Selama peta dimuat ulang tidak ada yang bergerak; tenaganya untuk memuat.
+                santai = !bersama.main.siap
             } else {
                 // Pada 2x/3x, pecah menjadi langkah normal agar gerak, tempur, dan AI tetap stabil.
                 repeat(kecepatan) {
@@ -259,8 +261,9 @@ class TampilanWilayah(
         !b.tersambung -> "Terputus, menyambung lagi…"
         !b.main.siap -> "Menyamakan permainan…"
         b.main.ditunggu.isNotEmpty() -> "Menunggu ${b.main.ditunggu.joinToString()}…"
+        b.main.tersendat -> "Sambungan tersendat…"
         b.main.mengejar -> "Menyusul ${(b.main.kemajuan * 100).toInt()}%…"
-        permainan.penonton -> "Menonton"
+        permainan.penonton || permainan.kalah(saya) -> "Menonton"
         else -> "Main bersama"
     }
 
@@ -1300,9 +1303,12 @@ class TampilanWilayah(
         lukis.tulisan.textSize = 13 * dp
         lukis.tulisan.color = Color.WHITE
         fun roboh(n: Int) = "${permainan.namaBangunan(JenisBangunan.CANDI, n)} ${permainan.kerajaanDari(n).nama} telah roboh"
-        val kabar = if (permainan.penonton) "${permainan.kerajaanDari(permainan.hasil!!).nama} menang" else if (!menang) roboh(saya) else if (permainan.banyakPihak == 2) roboh(1 - saya) else "Semua kerajaan lain telah runtuh"
+        /** Saat main bersama, nama pemainnya ikut disebut. */
+        fun peserta(n: Int) = permainan.kerajaanDari(n).nama.let { k -> bersama?.namaPemain(n)?.let { "$it ($k)" } ?: k }
+        val pemenang = permainan.hasil
+        val kabar = if (permainan.penonton) "${peserta(pemenang!!)} menang" else if (!menang) roboh(saya) else if (permainan.banyakPihak == 2) roboh(1 - saya) else "Semua kerajaan lain telah runtuh"
         hud.tulis(c, "$kabar · ${lamaMain(permainan.waktu)}", x, y - 12 * dp, 13f, Color.WHITE, lebar = 2 * setengah - 24 * dp)
-        val sebab = if (permainan.penonton) "Semua kerajaan lain telah runtuh." else if (menang) "Bangunan pusat lawan roboh adalah cara menang." else "Kiat bertahan ada di menu Cara bermain."
+        val sebab = if (permainan.penonton) "Semua kerajaan lain telah runtuh." else if (menang) "Bangunan pusat lawan roboh adalah cara menang." else if (bersama != null && pemenang != null) "Pemenangnya ${peserta(pemenang)}." else "Kiat bertahan ada di menu Cara bermain."
         hud.tulis(c, sebab, x, y + 7 * dp, 11f, Gaya.REDUP, lebar = 2 * setengah - 24 * dp)
         lukis.tulisan.color = Color.WHITE
         tombolLagi.set(x - setengah + 16 * dp, y + 22 * dp, x - 6 * dp, y + 72 * dp)

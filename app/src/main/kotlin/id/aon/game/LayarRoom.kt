@@ -99,8 +99,20 @@ class LayarRoom(
         isi.addView(badan, bagi())
         val isian = isian("Nama kamu", "", Bersama.PANJANG_NAMA) { pakaiNama(it) }
         badan.addView(isian, MATCH_PARENT, WRAP_CONTENT)
-        tombol(kaki, "Lanjut", utama = true) { pakaiNama(isian) }
-        tombol(kaki, "Kembali") { kembali() }
+        tombolKaki("Lanjut") { pakaiNama(isian) }
+    }
+
+    /** Tombol utama (bila ada) dan "Kembali"; di layar melebar berdampingan supaya isinya kebagian tempat. */
+    private fun tombolKaki(utama: String?, aksi: () -> Unit) {
+        if (width > height) {
+            val sebaris = LinearLayout(layar)
+            kaki.addView(sebaris, MATCH_PARENT, WRAP_CONTENT)
+            tombol(sebaris, "Kembali", sebaris = true) { kembali() }
+            if (utama != null) tombol(sebaris, utama, utama = true, sebaris = true) { aksi() }
+        } else {
+            if (utama != null) tombol(kaki, utama, utama = true) { aksi() }
+            tombol(kaki, "Kembali") { kembali() }
+        }
     }
 
     private fun tutupPapanKetik(isian: EditText) {
@@ -143,9 +155,8 @@ class LayarRoom(
             if (bersama.daftar.isEmpty()) kosong(badan, "Belum ada room. Buat yang pertama, lalu ajak teman masuk.")
             // Yang masih bisa diikuti bermain tampil lebih dulu.
             for (r in bersama.daftar.sortedWith(compareBy({ it.versi != versi }, { it.bermain }, { it.terbuka == 0 }))) kartuRoom(badan, r)
-            tombol(kaki, "Buat room", utama = true) { buatRoom() }
         }
-        tombol(kaki, "Kembali") { kembali() }
+        tombolKaki("Buat room".takeIf { bersama.tersambung }) { buatRoom() }
     }
 
     private fun kartuRoom(wadah: LinearLayout, r: RingkasRuang) {
