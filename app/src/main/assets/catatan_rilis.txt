@@ -6,6 +6,14 @@ YANG BARU
 - Ada anak-anak perempuan.
 - Malam hari pegawai dan tukang ikut menggiring ternak.
 - Orang tidak lagi berjalan menembus sumur.
+- Sumur lama-lama kotor, lalu dibersihkan tukang.
+- Tukang istana yang senggang memperbaiki bangunan dan menyapu alun-alun, serta ikut menyalakan obor menjelang malam.
+- Penduduk saling mendatangi dan mengobrol; warga juga mengobrol sebentar sepulang kerja.
+- Muncul tulisan saat ada warga menganggur, beserta sebabnya.
+- Ketuk bangunan yang butuh tenaga lalu tekan "+ Menganggur" atau "+ Bertugas" untuk mengirim warga ke sana.
+- Barak punya titik kumpul: pilih barak, tekan "Titik kumpul", lalu ketuk tanah.
+- Tombol "Warga" dan "Prajurit" memilih semua yang sejenis.
+- Ketuk satu orang tiga kali untuk memilih semua yang sejenis di layar.
 
 26 Desember 2026
 - Terima kasih kepada yourbestregard atas sumbangan perbaikan ekonomi lawan dan kelancaran game.

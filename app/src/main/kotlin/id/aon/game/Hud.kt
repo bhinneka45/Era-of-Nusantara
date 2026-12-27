@@ -154,7 +154,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
     fun tataTombol(lebar: Float, tinggi: Float, pilihan: List<RectF>, aksi: List<RectF>, bergambar: Boolean) {
         val celah = 6 * dp
         val dasar = tinggi - 14 * dp
-        val lp = 62 * dp
+        // Lima tombol pilihan harus tetap muat di layar sempit.
+        val lp = minOf(62 * dp, (lebar - 16 * dp - celah * (pilihan.size - 1)) / pilihan.size)
         val lebarPilihan = pilihan.size * (lp + celah) - celah
         val jumlah = aksi.size
         val la = if (jumlah == 0) 0f else minOf((lebar - 12 * dp - celah * (jumlah - 1)) / jumlah, (if (bergambar) 62 else 132) * dp)

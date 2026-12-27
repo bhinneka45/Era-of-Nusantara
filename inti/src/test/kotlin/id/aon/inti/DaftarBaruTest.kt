@@ -44,4 +44,23 @@ class DaftarBaruTest {
         }
         assertTrue(pengunjung.isNotEmpty())
     }
+
+    @Test fun tukangMembersihkanSumurKotor() {
+        val p = Permainan(Sumatera.buat())
+        p.bangunGratis = true
+        p.sumberTakTerbatas = true
+        p.pilihSemua()
+        var istana: Bangunan? = null
+        for (r in 3..16) for (dy in -r..r) for (dx in -r..r) if (istana == null) istana = p.bangun(JenisBangunan.ISTANA, p.candi.x + dx, p.candi.y + dy)
+        istana!!.kemajuan = istana!!.jenis.lamaBangun
+        p.lengkapiPegawai()
+        var n = 0
+        while (p.sumur.none { it.pihak == PEMAIN } && n++ < 1500) p.perbarui(0.1f)
+        val u = p.sumur.first { it.pihak == PEMAIN }
+        u.lamaKotor = Sumur.DETIK_KOTOR
+        assertTrue(u.kotor)
+        n = 0
+        while (u.kotor && n++ < 20000) p.perbarui(0.1f)
+        assertTrue(!u.kotor, "tukang membersihkannya")
+    }
 }

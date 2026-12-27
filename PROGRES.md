@@ -10,10 +10,14 @@ Terakhir diperbarui: 2026-12-26
 - [x] Bangunan bisa dihapus
 - [x] Pasar jual beli dengan emas
 
+## Selesai dan digabung: tambahan PR #40 (pemilik 2026-12-27 04:15)
+**Cabang:** `tahap-d`, `session_01HjhGdTpkzErcG5YYHCnT59`; sesi lain jangan mengerjakan dua butir ini.
+- [x] Tukang merawat: memperbaiki bangunan, menyapu alun-alun (animasi), membantu menyalakan obor
+- [x] Interaksi sosial: penduduk berhenti dan mengobrol
+
 ## Daftar permintaan pemilik 2026-12-27 03:51 (belum dikerjakan, belum diklaim)
 Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
-- [ ] Tukang kerajaan memperbaiki bangunan, membersihkan dan merawat fasilitas umum termasuk alun-alun (dengan animasi), serta membantu menyalakan obor
-- [ ] Interaksi sosial antarpenduduk, terutama perempuan dan anak-anak; pegawai kerajaan dan tukang juga ikut; untuk para pria sesudah pulang kerja
+- [x] Tukang membersihkan dan merawat sumur juga (dengan animasi); menyapu alun-alun sudah ada (PR #40). Pemilik: untuk sesi berikutnya
 - [ ] Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan
 
 ## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
@@ -25,9 +29,9 @@ Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama at
 
 ## Antrean sesudah PR #36 (tiap tahap PR sendiri, berurutan, tunggu pemilik)
 Dikerjakan sejak 2026-12-27 03:50 oleh `session_01HjhGdTpkzErcG5YYHCnT59` di cabang `tahap-b`, `tahap-c`, `tahap-d` (bertumpuk; gabungkan berurutan); sesi lain jangan mengerjakan ini.
-- [ ] B: titik kumpul barak; pilih semua per jenis unit; ketuk tiga kali = semua sejenis di layar
-- [ ] C: tombol bangunan untuk menempatkan warga (menganggur atau sudah bertugas)
-- [ ] D: notifikasi anak menjadi warga, dan warga menganggur beserta penyebabnya
+- [x] B: titik kumpul barak; pilih semua per jenis unit; ketuk tiga kali = semua sejenis di layar
+- [x] C: tombol bangunan untuk menempatkan warga (menganggur atau sudah bertugas)
+- [x] D: notifikasi anak menjadi warga, dan warga menganggur beserta penyebabnya
 
 ## Sedang dikerjakan: desain ulang alun-alun (permintaan pemilik 2026-12-26 22:30)
 **Cabang:** `alun-alun`, sejak 22:35 diambil alih `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
@@ -526,8 +530,14 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): gabungkan `main` (PR #38-#40); tukang membersihkan sumur kotor (`Sumur.kotor`, 240 detik; tidak disimpan). PR #41 disetujui pemilik digabung. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): Pasar bisa dimasuki (ditandai lahan, tidak menutup petak), sprite dipecah lantai + 10 bagian, orang berkunjung dan saling menghadap. Prajurit tidak berkunjung sendiri. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): Pasar digambar ulang (`pasar_{kerajaan}_{zaman}`): tikar dan teratak, lalu lapak panggung, lalu lantai bata dan keramik Cina; ada pedagang dan pembeli. Belum dicoba di HP.
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): PR #38, #39, #40 digabung ke `main` atas permintaan pemilik (687e9fc). PR #41 belum digabung.
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Tambahan di `tahap-d` (PR #40). Tukang senggang memperbaiki, menyapu alun-alun (`Warga.menyapu`), dan menyalakan obor menjelang malam. `Kegiatan.NGOBROL` untuk perempuan dan anak; warga pemain mengobrol paling lama 6 detik sebelum tidur; pegawai di dekatnya ikut (`yangMengobrol`). 152 uji `inti` lulus. Belum dicoba di HP.
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-d` (di atas `tahap-c`). `AlasanDiam` dan `kabarDiam`: warga pemain yang menganggur 5 detik di siang hari dikabarkan sekali beserta sebabnya. Tulisan anak dewasa sudah ada dari PR #37. Belum dicoba di HP.
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-c` (di atas `tahap-b`). `butuhPekerja`, `calonPekerja`, `tempatkan` (satu warga per tekan, terdekat dulu) untuk bangunan yang dibangun, rusak, atau bisa digarap. Belum dicoba di HP.
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-b`. `Bangunan.titikKumpul` (ikut disimpan, `TANDA_KUMPUL`), `Permainan.pilihJenis`, `KetukBeruntun`, tombol bawah jadi Semua/Warga/Prajurit/Blok/Batal. 146 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): PR #37 digabung atas persetujuan pemilik. Jalan, jembatan, gambar, dan posisi rumah tetap versi `main`; penggambaran tanah dan jalan memakai cara PR (utas latar, `PotretJalan`, `LukisJalan`), dan `Kota` kini menandai `peta.berubah` saat jalan berubah. Tambahan: penghuni tidur keluar saat rumahnya roboh; warga sendiri yang tidur tetap tampak di peta kecil. 143 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #37 (fork `yourbestregard`) diperiksa dengan membaca kode saja; tidak digabung, tidak dijalankan. Bisa diambil: ekonomi lawan (491289c), lawan tidur tak bisa diserang (9c97e9e, tapi warga sendiri yang tidur jangan hilang dari peta kecil), tulisan anak dewasa (8af513a), `assembleRelease` dan perbaikan lag (bagian de5f067, perlu disesuaikan). Jalan sampai pintu, bongkar jalan lama, jembatan lengkung sudah ada di `main`; pindah rumah di `Sumatera.kt` sudah usang. Menunggu pemilik; antrean B-D dijeda.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Tahap A di PR #36. Alun-alun 4x5 di `(x+3, y-3)`, lantai dan hiasan diputar menghadap candi; selang satu petak agar `pintuDepan` candi tetap bisa diaspal. Rumah awal di `(x-4, y-7)` dan `(x-4, y+5)`. Uji `makinSulitMakinCepatMenyerang` peka terhadap jarak rumah (sempat gagal saat lebih jauh: perjalanan pagi/malam menunda gelombang pertama). 140 uji lulus. Belum dicoba di HP.

@@ -569,6 +569,20 @@ def sumur():
     atap_pelana(m, -0.26, -0.3, 0.22, 0.3, 0.57, 0.2, rumbia, 0.1)
     return m
 
+def sumur_kotor():
+    """Sumur yang lama tidak dibersihkan: air keruh, lumut, dan daun gugur."""
+    m = sumur()
+    m.kerucut(0, 0, 0.021, 0.155, 0.155, 0.003, (92, 110, 62), 14)
+    acak = random.Random(9)
+    for i in range(34):
+        x, y, a = acak.uniform(-0.3, 0.4), acak.uniform(-0.32, 0.32), acak.uniform(0, math.tau)
+        z = 0.03 if x > 0.2 else 0.026
+        warna = [(176, 132, 52), (140, 96, 44), (96, 120, 46)][i % 3]
+        m.segitiga((x, y, z), (x + 0.07 * math.cos(a), y + 0.07 * math.sin(a), z), (x + 0.04 * math.cos(a + 1.3), y + 0.04 * math.sin(a + 1.3), z), warna)
+    for x, y in ((-0.2, -0.15), (-0.18, 0.2), (0.12, -0.2)):
+        m.bola(x, y, 0.015, 0.06, 0.05, 0.02, (86, 116, 52), 8, 4)
+    return m
+
 def obor_batu():
     """Obor batu kecil; apinya digambar aplikasi."""
     m = Model()
@@ -2532,6 +2546,7 @@ def main():
     # Peronda berobor, perempuan, dan anak-anak.
     simpan('obor_batu', obor_batu(), 48, 64, 24, 52, bayang=0.14, derau=6)
     simpan('sumur', sumur(), 96, 112, 48, 80, bayang=0.5, derau=6)
+    simpan('sumur_kotor', sumur_kotor(), 96, 112, 48, 80, bayang=0.5, derau=9)
     for kerajaan in PAKAIAN:
         for tahap in range(3):
             simpan(f'tugu_{kerajaan}_{tahap}', tugu_alun(kerajaan, tahap), 192, 176, 96, 128, bayang=0.9, derau=6)

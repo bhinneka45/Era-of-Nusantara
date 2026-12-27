@@ -431,7 +431,7 @@ class PagarTest {
         while (p.waktu < Permainan.DETIK_SIANG + 30f) {
             p.perbarui(0.05f)
             for (w in p.warga) {
-                val sibuk = w.tidur || w.bekerja || w.membangun || w.lamaTaruh > 0f || w.urusPintu != null ||
+                val sibuk = w.tidur || w.mengobrol || w.bekerja || w.membangun || w.lamaTaruh > 0f || w.urusPintu != null ||
                     lalu[w] != w.x to w.y
                 diam[w] = if (sibuk) 0f else (diam[w] ?: 0f) + 0.05f
                 if (p.waktu > Permainan.DETIK_SIANG) assertTrue(diam.getValue(w) < 1.5f, "mematung pada ${p.waktu}")

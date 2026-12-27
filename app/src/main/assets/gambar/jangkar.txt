@@ -5076,3 +5076,4 @@ pasar_6_melayu_2 56 54 154 74
 pasar_7_melayu_2 33 60 83 104
 pasar_8_melayu_2 33 58 83 78
 pasar_9_melayu_2 33 108 155 128
+sumur_kotor 96 160 192 224
