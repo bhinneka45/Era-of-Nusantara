@@ -90,12 +90,16 @@ class PertahananTest {
 
     @Test fun yangMemotongJalanMenjadiGerbang() {
         val p = baru()
-        val b = jadi(p, JenisBangunan.RUMAH, lapang(p, 3).first, lapang(p, 3).second)
+        val (bx, by) = lapang(p, 3, 12)
+        val b = jadi(p, JenisBangunan.RUMAH, bx, by)
         p.selesaikanJalan()
         // Potong jalan mendatar atau tegak yang tidak menempel bangunan.
         val l = p.peta.lebar
         val t = p.jalanTanah.first { t ->
-            (-2..2).all { p.peta.bisaDilalui(t % l + it, t / l) && !p.peta.depanPintuPagar(t % l + it, t / l) } &&
+            (-2..2).all {
+                val x = t % l + it
+                p.diKawasan(JenisBangunan.PAGAR, x, t / l) && p.peta.bisaDilalui(x, t / l) && !p.peta.depanPintuPagar(x, t / l)
+            } &&
                 p.jalanTanah.none { it / l == t / l && it != t && abs(it % l - t % l) <= 2 }
         }
         val r = p.rencanaPagar(JenisBangunan.PAGAR, t % l - 2, t / l, t % l + 2, t / l)

@@ -102,6 +102,13 @@ class KomputerTest {
         assertTrue(p.bangunanMusuh.isEmpty() && p.peta.benda.none { "melayu" in it.gambar })
     }
 
+    @Test fun komputerMembangunHanyaDiKawasannya() {
+        val p = tingkat(Kesulitan.SULIT)
+        while (p.waktu < 900f && p.hasil == null) p.perbarui(0.1f)
+        assertTrue(p.bangunanMusuh.size >= 12, "hanya ${p.bangunanMusuh.size} bangunan")
+        for (b in p.bangunanMusuh.drop(3)) assertTrue(p.diKawasan(b.jenis, b.x, b.y, MUSUH), "${b.jenis} di ${b.x},${b.y}")
+    }
+
     @Test fun modalSemuaTingkatSama() {
         val modal = Kesulitan.values().filter { !it.tanpaMusuh }
             .map { k -> Sumber.values().map { tingkat(k).pihak[MUSUH].stok[it.ordinal] } }
