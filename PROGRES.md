@@ -1,6 +1,14 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-27
+Terakhir diperbarui: 2026-12-28
+
+## Sedang dikerjakan: darah unit penuh saat baru dibuat (permintaan pemilik 2026-12-28 00:46)
+**Cabang:** `claude/project-thread-iwgrlp`. Hanya menyentuh `Permainan.daftarkan` dan ujinya; pesan chat yang tampil saat bermain dikerjakan di cabang `claude/project-thread-x0rmj8`, supaya terbit dalam satu build.
+
+Penyebab: sejak zaman Kedatuan, unit baru langsung diberi tingkat zamannya, tetapi nyawanya masih nyawa zaman Kampung.
+- [ ] Semua unit baru (barak, candi, dermaga, istana, anak yang tumbuh dewasa) bernyawa penuh menurut zaman dan kerajaannya
+- [ ] Uji untuk semua jenis satuan di semua zaman, termasuk kapal dan satuan khas
+- [ ] Dicoba di HP
 
 ## Di `main` (PR #11), menunggu dicoba pemilik: tahap 21, unit khas tiap kerajaan (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-5zhizx`, dimulai lagi dari `main` sesudah kapal (PR #9) dan menu Main bersama (PR #10) masuk; PR #11. Menyentuh `inti/` (`Khas.kt` baru; `Pasukan`, `Kelebihan`, `Permainan`, `Komputer`, `Armada`, `Keadaan`, `Panduan`), skrip gambar `tools/gambar_khas.py`, dan layar yang menampilkan satuan (`Postur.kt` baru). Tidak menyentuh `server/` dan layar room.
