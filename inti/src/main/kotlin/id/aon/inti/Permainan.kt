@@ -25,7 +25,6 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
      * petak, jadi hanya petak tengahnya yang terpakai supaya bisa dibangun berdempetan.
      */
     val setengah get() = if (this == RUMAH || this == LUMBUNG || this == BARAK) 0 else 1
-    internal val bisaRapat get() = this == RUMAH || this == LUMBUNG
     /** Hewan yang dipelihara di sini; null = bukan kandang. */
     val ternak get() = when (this) {
         PETERNAKAN -> Ternak.KERBAU
@@ -696,14 +695,14 @@ class Permainan(
             if (m != Medan.DATARAN && m != Medan.PANTAI || !peta.bisaDilalui(tx, ty) && !bekas(tx, ty)) return false
         }
         if (dekatGunung(x, y, sx, sy)) return false
-        // Rumah dan lumbung boleh berderet rapat; bangunan lain dijaga jaraknya supaya gambarnya
-        // tidak saling menimpa, dan pintu pagar tetangga tidak tertutup.
+        // Petak di layar selalu minimal 3 x 3, juga untuk bangunan yang tapaknya satu petak. Petak
+        // antar bangunan boleh bersentuhan, tetapi tidak boleh bertumpuk atau menimpa alun-alun.
+        val px = maxOf(sx, 1)
+        val py = maxOf(sy, 1)
+        for (dy in -py..py) for (dx in -px..px) if (peta.diAlun(x + dx, y + dy)) return false
         for (p in pihak) for (g in p.gedung) {
             if (g.runtuh || g === diabaikan) continue
-            // Hanya pemain yang boleh merapatkan; komputer menata kotanya longgar.
-            val dekat = if (rapat && r == 0 && jenis.bisaRapat && g.jenis.bisaRapat) abs(g.x - x) < 2 && abs(g.y - y) < 1
-            else maxOf(abs(g.x - x), abs(g.y - y)) < if (r == 0 && g.setengahX == 0) 2 else 3
-            if (dekat) return false
+            if (abs(g.x - x) <= px + maxOf(g.setengahX, 1) && abs(g.y - y) <= py + maxOf(g.setengahY, 1)) return false
             // Pintu tetangga, dan pintu bangunan yang baru, tidak boleh tertutup.
             if (rapat && (abs(g.x + g.setengahX + 1 - x) <= sx && abs(g.y - y) <= sy ||
                     abs(x + sx + 1 - g.x) <= g.setengahX && abs(y - g.y) <= g.setengahY)) return false
