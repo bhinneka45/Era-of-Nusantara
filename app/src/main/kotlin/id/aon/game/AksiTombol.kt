@@ -1,4 +1,7 @@
 package id.aon.game
+import id.aon.game.TampilanWilayah.Sentuhan
+import id.aon.game.TampilanWilayah.Aksi
+import id.aon.game.TampilanWilayah.Lapis
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
