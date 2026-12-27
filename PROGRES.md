@@ -25,16 +25,16 @@ Tidak diambil karena di sini sudah ada dengan cara lain: jembatan lengkung, jala
 
 Sesudah itu: pull request ke `bhinneka45` dari cabang tersendiri, dengan tautan dan tempat rilis repositori asal tetap seperti semula.
 
-## Sedang dikerjakan: pesan chat tampil jelas di layar saat bermain (permintaan pemilik 2026-12-28 00:46)
+## Selesai di PR #12, menunggu digabung: pesan chat tampil jelas di layar saat bermain (permintaan pemilik 2026-12-28 00:46)
 **Cabang:** `claude/project-thread-x0rmj8`, dari `main` sesudah PR #11. Terbit dalam satu PR dan satu build dengan darah unit baru dari `claude/project-thread-iwgrlp`. Server tidak berubah.
 
 Sejak build 243 pesan yang datang sudah melayang 8 detik di kiri atas, tetapi hurufnya kecil dan rupanya sama dengan pesan permainan biasa, tertutup peta besar, dan yang datang selagi sambungan terputus sebentar tidak ditampilkan. Rencana:
 - [x] Pesan tampil besar dan berbeda dari pesan permainan, dengan nama pengirimnya, utuh tanpa perlu membuka chat
 - [x] Lamanya mengikuti panjang pesan; tampil juga di atas peta besar dan sesudah tersambung lagi; pesan yang diketuk membuka obrolan untuk membalas
-- [ ] Dicoba di emulator, portrait dan landscape, sebagai pemain dan penonton
+- [x] Aplikasi asli dijalankan lewat Robolectric dengan server dan dua pemain lain: pemain (portrait) dan penonton (landscape), pesan panjang, peta besar, dan sambungan yang terputus 40 detik
 - [ ] Dicoba di HP
 
-## Selesai di cabang, menunggu digabung bersama tampilan pesan chat: darah unit penuh saat baru dibuat (permintaan pemilik 2026-12-28 00:46)
+## Selesai di PR #12, menunggu digabung: darah unit penuh saat baru dibuat (permintaan pemilik 2026-12-28 00:46)
 **Cabang:** `claude/project-thread-iwgrlp`. Hanya menyentuh `Permainan.daftarkan` dan ujinya; pesan chat yang tampil saat bermain dikerjakan di cabang `claude/project-thread-x0rmj8`, supaya terbit dalam satu build.
 
 Penyebab: sejak zaman Kedatuan, unit baru langsung diberi tingkat zamannya, tetapi nyawanya masih nyawa zaman Wanua. Kini tingkat dan nyawanya diatur di satu tempat, `Permainan.daftarkan`.
@@ -700,7 +700,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
-- **2026-12-28** (Claude Opus 5.6): Pesan yang datang selama bermain bersama tampil besar di kiri atas (`Hud.gambarUcapan`): nama pengirim, isi utuh sampai beberapa baris, bingkai emas, masuk dari tepi kiri, di atas semua yang lain termasuk peta besar. Lamanya `Obrolan.lamaTampil` (8 detik ditambah 1 detik tiap 20 huruf). Yang datang selagi terputus ikut tampil begitu tersambung lagi (`Obrolan.ganti`). Server tidak berubah. Darah unit baru yang penuh dari cabang `claude/project-thread-iwgrlp` digabung ke cabang ini.
+- **2026-12-28** (Claude Opus 5.6): Pesan yang datang selama bermain bersama tampil besar di kiri atas (`Hud.gambarUcapan`): nama pengirim, isi utuh sampai beberapa baris, bingkai emas, masuk dari tepi kiri, di atas semua yang lain; selagi peta besar terbuka letaknya di kiri bawah. Paling tinggi 240 dp supaya kotanya tetap terlihat. Lamanya `Obrolan.lamaTampil` (8 detik ditambah 1 detik tiap 20 huruf). Yang datang selagi terputus ikut tampil begitu tersambung lagi (`Obrolan.ganti`). Server tidak berubah. Darah unit baru yang penuh dari cabang `claude/project-thread-iwgrlp` digabung ke cabang ini.
 - **2026-12-28** (Claude Opus 5.6): Darah unit baru. `samakanTingkat` hanya menambah nyawa bila tingkat unit berbeda dari zaman kerajaannya, sedangkan unit baru sudah diberi tingkat zaman tanpa tambahan nyawanya. Karena itu unit yang dibuat sejak Kedatuan lahir kurang darah, di semua kerajaan termasuk komputer. Uji barunya melatih semua satuan di 21 kerajaan pada tiga zaman; gagal sebelum perbaikan, lulus sesudahnya. Bentuk simpanan tidak berubah. Belum dicoba di HP.
 - **2026-12-28** (Claude Opus 5.6): Mencatat hasil tes pemilik di HP (build 248) untuk tahap 20 dan 21: naik dan turun kapal mudah, satuan khas cukup mudah dikenali, keseimbangan dianggap oke untuk sekarang. Tahap berikutnya belum dipilih.
 - **2026-12-27** (Claude Opus 5.6): PR #11 (satuan khas tiap kerajaan) digabung ke `main` atas permintaan pemilik (2026-12-27 19:53). Belum dicoba di HP.

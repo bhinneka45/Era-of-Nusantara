@@ -163,10 +163,11 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
     class Melayang(val nama: String, val isi: String, val warna: Int, val tampak: Float)
 
     /**
-     * Ucapan yang baru datang, di kiri mulai dari [atas], yang terbaru paling bawah. Isinya utuh supaya
-     * obrolannya tidak perlu dibuka; bila melewati [tinggiMaks], yang lama tidak ditampilkan.
+     * Ucapan yang baru datang di kiri, yang terbaru paling bawah: mulai dari [batas] ke bawah, atau
+     * berakhir di sana bila [dariBawah]. Isinya utuh supaya obrolannya tidak perlu dibuka; bila melewati
+     * [tinggiMaks], yang lama tidak ditampilkan.
      */
-    fun gambarUcapan(c: Canvas, atas: Float, lebarMaks: Float, tinggiMaks: Float, isi: List<Melayang>) {
+    fun gambarUcapan(c: Canvas, batas: Float, dariBawah: Boolean, lebarMaks: Float, tinggiMaks: Float, isi: List<Melayang>) {
         kotakUcapan.setEmpty()
         val t = lukis.tulisan
         val baris = 19 * dp
@@ -181,11 +182,12 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
             val lebarNama = minOf(t.measureText(u.nama + ": "), dalam)
             t.isFakeBoldText = false
             val potongan = bungkus(u.isi, dalam - lebarNama, dalam, muat)
-            sisa -= pinggir + baris * potongan.size + 5 * dp
-            if (sisa < 0f && tampil.isNotEmpty()) break
+            val tinggi = pinggir + baris * potongan.size + 5 * dp
+            if (tinggi > sisa && tampil.isNotEmpty()) break
+            sisa -= tinggi
             tampil.add(0, Triple(u, lebarNama, potongan))
         }
-        var y = atas
+        var y = if (dariBawah) batas - (tinggiMaks - sisa) else batas
         for ((u, lebarNama, potongan) in tampil) {
             t.textSize = UKURAN_UCAPAN * dp
             val lebar = potongan.withIndex().maxOf { (i, b) -> t.measureText(b) + if (i == 0) lebarNama else 0f } + 34 * dp

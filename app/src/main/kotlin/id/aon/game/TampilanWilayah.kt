@@ -457,7 +457,7 @@ class TampilanWilayah(
             removeCallbacks(tahan)
             sentuhan = Sentuhan.TIDAK
             if (e.actionMasked == MotionEvent.ACTION_UP) {
-                if (hud.tombolObrolan.contains(e.x, e.y)) obrolan()
+                if (hud.tombolObrolan.contains(e.x, e.y) || hud.kotakUcapan.contains(e.x, e.y)) obrolan()
                 else if (tombolLagi.contains(e.x, e.y)) mainLagi()
                 else if (tombolKePeta.contains(e.x, e.y)) keluar()
                 else if (tombolTonton.contains(e.x, e.y)) {
@@ -469,7 +469,9 @@ class TampilanWilayah(
             return true
         }
         if (petaBesar.terbuka) {
-            if (e.actionMasked == MotionEvent.ACTION_UP) petaBesar.ketuk(e.x, e.y, kamera)
+            if (e.actionMasked == MotionEvent.ACTION_UP) {
+                if (hud.kotakUcapan.contains(e.x, e.y)) obrolan() else petaBesar.ketuk(e.x, e.y, kamera)
+            }
             invalidate()
             return true
         }
@@ -1321,15 +1323,15 @@ class TampilanWilayah(
             gambarKartu(c)
         }
         petaBesar.gambar(c, kamera, minimap, atasAman)
-        // Paling atas, supaya ucapan teman tetap terbaca selagi peta besar terbuka.
-        ucapanBaru(c, atasKabar)
+        // Paling atas, supaya ucapan teman tetap terbaca selagi peta besar terbuka; di sana letaknya di bawah petanya.
+        if (petaBesar.terbuka) ucapanBaru(c, height - 14 * dp, dariBawah = true) else ucapanBaru(c, atasKabar)
     }
 
     /** Ucapan pemain lain tampil sebentar di kiri atas; selengkapnya di tombol obrolan. */
-    private fun ucapanBaru(c: Canvas, atas: Float) {
+    private fun ucapanBaru(c: Canvas, batasnya: Float, dariBawah: Boolean = false) {
         val baru = bersama?.ucapanBaru().orEmpty()
-        val batas = if (minimap.kotak.right > 0f && !tamat) minimap.kotak.left - 12 * dp else width - 12 * dp
-        hud.gambarUcapan(c, atas, minOf(batas, 360 * dp), height * 0.4f, baru.map { (u, umur) ->
+        val lebar = if (minimap.kotak.right > 0f && !tamat && !dariBawah) minimap.kotak.left - 12 * dp else width - 12 * dp
+        hud.gambarUcapan(c, batasnya, dariBawah, minOf(lebar, 360 * dp), minOf(height * 0.4f, 240 * dp), baru.map { (u, umur) ->
             val nama = if (u.dari == bersama?.ruang?.saya) "Kamu" else if (u.penonton) "${u.nama} (penonton)" else u.nama
             val warna = if (u.kerajaan.isEmpty()) Gaya.REDUP else RupaKerajaan.dari(u.kerajaan).warna
             Hud.Melayang(nama, u.isi, warna, (minOf(umur, Obrolan.lamaTampil(u.isi) - umur) / 250f).coerceIn(0f, 1f))
