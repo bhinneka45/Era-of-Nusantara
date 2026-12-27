@@ -16,6 +16,7 @@ class Kelebihan internal constructor(
     internal val nyawaPertahanan: Float = 1f,
     /** Tambahan jangkauan menara, dalam petak. */
     internal val jangkauMenara: Float = 0f,
+    /** Tiap [JenisUnit.golongan]; berlaku juga untuk satuan khas kerajaannya. */
     nyawa: Map<JenisUnit, Float> = emptyMap(),
     daya: Map<JenisUnit, Float> = emptyMap(),
     laju: Map<JenisUnit, Float> = emptyMap(),
@@ -42,9 +43,9 @@ class Kelebihan internal constructor(
 
     internal fun kumpul(s: Sumber) = kumpulan[s.ordinal]
     internal fun panen(b: JenisBangunan) = panenan[b.ordinal]
-    internal fun nyawa(j: JenisUnit) = nyawaUnit[j.ordinal]
-    internal fun daya(j: JenisUnit) = dayaUnit[j.ordinal]
-    internal fun laju(j: JenisUnit) = lajuUnit[j.ordinal]
+    internal fun nyawa(j: JenisUnit) = nyawaUnit[j.golongan.ordinal]
+    internal fun daya(j: JenisUnit) = dayaUnit[j.golongan.ordinal]
+    internal fun laju(j: JenisUnit) = lajuUnit[j.golongan.ordinal]
     internal fun nyawa(b: JenisBangunan) = if (b.pertahanan) nyawaBangunan * nyawaPertahanan else nyawaBangunan
 
     companion object {

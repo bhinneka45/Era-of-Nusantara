@@ -126,7 +126,17 @@ class Gambar(private val aset: AssetManager) {
             JenisUnit.PEMANAH to pasukan("pemanah", 12),
             JenisUnit.PENDEKAR to pasukan("pendekar", 12),
             JenisUnit.GAJAH to pasukan("gajah", 8),
-        )
+        ) + khas(laut = false) { k, j ->
+            Pasukan(
+                asli(9) { f, a -> "${k}_${f}_$a" }, asli(if (Postur.dari(j) == Postur.ORANG) 12 else 8) { f, a -> "serang_${k}_${f}_$a" },
+                asli(3) { f, a -> "rebah_${k}_${f}_$a" }, Array(8) { this@Gambar["jasad_${k}_$it"] },
+            )
+        }
+
+        /** Satuan khas kerajaan ini; gambarnya sudah berwarna kerajaannya, jadi tidak diwarnai lagi. */
+        private fun <T> khas(laut: Boolean, buat: (String, JenisUnit) -> T): Map<JenisUnit, T> =
+            JenisUnit.khas(rupa.kode)?.takeIf { it.laut == laut }?.let { mapOf(it to buat("khas_${rupa.kode}", it)) } ?: emptyMap()
+        private fun asli(bingkai: Int, nama: (Int, Int) -> String) = this@Gambar.deret(bingkai, nama)
 
         private fun pasukan(nama: String, serang: Int) = Pasukan(
             deret(9) { f, a -> "${nama}_${kerajaan}_${f}_$a" },
@@ -137,7 +147,8 @@ class Gambar(private val aset: AssetManager) {
 
         /** Kapal: jung 0 = layar digulung, 1 = terkembang; perahu dan lancaran 0 = diam, 1..8 = mendayung. */
         val kapal = mapOf(JenisUnit.PERAHU to 9, JenisUnit.JUNG to 2, JenisUnit.LANCARAN to 9, JenisUnit.JUNG_PERANG to 2)
-            .mapValues { (j, n) -> deret(n) { f, a -> "${j.name.lowercase()}_${kerajaan}_${f}_$a" } }
+            .mapValues { (j, n) -> deret(n) { f, a -> "${j.name.lowercase()}_${kerajaan}_${f}_$a" } } +
+            khas(laut = true) { k, _ -> asli(9) { f, a -> "${k}_${f}_$a" } }
         /** Perahu nelayan menebar lalu menarik jala. */
         val jala = deret(4) { f, a -> "jala_${kerajaan}_${f}_$a" }
 

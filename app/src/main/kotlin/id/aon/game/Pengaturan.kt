@@ -113,7 +113,7 @@ class Pengaturan(
         }
         saklar("Sumber daya tak terbatas", p.sumberTakTerbatas) { p.sumberTakTerbatas = it }
         saklar("Bangun gratis", p.bangunGratis) { p.bangunGratis = it }
-        for (j in JenisUnit.values()) tambah(j, if (j == JenisUnit.GAJAH || j.laut) 2 else 5)
+        for (j in JenisUnit.values()) if (j.khas == null || j.khas?.kerajaan == p.kerajaan.kode) tambah(j, if (j.tempat > 1 || j.laut) 2 else 5)
     }
 
     private fun tombol(teks: String, aksi: () -> Unit) {

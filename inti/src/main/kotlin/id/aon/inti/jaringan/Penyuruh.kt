@@ -59,7 +59,7 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
 
     fun isiMenara(b: Bangunan): Int {
         if (!milikku(b) || b.jenis != JenisBangunan.MENARA || !b.selesai) return 0
-        val regu = terpilih.filter { it.jenis != JenisUnit.GAJAH && !it.jenis.laut }
+        val regu = terpilih.filter { it.jenis.muatMenara }
         val muat = maxOf(0, b.jenis.tampung - b.penghuni)
         return if (muat == 0) 0 else suruh(Perintah.Jenis.ISI_MENARA, regu, b.id, perkiraan = minOf(regu.size, muat))
     }

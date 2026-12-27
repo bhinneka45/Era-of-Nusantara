@@ -85,7 +85,7 @@ class PasukanTest {
     }
 
     @Test fun tiapUnitPunyaLajuDanSeranganSendiri() {
-        val semua = JenisUnit.values().filter { !it.laut }
+        val semua = JenisUnit.values().filter { !it.laut && it.khas == null }
         assertEquals(semua.size, semua.map { it.laju }.toSet().size, "ada laju yang sama")
         assertEquals(semua.size, semua.map { it.jeda }.toSet().size, "ada kecepatan serang yang sama")
         // Penangkal harus bisa mengejar mangsanya, atau menembaknya dari jauh.
@@ -362,7 +362,7 @@ class PasukanTest {
         assertTrue(!p.latih(barak, Latihan.PEMANAH))
         assertTrue(!p.latih(barak, Latihan.WARGA), "warga dilatih di candi")
         p.pihak[PEMAIN].zaman = Zaman.KEMAHARAJAAN
-        assertTrue(Latihan.values().filter { it.tempat == JenisBangunan.BARAK }.all { p.alasanTidakBisaLatih(barak, it) == null })
+        assertTrue(p.latihan(barak).all { p.alasanTidakBisaLatih(barak, it) == null })
     }
 
     @Test fun antreanCampuranBerurutanDanTersimpan() {
@@ -524,7 +524,7 @@ class PasukanTest {
             // Dengan tempaan terbaik pun tidak dua-tiga hantaman.
             assertTrue(hantaman(JenisUnit.GAJAH, b, Ilmu.TINGKAT_MAKS) >= 4, "$b")
             // Gajah tetap yang paling cepat merobohkan, menurut waktunya; pemanah yang paling lambat.
-            val detik = JenisUnit.values().filter { it.daya > 0 }.associateWith { hantaman(it, b) * it.jeda }
+            val detik = JenisUnit.values().filter { it.daya > 0 && it.khas == null }.associateWith { hantaman(it, b) * it.jeda }
             val lamaGajah = detik[JenisUnit.GAJAH]!!
             for ((j, lama) in detik) if (j != JenisUnit.GAJAH) assertTrue(lama > lamaGajah * if (j.laut) 1f else 2f, "$j lebih cepat daripada gajah pada $b")
             // Cetbang jung perang jauh lebih merusak daripada panah lancaran.

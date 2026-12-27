@@ -53,10 +53,34 @@ Satu peta berisi semua pulau besar dan sedang. Ukuran pulau **simbolis**: Jawa, 
 ## Tahap 20: kapal (dipilih pemilik 2026-12-27, dibuat di cabang `claude/project-thread-5zhizx`)
 Dermaga, perahu nelayan, jung pengangkut, lancaran, jung perang bercetbang, jalur laut, pendaratan, dan komputer yang berlayar. Semua kerajaan bisa saling mendatangi. Angkanya ada di README, bagian "Kapal".
 
-Belum dibuat, untuk dipilih nanti: ★ **cukai selat** (dermaga di selat sempit memungut emas dari kapal yang lewat), dan kapal khas seperti kora-kora Ternate dan padewakang Gowa (masuk tahap 21).
+Belum dibuat, untuk dipilih nanti: ★ **cukai selat** (dermaga di selat sempit memungut emas dari kapal yang lewat), dan padewakang Gowa (kora-kora Ternate sudah dibuat di tahap 21).
 
 ## Tahap 21: satuan khas (dipilih pemilik 2026-12-27)
-Tiap kerajaan punya satuan yang tidak dimiliki kerajaan lain, dengan gambar sendiri. Usulan awal untuk Sriwijaya dan Melayu ada di "Usulan: jati diri kerajaan" di bawah.
+Satu satuan khas tiap kerajaan, dilatih sejak zaman Kedatuan. Golongan menentukan untung-ruginya melawan satuan lain. Nama yang bertanda † dan **semua kemampuannya** adalah rekaan untuk permainan; yang lain dicari dasarnya lebih dulu.
+
+| Kerajaan | Satuan | Golongan | Kemampuan | Dasar |
+|---|---|---|---|---|
+| Samudera Pasai | Pengawal Bandar † | prajurit | Tiap lawan bersenjata yang dikalahkan memberi 12 emas | Bandar lada dengan dirham emas |
+| Melayu | Pengawal Batanghari † | prajurit | Di dekat bangunan sendiri kerusakan yang diterima berkurang 35% | Kota-kota di sepanjang Batanghari |
+| Sriwijaya | Puhawang | pemanah | Melempar lembing; berenang secepat berjalan; lembingnya tidak tertahan lambung kapal | *Puhāwaŋ* (nakhoda) disebut di Prasasti Telaga Batu |
+| Pajajaran | Prajurit Kujang † | pendekar | Tebasan pada lawan yang belum terluka dua kali lebih kuat | Kujang disebut di naskah Sanghyang Siksakandang Karesian |
+| Mataram Kuno | Penggada | prajurit | Ayunan gadanya juga mengenai lawan di sebelah sasarannya | Arca Dwarapala bergada dan relief Prambanan |
+| Majapahit | Bhayangkara | prajurit | Kawan di dekatnya menerima kerusakan 15% lebih sedikit | Pasukan pengawal raja yang dipimpin Gajah Mada muda (*Pararaton*) |
+| Bali | Dulang Mangap | pendekar | Makin terluka, serangannya makin kuat, sampai 50% | Pasukan pengawal Dalem Waturenggong di Gelgel, disebut berkekuatan 1.800 orang |
+| Selaparang | Pepadu | pendekar | Tiap pukulan jarak dekat yang ketiga ditangkis | Petarung peresean Sasak: rotan dan perisai kulit |
+| Bima | Penunggang Jara | pendekar | Berkuda; sesudah berlari jauh, terjangan pertamanya dua kali lebih kuat | Kuda (*jara*) Bima |
+| Umalulu | Penunggang Lembing | pemanah | Berkuda dan melempar lembing: penyerang jarak jauh tercepat | Kuda Sumba; adu lembing berkuda (pasola) berasal dari barat Sumba |
+| Larantuka | Peledang | lancaran | Tempuling bertali: kapal yang kena melambat separuh | Perahu pemburu paus orang Lamaholot, berlayar anyaman pandan |
+| Wehali | Meo | pendekar | Lawan di dekatnya menyerang 15% lebih lemah | Gelar pendekar perang di Timor |
+| Tanjungpura | Penyumpit | pemanah | Damak beracun: sasarannya terus terluka beberapa saat | Sumpit Kalimantan |
+| Negara Dipa | Pendobrak Ulin † | gajah | Regu pembawa balok ulin: merobohkan bangunan mulai Kedatuan, tahan panah, lemah melawan orang | Kayu ulin Kalimantan |
+| Kutai | Prajurit Mandau † | prajurit | Mengalahkan lawan bersenjata memulihkan seperempat nyawanya | Mandau dan perisai kalawit; dari masa sesudah Mulawarman |
+| Gowa | Tubarani | pendekar | Baju rantai: anak panah 45% lebih ringan | *Tubarani* = orang berani; sumpahnya (*angngaru*) di hadapan raja |
+| Luwu | Panre Bessi | prajurit | Kawan di dekatnya menyerang 12% lebih kuat | Pandai besi Luwu dan besi berpamornya |
+| Ternate | Kora-kora | lancaran | Kapal perang dayung yang juga mengangkut 6 orang | Kora-kora kesultanan di Maluku |
+| Jailolo | Kapita † | pendekar | Selama terus bertarung, serangannya makin cepat, sampai 50% | Tari perang cakalele: parang dan salawaku |
+| Sahulau | Pemburu Alifuru † | pendekar | Di dalam hutan kerusakan yang diterima berkurang 40% dan pulih sendiri | Orang Alifuru di pedalaman Seram |
+| Onin | Pemburu Kasuari † | pemanah | Panahnya 60% lebih kuat pada lawan yang nyawanya tinggal separuh | Pemburu di Semenanjung Onin |
 
 ## Usulan: kampung, pasar, dan pusaka
 Memberi alasan keluar kota dan menghidupkan utara Sumatera.
@@ -123,4 +147,5 @@ Dikerjakan sesudah lag zoom out dipastikan beres di HP, karena kabut dan hujan m
 ## Sumber
 - AoE II: [Wikipedia](https://en.wikipedia.org/wiki/Age_of_Empires_2), [Harbor](https://ageofempires.fandom.com/wiki/Harbor_(Age_of_Empires_II)). RA2: [Wikipedia](https://en.wikipedia.org/wiki/Red_Alert_2), [bangunan yang bisa direbut](https://cncnz.com/games/yuris-revenge/new-tech-buildings/).
 - Sejarah: [Kedukan Bukit](https://en.wikipedia.org/wiki/Kedukan_Bukit_inscription), [Telaga Batu](https://en.wikipedia.org/wiki/Telaga_Batu_inscription) (memuat *senāpati*, *puhāvam* atau nakhoda, pembuat senjata, dan pedagang), [Sriwijaya](https://en.wikipedia.org/wiki/Srivijaya) (kapur barus, gaharu, gading, timah, emas; cukai kapal; tambang emas Melayu; serbuan Chola 1025), [Pamalayu](https://en.wikipedia.org/wiki/Pamalayu).
+- Satuan khas: [peledang Lamalera](https://en.wikipedia.org/wiki/Paledang) (layar anyaman pandan, tempuling bambu bertali), [kora-kora](https://en.wikipedia.org/wiki/Kora_kora) (cadik berpendayung, panggung prajurit), [pasola](https://en.wikipedia.org/wiki/Pasola) (lembing berkuda, Sumba Barat), [sejarah militer Indonesia](https://en.wikipedia.org/wiki/Military_history_of_Indonesia), Dulang Mangap di [jurnal IPS Mahadewa](https://ojs.mahadewa.ac.id/index.php/socialstudies/article/view/452). Rupa dan warnanya rekaan yang diilhami pakaian dan senjata daerahnya.
 - Rekaan, bukan catatan sejarah: Hulubalang sebagai pangkat, gajah perang Sriwijaya, Pengawal Batanghari, amuk gajah, dan pembagian hasil tiap kampung.

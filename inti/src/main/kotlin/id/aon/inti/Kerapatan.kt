@@ -104,8 +104,8 @@ internal class Kerapatan(private val peta: Peta) {
     private fun jarak(a: JenisUnit, b: JenisUnit) = when {
         a.laut != b.laut -> 0f
         a.laut -> if (a.besar && b.besar) JARAK_KAPAL else JARAK_PERAHU
-        a == JenisUnit.GAJAH && b == JenisUnit.GAJAH -> JARAK_GAJAH
-        a == JenisUnit.GAJAH || b == JenisUnit.GAJAH -> JARAK_ORANG_GAJAH
+        a.golongan == JenisUnit.GAJAH && b.golongan == JenisUnit.GAJAH -> JARAK_GAJAH
+        a.golongan == JenisUnit.GAJAH || b.golongan == JenisUnit.GAJAH -> JARAK_ORANG_GAJAH
         else -> JARAK_ORANG
     }
 

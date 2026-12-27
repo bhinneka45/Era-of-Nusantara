@@ -155,6 +155,8 @@ class TampilanWilayah(
         val ikon: List<Lapis> = emptyList(),
         val biaya: List<Pair<Sumber, Int>> = emptyList(),
         val bendera: Boolean = false,
+        /** Satuan khas kerajaan sendiri. */
+        val bintang: Boolean = false,
         val jalankan: () -> Unit,
     ) {
         val kotak = RectF()
@@ -327,7 +329,7 @@ class TampilanWilayah(
 
     /** Yang baru bisa dilatih atau didirikan di zaman sekarang. */
     private fun terbuka() = (
-        Latihan.values().filter { it.zaman == permainan.zaman }.map { it.nama } +
+        Latihan.values().filter { it.zaman == permainan.zaman && it.milik(permainan.kerajaan.kode) }.map { it.nama } +
             JenisBangunan.values().filter { it.zaman == permainan.zaman && !it.gerbang }.map { it.nama.lowercase() }
         ).joinToString(", ")
 
@@ -437,15 +439,15 @@ class TampilanWilayah(
 
     /** Tengah badan warga di layar, sedikit di atas titik kakinya. */
     private fun badanY(w: Warga) = kamera.keLayarY(w.x, w.y) - kamera.skala *
-        if (w.jenis.laut) LukisKapal.tengah(w.jenis) else if (w.jenis == JenisUnit.GAJAH) 0.6f else 0.22f
+        if (w.jenis.laut) LukisKapal.tengah(w.jenis) else Postur.dari(w.jenis).tengah
 
     private fun wargaDi(x: Float, y: Float) = terdekat(permainan.warga.filter { !it.tidur && !it.pegawai }, x, y)
 
-    /** Unit yang badannya kena ketuk; gajah dan kapal lebih besar, jadi lebih mudah kena. */
+    /** Unit yang badannya kena ketuk; gajah, kuda, dan kapal lebih besar, jadi lebih mudah kena. */
     private fun terdekat(unit: List<Warga>, x: Float, y: Float): Warga? {
         fun jarak(w: Warga) = hypot(layarX(w) - x, badanY(w) - y) -
             if (w.jenis.laut) minOf(kamera.skala * LukisKapal.setengahPanjang(w.jenis) * 0.6f, 30 * dp)
-            else if (w.jenis == JenisUnit.GAJAH) minOf(kamera.skala * 0.4f, 24 * dp) else 0f
+            else if (Postur.dari(w.jenis) != Postur.ORANG) minOf(kamera.skala * 0.4f, 24 * dp) else 0f
         return unit.minByOrNull(::jarak)?.takeIf { jarak(it) < 24 * dp }
     }
 
@@ -993,7 +995,8 @@ class TampilanWilayah(
     private fun diam(j: JenisUnit) =
         rupaOrang(saya).let { r ->
             // Kapal tampak dari samping, jung dengan layar terkembang.
-            r.kapal[j]?.let { it[if (it.size == 2) 1 else 0][7] } ?: (if (j == JenisUnit.WARGA) r.warga else r.pasukan.getValue(j).jalan)[0][1]
+            r.kapal[j]?.let { it[if (it.size == 2) 1 else 0][Postur.arahIkon(j)] }
+                ?: (if (j == JenisUnit.WARGA) r.warga else r.pasukan.getValue(j).jalan)[0][Postur.arahIkon(j)]
         }
 
     private fun ikonIlmu(i: Ilmu) = listOf(
@@ -1105,9 +1108,10 @@ class TampilanWilayah(
             val biaya = if (ditempa || t > Ilmu.TINGKAT_MAKS) emptyList() else i.biaya(t)
             Aksi(judul, "", permainan.alasanTidakBisaTempa(i) == null, ikonIlmu(i), biaya) { tempa(i) }
         }
-        if (b != null && b.latihan.isNotEmpty() && b.selesai) {
-            val daftar = b.latihan.mapTo(ArrayList()) { l ->
-                Aksi(l.nama.replaceFirstChar(Char::uppercase), "", permainan.alasanTidakBisaLatih(b, l) == null, listOf(Lapis(diam(l.unit))), l.biaya) {
+        val latihan = b?.let(permainan::latihan).orEmpty()
+        if (b != null && latihan.isNotEmpty() && b.selesai) {
+            val daftar = latihan.mapTo(ArrayList()) { l ->
+                Aksi(l.nama.replaceFirstChar(Char::uppercase), "", permainan.alasanTidakBisaLatih(b, l) == null, listOf(Lapis(diam(l.unit))), l.biaya, bintang = l.unit.khas != null) {
                     latih(b, l)
                 }
             }
@@ -1352,6 +1356,12 @@ class TampilanWilayah(
         if (rencana == null && b?.selesai == true) baris.removeAt(0)
         // Di layar lebar daftar kapalnya menutupi dermaga; keunggulannya tetap muncul saat kapalnya dibuat.
         if (jenis == JenisBangunan.DERMAGA && width > height) baris.subList(baris.indexOfFirst { it.startsWith("Manfaat") } + 1, baris.size).clear()
+        if (rencana == null && b != null && b.selesai) permainan.latihan(b).firstOrNull { it.unit.khas != null }?.let { l ->
+            // Manfaat barak sudah jelas; barisnya dipakai untuk ini supaya kartunya tidak makin tinggi.
+            if (jenis == JenisBangunan.BARAK) baris.removeAt(0)
+            baris.add("★ ${l.nama.replaceFirstChar(Char::uppercase)}, satuan khas ${permainan.kerajaan.nama} (${l.zaman.nama}):")
+            baris.add(l.unit.keunggulan)
+        }
         rencana?.let { r -> permainan.alasanTidakBisaBangun(r)?.let { baris.add("Belum bisa: $it") } }
         if (rencana == null && b != null && b.selesai && jenis == JenisBangunan.MENARA) {
             baris.add(if (b.penghuni == 0) "Kosong: pilih orang, lalu ketuk menara ini" else "Berisi ${b.penghuni} dari ${jenis.tampung} orang")
@@ -1861,8 +1871,8 @@ class TampilanWilayah(
     }
 
     /** Setengah lebar lingkaran pilihan dan letak puncak kepala, dalam satuan lebar petak di layar. */
-    private fun lebarTapak(w: Warga) = if (w.jenis.laut) LukisKapal.lebarTapak(w.jenis) else if (w.jenis == JenisUnit.GAJAH) 0.55f else 0.25f
-    private fun tinggiBadan(w: Warga) = if (w.jenis.laut) LukisKapal.tinggi(w.jenis) else if (w.jenis == JenisUnit.GAJAH) 1.55f else 0.68f
+    private fun lebarTapak(w: Warga) = if (w.jenis.laut) LukisKapal.lebarTapak(w.jenis) else Postur.dari(w.jenis).lebar
+    private fun tinggiBadan(w: Warga) = if (w.jenis.laut) LukisKapal.tinggi(w.jenis) else Postur.dari(w.jenis).tinggi
 
     /** Pangkat berupa siku emas di atas kepala, dan tanda tambah hijau selagi memulihkan diri. */
     private fun tandaUnit(c: Canvas, w: Warga) {
@@ -1877,6 +1887,24 @@ class TampilanWilayah(
                 c.drawLine(x - 6 * dp, dasar, x, dasar - 4 * dp, lukis.cat)
                 c.drawLine(x, dasar - 4 * dp, x + 6 * dp, dasar, lukis.cat)
             }
+        }
+        if (w.racun > 0f) {
+            // Gelembung racun hijau yang naik bergantian.
+            for (k in 0 until 3) {
+                val naik = (SystemClock.uptimeMillis() % 900 / 900f + k / 3f) % 1f
+                lukis.cat.color = Color.argb((235 * (1 - naik)).toInt(), 150, 220, 60)
+                c.drawCircle(x + (k - 1) * 5 * dp, y + (16 - 14 * naik) * dp, (2.6f - naik) * dp, lukis.cat)
+            }
+        }
+        if (w.tertahan > 0f) {
+            // Tali tempuling yang membelit lambungnya.
+            val r = kamera.skala * lebarTapak(w) * 0.62f
+            val ky = kamera.keLayarY(w.x, w.y) - kamera.skala * 0.16f
+            catRiak.strokeWidth = maxOf(kamera.skala * 0.035f, 1.5f * dp)
+            val warna = catRiak.color
+            catRiak.color = Color.rgb(222, 196, 138)
+            for (k in 0 until 2) c.drawArc(x - r, ky - r * 0.5f - k * 4 * dp, x + r, ky + r * 0.5f - k * 4 * dp, 8f, 164f, false, catRiak)
+            catRiak.color = warna
         }
         if (w.pulih && w.pihak == saya) {
             val naik = (SystemClock.uptimeMillis() % 1200) / 1200f
@@ -1894,6 +1922,8 @@ class TampilanWilayah(
         for (p in permainan.panah) {
             if (!p.dilepas) continue
             if (p.peluru) { kapal.peluru(c, p); continue }
+            if (p.dari == JenisUnit.PELEDANG) { kapal.tempuling(c, p); continue }
+            val lempar = Lemparan.dari(p.dari)
             val tinggi = if (p.menara == null) 0.4f else TINGGI_MENARA
             val lengkung = minOf(0.6f, hypot(p.x1 - p.x0, p.y1 - p.y0) * 0.1f)
             fun x(f: Float) = kamera.keLayarX(p.x0 + (p.x1 - p.x0) * f, p.y0 + (p.y1 - p.y0) * f)
@@ -1902,16 +1932,40 @@ class TampilanWilayah(
             val f = p.fase
             val dx = x(f) - x(f - 0.05f)
             val dy = y(f) - y(f - 0.05f)
-            val n = sk * 0.3f / hypot(dx, dy).coerceAtLeast(0.01f)
+            val n = sk * lempar.panjang / hypot(dx, dy).coerceAtLeast(0.01f)
             val ux = x(f)
             val uy = y(f)
-            lukis.cat.strokeWidth = maxOf(1.5f * dp, sk * 0.035f)
+            lukis.cat.strokeWidth = maxOf(1.5f * dp, sk * lempar.tebal)
             lukis.cat.color = Color.rgb(96, 62, 30)
             c.drawLine(ux - dx * n, uy - dy * n, ux, uy, lukis.cat)
+            if (lempar == Lemparan.LEMBING) {
+                lukis.cat.color = Color.rgb(222, 226, 234)
+                c.drawLine(ux - dx * n * 0.18f, uy - dy * n * 0.18f, ux, uy, lukis.cat)
+                continue
+            }
+            // Bulu di pangkal anak panah, atau kapas di pangkal damak.
             lukis.cat.color = Color.rgb(246, 240, 226)
             c.drawLine(ux - dx * n, uy - dy * n, ux - dx * n * 0.72f, uy - dy * n * 0.72f, lukis.cat)
         }
     }
+
+    /** Bintang emas penanda satuan khas. */
+    private fun bintang(c: Canvas, x: Float, y: Float, jari: Float) {
+        for ((r, warna) in listOf(jari * 1.35f to Color.argb(210, 40, 26, 8), jari to Color.rgb(255, 212, 84))) {
+            jejakBintang.rewind()
+            for (k in 0 until 10) {
+                val a = k * Math.PI.toFloat() / 5 - Math.PI.toFloat() / 2
+                val n = if (k % 2 == 0) r else r * 0.45f
+                val px = x + n * kotlin.math.cos(a)
+                val py = y + n * kotlin.math.sin(a)
+                if (k == 0) jejakBintang.moveTo(px, py) else jejakBintang.lineTo(px, py)
+            }
+            jejakBintang.close()
+            lukis.cat.color = warna
+            c.drawPath(jejakBintang, lukis.cat)
+        }
+    }
+    private val jejakBintang = Path()
 
     /** Bendera titik kumpul dengan pangkal tiang di (x, y). */
     private fun bendera(c: Canvas, x: Float, y: Float, tinggi: Float) {
@@ -2044,8 +2098,7 @@ class TampilanWilayah(
     private fun rupa(w: Warga): Gambar.Sprite {
         val r = rupaOrang(w.pihak)
         val pasukan = r.pasukan[w.jenis]
-        // Langkah gajah panjang, jadi kakinya berayun lebih pelan.
-        val jalan = if (w.berjalan) 1 + (w.tempuh * if (w.jenis == JenisUnit.GAJAH) 7f else 14f).toInt() % 8 else 0
+        val jalan = if (w.berjalan) 1 + (w.tempuh * Postur.dari(w.jenis).langkah).toInt() % 8 else 0
         if (w.menyerang) {
             // Bingkai 0 = hantaman atau panah dilepas, tepat saat lamaSerang kembali ke nol.
             val deret = pasukan?.serang ?: if (w.pegawai) r.pegawaiPukul else r.pukul
@@ -2293,6 +2346,7 @@ class TampilanWilayah(
                     gambarIkon(c, a.ikon, RectF(r.left + 4 * dp, r.top + 3 * dp, r.right - 4 * dp, dasar - 15 * dp))
                 }
                 catGambar.alpha = 255
+                if (a.bintang) bintang(c, r.right - 11 * dp, r.top + 11 * dp, 6.5f * dp)
                 if (a.bendera) bendera(c, r.centerX() - 6 * dp, dasar - 19 * dp, dasar - r.top - 27 * dp)
                 val warna = if (a.aktif) Gaya.TEKS else Gaya.REDUP
                 val y = if (a.ikon.isEmpty() && !a.bendera) r.centerY() + 4 * dp else dasar - 5 * dp

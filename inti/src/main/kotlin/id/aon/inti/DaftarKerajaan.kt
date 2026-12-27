@@ -66,7 +66,7 @@ object DaftarKerajaan {
             "majapahit", "Majapahit", "Jawa", 112.4f, -7.6f, "Candi", "1293 sampai sekitar 1527",
             "Kerajaan besar yang berpusat di Trowulan. Didirikan Raden Wijaya, lalu mencapai puncaknya pada masa Hayam Wuruk dan Mahapatih Gajah Mada.",
             Kelebihan(
-                listOf("Bhayangkara: prajurit bernyawa 12% lebih banyak", "Barak melatih 15% lebih cepat"),
+                listOf("Prajurit bernyawa 12% lebih banyak", "Barak melatih 15% lebih cepat"),
                 nyawa = mapOf(JenisUnit.PRAJURIT to 1.12f), lamaLatih = 0.85f,
             ),
         ),

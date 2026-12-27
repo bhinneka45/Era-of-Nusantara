@@ -24,7 +24,7 @@ object Panduan {
     /** Bab pertama sengaja tentang menang dan kalah: itu yang paling dulu ditanyakan pemain baru. */
     val bab: List<Bab> by lazy {
         listOf(
-            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(), kapal(),
+            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(), kapal(), satuanKhas(),
             zaman(), kehidupanKota(), bertahan(), menyerang(), tingkatLawan(), mainBersama(), kalauBingung(), istilah(),
         )
     }
@@ -249,7 +249,7 @@ object Panduan {
                 "Gajah perang kuat melawan kerumunan dan bangunan.",
                 "Lihat dulu pasukan lawan, lalu latih yang unggul atasnya. Pasukan campuran paling aman.",
             ),
-        ) + Latihan.values().filter { !it.unit.laut }.map(::satuan) + listOf(
+        ) + Latihan.values().filter { !it.unit.laut && it.unit.khas == null }.map(::satuan) + listOf(
             Butir(
                 "Naik pangkat",
                 Pangkat.values().filter { it.perlu > 0 }.map {
@@ -264,15 +264,31 @@ object Panduan {
         ),
     )
 
-    private fun satuan(l: Latihan): Butir {
+    private fun satuanKhas() = Bab(
+        "Satuan khas", "Yang hanya dimiliki satu kerajaan",
+        listOf(
+            Butir(
+                "Satu untuk tiap kerajaan",
+                "Sejak Zaman ${Zaman.KEDATUAN.nama} tiap kerajaan bisa melatih satu satuan yang tidak dimiliki kerajaan lain, di barak atau di dermaga. Tombolnya bertanda bintang.",
+                "Tiap satuan khas termasuk satu golongan. Yang bergolongan pendekar, misalnya, unggul atas prajurit dan kalah oleh pemanah seperti pendekar biasa.",
+                "Kelebihan kerajaanmu untuk suatu golongan berlaku juga bagi satuan khasnya.",
+                "Kemampuan yang berpengaruh pada orang di dekatnya berlaku sejauh ${Khas.JARI_PENGARUH.toInt()} petak dan tidak bertumpuk, jadi sebarkan mereka di antara pasukanmu.",
+            ),
+        ) + DaftarKerajaan.semua.mapNotNull { k -> Latihan.khas(k.kode)?.let { satuan(it, k.nama) } },
+    )
+
+    /** [kerajaan] = nama pemiliknya bila khas. */
+    private fun satuan(l: Latihan, kerajaan: String? = null): Butir {
         val u = l.unit
         return Butir(
-            besar(l.nama) + sejak(l.zaman),
+            if (kerajaan != null) "$kerajaan: ${l.nama}" else besar(l.nama) + sejak(l.zaman),
             listOfNotNull(
+                u.khas?.asal,
                 besar(u.keunggulan) + ".",
+                "Golongan ${u.golongan.nama}.".takeIf { u.khas != null },
                 "Dilatih di ${l.tempat.nama.lowercase()}: ${biaya(l.biaya)}, ${l.lama.roundToInt()} detik.",
                 "Nyawa ${u.nyawa}" + if (u.daya > 0) ", daya serang ${u.daya}; bertambah tiap naik zaman." else "; bertambah tiap naik zaman.",
-                "${if (u == JenisUnit.JUNG_PERANG) "Menembak" else "Memanah"} sejauh ${u.jangkau.roundToInt()} petak.".takeIf { u.jarakJauh },
+                "${if (u == JenisUnit.JUNG_PERANG) "Menembak" else if (u.khas != null) "Menyerang" else "Memanah"} sejauh ${u.jangkau.roundToInt()} petak.".takeIf { u.jarakJauh },
                 "Memakan ${u.tempat} tempat tinggal.".takeIf { u.tempat > 1 },
             ),
             Contoh.Orang(u),
@@ -311,7 +327,7 @@ object Panduan {
                 "Lancaran cepat dan unggul atas jung perang serta kapal angkut. Jung perang menang atas bangunan di tepi pantai dan kapal yang bergerombol.",
                 "Pemanah dan menara di pantai bisa mengenai kapal. Prajurit hanya bisa menyerang kapal yang merapat.",
             ),
-        ) + Latihan.values().filter { it.unit.laut }.map(::satuan),
+        ) + Latihan.values().filter { it.unit.laut && it.unit.khas == null }.map(::satuan),
     )
 
     private fun zaman() = Bab(
@@ -322,7 +338,8 @@ object Panduan {
                 "Ketuk candi, lalu gambar zaman berikutnya. Warga bekerja lebih cepat, semua orang lebih kuat, dan pilihan baru terbuka.",
             ),
         ) + Zaman.values().filter { it != Zaman.WANUA }.map { z ->
-            val baru = Latihan.values().filter { it.zaman == z }.map { it.nama } +
+            val baru = Latihan.values().filter { it.zaman == z && it.unit.khas == null }.map { it.nama } +
+                listOfNotNull("satuan khas kerajaanmu".takeIf { z == Zaman.KEDATUAN }) +
                 JenisBangunan.values().filter { it.zaman == z && !it.gerbang }.map { it.nama.lowercase() }
             Butir(
                 "Zaman ${z.nama}",

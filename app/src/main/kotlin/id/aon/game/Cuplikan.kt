@@ -24,7 +24,7 @@ class Cuplikan(private val aset: AssetManager, kerajaan: String) {
 
     private fun warna(contoh: Contoh) = when (contoh) {
         is Contoh.Gedung -> rupa.warnaGedung(contoh.jenis)
-        is Contoh.Orang -> rupa.pewarna
+        is Contoh.Orang -> rupa.pewarna.takeIf { contoh.jenis.khas == null }
         is Contoh.Hasil -> null
     }
 
