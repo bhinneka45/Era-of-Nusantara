@@ -28,7 +28,7 @@ Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama at
 
 ## Antrean sesudah PR #36 (tiap tahap PR sendiri, berurutan, tunggu pemilik)
 Dikerjakan sejak 2026-12-27 03:50 oleh `session_01HjhGdTpkzErcG5YYHCnT59` di cabang `tahap-b`, `tahap-c`, `tahap-d` (bertumpuk; gabungkan berurutan); sesi lain jangan mengerjakan ini.
-- [ ] B: titik kumpul barak; pilih semua per jenis unit; ketuk tiga kali = semua sejenis di layar
+- [x] B: titik kumpul barak; pilih semua per jenis unit; ketuk tiga kali = semua sejenis di layar
 - [ ] C: tombol bangunan untuk menempatkan warga (menganggur atau sudah bertugas)
 - [ ] D: notifikasi anak menjadi warga, dan warga menganggur beserta penyebabnya
 
@@ -529,6 +529,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-b`. `Bangunan.titikKumpul` (ikut disimpan, `TANDA_KUMPUL`), `Permainan.pilihJenis`, `KetukBeruntun`, tombol bawah jadi Semua/Warga/Prajurit/Blok/Batal. 146 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): PR #37 digabung atas persetujuan pemilik. Jalan, jembatan, gambar, dan posisi rumah tetap versi `main`; penggambaran tanah dan jalan memakai cara PR (utas latar, `PotretJalan`, `LukisJalan`), dan `Kota` kini menandai `peta.berubah` saat jalan berubah. Tambahan: penghuni tidur keluar saat rumahnya roboh; warga sendiri yang tidur tetap tampak di peta kecil. 143 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): PR #37 (fork `yourbestregard`) diperiksa dengan membaca kode saja; tidak digabung, tidak dijalankan. Bisa diambil: ekonomi lawan (491289c), lawan tidur tak bisa diserang (9c97e9e, tapi warga sendiri yang tidur jangan hilang dari peta kecil), tulisan anak dewasa (8af513a), `assembleRelease` dan perbaikan lag (bagian de5f067, perlu disesuaikan). Jalan sampai pintu, bongkar jalan lama, jembatan lengkung sudah ada di `main`; pindah rumah di `Sumatera.kt` sudah usang. Menunggu pemilik; antrean B-D dijeda.
 - **2026-12-26** (Claude Sonnet 5.6, sesi 01Hj): Tahap A di PR #36. Alun-alun 4x5 di `(x+3, y-3)`, lantai dan hiasan diputar menghadap candi; selang satu petak agar `pintuDepan` candi tetap bisa diaspal. Rumah awal di `(x-4, y-7)` dan `(x-4, y+5)`. Uji `makinSulitMakinCepatMenyerang` peka terhadap jarak rumah (sempat gagal saat lebih jauh: perjalanan pagi/malam menunda gelombang pertama). 140 uji lulus. Belum dicoba di HP.
