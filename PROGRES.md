@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: jarak bangunan, tempat menyapu, notifikasi (pemilik 2026-12-27 21:28)
+`session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
+- [ ] Jarak gunung 1 kotak dari penanda; petak hutan tanpa pohon bisa dibangun
+- [ ] Perempuan hanya menyapu di halaman rumah dan tanah kosong
+- [ ] Kabar dan peringatan tidak saling menimpa
+
 ## Selesai, menunggu dicoba: obor tidak menimpa rumah berdempetan (pemilik 2026-12-27 21:16)
 `session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
 - [x] Obor menghindari gambar rumah, lumbung, dan barak (termasuk tangga); tanpa tempat = tanpa obor
