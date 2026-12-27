@@ -8,6 +8,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.os.Build
 import id.aon.inti.Kesulitan
+import id.aon.inti.Panduan
 import id.aon.inti.Sumatera
 
 class MainActivity : Activity() {
@@ -29,7 +30,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pakaiRefreshTertinggi()
-        nusantara = TampilanPeta(this, { lanjutkan() }, { pilihKerajaan() }) {
+        nusantara = TampilanPeta(this, { lanjutkan() }, { pilihKerajaan() }, { bukaPanduan() }) {
             Pengaturan(this, suara, diAwal = true, { muatWilayah()?.permainan }).tampilkan()
         }
         savedInstanceState?.getFloatArray("kamera")?.let { nusantara.pulihkan(it) }
@@ -121,6 +122,7 @@ class MainActivity : Activity() {
             layar.beriTahu(if (simpanGame()) "Permainan disimpan" else "Gagal menyimpan")
             layar.dijeda = false
         }
+        pilihan("Cara bermain") { bukaPanduan { bukaMenu() } }
         pilihan("Pengaturan") {
             Pengaturan(this, suara, diAwal = false, { layar.permainan }, ditutup = { bukaMenu() }).tampilkan()
         }
@@ -132,6 +134,10 @@ class MainActivity : Activity() {
         panel.dialog.setOnCancelListener { layar.dijeda = false }
         panel.tampil()
     }
+
+    /** Panduan bergambar kerajaan yang sedang dimainkan. */
+    private fun bukaPanduan(ditutup: () -> Unit = {}) =
+        PanelPanduan(this, (wilayah?.permainan?.kerajaan ?: Sumatera.KERAJAAN[0]).nama, ditutup).tampilkan()
 
     /** Mulai permainan baru dengan kerajaan pilihan; kerajaan lainnya dimainkan komputer. */
     private fun pilihKerajaan() {
@@ -159,6 +165,7 @@ class MainActivity : Activity() {
 
     private fun pilihKesulitan(pilihan: Int) {
         val panel = Panel(this, "Tingkat kesulitan")
+        panel.isi.addView(panel.teks(Panduan.SARAN_PEMULA, 12f, Gaya.REDUP))
         for (tingkat in Kesulitan.values().sortedByDescending { it.tanpaMusuh }) {
             val ket = if (tingkat.tanpaMusuh) "tanpa musuh, bebas membangun"
             else "serangan pertama setelah ${(tingkat.seranganPertama / 60).toInt()} menit"

@@ -20,6 +20,7 @@ class TampilanPeta(
     context: Context,
     private val lanjutkan: () -> Unit,
     private val baru: () -> Unit,
+    private val panduan: () -> Unit,
     private val pengaturan: () -> Unit,
 ) : View(context) {
     private val peta = Peta.nusantara()
@@ -35,6 +36,7 @@ class TampilanPeta(
     private val tombol = RectF()
     private val tombolLanjut = RectF()
     private val tombolAtur = RectF()
+    private val tombolPanduan = RectF()
     /** Keterangan permainan yang bisa dilanjutkan; null bila tidak ada. */
     var lanjutan: String? = null
         set(nilai) {
@@ -71,6 +73,10 @@ class TampilanPeta(
             }
             if (tombol.contains(e.x, e.y)) {
                 baru()
+                return true
+            }
+            if (tombolPanduan.contains(e.x, e.y)) {
+                panduan()
                 return true
             }
             if (tombolAtur.contains(e.x, e.y)) {
@@ -161,9 +167,14 @@ class TampilanPeta(
         lukis.tulisan.color = Color.WHITE
         c.drawText(if (lanjutan == null) "Mainkan wilayah Sumatera" else "Permainan baru", tombol.centerX(), tombol.centerY() + 6 * dp, lukis.tulisan)
 
-        tombolAtur.set((width - l) / 2, height - 136 * dp, (width + l) / 2, height - 92 * dp)
-        Gaya.panel(c, lukis.cat, tombolAtur, 12 * dp, dp)
-        c.drawText("Pengaturan", tombolAtur.centerX(), tombolAtur.centerY() + 6 * dp, lukis.tulisan)
+        // Panduan dan pengaturan sebaris; panduan ditonjolkan selama belum pernah bermain.
+        tombolPanduan.set((width - l) / 2, height - 136 * dp, width / 2f - 4 * dp, height - 92 * dp)
+        tombolAtur.set(width / 2f + 4 * dp, height - 136 * dp, (width + l) / 2, height - 92 * dp)
+        lukis.tulisan.textSize = 15 * dp
+        for ((t, judul) in listOf(tombolPanduan to "Cara bermain", tombolAtur to "Pengaturan")) {
+            Gaya.panel(c, lukis.cat, t, 12 * dp, dp, bingkai = if (t === tombolPanduan && lanjutan == null) Gaya.EMAS else Gaya.BINGKAI)
+            c.drawText(judul, t.centerX(), t.centerY() + 5.5f * dp, lukis.tulisan)
+        }
 
         // Air dan penanda terus bergerak selama layar ini tampak.
         postInvalidateDelayed(80L)
