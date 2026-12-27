@@ -675,6 +675,37 @@ class Permainan(
         }
     }
 
+    /** Apakah bangunan sendiri [b] punya pekerjaan untuk warga: dibangun, diperbaiki, atau digarap. */
+    fun butuhPekerja(b: Bangunan) =
+        b.pihak == PEMAIN && !b.runtuh && (!b.selesai || b.rusak || b.jenis.panen > 0f)
+
+    /** Banyak warga yang sedang ditugaskan di [b]. */
+    fun pekerjaDi(b: Bangunan) = saya.unit.count { it.proyek === b || it.ladang === b }
+
+    /**
+     * Warga yang bisa ditempatkan di [b], terdekat dulu: yang menganggur, atau (bila [menganggur]
+     * false) yang sudah punya tugas di tempat lain.
+     */
+    fun calonPekerja(b: Bangunan, menganggur: Boolean): List<Warga> = saya.unit
+        .filter { !it.prajurit && !it.pegawai && it.proyek !== b && it.ladang !== b && bebas(it) == menganggur }
+        .sortedBy { hypot(b.x + 0.5f - it.x, b.y + 0.5f - it.y) }
+
+    private fun bebas(w: Warga) = w.tugas == null && w.proyek == null && w.ladang == null &&
+        w.urusPintu == null && w.bersihkan < 0
+
+    /** Tempatkan satu warga di [b]. false bila tidak ada yang bisa berangkat. */
+    fun tempatkan(b: Bangunan, menganggur: Boolean): Boolean {
+        if (!butuhPekerja(b)) return false
+        val membangun = !b.selesai || b.rusak
+        for (w in calonPekerja(b, menganggur)) {
+            // Yang tidak bisa sampai dilewati, supaya tugas lamanya tidak hilang.
+            if (!bisaDidatangi(w, b)) continue
+            val n = if (membangun) suruhLanjutkan(listOf(w), b) else suruhGarap(listOf(w), b)
+            if (n > 0) return true
+        }
+        return false
+    }
+
     /** Suruh warga terpilih (bukan prajurit) mendirikan atau memperbaiki [b]. */
     fun lanjutkanBangun(b: Bangunan): Int =
         if (b.pihak != PEMAIN) 0 else suruhLanjutkan(saya.unit.filter { it.terpilih }, b)
