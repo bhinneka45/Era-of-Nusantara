@@ -16,7 +16,7 @@ Rancangan: tiap kerajaan di room punya satu dari tiga keadaan yang diatur pemili
 - [ ] Modul server baru dipasang pemilik di Altare
 - [ ] Dicoba di HP
 
-## Menunggu digabung: kawasan bangun yang meluas dan stats unit terhadap bangunan (permintaan pemilik 2026-12-27 17:50)
+## Di PR #8, menunggu digabung: kawasan bangun yang meluas dan stats unit terhadap bangunan (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-iwgrlp`. Kapal dan unit baru di cabang `claude/project-thread-5zhizx` memakai patokan angka dari sini.
 
 Rancangan: (1) tiap bangunan yang sudah jadi (selain pagar dan menara) membuka tanah 10 petak di sekitarnya, bersambung dari kota; kawasan kerajaan lain tetap tertutup, dan 20 petak di sekitar pusat kota selalu milik sendiri. (2) Bangunan lebih kokoh dan ikut menguat tiap zaman, daya gempur tiap satuan diatur ulang, sehingga gajah tetap yang terbaik merobohkan bangunan tetapi tidak dalam dua hantaman.
