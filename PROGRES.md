@@ -17,7 +17,7 @@ Terakhir diperbarui: 2026-12-26
 
 ## Daftar permintaan pemilik 2026-12-27 03:51 (belum dikerjakan, belum diklaim)
 Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
-- [ ] Tukang membersihkan dan merawat sumur juga (dengan animasi); menyapu alun-alun sudah ada (PR #40). Pemilik: untuk sesi berikutnya
+- [ ] (diambil sesi 01LW di `daftar-27`, 2026-12-27 10:32) Tukang membersihkan dan merawat sumur juga (dengan animasi); menyapu alun-alun sudah ada (PR #40). Pemilik: untuk sesi berikutnya
 - [ ] Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan
 
 ## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
