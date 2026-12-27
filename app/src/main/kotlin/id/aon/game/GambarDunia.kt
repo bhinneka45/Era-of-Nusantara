@@ -179,7 +179,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     }
 
     // Puing dan jasad rata dengan tanah, jadi digambar sebelum yang berdiri.
-    for (b in semuaGedung) if (b.runtuh) {
+    for (b in semuaGedung) if (b.runtuh && !b.puingBersih) {
         // Puing hilang bila petaknya sudah dibangun lagi.
         if (permainan.bangunanDi(b.x, b.y) != null || permainan.bangunanMusuhDi(b.x, b.y) != null) continue
         val puing = gambar[if (b.jenis == JenisBangunan.CANDI) "puing" else "puing_rumah"]

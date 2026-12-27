@@ -58,6 +58,15 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
   Rilis stabil berikutnya: ganti APK dan judul di rilis `stabil` yang sama (`gh release upload stabil AgeOfNusantara.apk --clobber`), supaya linknya tetap.
 - Build `main` (dan build manual `workflow_dispatch`) ditandatangani kunci rilis pemilik dari GitHub Secrets (`KUNCI_RILIS` = keystore base64, `SANDI_KUNCI`, alias `rilis`). Kunci itu tidak boleh masuk repositori.
 
+## Aturan jarak bangunan (final, 2026-12-27)
+Sudah berubah beberapa kali dan sudah disetujui pemilik lewat uji HP. Jangan diubah tanpa permintaan baru. Kodenya: `muat` di `Permainan.kt`.
+- Rumah dan lumbung milik pemain boleh berdempetan rapat: hanya bentrok bila |dx| < 2 pada baris yang sama.
+- Bangunan lain dijaga jaraknya; komputer selalu menata longgar (`bisaBangunLonggar`).
+- Pintu bangunan baru dan pintu tetangga tidak boleh tertutup.
+- Jarak dari gunung `JARAK_GUNUNG` = 1 petak dari penanda. Penanda rumah 1x3, lainnya minimal 3x3.
+- Petak hutan tanpa pohon (semak rendah) boleh dibangun.
+- Yang tidak boleh menindih tetangga adalah gambar tahap pembangunan, bukan jarak antar bangunan.
+
 ## Gaya kode
 - Nama kelas, fungsi, dan variabel berbahasa Indonesia, mengikuti kode yang ada.
 - Logika baru ditaruh di `inti/` dan diberi uji; `app/` hanya menggambar dan menerima sentuhan.

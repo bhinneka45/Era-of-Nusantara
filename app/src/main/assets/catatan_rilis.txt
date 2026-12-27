@@ -1,6 +1,7 @@
 YANG BARU
 
 27 Desember 2026
+- Puing bisa dibersihkan: pilih warga, ketuk puing, lalu "Bersihkan". Tukang kerajaan juga memungutnya sendiri.
 - Bangunan cukup berselang 1 kotak dari gunung, dan petak bersemak tanpa pohon kini bisa dibangun.
 - Perempuan menyapu di halaman rumah dan tanah kosong saja, tidak lagi di lereng, pasar, atau bangunan lain.
 - Peringatan, pesan, dan minimap tidak lagi saling menimpa.

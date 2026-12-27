@@ -118,6 +118,9 @@ class Bangunan(
         internal set
     /** Petak lama bangunan yang dipindahkan; puingnya tampak sampai berdiri lagi. -1 bila tidak ada. */
     internal var puingDi = -1
+    /** Puing bangunan runtuh ini sudah dibersihkan: tidak digambar lagi. */
+    var puingBersih = false
+        internal set
     /** Sisa makanan di ladang. */
     var isi = jenis.isi
         internal set
@@ -1063,13 +1066,49 @@ class Permainan(
     /** Suruh warga terpilih mengumpulkan sumber di petak (x, y). Mengembalikan jumlah yang berangkat. */
     fun kumpulkan(x: Int, y: Int): Int = suruhKumpul(saya.unit.filter { it.terpilih }, x, y)
 
+    /** Petak puing yang masih tampak: bangunan runtuh, dan tempat lama bangunan yang dipindahkan. */
+    internal fun petakPuing(): List<Int> = buildList {
+        for (s in pihak) for (b in s.gedung) {
+            if (b.runtuh && !b.puingBersih && bangunanDi(b.x, b.y) == null && bangunanMusuhDi(b.x, b.y) == null) {
+                add(b.y * peta.lebar + b.x)
+            }
+        }
+        for ((x, y) in puingPindah()) add(y * peta.lebar + x)
+    }
+
+    /** Puing di petak (x, y) atau tepat di sebelahnya, yang paling dekat. */
+    fun puingDekat(x: Int, y: Int): Pair<Int, Int>? = petakPuing().map { it % peta.lebar to it / peta.lebar }
+        .filter { (px, py) -> abs(px - x) <= 1 && abs(py - y) <= 1 }
+        .minByOrNull { (px, py) -> abs(px - x) + abs(py - y) }
+
+    internal fun bersihkanPuing(p: Int) {
+        for (s in pihak) for (b in s.gedung) {
+            if (b.runtuh && b.y * peta.lebar + b.x == p) b.puingBersih = true
+            if (b.puingDi == p) b.puingDi = -1
+        }
+    }
+
+    /** Suruh semua warga terpilih memungut puing di petak [p]. */
+    private fun suruhPungut(p: Int): Int {
+        var berangkat = 0
+        for (w in saya.unit.filter { it.terpilih && !it.prajurit }) {
+            val t = tempatBerdiri(w, p % peta.lebar, p / peta.lebar, 0, 0) ?: continue
+            w.berhenti()
+            w.lamaKerja = 0f
+            w.bersihkan = p
+            tuju(w, t)
+            berangkat++
+        }
+        return berangkat
+    }
+
     /**
      * Suruh warga terpilih membersihkan tunggul atau bekas semak di (x, y). Tiap warga mendapat
      * satu petak; bila lebih dari seorang, yang lain mengerjakan yang di sekitarnya.
      * Mengembalikan jumlah yang berangkat.
      */
     fun suruhBersihkan(x: Int, y: Int): Int {
-        if (peta.tunasDi(x, y) == null) return 0
+        if (peta.tunasDi(x, y) == null) return puingDekat(x, y)?.let { (px, py) -> suruhPungut(py * peta.lebar + px) } ?: 0
         val sasaran = (-JARI_BERSIH..JARI_BERSIH).flatMap { dy -> (-JARI_BERSIH..JARI_BERSIH).map { dx -> dx to dy } }
             .filter { (dx, dy) -> peta.tunasDi(x + dx, y + dy) != null && !peta.adaBangunan(x + dx, y + dy) }
             .sortedBy { (dx, dy) -> hypot(dx.toFloat(), dy.toFloat()) }
@@ -1441,6 +1480,7 @@ class Permainan(
         for (u in kota.sumur) tulis((u.y * peta.lebar + u.x) * 10 + u.pihak, TANDA_SUMUR)
         for ((i, b) in saya.gedung.withIndex()) if (b.titikKumpul >= 0) tulis(b.titikKumpul, TANDA_KUMPUL - i)
         for ((i, b) in saya.gedung.withIndex()) if (b.puingDi >= 0 && !b.selesai) tulis(b.puingDi, TANDA_PUING - i)
+        for (s in pihak) for (b in s.gedung) if (b.runtuh && b.puingBersih) tulis(b.y * peta.lebar + b.x, TANDA_PUING_BERSIH)
         return data.toFloatArray()
     }
 
@@ -1526,6 +1566,7 @@ class Permainan(
         val pegawaiSimpanan = ArrayList<Int>()
         val tukangSimpanan = ArrayList<Int>()
         val sumurSimpanan = ArrayList<Sumur>()
+        val puingBersih = HashSet<Int>()
         while (i + 1 < data.size) {
             val p = angka()
             val v = baca()
@@ -1539,6 +1580,7 @@ class Permainan(
             }
             when (v) {
                 TANDA_JALAN -> jalanSimpanan.add(p)
+                TANDA_PUING_BERSIH -> puingBersih.add(p)
                 TANDA_PEGAWAI -> pegawaiSimpanan.add(p)
                 TANDA_TUKANG -> tukangSimpanan.add(p)
                 TANDA_SUMUR -> sumurSimpanan.add(Sumur((p / 10) % peta.lebar, (p / 10) / peta.lebar, p % 10))
@@ -1547,7 +1589,10 @@ class Permainan(
         }
         // Yang runtuh membuka petaknya dulu; yang masih berdiri (bisa di atas puing) menutupnya lagi.
         val semua = pihak.flatMap { it.gedung }
-        for (b in semua) if (b.runtuh) peta.lepas(b.x, b.y, b.setengahX, b.setengahY)
+        for (b in semua) if (b.runtuh) {
+            peta.lepas(b.x, b.y, b.setengahX, b.setengahY)
+            b.puingBersih = b.y * peta.lebar + b.x in puingBersih
+        }
         for (b in semua) if (!b.runtuh) tempati(b)
         pencari.hitungDaratan()
         waktu = lama
@@ -1587,6 +1632,7 @@ class Permainan(
         internal const val JARI_CARI = 8
         const val DETIK_BERSIH_TUNGGUL = 5f
         const val DETIK_BERSIH_SEMAK = 3f
+        const val DETIK_BERSIH_PUING = 8f
         internal const val JARI_BERSIH = 2
         internal const val JARAK_BANTU_GIRING = 14f
         /** Harga pasar per [PAKET_PASAR] sumber daya, dalam emas. */
@@ -1656,6 +1702,7 @@ class Permainan(
         internal const val TANDA_PEGAWAI = -2f
         internal const val TANDA_SUMUR = -3f
         internal const val TANDA_TUKANG = -4f
+        internal const val TANDA_PUING_BERSIH = -5f
         /** Titik kumpul barak: nilainya TANDA_KUMPUL dikurangi nomor bangunan pemain. */
         internal const val TANDA_KUMPUL = -1000f
         private const val TANDA_PUING = -100000f

@@ -2,10 +2,10 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: puing dan rapikan catatan (pemilik 2026-12-27 23:08)
+## Selesai, menunggu dicoba: puing dan rapikan catatan (pemilik 2026-12-27 23:08)
 `session_01HjhGdTpkzErcG5YYHCnT59`, bertahap, langsung ke `main`.
-- [ ] 1. Puing bisa dibersihkan warga (perintah) dan tukang (otomatis)
-- [ ] 2. Rapikan catatan basi dan tulis aturan jarak bangunan final
+- [x] 1. Puing bisa dibersihkan: warga lewat ketuk puing lalu "Bersihkan", tukang otomatis (hanya puing pihaknya, sesudah sumur baru, sebelum jalan). Uji `PuingTest`. Menunggu dicoba
+- [x] 2. Rapikan catatan basi; aturan jarak bangunan final ada di `AGENTS.md`
 - [ ] 3. Nanti (tunggu pemilik): nama gambar per bingkai, pecah `Permainan.kt`
 
 ## Selesai, menunggu dicoba: jarak bangunan, tempat menyapu, notifikasi (pemilik 2026-12-27 21:28)
@@ -70,17 +70,17 @@ Terakhir diperbarui: 2026-12-27
 - [x] 4. Penanda petak 3x3 lagi (hanya gambar). Rumah/lumbung boleh bersebelahan tanpa jarak pada satu sumbu dan berselang 1 petak pada sumbu lain (atapnya akan menimpa); pintu tetangga tetap bebas. Komputer masih menata longgar
 - [x] 5. Pindah = bangun ulang dengan 70% biaya, 2 warga langsung mengerjakan; puing lama tampak sampai berdiri (ikut tersimpan)
 
-## Sedang dikerjakan: perbaikan dan optimasi (pemilik 2026-12-27 11:08)
-Sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Berurutan, tiap tahap langsung digabung ke `main`.
+## Selesai: perbaikan dan optimasi (pemilik 2026-12-27 11:08)
+Sesi `session_01LWUWLYgSe3X1puSGNN3BBs`. Berurutan, tiap tahap langsung digabung ke `main`.
 - [x] 1. Bug rumah awal yang dipindahkan (cabang `perbaiki-pindah`)
 - [x] 2. APK diperkecil: sprite WebP lossless
 - [x] 3. Pecah berkas besar, rapikan catatan basi (PR #45). **Sesi 01Hj:** `Permainan.kt` kini sebagian di `PegawaiIstana.kt`, `MalamHari.kt`, `Pertempuran.kt`, `KandangTernak.kt`, `Pekerjaan.kt`; `TampilanWilayah.kt` di `GambarDunia.kt` dan `AksiTombol.kt` (fungsi ekstensi, isi tidak berubah). Ambil `main` terbaru dan pindahkan perubahanmu ke berkas tersebut
-- Menunggu: kelancaran gambar tiap bingkai
+- Kelancaran gambar tiap bingkai: diselesaikan sesi lain (PR #46)
 
 ## Temuan pemeriksaan 2026-12-27 (sesi 01LW, belum diperbaiki, menunggu pemilik)
 - [x] Bug: rumah awal yang dipindahkan masih tergambar di tempat lama, dan kembali ke tempat lama sesudah dimuat (dari PR #42)
 - [x] APK 62 MB: sprite PNG bisa jadi WebP lossless (contoh acak sekitar 37% lebih kecil)
-- [ ] Gambar tiap bingkai membuat banyak daftar baru (`insan.indexOf` sudah beres; sisanya lihat "kelancaran gambar" di atas)
+- [x] Gambar tiap bingkai membuat banyak daftar baru (beres di PR #46; sisa: nama sprite masih dirangkai tiap bingkai)
 - [x] Catatan basi di PERMINTAAN.md dan PROGRES.md
 
 ## Selesai dan digabung: pindah bangunan dan petak diperkecil (PR #42, build-164)
@@ -614,6 +614,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): puing bisa dibersihkan; catatan dirapikan. Pemilik sudah mencoba di HP: rumah berdempetan, seret blueprint, dan bermain sebagai Melayu oke. Tukang menimba sumur belum dilaporkan. Puing sendiri belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLX): `JARAK_GUNUNG` 2 jadi 1, dihitung dari penanda (rumah 1 x 3); petak `HUTAN` tanpa pohon bisa dibangun (semaknya dibersihkan di `tempati`); `Kota.bolehSapu`; kabar dan minimap di bawah `Hud.bawahPesan`. Uji inti 171 lulus; tata letak hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLX): obor tidak lagi diletakkan di atas gambar rumah, lumbung, atau barak (`Kota.tertimpaGambar`); bila semua letak tertimpa, bangunan itu tanpa obor. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLX): aturan `muat` build 183 dibatalkan (`bisaRapat` kembali). Sprite `fondasi_kecil_0..2` (1,8 x 1 petak) untuk bangunan `setengah == 0`. Penanda rumah 1 x 3 (`penandaY`). Uji inti 168 lulus; tampilan dicek lewat gambar tiruan di komputer; belum dicoba di HP.

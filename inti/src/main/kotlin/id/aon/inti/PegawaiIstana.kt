@@ -278,8 +278,9 @@ internal fun Permainan.tugasTukang(s: Pihak, w: Warga, istana: Bangunan, detik: 
     w.membangun = false
     w.menyapu = false
     val bersembunyi = saatObor || s.terancam > 0f
-    if (!bersembunyi && (buatSumur(s, w, detik) || buatJalan(s, w, detik) ||
+    if (!bersembunyi && (buatSumur(s, w, detik) || pungutPuingSendiri(w, detik) || buatJalan(s, w, detik) ||
             perbaikiSendiri(w, detik) || bersihkanSumur(w, detik))) return
+    w.bersihkan = -1
     // Sesekali mampir ke pasar, selebihnya menyapu alun-alun.
     if (!bersembunyi && w.lamaKerja == 0f && acakPintu.nextInt(8) == 0 && keLorong(w)) return
     if (!bersembunyi && sapuAlun(w, detik)) return
@@ -293,6 +294,41 @@ internal fun Permainan.tugasTukang(s: Pihak, w: Warga, istana: Bangunan, detik: 
         if (t != null && pergiKe(w, t)) return
     }
     if (bersembunyi) w.tidur = true
+}
+
+/** Tukang memungut puing bangunan pihaknya sendiri tanpa disuruh. false bila tidak ada. */
+internal fun Permainan.pungutPuingSendiri(w: Warga, detik: Float): Boolean {
+    val semua = petakPuing()
+    if (semua.isEmpty()) return false
+    // Hanya puing sendiri, supaya tukang tidak menyeberang ke wilayah lawan.
+    val milik = pihak[w.pihak].gedung.flatMap { b ->
+        listOfNotNull(if (b.runtuh) b.y * peta.lebar + b.x else null, b.puingDi.takeIf { it >= 0 })
+    }.toHashSet()
+    val urut = semua.filter { it in milik }
+        .sortedBy { hypot(it % peta.lebar + 0.5f - w.x, it / peta.lebar + 0.5f - w.y) }
+    for (p in urut) {
+        val x = p % peta.lebar
+        val y = p / peta.lebar
+        if (w.bersihkan != p) w.lamaKerja = 0f
+        if (bersebelahan(w, x, y, 0, 0) && !w.berjalan) {
+            w.bersihkan = p
+            w.membangun = true
+            w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
+            w.lamaKerja += detik
+            if (w.lamaKerja >= Permainan.DETIK_BERSIH_PUING) {
+                bersihkanPuing(p)
+                w.bersihkan = -1
+                w.lamaKerja = 0f
+            }
+            return true
+        }
+        for ((dx, dy) in listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)) {
+            if (!peta.bisaDilalui(x + dx, y + dy) || !pergiKe(w, (y + dy) * peta.lebar + x + dx)) continue
+            w.bersihkan = p
+            return true
+        }
+    }
+    return false
 }
 
 /** Membersihkan sumur kotor terdekat dari sisinya. false bila tidak ada yang perlu atau terjangkau. */

@@ -134,8 +134,9 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
     val tunggul = tunggulPilihan
     if (tunggul != null) {
         val (tx, ty) = tunggul
-        if (peta.tunasDi(tx, ty) != null) return listOf(
-            Aksi("Bersihkan", "tidak tumbuh lagi", true) {
+        val adaTunas = peta.tunasDi(tx, ty) != null
+        if (adaTunas || permainan.puingDekat(tx, ty) != null) return listOf(
+            Aksi("Bersihkan", if (adaTunas) "tidak tumbuh lagi" else "pungut puing", true) {
                 tunggulPilihan = null
                 val n = permainan.suruhBersihkan(tx, ty)
                 pesan = if (n > 0) "$n warga membersihkan" else "Tidak bisa dicapai"

@@ -584,11 +584,13 @@ class TampilanWilayah(
 
     internal fun pilihTunggul(x: Float, y: Float): Boolean {
         val (px, py) = petakDi(x, y)
-        val jenis = peta.tunasDi(px, py) ?: return false
-        if (peta.adaBangunan(px, py) || permainan.warga.none { it.terpilih && !it.prajurit }) return false
-        tunggulPilihan = px to py
+        if (permainan.warga.none { it.terpilih && !it.prajurit }) return false
+        val jenis = peta.tunasDi(px, py)?.takeIf { !peta.adaBangunan(px, py) }
+        val puing = if (jenis == null) permainan.puingDekat(px, py) ?: return false else null
+        tunggulPilihan = puing ?: (px to py)
         gedungPilihan = null
-        pesan = "${if (jenis == Sumber.KAYU) "Tunggul pohon" else "Bekas semak"}: bersihkan atau biarkan?"
+        val nama = if (jenis == null) "Puing" else if (jenis == Sumber.KAYU) "Tunggul pohon" else "Bekas semak"
+        pesan = "$nama: bersihkan atau biarkan?"
         return true
     }
 

@@ -23,6 +23,7 @@ import id.aon.inti.Permainan.Companion.JARI_BANTU
 internal fun Permainan.bersihkanOleh(w: Warga, detik: Float) {
     val x = w.bersihkan % peta.lebar
     val y = w.bersihkan / peta.lebar
+    if (w.bersihkan in petakPuing()) return pungutPuing(w, x, y, detik)
     val jenis = peta.tunasDi(x, y)
     // Sudah dibersihkan orang lain, tumbuh lagi, atau tidak terjangkau.
     if (jenis == null || !bersebelahan(w, x, y, 0, 0)) {
@@ -39,6 +40,26 @@ internal fun Permainan.bersihkanOleh(w: Warga, detik: Float) {
     if (w.lamaKerja >= if (kayu) DETIK_BERSIH_TUNGGUL else DETIK_BERSIH_SEMAK) {
         peta.bersihkan(w.bersihkan)
         w.bersihkan = -1
+        w.alasanDiam = AlasanDiam.SELESAI_BERSIH
+        w.bekerja = false
+    }
+}
+
+private fun Permainan.pungutPuing(w: Warga, x: Int, y: Int, detik: Float) {
+    if (!bersebelahan(w, x, y, 0, 0)) {
+        w.bersihkan = -1
+        w.bekerja = false
+        return
+    }
+    w.bekerja = true
+    w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
+    val tadi = w.lamaKerja
+    w.lamaKerja += detik * pihak[w.pihak].lajuKerja
+    ketukan(w, tadi, DETIK_PER_SATUAN, Bunyi.BANGUN)
+    if (w.lamaKerja >= Permainan.DETIK_BERSIH_PUING) {
+        bersihkanPuing(w.bersihkan)
+        w.bersihkan = -1
+        w.lamaKerja = 0f
         w.alasanDiam = AlasanDiam.SELESAI_BERSIH
         w.bekerja = false
     }
