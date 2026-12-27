@@ -79,6 +79,26 @@ class RoomTest {
         assertEquals(0, o.belumDibaca(9))
     }
 
+    @Test fun yangDatangSelagiTerputusDiberitahukan() {
+        val o = Obrolan()
+        // Baru masuk room: semuanya ucapan lama.
+        assertEquals(emptyList<Ucapan>(), o.ganti(listOf(ucapan(1, 0), ucapan(2, 5))))
+        o.tambah(ucapan(3, 5))
+        // Kabar room (nomor 4) tidak ikut, begitu juga yang sudah pernah datang.
+        assertEquals(listOf(5, 6), o.ganti(listOf(ucapan(2, 5), ucapan(3, 5), ucapan(4, 0), ucapan(5, 7), ucapan(6, 5))).map { it.no })
+        assertEquals(emptyList<Ucapan>(), o.ganti(o.isi.toList()))
+        o.kosongkan()
+        assertEquals(emptyList<Ucapan>(), o.ganti(listOf(ucapan(8, 5))))
+    }
+
+    @Test fun ucapanPanjangTampilLebihLama() {
+        assertTrue(Obrolan.lamaTampil("Siap!") >= 8000L)
+        // Yang terpanjang masih sempat dibaca, sekitar 15 huruf tiap detik, tetapi tidak menutup layar terus.
+        val terpanjang = Obrolan.lamaTampil("a".repeat(Obrolan.PANJANG))
+        assertTrue(terpanjang >= Obrolan.PANJANG * 1000L / 15)
+        assertTrue(terpanjang <= 20000L)
+    }
+
     @Test fun ucapanDanRiwayatTerbaca() {
         val u = Pesan.baca("""{"t":"obrolan","no":3,"dari":2,"nama":"Bima","penonton":true,"kerajaan":"","isi":"halo \"teman\""}""") as Pesan.Obrolan
         assertEquals(Ucapan(3, 2, "Bima", true, "", "halo \"teman\""), u.ucapan)

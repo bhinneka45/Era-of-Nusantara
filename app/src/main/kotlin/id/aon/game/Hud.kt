@@ -31,6 +31,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
     val tombolMenu = RectF()
     /** Tombol obrolan, hanya saat bermain bersama. */
     val tombolObrolan = RectF()
+    /** Tempat ucapan yang sedang melayang; kosong bila tidak ada. */
+    val kotakUcapan = RectF()
     /** Tombol kecepatan: 0 = jeda (||), 1 = normal (1x), 2 = 2x, 3 = 3x. */
     val tombolKecepatan = List(4) { RectF() }
     private val bar = RectF()
@@ -157,29 +159,68 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         if (belumDibaca > 0) tulis(c, if (belumDibaca > 9) "9+" else "$belumDibaca", r.right - 11 * dp, r.centerY() + 5 * dp, 13f, Gaya.TEKS, lebar = 18 * dp, tebal = true)
     }
 
-    /** Ucapan yang baru datang, di kiri mulai dari [atas]; [warna] = kerajaan pengirimnya. */
-    fun gambarUcapan(c: Canvas, atas: Float, lebarMaks: Float, isi: List<Pair<String, Int>>) {
-        var y = atas
-        for ((tulisan, warna) in isi) {
-            lukis.tulisan.textSize = 12 * dp
-            val ruang = lebarMaks - 28 * dp
-            var baris = listOf(tulisan)
-            if (lukis.tulisan.measureText(tulisan) > ruang) {
-                val muat = lukis.tulisan.breakText(tulisan, true, ruang, null)
-                val potong = tulisan.lastIndexOf(' ', muat).takeIf { it > muat / 2 } ?: muat
-                val sisa = tulisan.substring(potong).trim()
-                val muatSisa = lukis.tulisan.breakText(sisa, true, ruang, null)
-                baris = listOf(tulisan.take(potong), if (muatSisa < sisa.length) sisa.take(maxOf(0, muatSisa - 1)) + "…" else sisa)
-            }
-            val lebar = baris.maxOf { lukis.tulisan.measureText(it) } + 28 * dp
-            pil.set(6 * dp, y, 6 * dp + lebar, y + (8 + 16 * baris.size) * dp)
-            lukis.cat.color = Color.argb(205, 20, 14, 10)
-            c.drawRoundRect(pil, 10 * dp, 10 * dp, lukis.cat)
-            lukis.cat.color = warna
-            c.drawCircle(pil.left + 11 * dp, pil.top + 12 * dp, 4 * dp, lukis.cat)
-            for ((i, b) in baris.withIndex()) tulis(c, b, pil.left + 20 * dp, pil.top + (16.5f + 16 * i) * dp, 12f, Gaya.TEKS, Paint.Align.LEFT)
-            y = pil.bottom + 4 * dp
+    /** Satu ucapan yang melayang; [warna] = kerajaan pengirimnya, [tampak] 0..1 selagi masuk dan keluar dari tepi kiri. */
+    class Melayang(val nama: String, val isi: String, val warna: Int, val tampak: Float)
+
+    /**
+     * Ucapan yang baru datang di kiri, yang terbaru paling bawah: mulai dari [batas] ke bawah, atau
+     * berakhir di sana bila [dariBawah]. Isinya utuh supaya obrolannya tidak perlu dibuka; bila melewati
+     * [tinggiMaks], yang lama tidak ditampilkan.
+     */
+    fun gambarUcapan(c: Canvas, batas: Float, dariBawah: Boolean, lebarMaks: Float, tinggiMaks: Float, isi: List<Melayang>) {
+        kotakUcapan.setEmpty()
+        val t = lukis.tulisan
+        val baris = 19 * dp
+        val pinggir = 14 * dp
+        val dalam = lebarMaks - 34 * dp
+        val muat = maxOf(1, ((tinggiMaks - pinggir) / baris).toInt())
+        var sisa = tinggiMaks
+        val tampil = ArrayList<Triple<Melayang, Float, List<String>>>()
+        for (u in isi.asReversed()) {
+            t.textSize = UKURAN_UCAPAN * dp
+            t.isFakeBoldText = true
+            val lebarNama = minOf(t.measureText(u.nama + ": "), dalam)
+            t.isFakeBoldText = false
+            val potongan = bungkus(u.isi, dalam - lebarNama, dalam, muat)
+            val tinggi = pinggir + baris * potongan.size + 5 * dp
+            if (tinggi > sisa && tampil.isNotEmpty()) break
+            sisa -= tinggi
+            tampil.add(0, Triple(u, lebarNama, potongan))
         }
+        var y = if (dariBawah) batas - (tinggiMaks - sisa) else batas
+        for ((u, lebarNama, potongan) in tampil) {
+            t.textSize = UKURAN_UCAPAN * dp
+            val lebar = potongan.withIndex().maxOf { (i, b) -> t.measureText(b) + if (i == 0) lebarNama else 0f } + 34 * dp
+            val x = 6 * dp - (1f - u.tampak) * (lebar + 6 * dp)
+            pil.set(x, y, x + lebar, y + pinggir + baris * potongan.size)
+            Gaya.panel(c, lukis.cat, pil, 10 * dp, 1.5f * dp, LATAR_UCAPAN, Gaya.EMAS)
+            lukis.cat.color = u.warna
+            c.drawCircle(pil.left + 13 * dp, pil.top + 16.5f * dp, 5 * dp, lukis.cat)
+            val kiri = pil.left + 24 * dp
+            tulis(c, "${u.nama}: ", kiri, pil.top + 22 * dp, UKURAN_UCAPAN, Gaya.EMAS, Paint.Align.LEFT, lebarNama, true)
+            for ((i, b) in potongan.withIndex()) {
+                tulis(c, b, if (i == 0) kiri + lebarNama else kiri, pil.top + 22 * dp + i * baris, UKURAN_UCAPAN, Gaya.TEKS, Paint.Align.LEFT)
+            }
+            if (kotakUcapan.isEmpty) kotakUcapan.set(pil) else kotakUcapan.union(pil)
+            y = pil.bottom + 5 * dp
+        }
+    }
+
+    /** Potong [isi] di spasi, baris pertama selebar [awal] dan berikutnya [ruang]; lebih dari [maks] baris diakhiri titik-titik. */
+    private fun bungkus(isi: String, awal: Float, ruang: Float, maks: Int): List<String> {
+        val baris = ArrayList<String>()
+        var sisa = isi.trim()
+        while (true) {
+            val muat = lukis.tulisan.breakText(sisa, true, if (baris.isEmpty()) awal else ruang, null)
+            if (muat >= sisa.length) break
+            if (baris.size == maks - 1) return baris + (sisa.take(maxOf(0, muat - 1)).trimEnd() + "…")
+            val spasi = sisa.lastIndexOf(' ', muat)
+            // Kata pertama yang tidak muat di samping nama pindah ke baris berikutnya.
+            val potong = if (spasi > 0) spasi else if (baris.isEmpty()) 0 else maxOf(1, muat)
+            baris.add(sisa.take(potong))
+            sisa = sisa.substring(potong).trimStart()
+        }
+        return baris + sisa
     }
 
     private fun gambarLama(c: Canvas, lama: String, atas: Float, tinggi: Float) {
@@ -241,8 +282,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         // Tombol bergambar boleh sedikit mengecil supaya tetap sebaris di layar lebar.
         val sisa = muat(lebar - lebarPilihan - 36 * dp, aksi.size)
         val sebaris = aksi.isEmpty() || sisa >= (if (bergambar) penuh * 0.8f else penuh)
-        // Di layar sempit tombol bergambar yang banyak dibagi dua deret supaya tetap mudah diketuk.
-        val deret = if (!sebaris && bergambar && muat(lebar - 12 * dp, aksi.size) < penuh * 0.8f) 2 else 1
+        // Di layar sempit tombol yang banyak dibagi dua deret supaya tetap mudah diketuk.
+        val deret = if (!sebaris && muat(lebar - 12 * dp, aksi.size) < (if (bergambar) penuh * 0.8f else 84 * dp)) 2 else 1
         val kolom = (aksi.size + deret - 1) / deret
         val la = if (sebaris) sisa else muat(lebar - 12 * dp, kolom)
         val ta = if (bergambar) la + (if (berbiaya) 24 else 12) * dp else 46 * dp
@@ -281,11 +322,12 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         t.isFakeBoldText = false
     }
 
-    /** Biaya berupa ikon kecil dan angka, berpusat di (x, y). */
-    fun gambarBiaya(c: Canvas, biaya: List<Pair<Sumber, Int>>, x: Float, y: Float, lebar: Float, warna: Int) {
+    /** Biaya berupa ikon kecil dan angka, berpusat di (x, y); [untung] = yang didapat, ditandai tambah. */
+    fun gambarBiaya(c: Canvas, biaya: List<Pair<Sumber, Int>>, x: Float, y: Float, lebar: Float, warna: Int, untung: Boolean = false) {
+        fun angka(n: Int) = if (untung) "+$n" else "$n"
         val t = lukis.tulisan
         t.textSize = 9.5f * dp
-        val ruas = biaya.map { 11 * dp + t.measureText(it.second.toString()) }
+        val ruas = biaya.map { 11 * dp + t.measureText(angka(it.second)) }
         val jumlah = ruas.sum() + (biaya.size - 1) * 5 * dp
         val skala = minOf(1f, lebar / jumlah)
         c.save()
@@ -297,7 +339,7 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
             c.scale(0.6f, 0.6f)
             ikon(c, b.first.ordinal, 0f, 0f)
             c.restore()
-            tulis(c, b.second.toString(), kiri + 11 * dp, y + 3.4f * dp, 9.5f, warna, Paint.Align.LEFT)
+            tulis(c, angka(b.second), kiri + 11 * dp, y + 3.4f * dp, 9.5f, warna, Paint.Align.LEFT)
             kiri += ruas[i] + 5 * dp
         }
         c.restore()
@@ -356,5 +398,11 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         bidang(c, Gaya.TEKS, x + 6 * u, y - 6 * u, x + 5 * u, y - 2 * u, x - u, y + 4 * u, x - 4 * u, y + u, x + 2 * u, y - 5 * u)
         bidang(c, Gaya.EMAS, x - 6 * u, y - u, x + u, y + 6 * u, x - u, y + 6 * u, x - 6 * u, y + u)
         bidang(c, Gaya.EMAS, x - 3 * u, y + 2 * u, x - u, y + 4 * u, x - 5 * u, y + 7 * u, x - 6 * u, y + 6 * u)
+    }
+
+    private companion object {
+        /** Lebih besar dan lebih pekat daripada pesan permainan, supaya terbaca sekilas di tengah pertempuran. */
+        const val UKURAN_UCAPAN = 15f
+        val LATAR_UCAPAN = Color.argb(240, 44, 30, 20)
     }
 }

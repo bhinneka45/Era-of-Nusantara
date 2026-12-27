@@ -71,6 +71,40 @@ class KhasTest {
         assertEquals(khas.size, khas.map { it.nama }.toSet().size)
     }
 
+    /** Dari barak, candi, dermaga, dan istana, di kerajaan mana pun dan zaman mana pun. */
+    @Test fun semuaUnitBaruDarahnyaPenuh() {
+        for (z in Zaman.values()) {
+            val p = Permainan(Nusantara.buat(), Susunan(Nusantara.KERAJAAN.map { Peserta(it.kode, Kendali.PENJAGA) }, 0))
+            val terlatih = HashSet<JenisUnit>()
+            for (s in p.pihak) {
+                s.zaman = z
+                s.unit.clear()
+                for (tempat in listOf(JenisBangunan.CANDI, JenisBangunan.BARAK, JenisBangunan.DERMAGA)) {
+                    val b = when (tempat) {
+                        JenisBangunan.CANDI -> s.candi
+                        JenisBangunan.DERMAGA -> p.letakDermaga(s.nomor)!!.let { (x, y) -> Bangunan(tempat, x, y, s.nomor).also { p.dirikan(it) } }
+                        else -> Bangunan(tempat, s.candi.x + 8, s.candi.y, s.nomor).also { p.dirikan(it) }
+                    }
+                    b.daftarLatih.addAll(p.latihan(b).filter { it.zaman <= z })
+                }
+            }
+            val sudah = HashSet<Int>()
+            var n = 0
+            while (p.pihak.any { s -> s.gedung.any { it.antrean > 0 } } && n++ < 4000) {
+                p.perbarui(0.1f)
+                for (s in p.pihak) for (w in s.unit) if (sudah.add(w.id)) {
+                    assertEquals(w.nyawaPenuh, w.nyawa, "${w.jenis} ${s.kerajaan.kode} di zaman ${z.nama}")
+                    assertEquals(z.ordinal, w.tingkat)
+                    terlatih += w.jenis
+                }
+            }
+            assertEquals(Latihan.values().filter { it.zaman <= z }.map { it.unit }.toSet(), terlatih, "belum terlatih semua di zaman ${z.nama}")
+            for (s in p.pihak) p.dirikan(Bangunan(JenisBangunan.ISTANA, s.candi.x, s.candi.y + 8, s.nomor))
+            p.lengkapiPegawai()
+            for (s in p.pihak) for (w in s.unit) if (sudah.add(w.id)) assertEquals(w.nyawaPenuh, w.nyawa, "pegawai ${s.kerajaan.kode} di zaman ${z.nama}")
+        }
+    }
+
     @Test fun hanyaPemiliknyaYangBisaMelatih() {
         for (j in khas) {
             val p = arena(j)
@@ -328,11 +362,13 @@ class KhasTest {
 
     @Test fun komputerMelatihSatuanKhasnya() {
         val p = Permainan(Nusantara.buat(), Susunan(DaftarKerajaan.semua.map { Peserta(it.kode, Kendali.KOMPUTER, Kesulitan.SULIT) }, -1))
-        for (s in p.pihak) { s.zaman = Zaman.KEDATUAN; s.stok.fill(1500) }
+        for (s in p.pihak) s.zaman = Zaman.KEDATUAN
         val belum = p.pihak.toMutableList()
         while (belum.isNotEmpty() && p.waktu < 900f) {
+            // Yang diuji pilihannya, bukan nasibnya dalam perang: bahannya selalu cukup.
+            for (s in belum) for (i in s.stok.indices) s.stok[i] = maxOf(s.stok[i], 1500)
             p.perbarui(0.1f)
-            belum.removeAll { s -> s.kalah || s.unit.any { it.jenis == s.satuanKhas } }
+            belum.removeAll { s -> s.unit.any { it.jenis == s.satuanKhas } }
         }
         assertTrue(belum.isEmpty(), belum.joinToString { it.kerajaan.nama })
     }

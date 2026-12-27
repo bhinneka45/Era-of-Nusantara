@@ -33,9 +33,9 @@ internal class TanahKota(private val pihak: List<Pihak>) {
         return dx * dx + dy * dy <= jari * jari
     }
 
-    private fun petakMilik(s: Pihak, x: Int, y: Int, lebih: Float) =
+    private fun petakMilik(s: Pihak, x: Int, y: Int, lebih: Float, kecuali: Bangunan? = null) =
         dekat(s.candi, x, y, Permainan.JARI_KAWASAN + lebih) ||
-            s.gedung.any { meluaskan(it) && dekat(it, x, y, Permainan.JARI_LUAS + lebih) } && !petakLain(s, x, y)
+            s.gedung.any { it !== kecuali && meluaskan(it) && dekat(it, x, y, Permainan.JARI_LUAS + lebih) } && !petakLain(s, x, y)
 
     /** Petak (x, y) termasuk tanah kerajaan selain [s] yang belum kalah. */
     private fun petakLain(s: Pihak, x: Int, y: Int) = pihak.any { o ->
@@ -49,16 +49,19 @@ internal class TanahKota(private val pihak: List<Pihak>) {
         return true
     }
 
-    /** Seluruh tapak [jenis] di (x, y) berada di tanah [s]. Yang [JenisBangunan.longgar] boleh sedikit di luarnya. */
-    fun muat(s: Pihak, jenis: JenisBangunan, x: Int, y: Int): Boolean {
+    /**
+     * Seluruh tapak [jenis] di (x, y) berada di tanah [s]. Yang [JenisBangunan.longgar] boleh sedikit di luarnya.
+     * Tanah di sekitar bangunan [kecuali], yang hendak dipindahkan, tidak dihitung.
+     */
+    fun muat(s: Pihak, jenis: JenisBangunan, x: Int, y: Int, kecuali: Bangunan? = null): Boolean {
         if (s.gedung.isEmpty()) return false
         val lebih = lebih(jenis)
-        return tapak(jenis, x, y) { tx, ty -> petakMilik(s, tx, ty, lebih) }
+        return tapak(jenis, x, y) { tx, ty -> petakMilik(s, tx, ty, lebih, kecuali) }
     }
 
     /** null bila [muat]; selain itu alasannya untuk pemain. */
-    fun alasan(s: Pihak, jenis: JenisBangunan, x: Int, y: Int): String? = when {
-        muat(s, jenis, x, y) -> null
+    fun alasan(s: Pihak, jenis: JenisBangunan, x: Int, y: Int, kecuali: Bangunan? = null): String? = when {
+        muat(s, jenis, x, y, kecuali) -> null
         !tapak(jenis, x, y) { tx, ty -> !petakLain(s, tx, ty) } -> TANAH_LAIN
         else -> TERLALU_JAUH
     }
@@ -85,7 +88,7 @@ internal class TanahKota(private val pihak: List<Pihak>) {
         var h = 17
         for (s in pihak) {
             h = h * 31 + if (s.kalah) 1 else 0
-            for (b in s.gedung) if (meluaskan(b)) h = h * 31 + b.id
+            for (b in s.gedung) if (meluaskan(b)) h = (h * 31 + b.id) * 31 + b.y * 1024 + b.x
         }
         return h
     }

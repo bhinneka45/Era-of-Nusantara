@@ -120,10 +120,19 @@ object Panduan {
             ),
             Butir(
                 "Membangun",
-                "Pilih warga, lalu ketuk gambar bangunan di bawah layar. Ketuk tanah untuk memindah letaknya, lalu tekan Letakkan.",
+                "Pilih warga, lalu ketuk gambar bangunan di bawah layar. Seret rancangannya atau ketuk tanah untuk memindah letaknya, lalu tekan Letakkan.",
+                "Kotak hijau di sekelilingnya boleh menjadi tengah bangunan, yang merah tidak.",
                 "Gambar yang pudar berarti bahannya belum cukup atau zamannya belum tiba. Ketuk saja untuk membaca syaratnya.",
                 "Makin banyak warga yang membangun, makin cepat jadinya.",
                 contoh = Contoh.Gedung(JenisBangunan.RUMAH),
+            ),
+            Butir(
+                "Mengatur bangunan yang sudah berdiri",
+                "Ketuk bangunannya tanpa memilih orang. Tombolnya muncul di bawah layar.",
+                "Kirim warga menyuruh seorang yang menganggur ke sana untuk membangun, memperbaiki, atau menggarap ladangnya. Alihkan warga mengambil yang sedang bekerja di tempat lain.",
+                "Pindah membangun ulang bangunan itu di tempat lain, 30% lebih murah daripada mendirikannya. Selagi dibangun ulang, manfaatnya berhenti dulu.",
+                "Bongkar mengembalikan separuh bahannya, atau kurang bila bangunannya rusak.",
+                contoh = Contoh.Gedung(JenisBangunan.LUMBUNG),
             ),
             Butir(
                 "Melatih orang",
@@ -204,7 +213,7 @@ object Panduan {
             Butir(
                 "Habis dan tumbuh lagi",
                 "Pohon dan semak tumbuh lagi sesudah sekitar ${menit(Sumber.KAYU.tumbuh)} menit. Emas dan batu tidak tumbuh lagi, tetapi isi gunung sangat banyak.",
-                "Tunggul pohon bisa dibersihkan supaya ada tempat membangun: pilih warga, ketuk tunggulnya, lalu Bersihkan.",
+                "Tunggul pohon dan puing bangunan bisa dibersihkan: pilih warga, ketuk tunggul atau puingnya, lalu Bersihkan.",
             ),
             Butir(
                 "Ladang dan kandang",
@@ -213,7 +222,15 @@ object Panduan {
                 contoh = Contoh.Gedung(JenisBangunan.SAWAH),
             ),
             Butir(
+                "Jual beli di pasar",
+                "Ketuk pasarmu untuk menukar kayu, makanan, atau batu dengan emas, tiap ${Dagang.PAKET} satuan. Berguna bila satu bahan berlebih dan yang lain kurang.",
+                "Harga wajarnya ${Dagang.JUAL} emas saat menjual dan ${Dagang.BELI} emas saat membeli. Harga turun bila sering kamu jual, naik bila sering kamu beli, dan mendekati wajar lagi tiap hari.",
+                "Pasar tutup di malam hari.",
+                contoh = Contoh.Gedung(JenisBangunan.PASAR),
+            ),
+            Butir(
                 "Warga menganggur",
+                "Bila seorang warga berhenti bekerja, sebabnya muncul sebagai pesan singkat, misalnya karena sumbernya habis.",
                 "Warga yang diam sekitar ${menit(Permainan.DETIK_DIAM)} menit di siang hari akan membantu sendiri: membangun, atau mengumpulkan yang terdekat.",
             ),
         ),
@@ -371,9 +388,15 @@ object Panduan {
                 "Perempuan dan anak-anak menghidupkan kota. Mereka tidak bisa diperintah dan tidak memakan tempat.",
             ),
             Butir(
+                "Alun-alun",
+                "Lapangan di dekat candi. Warga yang baru dilatih menunggu di sana, kecuali kamu mengatur tempatnya dengan tombol Kumpul.",
+                "Lantai dan hiasannya berganti tiap naik zaman, menurut adat kerajaannya. Alun-alun tidak bisa ditempati bangunan.",
+            ),
+            Butir(
                 "Istana dan pegawainya",
                 "Istana mempercepat kerja dan menambah tempat tinggal. Pegawainya datang sendiri tanpa biaya: menarik pajak emas, menyalakan obor, berpatroli, dan memperbaiki bangunan.",
-                "Pegawai tukang membuat jalan, jembatan, dan sumur. Orang berjalan lebih cepat di jalan, dan lebih pelan saat berenang di sungai.",
+                "Pegawai tukang membuat jalan, jembatan, dan sumur, juga di jalur yang sering dilewati orang. Bila senggang ia memungut puing, menguras sumur yang kotor, dan menyapu alun-alun.",
+                "Orang berjalan lebih cepat di jalan, dan lebih pelan saat berenang di sungai.",
                 contoh = Contoh.Gedung(JenisBangunan.ISTANA),
             ),
         ),
@@ -481,8 +504,8 @@ object Panduan {
             ),
             Butir(
                 "Obrolan",
-                "Ketuk baris obrolan di room, atau tombol balon percakapan di kiri atas saat bermain. Permainan tetap berjalan selama kamu menulis.",
-                "Kalimat siap pakai di atas tempat menulis cukup diketuk sekali. Pesan yang baru datang tampil sebentar di kiri atas.",
+                "Ketuk baris obrolan di room, atau tombol balon percakapan di kiri atas saat bermain. Permainan tetap berjalan selama kamu menulis, dan kalimat siap pakai cukup diketuk sekali.",
+                "Pesan yang datang selama bermain tampil utuh di kiri atas untuk beberapa saat, jadi obrolannya tidak perlu dibuka. Ketuk pesannya untuk membalas.",
                 "Semua orang di room membacanya, termasuk lawan dan penonton. Jangan menulis kata sandi atau data pribadi.",
             ),
             Butir(
@@ -542,6 +565,7 @@ object Panduan {
                 Zaman.values().joinToString(", ") { it.nama },
                 "Nama tiga zaman di game ini, dari permukiman kecil, pusat kekuasaan seorang datu, sampai kerajaan besar.",
             ),
+            Butir("Alun-alun", "Lapangan di depan pusat kota, tempat orang berkumpul."),
             Butir("Kentongan", "Alat bunyi dari kayu atau bambu yang dipukul sebagai tanda bahaya."),
             Butir("Hulubalang dan Senapati", "Pangkat pasukan yang sudah banyak mengalahkan lawan."),
             Butir("Jung", "Kapal layar besar buatan Nusantara bertiang lebih dari satu, dipakai berdagang dan mengangkut pasukan."),

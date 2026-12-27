@@ -31,7 +31,7 @@ class Perintah(val jenis: Jenis, val unit: List<Int> = emptyList(), vararg val a
         KOSONGKAN_MENARA("km", 1, false),
         /** id ruas pagar */
         GERBANG("gb", 1, false),
-        /** id bangunan pertahanan */
+        /** id bangunan */
         BONGKAR("bk", 1, false),
         /** id kandang */
         PINTU("pt", 1, false),
@@ -48,6 +48,13 @@ class Perintah(val jenis: Jenis, val unit: List<Int> = emptyList(), vararg val a
         NAIK_KAPAL("nk", 1),
         /** kapal-kapal yang menurunkan penumpangnya di pantai terdekat */
         TURUN_KAPAL("tr", 0),
+        /** id bangunan, x, y */
+        PINDAH("ph", 3, false),
+        /** id bangunan, 1 = warga yang menganggur, 0 = yang sudah bertugas */
+        TEMPATKAN("tp", 2, false),
+        /** jenis sumber daya, satu paket */
+        JUAL("jl", 1, false),
+        BELI("bl", 1, false),
     }
 
     fun tulis() = "${jenis.kode};${unit.joinToString(",")};${angka.joinToString(",")}"

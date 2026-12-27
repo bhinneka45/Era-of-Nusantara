@@ -34,6 +34,13 @@ class KomputerTest {
         val s = p.pihak[MUSUH]
         while (p.waktu < 900f && p.hasil == null) p.perbarui(0.1f)
         assertTrue(s.stok[Sumber.KAYU.ordinal] < 700, "kayu menumpuk ${s.stok.toList()}")
+        // Makanan belum tentu kurang sepanjang permainan di atas, jadi keadaannya dibuat di sini.
+        var langkah = 0
+        while (langkah++ < 1500 && s.gedung.none { it.jenis == JenisBangunan.SAWAH }) {
+            s.stok[Sumber.KAYU.ordinal] = 600
+            s.stok[Sumber.MAKANAN.ordinal] = 0
+            p.perbarui(0.1f)
+        }
         assertTrue(s.gedung.any { it.jenis == JenisBangunan.SAWAH }, "kelebihan kayu tidak dijadikan sawah")
         assertTrue(s.unit.any { it.prajurit })
     }

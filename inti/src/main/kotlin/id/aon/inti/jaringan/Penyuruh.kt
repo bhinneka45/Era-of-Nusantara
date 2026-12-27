@@ -6,7 +6,14 @@ import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
 import id.aon.inti.Latihan
 import id.aon.inti.Permainan
+import id.aon.inti.Sumber
 import id.aon.inti.Warga
+import id.aon.inti.alasanTidakBisaBeli
+import id.aon.inti.alasanTidakBisaJual
+import id.aon.inti.alasanTidakBisaPindah
+import id.aon.inti.butuhPekerja
+import id.aon.inti.calonPekerja
+import id.aon.inti.puingDekat
 
 /**
  * Semua yang bisa disuruh pemain dari layar, untuk unit yang sedang dipilihnya. Saat bermain
@@ -41,7 +48,8 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
         p.peta.sumberDi(x, y) == null -> 0
         else -> suruh(Perintah.Jenis.KUMPULKAN, wargaTerpilih, x, y)
     }
-    fun bersihkan(x: Int, y: Int) = if (p.peta.tunasDi(x, y) == null) 0 else suruh(Perintah.Jenis.BERSIHKAN, wargaTerpilih, x, y)
+    /** Tunggul, bekas semak, atau puing. */
+    fun bersihkan(x: Int, y: Int) = if (p.peta.tunasDi(x, y) == null && p.puingDekat(x, y) == null) 0 else suruh(Perintah.Jenis.BERSIHKAN, wargaTerpilih, x, y)
     fun garap(b: Bangunan) =
         if (!milikku(b) || !b.selesai || b.jenis.panen <= 0f) 0 else suruh(Perintah.Jenis.GARAP, wargaTerpilih, b.id)
 
@@ -75,7 +83,15 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
 
     fun kosongkanMenara(b: Bangunan) = milikku(b) && suruh(Perintah.Jenis.KOSONGKAN_MENARA, b.id)
     fun gerbang(b: Bangunan) = p.alasanTidakBisaGerbang(b) == null && suruh(Perintah.Jenis.GERBANG, b.id)
-    fun bongkar(b: Bangunan) = milikku(b) && b.jenis.pertahanan && suruh(Perintah.Jenis.BONGKAR, b.id)
+    fun bongkar(b: Bangunan) = milikku(b) && b.jenis != JenisBangunan.CANDI && suruh(Perintah.Jenis.BONGKAR, b.id)
+    /** Alasannya bila tidak bisa: [alasanTidakBisaPindah], atau letaknya tidak sah. */
+    fun pindah(b: Bangunan, x: Int, y: Int) = milikku(b) && p.alasanTidakBisaPindah(b) == null &&
+        p.bisaBangun(b.jenis, x, y, kecuali = b) && suruh(Perintah.Jenis.PINDAH, b.id, x, y)
+    /** Kirim satu warga lagi ke [b]: yang menganggur, atau yang sudah bertugas di tempat lain. */
+    fun tempatkan(b: Bangunan, menganggur: Boolean) = milikku(b) && p.butuhPekerja(b) &&
+        p.calonPekerja(b, menganggur).isNotEmpty() && suruh(Perintah.Jenis.TEMPATKAN, b.id, if (menganggur) 1 else 0)
+    fun jual(jenis: Sumber) = p.alasanTidakBisaJual(jenis) == null && suruh(Perintah.Jenis.JUAL, jenis.ordinal)
+    fun beli(jenis: Sumber) = p.alasanTidakBisaBeli(jenis) == null && suruh(Perintah.Jenis.BELI, jenis.ordinal)
     fun pintu(b: Bangunan) = milikku(b) && b.kawanan != null && suruh(Perintah.Jenis.PINTU, b.id)
     fun latih(b: Bangunan, l: Latihan) =
         milikku(b) && p.alasanTidakBisaLatih(b, l) == null && suruh(Perintah.Jenis.LATIH, b.id, l.ordinal)

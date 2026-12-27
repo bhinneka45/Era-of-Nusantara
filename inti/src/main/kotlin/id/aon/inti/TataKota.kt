@@ -22,6 +22,23 @@ internal object TataKota {
         )
     }
 
+    /**
+     * Alun-alun 4 x 5 di depan pintu pusat kota (sisi +x), berselang dua petak untuk jalan ke pintunya dan ke
+     * rumah di sampingnya. Bila di sana ada laut atau sungai, letaknya di sisi +y.
+     */
+    fun alun(petak: Array<Medan>, lebar: Int, k: Kerajaan): Alun? {
+        val x = k.x.toInt()
+        val y = k.y.toInt()
+        val a = listOf(x + 4 to y - 3, x - 1 to y + 2).map { (ax, ay) -> Alun(ax, ay, 4, 5, k.kode) }.firstOrNull { a ->
+            petakAlun(a, lebar).all { petak[it] != Medan.LAUT && petak[it] != Medan.SUNGAI }
+        } ?: return null
+        for (i in petakAlun(a, lebar)) petak[i] = Medan.DATARAN
+        return a
+    }
+
+    private fun petakAlun(a: Alun, lebar: Int) =
+        (a.y until a.y + a.tinggi).flatMap { ty -> (a.x until a.x + a.lebar).map { tx -> ty * lebar + tx } }
+
     /** Tanah lapang sejauh [jari] petak di sekitar ibu kota; laut dan sungai tetap. */
     fun lapangkan(petak: Array<Medan>, lebar: Int, k: Kerajaan, jari: Int) {
         for (dy in -jari..jari) for (dx in -jari..jari) {

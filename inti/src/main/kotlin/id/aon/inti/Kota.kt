@@ -7,18 +7,30 @@ import kotlin.math.floor
 /** Penghuni yang tidak bekerja dan tidak memakai jatah tempat tinggal. */
 enum class Jiwa { PEREMPUAN, ANAK }
 
-enum class Kegiatan { DIAM, MENCUCI, MENYAPU, BERMAIN, MENIMBA }
+enum class Kegiatan { DIAM, MENCUCI, MENYAPU, BERMAIN, MENIMBA, NGOBROL }
 
 /** Sumur kayu beratap di petak (x, y): tempat mencuci dan mengambil air. */
-class Sumur internal constructor(val x: Int, val y: Int, val pihak: Int)
+class Sumur internal constructor(val x: Int, val y: Int, val pihak: Int) {
+    /** Detik sejak terakhir dibersihkan. */
+    internal var lamaKotor = 0f
+    /** Berlumut dan penuh daun: perlu dikuras tukang. */
+    val kotor get() = lamaKotor >= DETIK_KOTOR
 
-/** Perempuan atau anak-anak di sekitar rumah. */
-class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, var y: Float) {
+    companion object {
+        const val DETIK_KOTOR = 240f
+    }
+}
+
+/** Perempuan atau anak-anak di sekitar rumah; [putri] = anak perempuan. */
+class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, var y: Float, val putri: Boolean = false) {
     var arah = 1
         internal set
     var tempuh = 0f
         internal set
     var kegiatan = Kegiatan.DIAM
+        internal set
+    /** Sedang bercakap atau menawar: digambar dengan gerak tangan. */
+    var berisyarat = false
         internal set
     /** Lama sejak kegiatan dimulai, untuk animasi. */
     var lama = 0f
@@ -32,6 +44,8 @@ class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, 
         internal set
     /** Kegiatan yang dituju, dan petak air yang dihadapi sesampainya. */
     internal var niat: Kegiatan? = null
+    /** Orang yang sedang didatangi untuk diajak mengobrol. */
+    internal var teman: Insan? = null
     internal var air = 0
     internal val jalur = ArrayDeque<Pair<Float, Float>>()
     internal var rehat = 0f
@@ -40,7 +54,7 @@ class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, 
 }
 
 /** Obor batu kecil di persimpangan jalan dan di depan bangunan; dinyalakan pegawai istana, atau warga sebelum ada istana. */
-class Obor internal constructor(val x: Float, val y: Float, val pihak: Int) {
+class Obor internal constructor(val x: Float, val y: Float, val pihak: Int, /** Di tepi alun-alun. */ val kecil: Boolean = false) {
     var nyala = false
         internal set
     internal var dipesan = false
@@ -70,6 +84,10 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         /** Obor dan sumurnya sudah ditata menurut jalan sekarang. */
         var ditata = false
         val obor = ArrayList<Obor>()
+        /** Berapa kali tiap petak di luar jalan diinjak warga; luntur seiring waktu. */
+        val jejak = LinkedHashMap<Int, Float>()
+        /** Petak yang dijadikan jalan karena sering dilewati, bukan karena ada bangunannya. */
+        val ramai = LinkedHashSet<Int>()
     }
     private val jaringan = pencari.map { Jaringan() }
 
@@ -77,8 +95,76 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
     var obor: List<Obor> = emptyList()
         private set
     fun oborMilik(s: Pihak): List<Obor> = jaringan[s.nomor].obor
+    internal fun ramaiMilik(s: Pihak): Set<Int> = jaringan[s.nomor].ramai
+
+    private var jedaTelaah = 0f
+    private var giliranTelaah = 0
+    private var umurJejak = 0f
+    /** Malam hari pasar tutup: tidak ada yang mendatanginya. */
+    private var pasarTutup = false
+
+    /** Warga pihak [nomor] melangkah ke petak [p]. */
+    fun injak(nomor: Int, p: Int) {
+        if (peta.jalanTanah[p]) return
+        val jejak = jaringan[nomor].jejak
+        jejak[p] = (jejak[p] ?: 0f) + 1f
+    }
+
+    /** Bergiliran, tiap kerajaan yang punya tukang mencari satu jalur ramai yang layak dijadikan jalan. */
+    fun telaahJejak(pihak: List<Pihak>, detik: Float) {
+        umurJejak += detik
+        if (umurJejak >= DETIK_LUNTUR) {
+            umurJejak = 0f
+            for (j in jaringan) {
+                val iter = j.jejak.entries.iterator()
+                while (iter.hasNext()) {
+                    val e = iter.next()
+                    if (e.value < 1f) iter.remove() else e.setValue(e.value / 2)
+                }
+            }
+        }
+        jedaTelaah += detik
+        if (jedaTelaah < DETIK_TELAAH / pihak.size) return
+        jedaTelaah = 0f
+        val s = pihak[giliranTelaah++.mod(pihak.size)]
+        if (!s.kalah && s.istana != null) rencanakanRamai(s)
+    }
+
+    /**
+     * Satu jalur baru dari tempat yang paling ramai dan paling jauh dari jalan ke jaringan yang ada.
+     * Pohon tidak ditebang untuknya.
+     */
+    private fun rencanakanRamai(s: Pihak) {
+        val j = jaringan[s.nomor]
+        if (j.ramai.size >= MAKS_RAMAI || j.rencana.isEmpty()) return
+        val w = peta.lebar
+        fun ada(p: Int) = p in j.rencana || p in jalan
+        fun jauh(p: Int): Int {
+            for (r in 0..JAUH_MAKS) for (dy in -r..r) for (dx in -r..r) {
+                if (maxOf(abs(dx), abs(dy)) == r && ada(p + dy * w + dx)) return r
+            }
+            return JAUH_MAKS
+        }
+        var pilihan = -1
+        var nilai = 0f
+        for ((p, n) in j.jejak) {
+            if (n < AMBANG_JEJAK) continue
+            val x = p % w
+            val y = p / w
+            if (!bisaJalan(x, y) || pohon(x, y) || hypot((x - s.candi.x).toFloat(), (y - s.candi.y).toFloat()) > RADIUS_RAMAI) continue
+            val d = jauh(p)
+            if (d >= JARAK_RAMAI && n * d > nilai) { pilihan = p; nilai = n * d }
+        }
+        if (pilihan < 0) return
+        val r = cariRute(listOf(pilihan), j.rencana, jejak = j.jejak)
+        if (r == null) { j.jejak.remove(pilihan); return }
+        j.ramai.addAll(r.filter { it !in j.rencana })
+        j.rencana = j.rencana + r
+        j.ditata = false
+    }
 
     fun majukan(pihak: List<Pihak>, detik: Float, malam: Boolean, petang: Boolean) {
+        pasarTutup = malam
         periksa(pihak)
         for (s in pihak) if (!s.kalah) aturPenghuni(s)
         val rumah = pihak.map { if (it.kalah) emptyList() else rumah(it) }
@@ -96,8 +182,11 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
     /** Kerajaannya runtuh: penghuninya pergi, obornya padam selamanya. Jalannya tetap ada. */
     fun bubar(s: Pihak) {
         insan.removeAll { it.pihak == s.nomor }
-        sumur.removeAll { it.pihak == s.nomor }
-        jaringan[s.nomor].let { it.obor.clear(); it.rute.clear(); it.urutan = emptyList(); it.rencana = emptySet(); it.ditata = true }
+        cabutSumur { it.pihak == s.nomor }
+        jaringan[s.nomor].let {
+            it.obor.clear(); it.rute.clear(); it.urutan = emptyList(); it.rencana = emptySet(); it.ditata = true
+            it.jejak.clear(); it.ramai.clear()
+        }
         kumpulkanObor()
     }
 
@@ -120,17 +209,94 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             var ada = insan.count { it.pihak == s.nomor && it.jenis == jenis }
             while (ada < ingin) {
                 val t = pintu(rumah[ada % rumah.size]) ?: break
-                insan.add(Insan(jenis, s.nomor, t % peta.lebar + 0.5f, t / peta.lebar + 0.5f))
+                insan.add(Insan(jenis, s.nomor, t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, jenis == Jiwa.ANAK && giliranPutri(s.nomor)))
                 ada++
             }
         }
+    }
+
+    /** Anak berikutnya perempuan bila yang laki-laki lebih banyak. */
+    private fun giliranPutri(nomor: Int): Boolean {
+        val anak = insan.filter { it.pihak == nomor && it.jenis == Jiwa.ANAK }
+        return anak.count { it.putri } * 2 < anak.size
+    }
+
+    /** Seorang anak sudah besar dan meninggalkan rumahnya. */
+    fun lepas(i: Insan) {
+        insan.remove(i)
+        for (o in insan) if (o.teman === i) o.teman = null
+    }
+
+    /** Rumah [b] roboh atau dipindahkan: yang tidur di dalamnya keluar hidup-hidup. */
+    fun bangunkan(b: Bangunan, x: Float, y: Float) {
+        for (i in insan) if (i.pihak == b.pihak && i.tidur && hypot(i.x - x, i.y - y) < 1.5f) i.tidur = false
+    }
+
+    /**
+     * Boleh disapu: tanah kosong yang bukan jalan dan tidak di dekat gunung. Di samping bangunan selain
+     * rumah hanya bila petak itu sekaligus halaman rumah.
+     */
+    fun bolehSapu(s: Pihak, x: Int, y: Int): Boolean {
+        val m = peta.medan(x, y)
+        if (m != Medan.DATARAN && m != Medan.PANTAI) return false
+        if (!peta.bisaDilalui(x, y) || peta.adaBangunan(x, y) || peta.diAlun(x, y) || calonJalan(y * peta.lebar + x)) return false
+        if ((-2..2).any { dy -> (-2..2).any { dx -> peta.medan(x + dx, y + dy) == Medan.GUNUNG } }) return false
+        var dekatLain = false
+        for (b in s.gedung) {
+            if (b.runtuh || abs(x - b.x) > b.setengahX + 1 || abs(y - b.y) > b.setengahY + 1) continue
+            if (b.jenis == JenisBangunan.RUMAH) return true
+            dekatLain = true
+        }
+        return !dekatLain
+    }
+
+    /** Titik berdiri di antara lapak salah satu pasar [s]; null bila tidak ada pasar yang buka. */
+    fun titikPasar(s: Pihak): Pair<Float, Float>? {
+        if (pasarTutup) return null
+        val pasar = s.gedung.filter { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh }
+        if (pasar.isEmpty()) return null
+        val b = pasar[acak.nextInt(pasar.size)]
+        val (dx, dy) = LORONG_PASAR[acak.nextInt(LORONG_PASAR.size)]
+        return b.x + 0.5f + dx + (acak.nextFloat() - 0.5f) * 0.25f to b.y + 0.5f + dy + (acak.nextFloat() - 0.5f) * 0.25f
+    }
+
+    private fun bisaDiajak(o: Insan) = !o.tidur && o.jalur.isEmpty() && !o.membawaAir &&
+        o.kegiatan != Kegiatan.MENCUCI && o.kegiatan != Kegiatan.MENIMBA && o.kegiatan != Kegiatan.NGOBROL
+
+    /** Berjalan ke samping orang terdekat yang sedang senggang, untuk mengobrol. */
+    private fun datangiTeman(s: Pihak, i: Insan): Boolean {
+        val teman = insan.filter { it !== i && it.pihak == i.pihak && bisaDiajak(it) && hypot(it.x - i.x, it.y - i.y) <= JARI_NGOBROL }
+            .minByOrNull { hypot(it.x - i.x, it.y - i.y) } ?: return false
+        val x = floor(teman.x).toInt()
+        val y = floor(teman.y).toInt()
+        for ((dx, dy) in listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)) {
+            val t = (y + dy) * peta.lebar + x + dx
+            if (!peta.bisaDilalui(x + dx, y + dy) || terisi(s, i, t)) continue
+            if (t != petakDi(i.x, i.y)) {
+                if (!pergi(i, t)) continue
+            } else i.jalur.add(x + dx + 0.5f to y + dy + 0.5f)
+            i.teman = teman
+            return true
+        }
+        return false
+    }
+
+    /** Sesampai di samping [o]: keduanya berhadapan bila ia masih senggang di situ. */
+    private fun mengobrol(i: Insan, o: Insan): Boolean {
+        if (!bisaDiajak(o) || hypot(o.x - i.x, o.y - i.y) > 1.6f) return false
+        i.arah = arahKe(o.x - i.x, o.y - i.y)
+        o.arah = (i.arah + 4) % 8
+        o.kegiatan = Kegiatan.NGOBROL
+        o.lama = 0f
+        o.rehat = DETIK_NGOBROL
+        return true
     }
 
     private fun hidup(s: Pihak, i: Insan, rumah: List<Bangunan>, detik: Float, malam: Boolean) {
         val milik = rumah[i.urut % rumah.size]
         i.lama += detik
         if (!malam && i.tidur) { i.tidur = false; i.rehat = acak.nextFloat() * 3 }
-        if (malam) { i.niat = null; i.membawaAir = false }
+        if (malam) { i.niat = null; i.membawaAir = false; i.teman = null }
         if (i.tidur) return
         // Petaknya baru saja ditutup pagar: melangkah keluar.
         if (i.jalur.isEmpty() && pencari[i.pihak].nomorDaratan(petakDi(i.x, i.y)) < 0) {
@@ -162,15 +328,18 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             if (i.jalur.isEmpty()) {
                 i.lama = 0f
                 val niat = i.niat
+                val teman = i.teman
+                i.teman = null
                 i.kegiatan = when {
                     malam || i.membawaAir -> Kegiatan.DIAM
+                    teman != null -> if (mengobrol(i, teman)) Kegiatan.NGOBROL else Kegiatan.DIAM
                     i.jenis == Jiwa.ANAK -> Kegiatan.BERMAIN
                     // Mencuci hanya di tanah atau rumput, bukan di jalan atau calon jalan.
                     niat != null -> if (niat == Kegiatan.MENCUCI && calonJalan(petakDi(i.x, i.y))) Kegiatan.MENIMBA else niat
                     // Tanpa sumur atau sungai di dekatnya, mencuci di rumah.
                     else -> if (sumberAir(s, milik).isEmpty() && !calonJalan(petakDi(i.x, i.y)) && acak.nextBoolean()) {
                         Kegiatan.MENCUCI
-                    } else Kegiatan.MENYAPU
+                    } else if (bolehSapu(s, floor(i.x).toInt(), floor(i.y).toInt())) Kegiatan.MENYAPU else Kegiatan.DIAM
                 }
                 i.niat = null
                 i.membawaAir = false
@@ -182,9 +351,10 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
                     i.x += dx * 0.2f
                     i.y += dy * 0.2f
                 }
-                i.rehat = if (i.jenis == Jiwa.ANAK) 2f + acak.nextFloat() * 3 else 7f + acak.nextFloat() * 6
+                i.rehat = if (i.kegiatan == Kegiatan.NGOBROL) DETIK_NGOBROL
+                else if (i.jenis == Jiwa.ANAK) 2f + acak.nextFloat() * 3 else 7f + acak.nextFloat() * 6
                 // Tempatnya keburu diisi orang lain: langsung mencari tempat lain.
-                if (!malam && terisi(s, i, petakDi(i.x, i.y))) { i.kegiatan = Kegiatan.DIAM; i.rehat = 0f }
+                if (!malam && !diPasar(s, i.x, i.y) && terisi(s, i, petakDi(i.x, i.y))) { i.kegiatan = Kegiatan.DIAM; i.rehat = 0f }
             }
             return
         }
@@ -196,6 +366,14 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         }
         i.rehat -= detik
         if (i.rehat > 0f) return
+        if (i.kegiatan != Kegiatan.MENIMBA) {
+            // Sesekali berbelanja atau bermain di pasar, atau mendatangi orang untuk mengobrol.
+            if (acak.nextFloat() < PELUANG_PASAR) {
+                val titik = titikPasar(s)
+                if (titik != null && pergi(i, petakDi(titik.first, titik.second))) { i.jalur.add(titik); return }
+            }
+            if (acak.nextFloat() < PELUANG_NGOBROL && datangiTeman(s, i)) return
+        }
         if (i.jenis == Jiwa.PEREMPUAN) {
             // Selesai menimba: kendi dibawa pulang.
             if (i.kegiatan == Kegiatan.MENIMBA) {
@@ -220,15 +398,19 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
                 }
             }
         }
-        repeat(8) {
-            val x = milik.x + acak.nextInt(-4, 5)
-            val y = milik.y + acak.nextInt(-4, 5)
+        repeat(8) { coba ->
+            // Perempuan lebih dulu mencari tempat di halaman rumahnya sendiri.
+            val jari = if (i.jenis == Jiwa.PEREMPUAN && coba < 5) 2 else 4
+            val x = milik.x + acak.nextInt(-jari, jari + 1)
+            val y = milik.y + acak.nextInt(-jari, jari + 1)
             if (peta.bisaDilalui(x, y) && !terisi(s, i, y * peta.lebar + x) && s.gedung.none { !it.runtuh && abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }) {
                 if (pergi(i, y * peta.lebar + x)) return
             }
         }
         i.rehat = 2f
     }
+
+    private fun diPasar(s: Pihak, x: Float, y: Float) = s.gedung.any { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh && it.diLapak(x, y) }
 
     /** Sudah ada orang lain yang berhenti di petak [t]. */
     private fun terisi(s: Pihak, i: Insan, t: Int) =
@@ -277,6 +459,9 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
     /** Ada bangunan di petak [p]; gerbang tidak menghalangi jalan. */
     private fun tertimpa(p: Int) = peta.adaBangunan(p % peta.lebar, p / peta.lebar) && !peta.adaGerbang(p % peta.lebar, p / peta.lebar)
 
+    /** Letak bangunan [s] berubah: jalan, sumur, dan obornya ditata ulang pada langkah berikutnya. */
+    fun segarkan(s: Pihak) { jaringan[s.nomor].banyakGedung = -1; jaringan[s.nomor].keadaan = 0 }
+
     fun bisaDiaspal(p: Int) = !tertimpa(p)
 
     private fun hapus(p: Int) {
@@ -319,6 +504,15 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             j.rute[b.id] = r
             petak.addAll(r)
         }
+        // Jalan ramai yang terputus dari jaringan, mis. karena ada bangunan di tengahnya, ditinggalkan.
+        val sisa = j.ramai.filterTo(LinkedHashSet()) { it !in petak && bisaJalan(it % peta.lebar, it / peta.lebar) }
+        j.ramai.clear()
+        do {
+            val sambung = sisa.filter { p -> (-1..1).any { dy -> (-1..1).any { dx -> p + dy * peta.lebar + dx in petak } } }
+            sisa.removeAll(sambung.toSet())
+            j.ramai.addAll(sambung)
+            petak.addAll(sambung)
+        } while (sambung.isNotEmpty())
     }
 
     private fun sisiPintu(b: Bangunan) = listOf(b.setengahX + 1 to 0)
@@ -344,7 +538,8 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
 
     private fun pohon(x: Int, y: Int) = peta.sumberDi(x, y) == Sumber.KAYU && peta.medan(x, y) == Medan.HUTAN
 
-    private fun bisaJalan(x: Int, y: Int) = (!peta.adaBangunan(x, y) || peta.adaGerbang(x, y)) && (peta.bisaDilalui(x, y) || pohon(x, y))
+    private fun bisaJalan(x: Int, y: Int) = (!peta.adaBangunan(x, y) || peta.adaGerbang(x, y)) && !peta.diAlun(x, y) &&
+        (peta.bisaDilalui(x, y) || pohon(x, y))
 
     // Ruang kerja [cariRute], dipakai ulang supaya tidak tersendat saat jaringan disusun.
     private val biaya = FloatArray(peta.lebar * peta.tinggi)
@@ -357,7 +552,11 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
      * dari jaringan ke bangunan. Pohon boleh ditembus bila jalan memutarnya lebih jauh; petak yang
      * membuat jalan jadi selebar dua petak dihindari.
      */
-    private fun cariRute(b: Bangunan, jaringan: Set<Int>, sisi: List<Pair<Int, Int>>): List<Int>? {
+    private fun cariRute(b: Bangunan, jaringan: Set<Int>, sisi: List<Pair<Int, Int>>) =
+        cariRute(sisi.filter { (dx, dy) -> bisaJalan(b.x + dx, b.y + dy) }.map { (dx, dy) -> (b.y + dy) * peta.lebar + b.x + dx }, jaringan)
+
+    /** Seperti di atas, mulai dari petak-petak [awal]. Bila [jejak] diisi, pohon tidak ditebang dan jejak yang ramai diikuti. */
+    private fun cariRute(awal: List<Int>, jaringan: Set<Int>, jejak: Map<Int, Float>? = null): List<Int>? {
         val w = peta.lebar
         pencarian++
         val antre = PriorityQueue<Pair<Float, Int>>(compareBy<Pair<Float, Int>> { it.first }.thenBy { it.second })
@@ -369,6 +568,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             // Jembatan lebih mahal daripada jalan darat, supaya sungai diseberangi seperlunya.
             else if (peta.medan(x, y) == Medan.SUNGAI) 3f else 1f
             if (p in jalan) h *= HEMAT_JALAN_LAMA
+            if (jejak != null && (jejak[p] ?: 0f) >= 2f) h *= HEMAT_JEJAK
             for (dy in -1..1 step 2) for (dx in -1..1 step 2) {
                 if (ada(p + dx) && ada(p + dy * w) && ada(p + dy * w + dx)) return h + 6f
             }
@@ -381,7 +581,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             dari[p] = asal
             antre.add(nilai to p)
         }
-        for ((dx, dy) in sisi) if (bisaJalan(b.x + dx, b.y + dy)) catat((b.y + dy) * w + b.x + dx, harga(b.x + dx, b.y + dy), -1)
+        for (p in awal) catat(p, harga(p % w, p / w), -1)
         while (antre.isNotEmpty()) {
             val (k, p) = antre.poll()
             if (k > biaya[p]) continue
@@ -390,7 +590,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             val x = p % w
             val y = p / w
             for (dy in -1..1) for (dx in -1..1) {
-                if (dx == 0 && dy == 0 || !bisaJalan(x + dx, y + dy)) continue
+                if (dx == 0 && dy == 0 || !bisaJalan(x + dx, y + dy) || jejak != null && pohon(x + dx, y + dy)) continue
                 val serong = dx != 0 && dy != 0
                 // Serong tidak memotong sudut.
                 if (serong && (!peta.bisaDilalui(x + dx, y) || !peta.bisaDilalui(x, y + dy))) continue
@@ -427,7 +627,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         for (b in j.urutan) {
             return j.rute[b.id]?.firstOrNull { it !in jalan && it !in dipesan } ?: continue
         }
-        return null
+        return j.ramai.firstOrNull { it !in jalan && it !in dipesan }
     }
 
     /** Perempuan yang tinggal di rumah [b]; bila tidak ada, yang terdekat. */
@@ -496,8 +696,12 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         if (s.kalah) return
         tataSumur(s)
         val baru = ArrayList<Obor>()
+        // Rumah awal tapaknya sebaris, tetapi gambarnya lebih lebar: obor di situ tampak menembusnya.
+        fun tertimpa(x: Float, y: Float) = s.gedung.any {
+            !it.runtuh && it.gambar != null && it.setengahY == 0 && abs(x - it.x - 0.5f) < 1.5f && abs(y - it.y - 0.5f) < 0.8f
+        }
         fun coba(x: Float, y: Float, jarak: Float): Boolean {
-            if (!lowong(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false
+            if (!lowong(x, y) || peta.diAlun(floor(x).toInt(), floor(y).toInt()) || tertimpa(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false
             baru.add(j.obor.firstOrNull { it.x == x && it.y == y } ?: Obor(x, y, s.nomor))
             return true
         }
@@ -523,23 +727,40 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             if (baru.any { hypot(it.x - cx, it.y - cy) < 1.8f }) continue
             SEKITAR_SIMPANG.any { (dx, dy) -> coba(cx + dx, cy + dy, 1.8f) }
         }
+        // Obor kecil di sudut dan tengah tepi alun-alun.
+        for (a in peta.alun) if (a.kode == s.kerajaan.kode) for (x in floatArrayOf(a.x + 0.3f, a.x + a.lebar - 0.3f)) {
+            for (y in floatArrayOf(a.y + 0.3f, a.y + a.tinggi / 2f, a.y + a.tinggi - 0.3f)) {
+                baru.add(j.obor.firstOrNull { it.x == x && it.y == y } ?: Obor(x, y, s.nomor, kecil = true))
+            }
+        }
         j.obor.clear()
         j.obor.addAll(baru)
     }
 
     private fun tempatSumur(x: Int, y: Int): Boolean =
-        peta.medan(x, y) == Medan.DATARAN && peta.bisaDilalui(x, y) && peta.sumberDi(x, y) == null &&
-            y * peta.lebar + x !in jalan && (-1..1).all { dy -> (-1..1).all { dx -> !peta.adaBangunan(x + dx, y + dy) } }
+        peta.medan(x, y) == Medan.DATARAN && (peta.bisaDilalui(x, y) || peta.adaSumur(x, y)) && peta.sumberDi(x, y) == null &&
+            !peta.diAlun(x, y) && y * peta.lebar + x !in jalan && (-1..1).all { dy -> (-1..1).all { dx -> !peta.adaBangunan(x + dx, y + dy) } }
 
     /** Sumur yang tertimpa bangunan atau jalan hilang. */
     private fun tataSumur(s: Pihak) {
-        sumur.removeAll { it.pihak == s.nomor && !tempatSumur(it.x, it.y) }
+        cabutSumur { it.pihak == s.nomor && !tempatSumur(it.x, it.y) }
+    }
+
+    private fun cabutSumur(syarat: (Sumur) -> Boolean) {
+        val buang = sumur.filter(syarat)
+        sumur.removeAll(buang)
+        for (u in buang) {
+            peta.aturSumur(u.x, u.y, false)
+            daratan.ubah(u.x, u.y, u.x, u.y)
+        }
     }
 
     /** Sumur yang dibuat tukang istana. */
     fun bangunSumur(u: Sumur) {
-        if (!tempatSumur(u.x, u.y)) return
+        if (!tempatSumur(u.x, u.y) || peta.adaSumur(u.x, u.y)) return
         sumur.add(u)
+        peta.aturSumur(u.x, u.y, true)
+        daratan.ubah(u.x, u.y, u.x, u.y)
         jaringan[u.pihak].ditata = false
     }
 
@@ -594,13 +815,15 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         for (i in insan) {
             k.bulat(i.jenis.ordinal); k.bulat(i.pihak); k.pecahan(i.x); k.pecahan(i.y); k.bulat(i.arah); k.pecahan(i.tempuh)
             k.bulat(i.kegiatan.ordinal); k.pecahan(i.lama); k.benar(i.tidur); k.benar(i.membawaAir)
-            k.bulat(i.niat?.ordinal ?: -1); k.bulat(i.air); k.pecahan(i.rehat); k.bulat(i.urut)
+            k.bulat(i.niat?.ordinal ?: -1); k.bulat(i.air); k.pecahan(i.rehat); k.bulat(i.urut); k.benar(i.putri)
+            k.bulat(i.teman?.let(insan::indexOf) ?: -1)
             k.jalur(i.jalur)
         }
         k.bulat(jalan.size)
         for (p in jalan) k.bulat(p)
         k.bulat(sumur.size)
-        for (u in sumur) { k.bulat(u.x); k.bulat(u.y); k.bulat(u.pihak) }
+        for (u in sumur) { k.bulat(u.x); k.bulat(u.y); k.bulat(u.pihak); k.pecahan(u.lamaKotor) }
+        k.pecahan(jedaTelaah); k.bulat(giliranTelaah); k.pecahan(umurJejak)
         for (j in jaringan) {
             k.daftar(j.jalan)
             k.bulat(j.rute.size)
@@ -609,29 +832,41 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             k.daftar(j.rencana.sorted())
             k.bulat(j.keadaan); k.bulat(j.banyakGedung); k.benar(j.ditata)
             k.bulat(j.obor.size)
-            for (o in j.obor) { k.pecahan(o.x); k.pecahan(o.y); k.benar(o.nyala); k.benar(o.dipesan) }
+            for (o in j.obor) { k.pecahan(o.x); k.pecahan(o.y); k.benar(o.nyala); k.benar(o.dipesan); k.benar(o.kecil) }
+            k.bulat(j.jejak.size)
+            for ((p, n) in j.jejak) { k.bulat(p); k.pecahan(n) }
+            k.daftar(j.ramai)
         }
     }
 
-    /** [bangunan] mencari bangunan menurut nomornya. */
-    fun baca(k: Pembaca, bangunan: (Int) -> Bangunan?) {
+    /** [bangunan] mencari bangunan menurut nomornya. [lama] = simpanan dari sebelum ada alun-alun dan pasar. */
+    fun baca(k: Pembaca, lama: Boolean, bangunan: (Int) -> Bangunan?) {
         acak.keadaan = k.bulat()
         insan.clear()
+        val teman = ArrayList<Int>()
         repeat(k.bulat()) {
-            val i = Insan(Jiwa.values()[k.bulat()], k.bulat(), k.pecahan(), k.pecahan())
-            i.arah = k.bulat(); i.tempuh = k.pecahan()
-            i.kegiatan = Kegiatan.values()[k.bulat()]; i.lama = k.pecahan(); i.tidur = k.benar(); i.membawaAir = k.benar()
-            i.niat = Kegiatan.values().getOrNull(k.bulat()); i.air = k.bulat(); i.rehat = k.pecahan(); i.urut = k.bulat()
+            val jenis = Jiwa.values()[k.bulat()]
+            val nomor = k.bulat(); val x = k.pecahan(); val y = k.pecahan(); val arah = k.bulat(); val tempuh = k.pecahan()
+            val kegiatan = Kegiatan.values()[k.bulat()]; val lamanya = k.pecahan(); val tidur = k.benar(); val membawaAir = k.benar()
+            val niat = Kegiatan.values().getOrNull(k.bulat()); val air = k.bulat(); val rehat = k.pecahan(); val urut = k.bulat()
+            val i = Insan(jenis, nomor, x, y, if (lama) jenis == Jiwa.ANAK && giliranPutri(nomor) else k.benar())
+            i.arah = arah; i.tempuh = tempuh; i.kegiatan = kegiatan; i.lama = lamanya; i.tidur = tidur; i.membawaAir = membawaAir
+            i.niat = niat; i.air = air; i.rehat = rehat; i.urut = urut
+            teman.add(if (lama) -1 else k.bulat())
             k.jalur(i.jalur)
             insan.add(i)
         }
+        for ((n, i) in insan.withIndex()) i.teman = insan.getOrNull(teman[n])
         jalan.clear()
         repeat(k.bulat()) { jalan.add(k.bulat()) }
         peta.jalanTanah.fill(false)
         for (p in jalan) peta.jalanTanah[p] = true
         peta.adaJalanTanah = jalan.isNotEmpty()
         sumur.clear()
-        repeat(k.bulat()) { sumur.add(Sumur(k.bulat(), k.bulat(), k.bulat())) }
+        repeat(k.bulat()) { sumur.add(Sumur(k.bulat(), k.bulat(), k.bulat()).also { if (!lama) it.lamaKotor = k.pecahan() }) }
+        peta.tanpaSumur()
+        for (u in sumur) peta.aturSumur(u.x, u.y, true)
+        if (!lama) { jedaTelaah = k.pecahan(); giliranTelaah = k.bulat(); umurJejak = k.pecahan() }
         for ((n, j) in jaringan.withIndex()) {
             j.jalan.clear(); j.jalan.addAll(k.daftar())
             j.rute.clear()
@@ -640,7 +875,15 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             j.rencana = HashSet(k.daftar())
             j.keadaan = k.bulat(); j.banyakGedung = k.bulat(); j.ditata = k.benar()
             j.obor.clear()
-            repeat(k.bulat()) { j.obor.add(Obor(k.pecahan(), k.pecahan(), n).also { it.nyala = k.benar(); it.dipesan = k.benar() }) }
+            repeat(k.bulat()) {
+                val x = k.pecahan(); val y = k.pecahan(); val nyala = k.benar(); val dipesan = k.benar()
+                j.obor.add(Obor(x, y, n, !lama && k.benar()).also { it.nyala = nyala; it.dipesan = dipesan })
+            }
+            j.jejak.clear(); j.ramai.clear()
+            if (!lama) {
+                repeat(k.bulat()) { val p = k.bulat(); j.jejak[p] = k.pecahan() }
+                j.ramai.addAll(k.daftar())
+            }
         }
         kumpulkanObor()
     }
@@ -650,7 +893,25 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         const val HARGA_POHON = 2.5f
         /** Potongan harga petak yang sudah berupa jalan. */
         private const val HEMAT_JALAN_LAMA = 0.8f
+        /** Potongan harga petak yang sering diinjak, saat mencari jalan ramai. */
+        private const val HEMAT_JEJAK = 0.6f
         private const val BATAS_RUTE = 90f
+        /** Diinjak sebanyak ini baru dianggap layak dijadikan jalan; jejaknya luntur separuh tiap [DETIK_LUNTUR]. */
+        const val AMBANG_JEJAK = 5f
+        const val DETIK_TELAAH = 6f
+        private const val DETIK_LUNTUR = 90f
+        /** Jalan ramai sedikitnya sejauh ini dari jalan yang sudah ada, dan sebanyak ini tiap kerajaan. */
+        private const val JARAK_RAMAI = 3
+        const val MAKS_RAMAI = 160
+        private const val JAUH_MAKS = 12
+        private const val RADIUS_RAMAI = 45f
+        /** Celah di antara lapak, dihitung dari tengah pasar. */
+        private val LORONG_PASAR = listOf(-0.2f to 0.0f, 0.25f to 0.65f, 0.45f to -0.45f, -0.15f to -0.45f, 0.75f to 0.85f, 0.2f to 0.05f)
+        const val PELUANG_PASAR = 0.3f
+        /** Peluang seseorang mencari teman mengobrol sesudah rehat, sejauh apa, dan berapa lama. */
+        const val PELUANG_NGOBROL = 0.3f
+        const val JARI_NGOBROL = 7f
+        const val DETIK_NGOBROL = 6f
         const val MAKS_SUMUR = 3
         /** Sejauh ini perempuan pergi mengambil air. */
         const val JARI_AIR = 10

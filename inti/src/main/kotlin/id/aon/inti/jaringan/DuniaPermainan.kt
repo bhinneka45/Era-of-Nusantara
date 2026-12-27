@@ -8,7 +8,12 @@ import id.aon.inti.Latihan
 import id.aon.inti.Peta
 import id.aon.inti.Permainan
 import id.aon.inti.Peserta
+import id.aon.inti.Sumber
 import id.aon.inti.Susunan
+import id.aon.inti.beli
+import id.aon.inti.jual
+import id.aon.inti.suruhPindah
+import id.aon.inti.tempatkan
 import java.io.EOFException
 
 /** [Dunia] di atas [Permainan] yang sesungguhnya. Layar hanya membaca [permainan] dan menyuruh lewat [Penyuruh]. */
@@ -127,5 +132,9 @@ internal fun Perintah.jalankan(p: Permainan, nomor: Int): Int {
         }
         Perintah.Jenis.NAIK_KAPAL -> p.wargaBerId(nomor, angka[0])?.let { p.pelayaran.naik(regu, it) } ?: 0
         Perintah.Jenis.TURUN_KAPAL -> p.suruhTurun(regu)
+        Perintah.Jenis.PINDAH -> if (!diPeta(1)) 0 else milik()?.let { p.suruhPindah(s, it, angka[1], angka[2]).angka() } ?: 0
+        Perintah.Jenis.TEMPATKAN -> milik()?.let { p.tempatkan(it, angka[1] != 0).angka() } ?: 0
+        Perintah.Jenis.JUAL -> Sumber.values().getOrNull(angka[0])?.let { p.jual(s, it).angka() } ?: 0
+        Perintah.Jenis.BELI -> Sumber.values().getOrNull(angka[0])?.let { p.beli(s, it).angka() } ?: 0
     }
 }

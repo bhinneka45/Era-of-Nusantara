@@ -137,6 +137,9 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
             tingkat.imbangi && berdiri(JenisBangunan.ISTANA) > 0 && s.zaman >= JenisBangunan.BALAI_TABIB.zaman &&
                 berdiri(JenisBangunan.BALAI_TABIB) == 0 && s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.BALAI_TABIB.kayu &&
                 s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BALAI_TABIB.batu -> JenisBangunan.BALAI_TABIB
+            // Hanya dari kelebihan, untuk meramaikan kotanya.
+            berdiri(JenisBangunan.ISTANA) > 0 && berdiri(JenisBangunan.PASAR) == 0 && lebih(Sumber.KAYU) &&
+                s.stok[Sumber.BATU.ordinal] >= BATU_UNTUK_PASAR -> JenisBangunan.PASAR
             else -> return
         }
         // Jung pertama didahulukan daripada bangunan yang bisa menunggu.
@@ -477,6 +480,7 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
         /** Persediaan sebanyak ini tidak perlu ditambah lagi. */
         const val STOK_LEBIH = 400
         const val KAYU_LEBIH = 150
+        const val BATU_UNTUK_PASAR = 100
         const val STOK_DIALIHKAN = 100
         const val MAKANAN_CUKUP = 150
         const val MAKANAN_LEBIH = 800
