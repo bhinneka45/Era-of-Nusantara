@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.util.LruCache
+import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
 import id.aon.inti.Medan
 import id.aon.inti.Sumber
@@ -15,8 +16,18 @@ import id.aon.inti.Sumber
  */
 class Gambar(private val aset: AssetManager) {
     /** [lebar], [tinggi], dan jangkar dalam piksel gambar (petak selebar [PETAK]). */
-    inner class Sprite(private val nama: String, val jangkarX: Int, val jangkarY: Int, val lebar: Int, val tinggi: Int) {
-        val bitmap: Bitmap get() = tembolok[nama] ?: muat(nama).also { tembolok.put(nama, it) }
+    inner class Sprite(
+        private val nama: String, val jangkarX: Int, val jangkarY: Int, val lebar: Int, val tinggi: Int,
+        /** Pengganti warna kain, dan kode kerajaan yang memakainya. */
+        private val pewarna: Pewarna? = null, private val kode: String = "",
+    ) {
+        private val kunci = nama + kode
+        val bitmap: Bitmap get() = tembolok[kunci] ?: muat(nama).let { asal ->
+            if (pewarna == null) asal else pewarna.ubah(asal).apply { setHasMipMap(true) }
+        }.also { tembolok.put(kunci, it) }
+
+        /** Gambar yang sama dengan warna kain kerajaan [rupa]. */
+        fun warnai(rupa: RupaKerajaan) = if (rupa.pewarna == null) this else Sprite(nama, jangkarX, jangkarY, lebar, tinggi, rupa.pewarna, rupa.kode)
 
         /**
          * Bagian bitmap yang tidak tembus pandang. Hanya ini yang perlu digambar: tepi kosong tetap
@@ -59,7 +70,7 @@ class Gambar(private val aset: AssetManager) {
     /** Ubin tanah berkerikil untuk mengisi jalan. */
     fun teksturJalan() = muat("jalan")
 
-    private fun muat(nama: String) = aset.open("gambar/$nama.png").use { BitmapFactory.decodeStream(it)!! }
+    private fun muat(nama: String) = aset.open("gambar/$nama.webp").use { BitmapFactory.decodeStream(it)!! }
         // Supaya tetap halus saat diperkecil jauh.
         .apply { setHasMipMap(true) }
 
@@ -77,6 +88,15 @@ class Gambar(private val aset: AssetManager) {
     private fun deret(bingkai: Int, nama: (Int, Int) -> String) =
         Array(bingkai) { fase -> Array(8) { arah -> this[nama(fase, arah)] } }
 
+    private val berwarna = HashMap<String, Sprite>()
+    /** Gambar [nama] dengan warna kain kerajaan [rupa]. */
+    fun berwarna(nama: String, rupa: RupaKerajaan) =
+        if (rupa.pewarna == null) this[nama] else berwarna.getOrPut("$nama ${rupa.kode}") { this[nama].warnai(rupa) }
+
+    /** Bangunan [jenis] yang sudah jadi milik kerajaan [rupa]. */
+    fun gedung(jenis: JenisBangunan, rupa: RupaKerajaan, ragam: Int = 0) =
+        rupa.gedung(jenis, ragam).let { if (rupa.warnaGedung(jenis) == null) this[it] else berwarna(it, rupa) }
+
     /** Gerak satu satuan tempur. Indeks luar = bingkai (jalan: 0 = diam), dalam = arah hadap. */
     class Pasukan(
         val jalan: Array<Array<Sprite>>, val serang: Array<Array<Sprite>>,
@@ -84,9 +104,14 @@ class Gambar(private val aset: AssetManager) {
     )
 
     /** Sprite satu kerajaan. Indeks luar = bingkai, dalam = arah hadap. */
-    inner class Rupa(private val kerajaan: String) {
+    inner class Rupa(private val rupa: RupaKerajaan) {
+        private val kerajaan = rupa.rumpun
         // Sprite kerja Sriwijaya tidak berakhiran nama kerajaan.
         private val akhiran = if (kerajaan == "sriwijaya") "" else "_$kerajaan"
+
+        private fun ambil(nama: String) = this@Gambar[nama].warnai(rupa)
+        private fun deret(bingkai: Int, nama: (Int, Int) -> String) =
+            Array(bingkai) { fase -> Array(8) { arah -> ambil(nama(fase, arah)) } }
 
         /** Bingkai 0 = diam, 1..8 = melangkah. */
         val warga = deret(9) { f, a -> "warga_${kerajaan}_${a}_$f" }
@@ -96,7 +121,7 @@ class Gambar(private val aset: AssetManager) {
                 deret(9) { f, a -> "prajurit${akhiran}_${f}_$a" },
                 deret(12) { f, a -> "serang_${kerajaan}_${f}_$a" },
                 deret(3) { f, a -> "rebah_prajurit_${kerajaan}_${f}_$a" },
-                Array(8) { this@Gambar["jasad_prajurit_${kerajaan}_$it"] },
+                Array(8) { ambil("jasad_prajurit_${kerajaan}_$it") },
             ),
             JenisUnit.PEMANAH to pasukan("pemanah", 12),
             JenisUnit.PENDEKAR to pasukan("pendekar", 12),
@@ -107,13 +132,13 @@ class Gambar(private val aset: AssetManager) {
             deret(9) { f, a -> "${nama}_${kerajaan}_${f}_$a" },
             deret(serang) { f, a -> "serang_${nama}_${kerajaan}_${f}_$a" },
             deret(3) { f, a -> "rebah_${nama}_${kerajaan}_${f}_$a" },
-            Array(8) { this@Gambar["jasad_${nama}_${kerajaan}_$it"] },
+            Array(8) { ambil("jasad_${nama}_${kerajaan}_$it") },
         )
 
         /** Satu pukulan warga; bingkai 0 = saat menghantam. */
         val pukul = deret(12) { f, a -> "pukul_${kerajaan}_${f}_$a" }
         val rebah = deret(3) { f, a -> "rebah_${kerajaan}_${f}_$a" }
-        val jasad = Array(8) { this@Gambar["jasad_${kerajaan}_$it"] }
+        val jasad = Array(8) { ambil("jasad_${kerajaan}_$it") }
         /** Menurut urutan [Sumber]. */
         val bawa = Sumber.values().map { s -> deret(9) { f, a -> "bawa_${s.name.lowercase()}${akhiran}_${f}_$a" } }
         val taruh = Sumber.values().map { s -> deret(3) { f, a -> "taruh_${s.name.lowercase()}${akhiran}_${f}_$a" } }
@@ -129,7 +154,7 @@ class Gambar(private val aset: AssetManager) {
         val pegawaiObor = deret(9) { f, a -> "obor_pegawai_${kerajaan}_${f}_$a" }
         val pegawaiPukul = deret(12) { f, a -> "tindak_${kerajaan}_${f}_$a" }
         /** Pegawai membuka buku catatan saat menagih pajak. */
-        val tagih = Array(8) { this@Gambar["tagih_${kerajaan}_$it"] }
+        val tagih = Array(8) { ambil("tagih_${kerajaan}_$it") }
         /** Tukang bercaping: berjalan memanggul cangkul, dan mengayunkannya. */
         val tukang = deret(9) { f, a -> "tukang_${kerajaan}_${f}_$a" }
         val gali = deret(8) { f, a -> "gali_${kerajaan}_${f}_$a" }
@@ -147,8 +172,8 @@ class Gambar(private val aset: AssetManager) {
         val bangun = deret(8) { f, a -> "kerja_bangun${akhiran}_${f}_$a" }
     }
 
-    private val rupa = listOf("sriwijaya", "melayu").associateWith { Rupa(it) }
-    fun rupa(kerajaan: String) = rupa.getValue(kerajaan.lowercase())
+    private val rupa = HashMap<String, Rupa>()
+    fun rupa(kerajaan: RupaKerajaan) = rupa.getOrPut(kerajaan.kode) { Rupa(kerajaan) }
 
     /** Separuh ruas jembatan dari tengah petak (ujung jembatan), menurut arah [id.aon.inti.PotretJalan.ARAH]. */
     val jembatan = Array(8) { this["jembatan_$it"] }
@@ -168,7 +193,7 @@ class Gambar(private val aset: AssetManager) {
 
     private val pagarKayu = Dinding("pagar_kayu", "kayu")
     private val benteng = listOf("sriwijaya", "melayu").associateWith { Dinding("benteng_$it", it) }
-    fun dinding(kayu: Boolean, kerajaan: String) = if (kayu) pagarKayu else benteng.getValue(kerajaan.lowercase())
+    fun dinding(kayu: Boolean, rupa: RupaKerajaan) = if (kayu) pagarKayu else benteng.getValue(rupa.rumpun)
 
     /** Pohon tropis: 0-2 rimba, 3-4 peneduh, 5-6 meranti, 7 pisang. */
     val pohon = Array(8) { this["pohon_$it"] }

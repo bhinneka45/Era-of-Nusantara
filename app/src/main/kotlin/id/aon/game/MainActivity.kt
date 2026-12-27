@@ -7,14 +7,17 @@ import android.os.Looper
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.os.Build
-import id.aon.inti.Kesulitan
-import id.aon.inti.Panduan
-import id.aon.inti.Sumatera
+import id.aon.inti.DaftarKerajaan
+import id.aon.inti.Kendali
+import id.aon.inti.Susunan
 
 class MainActivity : Activity() {
     private lateinit var nusantara: TampilanPeta
     private var wilayah: TampilanWilayah? = null
-    private var diWilayah = false
+    private var persiapan: LayarPersiapan? = null
+    private enum class Tampak { NUSANTARA, PERSIAPAN, WILAYAH }
+    private var tampak = Tampak.NUSANTARA
+    private val diWilayah get() = tampak == Tampak.WILAYAH
     // Sprite dimuat sekali saja, juga saat memulai permainan baru.
     private val gambar by lazy { Gambar(assets) }
     private val simpanan by lazy { BerkasSimpan(this) }
@@ -30,7 +33,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pakaiRefreshTertinggi()
-        nusantara = TampilanPeta(this, { lanjutkan() }, { pilihKerajaan() }, { bukaPanduan() }) {
+        nusantara = TampilanPeta(this, { lanjutkan() }, { siapkan() }, { bukaPanduan() }) {
             Pengaturan(this, suara, diAwal = true, { muatWilayah()?.permainan }).tampilkan()
         }
         savedInstanceState?.getFloatArray("kamera")?.let { nusantara.pulihkan(it) }
@@ -40,7 +43,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         // Permainan yang sudah tamat tidak memutar musik lagi.
-        suara.putarMusik(wilayah?.permainan?.takeIf { diWilayah && it.hasil == null }?.kerajaan?.nama)
+        suara.putarMusik(wilayah?.takeIf { diWilayah && !it.tamat }?.let(::musik))
         berkala.postDelayed(simpanBerkala, SELANG_SIMPAN)
     }
 
@@ -62,31 +65,29 @@ class MainActivity : Activity() {
         window.attributes = window.attributes.apply { preferredDisplayModeId = terbaik.modeId }
     }
 
-    private fun buatWilayah(pilihan: Int, kesulitan: Kesulitan) = TampilanWilayah(
-        this, gambar, suara, pilihan, kesulitan,
-        menu = { bukaMenu() }, keluar = { bukaNusantara() }, mainLagi = { pilihKerajaan() },
+    private fun musik(layar: TampilanWilayah) = RupaKerajaan.dari(layar.permainan.kerajaan.kode).rumpun
+
+    private fun buatWilayah(susunan: Susunan) = TampilanWilayah(
+        this, gambar, suara, susunan,
+        menu = { bukaMenu() }, keluar = { bukaNusantara() }, mainLagi = { siapkan() },
     )
 
     /** Permainan yang sedang ada di memori, atau dimuat dari simpanan; null bila belum pernah main. */
     private fun muatWilayah(): TampilanWilayah? {
         wilayah?.let { return it }
         val isi = simpanan.baca() ?: return null
-        return buatWilayah(isi.pilihan, isi.kesulitan).also {
-            it.pulihkan(isi.kamera + isi.data)
-            wilayah = it
-        }
+        return buatWilayah(isi.susunan).takeIf { it.pulihkan(isi) }.also { wilayah = it }
     }
 
     /** Permainan yang belum berjalan tidak disimpan; yang sudah tamat dibuang simpanannya. */
     private fun simpanGame(): Boolean {
         val layar = wilayah ?: return false
-        if (layar.permainan.hasil != null) {
+        if (layar.tamat) {
             simpanan.hapus()
             return false
         }
         if (layar.permainan.waktu == 0f) return false
-        val data = layar.simpan()
-        return simpanan.tulis(data.copyOfRange(0, 3), data.copyOfRange(3, data.size))
+        return simpanan.tulis(layar.letakKamera, layar.permainan)
     }
 
     override fun onDestroy() {
@@ -95,16 +96,17 @@ class MainActivity : Activity() {
     }
 
     private fun lanjutkan() {
-        val layar = muatWilayah()?.takeIf { it.permainan.hasil == null } ?: return pilihKerajaan()
+        val layar = muatWilayah()?.takeIf { !it.tamat } ?: return siapkan()
         bukaWilayah(layar)
     }
 
     // Layar wilayah tetap di memori, sehingga permainan tidak hilang saat kembali ke peta.
     private fun bukaWilayah(layar: TampilanWilayah) {
-        diWilayah = true
+        tampak = Tampak.WILAYAH
+        persiapan = null
         layar.dijeda = false
         setContentView(layar)
-        suara.putarMusik(layar.permainan.kerajaan.nama)
+        suara.putarMusik(musik(layar))
     }
 
     /** Menu jeda: permainan berhenti selama menu terbuka. */
@@ -126,7 +128,7 @@ class MainActivity : Activity() {
         pilihan("Pengaturan") {
             Pengaturan(this, suara, diAwal = false, { layar.permainan }, ditutup = { bukaMenu() }).tampilkan()
         }
-        pilihan("Permainan baru") { pilihKerajaan() }
+        pilihan("Permainan baru") { siapkan() }
         pilihan("Simpan dan keluar ke peta") {
             simpanGame()
             bukaNusantara()
@@ -137,45 +139,32 @@ class MainActivity : Activity() {
 
     /** Panduan bergambar kerajaan yang sedang dimainkan. */
     private fun bukaPanduan(ditutup: () -> Unit = {}) =
-        PanelPanduan(this, (wilayah?.permainan?.kerajaan ?: Sumatera.KERAJAAN[0]).nama, ditutup).tampilkan()
+        PanelPanduan(this, wilayah?.permainan?.kerajaan?.kode ?: "sriwijaya", ditutup).tampilkan()
 
-    /** Mulai permainan baru dengan kerajaan pilihan; kerajaan lainnya dimainkan komputer. */
-    private fun pilihKerajaan() {
-        val nama = Sumatera.buat().kerajaan.map { it.nama }
-        val adaLama = judulLanjutan() != null
-        val panel = Panel(this, "Pilih kerajaan")
-        if (adaLama) panel.isi.addView(panel.teks("Permainan yang tersimpan akan diganti.", 12f, Gaya.REDUP))
-        nama.forEachIndexed { i, n ->
-            panel.tombol(n) {
-                panel.tutup()
-                pilihKesulitan(i)
-            }
-        }
-        pasangBatal(panel)
-    }
-
-    private fun pasangBatal(panel: Panel) {
-        panel.tombol("Batal", utama = true) {
-            panel.tutup()
-            wilayah?.dijeda = false
-        }
-        panel.dialog.setOnCancelListener { wilayah?.dijeda = false }
-        panel.tampil()
-    }
-
-    private fun pilihKesulitan(pilihan: Int) {
-        val panel = Panel(this, "Tingkat kesulitan")
-        panel.isi.addView(panel.teks(Panduan.SARAN_PEMULA, 12f, Gaya.REDUP))
-        for (tingkat in Kesulitan.values().sortedByDescending { it.tanpaMusuh }) {
-            val ket = if (tingkat.tanpaMusuh) "tanpa musuh, bebas membangun"
-            else "serangan pertama setelah ${(tingkat.seranganPertama / 60).toInt()} menit"
-            panel.tombol("${tingkat.nama} · $ket") {
-                panel.tutup()
+    /** Layar sebelum bermain. Permainan yang sedang ada baru diganti sesudah tombol mulai ditekan. */
+    private fun siapkan() {
+        val dariWilayah = diWilayah && wilayah?.tamat == false
+        simpanGame()
+        suara.putarMusik(null)
+        tampak = Tampak.PERSIAPAN
+        persiapan = LayarPersiapan(
+            this, adaLama = judulLanjutan() != null,
+            mulai = { susunan ->
                 simpanan.hapus()
-                bukaWilayah(buatWilayah(pilihan, tingkat).also { wilayah = it })
-            }
-        }
-        pasangBatal(panel)
+                bukaWilayah(buatWilayah(susunan).also { wilayah = it })
+            },
+            bersama = { mainBersama() },
+            kembali = { if (dariWilayah) lanjutkan() else bukaNusantara() },
+        )
+        setContentView(persiapan)
+    }
+
+    /** Bermain dengan pemain lain lewat internet. */
+    private fun mainBersama() {
+        val panel = Panel(this, "Main bersama")
+        panel.isi.addView(panel.teks("Bermain dengan pemain lain lewat internet sedang disiapkan dan datang di pembaruan berikutnya. Untuk sekarang, lawannya komputer."))
+        panel.tombol("Mengerti", utama = true) { panel.tutup() }
+        panel.tampil()
     }
 
     /** Keterangan permainan yang bisa dilanjutkan, atau null. */
@@ -183,17 +172,26 @@ class MainActivity : Activity() {
         val layar = wilayah
         if (layar != null) {
             val p = layar.permainan
-            return if (p.hasil == null && p.waktu > 0f) keterangan(p.kerajaan.nama, p.kesulitan, p.waktu) else null
+            return if (!layar.tamat && p.waktu > 0f) keterangan(p.susunan, p.waktu) else null
         }
         val isi = simpanan.baca() ?: return null
-        return keterangan(Sumatera.buat().kerajaan[isi.pilihan].nama, isi.kesulitan, isi.waktu)
+        return keterangan(isi.susunan, isi.waktu)
     }
 
-    private fun keterangan(kerajaan: String, kesulitan: Kesulitan, detik: Float) =
-        "$kerajaan, ${kesulitan.nama}, ${(detik / 60).toInt()} menit"
+    private fun keterangan(s: Susunan, detik: Float): String {
+        val saya = s.peserta[s.saya.coerceAtLeast(0)]
+        val lawan = s.peserta.filter { it !== saya }
+        val siapa = when (lawan.size) {
+            0 -> "tanpa lawan"
+            1 -> "melawan ${DaftarKerajaan.nama(lawan[0].kerajaan)}" + if (lawan[0].kendali == Kendali.KOMPUTER) " (${lawan[0].kesulitan.nama})" else ""
+            else -> "melawan ${lawan.size} kerajaan"
+        }
+        return "${DaftarKerajaan.nama(saya.kerajaan)} $siapa, ${(detik / 60).toInt()} menit"
+    }
 
     private fun bukaNusantara() {
-        diWilayah = false
+        tampak = Tampak.NUSANTARA
+        persiapan = null
         suara.putarMusik(null)
         nusantara.lanjutan = judulLanjutan()
         setContentView(nusantara)
@@ -202,7 +200,11 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        if (diWilayah) bukaMenu() else super.onBackPressed()
+        when (tampak) {
+            Tampak.WILAYAH -> if (wilayah?.tutupPeta() != true) bukaMenu()
+            Tampak.PERSIAPAN -> persiapan?.kembali?.invoke()
+            Tampak.NUSANTARA -> super.onBackPressed()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

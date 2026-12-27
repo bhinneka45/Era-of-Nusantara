@@ -96,6 +96,7 @@ class Suara(private val konteks: Context) {
         // Kabar yang tidak punya rekaman sendiri memakai tanda bunyi yang serupa.
         val pengganti = when (b) {
             Bunyi.DEWASA, Bunyi.PANGKAT -> Bunyi.UNIT_JADI
+            Bunyi.KERAJAAN_RUNTUH -> Bunyi.ZAMAN
             Bunyi.TEMPA -> Bunyi.BANGUNAN_SELESAI
             else -> null
         }
@@ -116,9 +117,9 @@ class Suara(private val konteks: Context) {
         else -> 0L
     }
 
-    /** Musik menurut kerajaan pemain selama layar permainan tampak; null = berhenti. */
+    /** Musik menurut rumpun kerajaan pemain ([RupaKerajaan.rumpun]) selama layar permainan tampak; null = berhenti. */
     fun putarMusik(kerajaan: String?) {
-        diinginkan = kerajaan?.lowercase()
+        diinginkan = kerajaan
         diinginkan?.let { if (it in tanda) kerajaanPemain = it }
         aturMusik()
     }

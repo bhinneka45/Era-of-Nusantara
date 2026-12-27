@@ -87,7 +87,7 @@ object Panduan {
                 "Tanpa lawan juga boleh, untuk belajar tanpa diserang.",
                 "Di dalam permainan, kartu petunjuk menuntunmu melewati langkah-langkah di bawah ini.",
             ),
-        ) + Langkah.values().mapIndexed { i, l -> Butir("${i + 1}. ${l.judul}", l.petunjuk, contoh = l.contoh) },
+        ) + Langkah.values().mapIndexed { i, l -> Butir("${i + 1}. ${l.judul}", l.petunjuk(), contoh = l.contoh) },
     )
 
     private fun kendali() = Bab(
