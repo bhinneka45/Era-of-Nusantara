@@ -2,13 +2,13 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: pasar, penganggur, jarak bangunan, pindah (pemilik 2026-12-27 11:28)
-`session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. **Sesi 01LW:** tahap "pecah berkas besar" mohon ditunda sampai ini selesai, atau ambil `main` terbaru dulu.
-- [ ] 1. Pasar: pedagang lelaki dan perempuan, bergerak
-- [ ] 2. Interaksi lewat gerakan, tanpa balon teks
-- [ ] 3. Warga menganggur hanya mampir sebentar di pasar, tidak menumpuk
-- [ ] 4. Penanda petak kembali ke ukuran semula; bangunan bisa lebih rapat
-- [ ] 5. Pindah bangunan: dibangun ulang 30% lebih murah; puing lama hilang sesudah selesai
+## Selesai: pasar, penganggur, jarak bangunan, pindah (pemilik 2026-12-27 11:28)
+`session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. Menunggu dicoba di HP.
+- [x] 1. Pasar: 2 pedagang lelaki dan 2 perempuan, sprite terpisah dari lapak (`penjual_*`), lebih sibuk bila ada pembeli
+- [x] 2. Gerak tangan (`isyarat_*`, `bicara_*`) menggantikan balon teks, di pasar maupun di tempat lain
+- [x] 3. Warga menganggur berdiri di pasar paling lama 4 detik (`DETIK_DI_PASAR`), lalu kembali ke tempat semula
+- [x] 4. Penanda petak 3x3 lagi (hanya gambar). Rumah/lumbung boleh bersebelahan tanpa jarak pada satu sumbu dan berselang 1 petak pada sumbu lain (atapnya akan menimpa); pintu tetangga tetap bebas. Komputer masih menata longgar
+- [x] 5. Pindah = bangun ulang dengan 70% biaya, 2 warga langsung mengerjakan; puing lama tampak sampai berdiri (ikut tersimpan)
 
 ## Sedang dikerjakan: perbaikan dan optimasi (pemilik 2026-12-27 11:08)
 Sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Berurutan, tiap tahap langsung digabung ke `main`.
@@ -554,6 +554,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): lima permintaan pasar, penganggur, jarak bangunan, dan pindah bangunan (rincian di atas), dipasang di atas berkas yang sudah dipecah. 161 uji inti lulus. Obor di depan bangunan diberi dua letak cadangan supaya deretan rapat tetap kebagian. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `webp`): sprite kini WebP lossless (`tools/buat_gambar.py` menulis .webp; `Gambar` memuat .webp). Piksel tampak diverifikasi sama. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `perbaiki-pindah`): `geser` memindahkan `Benda` rumah awal, `pulihkan` memakai letak tersimpan. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `pindah-petak`): `Permainan.pindahkan`, `bisaBangun` baru (jarak tengah 2 antar bangunan kecil, 3 lainnya). 157 uji inti lulus; belum dicoba di HP. Belum digabung.

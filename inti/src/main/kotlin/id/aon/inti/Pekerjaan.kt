@@ -14,6 +14,7 @@ import id.aon.inti.Permainan.Companion.SELANG_PALU
 import id.aon.inti.Permainan.Companion.PULIH_PER_DETIK
 import id.aon.inti.Permainan.Companion.DETIK_TUMBUH
 import id.aon.inti.Permainan.Companion.DETIK_DIAM
+import id.aon.inti.Permainan.Companion.DETIK_DI_PASAR
 import id.aon.inti.Permainan.Companion.DETIK_KABAR_DIAM
 import id.aon.inti.Permainan.Companion.JARI_BANTU
 
@@ -146,8 +147,17 @@ internal fun Permainan.bantu(detik: Float) {
     for (w in saya.unit) {
         val diam = !w.prajurit && !w.pegawai && w.tugas == null && w.proyek == null && w.ladang == null &&
             w.urusPintu == null && w.bersihkan < 0 && w.jalur.isEmpty() && !w.bertempur && !w.meronda && !w.tidur
-        if (!diam) { w.lamaDiam = 0f; continue }
+        if (!diam) { w.lamaDiam = 0f; w.lamaDiPasar = 0f; continue }
         w.lamaDiam += detik
+        // Di pasar hanya sebentar, supaya tidak menumpuk di sana.
+        if (diPasar(w.x, w.y)) {
+            w.lamaDiPasar += detik
+            if (w.lamaDiPasar >= DETIK_DI_PASAR) {
+                w.lamaDiPasar = 0f
+                keluarPasar(w)
+                continue
+            }
+        } else w.lamaDiPasar = 0f
         if (!w.mampirPasar && w.lamaDiam >= DETIK_DIAM / 4) {
             w.mampirPasar = true
             if (keLorong(w)) continue

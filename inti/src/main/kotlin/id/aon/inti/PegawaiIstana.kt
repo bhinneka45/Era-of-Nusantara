@@ -115,23 +115,65 @@ internal fun Permainan.lengkapiPegawai() {
 /** Berjalan masuk ke lorong pasar. */
 internal fun Permainan.keLorong(w: Warga): Boolean {
     val (x, y) = kota.titikPasar(pihak[w.pihak]) ?: return false
+    val asal = if (diPasar(w.x, w.y)) -1 else petak(w)
     if (!pergiKe(w, floor(y).toInt() * peta.lebar + floor(x).toInt())) return false
     w.jalur.add(x to y)
+    w.asalPasar = asal
     return true
 }
 
-/** Siapa pun yang sedang berhenti di pasar menghadap orang terdekat, seperti mengobrol. */
-internal fun Permainan.obrolanPasar() {
+internal fun Permainan.diPasar(x: Float, y: Float) = pihak.any { s ->
+    s.gedung.any { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh && diLapak(it, x, y) }
+}
+
+private fun diLapak(b: Bangunan, x: Float, y: Float) = abs(x - b.x - 0.5f) < 1.5f && abs(y - b.y - 0.5f) < 1.5f
+
+/** Kembali ke tempat semula, atau ke petak kosong di sekitar bila tidak diketahui. */
+internal fun Permainan.keluarPasar(w: Warga) {
+    val asal = w.asalPasar
+    w.asalPasar = -1
+    if (asal >= 0 && !diPasar(asal % peta.lebar + 0.5f, asal / peta.lebar + 0.5f) && pergiKe(w, asal)) return
+    val x = floor(w.x).toInt()
+    val y = floor(w.y).toInt()
+    for (r in 3..6) {
+        val calon = ArrayList<Int>()
+        for (dy in -r..r) for (dx in -r..r) if (maxOf(abs(dx), abs(dy)) == r && peta.bisaDilalui(x + dx, y + dy) &&
+            !diPasar(x + dx + 0.5f, y + dy + 0.5f)
+        ) calon.add((y + dy) * peta.lebar + x + dx)
+        for (t in calon.shuffled(acakPintu)) if (pergiKe(w, t)) return
+    }
+}
+
+/**
+ * Menandai siapa yang sedang bercakap: perempuan dan anak, warga sepulang kerja, pengunjung pasar,
+ * serta pegawai yang berdiri di dekat mereka. Pengunjung pasar menghadap orang terdekat.
+ */
+internal fun Permainan.tandaiIsyarat() {
+    for (i in kota.insan) i.berisyarat = !i.tidur && i.kegiatan == Kegiatan.NGOBROL
+    for (s in pihak) for (w in s.unit) w.berisyarat = !w.tidur && w.mengobrol && w.jalur.isEmpty() &&
+        s.unit.any { it !== w && !it.tidur && hypot(it.x - w.x, it.y - w.y) < 2f }
     for (s in pihak) for (b in s.gedung) {
         if (b.jenis != JenisBangunan.PASAR || b.runtuh || !b.selesai) continue
-        fun di(x: Float, y: Float) = abs(x - b.x - 0.5f) < 1.5f && abs(y - b.y - 0.5f) < 1.5f
-        val orang = kota.insan.filter { !it.tidur && di(it.x, it.y) }
-        val unit = s.unit.filter { !it.tidur && di(it.x, it.y) }
+        val orang = kota.insan.filter { !it.tidur && diLapak(b, it.x, it.y) }
+        val unit = s.unit.filter { !it.tidur && diLapak(b, it.x, it.y) }
         val letak = orang.map { it.x to it.y } + unit.map { it.x to it.y }
         fun arahTeman(x: Float, y: Float) = letak.filter { hypot(it.first - x, it.second - y) in 0.05f..1.2f }
             .minByOrNull { hypot(it.first - x, it.second - y) }?.let { arahKe(it.first - x, it.second - y) }
-        for (i in orang) if (!i.berjalan) arahTeman(i.x, i.y)?.let { i.arah = it }
-        for (w in unit) if (!w.berjalan && w.tugas == null && w.proyek == null) arahTeman(w.x, w.y)?.let { w.arah = it }
+        // Tanpa teman di dekatnya pun ia menawar ke pedagang.
+        for (i in orang) if (!i.berjalan) {
+            i.berisyarat = true
+            arahTeman(i.x, i.y)?.let { i.arah = it }
+        }
+        for (w in unit) if (!w.berjalan && w.tugas == null && w.proyek == null) {
+            w.berisyarat = true
+            arahTeman(w.x, w.y)?.let { w.arah = it }
+        }
+    }
+    for (s in pihak) {
+        val bercakap = s.unit.filter { it.berisyarat }
+        for (w in s.unit) if (w.pegawai && !w.tidur && !w.menyapu && !w.membangun && w.jalur.isEmpty() &&
+            bercakap.any { hypot(it.x - w.x, it.y - w.y) < 2f }
+        ) w.berisyarat = true
     }
 }
 

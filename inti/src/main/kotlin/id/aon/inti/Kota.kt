@@ -33,6 +33,9 @@ class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, 
         internal set
     var kegiatan = Kegiatan.DIAM
         internal set
+    /** Sedang bercakap atau menawar: digambar dengan gerak tangan. */
+    var berisyarat = false
+        internal set
     /** Lama sejak kegiatan dimulai, untuk animasi. */
     var lama = 0f
         internal set
@@ -533,7 +536,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
                 if (ujung == null) 0 else (ujung % peta.lebar - b.x) * dx + (ujung / peta.lebar - b.y) * dy
             }
             run {
-                for ((dx, dy) in arah) for (geser in floatArrayOf(0.8f, -0.8f, 1.3f, -1.3f)) {
+                for ((dx, dy) in arah) for (geser in floatArrayOf(0.8f, -0.8f, 1.3f, -1.3f, 0.45f, -0.45f)) {
                     val jauh = (if (dx != 0) b.setengahX else b.setengahY) + 0.85f
                     if (coba(b.x + 0.5f + dx * jauh - dy * geser, b.y + 0.5f + dy * jauh + dx * geser, s.nomor, 1f)) return@run
                 }
@@ -638,7 +641,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         private const val HARGA_BERSAMA = 0.35f
         const val MAKS_SUMUR = 3
         /** Celah di antara lapak, dihitung dari tengah pasar. */
-        private val LORONG_PASAR = listOf(-0.45f to 0.05f, 0.2f to 0.3f, 0.45f to -0.35f, -0.2f to -0.45f, 0.75f to 0.75f, 0.35f to -0.05f)
+        private val LORONG_PASAR = listOf(-0.2f to 0.0f, 0.25f to 0.65f, 0.45f to -0.45f, -0.15f to -0.45f, 0.75f to 0.85f, 0.2f to 0.05f)
         /** Sejauh ini perempuan pergi mengambil air. */
         const val JARI_AIR = 10
         private const val BATAS_AMBIL_AIR = 30f

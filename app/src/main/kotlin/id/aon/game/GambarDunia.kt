@@ -47,6 +47,8 @@ import kotlin.math.floor
 import kotlin.math.hypot
 
 import id.aon.game.TampilanWilayah.Companion.BAGIAN_PASAR
+import id.aon.game.TampilanWilayah.Companion.PENJUAL
+import id.aon.game.TampilanWilayah.Companion.IRAMA_PENJUAL
 import id.aon.game.TampilanWilayah.Companion.TENGGELAM
 import id.aon.game.TampilanWilayah.Companion.URUTAN_JEMBATAN
 
@@ -153,7 +155,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         c.drawOval(px - sk * 0.25f, py - sk * 0.12f, px + sk * 0.25f, py + sk * 0.12f, lukis.cat)
         lukis.cat.style = Paint.Style.FILL
     }
-    gedungPilihan?.let { tapak(c, it.x, it.y, it.jenis.setengah, Color.rgb(255, 230, 120), false) }
+    gedungPilihan?.let { tapak(c, it.x, it.y, 1, Color.rgb(255, 230, 120), false) }
     // Lingkaran merah pada sasaran unit terpilih.
     for (w in permainan.warga) if (w.terpilih) {
         val merah = Color.rgb(240, 80, 60)
@@ -166,7 +168,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             lukis.cat.color = merah
             c.drawOval(px - sk * 0.25f, py - sk * 0.12f, px + sk * 0.25f, py + sk * 0.12f, lukis.cat)
             lukis.cat.style = Paint.Style.FILL
-        } else w.incaranGedung?.let { tapak(c, it.x, it.y, it.setengahX, merah, false) }
+        } else w.incaranGedung?.let { tapak(c, it.x, it.y, 1, merah, false) }
     }
 
     // Puing dan jasad rata dengan tanah, jadi digambar sebelum yang berdiri.
@@ -176,6 +178,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         val puing = gambar[if (b.jenis == JenisBangunan.CANDI) "puing" else "puing_rumah"]
         sprite(c, puing, b.x + 0.5f, b.y + 0.5f, zoom)
     }
+    for ((px, py) in permainan.puingPindah()) sprite(c, gambar["puing_rumah"], px + 0.5f, py + 0.5f, zoom)
     for (j in permainan.jenazah) {
         val r = if (j.pihak == PEMAIN) rupaSaya else rupaLawan
         val bingkai = ((Permainan.DETIK_JENAZAH - j.sisa) / 0.12f).toInt()
@@ -195,7 +198,10 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     urutanBenda.clear()
     // Bangunan awal yang sudah runtuh diganti puing.
     for (b in peta.benda) if (semuaGedung.none { it.runtuh && it.gambar == b.gambar }) {
-        urutanBenda.add((b.x + b.y) to { sprite(c, gambar[b.gambar], b.x + 0.5f, b.y + 0.5f, zoom) })
+        // Yang sedang dibangun ulang sesudah dipindahkan tampak sebagai fondasi.
+        val ulang = semuaGedung.firstOrNull { it.gambar == b.gambar && !it.selesai }
+        val s = if (ulang != null) gambarGedung(ulang) else gambar[b.gambar]
+        urutanBenda.add((b.x + b.y) to { sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom) })
     }
     for (b in didirikan) {
         if (b.jenis == JenisBangunan.PASAR && b.selesai) {
@@ -218,6 +224,12 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         val s = gambarPasar(b, "$k")
         val x = b.x + 0.5f + letak.first
         val y = b.y + 0.5f + letak.second
+        urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
+    }
+    for (b in semuaGedung) if (b.jenis == JenisBangunan.PASAR && b.selesai && !b.runtuh) for ((n, letak) in PENJUAL.withIndex()) {
+        val x = b.x + 0.5f + letak.first
+        val y = b.y + 0.5f + letak.second
+        val s = rupaPenjual(b, n, x, y)
         urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
     }
     // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
@@ -288,7 +300,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     // Letak bangunan yang sedang direncanakan.
     rencana?.let { j ->
         val boleh = permainan.bisaBangun(j, rencanaX, rencanaY)
-        tapak(c, rencanaX, rencanaY, j.setengah, if (boleh) Color.argb(110, 90, 230, 90) else Color.argb(130, 230, 70, 60), true)
+        tapak(c, rencanaX, rencanaY, 1, if (boleh) Color.argb(110, 90, 230, 90) else Color.argb(130, 230, 70, 60), true)
         catGambar.alpha = 150
         val s = gambarJadi(j, PEMAIN, 0)
         sprite(c, s, rencanaX + 0.5f, rencanaY + 0.5f, zoom)
@@ -371,6 +383,7 @@ internal fun TampilanWilayah.rupaInsan(i: Insan): Gambar.Sprite {
         i.kegiatan == Kegiatan.MENIMBA -> r.timba[kerja][i.arah]
         i.kegiatan == Kegiatan.MENCUCI -> r.cuci[kerja][i.arah]
         i.kegiatan == Kegiatan.MENYAPU -> r.sapu[kerja][i.arah]
+        i.berisyarat && !i.berjalan -> r.isyarat[bingkaiIsyarat(permainan.insan.indexOf(i))][i.arah]
         else -> r.perempuan[jalan][i.arah]
     }
 }
@@ -408,7 +421,7 @@ internal fun TampilanWilayah.gambarTitikKumpul(c: Canvas) {
     c.drawPath(lintasanBendera, lukis.cat)
 }
 
-/** Sapu di tangan tukang yang sedang menyapu, dan balon obrolan di atas yang mengobrol. */
+/** Sapu di tangan tukang yang sedang menyapu. */
 internal fun TampilanWilayah.gambarKehidupan(c: Canvas) {
     val sk = kamera.skala
     val jam = SystemClock.uptimeMillis()
@@ -422,16 +435,24 @@ internal fun TampilanWilayah.gambarKehidupan(c: Canvas) {
         lukis.cat.color = Color.rgb(196, 164, 96)
         for (k in -2..2) c.drawLine(x + sk * 0.2f + ayun, y - sk * 0.02f, x + sk * (0.2f + k * 0.045f) + ayun, y + sk * 0.09f, lukis.cat)
     }
-    for ((n, o) in permainan.yangMengobrol().withIndex()) {
-        // Bergantian bicara.
-        if ((jam / 900 + n) % 2 != 0L) continue
-        val x = kamera.keLayarX(o.first, o.second)
-        val y = kamera.keLayarY(o.first, o.second) - sk * 0.72f
-        lukis.cat.color = Color.argb(225, 250, 246, 232)
-        c.drawRoundRect(x - sk * 0.16f, y - sk * 0.09f, x + sk * 0.16f, y + sk * 0.09f, sk * 0.09f, sk * 0.09f, lukis.cat)
-        lukis.cat.color = Color.rgb(90, 70, 50)
-        for (k in -1..1) c.drawCircle(x + k * sk * 0.08f, y, sk * 0.024f, lukis.cat)
-    }
+}
+
+/** Bergantian bicara: sebentar menggerakkan tangan, sebentar diam menyimak. */
+internal fun TampilanWilayah.bingkaiIsyarat(n: Int): Int {
+    val jam = SystemClock.uptimeMillis()
+    return if ((jam / 1400 + n) % 2 == 0L) ((jam / 260 + n) % 4).toInt() else 0
+}
+
+/** Pedagang menawarkan dagangan; lebih sibuk bila ada pembeli di dekatnya. */
+internal fun TampilanWilayah.rupaPenjual(b: Bangunan, n: Int, x: Float, y: Float): Gambar.Sprite {
+    val kerajaan = (if (b.pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
+    val jam = SystemClock.uptimeMillis()
+    val dilayani = permainan.insan.any { !it.tidur && kotlin.math.hypot(it.x - x, it.y - y) < 1f } ||
+        permainan.warga.any { !it.tidur && kotlin.math.hypot(it.x - x, it.y - y) < 1f }
+    // Tanpa pembeli: sesekali merapikan dan menawarkan dagangannya.
+    val f = if (dilayani) ((jam / 260 + n) % 4).toInt()
+    else IRAMA_PENJUAL[((jam / 450 + n * 5) % IRAMA_PENJUAL.size).toInt()]
+    return gambar["penjual_${n}_${kerajaan}_$f"]
 }
 
 internal fun TampilanWilayah.gambarJembatan(c: Canvas, zoom: Float) {
@@ -518,6 +539,10 @@ internal fun TampilanWilayah.rupa(w: Warga): Gambar.Sprite {
         // Bingkai 0 = hantaman, tepat saat lamaSerang kembali ke nol dan lawan terluka.
         val f = (w.lamaSerang / Permainan.JEDA_SERANG * 12).toInt().coerceIn(0, 11)
         return (if (w.prajurit) r.serang else if (w.pegawai) r.pegawaiPukul else r.pukul)[f][w.arah]
+    }
+    if (w.berisyarat && !w.berjalan && !w.tukang) {
+        val f = bingkaiIsyarat(permainan.warga.indexOf(w) + 1)
+        return (if (w.pegawai) r.pegawaiBicara else r.bicara)[f][w.arah]
     }
     if (w.prajurit) return r.prajurit[jalan][w.arah]
     if (w.tukang) {

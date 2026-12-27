@@ -28,8 +28,56 @@ class PindahTest {
         assertTrue(!p.pindahkan(rumah, a!!.x, a!!.y), "tidak boleh menimpa")
         assertTrue(p.pindahkan(rumah, x, y))
         assertEquals(x to y, rumah.x to rumah.y)
+        assertTrue(!rumah.selesai, "dibangun ulang di tempat baru")
+        assertEquals(listOf((a!!.x + 2) to a!!.y), p.puingPindah())
         assertTrue(!p.peta.bisaDilalui(x, y))
         assertTrue(p.peta.bisaDilalui(x + 2, y - 2), "petak lama bebas lagi")
+    }
+
+    @Test fun rumahDanLumbungBisaBerderetRapat() {
+        val p = Permainan(Sumatera.buat())
+        p.bangunGratis = true
+        p.pilihSemua()
+        var rapat = false
+        for (r in 4..16) for (dy in -r..r) for (dx in -r..r) if (!rapat) {
+            val x = p.candi.x + dx
+            val y = p.candi.y + dy
+            if ((0..1).all { p.bisaBangun(JenisBangunan.RUMAH, x, y + it) && p.bisaBangun(JenisBangunan.RUMAH, x + 2, y + it) }) {
+                p.bangun(JenisBangunan.RUMAH, x, y)!!
+                assertTrue(p.bisaBangun(JenisBangunan.RUMAH, x, y + 1), "berdampingan tanpa jarak")
+                assertTrue(p.bisaBangun(JenisBangunan.LUMBUNG, x, y + 1))
+                assertTrue(!p.bisaBangun(JenisBangunan.RUMAH, x + 1, y), "atapnya akan saling menimpa")
+                assertTrue(!p.bisaBangun(JenisBangunan.BARAK, x, y + 1), "barak lebih besar")
+                rapat = true
+            }
+        }
+        assertTrue(rapat)
+    }
+
+    @Test fun memindahkanBerbiayaTujuhPersepuluhDanPuingHilangSesudahBerdiri() {
+        val p = Permainan(Sumatera.buat())
+        val rumah = p.bangunan.first { it.jenis == JenisBangunan.RUMAH }
+        val (kayu, batu) = p.biayaPindah(JenisBangunan.RUMAH)
+        assertEquals(JenisBangunan.RUMAH.kayu * 7 / 10, kayu)
+        assertEquals(JenisBangunan.RUMAH.batu * 7 / 10, batu)
+        val lama = rumah.x to rumah.y
+        val punya = p.stok(Sumber.KAYU)
+        var pindah = false
+        for (r in 4..14) for (dy in -r..r) for (dx in -r..r) if (!pindah) pindah = p.pindahkan(rumah, p.candi.x + dx, p.candi.y + dy)
+        assertTrue(pindah)
+        assertEquals(punya - kayu, p.stok(Sumber.KAYU))
+        assertEquals(listOf(lama), p.puingPindah())
+        assertTrue(p.warga.any { it.proyek === rumah }, "warga langsung membangunnya")
+
+        val q = Permainan(Sumatera.buat())
+        q.pulihkan(p.simpan())
+        assertEquals(listOf(lama), q.puingPindah())
+        assertTrue(!q.bangunan.single { it.gambar == rumah.gambar }.selesai)
+
+        var t = 0f
+        while (!rumah.selesai && t < 240f) { p.perbarui(0.1f); t += 0.1f }
+        assertTrue(rumah.selesai, "tidak selesai dibangun ulang")
+        assertTrue(p.puingPindah().isEmpty())
     }
 
     @Test fun rumahAwalPindahBesertaGambarnyaDanTetapSesudahDimuat() {

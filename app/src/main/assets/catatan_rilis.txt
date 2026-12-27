@@ -1,6 +1,11 @@
 YANG BARU
 
 27 Desember 2026
+- Pedagang pasar kini lelaki dan perempuan, dan bergerak menawarkan dagangan.
+- Balon obrolan diganti gerakan tangan.
+- Warga yang menganggur hanya mampir sebentar di pasar, lalu keluar lagi.
+- Rumah dan lumbung bisa dibangun jauh lebih rapat; penanda petak kembali ke ukuran semula.
+- Memindahkan bangunan berarti membangunnya ulang (30% lebih murah); puing di tempat lama hilang sesudah selesai.
 - Ukuran APK jauh lebih kecil (sekitar 40 MB, dari 62 MB).
 - Bangunan baru Pasar: jual beli kayu, makanan, dan batu dengan emas; warga, perempuan, anak-anak, pegawai, dan tukang bisa masuk dan mengobrol di dalamnya.
 - Bangunan sendiri (selain candi) bisa dibongkar; separuh bahannya kembali.
@@ -10,7 +15,6 @@ YANG BARU
 - Sumur lama-lama kotor, lalu dibersihkan tukang.
 - Bangunan bisa dipindahkan.
 - Perbaikan: rumah awal yang dipindahkan kini ikut pindah gambarnya dan tetap di tempat baru sesudah dimuat.
-- Rumah, lumbung, dan barak bisa dibangun berdempetan.
 - Tukang istana yang senggang memperbaiki bangunan dan menyapu alun-alun, serta ikut menyalakan obor menjelang malam.
 - Penduduk saling mendatangi dan mengobrol; warga juga mengobrol sebentar sepulang kerja.
 - Muncul tulisan saat ada warga menganggur, beserta sebabnya.

@@ -218,8 +218,13 @@ TUSUK = ((0, 0.19, 1.0), (0.12, 0.17, 0.9), (0.4, 0.03, 0.35), (0.6, -0.01, 0.2)
 PUKUL = ((0, 0.17, 0.27, 1.9, 1.0), (0.15, 0.13, 0.31, 1.6, 0.8), (0.45, 0.04, 0.4, 0.3, 0.25),
          (0.8, -0.06, 0.47, -1.1, 0.0), (1, 0.17, 0.27, 1.9, 1.0))
 
-def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False):
-    """fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
+# Letak tangan (kiri, kanan) tiap bingkai isyarat: menyodorkan, menunjuk, membuka tangan, melambai.
+ISYARAT = (((0.11, -0.09, 0.22), (0.11, 0.09, 0.22)), ((0.16, -0.09, 0.38), (0.03, 0.11, 0.19)),
+           ((0.15, -0.17, 0.3), (0.15, 0.17, 0.3)), ((0.06, -0.17, 0.47), (0.08, 0.09, 0.25)))
+
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False, isyarat=None, duduk=False):
+    """isyarat = 0..3 gerak tangan saat bercakap atau menawarkan dagangan; duduk = bersila.
+    fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
     serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak.
     tongkat = membawa kayu gembala; halau = saat (0..1) mengayunkannya untuk memanggil hewan."""
     m = Model()
@@ -315,6 +320,8 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             ujung = (0.13, -0.13 - 0.03 * g, 0.31 + 0.03 * g) if sisi < 0 else (0.08 + 0.05 * g, 0.15, 0.4 + 0.05 * g)
         elif buku and sisi < 0:
             ujung = (0.13, -0.075, 0.29 + naik)
+        elif isyarat is not None:
+            ujung = ISYARAT[isyarat][sisi > 0]
         elif pedang and sisi < 0 and pukul is None:
             ujung = (0.13, -0.13, 0.27 + naik)
         elif obor and sisi < 0:
@@ -441,6 +448,15 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
     if taruh is not None and bawa:
         x, z = ((0.2, 0.26), (0.24, 0.13), (0.27, 0.05))[taruh]
         pikulan(m, bawa, x, z)
+    if duduk:       # bersila: badan turun, kaki dilipat di depan
+        turun = np.array([0, 0, -0.11])
+        badan_ = [(p + turun, w) for p, w in m.tri[pinggang:]]
+        m.tri = []
+        for sisi in (-1, 1):
+            m.batang((0, sisi * 0.04, 0.06), (0.09, sisi * 0.13, 0.03), 0.033, kulit)
+            m.batang((0.09, sisi * 0.13, 0.03), (0.13, -sisi * 0.02, 0.025), 0.027, kulit)
+        m.kerucut(0, 0, 0.0, 0.11, 0.08, 0.08, kain, 12)
+        m.tri += badan_
     return m
 
 
@@ -455,7 +471,7 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     ayun = 0 if fase == 0 else 0.045 * math.cos(langkah)
     naik = 0 if fase == 0 else 0.01 * abs(math.sin(langkah))
     g = math.sin(t / 4 * math.tau)
-    jongkok = 0.09 if aksi in ('cuci', 'duduk') else 0.07 if aksi == 'timba' else 0
+    jongkok = 0.09 if aksi in ('cuci', 'duduk', 'tawar') else 0.07 if aksi == 'timba' else 0
     for sisi, a in ((-0.035, ayun), (0.035, -ayun)):
         m.kotak(a - 0.02, sisi - 0.025, 0, a + 0.05, sisi + 0.025, 0.022, (150, 100, 68))
         m.batang((0, sisi, 0.1), (a, sisi, 0.015), 0.022, kulit)
@@ -468,7 +484,10 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     m.kerucut(0, 0, z + 0.09, 0.062, 0.05, 0.02, kulit, 10)
     for sisi in (-1, 1):
         bahu = (0, sisi * 0.072, z + 0.09)
-        if aksi in ('cuci', 'duduk'):
+        if aksi in ('isyarat', 'tawar'):
+            hx, hy, hz = ISYARAT[t][sisi > 0]
+            ujung = (hx, hy * 0.85, hz - 0.01 - jongkok)
+        elif aksi in ('cuci', 'duduk'):
             ujung = (0.17 + 0.025 * g, sisi * 0.04, 0.12 + 0.015 * sisi * g)
         elif aksi == 'sapu':
             ujung = (0.11 + 0.04 * g, sisi * 0.02 + 0.06 * g, 0.22 + sisi * 0.04)
@@ -2189,11 +2208,6 @@ def pasar(tahap=0, kerajaan='sriwijaya'):
     if tahap == 2:
         taruh(0, _guci, -1.1, 1.15, (132, 168, 146), 1.4)
         taruh(0, _guci, 1.15, -0.55, (206, 214, 208), 1.2)
-    # Pedagang duduk di belakang lapak dan pembeli yang datang.
-    for x, y, aksi, sudut in ((-0.5, -0.55, 'duduk', math.pi / 2), (-0.55, 0.2, 'duduk', math.pi),
-                              (0.08, 0.35, 'duduk', math.pi / 2)):
-        warna = (((150, 104, 52), (58, 80, 96)), ((86, 110, 70), (132, 74, 60)), ((120, 66, 112), (96, 84, 60)))[int(sudut > 2) + 2 * int(x > 0)]
-        _tempel(m, _ragam(perempuan(0, kerajaan, aksi, 1).skala(0.95, 0.95), *warna), x, y, 0, sudut)
     # Pikulan, kelapa, pisang setandan, dan kayu bakar.
     for i in range(9):
         x, y = -0.95 + 0.1 * (i % 3) + 0.05 * (i // 3), 1.02 + 0.09 * (i // 3)
@@ -2207,6 +2221,21 @@ def pasar(tahap=0, kerajaan='sriwijaya'):
         m.batang((1.14, y + 0.62, z), (1.38, y + 0.56, z), 0.019, warnai((118, 84, 52), acak.uniform(0.8, 1.2)), 6)
     return m
 
+# Pedagang pasar: letak dari tengah pasar, laki-laki atau bukan, arah hadap, warna pakaian.
+# Letaknya harus sama dengan PENJUAL di aplikasi.
+PENJUAL = ((-0.5, -0.55, False, 2, (150, 104, 52), (58, 80, 96)), (-0.55, 0.2, True, 0, None, None),
+           (0.08, 0.35, False, 2, (120, 66, 112), (96, 84, 60)), (0.5, 0.02, True, 0, None, None))
+
+def penjual(n, kerajaan, t):
+    _, _, pria, arah, kemben, kain = PENJUAL[n]
+    if pria:
+        m = warga(0, kerajaan, isyarat=t, duduk=True)
+    else:
+        m = _ragam(perempuan(0, kerajaan, 'tawar', t), kemben, kain)
+    m = m.skala(0.95, 0.95)
+    m.putar(arah * math.pi / 4)
+    return m
+
 def _pangkas(nama):
     """Buang tepi kosong dan sesuaikan jangkarnya."""
     n, ax, ay, _, _ = jangkar[-1].split()
@@ -2217,10 +2246,17 @@ def _pangkas(nama):
 
 def hias_pasar():
     for kerajaan in PAKAIAN:
+        for n in range(len(PENJUAL)):
+            for t in range(4):
+                simpan(f'penjual_{n}_{kerajaan}_{t}', penjual(n, kerajaan, t), 80, 80, 40, 60, bayang=0.22, derau=4)
         for tahap in range(3):
             utuh = pasar(tahap, kerajaan)
             lantai, bagian = pecah_pasar(utuh)
-            simpan(f'pasar_{kerajaan}_{tahap}', utuh, 384, 300, 192, 180, bayang=0.35, derau=9)
+            pratinjau = Model()
+            pratinjau.tri = list(utuh.tri)
+            for n, (x, y, *_) in enumerate(PENJUAL):
+                _tempel(pratinjau, penjual(n, kerajaan, 0), x, y, 0)
+            simpan(f'pasar_{kerajaan}_{tahap}', pratinjau, 384, 300, 192, 180, bayang=0.35, derau=9)
             simpan(f'pasar_lantai_{kerajaan}_{tahap}', lantai, 384, 210, 192, 105, garis=False, derau=10)
             for k, m in enumerate(bagian):
                 nama = f'pasar_{k}_{kerajaan}_{tahap}'
@@ -2576,6 +2612,9 @@ def main():
                 kecil(f'sapu_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'sapu', t))
                 kecil(f'timba_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'timba', t))
                 kecil(f'main_{kerajaan}_{t}', arah, anak(0, kerajaan, main=t))
+                kecil(f'isyarat_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'isyarat', t))
+                pose(f'bicara_{kerajaan}_{t}', kerajaan, arah, isyarat=t)
+                pose(f'bicara_pegawai_{kerajaan}_{t}', kerajaan, arah, isyarat=t, pegawai=True)
                 kecil(f'lompat_{kerajaan}_{t}', arah, anak(0, kerajaan, main=t, putri=True))
     # Pertempuran, untuk kedua kerajaan.
     def adegan(nama, arah, m):

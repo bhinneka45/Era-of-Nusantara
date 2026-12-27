@@ -146,10 +146,20 @@ class TampilanWilayah(
     internal var dipindah: Bangunan? = null
 
     internal fun aksiPindah(b: Bangunan) =
-        Aksi("Pindah", "ketuk tanah", b.selesai && b.jenis != JenisBangunan.CANDI) {
-            dipindah = b
-            pesan = "Ketuk tempat baru untuk ${b.jenis.nama}"
+        Aksi("Pindah", biayaPindah(b.jenis), b.selesai && b.jenis != JenisBangunan.CANDI) {
+            val alasan = permainan.alasanTidakBisaPindah(b.jenis)
+            if (alasan != null) pesan = alasan
+            else {
+                dipindah = b
+                pesan = "Ketuk tempat baru untuk ${b.jenis.nama}"
+            }
         }
+
+    private fun biayaPindah(jenis: JenisBangunan): String {
+        val (kayu, batu) = permainan.biayaPindah(jenis)
+        return listOfNotNull("$kayu kayu".takeIf { kayu > 0 }, "$batu batu".takeIf { batu > 0 })
+            .joinToString(" ").ifEmpty { "gratis" }
+    }
 
     internal fun aksiBongkar(b: Bangunan) =
         Aksi(if (mauBongkar === b) "Yakin?" else "Bongkar", "separuh kembali", b.jenis != JenisBangunan.CANDI) {
@@ -544,7 +554,7 @@ class TampilanWilayah(
         if (pindah != null) {
             val (px, py) = petakDi(x, y)
             dipindah = null
-            if (permainan.pindahkan(pindah, px, py)) { gedungPilihan = null; pesan = "${pindah.jenis.nama} dipindahkan" }
+            if (permainan.pindahkan(pindah, px, py)) { gedungPilihan = null; pesan = "${pindah.jenis.nama} dibangun ulang di tempat baru" }
             else pesan = "Tidak bisa dipindahkan ke situ"
             return
         }
@@ -870,6 +880,9 @@ class TampilanWilayah(
             -0.6f to -1.0f, 0.8f to -1.0f, -1.0f to 0.2f, 0.1f to 0.85f, 0.92f to 0.15f,
             -0.85f to 1.1f, 1.05f to 1.0f, -0.5f to -0.55f, -0.55f to 0.2f, 0.08f to 0.35f,
         )
+        /** Letak pedagang dari tengah pasar, sama dengan PENJUAL di tools/buat_gambar.py. */
+        internal val PENJUAL = listOf(-0.5f to -0.55f, -0.55f to 0.2f, 0.08f to 0.35f, 0.5f to 0.02f)
+        internal val IRAMA_PENJUAL = intArrayOf(0, 0, 0, 1, 0, 0, 2, 2, 0, 0, 0, 3, 0, 1, 0)
         /** Lama kabar di kiri atas tampak, dalam milidetik. */
         const val LAMA_KABAR = 6000L
         /** Bagian badan yang terendam saat berenang, dalam satuan setengah lebar petak. */
