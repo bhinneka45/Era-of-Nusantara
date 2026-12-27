@@ -7,6 +7,8 @@ YANG BARU
 - Malam hari pegawai dan tukang ikut menggiring ternak.
 - Orang tidak lagi berjalan menembus sumur.
 - Sumur lama-lama kotor, lalu dibersihkan tukang.
+- Bangunan bisa dipindahkan.
+- Rumah, lumbung, dan barak bisa dibangun berdempetan.
 - Tukang istana yang senggang memperbaiki bangunan dan menyapu alun-alun, serta ikut menyalakan obor menjelang malam.
 - Penduduk saling mendatangi dan mengobrol; warga juga mengobrol sebentar sepulang kerja.
 - Muncul tulisan saat ada warga menganggur, beserta sebabnya.

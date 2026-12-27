@@ -4,8 +4,8 @@ Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: pindah bangunan dan petak diperkecil (pemilik 2026-12-27 10:41)
 **Cabang:** `pindah-petak`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
-- [ ] Bangunan bisa dipindahkan
-- [ ] Petak (tapak) bangunan diperkecil, gambar tetap
+- [x] Bangunan bisa dipindahkan
+- [x] Petak (tapak) bangunan diperkecil, gambar tetap (rumah, lumbung, barak jadi 1 petak, jarak tengah 2; jarak kosong antar bangunan dihapus)
 
 ## Selesai dan digabung: daftar 2026-12-27 (PR #41, build-162)
 **Cabang:** `daftar-27`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan butir ini. Pemilik yang menggabungkan.
@@ -534,6 +534,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `pindah-petak`): `Permainan.pindahkan`, `bisaBangun` baru (jarak tengah 2 antar bangunan kecil, 3 lainnya). 157 uji inti lulus; belum dicoba di HP. Belum digabung.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): gabungkan `main` (PR #38-#40); tukang membersihkan sumur kotor (`Sumur.kotor`, 240 detik; tidak disimpan). PR #41 disetujui pemilik digabung. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): Pasar bisa dimasuki (ditandai lahan, tidak menutup petak), sprite dipecah lantai + 10 bagian, orang berkunjung dan saling menghadap. Prajurit tidak berkunjung sendiri. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): Pasar digambar ulang (`pasar_{kerajaan}_{zaman}`): tikar dan teratak, lalu lapak panggung, lalu lantai bata dan keramik Cina; ada pedagang dan pembeli. Belum dicoba di HP.

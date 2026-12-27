@@ -71,6 +71,9 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     /** Bangunan tiap pihak menurut urutan disambung. */
     private val urutan = HashMap<Int, ArrayList<Bangunan>>()
     private var keadaan: List<Pair<Bangunan, Boolean>> = emptyList()
+
+    /** Letak bangunan berubah: jalan, sumur, dan obor ditata ulang pada langkah berikutnya. */
+    fun segarkan() { keadaan = emptyList() }
     val sumur = ArrayList<Sumur>()
     /** Banyak petak jalan saat obor dan sumur terakhir ditata. */
     private var jalanDitata = -1
