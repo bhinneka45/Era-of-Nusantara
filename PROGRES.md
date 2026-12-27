@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Selesai, menunggu dicoba: seret blueprint dan kotak penunjuk (pemilik 2026-12-27 18:09)
+## Selesai, menunggu dicoba: seret blueprint dan kotak penunjuk (pemilik 2026-12-27 18:09, PR #47, build-182)
 `session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`.
 - [x] Geser rumah awal Melayu di 102,127 yang terlalu dekat gunung
 - [x] Blueprint bangun dan pindah bisa diseret (pindah kini lewat blueprint, lalu tombol Pindahkan)
