@@ -87,9 +87,10 @@ class LayarPersiapan(
 
         val kepala = LinearLayout(layar).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(px(12), px(2), px(12), px(3))
+            isBaselineAligned = false
+            setPadding(px(12), px(6), px(12), px(4))
         }
-        alat.tombol("‹ Kembali", wadah = kepala) { kembali() }.layoutParams = LayoutParams(px(96), pas).apply { topMargin = px(4) }
+        alat.tombol("‹ Kembali", wadah = kepala) { kembali() }.layoutParams = LayoutParams(px(96), pas)
         kepala.addView(
             alat.teks("Permainan baru", 18f, Gaya.EMAS).apply {
                 typeface = Typeface.DEFAULT_BOLD
