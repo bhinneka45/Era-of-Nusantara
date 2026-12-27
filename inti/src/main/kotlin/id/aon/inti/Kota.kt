@@ -517,14 +517,27 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             sumur.none { it.x == tx && it.y == ty }
     }
 
+    /**
+     * Benar bila (x, y) tertimpa gambar rumah, lumbung, atau barak [b]. Tapaknya hanya satu petak,
+     * tetapi gambar dan tangganya lebih lebar, sehingga obor di situ tampak menembusnya.
+     */
+    internal fun tertimpaGambar(b: Bangunan, x: Float, y: Float): Boolean {
+        if (b.jenis.setengah != 0 || b.runtuh) return false
+        val dx = x - (b.x + 0.5f)
+        val dy = y - (b.y + 0.5f)
+        return if (b.jenis == JenisBangunan.BARAK) dx in -1.1f..1.25f && dy in -0.9f..1.1f
+        else dx in -1.0f..1.25f && dy in -0.7f..0.7f
+    }
+
     /** Menata sumur lalu obor menurut jalan dan bangunan sekarang. Obor yang tetap di tempat tidak padam. */
     private fun tata(pihak: List<Pihak>) {
         jalanDitata = jalan.size
         for (s in pihak) tataSumur(s)
         catatSumur()
         val baru = ArrayList<Obor>()
+        fun tertimpa(x: Float, y: Float) = pihak.any { s -> s.gedung.any { tertimpaGambar(it, x, y) } }
         fun coba(x: Float, y: Float, pemilik: Int, jarak: Float): Boolean {
-            if (peta.diAlun(floor(x).toInt(), floor(y).toInt()) || !lowong(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false
+            if (peta.diAlun(floor(x).toInt(), floor(y).toInt()) || !lowong(x, y) || tertimpa(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false
             baru.add(obor.firstOrNull { it.x == x && it.y == y && it.pihak == pemilik } ?: Obor(x, y, pemilik))
             return true
         }
@@ -558,6 +571,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             if (milik.candi.runtuh) continue
             for (x in floatArrayOf(a.x + 0.3f, a.x + a.lebar - 0.3f)) {
                 for (y in floatArrayOf(a.y + 0.3f, a.y + a.tinggi / 2f, a.y + a.tinggi - 0.3f)) {
+                    if (tertimpa(x, y)) continue
                     baru.add(obor.firstOrNull { it.x == x && it.y == y } ?: Obor(x, y, milik.nomor, kecil = true))
                 }
             }

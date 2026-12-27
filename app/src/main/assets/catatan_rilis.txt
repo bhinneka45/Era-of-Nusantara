@@ -1,6 +1,7 @@
 YANG BARU
 
 27 Desember 2026
+- Obor tidak lagi menimpa tangga rumah yang berdempetan; dipindah, atau ditiadakan bila tidak ada tempat.
 - Rumah dan lumbung bisa dibangun rapat lagi seperti sebelumnya.
 - Gambar tahap pembangunan rumah, lumbung, dan barak diperkecil supaya tidak menindih bangunan di sebelahnya.
 - Penanda petak rumah kini 1 x 3, sesuai ukuran rumahnya.

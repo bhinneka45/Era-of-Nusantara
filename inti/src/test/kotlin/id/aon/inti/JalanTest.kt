@@ -180,8 +180,35 @@ class JalanTest {
                 "obor jauh dari bangunan dan jalan",
             )
         }
-        for (b in p.bangunan) if (b.selesai) {
+        // Rumah yang berhimpitan boleh tanpa obor: tidak ada tempat yang tidak menimpa gambarnya.
+        fun berhimpit(b: Bangunan) = gedung.any { it !== b && it.jenis.setengah == 0 && abs(it.x - b.x) <= 2 && abs(it.y - b.y) <= 2 }
+        for (b in p.bangunan) if (b.selesai && !berhimpit(b)) {
             assertTrue(p.obor.any { jarakGedung(it.x, it.y, b) <= 1f }, "${b.jenis.nama} tanpa obor di depannya")
+        }
+    }
+
+    @Test fun oborTidakMenimpaRumahBerdempetan() {
+        val p = Permainan(Sumatera.buat())
+        p.bangunGratis = true
+        p.pilihSemua()
+        val rumah = JenisBangunan.RUMAH
+        var deret = emptyList<Bangunan>()
+        for (r in 4..16) for (dy in -r..r) for (dx in -r..r) if (deret.isEmpty()) {
+            val x = p.candi.x + dx
+            val y = p.candi.y + dy
+            val letak = listOf(x to y, x to y + 1, x + 2 to y, x + 2 to y + 1)
+            if (letak.all { p.bisaBangun(rumah, it.first, it.second) })
+                deret = letak.mapNotNull { p.bangun(rumah, it.first, it.second) }
+        }
+        assertEquals(4, deret.size)
+        for (b in deret) b.kemajuan = rumah.lamaBangun
+        repeat(100) { p.perbarui(0.05f) }
+        assertTrue(p.obor.isNotEmpty())
+        for (o in p.obor) for (b in p.bangunan + p.bangunanMusuh) {
+            if (b.jenis.setengah != 0 || b.runtuh) continue
+            val dx = o.x - (b.x + 0.5f)
+            val dy = o.y - (b.y + 0.5f)
+            assertTrue(!(dx in -1f..1.25f && abs(dy) <= 0.6f), "obor di tangga rumah ${b.x},${b.y}: ${o.x},${o.y}")
         }
     }
 
