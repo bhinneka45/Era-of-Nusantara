@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2026-12-26
 
-## Sedang dikerjakan: daftar 2026-12-27 (pemilik tidur)
+## Selesai dan digabung: daftar 2026-12-27 (PR #41, build-162)
 **Cabang:** `daftar-27`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan butir ini. Pemilik yang menggabungkan.
 - [x] Sumur tidak dilewati warga
 - [x] Anak-anak perempuan
