@@ -2,8 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: sisa kelancaran gambar dan api obor (pemilik 2026-12-27 17:40)
-`session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`, meneruskan `session_01HjhG...`. Sesi lain jangan mengerjakan ini.
+## Selesai, menunggu dicoba: sisa kelancaran gambar dan api obor (PR #46, build-179)
+`session_01LWUWLbJojJRGcH2PVWJJse`, meneruskan `session_01HjhG...`.
 - [x] Api obor tidak tembus di depan bangunan (`tertutupBangunan`, cek piksel)
 - [x] Kurangi alokasi per bingkai (`DaftarAntre.kt`; `semuaGedung` dan `didirikan` dipakai ulang). Sisa: nama sprite masih dirangkai tiap bingkai (`gambarJadi`, `gambarPasar`, `rupaPenjual`)
 - Lag zoom out: tidak diubah, menunggu pengukuran di HP
