@@ -72,7 +72,8 @@ class ServerTest {
         b.sambungan.ucapkan("Halo, aku pakai Melayu")
         b.sambungan.pilihKerajaan("melayu")
         b.sambungan.siap(true)
-        tunggu(a, b, apa = "siap") { a.ruang?.alasanTidakBisaMulai() == null }
+        // Ayu bisa saja belum menerima kabar Bima masuk; sendirian pun room-nya sudah boleh dimulai.
+        tunggu(a, b, apa = "siap") { a.ruang?.orang?.size == 2 && a.ruang?.alasanTidakBisaMulai() == null }
         assertEquals("Halo, aku pakai Melayu", (a.riwayat.last { it is Pesan.Obrolan } as Pesan.Obrolan).ucapan.isi)
         a.sambungan.mulaiMain()
         tunggu(a, b, apa = "mulai") { a.main.n > 3 && b.main.n > 3 }
