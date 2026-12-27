@@ -15,14 +15,15 @@
 
 ## Tentang Gim
 
-**Age of Nusantara** adalah game strategi real-time orisinal untuk perangkat Android yang terinspirasi oleh gim strategi klasik era *Age of Empires II*. Pemain memilih salah satu kerajaan Nusantara, membangun pemukiman, mengelola sumber daya, bertani dan beternak, meneliti zaman baru, serta memimpin pasukan melawan AI komputer di peta wilayah isometrik.
+**Age of Nusantara** adalah game strategi real-time orisinal untuk perangkat Android yang terinspirasi oleh gim strategi klasik era *Age of Empires II*. Pemain memilih satu dari 21 kerajaan Nusantara, membangun pemukiman, mengelola sumber daya, bertani dan beternak, meneliti zaman baru, serta memimpin pasukan melawan satu sampai dua puluh kerajaan komputer di peta seluruh kepulauan.
 
 Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk berjalan **sepenuhnya offline** (koneksi internet hanya dipakai saat menekan tombol *Periksa pembaruan* di menu Pengaturan).
 
 ### Fitur Utama
 - **Panduan Cara Bermain** — Tombol *Cara bermain* di layar awal dan menu jeda menjelaskan kapan menang dan kalah, kendali, bangunan, pasukan, dan jawaban untuk masalah yang sering muncul. Pemain baru dituntun 11 langkah pertama dengan lingkaran di tempat yang perlu diketuk; petunjuk ini bisa ditutup.
-- **Peta Wilayah Sumatera (180 × 180 petak)** — Tampilan isometrik 2× tajam dengan Bukit Barisan, Danau Toba, Sungai Musi, Batanghari, Kampar, animasi air bergerak, serta minimap interaktif.
-- **Lawan Komputer Cerdas** — Empat tingkat (*Mudah*, *Sedang*, *Sulit*, *Sangat Sulit*) dengan modal dan kecepatan kerja yang sama dengan pemain; bedanya hanya kecerdasan. Komputer mengumpulkan sumber daya, membangun, bertani, naik zaman, dan menyerang bergelombang. Ada juga mode *Sandbox* tanpa lawan.
+- **Peta Seluruh Nusantara (756 × 320 petak)** — Dari Aceh sampai Papua dalam tampilan isometrik 2× tajam, dengan gunung, danau, dan sungai besar tiap pulau. Peta kecil menampilkan sekitar kamera; tombol *Peta* membuka seluruh kepulauan dan daftar kerajaannya.
+- **Layar Sebelum Bermain** — Pilih kerajaan sendiri di peta, kerajaan mana saja yang menjadi lawan (sepulau, semua, atau satu per satu), dan tingkat tiap lawan. Pilihan terakhir diingat.
+- **Lawan Komputer Cerdas** — Empat tingkat (*Mudah*, *Sedang*, *Sulit*, *Sangat Sulit*) dengan modal dan kecepatan kerja yang sama dengan pemain; bedanya hanya kecerdasan. Komputer mengumpulkan sumber daya, membangun, bertani, naik zaman, dan menyerang bergelombang, juga terhadap sesama komputer. Bisa juga bermain tanpa lawan.
 - **Siklus Alam & Pangan Hidup** — Pohon dan semak buah tumbuh kembali setelah 7 menit; gunung berisi emas/batu (2.500 per petak). Ladang meliputi Kebun, Sawah, Kandang Kerbau, Kandang Ayam, dan Kandang Domba dengan pintu pagar yang dibuka-tutup warga serta hewan yang bergerak dan beranimasi.
 - **Istana & Pegawai Kerajaan** — Istana mempercepat kerja dan menambah penduduk. Pegawainya menarik pajak dari rumah ke rumah, menyalakan obor, berpatroli, memperbaiki bangunan, dan ikut bertahan.
 - **Jalan, Jembatan & Sumur** — Pegawai tukang menyambung jalan sampai ke depan pintu tiap bangunan, membuat jembatan kayu yang melengkung mengikuti jalannya, menggali sumur, dan membongkar ruas lama yang tidak dipakai. Orang berjalan lebih cepat di jalan.
@@ -35,17 +36,40 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 - **Kawasan Kota** — Bangunan didirikan paling jauh 20 petak dari candi (pagar dan menara 22 petak); batasnya tampak di peta saat memilih letak. Aturan yang sama berlaku bagi lawan.
 - **Pembangunan & Pertempuran** — Pembangunan tampil dalam 3 tahap; pertempuran mendukung pilihan satuan, blok banyak unit, animasi tempur mulus, unit gugur, dan peringatan serangan.
 - **Tiga Zaman** — Penelitian di Candi (*Wanua* → *Kedatuan* → *Kemaharajaan*) untuk mempercepat kerja warga, meningkatkan nyawa dan daya serang unit, serta membuka satuan dan bangunan baru.
-- **Audio & Musik Asli per Kerajaan** — Efek suara dan musik latar dirakit dari rekaman berlisensi CC0, dengan tanda bunyi berbeda antara Sriwijaya dan Melayu serta slider volume musik dan efek.
+- **Audio & Musik Asli per Kerajaan** — Efek suara dan musik latar dirakit dari rekaman berlisensi CC0, dalam dua ragam (Sriwijaya dan Melayu) yang dibagi menurut kerajaannya, serta slider volume musik dan efek.
 - **Simpan Otomatis & Pembaruan Dalam Gim** — Permainan tersimpan otomatis tiap 60 detik atau saat aplikasi ditinggalkan. Versi terbaru dapat diperiksa dari menu *Pengaturan*, lalu diunduh lewat browser.
 
 ---
 
 ## Kerajaan
 
-| Kerajaan | Ibu Kota | Gaya Arsitektur | Pakaian Unit | Nuansa Musik |
+Pilihan kerajaan menentukan letak kota, tetangga, dan cara bermain. Kelebihannya juga berlaku bila kerajaan itu dimainkan komputer.
+
+| Kerajaan | Pulau | Masa | Bangunan pusat | Kelebihan |
 | --- | --- | --- | --- | --- |
-| **Sriwijaya** | Palembang (hilir Musi) | Candi stupa bata ramping & rumah panggung gaya limas | Kain polos merah berikat kepala (warga); kain songket & perhiasan (prajurit) | Irama Melayu (inang rekaan): suling, gambus, harpa, rebab, genta, rebana |
-| **Melayu** | Dharmasraya (hulu Batanghari) | Candi bata berteras & rumah beratap lengkung gaya Kajang Lako | Kain panjang hijau & ikat kepala (warga); destar putih & songket (prajurit) | Irama zapin rekaan: petik, suling, marwas, gong |
+| **Samudera Pasai** | Sumatera | abad ke-13 sampai ke-16 | Balairung | Dirham emas: pajak pegawai istana 60% lebih banyak; Menambang emas 10% lebih cepat |
+| **Melayu** | Sumatera | abad ke-7 sampai ke-14 | Candi | Tanah emas: menambang emas 25% lebih cepat |
+| **Sriwijaya** | Sumatera | abad ke-7 sampai ke-13 | Candi | Orang sungai: berenang 80% lebih cepat; Menebang kayu 15% lebih cepat |
+| **Pajajaran** | Jawa | abad ke-15 sampai ke-16 | Keraton | Orang gunung: tidak melambat di dalam hutan; Pemanah menyerang 12% lebih kuat |
+| **Mataram Kuno** | Jawa | abad ke-8 sampai ke-11 | Candi | Pembangun candi: mendirikan bangunan 30% lebih cepat; Panen sawah 10% lebih cepat |
+| **Majapahit** | Jawa | 1293 sampai sekitar 1527 | Candi | Bhayangkara: prajurit bernyawa 12% lebih banyak; Barak melatih 15% lebih cepat |
+| **Bali** | Bali | abad ke-10 sampai ke-19 | Puri | Subak: panen sawah 30% lebih cepat |
+| **Selaparang** | Lombok | sekitar abad ke-14 sampai ke-17 | Balairung | Lumbung padi: menampung 5 penduduk lebih banyak sejak awal |
+| **Bima** | Sumbawa | sekitar abad ke-14 sampai ke-20 | Istana Asi | Kaki kuda: semua pasukan berjalan 12% lebih cepat |
+| **Umalulu** | Sumba | kerajaan adat Sumba Timur | Rumah Menara | Padang ternak: hasil semua kandang 25% lebih cepat |
+| **Larantuka** | Flores | sekitar abad ke-14 sampai ke-20 | Balai Raja | Pemburu Lamaholot: pemanah bernyawa 15% lebih banyak dan 8% lebih cepat |
+| **Wehali** | Timor | sekitar abad ke-14 sampai ke-20 | Rumah Agung | Hutan cendana: menebang kayu 25% lebih cepat |
+| **Tanjungpura** | Kalimantan | sekitar abad ke-13 sampai ke-17 | Keraton | Hasil hutan: memetik makanan 20% dan mengambil batu 20% lebih cepat |
+| **Negara Dipa** | Kalimantan | sekitar abad ke-14 | Candi Agung | Kayu ulin: semua bangunan 20% lebih kuat |
+| **Kutai** | Kalimantan | abad ke-4 sampai ke-17 | Candi | Sedekah Mulawarman: hasil kandang kerbau 25% lebih cepat; Pasukan pulih 50% lebih cepat |
+| **Gowa** | Sulawesi | abad ke-14 sampai ke-20 | Balla Lompoa | Somba Opu: pagar, benteng, dan menara 25% lebih kuat; Menara menjangkau 1 petak lebih jauh |
+| **Luwu** | Sulawesi | sekitar abad ke-14 sampai ke-20 | Langkanae | Pamor Luwu: menempa di bengkel 35% lebih murah dan cepat; Prajurit menyerang 8% lebih kuat |
+| **Ternate** | Maluku | abad ke-13 sampai sekarang | Kedaton | Kebun cengkih: tiap 10 makanan dari kebun juga menghasilkan 4 emas |
+| **Jailolo** | Halmahera | abad ke-13 sampai ke-16 | Sasadu | Hutan sagu: memetik makanan di alam 40% lebih cepat |
+| **Sahulau** | Seram | sebelum abad ke-17 | Baileo | Pendekar Alifuru: pendekar bernyawa 15% lebih banyak; Tidak melambat di dalam hutan |
+| **Onin** | Papua | sejak sekitar abad ke-14 | Balai Raja | Pemburu Papua: pemanah menyerang 12% lebih kuat; Menebang kayu 15% lebih cepat |
+
+Bangunan pusat, rumah, istana, lumbung, dan barak tiap kerajaan bergambar sendiri; pakaian, menara, benteng, bengkel, dan balai tabib memakai warna kerajaannya. Kapal belum ada, jadi untuk sekarang hanya kerajaan sepulau yang bisa saling mendatangi.
 
 > Desain visual dan musik merupakan rekaan artistik yang terinspirasi sumber sejarah Nusantara, bukan rekonstruksi arkeologis mutlak.
 
@@ -102,11 +126,10 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 
 ### Tingkat Kesulitan Lawan AI
 
-Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
+Modal awal dan kecepatan kerja semua tingkat sama dengan pemain. Tiap lawan boleh berbeda tingkat.
 
 | Tingkat | Serangan Pertama | Gelombang Awal → Maks | Target Warga | Kecerdasan Tambahan | Jeda Pikir |
 | --- | --- | --- | --- | --- | --- |
-| **Sandbox** | *(tanpa lawan)* | — | — | — | — |
 | **Mudah** | Menit ke-12 | 3 → 6 prajurit | 9 | — | 2,0 detik |
 | **Sedang** | Menit ke-7 | 5 → 12 prajurit | 12 | Membela kotanya, memakai bengkel, menara, dan kentongan | 1,5 detik |
 | **Sulit** | Menit ke-5,5 | 5 → 18 prajurit | 18 | + mengimbangi jumlah dan jenis pasukan pemain, dua menara, balai tabib | 0,5 detik |
@@ -129,9 +152,9 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
 
 ## Menang dan Kalah
 
-- **Menang:** candi lawan roboh. Bangunan dan pasukan lawan yang lain tidak perlu dihabiskan.
-- **Kalah:** candimu sendiri roboh, walaupun pasukan dan bangunanmu yang lain masih banyak.
-- Selama candi berdiri permainan berlanjut: tidak ada batas waktu dan tidak ada seri. Di tingkat *Sandbox* tidak ada menang atau kalah.
+- **Menang:** bangunan pusat (candi, keraton, puri, atau rumah adat) semua lawan roboh. Kerajaan terakhir yang berdiri menang; bangunan dan pasukan yang lain tidak perlu dihabiskan.
+- **Kalah:** bangunan pusatmu sendiri roboh, walaupun pasukan dan bangunanmu yang lain masih banyak. Bila kerajaan lain masih bertarung, kamu bisa terus menonton.
+- Selama bangunan pusat berdiri permainan berlanjut: tidak ada batas waktu dan tidak ada seri. Tanpa lawan, tidak ada menang atau kalah.
 
 Penjelasan lengkapnya ada di dalam gim, tombol **Cara bermain**.
 
@@ -151,7 +174,8 @@ Penjelasan lengkapnya ada di dalam gim, tombol **Cara bermain**.
 - **Ketuk pohon, semak, tambang, atau ladang** — Memerintahkan warga mengumpulkan hasil atau menggarap ladang.
 - **Ketuk unit/bangunan lawan** — Memerintahkan pasukan menyerang.
 - **Dua jari** — Geser peta dan cubit untuk zoom.
-- **Ketuk minimap** — Melompat langsung ke lokasi tersebut.
+- **Ketuk minimap** — Melompat langsung ke lokasi tersebut. Tombol **Peta** di bawahnya membuka peta seluruh Nusantara; ketuk sebuah kerajaan untuk melihat kotanya.
+- **Ketuk nama lawan di baris atas** — Mengganti lawan yang ditampilkan, bila lebih dari satu.
 - **Ketuk bangunan** — Melihat kartu keterangan (biaya, lama bangun, hasil), melatih unit, meneliti zaman, atau mengatur pintu kandang.
 
 ---
@@ -160,12 +184,13 @@ Penjelasan lengkapnya ada di dalam gim, tombol **Cara bermain**.
 
 ```text
 Era-of-Nusantara/
-├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 201 uji unit
+├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 228 uji unit
 ├── app/                     # Aplikasi Android (tampilan isometrik, sentuhan, suara, pembaruan)
-│   └── src/main/assets/     # Sprite PNG (2×), suara OGG, logo, dan catatan_rilis.txt
+│   └── src/main/assets/     # Sprite WebP (2×), suara OGG, logo, dan catatan_rilis.txt
 ├── situs/                   # Website statis resmi (diterbitkan otomatis ke GitHub Pages)
 ├── tools/                   # Skrip pembuat sprite, suara, logo, dan uji lokal
 │   ├── buat_gambar.py       # Generator seluruh sprite (memerlukan numpy & Pillow)
+│   ├── gambar_kerajaan.py   # Bangunan khas tiap kerajaan (dipanggil juga oleh buat_gambar.py)
 │   ├── buat_suara.py        # Perakit seluruh efek & musik CC0 (memerlukan numpy & ffmpeg)
 │   ├── buat_logo.py         # Generator logo Jung Sriwijaya & ikon adaptif Android
 │   └── uji_lokal.sh         # Uji logika inti/ tanpa Android SDK
@@ -208,6 +233,6 @@ Repositori ini adalah pengembangan mandiri (fork) dari [`bhinneka45/Era-of-Nusan
 
 ## Kredit & Lisensi Aset
 
-- **Sprite & Logo:** Dibuat prosedural di repositori ini (`tools/buat_gambar.py`, `tools/buat_logo.py`). Tekstur dasar rumput memakai `Grass 5.png` (LuminousDragonGames, CC0).
+- **Sprite & Logo:** Dibuat prosedural di repositori ini (`tools/buat_gambar.py`, `tools/gambar_kerajaan.py`, `tools/buat_logo.py`). Tekstur dasar rumput memakai `Grass 5.png` (LuminousDragonGames, CC0).
 - **Audio & Musik:** Dirakit melalui `tools/buat_suara.py` dari sumber berlisensi **CC0 1.0** (Versilian Studios VCSL, Kenney & kontributor di CC0-Public-Domain-Sounds, dan DJ WoodZ Animal-Sounds); bunyi panah dibuat sendiri. Rincian lengkap tersedia di [`ASET.md`](ASET.md).
 - **Kunci APK:** build `main` memakai kunci rilis rahasia dari GitHub Secrets; `app/uji.keystore` (sandi `android`) hanya untuk build pengujian.

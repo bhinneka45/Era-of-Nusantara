@@ -43,7 +43,7 @@ Didahulukan karena menara, gajah, pusaka, dan kisah semuanya bergantung padanya.
 | Lonceng kota dan berlindung | ★ **Kentongan**: satu ketukan, semua warga, perempuan, dan anak masuk candi, istana, rumah, atau menara; ketuk lagi dan semua kembali ke pekerjaan semula |
 | Biksu menyembuhkan | **Balai tabib**: menyembuhkan yang mendekat |
 
-## Tahap 19: seluruh Nusantara (dipilih pemilik 2026-12-27)
+## Tahap 19: seluruh Nusantara (dipilih pemilik 2026-12-27, selesai di PR #5)
 Satu peta berisi semua pulau besar dan sedang. Ukuran pulau **simbolis**: Jawa, Bali, dan pulau-pulau di Nusa Tenggara dan Maluku diperbesar supaya setiap kerajaan muat membangun kota; letak dan arahnya tetap menurut sejarah.
 
 - Pemain memilih mode, kerajaan mana saja yang ikut, kerajaan sendiri, dan tingkat tiap bot. Tanah kerajaan yang tidak ikut dibiarkan kosong.

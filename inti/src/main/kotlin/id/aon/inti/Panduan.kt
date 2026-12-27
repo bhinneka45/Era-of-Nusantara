@@ -40,7 +40,8 @@ object Panduan {
             ),
             Butir(
                 "Kamu KALAH bila candimu roboh",
-                "Walaupun pasukan dan bangunanmu yang lain masih banyak, permainan langsung berakhir.",
+                "Walaupun pasukan dan bangunanmu yang lain masih banyak, permainanmu langsung berakhir.",
+                "Bila kerajaan lain masih bertarung, kamu boleh terus melihat dengan tombol Tonton.",
                 "Candi yang rusak bisa diperbaiki gratis: pilih warga, lalu ketuk candi.",
             ),
             Butir(
@@ -83,8 +84,10 @@ object Panduan {
         listOf(
             Butir(
                 "Sebelum mulai",
-                "Pilih kerajaanmu, lalu kerajaan mana saja yang menjadi lawan. Tiap lawan punya tingkatnya sendiri: pakai ${Kesulitan.MUDAH.nama} untuk pertama kali.",
-                "Tanpa lawan juga boleh, untuk belajar tanpa diserang.",
+                "Di layar sebelum bermain, ketuk sebuah kerajaan di peta untuk membaca kelebihannya, lalu tekan Mainkan kerajaan ini atau Jadikan lawan.",
+                "Lawan bisa dipilih sekaligus: Sepulau, Semua kerajaan, atau Tanpa lawan. Yang sepulau bisa saling mendatangi; yang di pulau lain belum, karena kapal belum ada.",
+                "Tiap lawan punya tingkatnya sendiri; ketuk tingkatnya di daftar untuk mengganti. Pakai ${Kesulitan.MUDAH.nama} untuk pertama kali, atau tanpa lawan supaya bisa belajar tanpa diserang.",
+                "Pilihanmu diingat untuk permainan berikutnya.",
                 "Di dalam permainan, kartu petunjuk menuntunmu melewati langkah-langkah di bawah ini.",
             ),
         ) + Langkah.values().mapIndexed { i, l -> Butir("${i + 1}. ${l.judul}", l.petunjuk(), contoh = l.contoh) },
@@ -112,7 +115,7 @@ object Panduan {
             Butir(
                 "Menggeser dan memperbesar peta",
                 "Seret satu jari di tanah untuk menggeser. Cubit dengan dua jari untuk memperbesar atau memperkecil.",
-                "Ketuk peta kecil di kanan atas untuk melompat ke tempat itu.",
+                "Ketuk peta kecil di kanan atas untuk melompat ke tempat itu. Untuk pergi jauh, tekan tombol Peta di bawahnya, lalu ketuk sebuah tempat atau nama kerajaan.",
             ),
             Butir(
                 "Membangun",
@@ -151,13 +154,19 @@ object Panduan {
             Butir(
                 "Baris kedua",
                 "Biru di kiri adalah kerajaanmu, merah di kanan adalah lawan. Angka di sebelah gambar pedang menunjukkan kekuatannya.",
+                "Bila lawannya lebih dari satu, ketuk nama lawan untuk melihat lawan berikutnya.",
                 "Di tengah ada jam di dalam permainan. Di bawahnya, di kanan, ada lama kamu bermain.",
             ),
             Butir(
                 "Peta kecil",
-                "Kotak biru dan titik putih milikmu; yang merah milik lawan.",
+                "Menampilkan daerah di sekitar tempat yang sedang kamu lihat. Kotak biru dan titik putih milikmu; yang merah milik lawan.",
                 "Kuning berarti emas, kelabu berarti batu, merah muda berarti semak makanan.",
                 "Lingkaran merah yang berdenyut menunjukkan tempat kamu diserang.",
+            ),
+            Butir(
+                "Tombol Peta",
+                "Membuka peta seluruh Nusantara beserta daftar kerajaan yang ikut bermain, zamannya, dan kekuatannya.",
+                "Ketuk sebuah kerajaan untuk melihat kotanya. Tanda silang merah berarti kerajaan itu sudah runtuh.",
             ),
             Butir(
                 "Tombol di tepi kanan",
@@ -352,7 +361,8 @@ object Panduan {
             Butir(
                 "Berangkat",
                 "Kumpulkan pasukan dulu, jangan mengirim satu per satu. Simpan sebagai regu supaya mudah dipanggil.",
-                "Kota lawan bisa dicari lewat kotak merah di peta kecil.",
+                "Cari kota lawan dengan tombol Peta, atau lewat kotak merah di peta kecil.",
+                "Pilih lawan yang sepulau denganmu. Laut belum bisa diseberangi, karena kapal belum ada.",
                 "Pasukan yang berjalan ke tanah kosong akan melawan musuh yang ditemui di jalan.",
             ),
             Butir(

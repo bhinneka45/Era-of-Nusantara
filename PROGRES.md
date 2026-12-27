@@ -2,8 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
-**Cabang:** `claude/project-thread-5zhizx`. Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
+## Di PR #5, menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-5zhizx`. Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
 
 Aturan yang dipegang bersama cabang multiplayer: `Susunan` berisi daftar `Peserta` (kerajaan, manusia atau komputer, tingkat); nomor pihak = urutan di daftar itu; hitungan `inti` harus sama persis di setiap HP. Kerajaan kalah saat bangunan pusatnya roboh; yang terakhir berdiri menang.
 - [x] 19a `inti/`: banyak kerajaan sekaligus, perintah atas nama pihak mana pun, hitungan yang sama di semua HP, simpanan utuh, sidik jari keadaan (`cap`)
@@ -11,9 +11,12 @@ Aturan yang dipegang bersama cabang multiplayer: `Susunan` berisi daftar `Pesert
 - [x] 19c Komputer melawan banyak kerajaan; kecepatan hitung diukur
 - [x] 19d Bangunan pusat, rumah, istana, dan pakaian khas tiap kerajaan; gambar diubah ke WebP supaya APK tidak membengkak
 - [x] 19e `app/`: layar sebelum bermain (mode, peserta, kerajaan sendiri, tingkat bot), peta kecil, tampilan banyak kerajaan
-- [ ] 19f README, situs, catatan rilis, APK dirakit di PR
+- [x] 19f Panduan "Cara bermain", README, situs, catatan rilis, APK dirakit di PR (sekitar 36 MB)
 
 Belum ada kapal: kerajaan di pulau lain baru bisa didatangi di tahap 20.
+
+Yang perlu dilihat saat dicoba di HP: kelancaran dengan 21 kerajaan sekaligus, terutama saat zoom out dan saat melompat ke kota lain (sprite dimuat dan diwarnai saat pertama tampak).
+
 ## Di `main` (PR #6), menunggu dicoba pemilik: panduan cara main (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-2qvt0a`, digabung Claude atas permintaan pemilik (2026-12-27 12:16). Hanya menjelaskan game yang ada sekarang (build 216). Peta seluruh Nusantara, kerajaan lain, kapal, layar pengaturan sebelum bermain, dan multiplayer dikerjakan di cabang lain; panduannya ditambah sesudah fiturnya ada.
 - [x] Isi panduan di `inti/` (`Panduan.kt`, 14 bab): cara menang dan kalah, langkah awal, kendali, layar, sumber daya, bangunan, pasukan, zaman, kota, pertahanan, menyerang, tingkat lawan, kalau bingung, istilah. Angkanya diambil dari kode; bangunan, satuan, dan tingkat baru muncul sendiri
