@@ -147,3 +147,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Rumah awal dekat gunung digeser; blueprint bangun/pindah bisa diseret; garis kotak kecil penunjuk bisa/tidaknya dibangun | Di `main` (PR #47, build-182), menunggu dicoba |
 | 2026-12-27 | Laporan: lag saat zoom out dan digeser sejauh ini tidak ditemukan di HP pemilik | Dicatat, tidak diubah |
 | 2026-12-27 | Lahan bangunan tidak boleh tumpang tindih (tangkapan layar), tetapi tetap bisa berdampingan rapat. Mengganti "rapat tanpa jarak" yang membolehkan atap menimpa | Di `main` (build-183), menunggu dicoba |
+| 2026-12-27 | Koreksi build 183: yang tidak boleh menindih adalah gambar TAHAP PEMBANGUNAN (fondasi, kayu), bukan jarak antar bangunan. Rumah harus bisa serapat sebelumnya. Ukuran rumah cuma 1x3. Mengganti "petak tidak boleh bertumpuk" (build 183) | Dikerjakan sesi 01LWUWLX |

@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: koreksi build 183 (pemilik 2026-12-27 20:52)
+`session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`. Sesi lain jangan mengerjakan ini.
+- [ ] Aturan jarak kembali seperti sebelum build 183 (rumah/lumbung rapat)
+- [ ] Gambar tahap bangun untuk rumah, lumbung, barak diperkecil supaya tidak menindih tetangga
+- [ ] Penanda rumah 1x3 (memanjang searah atap), bukan 3x3
+
 ## Selesai, menunggu dicoba: petak bangunan tidak saling menimpa (pemilik 2026-12-27 18:23)
 `session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`.
 - [x] Petak 3x3 antar bangunan (dan dengan alun-alun) boleh bersentuhan, tidak boleh bertumpuk; berlaku juga untuk pindah dan komputer
