@@ -104,6 +104,25 @@ internal fun TampilanWilayah.gambarIkon(c: Canvas, ikon: List<Lapis>, ruang: Rec
 }
 
 internal fun TampilanWilayah.susunAksi(): List<Aksi> {
+    val pindah = dipindah
+    if (pindah != null) {
+        if (!pindah.runtuh) return listOf(
+            Aksi(
+                "Pindahkan", pindah.jenis.nama,
+                (rencanaX != pindah.x || rencanaY != pindah.y) &&
+                    permainan.bisaDitaruh(pindah.jenis, rencanaX, rencanaY, pindah) &&
+                    permainan.alasanTidakBisaPindah(pindah.jenis) == null,
+            ) {
+                if (permainan.pindahkan(pindah, rencanaX, rencanaY)) {
+                    dipindah = null
+                    gedungPilihan = null
+                    pesan = "${pindah.jenis.nama} dibangun ulang di tempat baru"
+                } else pesan = "Tidak bisa dipindahkan ke situ"
+            },
+            Aksi("Urung", "tidak jadi", true) { dipindah = null; pesan = "Batal memindahkan" },
+        )
+        dipindah = null
+    }
     val jenis = rencana
     if (jenis != null) return listOf(
         Aksi(

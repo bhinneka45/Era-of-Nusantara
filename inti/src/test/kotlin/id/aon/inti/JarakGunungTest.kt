@@ -29,3 +29,39 @@ class JarakGunungTest {
         assertTrue(ada, "rumah masih bisa dibangun persis di luar jarak")
     }
 }
+
+class TaruhTest {
+    @Test fun bangunanAwalTidakDekatGunung() {
+        val p = Permainan(Sumatera.buat())
+        for (g in p.pihak.flatMap { it.gedung }) {
+            val jx = maxOf(g.setengahX, 1) + Permainan.JARAK_GUNUNG
+            val jy = maxOf(g.setengahY, 1) + Permainan.JARAK_GUNUNG
+            for (dy in -jy..jy) for (dx in -jx..jx)
+                assertTrue(p.peta.medan(g.x + dx, g.y + dy) != Medan.GUNUNG, "${g.jenis.nama} di ${g.x},${g.y}")
+        }
+    }
+
+    @Test fun pratinjauPindahSamaDenganPindahSungguhan() {
+        for (pilihan in 0..1) {
+            val p = Permainan(Sumatera.buat(), pilihan = pilihan)
+            p.bangunGratis = true
+            val rumah = p.bangunan.first { it.jenis == JenisBangunan.RUMAH }
+            val x0 = rumah.x
+            val y0 = rumah.y
+            val sah = p.petakSah(rumah.jenis, x0, y0, 6, rumah)
+            assertTrue(sah[6 * 13 + 6], "letaknya sendiri sah")
+            // Pratinjau tidak boleh mengubah peta.
+            assertTrue(p.peta.adaBangunan(x0, y0))
+            var cocok = 0
+            for (i in sah.indices) {
+                val q = Permainan(Sumatera.buat(), pilihan = pilihan)
+                q.bangunGratis = true
+                val r = q.bangunan.first { it.jenis == JenisBangunan.RUMAH }
+                val x = x0 - 6 + i % 13
+                val y = y0 - 6 + i / 13
+                if (q.pindahkan(r, x, y) == sah[i]) cocok++
+            }
+            assertTrue(cocok == sah.size, "hanya $cocok dari ${sah.size} petak cocok")
+        }
+    }
+}

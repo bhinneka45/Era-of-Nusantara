@@ -656,6 +656,22 @@ class Permainan(
         muat(jenis, x, y, jenis.setengah, jenis.setengah, rapat = false)
 
     /**
+     * Petak mana saja di sekitar ([pusatX], [pusatY]) yang bisa menjadi tengah bangunan [jenis], baris
+     * demi baris selebar 2 [jari] + 1. [pindah] diisi bila bangunan itu yang sedang dipindahkan.
+     */
+    fun petakSah(jenis: JenisBangunan, pusatX: Int, pusatY: Int, jari: Int, pindah: Bangunan? = null): BooleanArray {
+        val lebar = 2 * jari + 1
+        return BooleanArray(lebar * lebar) { i ->
+            bisaDitaruh(jenis, pusatX - jari + i % lebar, pusatY - jari + i / lebar, pindah)
+        }
+    }
+
+    /** Sama dengan [bisaBangun], atau dengan syarat [pindahkan] bila [pindah] diisi. */
+    fun bisaDitaruh(jenis: JenisBangunan, x: Int, y: Int, pindah: Bangunan? = null) =
+        if (pindah == null) bisaBangun(jenis, x, y)
+        else muat(jenis, x, y, pindah.setengahX, pindah.setengahY, rapat = true, diabaikan = pindah)
+
+    /**
      * Benar bila ada gunung dalam [JARAK_GUNUNG] petak dari penanda bangunan. Penanda di layar
      * selalu minimal 3 x 3, juga untuk bangunan yang tapaknya satu petak.
      */
@@ -666,20 +682,24 @@ class Permainan(
     }
 
     /** Apakah tapak selebar (2 [sx] + 1) x (2 [sy] + 1) bisa ditempati; rumah awal tapaknya melebar. */
-    private fun muat(jenis: JenisBangunan, x: Int, y: Int, sx: Int, sy: Int, rapat: Boolean): Boolean {
+    private fun muat(
+        jenis: JenisBangunan, x: Int, y: Int, sx: Int, sy: Int, rapat: Boolean, diabaikan: Bangunan? = null,
+    ): Boolean {
         val r = jenis.setengah
+        // Tapak bangunan yang sedang dipindahkan dianggap sudah kosong.
+        fun bekas(tx: Int, ty: Int) = diabaikan?.menempati(tx, ty) == true
         for (dy in -sy..sy) for (dx in -sx..sx) {
             val tx = x + dx
             val ty = y + dy
-            if (peta.adaBangunan(tx, ty) || peta.diAlun(tx, ty)) return false
+            if (peta.adaBangunan(tx, ty) && !bekas(tx, ty) || peta.diAlun(tx, ty)) return false
             val m = peta.medan(tx, ty)
-            if (m != Medan.DATARAN && m != Medan.PANTAI || !peta.bisaDilalui(tx, ty)) return false
+            if (m != Medan.DATARAN && m != Medan.PANTAI || !peta.bisaDilalui(tx, ty) && !bekas(tx, ty)) return false
         }
         if (dekatGunung(x, y, sx, sy)) return false
         // Rumah dan lumbung boleh berderet rapat; bangunan lain dijaga jaraknya supaya gambarnya
         // tidak saling menimpa, dan pintu pagar tetangga tidak tertutup.
         for (p in pihak) for (g in p.gedung) {
-            if (g.runtuh) continue
+            if (g.runtuh || g === diabaikan) continue
             // Hanya pemain yang boleh merapatkan; komputer menata kotanya longgar.
             val dekat = if (rapat && r == 0 && jenis.bisaRapat && g.jenis.bisaRapat) abs(g.x - x) < 2 && abs(g.y - y) < 1
             else maxOf(abs(g.x - x), abs(g.y - y)) < if (r == 0 && g.setengahX == 0) 2 else 3
@@ -690,7 +710,7 @@ class Permainan(
             if (g.jenis.berpagar && abs(g.x + g.setengahX + 1 - x) <= r && abs(g.y - y) <= r) return false
         }
         // Pintu pagar harus menghadap petak yang bisa dilalui.
-        if (jenis.berpagar && !peta.bisaDilalui(x + r + 1, y)) return false
+        if (jenis.berpagar && !peta.bisaDilalui(x + r + 1, y) && !bekas(x + r + 1, y)) return false
         fun menempati(w: Warga) = abs(floor(w.x).toInt() - x) <= r && abs(floor(w.y).toInt() - y) <= r
         return pihak.all { it.unit.none(::menempati) }
     }

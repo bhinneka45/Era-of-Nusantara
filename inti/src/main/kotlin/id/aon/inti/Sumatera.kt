@@ -86,10 +86,15 @@ object Sumatera {
                 Benda("candi_$nama", x, y - 1, 1, 1),
                 // Rumah awal agak jauh di belakang candi, menyisakan tempat untuk kompleks istana.
                 Benda("rumah_${nama}_0", x - 4, y - 7, 1, 0),
-                Benda("rumah_${nama}_1", x - 4, y + 5, 1, 0),
+                // Milik Melayu lebih ke barat daya: di letak biasa ia terlalu dekat gunung.
+                if (nama == "melayu") Benda("rumah_${nama}_1", x - 7, y + 7, 1, 0)
+                else Benda("rumah_${nama}_1", x - 4, y + 5, 1, 0),
             )
         }
         for (b in bangunan) for (dy in -1..1) for (dx in -1..1) petak[(b.y + dy) * UKURAN + b.x + dx] = Medan.DATARAN
+        // Letak lama rumah Melayu tetap datar: simpanan lama masih menaruh rumahnya di situ.
+        val lama = KERAJAAN[1]
+        for (dy in -1..1) for (dx in -1..1) petak[(lama.y.toInt() + 5 + dy) * UKURAN + lama.x.toInt() - 4 + dx] = Medan.DATARAN
         return Peta(UKURAN, UKURAN, petak, KERAJAAN, bangunan, endapan(petak), alun)
     }
 

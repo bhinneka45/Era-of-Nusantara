@@ -65,7 +65,7 @@ class TampilanWilayah(
     internal val keluar: () -> Unit,
     internal val mainLagi: () -> Unit,
 ) : View(context) {
-    internal enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, DUA, TOMBOL, MINIMAP }
+    internal enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, DUA, TOMBOL, MINIMAP, SERET }
 
     val permainan = Permainan(Sumatera.buat(), pilihan = pilihan, cerdas = true, kesulitan = kesulitan, bantuOtomatis = true)
     internal val peta = permainan.peta
@@ -142,16 +142,25 @@ class TampilanWilayah(
     /** Bangunan yang tombol bongkarnya sudah ditekan sekali. */
     internal var mauBongkar: Bangunan? = null
 
-    /** Bangunan yang menunggu letak barunya diketuk. */
+    /** Bangunan yang sedang dicarikan letak baru. */
     internal var dipindah: Bangunan? = null
+    /** Jenis pada rancangan yang sedang tampil: bangunan baru atau yang dipindahkan. */
+    internal val jenisRancangan get() = dipindah?.jenis ?: rencana
+    /** Sentuhan ini dimulai di atas rancangan, jadi gerakannya menyeret rancangan. */
+    internal var bisaSeret = false
+    private var seretX = 0f
+    private var seretY = 0f
 
     internal fun aksiPindah(b: Bangunan) =
         Aksi("Pindah", biayaPindah(b.jenis), b.selesai && b.jenis != JenisBangunan.CANDI) {
             val alasan = permainan.alasanTidakBisaPindah(b.jenis)
             if (alasan != null) pesan = alasan
             else {
+                rencana = null
                 dipindah = b
-                pesan = "Ketuk tempat baru untuk ${b.jenis.nama}"
+                rencanaX = b.x
+                rencanaY = b.y
+                pesan = "Seret ${b.jenis.nama.lowercase()} ke tempat baru, lalu tekan Pindahkan"
             }
         }
 
@@ -181,6 +190,10 @@ class TampilanWilayah(
     internal val urutanSela = DaftarAntre()
     /** Bangunan yang sudah tergambar di bingkai ini, untuk menutupi api di belakangnya. */
     internal val penutup = ArrayList<Antre>()
+    /** Hasil [Permainan.petakSah] terakhir untuk rancangan, beserta keadaan saat dihitung. */
+    internal var kotakSah = BooleanArray(0)
+    internal var kunciKotak = emptyList<Any?>()
+    internal var jamKotak = 0L
     internal val semuaGedung = ArrayList<Bangunan>()
     internal val didirikan = ArrayList<Bangunan>()
     /** Tajuk pohon yang tergambar di bingkai ini: kiri, atas, kanan, bawah, letak. */
@@ -312,7 +325,7 @@ class TampilanWilayah(
     }
 
     internal val tahan = Runnable {
-        if (sentuhan == Sentuhan.TUNGGU && rencana == null && wargaDi(awalX, awalY)?.terpilih != true) {
+        if (sentuhan == Sentuhan.TUNGGU && jenisRancangan == null && wargaDi(awalX, awalY)?.terpilih != true) {
             sentuhan = Sentuhan.KOTAK
             performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             invalidate()
@@ -353,6 +366,23 @@ class TampilanWilayah(
         permainan.pulihkan(data.copyOfRange(3, data.size))
     }
 
+    private fun diRancangan(x: Float, y: Float): Boolean {
+        if (jenisRancangan == null || kartu.contains(x, y)) return false
+        val sk = kamera.skala
+        val px = kamera.keLayarX(rencanaX + 0.5f, rencanaY + 0.5f)
+        val py = kamera.keLayarY(rencanaX + 0.5f, rencanaY + 0.5f)
+        // Gambarnya menjulang di atas petaknya.
+        return abs(x - px) <= maxOf(sk * 1.5f, 40 * dp) && y - py in -maxOf(sk * 2f, 56 * dp)..maxOf(sk, 32 * dp)
+    }
+
+    private fun taruhRancangan(x: Int, y: Int) {
+        val jenis = jenisRancangan ?: return
+        rencanaX = x.coerceIn(0, peta.lebar - 1)
+        rencanaY = y.coerceIn(0, peta.tinggi - 1)
+        pesan = if (!permainan.bisaDitaruh(jenis, rencanaX, rencanaY, dipindah)) "Tidak bisa di sini"
+        else if (dipindah != null) "Tekan Pindahkan" else "Tekan Letakkan"
+    }
+
     internal fun layarX(w: Warga) = kamera.keLayarX(w.x, w.y)
 
     /** Tengah badan warga di layar, sedikit di atas titik kakinya. */
@@ -386,6 +416,12 @@ class TampilanWilayah(
                     sentuhan = Sentuhan.TOMBOL
                 } else {
                     sentuhan = Sentuhan.TUNGGU
+                    bisaSeret = diRancangan(e.x, e.y)
+                    if (bisaSeret) {
+                        // Selisih jari ke tengah rancangan dijaga, supaya tidak meloncat saat mulai diseret.
+                        seretX = kamera.kePetaX(e.x, e.y) - (rencanaX + 0.5f)
+                        seretY = kamera.kePetaY(e.x, e.y) - (rencanaY + 0.5f)
+                    }
                     postDelayed(tahan, 300L)
                 }
             }
@@ -403,7 +439,8 @@ class TampilanWilayah(
                 if (sentuhan == Sentuhan.TUNGGU && hypot(x - awalX, y - awalY) > geserMin) {
                     removeCallbacks(tahan)
                     sentuhan = when {
-                        rencana != null -> Sentuhan.GESER
+                        bisaSeret && jenisRancangan != null -> Sentuhan.SERET
+                        jenisRancangan != null -> Sentuhan.GESER
                         wargaDi(awalX, awalY)?.terpilih == true -> Sentuhan.TARIK
                         modeBlok -> Sentuhan.KOTAK
                         else -> Sentuhan.GESER
@@ -411,6 +448,11 @@ class TampilanWilayah(
                 }
                 if (sentuhan == Sentuhan.GESER || sentuhan == Sentuhan.DUA) kamera.geser(x - kiniX, y - kiniY)
                 if (sentuhan == Sentuhan.MINIMAP) minimap.pindah(x, y, kamera)
+                if (sentuhan == Sentuhan.SERET) {
+                    val tx = floor(kamera.kePetaX(x, y) - seretX).toInt()
+                    val ty = floor(kamera.kePetaY(x, y) - seretY).toInt()
+                    if (tx != rencanaX || ty != rencanaY) taruhRancangan(tx, ty)
+                }
                 kiniX = x; kiniY = y
             }
             MotionEvent.ACTION_UP -> {
@@ -469,7 +511,8 @@ class TampilanWilayah(
                     4 -> { bersihkan(); permainan.batalPilih(); pesan = "Pilihan dibatalkan" }
                 }
             }
-            Sentuhan.TUNGGU -> ketuk(x, y)
+            // Ketukan pada rancangannya sendiri tidak memindahkannya ke petak di belakang gambarnya.
+            Sentuhan.TUNGGU -> if (!bisaSeret) ketuk(x, y)
             Sentuhan.KOTAK -> if (hypot(x - awalX, y - awalY) <= geserMin) ketuk(x, y) else {
                 val kiri = minOf(awalX, x); val kanan = maxOf(awalX, x)
                 val atas = minOf(awalY, y); val bawah = maxOf(awalY, y)
@@ -484,6 +527,7 @@ class TampilanWilayah(
 
     internal fun bersihkan() {
         rencana = null
+        dipindah = null
         pilihKandang = false
         gedungPilihan = null
         tunggulPilihan = null
@@ -550,21 +594,13 @@ class TampilanWilayah(
 
     internal fun ketuk(x: Float, y: Float) {
         tunggulPilihan = null
-        if (rencana != null) {
+        if (jenisRancangan != null) {
+            if (kartu.contains(x, y)) return
             val (px, py) = petakDi(x, y)
-            rencanaX = px; rencanaY = py
-            pesan = if (permainan.bisaBangun(rencana!!, px, py)) "Tekan Letakkan" else "Tidak bisa dibangun di sini"
+            taruhRancangan(px, py)
             return
         }
         if (kartu.contains(x, y)) return
-        val pindah = dipindah
-        if (pindah != null) {
-            val (px, py) = petakDi(x, y)
-            dipindah = null
-            if (permainan.pindahkan(pindah, px, py)) { gedungPilihan = null; pesan = "${pindah.jenis.nama} dibangun ulang di tempat baru" }
-            else pesan = "Tidak bisa dipindahkan ke situ"
-            return
-        }
         // Ketukan di bar atas atau deret tombol kecepatan tidak diteruskan ke peta.
         if (y < hud.bawah && x >= hud.kiri && x <= hud.kanan) return
         if (y < hud.bawahKecepatan && x >= hud.kiri && x <= hud.kananKecepatan) return
@@ -622,6 +658,7 @@ class TampilanWilayah(
 
     internal fun pilihRencana(jenis: JenisBangunan) {
         // Keterangannya tetap ditampilkan walau bahannya belum cukup.
+        dipindah = null
         rencana = jenis
         // Mulai dari letak sah terdekat dengan tengah layar.
         val (tx, ty) = petakDi(width / 2f, height / 2f)
@@ -632,7 +669,7 @@ class TampilanWilayah(
                 break@cari
             }
         }
-        pesan = permainan.alasanTidakBisaBangun(jenis) ?: "Ketuk tanah untuk memindah, lalu tekan Letakkan"
+        pesan = permainan.alasanTidakBisaBangun(jenis) ?: "Seret bangunannya atau ketuk tanah, lalu tekan Letakkan"
     }
 
     internal fun letakkan() {
@@ -877,7 +914,7 @@ class TampilanWilayah(
         hud.gambarKecepatan(c, kecepatan, lamaMain(permainan.waktu))
         // Pesan memudar sesudah beberapa detik, kecuali selagi menaruh bangunan.
         val umur = SystemClock.uptimeMillis() - pesanSejak
-        val pekat = if (rencana != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)
+        val pekat = if (jenisRancangan != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)
         hud.gambarPesan(c, width.toFloat(), pesan, pekat)
     }
 

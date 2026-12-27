@@ -2,16 +2,16 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: seret blueprint dan kotak penunjuk (pemilik 2026-12-27 18:09)
-`session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`. Sesi lain jangan mengerjakan ini.
-- [ ] Geser rumah awal Melayu di 102,127 yang terlalu dekat gunung
-- [ ] Blueprint bangun dan pindah bisa diseret (pindah kini lewat blueprint, lalu tombol Pindahkan)
-- [ ] Garis kotak kecil di sekitar blueprint: hijau bisa dibangun, merah tidak
+## Selesai, menunggu dicoba: seret blueprint dan kotak penunjuk (pemilik 2026-12-27 18:09)
+`session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`.
+- [x] Geser rumah awal Melayu di 102,127 yang terlalu dekat gunung
+- [x] Blueprint bangun dan pindah bisa diseret (pindah kini lewat blueprint, lalu tombol Pindahkan)
+- [x] Garis kotak kecil di sekitar blueprint: hijau bisa dibangun, merah tidak
 
 ## Selesai, menunggu dicoba: jarak bangunan dari gunung (pemilik 2026-12-27 17:52)
 `session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`.
 - [x] Bangunan baru atau dipindahkan berjarak 2 petak dari gunung (dihitung dari penanda 3x3, `JARAK_GUNUNG`), dengan uji
-- Satu rumah awal di 102,127 (pihak Melayu) masih di dalam jarak ini; tidak digeser, menunggu pemilik
+- Rumah awal yang tadinya di dalam jarak ini sudah digeser (lihat di atas)
 
 ## Selesai, menunggu dicoba: sisa kelancaran gambar dan api obor (PR #46, build-179)
 `session_01LWUWLbJojJRGcH2PVWJJse`, meneruskan `session_01HjhG...`.
@@ -588,6 +588,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): rumah Melayu 102,127 jadi 99,129 (permainan baru; petak lama tetap datar untuk simpanan lama). Rancangan bisa diseret (`Sentuhan.SERET`), pindah lewat tombol Pindahkan, kotak hijau/merah dari `Permainan.petakSah`. Uji inti lulus; tampilan hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): jarak 2 petak dari gunung dipasang di `muat`, berlaku untuk pemain, pindah bangunan, dan komputer. Uji sawah komputer diubah agar membuat sendiri keadaan kayu berlebih dan makanan kurang (dulu bergantung jalannya permainan). Semua uji inti lulus; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): api obor tertutup bangunan di depannya (piksel, bukan kotak), dan lapisan gambar dipakai ulang tanpa Pair/lambda tiap bingkai. Hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): alokasi per bingkai dikurangi sebagian (rincian dan sisanya di atas). Kuota pemilik hampir habis, jadi tidak diteruskan. Hanya dikompilasi CI; belum dicoba di HP.

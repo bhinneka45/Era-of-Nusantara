@@ -1,6 +1,9 @@
 YANG BARU
 
 27 Desember 2026
+- Rancangan bangunan bisa diseret, baik saat membangun maupun memindahkan; kotak kecil hijau dan merah menunjukkan letak yang bisa dipakai.
+- Memindahkan bangunan kini dikonfirmasi dengan tombol Pindahkan.
+- Di permainan baru, satu rumah awal Melayu tidak lagi terlalu dekat gunung.
 - Bangunan tidak bisa lagi dibuat menempel gunung; harus berjarak 2 petak dari penanda bangunan.
 - Api obor tidak lagi tembus di depan bangunan.
 - Tukang membersihkan sumur dengan menimba memakai ember, bukan menyapu.

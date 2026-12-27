@@ -311,12 +311,15 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     if (gelap > 0f) c.drawColor(Color.argb((gelap * 125).toInt(), 8, 16, 58))
     gambarApi(c)
 
-    // Letak bangunan yang sedang direncanakan.
-    rencana?.let { j ->
-        val boleh = permainan.bisaBangun(j, rencanaX, rencanaY)
-        tapak(c, rencanaX, rencanaY, 1, if (boleh) Color.argb(110, 90, 230, 90) else Color.argb(130, 230, 70, 60), true)
+    // Letak bangunan yang sedang direncanakan atau dipindahkan.
+    jenisRancangan?.let { j ->
+        val pindah = dipindah
+        gambarKotakSah(c, j, pindah)
+        val boleh = permainan.bisaDitaruh(j, rencanaX, rencanaY, pindah)
+        tapak(c, rencanaX, rencanaY, 1, if (boleh) Color.rgb(120, 255, 110) else Color.rgb(255, 80, 60), false)
         catGambar.alpha = 150
-        val s = gambarJadi(j, PEMAIN, 0)
+        val awal = pindah?.gambar
+        val s = if (awal != null) gambar[awal] else gambarJadi(j, PEMAIN, pindah?.let { (it.x + it.y) and 1 } ?: 0)
         sprite(c, s, rencanaX + 0.5f, rencanaY + 0.5f, zoom)
         teduhan(j)?.let { sprite(c, it, rencanaX + 0.5f, rencanaY + 0.5f, zoom) }
         if (j.berpagar) pagarDepan(rencanaX, rencanaY, true) { p, x, y -> sprite(c, p, x, y, zoom) }
@@ -707,6 +710,29 @@ private fun TampilanWilayah.tertutupBangunan(px: Float, py: Float, letak: Float,
     }
     return false
 }
+
+/**
+ * Kotak kecil di sekitar rancangan: hijau bisa menjadi tengah bangunan, merah tidak. Dihitung ulang
+ * saat rancangan bergeser, dan berkala karena orang di petaknya berpindah.
+ */
+private fun TampilanWilayah.gambarKotakSah(c: Canvas, jenis: JenisBangunan, pindah: Bangunan?) {
+    val jam = SystemClock.uptimeMillis()
+    val kunci = listOf(jenis, pindah, rencanaX, rencanaY)
+    if (kunci != kunciKotak || jam - jamKotak > 250) {
+        kunciKotak = kunci
+        jamKotak = jam
+        kotakSah = permainan.petakSah(jenis, rencanaX, rencanaY, JARI_KOTAK, pindah)
+    }
+    val lebar = 2 * JARI_KOTAK + 1
+    for (i in kotakSah.indices) {
+        val x = rencanaX - JARI_KOTAK + i % lebar
+        val y = rencanaY - JARI_KOTAK + i / lebar
+        tapak(c, x, y, 0, if (kotakSah[i]) Color.argb(75, 90, 230, 90) else Color.argb(75, 230, 70, 60), true)
+        tapak(c, x, y, 0, Color.argb(90, 255, 255, 255), false)
+    }
+}
+
+private const val JARI_KOTAK = 7
 
 internal fun TampilanWilayah.diSungai(x: Float, y: Float) = peta.medan(x.toInt(), y.toInt()) == Medan.SUNGAI &&
     y.toInt() * peta.lebar + x.toInt() !in permainan.jalanTanah
