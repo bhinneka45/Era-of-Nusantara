@@ -2,8 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Di PR #5, menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
-**Cabang:** `claude/project-thread-5zhizx`. Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
+## Di `main` (PR #5, build 231), menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-5zhizx`, digabung Claude atas permintaan pemilik (2026-12-27 14:00). Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer dikerjakan di `claude/project-thread-x0rmj8`.
 
 Aturan yang dipegang bersama cabang multiplayer: `Susunan` berisi daftar `Peserta` (kerajaan, manusia atau komputer, tingkat); nomor pihak = urutan di daftar itu; hitungan `inti` harus sama persis di setiap HP. Kerajaan kalah saat bangunan pusatnya roboh; yang terakhir berdiri menang.
 - [x] 19a `inti/`: banyak kerajaan sekaligus, perintah atas nama pihak mana pun, hitungan yang sama di semua HP, simpanan utuh, sidik jari keadaan (`cap`)
