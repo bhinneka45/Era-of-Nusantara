@@ -5,6 +5,7 @@ Model 3D sederhana dirender dengan proyeksi isometrik 2:1.
 Jalankan dari akar repositori: python3 tools/buat_gambar.py
 Hanya satuan tempur baru dan bengkel (sekitar satu menit): python3 tools/buat_gambar.py satuan
 Hanya menara, pagar, benteng, gerbang, dan balai tabib (setengah menit): python3 tools/buat_gambar.py pertahanan
+Bangunan khas kerajaan selain Sriwijaya dan Melayu ada di tools/gambar_kerajaan.py (setengah menit).
 """
 import math, multiprocessing, os, random, re, sys
 import numpy as np
@@ -127,9 +128,13 @@ def render(model, lebar, tinggi, ax, ay, garis=True, bayang=0.0, derau=7, benih=
 
 jangkar = []
 
+def tulis(gambar, nama):
+    """WebP bermutu 90: sepertiga ukuran PNG, tanpa beda yang terlihat."""
+    gambar.save(f'{KELUAR}/{nama}.webp', quality=90, method=4)
+
 def daftar_gambar(nama, gambar, ax, ay):
     """Jangkar dan ukuran dicatat supaya game bisa menata sprite sebelum berkasnya dimuat."""
-    gambar.save(f'{KELUAR}/{nama}.png', optimize=True)
+    tulis(gambar, nama)
     jangkar.append(f'{nama} {ax} {ay} {gambar.width} {gambar.height}')
 
 def simpan(nama, model, lebar, tinggi, ax, ay, **k):
@@ -2031,14 +2036,14 @@ def petak():
         else:
             ragam = [lambda u, v, t=tekstur(nama, i * 10 + k): t[indeks(u, v)] for k in range(3)]
         for k, ambil in enumerate(ragam):
-            ketupat(ambil, lambda u, v: 255).save(f'{KELUAR}/petak_{nama}_{k}.png', optimize=True)
+            tulis(ketupat(ambil, lambda u, v: 255), f'petak_{nama}_{k}')
         # tepian: medan ini meluber halus ke petak tetangga dari salah satu dari 4 sisi
         acak = np.random.default_rng(500 + i)
         bergerigi = derau_halus(acak, N, 9 * R) * 16
         rampa = np.arange(64 * R)[None, :].repeat(N, 0) / R   # 0 di sisi -x
         for sisi, jarak in (('xm', rampa), ('xp', 63 - rampa), ('ym', rampa.T), ('yp', 63 - rampa.T)):
             a = np.clip((22 - jarak - bergerigi) / 16, 0, 1) * 255
-            ketupat(ragam[0], lambda u, v: a[indeks(u, v)]).save(f'{KELUAR}/tepi_{nama}_{sisi}.png', optimize=True)
+            tulis(ketupat(ragam[0], lambda u, v: a[indeks(u, v)]), f'tepi_{nama}_{sisi}')
 
 
 # ---------- tekstur jalan: tanah padat bercampur kerikil dan batu kali ----------
@@ -2071,7 +2076,7 @@ def buat_jalan():
             lonjong(x, y, rx, ry, (162 + t, 148 + t, 122 + t))
             if rx > 4:
                 lonjong(x - rx // 4, y - ry // 3, rx // 2, ry // 3, (184 + t, 170 + t, 144 + t))
-    kain.save(f'{KELUAR}/jalan.png', optimize=True)
+    tulis(kain, 'jalan')
 
 
 # ---------- hiasan tanah: rumpun rumput, bunga, kerikil (sudah dalam piksel tajam) ----------
@@ -2186,7 +2191,7 @@ def nusantara():
         d.polygon([atas, kiri, tengah], fill=(150, 130, 96))
         d.polygon([atas, tengah, kanan], fill=(96, 82, 66))
         d.polygon([atas, (x - r * 0.3, y - r * 0.6), (x, y - r * 0.72), (x + r * 0.28, y - r * 0.68)], fill=(204, 192, 166))
-    kanvas.save(f'{KELUAR}/nusantara.png', optimize=True)
+    tulis(kanvas, 'nusantara')
 
 
 def _satu(t):
@@ -2713,8 +2718,8 @@ def main():
     simpan('rumah_sriwijaya_1', rumah_sriwijaya((172, 66, 48)), 300, 290, 142, 215, bayang=1.7)
     simpan('rumah_melayu_0', rumah_melayu((72, 58, 46)), 320, 290, 152, 215, bayang=1.7)
     simpan('rumah_melayu_1', rumah_melayu((118, 92, 56)), 320, 290, 152, 215, bayang=1.7)
-    simpan('lumbung', lumbung(), 320, 290, 152, 210, bayang=1.7)
-    simpan('barak', barak(), 360, 320, 170, 225, bayang=2.0)
+    simpan('lumbung_sriwijaya', lumbung(), 320, 290, 152, 210, bayang=1.7)
+    simpan('barak_sriwijaya', barak(), 360, 320, 170, 225, bayang=2.0)
     simpan('lumbung_melayu', lumbung('melayu'), 320, 290, 152, 210, bayang=1.7)
     simpan('barak_melayu', barak('melayu'), 360, 320, 170, 225, bayang=2.0)
     simpan('candi_sriwijaya', candi_sriwijaya(), 360, 420, 180, 320, bayang=2.5)
@@ -2722,6 +2727,8 @@ def main():
     for kerajaan in ('sriwijaya', 'melayu'):
         for tahap in range(3):
             simpan(f'istana_{kerajaan}_{tahap}', istana(kerajaan, tahap), 440, 420, 220, 290, bayang=2.3)
+    import gambar_kerajaan
+    jangkar.extend(gambar_kerajaan.semua())
     satuan()
     pertahanan()
     simpan_jembatan()

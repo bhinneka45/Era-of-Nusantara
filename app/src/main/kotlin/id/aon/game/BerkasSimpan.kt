@@ -2,6 +2,7 @@ package id.aon.game
 
 import android.content.Context
 import android.util.AtomicFile
+import id.aon.inti.Permainan
 import id.aon.inti.Simpanan
 import java.io.File
 import java.io.FileOutputStream
@@ -18,11 +19,11 @@ class BerkasSimpan(konteks: Context) {
         null
     }
 
-    fun tulis(kamera: FloatArray, data: FloatArray): Boolean {
+    fun tulis(kamera: FloatArray, permainan: Permainan): Boolean {
         var keluar: FileOutputStream? = null
         return try {
             keluar = berkas.startWrite()
-            keluar.write(Simpanan.tulis(kamera, data))
+            keluar.write(Simpanan.tulis(kamera, permainan))
             berkas.finishWrite(keluar)
             true
         } catch (e: IOException) {

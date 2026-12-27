@@ -19,7 +19,7 @@ class PanduanTest {
         val nama = JenisBangunan.values().map { it.nama } + Latihan.values().map { it.nama } + Zaman.values().map { it.nama } +
             Ilmu.values().map { it.nama } + Kesulitan.values().map { it.nama } + DaftarKerajaan.semua.map { it.nama } + Pangkat.values().map { it.nama }
         for (n in nama) assertTrue(semua.contains(n, ignoreCase = true), "$n belum dijelaskan di panduan")
-        for (l in Langkah.values()) assertTrue(l.petunjuk in semua, "${l.name} tidak ada di panduan")
+        for (l in Langkah.values()) assertTrue(l.petunjuk() in semua, "${l.name} tidak ada di panduan")
     }
 
     @Test fun kalimatPendekDanTidakAdaYangKosong() {
@@ -29,7 +29,9 @@ class PanduanTest {
             for (k in u.isi) assertTrue(k.length <= 220, "Terlalu panjang: $k")
         }
         // Kartu di dalam permainan hanya muat beberapa baris.
-        for (l in Langkah.values()) assertTrue(l.petunjuk.length <= 125, "Terlalu panjang: ${l.petunjuk}")
+        for (l in Langkah.values()) for (k in DaftarKerajaan.semua) {
+            assertTrue(l.petunjuk(k.pusat).length <= 135, "Terlalu panjang: ${l.petunjuk(k.pusat)}")
+        }
     }
 
     @Test fun angkanyaSesuaiKode() {
