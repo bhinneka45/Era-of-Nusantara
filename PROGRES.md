@@ -2,6 +2,14 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: jalan, pasar, animasi (pemilik 2026-12-28 00:19)
+`session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. Sesi lain jangan mengerjakan ini.
+- [ ] 1. Tukang membuat jalan di jalur yang sering dilalui (rapi)
+- [ ] 2. Pasar tutup malam
+- [ ] 3. Harga pasar berubah-ubah
+- [ ] 4. Animasi interaksi lebih halus
+- [ ] 5. Periksa optimasi, laporkan
+
 ## Selesai: pecah `Permainan.kt` (pemilik 2026-12-27 23:33)
 `session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. - [x] Tipe ke `Jenis`/`Bangunan`/`Warga.kt`; letak, gerak, perintah, simpan ke fungsi ekstensi di `Letak`/`Gerak`/`Perintah`/`Simpan.kt`. Isi tidak diubah; 173 uji lulus
 
