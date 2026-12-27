@@ -13,13 +13,13 @@ Terakhir diperbarui: 2026-12-26
 ## Sedang dikerjakan: perbaikan dan optimasi (pemilik 2026-12-27 11:08)
 Sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Berurutan, tiap tahap langsung digabung ke `main`.
 - [x] 1. Bug rumah awal yang dipindahkan (cabang `perbaiki-pindah`)
-- [ ] 2. APK diperkecil: sprite WebP lossless
+- [x] 2. APK diperkecil: sprite WebP lossless
 - [ ] 3. Pecah berkas besar, rapikan catatan basi
 - Menunggu: kelancaran gambar tiap bingkai
 
 ## Temuan pemeriksaan 2026-12-27 (sesi 01LW, belum diperbaiki, menunggu pemilik)
 - [x] Bug: rumah awal yang dipindahkan masih tergambar di tempat lama, dan kembali ke tempat lama sesudah dimuat (dari PR #42)
-- [ ] APK 62 MB: sprite PNG bisa jadi WebP lossless (contoh acak sekitar 37% lebih kecil)
+- [x] APK 62 MB: sprite PNG bisa jadi WebP lossless (contoh acak sekitar 37% lebih kecil)
 - [ ] Gambar tiap bingkai membuat banyak daftar baru; `insan.indexOf` per anak per bingkai
 - [ ] Catatan basi di PERMINTAAN.md dan PROGRES.md
 
@@ -555,6 +555,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `webp`): sprite kini WebP lossless (`tools/buat_gambar.py` menulis .webp; `Gambar` memuat .webp). Piksel tampak diverifikasi sama. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `perbaiki-pindah`): `geser` memindahkan `Benda` rumah awal, `pulihkan` memakai letak tersimpan. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `pindah-petak`): `Permainan.pindahkan`, `bisaBangun` baru (jarak tengah 2 antar bangunan kecil, 3 lainnya). 157 uji inti lulus; belum dicoba di HP. Belum digabung.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): gabungkan `main` (PR #38-#40); tukang membersihkan sumur kotor (`Sumur.kotor`, 240 detik; tidak disimpan). PR #41 disetujui pemilik digabung. Belum dicoba di HP.

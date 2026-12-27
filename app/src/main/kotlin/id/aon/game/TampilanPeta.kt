@@ -27,7 +27,7 @@ class TampilanPeta(
     private val dp = resources.displayMetrics.density
     private val lukis = Lukis(dp)
     private val riak = Riak(dp)
-    private val lukisanPeta = context.assets.open("gambar/nusantara.png").use { BitmapFactory.decodeStream(it)!! }
+    private val lukisanPeta = context.assets.open("gambar/nusantara.webp").use { BitmapFactory.decodeStream(it)!! }
     private val catPeta = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
     private val lambang = context.assets.open("logo.png").use { BitmapFactory.decodeStream(it)!! }
     private val kotakLambang = RectF()
