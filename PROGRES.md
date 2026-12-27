@@ -2,13 +2,13 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: jalan, pasar, animasi (pemilik 2026-12-28 00:19)
+## Selesai, menunggu dicoba: jalan, pasar, animasi (pemilik 2026-12-28 00:19)
 `session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. Sesi lain jangan mengerjakan ini.
 - [x] 1. Tukang membuat jalan di jalur yang sering dilalui (rapi)
 - [x] 2. Pasar tutup malam
 - [x] 3. Harga pasar berubah-ubah
 - [x] 4. Animasi interaksi lebih halus
-- [ ] 5. Periksa optimasi, laporkan
+- [x] 5. Periksa optimasi (belum dikerjakan, menunggu pemilik): (a) `PROGRES.md`/`PERMINTAAN.md` sekitar 100 KB, pindahkan riwayat lama ke arsip; (b) `tools/buat_gambar.py` perlu pilihan membuat sebagian sprite; (c) gambar dibaca saat pertama dipakai, pertimbangkan muat awal di utas latar; (d) `petakPuing`/`puingPindah` membuat daftar baru berulang; (e) jalur ramai tidak pernah dibongkar walau sumbernya habis
 
 ## Selesai: pecah `Permainan.kt` (pemilik 2026-12-27 23:33)
 `session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. - [x] Tipe ke `Jenis`/`Bangunan`/`Warga.kt`; letak, gerak, perintah, simpan ke fungsi ekstensi di `Letak`/`Gerak`/`Perintah`/`Simpan.kt`. Isi tidak diubah; 173 uji lulus
