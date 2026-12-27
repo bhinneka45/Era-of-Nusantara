@@ -142,6 +142,15 @@ class TampilanWilayah(
     /** Bangunan yang tombol bongkarnya sudah ditekan sekali. */
     private var mauBongkar: Bangunan? = null
 
+    /** Bangunan yang menunggu letak barunya diketuk. */
+    private var dipindah: Bangunan? = null
+
+    private fun aksiPindah(b: Bangunan) =
+        Aksi("Pindah", "ketuk tanah", b.selesai && b.jenis != JenisBangunan.CANDI) {
+            dipindah = b
+            pesan = "Ketuk tempat baru untuk ${b.jenis.nama}"
+        }
+
     private fun aksiBongkar(b: Bangunan) =
         Aksi(if (mauBongkar === b) "Yakin?" else "Bongkar", "separuh kembali", b.jenis != JenisBangunan.CANDI) {
             if (mauBongkar !== b) {
@@ -531,6 +540,14 @@ class TampilanWilayah(
             return
         }
         if (kartu.contains(x, y)) return
+        val pindah = dipindah
+        if (pindah != null) {
+            val (px, py) = petakDi(x, y)
+            dipindah = null
+            if (permainan.pindahkan(pindah, px, py)) { gedungPilihan = null; pesan = "${pindah.jenis.nama} dipindahkan" }
+            else pesan = "Tidak bisa dipindahkan ke situ"
+            return
+        }
         // Ketukan di bar atas atau deret tombol kecepatan tidak diteruskan ke peta.
         if (y < hud.bawah && x >= hud.kiri && x <= hud.kanan) return
         if (y < hud.bawahKecepatan && x >= hud.kiri && x <= hud.kananKecepatan) return
@@ -711,12 +728,13 @@ class TampilanWilayah(
                 if (pasarBeli) Aksi("Beli $nama", "${Permainan.BELI_PASAR} emas", permainan.stok(Sumber.EMAS) >= Permainan.BELI_PASAR) { permainan.beli(s) }
                 else Aksi("Jual $nama", "+${Permainan.JUAL_PASAR} emas", permainan.stok(s) >= Permainan.PAKET_PASAR) { permainan.jual(s) }
             }
-            return daftar + Aksi(if (pasarBeli) "Mode jual" else "Mode beli", "ganti", true) { pasarBeli = !pasarBeli } + aksiBongkar(b) + aksiPekerja(b)
+            return daftar + Aksi(if (pasarBeli) "Mode jual" else "Mode beli", "ganti", true) { pasarBeli = !pasarBeli } + aksiPindah(b) + aksiBongkar(b) + aksiPekerja(b)
         }
-        if (b != null && l == null && b.kawanan == null) return aksiPekerja(b) + aksiBongkar(b)
+        if (b != null && l == null && b.kawanan == null) return aksiPekerja(b) + aksiPindah(b) + aksiBongkar(b)
         if (b != null && b.kawanan != null) {
             val tutup = b.kawanan?.pintu == Pintu.TERBUKA
             return aksiPekerja(b) + listOf(
+                aksiPindah(b),
                 aksiBongkar(b),
                 Aksi(if (tutup) "Tutup pintu" else "Buka pintu", "warga ke pintu", true) {
                     pesan = if (permainan.suruhPintu(b)) "Warga menuju pintu kandang" else "Tidak ada warga yang bisa ke pintu"

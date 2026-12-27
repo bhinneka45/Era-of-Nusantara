@@ -20,7 +20,11 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     ISTANA("Istana", 200, 100, 60f, 800),
     PASAR("Pasar", 80, 20, 30f, 200);
 
-    val setengah get() = 1
+    /**
+     * Setengah lebar tapak. Rumah, lumbung, dan barak gambarnya jauh lebih kecil dari 3 x 3
+     * petak, jadi hanya petak tengahnya yang terpakai supaya bisa dibangun berdempetan.
+     */
+    val setengah get() = if (this == RUMAH || this == LUMBUNG || this == BARAK) 0 else 1
     /** Hewan yang dipelihara di sini; null = bukan kandang. */
     val ternak get() = when (this) {
         PETERNAKAN -> Ternak.KERBAU
@@ -83,13 +87,17 @@ const val MUSUH = 1
 /** [gambar] hanya untuk bangunan yang sudah ada di peta sejak awal. */
 class Bangunan(
     val jenis: JenisBangunan,
-    val x: Int,
-    val y: Int,
+    x: Int,
+    y: Int,
     val pihak: Int = PEMAIN,
     val setengahX: Int = jenis.setengah,
     val setengahY: Int = jenis.setengah,
     val gambar: String? = null,
 ) {
+    var x = x
+        internal set
+    var y = y
+        internal set
     var nyawa = jenis.nyawa
         internal set
     val runtuh get() = nyawa <= 0
@@ -622,6 +630,8 @@ class Permainan(
     }
 
     fun bangunanDi(x: Int, y: Int): Bangunan? = saya.gedung.firstOrNull { !it.runtuh && it.menempati(x, y) }
+        // Gambar rumah kecil menjulur melewati tapaknya: ketukan di sebelahnya tetap kena.
+        ?: saya.gedung.firstOrNull { !it.runtuh && abs(x - it.x) <= 1 && abs(y - it.y) <= 1 }
 
     fun bangunanMusuhDi(x: Int, y: Int): Bangunan? = dia.gedung.firstOrNull { !it.runtuh && it.menempati(x, y) }
 
@@ -630,14 +640,20 @@ class Permainan(
     /** Petak tempat bangunan harus lapang: tanah datar, tanpa sumber, unit, atau menempel bangunan lain. */
     fun bisaBangun(jenis: JenisBangunan, x: Int, y: Int): Boolean {
         val r = jenis.setengah
-        for (dy in -r - 1..r + 1) for (dx in -r - 1..r + 1) {
+        for (dy in -r..r) for (dx in -r..r) {
             val tx = x + dx
             val ty = y + dy
-            if (peta.adaBangunan(tx, ty)) return false
-            if (abs(dx) > r || abs(dy) > r) continue
-            if (peta.diAlun(tx, ty)) return false
+            if (peta.adaBangunan(tx, ty) || peta.diAlun(tx, ty)) return false
             val m = peta.medan(tx, ty)
             if (m != Medan.DATARAN && m != Medan.PANTAI || !peta.bisaDilalui(tx, ty)) return false
+        }
+        // Tapak boleh bersentuhan; jarak tengah dijaga supaya gambarnya tidak saling menimpa,
+        // dan pintu pagar tetangga tidak tertutup.
+        for (p in pihak) for (g in p.gedung) {
+            if (g.runtuh) continue
+            val jarak = if (r == 0 && g.setengahX == 0) 2 else 3
+            if (maxOf(abs(g.x - x), abs(g.y - y)) < jarak) return false
+            if (g.jenis.berpagar && abs(g.x + g.setengahX + 1 - x) <= r && abs(g.y - y) <= r) return false
         }
         // Pintu pagar harus menghadap petak yang bisa dilalui.
         if (jenis.berpagar && !peta.bisaDilalui(x + r + 1, y)) return false
@@ -2266,6 +2282,28 @@ class Permainan(
         b.nyawa = maxOf(0, b.nyawa - penyerang.daya)
         if (b.pihak == MUSUH) panggil(b.x + 0.5f, b.y + 0.5f, penyerang)
         if (b.runtuh) runtuhkan(b)
+    }
+
+    /** Pindahkan bangunan sendiri yang sudah jadi ke (x, y), tanpa biaya. */
+    fun pindahkan(b: Bangunan, x: Int, y: Int): Boolean {
+        if (b.pihak != PEMAIN || b.runtuh || !b.selesai || b.jenis == JenisBangunan.CANDI || hasil != null) return false
+        val lamaX = b.x
+        val lamaY = b.y
+        // Diangkat dulu supaya tapak lamanya tidak menghalangi geseran dekat.
+        saya.gedung.remove(b)
+        peta.lepas(lamaX, lamaY, b.setengahX, b.setengahY)
+        val bisa = bisaBangun(b.jenis, x, y)
+        if (bisa) {
+            for (w in saya.unit) if (w.ladang === b || w.proyek === b || w.urusPintu === b) w.berhenti()
+            b.x = x
+            b.y = y
+        }
+        dirikan(b)
+        if (bisa) {
+            alihkanJalur()
+            kota.segarkan()
+        }
+        return bisa
     }
 
     /** Pemain membongkar bangunannya sendiri; separuh biayanya kembali. */

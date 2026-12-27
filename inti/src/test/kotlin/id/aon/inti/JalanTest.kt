@@ -88,7 +88,9 @@ class JalanTest {
         p.selesaikanJalan()
         periksaPintu()
         periksa(p)
-        assertTrue(p.jalanTanah != sebelum)
+        // Jaringan boleh tetap bila depan pintu rumah baru sudah berada di jalan lama.
+        val baru = p.bangunan.last { it.jenis == JenisBangunan.RUMAH }
+        assertTrue(p.jalanTanah != sebelum || baru.y * w + baru.x + baru.setengahX + 1 in sebelum)
     }
 
     @Test fun jalanTersambungDanTidakDobel() {
