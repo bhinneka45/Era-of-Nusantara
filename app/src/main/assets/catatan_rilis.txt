@@ -1,6 +1,7 @@
 YANG BARU
 
 27 Desember 2026
+- Ukuran APK jauh lebih kecil (sekitar 40 MB, dari 62 MB).
 - Bangunan baru Pasar: jual beli kayu, makanan, dan batu dengan emas; warga, perempuan, anak-anak, pegawai, dan tukang bisa masuk dan mengobrol di dalamnya.
 - Bangunan sendiri (selain candi) bisa dibongkar; separuh bahannya kembali.
 - Ada anak-anak perempuan.

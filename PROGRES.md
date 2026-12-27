@@ -1,6 +1,6 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-26
+Terakhir diperbarui: 2026-12-27
 
 ## Sedang dikerjakan: pasar, penganggur, jarak bangunan, pindah (pemilik 2026-12-27 11:28)
 `session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. **Sesi 01LW:** tahap "pecah berkas besar" mohon ditunda sampai ini selesai, atau ambil `main` terbaru dulu.
@@ -14,14 +14,14 @@ Terakhir diperbarui: 2026-12-26
 Sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Berurutan, tiap tahap langsung digabung ke `main`.
 - [x] 1. Bug rumah awal yang dipindahkan (cabang `perbaiki-pindah`)
 - [x] 2. APK diperkecil: sprite WebP lossless
-- [ ] 3. Pecah berkas besar, rapikan catatan basi
+- [x] 3. Pecah berkas besar, rapikan catatan basi (PR #45). **Sesi 01Hj:** `Permainan.kt` kini sebagian di `PegawaiIstana.kt`, `MalamHari.kt`, `Pertempuran.kt`, `KandangTernak.kt`, `Pekerjaan.kt`; `TampilanWilayah.kt` di `GambarDunia.kt` dan `AksiTombol.kt` (fungsi ekstensi, isi tidak berubah). Ambil `main` terbaru dan pindahkan perubahanmu ke berkas tersebut
 - Menunggu: kelancaran gambar tiap bingkai
 
 ## Temuan pemeriksaan 2026-12-27 (sesi 01LW, belum diperbaiki, menunggu pemilik)
 - [x] Bug: rumah awal yang dipindahkan masih tergambar di tempat lama, dan kembali ke tempat lama sesudah dimuat (dari PR #42)
 - [x] APK 62 MB: sprite PNG bisa jadi WebP lossless (contoh acak sekitar 37% lebih kecil)
 - [ ] Gambar tiap bingkai membuat banyak daftar baru; `insan.indexOf` per anak per bingkai
-- [ ] Catatan basi di PERMINTAAN.md dan PROGRES.md
+- [x] Catatan basi di PERMINTAAN.md dan PROGRES.md
 
 ## Selesai dan digabung: pindah bangunan dan petak diperkecil (PR #42, build-164)
 **Cabang:** `pindah-petak`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
@@ -45,7 +45,7 @@ Sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Berur
 Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
 - [x] Tukang membersihkan dan merawat sumur juga (dengan animasi); menyapu alun-alun sudah ada (PR #40). Pemilik: untuk sesi berikutnya
 
-## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
+## Di `main`: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
 **Cabang:** `gabung-pr37` (sesi 01Hj), lalu langsung ke `main` supaya PR #37 tercatat Merged; sesi lain jangan mengerjakan ini.
 - [x] Gabungkan; posisi rumah dan jalan tetap versi `main`
 - [x] Peta kecil tetap menampilkan warga sendiri yang tidur
@@ -58,7 +58,7 @@ Dikerjakan sejak 2026-12-27 03:50 oleh `session_01HjhGdTpkzErcG5YYHCnT59` di cab
 - [x] C: tombol bangunan untuk menempatkan warga (menganggur atau sudah bertugas)
 - [x] D: notifikasi anak menjadi warga, dan warga menganggur beserta penyebabnya
 
-## Sedang dikerjakan: desain ulang alun-alun (permintaan pemilik 2026-12-26 22:30)
+## Di `main`: desain ulang alun-alun (permintaan pemilik 2026-12-26 22:30)
 **Cabang:** `alun-alun`, sejak 22:35 diambil alih `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
 - [x] Tahap A: alun-alun tepat di depan candi; rumah awal dijauhkan ke belakang candi (utara dan selatan)
 - [x] Alun-alun tampak sebagai lapangan sungguhan: lantai, tepian, jalan masuk, gapura, umbul-umbul, berbeda tiap zaman
@@ -108,9 +108,8 @@ Tambahan pemilik 2026-12-26 15:58:
 **Cabang:** `situs-rilis`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; langsung ke `main`.
 - [x] Tombol Beta dan Stabil menuju berkas APK
 
-## Sedang dikerjakan: tulisan saat anak dewasa (permintaan pemilik 2026-12-25 22:40)
-**Cabang:** `kabar-dewasa`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Ditunda (pemilik memberi tugas baru 2026-12-26).
-- [ ] Tulisan di layar saat ada anak menjadi dewasa, seperti peringatan diserang
+## Di `main`: tulisan saat anak dewasa (permintaan pemilik 2026-12-25 22:40)
+- [x] Tulisan di layar saat ada anak menjadi dewasa, seperti peringatan diserang
 
 Pemilik 2026-12-25: lag zoom out dilewati dulu (sudah cukup nyaman); jembatan dan kapal nanti.
 
@@ -206,14 +205,14 @@ Pemilik melaporkan 2026-12-25: bersihkan tunggul sudah dicoba di HP dan oke.
 - Tiap build di `main` diarsipkan sebagai rilis `build-N`. APK terbaru: https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji
 - Suara untuk tahap 10: `ternak_ayam_0.ogg` dan `ternak_domba_0.ogg` sudah tersedia (dimuat otomatis bila `Bunyi` bernama `TERNAK_AYAM` dan `TERNAK_DOMBA`).
 
-## Sedang dikerjakan: obor dan sumur (permintaan pemilik 2026-12-25)
+## Di `main`: obor dan sumur (permintaan pemilik 2026-12-25)
 **Cabang:** `obor-sumur`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`.
 - [x] Obor hanya di persimpangan jalan dan di depan bangunan, tidak di tengah jalan
 - [x] Beberapa sumur; perempuan mencuci dan mengambil air di sumur atau sungai (bukan laut)
 
 Pemilik melaporkan 2026-12-25: seluruh aspek sampai build ini sudah dicoba di HP dan oke.
 
-## Perbaikan senja (permintaan pemilik 2026-12-25)
+## Di `main`: perbaikan senja (permintaan pemilik 2026-12-25)
 **Cabang:** `perbaikan-senja`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`.
 - [x] Warga tidak mematung saat malam tiba
 - [x] Lawan tidak diberi kerja malam hari; kandang lawan dijaga; pintu kebun tertutup malam

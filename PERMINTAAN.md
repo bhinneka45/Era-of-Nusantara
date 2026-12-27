@@ -77,7 +77,7 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-24 | Tata ulang `README.md` dan buat website resmi dengan tombol unduh APK dari GitHub Releases serta penjelasan lengkap tentang gim | Selesai di `main` (`README.md`, `situs/`, `.github/workflows/pages.yml`) |
 | 2026-12-24 | Siang dan malam. Siang hewan keluar kandang (selalu ada satu di dalam); malam digiring masuk oleh warga yang membawa tongkat gembala. Warga tidak terhenti mengambil makanan walau ada hewan di luar. Yang dibawa: telur dari kandang ayam, daging dari kerbau dan domba. Tanpa teks "Ayo masuk": cukup diilustrasikan. Sisanya menyusul | Di `main` (PR #25, build 93) |
 | 2026-12-24 | Pagi ada kokok ayam. Malam (sekitar 15 detik sesudah gelap) warga keliling membawa obor lalu pulang tidur. Perempuan dan anak-anak di sekitar rumah (mencuci, menyapu, bermain), tidak bekerja dan tidak memakai jatah tempat tinggal; tiap sekitar 4 menit satu anak tumbuh jadi warga. Jalan terbentuk otomatis dan bertahap dari candi ke bangunan lain, lalu obor batu kecil yang dinyalakan warga di malam hari | Di `main` (PR #27, build 99) |
-| 2026-12-25 | Warga tidak boleh mematung saat akan malam: masih bekerja atau sudah berkeliling berobor. Aturan malam (termasuk menutup pagar) berlaku juga untuk kerajaan lawan | Dikerjakan di cabang `perbaikan-senja` |
+| 2026-12-25 | Warga tidak boleh mematung saat akan malam: masih bekerja atau sudah berkeliling berobor. Aturan malam (termasuk menutup pagar) berlaku juga untuk kerajaan lawan | Di `main`, menunggu dicoba |
 | 2026-12-24 | Pintu kandang tetap tertutup walau dimasuki warga; hanya terbuka di siang hari saat penggembala masuk | Di `main` (PR #26), menunggu dicoba |
 | 2026-12-24 | Malam hari warga kembali ke rumah; tidak ada yang beraktivitas di luar kecuali prajurit | Di `main` (PR #27), menunggu dicoba |
 
@@ -103,27 +103,27 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-25 | Sinkronkan website resmi (`situs/`) dengan isi terbaru repositori; arahkan tombol unduh ke halaman GitHub Releases (supaya tidak perlu terus diperbarui) dengan keterangan **Beta**. Saat kelak ada build stabil, tambahkan tombol unduh stabil bersebelahan dengan tombol beta. Catat panduan di repositori agar AI berikutnya bisa melanjutkannya | Di `main` (tombol stabil menunggu build stabil) |
 | 2026-12-25 | Abaikan perubahan website (`situs/**` dan `pages.yml`) pada workflow APK agar tidak memicu build ulang APK | Di `main` |
 | 2026-12-25 | Website sinkron dengan repositori; tombol Beta dan tombol Stabil berlink tetap; build terbaru di atas di halaman rilis; cara rilis stabil dicatat. Langsung ke `main` | Di `main`; `build-99` masih perlu diganti nama oleh pemilik |
-| 2026-12-25 | Beri tulisan di layar saat ada anak dewasa (seperti saat diserang). Lag zoom out dilewati dulu; jembatan dan kapal nanti | Dikerjakan di `kabar-dewasa` |
+| 2026-12-25 | Beri tulisan di layar saat ada anak dewasa (seperti saat diserang). Lag zoom out dilewati dulu; jembatan dan kapal nanti | Di `main`, menunggu dicoba |
 | 2026-12-26 | Tombol unduh di website langsung mengunduh APK, bukan membuka halaman rilis | Di `main` |
 | 2026-12-26 | Jeda pikir AI tingkat Sedang menjadi 1,5 detik | Di `main` (PR #33) |
 | 2026-12-26 | Buatkan kunci rilis; pembaruan aplikasi diarahkan ke browser yang langsung mengunduh APK dari GitHub | Di `main` (PR #33) |
-| 2026-12-26 | Waktu bermain: hapus tulisan "Lama bermain", letakkan di kanan | Selesai di `istana` (PR #34), menunggu digabung |
-| 2026-12-26 | Gedung istana dengan buff (konsep ditentukan AI), khas tiap kerajaan, naik mengikuti zaman; pegawai istana bertambah tiap zaman: menarik pajak, menyalakan obor, patroli siang-malam di sekitar bangunan dekat candi (warga tidak patroli lagi), membuat jalan (tidak lagi otomatis) dan jembatan | Selesai di `istana` (PR #34), menunggu digabung |
-| 2026-12-26 | Pegawai: pengganti yang gugur tiap 60 detik, pajak sedikit lebih kecil (per rumah warga), sedikit lebih lemah dari prajurit, muncul sendiri tanpa biaya, otomatis memperbaiki bangunan (tahap 4) | Selesai di `istana` (PR #34), menunggu digabung |
-| 2026-12-26 | Istana dilanjutkan sesi `01LW...`. Pegawai berpatroli membawa buku catatan, pedang di pinggang (dicabut bila musuh mendekat), obor di malam hari; pajak hanya siang, menemui perempuan, bergiliran 2-3 rumah per hari | Selesai di `istana` (PR #34), menunggu digabung |
-| 2026-12-26 | Pegawai gratis, datang satu per satu tiap 1 menit, tidak memakan tempat rumah, menyetor pajak dengan kembali ke istana | Selesai di `istana` (PR #34), menunggu digabung |
+| 2026-12-26 | Waktu bermain: hapus tulisan "Lama bermain", letakkan di kanan | Di `main` (PR #34), menunggu dicoba |
+| 2026-12-26 | Gedung istana dengan buff (konsep ditentukan AI), khas tiap kerajaan, naik mengikuti zaman; pegawai istana bertambah tiap zaman: menarik pajak, menyalakan obor, patroli siang-malam di sekitar bangunan dekat candi (warga tidak patroli lagi), membuat jalan (tidak lagi otomatis) dan jembatan | Di `main` (PR #34), menunggu dicoba |
+| 2026-12-26 | Pegawai: pengganti yang gugur tiap 60 detik, pajak sedikit lebih kecil (per rumah warga), sedikit lebih lemah dari prajurit, muncul sendiri tanpa biaya, otomatis memperbaiki bangunan (tahap 4) | Di `main` (PR #34), menunggu dicoba |
+| 2026-12-26 | Istana dilanjutkan sesi `01LW...`. Pegawai berpatroli membawa buku catatan, pedang di pinggang (dicabut bila musuh mendekat), obor di malam hari; pajak hanya siang, menemui perempuan, bergiliran 2-3 rumah per hari | Di `main` (PR #34), menunggu dicoba |
+| 2026-12-26 | Pegawai gratis, datang satu per satu tiap 1 menit, tidak memakan tempat rumah, menyetor pajak dengan kembali ke istana | Di `main` (PR #34), menunggu dicoba |
 | 2026-12-26 | Jembatan realistis dan diutamakan daripada berenang; pegawai tukang (jalan, sumur; 1/2/3; bersembunyi saat diserang; diganti 30 detik); buku catatan hanya dibuka saat menagih | Selesai, digabung ke `main` (PR #34, build-139) |
 | 2026-12-26 | Jembatan lengkung tersambung; tukang menata ulang jalan tanpa jalan dobel; jalan sampai depan pintu bangunan | Di `main` (PR #35, build-143) |
 | 2026-12-26 | Semua build di workflow memakai kunci rilis supaya mudah dites | Di `main` (PR #35, build-143) |
 | 2026-12-26 | Lapangan tanpa pohon di sekitar candi; alun-alun tempat berkumpul warga baru, berhias menurut zaman, obor kecil | Di `main` (PR #35, build-143) |
-| 2026-12-26 | Alun-alun terlalu polos, desain ulang agar terasa seperti lapangan | Dikerjakan di `alun-alun` (sesi 01Hj): sesuaikan dengan zaman, atur dekorasi, fungsi tetap |
+| 2026-12-26 | Alun-alun terlalu polos, desain ulang agar terasa seperti lapangan | Di `main`, menunggu dicoba |
 | 2026-12-26 | Tahap A: alun-alun tepat di depan candi; rumah awal agak jauh dari candi dan alun-alun, lega untuk kompleks istana | Di `alun-alun` (PR #36) |
-| 2026-12-26 | Tahap B (PR sendiri, sesudah A): titik kumpul prajurit barak diatur pemain; tombol pilih semua per jenis unit; ketuk tiga kali unit memilih semua yang sejenis di layar saja | Menunggu |
-| 2026-12-26 | Tahap C (PR sendiri): tombol di bangunan untuk menempatkan warga, pilih yang menganggur atau yang sudah bertugas | Menunggu |
-| 2026-12-26 | Tahap D (PR sendiri): notifikasi anak menjadi warga; notifikasi warga menganggur beserta penyebabnya | Menunggu |
-| 2026-12-26 | Jeda antrean B-D; periksa PR #37 (kontribusi orang lain) dan laporkan apa yang bisa diadopsi | Sudah diperiksa dengan membaca kode (belum diuji jalan); menunggu keputusan pemilik |
+| 2026-12-26 | Tahap B (PR sendiri, sesudah A): titik kumpul prajurit barak diatur pemain; tombol pilih semua per jenis unit; ketuk tiga kali unit memilih semua yang sejenis di layar saja | Di `main` (PR #38–#40), menunggu dicoba |
+| 2026-12-26 | Tahap C (PR sendiri): tombol di bangunan untuk menempatkan warga, pilih yang menganggur atau yang sudah bertugas | Di `main` (PR #38–#40), menunggu dicoba |
+| 2026-12-26 | Tahap D (PR sendiri): notifikasi anak menjadi warga; notifikasi warga menganggur beserta penyebabnya | Di `main` (PR #38–#40), menunggu dicoba |
+| 2026-12-26 | Jeda antrean B-D; periksa PR #37 (kontribusi orang lain) dan laporkan apa yang bisa diadopsi | Di `main` (cabang `gabung-pr37`) |
 | 2026-12-26 | PR #37: kalau rumah hancur diserang, penghuni yang tidur keluar, tidak langsung hilang atau mati kecuali diserang (tafsiran, perlu dipastikan). Gabungkan PR #37 sesudah disesuaikan, tanpa menolak dan tanpa PR baru, dengan kredit untuk pembuatnya | Digabung ke `main` |
-| 2026-12-27 | Lanjutkan tahap B, C, D (pemilik tidur) | Dikerjakan sesi 01Hj, satu PR per tahap, pemilik yang menggabungkan |
+| 2026-12-27 | Lanjutkan tahap B, C, D (pemilik tidur) | Di `main` (PR #38–#40), menunggu dicoba |
 | 2026-12-27 | Perbaikan bug: warga tidak bisa melewati bagian tengah sumur | Di `main` (PR #41, build-162) |
 | 2026-12-27 | Perbaikan bug: penambang emas dan batu (dan pekerja serupa) tiba-tiba diam, tidak mengumpulkan hasil | Sudah diperbaiki (keterangan pemilik) |
 | 2026-12-27 | Tukang dan pegawai kerajaan ikut menggiring ternak bila sudah malam | Di `main` (PR #41, build-162) |
@@ -137,5 +137,5 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Kerjakan beberapa permintaan lain, gabungkan dengan PR #40 | Sesi 01Hj: tukang merawat dan interaksi sosial |
 | 2026-12-27 | Membersihkan fasilitas umum mencakup sumur juga; kerjakan di sesi berikutnya. PR #38, #39, #40 digabungkan oleh Claude | Di `main` (PR #41, build-162) |
 | 2026-12-27 | Periksa seluruh repositori: apa yang bisa diperbaiki atau dioptimalkan | Diperiksa sesi 01LW, laporan di chat |
-| 2026-12-27 | Perbaiki bug rumah awal (PR #42), lalu APK diperkecil, lalu kerapian kode dan catatan; langsung ke `main` tanpa menunggu konfirmasi; kelancaran menunggu | Dikerjakan sesi 01LW |
+| 2026-12-27 | Perbaiki bug rumah awal (PR #42), lalu APK diperkecil, lalu kerapian kode dan catatan; langsung ke `main` tanpa menunggu konfirmasi; kelancaran menunggu | Selesai, di `main` (PR #43–#45); kelancaran menunggu |
 | 2026-12-27 | Berurutan, langsung ke `main`: (1) pedagang pasar lelaki dan perempuan, beranimasi; (2) interaksi lewat gerakan tanpa balon teks; (3) penganggur hanya sebentar di pasar; (4) penanda petak kembali seperti semula, bangunan bisa dibangun rapat tanpa jarak; (5) pindah bangunan = dibangun ulang 30% lebih murah, puing hilang sesudah selesai | Dikerjakan sesi 01Hj |
