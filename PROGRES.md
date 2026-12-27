@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: sisa kelancaran gambar dan api obor (pemilik 2026-12-27 17:40)
+`session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`, meneruskan `session_01HjhG...`. Sesi lain jangan mengerjakan ini.
+- [ ] Api obor tidak tembus di depan bangunan
+- [ ] Kurangi alokasi per bingkai (`urutanBenda`/`urutanSela`, `semuaGedung`, pengecekan `peta.benda`)
+- Lag zoom out: tidak diubah, menunggu pengukuran di HP
+
 ## Selesai sebagian, menunggu dicoba: kelancaran gambar tiap bingkai (pemilik 2026-12-27 16:59, sisa kuota 8%)
 `session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. Sesi lain boleh meneruskan yang belum dicentang.
 - [x] `GambarDunia.kt`: tanpa daftar salinan warga/musuh per bingkai; nomor insan tidak lagi dicari dengan `indexOf`
