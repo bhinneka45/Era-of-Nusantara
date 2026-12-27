@@ -52,7 +52,7 @@
           <img src="aset/logo.png" alt="Lambang Age of Nusantara" class="hero-logo" />
           <h1>Age of Nusantara</h1>
           <p class="hero-subtitle">
-            Game strategi real-time (RTS) bertema kerajaan Nusantara untuk Android. Bangun pemukiman Sriwijaya atau Melayu, kelola ladang, jalan, dan siklus siang–malam, teliti zaman baru, lalu pimpin pasukan secara offline melawan komputer—atau bermain bebas di mode Sandbox.
+            Game strategi real-time (RTS) bertema kerajaan Nusantara untuk Android. Bangun pemukiman Sriwijaya atau Melayu, kelola ladang, pasar, istana, dan siklus siang–malam, teliti zaman baru, lalu pimpin pasukan secara offline melawan komputer—atau bermain bebas di mode Sandbox.
           </p>
           <div class="hero-cta">
             <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/download/stabil/AgeOfNusantara.apk" class="btn btn-stable btn-lg js-stabil is-segera" id="heroStableBtn" aria-disabled="true">Stabil · segera hadir</a>
@@ -70,9 +70,9 @@
           <div class="release-meta" id="heroReleaseMeta">
             <span>Status: <strong class="meta-beta">Beta (Uji)</strong></span>
             <span>Build: <strong id="metaBuild">Beta terbaru</strong></span>
-            <span>Ukuran: <strong id="metaSize">±43,0 MB</strong></span>
+            <span>Ukuran: <strong id="metaSize">±43,3 MB</strong></span>
             <span>Platform: <strong>Android 8.0+ (Offline)</strong></span>
-            <span>Diperbarui: <strong id="metaDate">25 Des 2026</strong></span>
+            <span>Diperbarui: <strong id="metaDate">28 Des 2026</strong></span>
           </div>
         </div>
       </div>
@@ -111,13 +111,13 @@
           <article class="feature-item">
             <div class="feature-num">04</div>
             <h3>Kehidupan Kota &amp; Istana</h3>
-            <p>Perempuan dan anak-anak beraktivitas di sekitar rumah—mencuci di rumput dan menimba air di sumur kayu beratap rumbia atau tepi sungai. Anak tumbuh menjadi warga tiap 10 menit. Pegawai istana menarik pajak, meronda, serta membuat jalan berkerikil dan jembatan kayu.</p>
+            <p>Perempuan dan anak-anak beraktivitas di sekitar rumah—mencuci di rumput dan menimba air di sumur kayu beratap rumbia atau tepi sungai. Anak tumbuh menjadi warga tiap 10 menit. Pegawai istana menarik pajak dan meronda; jalan serta jembatan dibuat di jalur yang sering dilewati warga, dan pasar melayani jual beli dengan emas.</p>
           </article>
 
           <article class="feature-item">
             <div class="feature-num">05</div>
             <h3>Alam, Bangunan &amp; Tempur</h3>
-            <p>Pohon dan semak tumbuh kembali setelah 7 menit—atau dapat dibersihkan warga agar tidak tumbuh lagi. Bangunan berdiri dalam 3 tahap dan bisa diperbaiki bila rusak. Panggung pertempuran responsif lengkap dengan animasi muatan telur, daging, dan peringatan serangan.</p>
+            <p>Pohon dan semak tumbuh kembali setelah 7 menit—atau dapat dibersihkan warga agar tidak tumbuh lagi. Bangunan berdiri dalam 3 tahap dan bisa diperbaiki, dipindah, atau dibongkar; puing bisa dibersihkan. Panggung pertempuran responsif lengkap dengan animasi muatan telur, daging, dan peringatan serangan.</p>
           </article>
 
           <article class="feature-item">
@@ -133,8 +133,8 @@
             <div class="stat-label">Petak wilayah Sumatera</div>
           </div>
           <div>
-            <div class="stat-value">9 Bangunan</div>
-            <div class="stat-label">Termasuk 5 ladang &amp; kandang</div>
+            <div class="stat-value">11 Bangunan</div>
+            <div class="stat-label">Termasuk istana, pasar &amp; 5 ladang</div>
           </div>
           <div>
             <div class="stat-value">5 Mode Main</div>
@@ -255,13 +255,13 @@
           <span class="eyebrow">Ensiklopedia Bangunan</span>
           <h2>Bangunan, Ladang &amp; Peternakan</h2>
           <p>
-            Setiap bangunan menempati lahan 3 × 3 petak, dibangun dalam tiga tahap, dan dapat diperbaiki warga bila rusak diserang. Ketuk bangunan di dalam gim untuk melihat kartu keterangan biaya, lama bangun, serta hasilnya.
+            Rumah, lumbung, dan barak memakai satu petak tapak sehingga kota bisa ditata rapat; bangunan lain memakai 3 × 3 petak. Semua dibangun dalam tiga tahap dan dapat diperbaiki warga bila rusak. Ketuk bangunan di dalam gim untuk melihat kartu keterangan biaya, lama bangun, serta hasilnya.
           </p>
         </div>
 
         <div class="filter-row" role="group" aria-label="Saring bangunan">
-          <button class="filter-btn active" data-filter="all" id="filterAll">Semua (9)</button>
-          <button class="filter-btn" data-filter="umum" id="filterUmum">Umum &amp; Militer (4)</button>
+          <button class="filter-btn active" data-filter="all" id="filterAll">Semua (11)</button>
+          <button class="filter-btn" data-filter="umum" id="filterUmum">Umum &amp; Militer (6)</button>
           <button class="filter-btn" data-filter="pangan" id="filterPangan">Ladang &amp; Peternakan (5)</button>
         </div>
 
@@ -311,6 +311,30 @@
               </div>
               <div class="building-cost">100 kayu, 50 batu · 40 detik</div>
               <p>Melatih prajurit bertombak (60 makanan, 20 emas, 15 detik). Prajurit siaga otomatis menghadapi musuh yang mendekat.</p>
+            </div>
+          </article>
+
+          <article class="building-card" data-category="umum">
+            <div class="building-art"><img src="aset/istana.png" alt="Istana" /></div>
+            <div class="building-body">
+              <div class="building-head">
+                <h3>Istana</h3>
+                <span class="building-hp">800 Nyawa</span>
+              </div>
+              <div class="building-cost">200 kayu, 100 batu · 60 detik</div>
+              <p>Membuat kerja lebih cepat dan penduduk bertambah. Mendatangkan 2, 4, atau 6 pegawai menurut zaman untuk pajak, obor, patroli, perbaikan, jalan, dan jembatan.</p>
+            </div>
+          </article>
+
+          <article class="building-card" data-category="umum">
+            <div class="building-art"><img src="aset/pasar.png" alt="Pasar" /></div>
+            <div class="building-body">
+              <div class="building-head">
+                <h3>Pasar</h3>
+                <span class="building-hp">200 Nyawa</span>
+              </div>
+              <div class="building-cost">80 kayu, 20 batu · 30 detik</div>
+              <p>Jual beli kayu, makanan, dan batu dengan emas. Harga berubah mengikuti jual beli, dan pasar tutup di malam hari.</p>
             </div>
           </article>
 
@@ -541,6 +565,18 @@
             <div class="control-desc">Saat warga terpilih, memunculkan pilihan <em>Bersihkan</em> agar tidak tumbuh lagi dan lahan dapat dipakai membangun.</div>
           </div>
           <div class="control-row">
+            <div class="control-gesture">Ketuk tiga kali</div>
+            <div class="control-desc">Memilih semua orang sejenis yang tampak di layar; tombol Warga dan Prajurit memilih semuanya.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Ketuk puing</div>
+            <div class="control-desc">Saat warga terpilih, memunculkan pilihan <em>Bersihkan</em>.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Seret rancangan</div>
+            <div class="control-desc">Mengatur letak bangunan saat membangun atau memindahkan; kotak hijau dan merah menandai letak yang bisa dipakai.</div>
+          </div>
+          <div class="control-row">
             <div class="control-gesture">Tombol kecepatan</div>
             <div class="control-desc">Tekan <code>||</code>, <code>1×</code>, <code>2×</code>, atau <code>3×</code> untuk menjeda atau mempercepat permainan; lama bermain tampil tepat di bawahnya.</div>
           </div>
@@ -578,11 +614,11 @@
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Ukuran Berkas</div>
-                <div class="dl-spec-value" id="dlSize">±43,0 MB (APK)</div>
+                <div class="dl-spec-value" id="dlSize">±43,3 MB (APK)</div>
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Tanggal Rilis</div>
-                <div class="dl-spec-value" id="dlDate">25 Des 2026</div>
+                <div class="dl-spec-value" id="dlDate">28 Des 2026</div>
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Kebutuhan Sistem</div>
@@ -613,17 +649,17 @@
           <aside class="release-notes-box">
             <div class="notes-head">
               <h3>Catatan Rilis Terbaru</h3>
-              <span class="notes-date" id="releaseNotesDate">25 Des 2026</span>
+              <span class="notes-date" id="releaseNotesDate">28 Des 2026</span>
             </div>
             <ul class="notes-list" id="releaseNotesList">
-              <li>Jam dalam permainan (06:00–18:00 siang, 18:00–06:00 malam) bersama lama bermain, plus tombol kecepatan: jeda, 1×, 2×, 3×.</li>
-              <li>Anak tumbuh menjadi warga tiap 10 menit, lalu berdiri di depan candi dan tidak pulang saat malam sebelum diberi pekerjaan.</li>
-              <li>Warga yang selesai dilatih di malam hari menunggu di sekitar candi, tidak masuk rumah.</li>
-              <li>Tunggul, bekas semak, dan kelapa di jalan hilang sendiri; perempuan mencuci di tanah/rumput, bukan di jalan.</li>
-              <li>Gembala menggiring ternak sampai masuk kandang; hasil kandang lebih banyak (kerbau 750, ayam 300, domba 540).</li>
-              <li>Tunggul pohon dan bekas semak bisa dibersihkan warga agar tidak tumbuh lagi.</li>
-              <li>Sumur kini sumur kayu tradisional beratap rumbia; semua orang berenang di sungai dan jembatan dibuat pegawai istana.</li>
-              <li>Mode baru Sandbox (tanpa lawan) dan Sangat Sulit; semua tingkat bermodal dan secepat pemain.</li>
+              <li>Sungai yang sering direnangi warga kini diberi jembatan, dan jalannya disambungkan.</li>
+              <li>Jalan di jalur yang sudah lama tidak dilewati dibongkar lagi oleh tukang.</li>
+              <li>Pasar tutup di malam hari, harga jual beli naik turun, dan gerakan orang mengobrol serta berdagang lebih halus.</li>
+              <li>Tukang kini membuat jalan (dan jembatan) di jalur yang sering dilewati wargamu.</li>
+              <li>Puing bisa dibersihkan: pilih warga, ketuk puing, lalu "Bersihkan". Tukang kerajaan juga memungutnya sendiri.</li>
+              <li>Bangunan cukup berselang 1 kotak dari gunung, dan petak bersemak tanpa pohon kini bisa dibangun.</li>
+              <li>Perempuan menyapu di halaman rumah dan tanah kosong saja, tidak lagi di lereng, pasar, atau bangunan lain.</li>
+              <li>Peringatan, pesan, dan minimap tidak lagi saling menimpa.</li>
             </ul>
 
             <div class="archive-list">

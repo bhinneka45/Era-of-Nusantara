@@ -11,7 +11,7 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-22 | Selalu catat di repositori SEBELUM mengerjakan, dan tandai yang sudah selesai, agar AI lain bisa meneruskan tanpa mengulang | Berlaku terus (lihat `AGENTS.md`) |
 | 2026-12-24 | Rencana: menambahkan fitur kapal | Direncanakan, belum dijadwalkan |
 | 2026-12-24 | Laporan tes: agak lag saat zoom out | PR #23 sudah dicoba: masih lag, terutama saat digeser dalam keadaan zoom out. Ditunda, dibahas nanti |
-| 2026-12-28 | Perbarui README dan website | Dikerjakan sesi 01LWUWLX |
+| 2026-12-28 | Perbarui README dan website | Di `main` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

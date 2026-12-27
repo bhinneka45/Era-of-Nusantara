@@ -15,15 +15,16 @@
 
 ## Tentang Gim
 
-**Age of Nusantara** adalah game strategi real-time orisinal untuk perangkat Android yang terinspirasi oleh gim strategi klasik era *Age of Empires II*. Pemain memilih salah satu kerajaan Nusantara, membangun pemukiman, mengelola sumber daya, bertani dan beternak, meneliti zaman baru, serta memimpin pasukan melawan AI komputer di peta wilayah isometrik.
+**Age of Nusantara** adalah game strategi real-time orisinal untuk perangkat Android yang terinspirasi oleh gim strategi klasik era *Age of Empires II*. Pemain memilih salah satu kerajaan Nusantara, membangun pemukiman, mengelola sumber daya, bertani dan beternak, berdagang di pasar, meneliti zaman baru, serta memimpin pasukan melawan AI komputer di peta wilayah isometrik.
 
 Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk berjalan **sepenuhnya offline** (koneksi internet hanya dipakai saat menekan tombol *Periksa pembaruan* di menu Pengaturan).
 
 ### Fitur Utama
 - **Peta Wilayah Sumatera (180 × 180 petak)** — Tampilan isometrik 2× tajam dengan Bukit Barisan, Danau Toba, Sungai Musi, Batanghari, Kampar, animasi air bergerak, serta minimap interaktif.
-- **Lawan Komputer Cerdas** — Tersedia tiga tingkat kesulitan (*Mudah*, *Sedang*, *Sulit*) yang mengumpulkan sumber daya, membangun, bertani, naik zaman, dan menyerang bergelombang.
+- **Lawan Komputer & Sandbox** — *Sandbox* (tanpa lawan) serta tingkat *Mudah*, *Sedang*, *Sulit*, dan *Sangat Sulit*. Modal dan kecepatan kerja lawan setara pemain; bedanya hanya kecerdasan strateginya.
+- **Kota yang Hidup** — Siang–malam dengan jam dalam gim, jeda hingga 3×, perempuan dan anak-anak, istana beserta pegawainya, pasar jual beli dengan emas, serta jalan dan jembatan yang dibuat di jalur yang sering dilewati.
 - **Siklus Alam & Pangan Hidup** — Pohon dan semak buah tumbuh kembali setelah 7 menit; gunung berisi emas/batu (2.500 per petak). Ladang meliputi Kebun, Sawah, Kandang Kerbau, Kandang Ayam, dan Kandang Domba dengan pintu pagar yang dibuka-tutup warga serta hewan yang bergerak dan beranimasi.
-- **Pembangunan & Pertempuran** — Pembangunan tampil dalam 3 tahap; pertempuran mendukung pilihan satuan, blok banyak unit, animasi tempur mulus, unit gugur, dan peringatan serangan.
+- **Pembangunan & Pertempuran** — Pembangunan tampil dalam 3 tahap dan bangunan bisa dipindah, dibongkar, atau diperbaiki; puing bisa dibersihkan; pertempuran mendukung pilihan satuan, blok banyak unit, animasi tempur mulus, unit gugur, dan peringatan serangan.
 - **Tiga Zaman** — Penelitian di Candi (*Wanua* → *Kedatuan* → *Kemaharajaan*) untuk mempercepat kerja warga sekaligus meningkatkan nyawa dan daya serang unit.
 - **Audio & Musik Asli per Kerajaan** — Efek suara dan musik latar dirakit dari rekaman berlisensi CC0, dengan tanda bunyi berbeda antara Sriwijaya dan Melayu serta slider volume musik dan efek.
 - **Simpan Otomatis & Pembaruan Dalam Gim** — Permainan tersimpan otomatis tiap 60 detik atau saat aplikasi ditinggalkan. Versi terbaru dapat diperiksa dari menu *Pengaturan*, lalu diunduh lewat browser.
@@ -43,7 +44,7 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 
 ## Bangunan & Produksi
 
-Setiap bangunan menempati lahan `3 × 3` petak.
+Rumah, lumbung, dan barak hanya memakai satu petak tapak (rumah dan lumbung bisa dibangun berdempetan); bangunan lain memakai `3 × 3` petak.
 
 | Bangunan | Biaya | Lama Bangun | Nyawa | Fungsi / Hasil |
 | --- | --- | --- | --- | --- |
@@ -56,6 +57,8 @@ Setiap bangunan menempati lahan `3 × 3` petak.
 | **Kandang Kerbau** | 100 kayu, 20 batu | 30 detik | 150 | 750 makanan/isi, laju 1,8×, kerbau bergerak & bersuara lenguhan (isi ulang 30 detik) |
 | **Kandang Ayam** | 50 kayu | 20 detik | 100 | 300 makanan/isi, laju 1,2×, ayam bergerak & berkokok (isi ulang 20 detik) |
 | **Kandang Domba** | 80 kayu, 10 batu | 25 detik | 120 | 540 makanan/isi, laju 1,5×, domba bergerak & mengembik (isi ulang 25 detik) |
+| **Istana** | 200 kayu, 100 batu | 60 detik | 800 | Kerja lebih cepat, penduduk bertambah, dan 2/4/6 pegawai (pajak, obor, patroli, perbaikan, jalan, jembatan) |
+| **Pasar** | 80 kayu, 20 batu | 30 detik | 200 | Jual beli kayu, makanan, dan batu dengan emas; harga naik turun, tutup malam hari |
 
 ---
 
@@ -72,8 +75,15 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 
 ### Tingkat Kesulitan Lawan AI
 
-| Tingkat | Serangan Pertama | Gelombang Awal → Maks | Target Warga | Bonus Modal | Jeda Pikir |
-| --- | --- | --- | --- | --- | --- |
+| Tingkat | Serangan Pertama | Gelombang Awal → Maks | Target Warga | Jeda Pikir |
+| --- | --- | --- | --- | --- |
+| **Sandbox** | — | Tanpa lawan | — | — |
+| **Mudah** | Menit ke-12 | 3 → 6 prajurit | 9 | 2,0 detik |
+| **Sedang** | Menit ke-7 | 5 → 12 prajurit | 12 | 1,5 detik |
+| **Sulit** | Menit ke-5,5 | 5 → 18 prajurit | 18 | 0,5 detik |
+| **Sangat Sulit** | Menit ke-4 | 6 → 24 prajurit | 20 | 0,25 detik |
+
+--- | --- | --- | --- | --- | --- |
 | **Mudah** | Menit ke-12 | 3 → 6 prajurit | 9 | 0 | 2,0 detik |
 | **Sedang** | Menit ke-7 | 5 → 12 prajurit | 12 | 0 | 1,0 detik |
 | **Sulit** | Menit ke-5,5 | 5 → 18 prajurit | 18 | +150 tiap sumber | 0,5 detik |
@@ -99,6 +109,9 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 - **Ketuk pohon, semak, tambang, atau ladang** — Memerintahkan warga mengumpulkan hasil atau menggarap ladang.
 - **Ketuk unit/bangunan lawan** — Memerintahkan pasukan menyerang.
 - **Dua jari** — Geser peta dan cubit untuk zoom.
+- **Ketuk satu orang tiga kali** *(atau tombol **Warga** / **Prajurit**)* — Memilih semua yang sejenis.
+- **Pilih warga lalu ketuk puing, tunggul, atau semak** — Membersihkannya.
+- **Seret rancangan bangunan** — Mengatur letak saat membangun atau memindahkan.
 - **Ketuk minimap** — Melompat langsung ke lokasi tersebut.
 - **Ketuk bangunan** — Melihat kartu keterangan (biaya, lama bangun, hasil), melatih unit, meneliti zaman, atau mengatur pintu kandang.
 
@@ -108,9 +121,9 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 
 ```text
 Era-of-Nusantara/
-├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 82 uji unit
+├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + uji unit
 ├── app/                     # Aplikasi Android (tampilan isometrik, sentuhan, suara, pembaruan)
-│   └── src/main/assets/     # Sprite PNG (2×), suara OGG, logo, dan catatan_rilis.txt
+│   └── src/main/assets/     # Sprite WebP lossless (2×), suara OGG, logo, dan catatan_rilis.txt
 ├── situs/                   # Website statis resmi (diterbitkan otomatis ke GitHub Pages)
 ├── tools/                   # Skrip pembuat sprite, suara, logo, dan uji lokal
 │   ├── buat_gambar.py       # Generator seluruh sprite (memerlukan numpy & Pillow)
@@ -121,6 +134,8 @@ Era-of-Nusantara/
 ├── AGENTS.md                # Panduan wajib untuk AI dan pengembang
 ├── PERMINTAAN.md            # Riwayat permintaan dan keputusan pemilik proyek
 ├── PROGRES.md               # Status tiap tahap, daftar kerja, dan kendala
+├── ARSIP_PROGRES.md         # Riwayat progres lama
+├── ARSIP_PERMINTAAN.md      # Riwayat permintaan lama
 └── ASET.md                  # Sumber dan lisensi aset eksternal (CC0)
 ```
 
@@ -136,7 +151,7 @@ Sebelum mengubah kode atau melanjutkan pengembangan, **wajib membaca**:
 ### Build & Pengujian
 - **Build & Uji penuh (JDK 17, Gradle 8.11.1, Android SDK 35):**
   ```bash
-  gradle :inti:test :app:assembleDebug
+  gradle :inti:test :app:assembleRelease
   ```
 - **Uji logika `inti/` tanpa Android SDK:**
   ```bash
