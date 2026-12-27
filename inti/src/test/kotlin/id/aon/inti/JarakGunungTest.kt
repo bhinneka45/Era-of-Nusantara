@@ -8,13 +8,16 @@ class JarakGunungTest {
     private fun gunungDalam(p: Permainan, x: Int, y: Int, j: Int) =
         (-j..j).any { dy -> (-j..j).any { dx -> p.peta.medan(x + dx, y + dy) == Medan.GUNUNG } }
 
+    private fun gunungDalam(p: Permainan, x: Int, y: Int, jx: Int, jy: Int) =
+        (-jy..jy).any { dy -> (-jx..jx).any { dx -> p.peta.medan(x + dx, y + dy) == Medan.GUNUNG } }
+
     @Test fun bangunanTidakMenempelGunung() {
         val p = Permainan(Sumatera.buat())
         var sah = 0
         for (y in 0 until p.peta.tinggi) for (x in 0 until p.peta.lebar) for (j in JenisBangunan.values()) {
             if (j == JenisBangunan.CANDI || !p.bisaBangun(j, x, y)) continue
             sah++
-            assertTrue(!gunungDalam(p, x, y, 1 + Permainan.JARAK_GUNUNG), "${j.nama} di $x,$y terlalu dekat gunung")
+            assertTrue(!gunungDalam(p, x, y, 1 + Permainan.JARAK_GUNUNG, j.penandaY + Permainan.JARAK_GUNUNG), "${j.nama} di $x,$y terlalu dekat gunung")
         }
         assertTrue(sah > 0)
     }
@@ -24,9 +27,26 @@ class JarakGunungTest {
         val j = 1 + Permainan.JARAK_GUNUNG
         var ada = false
         for (y in 0 until p.peta.tinggi) for (x in 0 until p.peta.lebar) {
-            if (!ada && gunungDalam(p, x, y, j + 1) && p.bisaBangun(JenisBangunan.RUMAH, x, y)) ada = true
+            // Gunung dua kotak di atas atau di bawah penanda rumah: hanya berselang satu kotak.
+            if (!ada && gunungDalam(p, x, y, j, j) && p.bisaBangun(JenisBangunan.RUMAH, x, y)) ada = true
         }
         assertTrue(ada, "rumah masih bisa dibangun persis di luar jarak")
+    }
+}
+
+class SemakTest {
+    @Test fun petakHutanTanpaPohonBisaDibangun() {
+        val p = Permainan(Sumatera.buat())
+        var letak: Pair<Int, Int>? = null
+        for (y in 0 until p.peta.tinggi) for (x in 0 until p.peta.lebar) {
+            if (letak == null && p.peta.medan(x, y) == Medan.HUTAN && p.bisaBangun(JenisBangunan.RUMAH, x, y)) letak = x to y
+        }
+        val (x, y) = letak!!
+        assertTrue(!p.peta.adaPohon(x, y))
+        p.bangunGratis = true
+        p.pilihSemua()
+        p.bangun(JenisBangunan.RUMAH, x, y)!!
+        assertTrue(p.peta.medan(x, y) == Medan.DATARAN, "semaknya hilang")
     }
 }
 
@@ -35,7 +55,7 @@ class TaruhTest {
         val p = Permainan(Sumatera.buat())
         for (g in p.pihak.flatMap { it.gedung }) {
             val jx = maxOf(g.setengahX, 1) + Permainan.JARAK_GUNUNG
-            val jy = maxOf(g.setengahY, 1) + Permainan.JARAK_GUNUNG
+            val jy = maxOf(g.setengahY, g.jenis.penandaY) + Permainan.JARAK_GUNUNG
             for (dy in -jy..jy) for (dx in -jx..jx)
                 assertTrue(p.peta.medan(g.x + dx, g.y + dy) != Medan.GUNUNG, "${g.jenis.nama} di ${g.x},${g.y}")
         }

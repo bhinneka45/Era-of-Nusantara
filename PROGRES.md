@@ -2,11 +2,11 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: jarak bangunan, tempat menyapu, notifikasi (pemilik 2026-12-27 21:28)
+## Selesai, menunggu dicoba: jarak bangunan, tempat menyapu, notifikasi (pemilik 2026-12-27 21:28)
 `session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
-- [ ] Jarak gunung 1 kotak dari penanda; petak hutan tanpa pohon bisa dibangun
-- [ ] Perempuan hanya menyapu di halaman rumah dan tanah kosong
-- [ ] Kabar dan peringatan tidak saling menimpa
+- [x] Jarak gunung 1 kotak dari penanda; petak hutan tanpa pohon bisa dibangun
+- [x] Perempuan hanya menyapu di halaman rumah dan tanah kosong
+- [x] Kabar dan peringatan tidak saling menimpa
 
 ## Selesai, menunggu dicoba: obor tidak menimpa rumah berdempetan (pemilik 2026-12-27 21:16)
 `session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
@@ -608,6 +608,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLX): `JARAK_GUNUNG` 2 jadi 1, dihitung dari penanda (rumah 1 x 3); petak `HUTAN` tanpa pohon bisa dibangun (semaknya dibersihkan di `tempati`); `Kota.bolehSapu`; kabar dan minimap di bawah `Hud.bawahPesan`. Uji inti 171 lulus; tata letak hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLX): obor tidak lagi diletakkan di atas gambar rumah, lumbung, atau barak (`Kota.tertimpaGambar`); bila semua letak tertimpa, bangunan itu tanpa obor. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLX): aturan `muat` build 183 dibatalkan (`bisaRapat` kembali). Sprite `fondasi_kecil_0..2` (1,8 x 1 petak) untuk bangunan `setengah == 0`. Penanda rumah 1 x 3 (`penandaY`). Uji inti 168 lulus; tampilan dicek lewat gambar tiruan di komputer; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): petak minimal 3x3 antar bangunan boleh bersentuhan, tidak boleh bertumpuk atau menimpa alun-alun (`muat`); `bisaRapat` dihapus. Bangunan yang sudah bertumpuk di simpanan lama tidak diubah. Batu, pohon, dan endapan masih boleh berada di tepi petak rumah. Uji inti lulus; belum dicoba di HP.

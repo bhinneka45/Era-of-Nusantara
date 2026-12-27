@@ -212,6 +212,24 @@ class JalanTest {
         }
     }
 
+    @Test fun menyapuHanyaDiHalamanRumahAtauTanahKosong() {
+        val p = kota()
+        var menyapu = 0
+        val sampai = p.waktu + 400f
+        while (p.waktu < sampai) {
+            val sebelum = p.insan.filter { it.kegiatan == Kegiatan.MENYAPU }.toSet()
+            p.perbarui(0.05f)
+            for (i in p.insan) if (i.kegiatan == Kegiatan.MENYAPU && i !in sebelum) {
+                val x = i.x.toInt()
+                val y = i.y.toInt()
+                menyapu++
+                assertTrue((-1..1).all { dy -> (-1..1).all { dx -> p.peta.medan(x + dx, y + dy) != Medan.GUNUNG } }, "menyapu di lereng $x,$y")
+                assertTrue(!p.peta.diAlun(x, y) && !p.peta.adaBangunan(x, y), "menyapu di $x,$y")
+            }
+        }
+        assertTrue(menyapu > 0, "tidak ada yang menyapu")
+    }
+
     @Test fun sumurSedikitDanDipakaiPerempuan() {
         val p = kota()
         val milik = p.sumur.filter { it.pihak == PEMAIN }

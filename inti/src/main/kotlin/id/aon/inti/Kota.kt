@@ -131,6 +131,27 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         }
     }
 
+    /**
+     * Boleh disapu: tanah datar yang tidak di dekat gunung, bukan jalan, alun-alun, atau bangunan.
+     * Di sekitar bangunan selain rumah (pasar, candi, istana, dan lainnya) hanya bila petak itu
+     * sekaligus halaman rumah.
+     */
+    fun bolehSapu(s: Pihak, x: Int, y: Int): Boolean {
+        val m = peta.medan(x, y)
+        if (m != Medan.DATARAN && m != Medan.PANTAI) return false
+        if (!peta.bisaDilalui(x, y) || peta.adaBangunan(x, y) || peta.diAlun(x, y) || calonJalan(y * peta.lebar + x)) return false
+        // Gambar gunung melebar melewati petaknya, jadi lereng diberi dua kotak.
+        if ((-2..2).any { dy -> (-2..2).any { dx -> peta.medan(x + dx, y + dy) == Medan.GUNUNG } }) return false
+        fun jarak(b: Bangunan) = maxOf(abs(x - b.x) - maxOf(b.setengahX, 1), abs(y - b.y) - maxOf(b.setengahY, b.jenis.penandaY))
+        var dekatLain = false
+        for (b in s.gedung) {
+            if (b.runtuh) continue
+            if (b.jenis == JenisBangunan.RUMAH) { if (jarak(b) <= 1) return true }
+            else if (jarak(b) <= 1) dekatLain = true
+        }
+        return !dekatLain
+    }
+
     private fun hidup(s: Pihak, i: Insan, detik: Float, malam: Boolean) {
         val rumah = rumah(s)
         val milik = rumah[insan.indexOf(i) % rumah.size]
@@ -174,6 +195,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
                         Kegiatan.MENCUCI
                     } else Kegiatan.MENYAPU
                 }
+                // Menyapu hanya di halaman rumah atau tanah kosong.
+                if (i.kegiatan == Kegiatan.MENYAPU && !bolehSapu(s, floor(i.x).toInt(), floor(i.y).toInt())) i.kegiatan = Kegiatan.DIAM
                 i.niat = null
                 i.membawaAir = false
                 if (niat != null && !malam) {
@@ -230,9 +253,11 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
                 }
             }
         }
-        repeat(8) {
-            val x = milik.x + acak.nextInt(-4, 5)
-            val y = milik.y + acak.nextInt(-4, 5)
+        repeat(8) { coba ->
+            // Perempuan lebih dulu mencari tempat di halaman rumahnya sendiri.
+            val jari = if (i.jenis == Jiwa.PEREMPUAN && coba < 5) 2 else 4
+            val x = milik.x + acak.nextInt(-jari, jari + 1)
+            val y = milik.y + acak.nextInt(-jari, jari + 1)
             if (peta.bisaDilalui(x, y) && s.gedung.none { !it.runtuh && abs(x - it.x) <= it.setengahX && abs(y - it.y) <= it.setengahY }) {
                 if (pergi(i, y * peta.lebar + x)) return
             }

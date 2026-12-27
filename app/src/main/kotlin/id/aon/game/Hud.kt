@@ -136,6 +136,9 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
     }
 
     /** Pesan singkat di bawah deret kecepatan; [pekat] 0..1 untuk memudarkannya. */
+    /** Batas bawah baris pesan; kabar dan minimap ditaruh di bawahnya. */
+    val bawahPesan get() = adu.bottom + 59 * dp
+
     fun gambarPesan(c: Canvas, lebarLayar: Float, pesan: String, pekat: Float) {
         if (pekat <= 0f || pesan.isEmpty()) return
         lukis.tulisan.textSize = 12 * dp

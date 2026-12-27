@@ -54,9 +54,6 @@ import id.aon.game.TampilanWilayah.Companion.URUTAN_JEMBATAN
 
 // Menggambar dunia: tanah, bangunan, orang, hewan, dan api.
 
-/** Setengah lebar penanda searah y. Rumah memanjang searah x, penandanya 1 x 3 petak. */
-private val JenisBangunan.penandaY get() = if (this == JenisBangunan.RUMAH) 0 else 1
-
 /** Sprite bangunan yang didirikan selama permainan. */
 internal fun TampilanWilayah.gambarGedung(b: Bangunan) = when {
     !b.selesai -> (b.kemajuan / b.jenis.lamaBangun * 3).toInt().coerceIn(0, 2).let {

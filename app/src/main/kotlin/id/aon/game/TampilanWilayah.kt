@@ -782,10 +782,11 @@ class TampilanWilayah(
             return
         }
         // Di layar lebar minimap muat di samping bar; selain itu di bawah deret kecepatan dan pesan.
-        val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 40 * dp
+        val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawahPesan + 6 * dp
         minimap.atur(width - 6 * dp, atasMini)
         minimap.gambar(c, kamera, width, height)
-        var atasKabar = hud.bawahKecepatan + 6 * dp
+        // Kabar berderet di bawah baris pesan supaya tidak saling menimpa.
+        var atasKabar = maxOf(hud.bawahKecepatan, hud.bawahPesan) + 6 * dp
         if (permainan.diserang > 0f) {
             gambarKabar(c, "Kita diserang!", Color.argb(225, 170, 40, 30), atasKabar)
             atasKabar += 32 * dp

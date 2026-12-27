@@ -1,6 +1,9 @@
 YANG BARU
 
 27 Desember 2026
+- Bangunan cukup berselang 1 kotak dari gunung, dan petak bersemak tanpa pohon kini bisa dibangun.
+- Perempuan menyapu di halaman rumah dan tanah kosong saja, tidak lagi di lereng, pasar, atau bangunan lain.
+- Peringatan, pesan, dan minimap tidak lagi saling menimpa.
 - Obor tidak lagi menimpa tangga rumah yang berdempetan; dipindah, atau ditiadakan bila tidak ada tempat.
 - Rumah dan lumbung bisa dibangun rapat lagi seperti sebelumnya.
 - Gambar tahap pembangunan rumah, lumbung, dan barak diperkecil supaya tidak menindih bangunan di sebelahnya.

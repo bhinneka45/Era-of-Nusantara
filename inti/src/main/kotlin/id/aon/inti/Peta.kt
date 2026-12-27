@@ -158,6 +158,13 @@ class Peta(
         return sisa[i] ?: if (petak[i] == Medan.GUNUNG && endapan[i] == null) ISI_GUNUNG else s.isi
     }
 
+    /** Semak rendah di bawah bangunan baru hilang: petak hutan tanpa pohon menjadi dataran. */
+    internal fun bersihkanSemak(x: Int, y: Int) {
+        if (medan(x, y) != Medan.HUTAN || adaPohon(x, y)) return
+        petak[y * lebar + x] = Medan.DATARAN
+        berubah.add(y * lebar + x)
+    }
+
     /** Tebang habis pohon di petak [p], mis. untuk jalan. */
     internal fun tebang(p: Int) = aturSisa(p, 0)
 

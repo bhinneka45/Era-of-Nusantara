@@ -25,6 +25,8 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
      * petak, jadi hanya petak tengahnya yang terpakai supaya bisa dibangun berdempetan.
      */
     val setengah get() = if (this == RUMAH || this == LUMBUNG || this == BARAK) 0 else 1
+    /** Setengah lebar penanda searah y. Rumah memanjang searah x, penandanya 1 x 3 petak. */
+    val penandaY get() = if (this == RUMAH) 0 else 1
     internal val bisaRapat get() = this == RUMAH || this == LUMBUNG
     /** Hewan yang dipelihara di sini; null = bukan kandang. */
     val ternak get() = when (this) {
@@ -672,12 +674,12 @@ class Permainan(
         else muat(jenis, x, y, pindah.setengahX, pindah.setengahY, rapat = true, diabaikan = pindah)
 
     /**
-     * Benar bila ada gunung dalam [JARAK_GUNUNG] petak dari penanda bangunan. Penanda di layar
-     * selalu minimal 3 x 3, juga untuk bangunan yang tapaknya satu petak.
+     * Benar bila ada gunung dalam [JARAK_GUNUNG] petak dari penanda bangunan. Penanda rumah
+     * 1 x 3, bangunan lain minimal 3 x 3.
      */
-    private fun dekatGunung(x: Int, y: Int, sx: Int, sy: Int): Boolean {
+    private fun dekatGunung(jenis: JenisBangunan, x: Int, y: Int, sx: Int, sy: Int): Boolean {
         val jx = maxOf(sx, 1) + JARAK_GUNUNG
-        val jy = maxOf(sy, 1) + JARAK_GUNUNG
+        val jy = maxOf(sy, jenis.penandaY) + JARAK_GUNUNG
         return (-jy..jy).any { dy -> (-jx..jx).any { dx -> peta.medan(x + dx, y + dy) == Medan.GUNUNG } }
     }
 
@@ -693,9 +695,11 @@ class Permainan(
             val ty = y + dy
             if (peta.adaBangunan(tx, ty) && !bekas(tx, ty) || peta.diAlun(tx, ty)) return false
             val m = peta.medan(tx, ty)
-            if (m != Medan.DATARAN && m != Medan.PANTAI || !peta.bisaDilalui(tx, ty) && !bekas(tx, ty)) return false
+            // Petak hutan yang tidak berpohon cuma semak rendah: dianggap tanah kosong.
+            val kosong = m == Medan.DATARAN || m == Medan.PANTAI || m == Medan.HUTAN && !peta.adaPohon(tx, ty)
+            if (!kosong || !peta.bisaDilalui(tx, ty) && !bekas(tx, ty)) return false
         }
-        if (dekatGunung(x, y, sx, sy)) return false
+        if (dekatGunung(jenis, x, y, sx, sy)) return false
         // Rumah dan lumbung boleh berderet rapat; bangunan lain dijaga jaraknya supaya gambarnya
         // tidak saling menimpa, dan pintu pagar tetangga tidak tertutup.
         for (p in pihak) for (g in p.gedung) {
@@ -754,6 +758,7 @@ class Permainan(
     }
 
     internal fun tempati(b: Bangunan) {
+        for (dy in -b.setengahY..b.setengahY) for (dx in -b.setengahX..b.setengahX) peta.bersihkanSemak(b.x + dx, b.y + dy)
         if (b.jenis.panen > 0f) {
             peta.tandaiLahan(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
             if (b.jenis.berpagar) {
@@ -1607,7 +1612,7 @@ class Permainan(
         const val PULIH_PER_DETIK = 4f
         const val TUKANG_PERBAIKAN = 3
         /** Petak kosong di antara penanda bangunan dan gunung. */
-        const val JARAK_GUNUNG = 2
+        const val JARAK_GUNUNG = 1
         const val DETIK_JENAZAH = 8f
         const val DETIK_SIANG = 150f
         /** Jarak pintu pagar dari pusat kandang (sisi +x). */
