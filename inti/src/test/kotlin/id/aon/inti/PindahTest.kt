@@ -14,54 +14,44 @@ class PindahTest {
         for (r in 4..16) for (dy in -r..r) for (dx in -r..r) if (b == null) {
             val x = p.candi.x + dx
             val y = p.candi.y + dy
-            if (p.bisaBangun(JenisBangunan.RUMAH, x, y) && p.bisaBangun(JenisBangunan.RUMAH, x + 3, y) &&
-                p.bisaBangun(JenisBangunan.RUMAH, x, y + 3)) {
+            if (p.bisaBangun(JenisBangunan.RUMAH, x, y) && p.bisaBangun(JenisBangunan.RUMAH, x + 2, y) &&
+                p.bisaBangun(JenisBangunan.RUMAH, x, y + 2)) {
                 a = p.bangun(JenisBangunan.RUMAH, x, y)
-                b = p.bangun(JenisBangunan.RUMAH, x + 3, y)
+                b = p.bangun(JenisBangunan.RUMAH, x + 2, y)
             }
         }
         val rumah = b!!
-        assertEquals(3, rumah.x - a!!.x)
+        assertEquals(2, rumah.x - a!!.x)
         rumah.kemajuan = rumah.jenis.lamaBangun
         val x = a!!.x
-        val y = a!!.y + 3
+        val y = a!!.y + 2
         assertTrue(!p.pindahkan(rumah, a!!.x, a!!.y), "tidak boleh menimpa")
         assertTrue(p.pindahkan(rumah, x, y))
         assertEquals(x to y, rumah.x to rumah.y)
         assertTrue(!rumah.selesai, "dibangun ulang di tempat baru")
-        assertEquals(listOf((a!!.x + 3) to a!!.y), p.puingPindah())
+        assertEquals(listOf((a!!.x + 2) to a!!.y), p.puingPindah())
         assertTrue(!p.peta.bisaDilalui(x, y))
-        assertTrue(p.peta.bisaDilalui(x + 3, y - 3), "petak lama bebas lagi")
+        assertTrue(p.peta.bisaDilalui(x + 2, y - 2), "petak lama bebas lagi")
     }
 
-    @Test fun petakBersentuhanBolehTetapiTidakBertumpuk() {
+    @Test fun rumahDanLumbungBisaBerderetRapat() {
         val p = Permainan(Sumatera.buat())
         p.bangunGratis = true
         p.pilihSemua()
-        val rumah = JenisBangunan.RUMAH
-        var diuji = false
-        for (r in 4..16) for (dy in -r..r) for (dx in -r..r) if (!diuji) {
+        var rapat = false
+        for (r in 4..16) for (dy in -r..r) for (dx in -r..r) if (!rapat) {
             val x = p.candi.x + dx
             val y = p.candi.y + dy
-            if (listOf(x to y, x + 3 to y, x to y + 3).all { p.bisaBangun(rumah, it.first, it.second) }) {
-                p.bangun(rumah, x, y)!!
-                assertTrue(p.bisaBangun(rumah, x + 3, y), "berdampingan rapat")
-                assertTrue(p.bisaBangun(rumah, x, y + 3), "berderet rapat")
-                assertTrue(p.bisaBangun(JenisBangunan.LUMBUNG, x, y + 3))
-                for (ty in -2..2) for (tx in -2..2) {
-                    assertTrue(!p.bisaBangun(rumah, x + tx, y + ty), "petak bertumpuk di geser $tx,$ty")
-                    assertTrue(!p.bisaBangun(JenisBangunan.LUMBUNG, x + tx, y + ty))
-                }
-                diuji = true
+            if ((0..1).all { p.bisaBangun(JenisBangunan.RUMAH, x, y + it) && p.bisaBangun(JenisBangunan.RUMAH, x + 2, y + it) }) {
+                p.bangun(JenisBangunan.RUMAH, x, y)!!
+                assertTrue(p.bisaBangun(JenisBangunan.RUMAH, x, y + 1), "berdampingan tanpa jarak")
+                assertTrue(p.bisaBangun(JenisBangunan.LUMBUNG, x, y + 1))
+                assertTrue(!p.bisaBangun(JenisBangunan.RUMAH, x + 1, y), "atapnya akan saling menimpa")
+                assertTrue(!p.bisaBangun(JenisBangunan.BARAK, x, y + 1), "barak lebih besar")
+                rapat = true
             }
         }
-        assertTrue(diuji)
-    }
-
-    @Test fun petakTidakMenimpaAlunAlun() {
-        val p = Permainan(Sumatera.buat())
-        for (y in 0 until p.peta.tinggi) for (x in 0 until p.peta.lebar) if (p.bisaBangun(JenisBangunan.RUMAH, x, y))
-            for (ty in -1..1) for (tx in -1..1) assertTrue(!p.peta.diAlun(x + tx, y + ty), "rumah di $x,$y")
+        assertTrue(rapat)
     }
 
     @Test fun memindahkanBerbiayaTujuhPersepuluhDanPuingHilangSesudahBerdiri() {

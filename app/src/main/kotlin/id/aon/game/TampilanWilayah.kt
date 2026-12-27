@@ -862,9 +862,9 @@ class TampilanWilayah(
     }
 
     /** Belah ketupat tapak bangunan berpusat di petak (x, y). */
-    internal fun tapak(c: Canvas, x: Int, y: Int, r: Int, warna: Int, isi: Boolean) {
+    internal fun tapak(c: Canvas, x: Int, y: Int, r: Int, warna: Int, isi: Boolean, ry: Int = r) {
         val x0 = (x - r).toFloat(); val x1 = (x + r + 1).toFloat()
-        val y0 = (y - r).toFloat(); val y1 = (y + r + 1).toFloat()
+        val y0 = (y - ry).toFloat(); val y1 = (y + ry + 1).toFloat()
         jalurTapak.rewind()
         jalurTapak.moveTo(kamera.keLayarX(x0, y0), kamera.keLayarY(x0, y0))
         jalurTapak.lineTo(kamera.keLayarX(x1, y0), kamera.keLayarY(x1, y0))

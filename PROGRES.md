@@ -2,13 +2,13 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: koreksi build 183 (pemilik 2026-12-27 20:52)
-`session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`. Sesi lain jangan mengerjakan ini.
-- [ ] Aturan jarak kembali seperti sebelum build 183 (rumah/lumbung rapat)
-- [ ] Gambar tahap bangun untuk rumah, lumbung, barak diperkecil supaya tidak menindih tetangga
-- [ ] Penanda rumah 1x3 (memanjang searah atap), bukan 3x3
+## Selesai, menunggu dicoba: koreksi build 183 (pemilik 2026-12-27 20:52)
+`session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
+- [x] Aturan jarak kembali seperti sebelum build 183 (rumah/lumbung rapat)
+- [x] Gambar tahap bangun untuk rumah, lumbung, barak diperkecil supaya tidak menindih tetangga
+- [x] Penanda rumah 1x3 (memanjang searah atap), bukan 3x3
 
-## Selesai, menunggu dicoba: petak bangunan tidak saling menimpa (pemilik 2026-12-27 18:23)
+## Diganti (lihat koreksi di atas): petak bangunan tidak saling menimpa (pemilik 2026-12-27 18:23)
 `session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`.
 - [x] Petak 3x3 antar bangunan (dan dengan alun-alun) boleh bersentuhan, tidak boleh bertumpuk; berlaku juga untuk pindah dan komputer
 
@@ -598,6 +598,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLX): aturan `muat` build 183 dibatalkan (`bisaRapat` kembali). Sprite `fondasi_kecil_0..2` (1,8 x 1 petak) untuk bangunan `setengah == 0`. Penanda rumah 1 x 3 (`penandaY`). Uji inti 168 lulus; tampilan dicek lewat gambar tiruan di komputer; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): petak minimal 3x3 antar bangunan boleh bersentuhan, tidak boleh bertumpuk atau menimpa alun-alun (`muat`); `bisaRapat` dihapus. Bangunan yang sudah bertumpuk di simpanan lama tidak diubah. Batu, pohon, dan endapan masih boleh berada di tepi petak rumah. Uji inti lulus; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): rumah Melayu 102,127 jadi 99,129 (permainan baru; petak lama tetap datar untuk simpanan lama). Rancangan bisa diseret (`Sentuhan.SERET`), pindah lewat tombol Pindahkan, kotak hijau/merah dari `Permainan.petakSah`. Uji inti lulus; tampilan hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): jarak 2 petak dari gunung dipasang di `muat`, berlaku untuk pemain, pindah bangunan, dan komputer. Uji sawah komputer diubah agar membuat sendiri keadaan kayu berlebih dan makanan kurang (dulu bergantung jalannya permainan). Semua uji inti lulus; belum dicoba di HP.

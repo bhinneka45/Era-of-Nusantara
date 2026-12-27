@@ -165,6 +165,7 @@ class Gambar(private val aset: AssetManager) {
     /** Tiga tahap pembangunan: gedung, dan ladang. */
     val fondasi = Array(3) { this["fondasi_$it"] }
     val lahan = Array(3) { this["lahan_$it"] }
+    val fondasiKecil = Array(3) { this["fondasi_kecil_$it"] }
 
     /** Muat gambar alam lebih dulu (di utas latar), supaya menggeser peta tidak tersendat. */
     fun siapkanAlam() {

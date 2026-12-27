@@ -1,7 +1,9 @@
 YANG BARU
 
 27 Desember 2026
-- Petak bangunan tidak lagi bisa saling menimpa; rumah dan lumbung tetap bisa berderet dengan sisi petak bersentuhan.
+- Rumah dan lumbung bisa dibangun rapat lagi seperti sebelumnya.
+- Gambar tahap pembangunan rumah, lumbung, dan barak diperkecil supaya tidak menindih bangunan di sebelahnya.
+- Penanda petak rumah kini 1 x 3, sesuai ukuran rumahnya.
 - Rancangan bangunan bisa diseret, baik saat membangun maupun memindahkan; kotak kecil hijau dan merah menunjukkan letak yang bisa dipakai.
 - Memindahkan bangunan kini dikonfirmasi dengan tombol Pindahkan.
 - Di permainan baru, satu rumah awal Melayu tidak lagi terlalu dekat gunung.

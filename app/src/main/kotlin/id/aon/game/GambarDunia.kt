@@ -54,10 +54,17 @@ import id.aon.game.TampilanWilayah.Companion.URUTAN_JEMBATAN
 
 // Menggambar dunia: tanah, bangunan, orang, hewan, dan api.
 
+/** Setengah lebar penanda searah y. Rumah memanjang searah x, penandanya 1 x 3 petak. */
+private val JenisBangunan.penandaY get() = if (this == JenisBangunan.RUMAH) 0 else 1
+
 /** Sprite bangunan yang didirikan selama permainan. */
 internal fun TampilanWilayah.gambarGedung(b: Bangunan) = when {
     !b.selesai -> (b.kemajuan / b.jenis.lamaBangun * 3).toInt().coerceIn(0, 2).let {
-        if (b.jenis.panen > 0f) gambar.lahan[it] else gambar.fondasi[it]
+        when {
+            b.jenis.panen > 0f -> gambar.lahan[it]
+            b.jenis.setengah == 0 -> gambar.fondasiKecil[it]
+            else -> gambar.fondasi[it]
+        }
     }
     b.kosong -> gambar["${b.jenis.name.lowercase()}_kosong"]
     else -> gambarJadi(b.jenis, b.pihak, (b.x + b.y) and 1)
@@ -158,7 +165,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         c.drawOval(px - sk * 0.25f, py - sk * 0.12f, px + sk * 0.25f, py + sk * 0.12f, lukis.cat)
         lukis.cat.style = Paint.Style.FILL
     }
-    gedungPilihan?.let { tapak(c, it.x, it.y, 1, Color.rgb(255, 230, 120), false) }
+    gedungPilihan?.let { tapak(c, it.x, it.y, 1, Color.rgb(255, 230, 120), false, it.jenis.penandaY) }
     // Lingkaran merah pada sasaran unit terpilih.
     for (w in permainan.warga) if (w.terpilih) {
         val merah = Color.rgb(240, 80, 60)
@@ -171,7 +178,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             lukis.cat.color = merah
             c.drawOval(px - sk * 0.25f, py - sk * 0.12f, px + sk * 0.25f, py + sk * 0.12f, lukis.cat)
             lukis.cat.style = Paint.Style.FILL
-        } else w.incaranGedung?.let { tapak(c, it.x, it.y, 1, merah, false) }
+        } else w.incaranGedung?.let { tapak(c, it.x, it.y, 1, merah, false, it.jenis.penandaY) }
     }
 
     // Puing dan jasad rata dengan tanah, jadi digambar sebelum yang berdiri.
@@ -316,7 +323,8 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         val pindah = dipindah
         gambarKotakSah(c, j, pindah)
         val boleh = permainan.bisaDitaruh(j, rencanaX, rencanaY, pindah)
-        tapak(c, rencanaX, rencanaY, 1, if (boleh) Color.rgb(120, 255, 110) else Color.rgb(255, 80, 60), false)
+        val warnaTapak = if (boleh) Color.rgb(120, 255, 110) else Color.rgb(255, 80, 60)
+        tapak(c, rencanaX, rencanaY, 1, warnaTapak, false, j.penandaY)
         catGambar.alpha = 150
         val awal = pindah?.gambar
         val s = if (awal != null) gambar[awal] else gambarJadi(j, PEMAIN, pindah?.let { (it.x + it.y) and 1 } ?: 0)
