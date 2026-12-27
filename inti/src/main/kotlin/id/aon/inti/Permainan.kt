@@ -66,6 +66,7 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                 CANDI -> listOf(
                     "Melatih warga (${Latihan.WARGA.makanan} makanan) dan meneliti zaman",
                     "Tempat mengantar hasil; menampung ${Permainan.KAPASITAS_AWAL} penduduk",
+                    "Pusat kota: bangunan lain paling jauh ${Permainan.JARI_KAWASAN.toInt()} petak dari sini",
                 )
                 RUMAH -> listOf("Menambah ${Permainan.PER_RUMAH} penduduk")
                 ISTANA -> listOf(
