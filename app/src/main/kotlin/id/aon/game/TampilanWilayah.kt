@@ -175,12 +175,12 @@ class TampilanWilayah(
 
     // Urutan gambar; daftar dipakai ulang tiap bingkai.
     internal val urutanUnit = ArrayList<Warga>()
-    internal val urutanBenda = DaftarLapis()
+    internal val urutanBenda = DaftarAntre()
     internal val menurutLetak = Comparator<Warga> { a, b -> (a.x + a.y).compareTo(b.x + b.y) }
     /** Pagar depan dan kerbau, diurutkan bersama unit menurut x + y. */
-    internal val urutanSela = DaftarLapis()
+    internal val urutanSela = DaftarAntre()
     /** Bangunan yang sudah tergambar di bingkai ini, untuk menutupi api di belakangnya. */
-    internal val penutup = ArrayList<Lapis>()
+    internal val penutup = ArrayList<Antre>()
     internal val semuaGedung = ArrayList<Bangunan>()
     internal val didirikan = ArrayList<Bangunan>()
     /** Tajuk pohon yang tergambar di bingkai ini: kiri, atas, kanan, bawah, letak. */

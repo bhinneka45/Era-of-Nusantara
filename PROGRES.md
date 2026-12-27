@@ -5,7 +5,7 @@ Terakhir diperbarui: 2026-12-27
 ## Sedang dikerjakan: sisa kelancaran gambar dan api obor (pemilik 2026-12-27 17:40)
 `session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`, meneruskan `session_01HjhG...`. Sesi lain jangan mengerjakan ini.
 - [x] Api obor tidak tembus di depan bangunan (`tertutupBangunan`, cek piksel)
-- [x] Kurangi alokasi per bingkai (`DaftarLapis.kt`; `semuaGedung` dan `didirikan` dipakai ulang). Sisa: nama sprite masih dirangkai tiap bingkai (`gambarJadi`, `gambarPasar`, `rupaPenjual`)
+- [x] Kurangi alokasi per bingkai (`DaftarAntre.kt`; `semuaGedung` dan `didirikan` dipakai ulang). Sisa: nama sprite masih dirangkai tiap bingkai (`gambarJadi`, `gambarPasar`, `rupaPenjual`)
 - Lag zoom out: tidak diubah, menunggu pengukuran di HP
 
 ## Selesai sebagian, menunggu dicoba: kelancaran gambar tiap bingkai (pemilik 2026-12-27 16:59, sisa kuota 8%)

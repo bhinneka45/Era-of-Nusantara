@@ -1,7 +1,7 @@
 package id.aon.game
 
 /** Satu gambar yang menunggu giliran menurut letaknya. */
-internal class Lapis {
+internal class Antre {
     lateinit var s: Gambar.Sprite
     var x = 0f
     var y = 0f
@@ -14,10 +14,10 @@ internal class Lapis {
     var tutup = -1f
 }
 
-/** Daftar [Lapis] yang objeknya dipakai ulang, supaya tiap bingkai tidak membuat objek baru. */
-internal class DaftarLapis {
-    private val isi = ArrayList<Lapis>()
-    private val menurutLetak = Comparator<Lapis> { a, b -> a.letak.compareTo(b.letak) }
+/** Daftar [Antre] yang objeknya dipakai ulang, supaya tiap bingkai tidak membuat objek baru. */
+internal class DaftarAntre {
+    private val isi = ArrayList<Antre>()
+    private val menurutLetak = Comparator<Antre> { a, b -> a.letak.compareTo(b.letak) }
     var size = 0
         private set
 
@@ -28,7 +28,7 @@ internal class DaftarLapis {
     }
 
     fun tambah(letak: Float, s: Gambar.Sprite, x: Float, y: Float, tutup: Float = -1f, tenggelam: Float = -1f, benih: Int = 0) {
-        if (size == isi.size) isi.add(Lapis())
+        if (size == isi.size) isi.add(Antre())
         val l = isi[size++]
         l.letak = letak
         l.s = s

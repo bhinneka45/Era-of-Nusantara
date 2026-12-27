@@ -280,7 +280,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     var iu = 0
     var ib = 0
     for (d in 0..peta.lebar + peta.tinggi - 2) {
-        while (ib < urutanBenda.size && urutanBenda[ib].letak <= d) gambarLapis(c, urutanBenda[ib++], zoom)
+        while (ib < urutanBenda.size && urutanBenda[ib].letak <= d) gambarAntre(c, urutanBenda[ib++], zoom)
         if (d in dAwal..dAkhir) {
             val xAwal = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
             val xAkhir = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
@@ -291,7 +291,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             val lain = if (sela < urutanSela.size) urutanSela[sela].letak else Float.MAX_VALUE
             if (minOf(unit, lain) >= d + 2f) break
             if (lain < unit) {
-                gambarLapis(c, urutanSela[sela++], zoom)
+                gambarAntre(c, urutanSela[sela++], zoom)
                 continue
             }
             val w = urutanUnit[iu++]
@@ -687,7 +687,7 @@ private fun TampilanWilayah.tertutupPohon(px: Float, py: Float, letak: Float): B
     return false
 }
 
-private fun TampilanWilayah.gambarLapis(c: Canvas, l: Lapis, zoom: Float) {
+private fun TampilanWilayah.gambarAntre(c: Canvas, l: Antre, zoom: Float) {
     if (l.tenggelam >= 0f) orang(c, l.s, l.x, l.y, zoom, l.tenggelam, l.benih) else sprite(c, l.s, l.x, l.y, zoom)
     if (l.tutup >= 0f) penutup.add(l)
 }
