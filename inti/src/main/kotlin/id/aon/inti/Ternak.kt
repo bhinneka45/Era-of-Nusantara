@@ -1,10 +1,6 @@
 package id.aon.inti
 
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.hypot
-import kotlin.math.roundToInt
-import kotlin.random.Random
 
 /**
  * Hewan kandang. [laju] = petak per detik saat berjalan; [detikMakan] = lama makan di tiap titik.
@@ -68,9 +64,9 @@ class Hewan internal constructor(var dx: Float, var dy: Float) {
  * terbuka hewan boleh keluar, berkeliaran di sekitar kandang, lalu pulang. Tidak ikut disimpan.
  */
 class Kawanan(val jenis: Ternak, benih: Int) {
-    private val acak = Random(benih)
+    internal val acak = Acak(benih)
     var pintu = Pintu.TERTUTUP
-        private set
+        internal set
     val ekor = jenis.titik.map { t -> Hewan(t[0], t[1]).also { it.rehat = acak.nextFloat() * jenis.detikMakan } }
 
     /** Malam: hewan tidak keluar, dan yang di luar pulang. */
@@ -143,7 +139,7 @@ class Kawanan(val jenis: Ternak, benih: Int) {
         while (langkah > 0f && h.antrean.isNotEmpty()) {
             val (tx, ty) = h.antrean.first()
             val jarak = hypot(tx - h.dx, ty - h.dy)
-            if (jarak > 0.001f) h.arah = (atan2(ty - h.dy, tx - h.dx) / (Math.PI / 4).toFloat()).roundToInt().mod(8)
+            if (jarak > 0.001f) h.arah = arahKe(tx - h.dx, ty - h.dy)
             if (jarak <= langkah) {
                 h.dx = tx; h.dy = ty
                 h.antrean.removeFirst()

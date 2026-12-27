@@ -70,8 +70,8 @@ enum class Langkah(val judul: String, val petunjuk: String, val contoh: Contoh) 
         Contoh.Gedung(JenisBangunan.CANDI),
     );
 
-    /** Butir terakhir hanya berlaku bila ada lawan. */
-    internal fun berlaku(p: Permainan) = this != SERBU || !p.kesulitan.tanpaMusuh
+    /** Butir terakhir hanya berlaku bila ada lawan yang bisa didatangi. */
+    internal fun berlaku(p: Permainan) = this != SERBU || p.lawanSedaratan().isNotEmpty()
 }
 
 /**
@@ -126,7 +126,8 @@ class Pemandu(private val p: Permainan, nomor: Int = 0) {
         Langkah.TAMBANG -> sumber(if (mengambil(Sumber.BATU)) Sumber.EMAS else Sumber.BATU)
         Langkah.LATIH, Langkah.ZAMAN -> tengah(p.candi)
         Langkah.PASUKAN -> p.bangunan.firstOrNull { it.jenis == JenisBangunan.BARAK && !it.runtuh }?.let(::tengah)
-        Langkah.SERBU -> p.bangunanMusuh.firstOrNull { it.jenis == JenisBangunan.CANDI }?.let(::tengah)
+        Langkah.SERBU -> p.lawanSedaratan().filter { !p.kalah(it) }.map { p.pihak[it].candi }
+            .minByOrNull { hypot((it.x - p.candi.x).toFloat(), (it.y - p.candi.y).toFloat()) }?.let(::tengah)
         Langkah.RUMAH, Langkah.LADANG, Langkah.BARAK, null -> null
     }
 

@@ -10,19 +10,20 @@ class SimpananTest {
     @Test fun berkasBisaDibacaKembali() {
         val p = baru()
         repeat(300) { p.perbarui(0.1f) }
-        val isi = Simpanan.baca(Simpanan.tulis(kamera, p.simpan()))!!
+        val isi = Simpanan.baca(Simpanan.tulis(kamera, p))!!
         assertEquals(kamera.toList(), isi.kamera.toList())
         assertEquals(p.simpan().toList(), isi.data.toList())
-        assertEquals(1, isi.pilihan)
+        assertEquals(listOf("melayu", "sriwijaya"), isi.susunan.peserta.map { it.kerajaan })
+        assertEquals(0, isi.susunan.saya)
         assertEquals(p.waktu, isi.waktu)
     }
 
     @Test fun berkasRusakAtauVersiLainDitolak() {
-        val utuh = Simpanan.tulis(kamera, baru().simpan())
+        val utuh = Simpanan.tulis(kamera, baru())
         assertEquals(null, Simpanan.baca(ByteArray(0)))
         assertEquals(null, Simpanan.baca(ByteArray(200)))
         assertEquals(null, Simpanan.baca(utuh.copyOf(utuh.size - 4)))
-        assertEquals(null, Simpanan.baca(Simpanan.tulis(kamera, baru().simpan().also { it[0] = 1f })))
+        assertEquals(null, Simpanan.baca(utuh.copyOf().also { it[0] = 0 }))
     }
 
     @Test fun sisaWaktuTunasTidakDiulangDariAwal() {

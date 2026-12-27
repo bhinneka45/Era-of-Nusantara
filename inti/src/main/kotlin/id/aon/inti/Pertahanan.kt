@@ -2,7 +2,6 @@ package id.aon.inti
 
 import kotlin.math.abs
 import kotlin.math.floor
-import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /** Garis pagar atau benteng yang sedang direncanakan pemain, dari titik ke titik. */
@@ -116,11 +115,13 @@ internal class Pertahanan(private val p: Permainan) {
             if (b.jenis != JenisBangunan.MENARA || b.runtuh || !b.selesai) continue
             b.lamaTembak = minOf(JEDA_MENARA, b.lamaTembak + detik)
             if (b.lamaTembak < JEDA_MENARA) continue
-            val jangkau = jangkauan(b)
-            val sasaran = p.pihak[1 - s.nomor].unit
-                .filter { it.nyawa > 0 && !it.tidur && hypot(it.x - b.x - 0.5f, it.y - b.y - 0.5f) <= jangkau }
-                // Yang bersenjata lebih dulu, lalu yang terdekat.
-                .sortedBy { hypot(it.x - b.x - 0.5f, it.y - b.y - 0.5f) + if (it.prajurit) 0f else jangkau }
+            val jangkau = jangkauan(b, s.nomor)
+            val cx = b.x + 0.5f
+            val cy = b.y + 0.5f
+            val sasaran = ArrayList<Warga>()
+            p.lawanSekitar(s.nomor, cx, cy, jangkau) { o, _ -> sasaran.add(o) }
+            // Yang bersenjata lebih dulu, lalu yang terdekat.
+            sasaran.sortWith(compareBy<Warga> { hypot(it.x - cx, it.y - cy) + if (it.prajurit) 0f else jangkau }.thenBy { it.id })
             if (sasaran.isEmpty()) continue
             b.lamaTembak = 0f
             // Yang sudah pasti tumbang oleh panah yang masih melayang tidak dibidik lagi.
@@ -131,7 +132,7 @@ internal class Pertahanan(private val p: Permainan) {
         }
     }
 
-    fun jangkauan(b: Bangunan?) = JANGKAU_MENARA + if (b == null || b.orangDalam.isEmpty()) 0f else JANGKAU_TAMBAHAN
+    fun jangkauan(b: Bangunan?, nomor: Int) = JANGKAU_MENARA + p.pihak[nomor].kelebihan.jangkauMenara + if (b == null || b.orangDalam.isEmpty()) 0f else JANGKAU_TAMBAHAN
 
     fun daya(b: Bangunan) = DAYA_MENARA + 2 * p.pihak[b.pihak].zaman.ordinal
 

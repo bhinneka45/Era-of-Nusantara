@@ -17,7 +17,7 @@ class PanduanTest {
     /** Yang baru ditambahkan ke enum tidak boleh terlewat dari panduan. */
     @Test fun semuaIsiPermainanDijelaskan() {
         val nama = JenisBangunan.values().map { it.nama } + Latihan.values().map { it.nama } + Zaman.values().map { it.nama } +
-            Ilmu.values().map { it.nama } + Kesulitan.values().map { it.nama } + Pangkat.values().map { it.nama }
+            Ilmu.values().map { it.nama } + Kesulitan.values().map { it.nama } + DaftarKerajaan.semua.map { it.nama } + Pangkat.values().map { it.nama }
         for (n in nama) assertTrue(semua.contains(n, ignoreCase = true), "$n belum dijelaskan di panduan")
         for (l in Langkah.values()) assertTrue(l.petunjuk in semua, "${l.name} tidak ada di panduan")
     }
@@ -119,8 +119,8 @@ class PanduanTest {
         }
     }
 
-    @Test fun sandboxTidakMenyuruhMenyerang() {
-        val p = Permainan(Sumatera.buat(), kesulitan = Kesulitan.SANDBOX, cerdas = true)
+    @Test fun tanpaLawanTidakDisuruhMenyerang() {
+        val p = Permainan(Sumatera.buat(), Susunan(listOf(Peserta("melayu", Kendali.MANUSIA))))
         val m = Pemandu(p, Langkah.SERBU.ordinal)
         assertEquals(null, m.kini)
         assertEquals(Langkah.values().size - 1, m.banyak)

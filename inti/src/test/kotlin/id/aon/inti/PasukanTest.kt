@@ -484,7 +484,7 @@ class PasukanTest {
         val p = kaya()
         val (x, y) = p.cariSumber(p.pihak[PEMAIN], Sumber.KAYU)!!
         val petak = y * p.peta.lebar + x
-        p.peta.aturWaktuTunas(petak, -1f)
+        p.peta.bersihkan(petak)
         val q = baru()
         q.pulihkan(p.simpan())
         assertTrue(!q.peta.jalanTanah[petak], "petak bersih berubah menjadi jalan")

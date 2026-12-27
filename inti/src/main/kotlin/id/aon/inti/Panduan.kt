@@ -18,12 +18,12 @@ class Bab(val judul: String, val ringkas: String, val butir: List<Butir>)
  */
 object Panduan {
     /** Saran di layar pilihan tingkat kesulitan. */
-    const val SARAN_PEMULA = "Baru pertama bermain? Pilih Mudah, atau Sandbox untuk belajar tanpa diserang."
+    const val SARAN_PEMULA = "Baru pertama bermain? Pakai satu lawan bertingkat Mudah, atau tanpa lawan (Sandbox) untuk belajar tanpa diserang."
 
     /** Bab pertama sengaja tentang menang dan kalah: itu yang paling dulu ditanyakan pemain baru. */
     val bab: List<Bab> by lazy {
         listOf(
-            menangKalah(), langkahAwal(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(),
+            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(),
             zaman(), kehidupanKota(), bertahan(), menyerang(), tingkatLawan(), kalauBingung(), istilah(),
         )
     }
@@ -33,6 +33,7 @@ object Panduan {
         listOf(
             Butir(
                 "Kamu MENANG bila candi lawan roboh",
+                "Bila lawannya lebih dari satu, kerajaan terakhir yang candinya masih berdiri menjadi pemenang.",
                 "Cukup candinya. Bangunan, warga, dan pasukan lawan yang lain tidak perlu dihabiskan.",
                 "Candi punya ${ribuan(JenisBangunan.CANDI.nyawa)} nyawa, jadi bawalah pasukan yang cukup banyak.",
                 contoh = Contoh.Gedung(JenisBangunan.CANDI),
@@ -53,10 +54,28 @@ object Panduan {
                 "Keluar dari permainan bukan berarti kalah: permainanmu tersimpan dan bisa dilanjutkan.",
             ),
             Butir(
-                "Tingkat ${Kesulitan.SANDBOX.nama}",
-                "Tidak ada lawan, jadi tidak ada menang atau kalah. Cocok untuk belajar membangun kota.",
+                "Bangunan pusat tiap kerajaan bernama sendiri",
+                "Ada yang memakai candi, keraton, puri, kedaton, atau rumah adat. Di panduan ini semuanya disebut candi.",
+                "Bila candi sebuah kerajaan roboh, seluruh kotanya ikut runtuh dan kerajaan itu keluar dari permainan.",
+            ),
+            Butir(
+                "Tanpa lawan (Sandbox)",
+                "Bila tidak ada kerajaan lain yang ikut, tidak ada menang atau kalah. Cocok untuk belajar membangun kota.",
             ),
         ),
+    )
+
+    private fun kerajaan() = Bab(
+        "Kerajaan dan kelebihannya", "${DaftarKerajaan.semua.size} kerajaan di seluruh Nusantara",
+        listOf(
+            Butir(
+                "Kerajaan menentukan letak dan cara bermain",
+                "Kotamu berada di pulau tempat kerajaan itu dulu berdiri. Ukuran pulau di peta tidak sama dengan aslinya, supaya semua kota muat.",
+                "Kerajaan di pulau yang sama bisa saling mendatangi lewat darat. Menyeberang laut belum bisa, sebab kapal belum ada.",
+            ),
+        ) + DaftarKerajaan.semua.map { k ->
+            Butir("${k.nama}, ${k.pulau}", k.kelebihan.teks + k.sejarah)
+        },
     )
 
     private fun langkahAwal() = Bab(
@@ -64,8 +83,8 @@ object Panduan {
         listOf(
             Butir(
                 "Sebelum mulai",
-                "Pilih kerajaan. Keduanya sama kuat; yang berbeda letak kota, bentuk bangunan, pakaian, dan musiknya.",
-                "Lalu pilih tingkat lawan: ${Kesulitan.MUDAH.nama} untuk pertama kali, atau ${Kesulitan.SANDBOX.nama} untuk belajar tanpa diserang.",
+                "Pilih kerajaanmu, lalu kerajaan mana saja yang menjadi lawan. Tiap lawan punya tingkatnya sendiri: pakai ${Kesulitan.MUDAH.nama} untuk pertama kali.",
+                "Tanpa lawan juga boleh, untuk belajar tanpa diserang.",
                 "Di dalam permainan, kartu petunjuk menuntunmu melewati langkah-langkah di bawah ini.",
             ),
         ) + Langkah.values().mapIndexed { i, l -> Butir("${i + 1}. ${l.judul}", l.petunjuk, contoh = l.contoh) },
@@ -354,12 +373,11 @@ object Panduan {
     )
 
     private fun tingkatLawan() = Bab(
-        "Tingkat lawan", "Dari Sandbox sampai Sangat Sulit",
+        "Tingkat lawan", "Dari Mudah sampai Sangat Sulit",
         listOf(
             Butir("Adil di semua tingkat", "Modal dan kecepatan kerja lawan selalu sama denganmu. Yang berbeda hanya kecerdasannya."),
-        ) + Kesulitan.values().sortedBy { if (it.tanpaMusuh) -1f else -it.seranganPertama }.map { k ->
-            if (k.tanpaMusuh) Butir(k.nama, "Tanpa lawan. Bebas membangun dan mencoba apa saja.")
-            else Butir(
+        ) + Kesulitan.values().sortedBy { -it.seranganPertama }.map { k ->
+            Butir(
                 k.nama,
                 listOfNotNull(
                     "Serangan pertama paling cepat ${menit(k.seranganPertama)} menit sesudah mulai, dengan ${k.gelombangPertama} orang.",
