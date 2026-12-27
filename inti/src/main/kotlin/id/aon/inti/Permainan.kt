@@ -571,6 +571,14 @@ class Permainan(
         kabariYangDiam(detik)
         if (bantuOtomatis) bantu(detik)
         kota.majukan(berpenghuni, detik, malam, saatObor)
+        // Jejak warga pengangkut hasil dan pekerja, bahan tukang memilih jalan baru.
+        for (s in berpenghuni) for (w in s.unit) if (!w.pegawai && !w.prajurit) {
+            val p = petak(w)
+            if (p == w.petakJejak) continue
+            if (w.petakJejak >= 0) kota.injak(s.nomor, p)
+            w.petakJejak = p
+        }
+        kota.telaahJejak(berpenghuni, detik)
         nyalakanObor()
         for (u in kota.sumur) u.lamaKotor += detik
         tandaiIsyarat()
@@ -787,6 +795,7 @@ class Permainan(
         internal const val TANDA_SUMUR = -3f
         internal const val TANDA_TUKANG = -4f
         internal const val TANDA_PUING_BERSIH = -5f
+        internal const val TANDA_JALUR = -6f
         /** Titik kumpul barak: nilainya TANDA_KUMPUL dikurangi nomor bangunan pemain. */
         internal const val TANDA_KUMPUL = -1000f
         internal const val TANDA_PUING = -100000f

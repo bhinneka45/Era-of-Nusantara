@@ -2,6 +2,7 @@ package id.aon.inti
 
 import id.aon.inti.Permainan.Companion.KODE_KESULITAN
 import id.aon.inti.Permainan.Companion.TANDA_JALAN
+import id.aon.inti.Permainan.Companion.TANDA_JALUR
 import id.aon.inti.Permainan.Companion.TANDA_KUMPUL
 import id.aon.inti.Permainan.Companion.TANDA_PEGAWAI
 import id.aon.inti.Permainan.Companion.TANDA_PUING
@@ -45,6 +46,7 @@ fun Permainan.simpan(): FloatArray {
     for ((p, detik) in peta.waktuTunas()) tulis(p, detik)
     // Petak jalan, ditandai nilai -1 di tempat waktu tunas.
     for (p in kota.jalan) tulis(p, TANDA_JALAN)
+    for ((n, r) in kota.ramai.withIndex()) for (p in r) tulis(p * 10 + n, TANDA_JALUR)
     // Banyak pegawai per pihak, supaya sesudah dimuat tidak menunggu dari nol.
     for (s in pihak) tulis(s.nomor * 100 + s.unit.count { it.pegawai && !it.tukang }, TANDA_PEGAWAI)
     for (s in pihak) tulis(s.nomor * 100 + s.unit.count { it.tukang }, TANDA_TUKANG)
@@ -151,6 +153,7 @@ fun Permainan.pulihkan(data: FloatArray) {
         }
         when (v) {
             TANDA_JALAN -> jalanSimpanan.add(p)
+            TANDA_JALUR -> kota.ramai[p % 10].add(p / 10)
             TANDA_PUING_BERSIH -> puingBersih.add(p)
             TANDA_PEGAWAI -> pegawaiSimpanan.add(p)
             TANDA_TUKANG -> tukangSimpanan.add(p)

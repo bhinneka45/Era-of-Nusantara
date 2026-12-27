@@ -1,5 +1,8 @@
 YANG BARU
 
+28 Desember 2026
+- Tukang kini membuat jalan (dan jembatan) di jalur yang sering dilewati wargamu.
+
 27 Desember 2026
 - Puing bisa dibersihkan: pilih warga, ketuk puing, lalu "Bersihkan". Tukang kerajaan juga memungutnya sendiri.
 - Bangunan cukup berselang 1 kotak dari gunung, dan petak bersemak tanpa pohon kini bisa dibangun.

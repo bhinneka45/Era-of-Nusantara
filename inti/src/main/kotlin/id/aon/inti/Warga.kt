@@ -18,6 +18,8 @@ class Warga(
     internal var sudahDikabari = false
     /** Petak jalan yang sedang digarap pegawai; -1 bila tidak. */
     internal var garapJalan = -1
+    /** Petak terakhir yang diinjak, untuk menghitung jejak. */
+    internal var petakJejak = -1
     /** Sumur kotor yang sedang dibersihkan tukang. */
     internal var bersihSumur: Sumur? = null
     /** Sedang menguras sumur, bukan menyapu. */
