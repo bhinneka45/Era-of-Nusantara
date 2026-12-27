@@ -6,8 +6,8 @@ Terakhir diperbarui: 2026-12-28
 **Cabang:** `claude/project-thread-x0rmj8`, dari `main` sesudah PR #11. Terbit dalam satu PR dan satu build dengan darah unit baru dari `claude/project-thread-iwgrlp`. Server tidak berubah.
 
 Sejak build 243 pesan yang datang sudah melayang 8 detik di kiri atas, tetapi hurufnya kecil dan rupanya sama dengan pesan permainan biasa, tertutup peta besar, dan yang datang selagi sambungan terputus sebentar tidak ditampilkan. Rencana:
-- [ ] Pesan tampil besar dan berbeda dari pesan permainan, dengan nama pengirimnya, utuh tanpa perlu membuka chat
-- [ ] Lamanya mengikuti panjang pesan; tampil juga di atas peta besar dan sesudah tersambung lagi
+- [x] Pesan tampil besar dan berbeda dari pesan permainan, dengan nama pengirimnya, utuh tanpa perlu membuka chat
+- [x] Lamanya mengikuti panjang pesan; tampil juga di atas peta besar dan sesudah tersambung lagi; pesan yang diketuk membuka obrolan untuk membalas
 - [ ] Dicoba di emulator, portrait dan landscape, sebagai pemain dan penonton
 - [ ] Dicoba di HP
 
@@ -677,6 +677,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-28** (Claude Opus 5.6): Pesan yang datang selama bermain bersama tampil besar di kiri atas (`Hud.gambarUcapan`): nama pengirim, isi utuh sampai beberapa baris, bingkai emas, masuk dari tepi kiri, di atas semua yang lain termasuk peta besar. Lamanya `Obrolan.lamaTampil` (8 detik ditambah 1 detik tiap 20 huruf). Yang datang selagi terputus ikut tampil begitu tersambung lagi (`Obrolan.ganti`). Server tidak berubah. Darah unit baru yang penuh dari cabang `claude/project-thread-iwgrlp` digabung ke cabang ini.
 - **2026-12-28** (Claude Opus 5.6): Darah unit baru. `samakanTingkat` hanya menambah nyawa bila tingkat unit berbeda dari zaman kerajaannya, sedangkan unit baru sudah diberi tingkat zaman tanpa tambahan nyawanya. Karena itu unit yang dibuat sejak Kedatuan lahir kurang darah, di semua kerajaan termasuk komputer. Uji barunya melatih semua satuan di 21 kerajaan pada tiga zaman; gagal sebelum perbaikan, lulus sesudahnya. Bentuk simpanan tidak berubah. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): PR #11 (satuan khas tiap kerajaan) digabung ke `main` atas permintaan pemilik (2026-12-27 19:53). Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Tahap 21, satuan khas tiap kerajaan. Kemampuannya di `Khas.kt` (satu objek tiap satuan, dibaca `Permainan` saat menyerang, terluka, dan berjalan); satuannya di belakang `JenisUnit` dan `Latihan`, dan `JenisUnit.golongan` menentukan untung-rugi, kelebihan kerajaan, kerapatan, serta cara komputer memakainya. `Permainan.latihan(b)` mengembalikan yang boleh dilatih pemilik bangunan itu, jadi jangan memakai `Bangunan.latihan` untuk tombol. `Keadaan.VERSI` menjadi 11; simpanan versi 8 sampai 10 tetap bisa dibuka. Diadu dengan biaya sama: tiap satuan khas mengalahkan golongannya sendiri, dan penangkal golongannya tetap menang kecuali terhadap tubarani dan penunggang jara, yang memang dibuat untuk itu. Komputer Sulit dengan 21 kerajaan melatih satuan khasnya sejak menit 8-14 (kora-kora sekitar menit 20); yang ditemukan dan diperbaiki: komputer menimbun makanan sampai kehabisan kayu, kini petaninya dialihkan. Gambarnya dari `tools/gambar_khas.py`, langsung berwarna kerajaannya, WebP mutu 80 (15 MB). 321 uji `inti` lulus. Tampilan diperiksa di aplikasi asli lewat Robolectric. Belum dicoba di HP.

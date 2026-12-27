@@ -1,6 +1,7 @@
 YANG BARU
 
 28 Desember 2026
+- Main bersama: pesan yang datang selama bermain kini tampil besar dan utuh di kiri atas dengan nama pengirimnya, jadi obrolan tidak perlu dibuka untuk memeriksanya. Pesan panjang tampil lebih lama. Ketuk pesannya untuk membalas.
 - Unit yang baru selesai dibuat sekarang darahnya penuh di semua zaman, termasuk kapal dan satuan khas. Dulu sejak Zaman Kedatuan unit baru muncul dengan darah kurang.
 
 27 Desember 2026
