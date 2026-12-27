@@ -116,9 +116,11 @@ class Gambar(private val aset: AssetManager) {
         val air = deret(9) { f, a -> "air_${kerajaan}_${f}_$a" }
         val timba = deret(4) { f, a -> "timba_${kerajaan}_${f}_$a" }
         val anak = deret(9) { f, a -> "anak_${kerajaan}_${f}_$a" }
+        val anakPutri = deret(9) { f, a -> "putri_${kerajaan}_${f}_$a" }
         val cuci = deret(4) { f, a -> "cuci_${kerajaan}_${f}_$a" }
         val sapu = deret(4) { f, a -> "sapu_${kerajaan}_${f}_$a" }
         val main = deret(4) { f, a -> "main_${kerajaan}_${f}_$a" }
+        val mainPutri = deret(4) { f, a -> "lompat_${kerajaan}_${f}_$a" }
         val tebang = deret(8) { f, a -> "kerja_tebang${akhiran}_${f}_$a" }
         val petik = deret(8) { f, a -> "kerja_petik${akhiran}_${f}_$a" }
         val tambang = deret(8) { f, a -> "kerja_tambang${akhiran}_${f}_$a" }

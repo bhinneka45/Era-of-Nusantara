@@ -4,11 +4,11 @@ Terakhir diperbarui: 2026-12-26
 
 ## Sedang dikerjakan: daftar 2026-12-27 (pemilik tidur)
 **Cabang:** `daftar-27`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan butir ini. Pemilik yang menggabungkan.
-- [ ] Sumur tidak dilewati warga
-- [ ] Anak-anak perempuan
-- [ ] Tukang dan pegawai ikut menggiring ternak saat malam
-- [ ] Bangunan bisa dihapus
-- [ ] Pasar jual beli dengan emas
+- [x] Sumur tidak dilewati warga
+- [x] Anak-anak perempuan
+- [x] Tukang dan pegawai ikut menggiring ternak saat malam
+- [x] Bangunan bisa dihapus
+- [x] Pasar jual beli dengan emas
 
 ## Selesai dan digabung: tambahan PR #40 (pemilik 2026-12-27 04:15)
 **Cabang:** `tahap-d`, `session_01HjhGdTpkzErcG5YYHCnT59`; sesi lain jangan mengerjakan dua butir ini.
@@ -17,7 +17,7 @@ Terakhir diperbarui: 2026-12-26
 
 ## Daftar permintaan pemilik 2026-12-27 03:51 (belum dikerjakan, belum diklaim)
 Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama atau sudah dikerjakan sudah dibuang.
-- [ ] (diambil sesi 01LW di `daftar-27`, 2026-12-27 10:32) Tukang membersihkan dan merawat sumur juga (dengan animasi); menyapu alun-alun sudah ada (PR #40). Pemilik: untuk sesi berikutnya
+- [x] Tukang membersihkan dan merawat sumur juga (dengan animasi); menyapu alun-alun sudah ada (PR #40). Pemilik: untuk sesi berikutnya
 - [ ] Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan
 
 ## Sedang dikerjakan: menggabungkan PR #37 (disetujui pemilik 2026-12-26 23:43)
@@ -530,6 +530,9 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): gabungkan `main` (PR #38-#40); tukang membersihkan sumur kotor (`Sumur.kotor`, 240 detik; tidak disimpan). PR #41 disetujui pemilik digabung. Belum dicoba di HP.
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): Pasar bisa dimasuki (ditandai lahan, tidak menutup petak), sprite dipecah lantai + 10 bagian, orang berkunjung dan saling menghadap. Prajurit tidak berkunjung sendiri. Belum dicoba di HP.
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01LW, `daftar-27`): Pasar digambar ulang (`pasar_{kerajaan}_{zaman}`): tikar dan teratak, lalu lapak panggung, lalu lantai bata dan keramik Cina; ada pedagang dan pembeli. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): PR #38, #39, #40 digabung ke `main` atas permintaan pemilik (687e9fc). PR #41 belum digabung.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Tambahan di `tahap-d` (PR #40). Tukang senggang memperbaiki, menyapu alun-alun (`Warga.menyapu`), dan menyalakan obor menjelang malam. `Kegiatan.NGOBROL` untuk perempuan dan anak; warga pemain mengobrol paling lama 6 detik sebelum tidur; pegawai di dekatnya ikut (`yangMengobrol`). 152 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-d` (di atas `tahap-c`). `AlasanDiam` dan `kabarDiam`: warga pemain yang menganggur 5 detik di siang hari dikabarkan sekali beserta sebabnya. Tulisan anak dewasa sudah ada dari PR #37. Belum dicoba di HP.

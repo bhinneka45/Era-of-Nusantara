@@ -17,7 +17,8 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     // Ditambahkan di akhir: simpanan lama memakai nomor urut.
     KANDANG_AYAM("Kandang Ayam", 50, 0, 20f, 100),
     KANDANG_DOMBA("Kandang Domba", 80, 10, 25f, 120),
-    ISTANA("Istana", 200, 100, 60f, 800);
+    ISTANA("Istana", 200, 100, 60f, 800),
+    PASAR("Pasar", 80, 20, 30f, 200);
 
     val setengah get() = 1
     /** Hewan yang dipelihara di sini; null = bukan kandang. */
@@ -50,6 +51,10 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                     "Wibawa raja: kerja lebih cepat dan penduduk bertambah, naik tiap zaman",
                     "Pegawai (2/4/6): pajak, obor, patroli, perbaikan, jalan, dan jembatan",
                     Zaman.values().joinToString(" · ") { "${it.nama} +${(it.bonusIstana * 100).roundToInt()}% +${it.pendudukIstana}" },
+                )
+                PASAR -> listOf(
+                    "Jual beli kayu, makanan, batu dengan emas",
+                    "Jual ${Permainan.PAKET_PASAR} dapat ${Permainan.JUAL_PASAR} emas · beli ${Permainan.PAKET_PASAR} seharga ${Permainan.BELI_PASAR} emas",
                 )
                 LUMBUNG -> listOf("Tempat warga mengantar kayu, makanan, emas, batu")
                 BARAK -> listOf(
@@ -174,6 +179,8 @@ class Warga(
     internal var sudahDikabari = false
     /** Petak jalan yang sedang digarap pegawai; -1 bila tidak. */
     internal var garapJalan = -1
+    /** Sumur kotor yang sedang dibersihkan tukang. */
+    internal var bersihSumur: Sumur? = null
     /** Sumur yang sedang digali tukang. */
     internal var garapSumur: Sumur? = null
     /** Sisa waktu pegawai mencatat di bukunya sesudah menerima pajak. */
@@ -241,6 +248,8 @@ class Warga(
     internal var begadang = -1
     /** Kandang yang pintunya akan dibuka atau ditutup warga ini. */
     var urusPintu: Bangunan? = null
+    /** Sudah mampir ke pasar sejak terakhir diberi tugas. */
+    internal var mampirPasar = false
         internal set
     var inginBuka = false
         internal set
@@ -680,7 +689,8 @@ class Permainan(
                 // Selama masih dibangun pagarnya belum ada.
                 if (b.selesai) peta.pagari(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
             }
-        } else peta.tutup(b.x, b.y, b.setengahX, b.setengahY)
+        } else if (b.jenis == JenisBangunan.PASAR) peta.tandaiLahan(b.x, b.y, b.setengahX, b.setengahY) // bisa dimasuki
+        else peta.tutup(b.x, b.y, b.setengahX, b.setengahY)
     }
 
     /** Jalur yang kini terhalang bangunan baru dicari ulang. */
@@ -761,6 +771,7 @@ class Permainan(
     }
 
     private fun Warga.berhenti() {
+        mampirPasar = false
         baru = false
         alasanDiam = AlasanDiam.SUDAH_SAMPAI
         lamaNganggur = 0f
@@ -1372,6 +1383,10 @@ class Permainan(
                 w.urusPintu == null && w.bersihkan < 0 && w.jalur.isEmpty() && !w.bertempur && !w.meronda && !w.tidur
             if (!diam) { w.lamaDiam = 0f; continue }
             w.lamaDiam += detik
+            if (!w.mampirPasar && w.lamaDiam >= DETIK_DIAM / 4) {
+                w.mampirPasar = true
+                if (keLorong(w)) continue
+            }
             if (w.lamaDiam < DETIK_DIAM) continue
             w.lamaDiam = 0f
             val proyek = saya.gedung.filter { !it.runtuh && (!it.selesai || it.rusak) }
@@ -1631,6 +1646,29 @@ class Permainan(
     }
 
     /** Berjalan ke [t] bila bisa dicapai dan belum di sana. */
+    /** Berjalan masuk ke lorong pasar. */
+    private fun keLorong(w: Warga): Boolean {
+        val (x, y) = kota.titikPasar(pihak[w.pihak]) ?: return false
+        if (!pergiKe(w, floor(y).toInt() * peta.lebar + floor(x).toInt())) return false
+        w.jalur.add(x to y)
+        return true
+    }
+
+    /** Siapa pun yang sedang berhenti di pasar menghadap orang terdekat, seperti mengobrol. */
+    private fun obrolanPasar() {
+        for (s in pihak) for (b in s.gedung) {
+            if (b.jenis != JenisBangunan.PASAR || b.runtuh || !b.selesai) continue
+            fun di(x: Float, y: Float) = abs(x - b.x - 0.5f) < 1.5f && abs(y - b.y - 0.5f) < 1.5f
+            val orang = kota.insan.filter { !it.tidur && di(it.x, it.y) }
+            val unit = s.unit.filter { !it.tidur && di(it.x, it.y) }
+            val letak = orang.map { it.x to it.y } + unit.map { it.x to it.y }
+            fun arahTeman(x: Float, y: Float) = letak.filter { hypot(it.first - x, it.second - y) in 0.05f..1.2f }
+                .minByOrNull { hypot(it.first - x, it.second - y) }?.let { arahKe(it.first - x, it.second - y) }
+            for (i in orang) if (!i.berjalan) arahTeman(i.x, i.y)?.let { i.arah = it }
+            for (w in unit) if (!w.berjalan && w.tugas == null && w.proyek == null) arahTeman(w.x, w.y)?.let { w.arah = it }
+        }
+    }
+
     private fun pergiKe(w: Warga, t: Int): Boolean {
         if (t == petak(w) || pencari.nomorDaratan(t) != pencari.nomorDaratan(petak(w))) return false
         tuju(w, t)
@@ -1644,6 +1682,7 @@ class Permainan(
     private fun tugasPegawai(w: Warga, detik: Float) {
         val s = pihak[w.pihak]
         val istana = s.istana ?: return
+        if (petang && s.terancam <= 0f && bantuGiring(s, w)) return
         if (w.tukang) return tugasTukang(s, w, istana, detik)
         w.meronda = petang
         w.bekerja = false
@@ -1668,11 +1707,34 @@ class Permainan(
         if (petang && datangiObor(w)) return
         if (perbaikiSendiri(w, detik)) return
         if (!petang && tarikPajak(s, w)) return
+        if (!petang && acakPintu.nextInt(4) == 0 && keLorong(w)) return
         val titik = wilayah(s).mapNotNull { kota.pintu(it) }
         if (titik.isEmpty()) return
         repeat(4) {
             if (pergiKe(w, titik[acakPintu.nextInt(titik.size)])) return
         }
+    }
+
+    /** Malam hari pegawai dan tukang ikut menghalau ternak yang masih di luar kandang. */
+    private fun bantuGiring(s: Pihak, w: Warga): Boolean {
+        for (b in s.gedung) {
+            val k = b.kawanan ?: continue
+            if (b.runtuh || k.pintu != Pintu.PULANG) continue
+            val cx = b.x + 0.5f
+            val cy = b.y + 0.5f
+            val h = k.ekor.filter { it.diLuar && !it.pulang }.minByOrNull { hypot(cx + it.dx - w.x, cy + it.dy - w.y) } ?: continue
+            val hx = cx + h.dx
+            val hy = cy + h.dy
+            if (hypot(hx - w.x, hy - w.y) > JARAK_BANTU_GIRING) continue
+            w.tidur = false
+            w.meronda = true
+            w.bekerja = false
+            w.membangun = false
+            w.arah = arahKe(hx - w.x, hy - w.y)
+            if (hypot(hx - w.x, hy - w.y) <= JARAK_GIRING || !dekati(w, b, hx, hy)) k.giring(h)
+            return true
+        }
+        return false
     }
 
     /** Berjalan ke obor terdekat yang belum menyala dan belum didatangi orang lain. */
@@ -1712,7 +1774,10 @@ class Permainan(
         w.menyapu = false
         val bersembunyi = petang || s.terancam > 0f
         if (!bersembunyi && (buatSumur(s, w, detik) || buatJalan(s, w, detik) ||
-                perbaikiSendiri(w, detik) || sapuAlun(w, detik))) return
+                perbaikiSendiri(w, detik) || bersihkanSumur(w, detik))) return
+        // Sesekali mampir ke pasar, selebihnya menyapu alun-alun.
+        if (!bersembunyi && w.lamaKerja == 0f && acakPintu.nextInt(8) == 0 && keLorong(w)) return
+        if (!bersembunyi && sapuAlun(w, detik)) return
         // Menjelang malam, sebelum bersembunyi, ikut menyalakan obor.
         if (petang && s.terancam <= 0f && !w.tidur && datangiObor(w)) {
             w.meronda = true
@@ -1723,6 +1788,37 @@ class Permainan(
             if (t != null && pergiKe(w, t)) return
         }
         if (bersembunyi) w.tidur = true
+    }
+
+    /** Membersihkan sumur kotor terdekat dari sisinya. false bila tidak ada yang perlu atau terjangkau. */
+    private fun bersihkanSumur(w: Warga, detik: Float): Boolean {
+        var u = w.bersihSumur?.takeIf { it.kotor && it in kota.sumur }
+        if (u == null) {
+            w.bersihSumur = null
+            u = kota.sumur.filter { it.pihak == w.pihak && it.kotor }
+                .minByOrNull { hypot(it.x + 0.5f - w.x, it.y + 0.5f - w.y) } ?: return false
+            w.lamaKerja = 0f
+        }
+        if (hypot(u.x + 0.5f - w.x, u.y + 0.5f - w.y) <= 1.5f) {
+            w.bersihSumur = u
+            w.menyapu = true
+            w.arah = arahKe(u.x + 0.5f - w.x, u.y + 0.5f - w.y)
+            w.lamaKerja += detik
+            if (w.lamaKerja >= DETIK_BERSIH_SUMUR) {
+                u.lamaKotor = 0f
+                w.bersihSumur = null
+                w.lamaKerja = 0f
+            }
+            return true
+        }
+        for ((dx, dy) in listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)) {
+            val x = u.x + dx
+            val y = u.y + dy
+            if (!peta.bisaDilalui(x, y) || !pergiKe(w, y * peta.lebar + x)) continue
+            w.bersihSumur = u
+            return true
+        }
+        return false
     }
 
     /** Satu sumur digali oleh satu tukang. */
@@ -2029,6 +2125,8 @@ class Permainan(
         if (bantuOtomatis) bantu(detik)
         kota.majukan(berpenghuni, detik, malam, petang)
         nyalakanObor()
+        for (u in kota.sumur) u.lamaKotor += detik
+        obrolanPasar()
         if ((waktu / DETIK_TUMBUH).toInt() != dewasaKe) tumbuhDewasa()
         majukanZaman(detik)
         samakanTingkat()
@@ -2168,6 +2266,34 @@ class Permainan(
         b.nyawa = maxOf(0, b.nyawa - penyerang.daya)
         if (b.pihak == MUSUH) panggil(b.x + 0.5f, b.y + 0.5f, penyerang)
         if (b.runtuh) runtuhkan(b)
+    }
+
+    /** Pemain membongkar bangunannya sendiri; separuh biayanya kembali. */
+    fun bongkar(b: Bangunan): Boolean {
+        if (b.pihak != PEMAIN || b.runtuh || b.jenis == JenisBangunan.CANDI || hasil != null) return false
+        saya.stok[Sumber.KAYU.ordinal] += b.jenis.kayu / 2
+        saya.stok[Sumber.BATU.ordinal] += b.jenis.batu / 2
+        b.nyawa = 0
+        runtuhkan(b)
+        return true
+    }
+
+    val adaPasar get() = saya.gedung.any { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh }
+
+    /** Jual satu paket [jenis] menjadi emas. */
+    fun jual(jenis: Sumber): Boolean {
+        if (!adaPasar || jenis == Sumber.EMAS || stok(jenis) < PAKET_PASAR) return false
+        bayar(saya, jenis, PAKET_PASAR)
+        saya.stok[Sumber.EMAS.ordinal] += JUAL_PASAR
+        return true
+    }
+
+    /** Beli satu paket [jenis] dengan emas. */
+    fun beli(jenis: Sumber): Boolean {
+        if (!adaPasar || jenis == Sumber.EMAS || stok(Sumber.EMAS) < BELI_PASAR) return false
+        bayar(saya, Sumber.EMAS, BELI_PASAR)
+        saya.stok[jenis.ordinal] += PAKET_PASAR
+        return true
     }
 
     private fun runtuhkan(b: Bangunan) {
@@ -2420,6 +2546,11 @@ class Permainan(
         const val DETIK_BERSIH_TUNGGUL = 5f
         const val DETIK_BERSIH_SEMAK = 3f
         private const val JARI_BERSIH = 2
+        private const val JARAK_BANTU_GIRING = 14f
+        /** Harga pasar per [PAKET_PASAR] sumber daya, dalam emas. */
+        const val PAKET_PASAR = 100
+        const val JUAL_PASAR = 60
+        const val BELI_PASAR = 100
         /** Sedekat ini gembala sudah bisa menghalau seekor hewan. */
         private const val JARAK_GIRING = 1.3f
         internal const val KODE_KESULITAN = 1000
@@ -2455,6 +2586,7 @@ class Permainan(
         const val DETIK_KABAR_DIAM = 5f
         /** Lama tukang menyapu satu petak alun-alun. */
         const val DETIK_SAPU = 5f
+        const val DETIK_BERSIH_SUMUR = 6f
         /** Lama warga mengobrol sepulang kerja sebelum tidur. */
         const val DETIK_NGOBROL_MALAM = 6f
         const val JARI_TUNGGU_TEMAN = 8f

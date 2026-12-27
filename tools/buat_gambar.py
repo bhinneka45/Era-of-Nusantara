@@ -455,7 +455,7 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     ayun = 0 if fase == 0 else 0.045 * math.cos(langkah)
     naik = 0 if fase == 0 else 0.01 * abs(math.sin(langkah))
     g = math.sin(t / 4 * math.tau)
-    jongkok = 0.09 if aksi == 'cuci' else 0.07 if aksi == 'timba' else 0
+    jongkok = 0.09 if aksi in ('cuci', 'duduk') else 0.07 if aksi == 'timba' else 0
     for sisi, a in ((-0.035, ayun), (0.035, -ayun)):
         m.kotak(a - 0.02, sisi - 0.025, 0, a + 0.05, sisi + 0.025, 0.022, (150, 100, 68))
         m.batang((0, sisi, 0.1), (a, sisi, 0.015), 0.022, kulit)
@@ -468,7 +468,7 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     m.kerucut(0, 0, z + 0.09, 0.062, 0.05, 0.02, kulit, 10)
     for sisi in (-1, 1):
         bahu = (0, sisi * 0.072, z + 0.09)
-        if aksi == 'cuci':
+        if aksi in ('cuci', 'duduk'):
             ujung = (0.17 + 0.025 * g, sisi * 0.04, 0.12 + 0.015 * sisi * g)
         elif aksi == 'sapu':
             ujung = (0.11 + 0.04 * g, sisi * 0.02 + 0.06 * g, 0.22 + sisi * 0.04)
@@ -509,7 +509,7 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
             m.batang(ujung, ujung + (0.03, k * 0.022, -0.065), 0.005, (176, 148, 92), 4)
     return m
 
-def anak(fase, kerajaan, main=None):
+def anak(fase, kerajaan, main=None, putri=False):
     """Anak-anak: kecil, berkepala agak besar. main = 0..3 saat melompat riang."""
     m = Model()
     kulit, hitam = (196, 136, 94), (30, 22, 18)
@@ -520,8 +520,14 @@ def anak(fase, kerajaan, main=None):
     naik = lompat + (0 if fase == 0 else 0.012 * abs(math.sin(langkah)))
     for sisi, a in ((-0.03, ayun), (0.03, -ayun)):
         m.batang((0, sisi, 0.1 + naik), (a, sisi, 0.012 + lompat), 0.022, kulit)
-    m.kerucut(0, 0, 0.07 + naik, 0.064, 0.05, 0.065, kain, 10)
-    m.kerucut(0, 0, 0.13 + naik, 0.048, 0.056, 0.07, kulit, 10)
+    if putri:       # kemben dan kain panjang warna terang
+        kain = (206, 92, 120) if kerajaan == 'sriwijaya' else (218, 150, 62)
+        m.kerucut(0, 0, 0.04 + naik, 0.078, 0.05, 0.1, kain, 10)
+        m.kerucut(0, 0, 0.13 + naik, 0.05, 0.056, 0.055, warnai(kain, 1.2), 10)
+        m.kerucut(0, 0, 0.185 + naik, 0.052, 0.04, 0.02, kulit, 10)
+    else:
+        m.kerucut(0, 0, 0.07 + naik, 0.064, 0.05, 0.065, kain, 10)
+        m.kerucut(0, 0, 0.13 + naik, 0.048, 0.056, 0.07, kulit, 10)
     for sisi in (-1, 1):
         ujung = (0.02, sisi * 0.11, 0.27 + naik - (0.04 if main == 0 else 0)) if main is not None \
             else (-sisi * ayun, sisi * 0.072, 0.11 + naik)
@@ -533,7 +539,11 @@ def anak(fase, kerajaan, main=None):
         m.bola(0.06, sisi, kz + 0.004, 0.006, 0.007, 0.007, hitam, 6, 4)
     m.batang((0.052, -0.012, kz - 0.022), (0.052, 0.012, kz - 0.022), 0.004, (150, 60, 50), 4)
     m.bola(-0.014, 0, kz + 0.022, 0.062, 0.062, 0.046, hitam)
-    m.bola(0.0, 0, kz + 0.068, 0.022, 0.022, 0.024, hitam, 6, 4)     # kuncung
+    if putri:       # sanggul kecil berbunga
+        m.bola(-0.066, 0, kz + 0.012, 0.038, 0.038, 0.038, hitam, 8, 5)
+        m.bola(-0.06, 0.036, kz + 0.035, 0.018, 0.018, 0.018, (250, 240, 200), 6, 4)
+    else:
+        m.bola(0.0, 0, kz + 0.068, 0.022, 0.022, 0.024, hitam, 6, 4)     # kuncung
     return m
 
 def sumur():
@@ -557,6 +567,20 @@ def sumur():
     m.kerucut(0, 0.03, 0.12, 0.048, 0.062, 0.085, (112, 78, 48), 8)
     m.kerucut(0, 0.03, 0.17, 0.062, 0.062, 0.012, (78, 56, 36), 8)
     atap_pelana(m, -0.26, -0.3, 0.22, 0.3, 0.57, 0.2, rumbia, 0.1)
+    return m
+
+def sumur_kotor():
+    """Sumur yang lama tidak dibersihkan: air keruh, lumut, dan daun gugur."""
+    m = sumur()
+    m.kerucut(0, 0, 0.021, 0.155, 0.155, 0.003, (92, 110, 62), 14)
+    acak = random.Random(9)
+    for i in range(34):
+        x, y, a = acak.uniform(-0.3, 0.4), acak.uniform(-0.32, 0.32), acak.uniform(0, math.tau)
+        z = 0.03 if x > 0.2 else 0.026
+        warna = [(176, 132, 52), (140, 96, 44), (96, 120, 46)][i % 3]
+        m.segitiga((x, y, z), (x + 0.07 * math.cos(a), y + 0.07 * math.sin(a), z), (x + 0.04 * math.cos(a + 1.3), y + 0.04 * math.sin(a + 1.3), z), warna)
+    for x, y in ((-0.2, -0.15), (-0.18, 0.2), (0.12, -0.2)):
+        m.bola(x, y, 0.015, 0.06, 0.05, 0.02, (86, 116, 52), 8, 4)
     return m
 
 def obor_batu():
@@ -1947,6 +1971,264 @@ def candi_sriwijaya():
         arca(m, 0.78, y, 0.16)
     return m.skala(1.15, 1.15)
 
+def _tempel(m, sub, x, y, z=0.0, sudut=0.0):
+    sub.putar(sudut)
+    m.tri += [(p + np.array([x, y, z]), w) for p, w in sub.tri]
+
+# Titik urut tiap bagian pasar, dihitung dari tengahnya; harus sama dengan BAGIAN_PASAR di aplikasi.
+BAGIAN_PASAR = ((-0.6, -1.0), (0.8, -1.0), (-1.0, 0.2), (0.1, 0.85), (0.92, 0.15), (-0.85, 1.1), (1.05, 1.0), (-0.5, -0.55), (-0.55, 0.2), (0.08, 0.35))
+
+def _bagian_pasar(x, y):
+    if y < -0.6:
+        return 0 if x < 0.3 else 1
+    if x < -0.68:
+        return 2 if y < 0.92 else 5
+    if y >= 0.5 and x < 0.65:
+        return 3
+    if x >= 0.65:
+        return 4 if y < 0.6 else 6
+    return min((7, 8, 9), key=lambda k: math.hypot(x - BAGIAN_PASAR[k][0], y - BAGIAN_PASAR[k][1]))
+
+def pecah_pasar(model):
+    """Lantai (boleh diinjak, selalu di bawah orang) dan bagian-bagian yang diurutkan menurut letak."""
+    lantai, bagian = Model(), [Model() for _ in BAGIAN_PASAR]
+    for p, w in model.tri:
+        if p[:, 2].max() < 0.02:
+            lantai.tri.append((p, w))
+        else:
+            k = _bagian_pasar(float(p[:, 0].mean()), float(p[:, 1].mean()))
+            x, y = BAGIAN_PASAR[k]
+            bagian[k].tri.append((p - np.array([x, y, 0]), w))
+    return lantai, bagian
+
+def _keranjang(m, x, y, isi, r=0.11):
+    """Keranjang anyaman bambu berisi hasil bumi."""
+    m.kerucut(x, y, 0.01, r * 0.7, r, 0.1, (170, 132, 72), 10)
+    m.kerucut(x, y, 0.09, r * 1.08, r * 1.08, 0.025, (128, 96, 50), 10)
+    for k in range(16):      # bilah anyaman
+        a = k * math.tau / 16
+        m.batang((x + r * 0.73 * math.cos(a), y + r * 0.73 * math.sin(a), 0.012),
+                 (x + r * 1.04 * math.cos(a + 0.35), y + r * 1.04 * math.sin(a + 0.35), 0.1), 0.006, (112, 82, 42), 3)
+    for i, (dx, dy, dz) in enumerate(((0, 0, 0.04), (0.5, 0, 0), (-0.5, 0, 0), (0, 0.5, 0), (0, -0.5, 0), (0.3, 0.3, 0.01), (-0.3, -0.3, 0.01))):
+        m.bola(x + dx * r, y + dy * r, 0.12 + dz, r * 0.4, r * 0.4, r * 0.36, warnai(isi, 1.1 if i % 2 else 0.9), 7, 5)
+
+def _ragam(model, kemben, kain):
+    """Ganti warna kemben dan kain supaya orang di pasar tidak seragam."""
+    asal = {(168, 52, 42): kemben, (44, 120, 96): kemben, (112, 68, 52): kain, (84, 74, 104): kain}
+    model.tri = [(p, asal.get(tuple(w), w)) for p, w in model.tri]
+    return model
+
+def _karung(m, x, y, isi):
+    goni = (184, 158, 108)
+    m.kerucut(x, y, 0.01, 0.11, 0.095, 0.17, goni, 9)
+    m.kerucut(x, y, 0.17, 0.11, 0.1, 0.025, warnai(goni, 0.8), 9)
+    m.bola(x, y, 0.19, 0.085, 0.085, 0.035, isi, 9, 5)
+    for k in range(12):
+        a = k * math.tau / 12
+        m.batang((x + 0.112 * math.cos(a), y + 0.112 * math.sin(a), 0.02), (x + 0.098 * math.cos(a), y + 0.098 * math.sin(a), 0.17), 0.004, (132, 108, 68), 3)
+    for i in range(40):
+        a, r = i * 2.4, 0.075 * math.sqrt(i / 40)
+        m.bola(x + r * math.cos(a), y + r * math.sin(a), 0.222 - r * 0.2, 0.016, 0.016, 0.012, warnai(isi, 0.8 + 0.45 * (i % 3) / 2), 5, 4)
+
+def _guci(m, x, y, warna, besar=1.0):
+    b = besar
+    m.kerucut(x, y, 0.0, 0.06 * b, 0.075 * b, 0.02 * b, warnai(warna, 0.8), 10)
+    m.bola(x, y, 0.11 * b, 0.11 * b, 0.11 * b, 0.11 * b, warna, 12, 7)
+    m.kerucut(x, y, 0.19 * b, 0.055 * b, 0.04 * b, 0.05 * b, warna, 10)
+    m.kerucut(x, y, 0.235 * b, 0.05 * b, 0.065 * b, 0.02 * b, warnai(warna, 0.82), 10)
+    for k in range(20):      # gores hias di perut guci
+        a = k * math.tau / 20
+        for dz, geser in ((0.13, 0.0), (0.1, 0.16)):
+            m.bola(x + 0.109 * b * math.cos(a + geser), y + 0.109 * b * math.sin(a + geser), dz * b,
+                   0.009 * b, 0.009 * b, 0.009 * b, warnai(warna, 0.62 if dz > 0.11 else 1.3), 4, 3)
+
+def _timbangan(m, x, y):
+    kayu, kuningan = (104, 72, 44), (214, 170, 70)
+    m.batang((x, y, 0), (x, y, 0.42), 0.018, kayu)
+    m.batang((x - 0.17, y + 0.06, 0.41), (x + 0.17, y - 0.06, 0.41), 0.012, kayu)
+    for d in (-1, 1):
+        cx, cy = x + d * 0.17, y - d * 0.06
+        m.batang((cx, cy, 0.41), (cx, cy, 0.23), 0.004, kuningan, 4)
+        m.kerucut(cx, cy, 0.2, 0.05, 0.085, 0.03, kuningan, 10)
+
+def pasar(tahap=0, kerajaan='sriwijaya'):
+    """Pasar 3 x 3 petak. Wanua: hamparan tikar dan teratak bambu; Kedatuan: lapak panggung
+    beratap ijuk dengan karung rempah dan timbangan; Kemaharajaan: lantai bata, tiang berukir,
+    kain peneduh, dan tempayan keramik Cina (dagang laut Sriwijaya). Atap hanya di sisi belakang
+    supaya dagangan dan orangnya terlihat."""
+    m = Model()
+    acak = random.Random(70 + tahap)
+    bambu, kayu, ijuk, rumbia = (176, 150, 84), (110, 78, 48), (72, 58, 46), (172, 140, 76)
+    def alas(x0, y0, x1, y1, w, z):
+        m.segiempat((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), w)
+    if tahap < 2:
+        alas(-1.4, -1.4, 1.4, 1.4, (166, 130, 86), 0.002)
+        for _ in range(2200):    # butir tanah, kerikil, dan jerami tercecer
+            x, y, r = acak.uniform(-1.38, 1.34), acak.uniform(-1.38, 1.34), acak.uniform(0.012, 0.05)
+            m.segitiga((x, y, 0.004), (x + r, y + r * 0.3, 0.004), (x + r * 0.3, y + r, 0.004),
+                       warnai((166, 130, 86), acak.uniform(0.7, 1.3)))
+        for _ in range(120):
+            x, y, a = acak.uniform(-1.3, 1.25), acak.uniform(-1.3, 1.25), acak.uniform(0, math.tau)
+            m.segitiga((x, y, 0.006), (x + 0.11 * math.cos(a), y + 0.11 * math.sin(a), 0.006), (x, y + 0.012, 0.006), (206, 178, 108))
+    else:
+        alas(-1.4, -1.4, 1.4, 1.4, (108, 74, 54), 0.002)
+        for i in range(14):
+            for j in range(20):
+                x, y = -1.38 + i * 0.198, -1.38 + j * 0.138
+                alas(x, y, x + 0.186, y + 0.126, warnai((176, 96, 62), acak.uniform(0.88, 1.12)), 0.004)
+    def teratak(x0, y0, x1, y1, belakang_y):
+        """Atap pelana berlapis helai rumbia atau ijuk, bertiang bambu beruas atau kayu."""
+        atap = rumbia if tahap == 0 else ijuk
+        t = 0.66 + 0.06 * tahap          # tinggi cucuran
+        puncak = t + 0.3
+        for x in (x0, x1):
+            for y in (y0, y1):
+                m.batang((x, y, 0), (x, y, t + 0.02), 0.028, bambu if tahap == 0 else kayu)
+                for z in (0.16, 0.34, 0.52):     # ruas bambu / ikatan rotan
+                    m.kerucut(x, y, z, 0.037, 0.037, 0.016, (104, 84, 48), 7)
+                if tahap == 2:
+                    m.bola(x, y, t - 0.06, 0.05, 0.05, 0.035, (214, 170, 70), 8, 5)
+        # u menyusuri bubungan, v dari bubungan (0) ke cucuran (1).
+        sepanjang_x = belakang_y
+        p0, p1 = (x0 - 0.1, x1 + 0.1) if sepanjang_x else (y0 - 0.1, y1 + 0.1)
+        q0, q1 = (y0 - 0.1, y1 + 0.1) if sepanjang_x else (x0 - 0.1, x1 + 0.1)
+        tengah, setengah = (q0 + q1) / 2, (q1 - q0) / 2
+        def titik(u, v, sisi, angkat=0.0):
+            p, q = p0 + u * (p1 - p0), tengah + sisi * v * setengah
+            z = puncak + (t - puncak) * v + angkat
+            return (p, q, z) if sepanjang_x else (q, p, z)
+        for sisi in (-1, 1):
+            m.segiempat(titik(0, 0, sisi), titik(1, 0, sisi), titik(1, 1, sisi), titik(0, 1, sisi), warnai(atap, 0.72))
+            for lapis in range(5):
+                v0 = lapis / 5
+                for k in range(34):
+                    u = (k + acak.uniform(0.1, 0.9)) / 34
+                    panjang = acak.uniform(0.24, 0.3)
+                    w = warnai(atap, acak.uniform(0.82, 1.38))
+                    m.segitiga(titik(u - 0.018, v0, sisi, 0.012), titik(u + 0.018, v0, sisi, 0.012),
+                               titik(u + acak.uniform(-0.015, 0.015), min(v0 + panjang, 1.07), sisi, 0.022), w)
+        m.batang(titik(0, 0, 1, 0.025), titik(1, 0, 1, 0.025), 0.035, warnai(atap, 0.6))
+        for u in (0.12, 0.5, 0.88):      # pengikat bubungan
+            m.batang(titik(u, 0.13, -1, 0.04), titik(u, 0.13, 1, 0.04), 0.009, bambu)
+    for x0, y0, x1, y1 in ((-1.2, -1.2, 0.05, -0.7), (-1.22, -0.45, -0.7, 0.9)) + (((0.4, -1.2, 1.2, -0.7),) if tahap else ()):
+        for k in range(3):      # teduhan di bawah atap, makin pekat ke tengah
+            d = k * 0.07
+            alas(x0 + d, y0 + d, x1 - d, y1 - d, warnai((166, 130, 86) if tahap < 2 else (160, 90, 60), 0.9 - k * 0.09), 0.007 + k * 0.001)
+    teratak(-1.2, -1.28, 0.05, -0.86, True)
+    teratak(-1.28, -0.45, -0.86, 0.9, False)
+    if tahap:
+        teratak(0.4, -1.28, 1.2, -0.86, True)
+    def lapak(x0, y0, x1, y1):
+        if tahap == 0:          # tikar pandan di tanah
+            alas(x0, y0, x1, y1, (198, 170, 108), 0.012)
+            nx, ny = round((x1 - x0) / 0.06), round((y1 - y0) / 0.06)
+            for i in range(nx):
+                for j in range(ny):      # anyaman pandan
+                    a, c = x0 + i * (x1 - x0) / nx, y0 + j * (y1 - y0) / ny
+                    w = (214, 188, 122) if (i + j) % 2 else (164, 130, 74)
+                    alas(a + 0.004, c + 0.004, a + (x1 - x0) / nx - 0.004, c + (y1 - y0) / ny - 0.004,
+                         warnai(w, acak.uniform(0.9, 1.08)), 0.014)
+            return 0.0
+        for x in (x0 + 0.04, x1 - 0.04):
+            for y in (y0 + 0.04, y1 - 0.04):
+                m.batang((x, y, 0), (x, y, 0.14), 0.022, kayu)
+        m.kotak(x0, y0, 0.13, x1, y1, 0.165, (148, 106, 66))
+        memanjang = x1 - x0 > y1 - y0
+        lintang = y1 - y0 if memanjang else x1 - x0
+        for i in range(round(lintang / 0.09)):       # bilah papan dan seratnya
+            d = i * lintang / round(lintang / 0.09)
+            w = warnai((158, 114, 70), acak.uniform(0.85, 1.14))
+            if memanjang:
+                alas(x0, y0 + d + 0.008, x1, y0 + d + lintang / round(lintang / 0.09), w, 0.167)
+            else:
+                alas(x0 + d + 0.008, y0, x0 + d + lintang / round(lintang / 0.09), y1, w, 0.167)
+            for _ in range(5):
+                if memanjang:
+                    u, v = acak.uniform(x0, x1 - 0.16), y0 + d + acak.uniform(0.02, 0.07)
+                    alas(u, v, u + 0.14, v + 0.008, (112, 76, 46), 0.169)
+                else:
+                    u, v = x0 + d + acak.uniform(0.02, 0.07), acak.uniform(y0, y1 - 0.16)
+                    alas(u, v, u + 0.008, v + 0.14, (112, 76, 46), 0.169)
+        if tahap == 2:
+            m.kotak(x0, y1 - 0.012, 0.09, x1, y1 + 0.008, 0.165, (168, 52, 42) if kerajaan == 'sriwijaya' else (44, 120, 96))
+        return 0.155
+    def taruh(z, fungsi, x, y, *arg):
+        sub = Model()
+        fungsi(sub, 0, 0, *arg)
+        _tempel(m, sub, x, y, z)
+    padi, lada, damar, cabai, pisang, ikan = (222, 188, 96), (58, 46, 38), (206, 130, 46), (176, 52, 38), (214, 188, 62), (150, 166, 176)
+    # Lapak belakang kanan: beras dan rempah.
+    z = lapak(-1.12, -1.12, -0.08, -0.72)
+    for x, isi in ((-0.92, padi), (-0.6, lada), (-0.28, damar if tahap else cabai)):
+        taruh(z, _karung if tahap else _keranjang, x, -0.9, isi)
+    # Lapak belakang kiri: tembikar, dan keramik Cina di Kemaharajaan.
+    z = lapak(-1.12, -0.32, -0.72, 0.82)
+    for i, y in enumerate((-0.12, 0.22, 0.56)):
+        warna = ((132, 168, 146), (206, 214, 208), (132, 168, 146))[i] if tahap == 2 else (168, 92, 58)
+        taruh(z, _guci, -0.92, y, warna, 1.0 - 0.12 * (i % 2))
+    if tahap:                   # lapak kain
+        z = lapak(0.4, -1.12, 1.18, -0.72)
+        for i, w in enumerate(((168, 52, 42), (44, 120, 96), (236, 188, 70), (70, 66, 130))):
+            m.kotak(0.47 + i * 0.17, -1.04, z, 0.6 + i * 0.17, -0.8, z + 0.07 + 0.02 * (i % 2), w)
+    else:
+        taruh(0, _guci, 0.55, -0.95, (168, 92, 58), 1.3)
+        taruh(0, _guci, 0.85, -0.85, (150, 80, 52), 1.0)
+    # Hamparan depan: buah, sayur, dan ikan.
+    z = lapak(-0.3, 0.55, 0.55, 1.15)
+    for x, y, isi in ((-0.12, 0.72, pisang), (0.18, 0.98, cabai), (0.38, 0.72, (96, 140, 60))):
+        taruh(z, _keranjang, x, y, isi)
+    z = lapak(0.65, -0.3, 1.2, 0.45)
+    for i in range(6):
+        x, y = 0.78 + 0.13 * (i % 3), -0.12 + 0.3 * (i // 3)
+        m.bola(x, y, z + 0.035, 0.045, 0.11, 0.028, warnai(ikan, 1.1 if i % 2 else 0.9), 8, 5)
+        m.segitiga((x, y - 0.1, z + 0.035), (x - 0.04, y - 0.17, z + 0.035), (x + 0.04, y - 0.17, z + 0.035), ikan)
+    taruh(0, _keranjang, 1.05, 0.72, padi, 0.13)
+    if tahap:
+        _timbangan(m, 0.12, -0.2)
+        taruh(0, _karung, -0.22, -0.3, lada)
+    if tahap == 2:
+        taruh(0, _guci, -1.1, 1.15, (132, 168, 146), 1.4)
+        taruh(0, _guci, 1.15, -0.55, (206, 214, 208), 1.2)
+    # Pedagang duduk di belakang lapak dan pembeli yang datang.
+    for x, y, aksi, sudut in ((-0.5, -0.55, 'duduk', math.pi / 2), (-0.55, 0.2, 'duduk', math.pi),
+                              (0.08, 0.35, 'duduk', math.pi / 2)):
+        warna = (((150, 104, 52), (58, 80, 96)), ((86, 110, 70), (132, 74, 60)), ((120, 66, 112), (96, 84, 60)))[int(sudut > 2) + 2 * int(x > 0)]
+        _tempel(m, _ragam(perempuan(0, kerajaan, aksi, 1).skala(0.95, 0.95), *warna), x, y, 0, sudut)
+    # Pikulan, kelapa, pisang setandan, dan kayu bakar.
+    for i in range(9):
+        x, y = -0.95 + 0.1 * (i % 3) + 0.05 * (i // 3), 1.02 + 0.09 * (i // 3)
+        m.bola(x, y, 0.055 + 0.06 * (i // 6), 0.058, 0.058, 0.062, warnai((112, 92, 44), acak.uniform(0.85, 1.25)), 8, 6)
+    for i in range(16):
+        a = i * 2.4
+        m.batang((0.95 + 0.05 * math.cos(a), 1.12 + 0.05 * math.sin(a), 0.1), (0.95 + 0.13 * math.cos(a), 1.12 + 0.13 * math.sin(a), 0.03),
+                 0.018, (208, 184, 56) if i % 3 else (150, 164, 60), 5)
+    for i in range(10):
+        y, z = -0.05 + 0.04 * (i % 4), 0.025 + 0.035 * (i // 4)
+        m.batang((1.14, y + 0.62, z), (1.38, y + 0.56, z), 0.019, warnai((118, 84, 52), acak.uniform(0.8, 1.2)), 6)
+    return m
+
+def _pangkas(nama):
+    """Buang tepi kosong dan sesuaikan jangkarnya."""
+    n, ax, ay, _, _ = jangkar[-1].split()
+    g = Image.open(f'{KELUAR}/{nama}.png').convert('RGBA')
+    x0, y0, x1, y1 = g.getchannel('A').getbbox() or (0, 0, 2, 2)
+    jangkar.pop()
+    daftar_gambar(nama, g.crop((x0, y0, x1, y1)), int(ax) - x0, int(ay) - y0)
+
+def hias_pasar():
+    for kerajaan in PAKAIAN:
+        for tahap in range(3):
+            utuh = pasar(tahap, kerajaan)
+            lantai, bagian = pecah_pasar(utuh)
+            simpan(f'pasar_{kerajaan}_{tahap}', utuh, 384, 300, 192, 180, bayang=0.35, derau=9)
+            simpan(f'pasar_lantai_{kerajaan}_{tahap}', lantai, 384, 210, 192, 105, garis=False, derau=10)
+            for k, m in enumerate(bagian):
+                nama = f'pasar_{k}_{kerajaan}_{tahap}'
+                if not m.tri:       # Wanua belum punya lapak kain
+                    m.segitiga((0, 0, 0), (0.001, 0, 0), (0, 0.001, 0), (0, 0, 0))
+                simpan(nama, m, 220, 210, 110, 150, bayang=0.3, derau=9)
+                _pangkas(nama)
+
 def candi_melayu():
     """Candi bata berteras lebar dengan bilik beratap ijuk, terinspirasi Muaro Jambi (atapnya rekaan)."""
     m = Model()
@@ -2264,6 +2546,7 @@ def main():
     # Peronda berobor, perempuan, dan anak-anak.
     simpan('obor_batu', obor_batu(), 48, 64, 24, 52, bayang=0.14, derau=6)
     simpan('sumur', sumur(), 96, 112, 48, 80, bayang=0.5, derau=6)
+    simpan('sumur_kotor', sumur_kotor(), 96, 112, 48, 80, bayang=0.5, derau=9)
     for kerajaan in PAKAIAN:
         for tahap in range(3):
             simpan(f'tugu_{kerajaan}_{tahap}', tugu_alun(kerajaan, tahap), 192, 176, 96, 128, bayang=0.9, derau=6)
@@ -2286,12 +2569,14 @@ def main():
                 pose(f'ronda_{kerajaan}_{fase}', kerajaan, arah, fase=fase, obor=True)
                 kecil(f'perempuan_{kerajaan}_{fase}', arah, perempuan(fase, kerajaan))
                 kecil(f'anak_{kerajaan}_{fase}', arah, anak(fase, kerajaan))
+                kecil(f'putri_{kerajaan}_{fase}', arah, anak(fase, kerajaan, putri=True))
                 kecil(f'air_{kerajaan}_{fase}', arah, perempuan(fase, kerajaan, 'air'))
             for t in range(4):
                 kecil(f'cuci_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'cuci', t))
                 kecil(f'sapu_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'sapu', t))
                 kecil(f'timba_{kerajaan}_{t}', arah, perempuan(0, kerajaan, 'timba', t))
                 kecil(f'main_{kerajaan}_{t}', arah, anak(0, kerajaan, main=t))
+                kecil(f'lompat_{kerajaan}_{t}', arah, anak(0, kerajaan, main=t, putri=True))
     # Pertempuran, untuk kedua kerajaan.
     def adegan(nama, arah, m):
         m.putar(arah * math.pi / 4)
@@ -2365,6 +2650,7 @@ def main():
     simpan('rumah_melayu_0', rumah_melayu((72, 58, 46)), 320, 290, 152, 215, bayang=1.7)
     simpan('rumah_melayu_1', rumah_melayu((118, 92, 56)), 320, 290, 152, 215, bayang=1.7)
     simpan('lumbung', lumbung(), 320, 290, 152, 210, bayang=1.7)
+    hias_pasar()
     simpan('barak', barak(), 360, 320, 170, 225, bayang=2.0)
     simpan('lumbung_melayu', lumbung('melayu'), 320, 290, 152, 210, bayang=1.7)
     simpan('barak_melayu', barak('melayu'), 360, 320, 170, 225, bayang=2.0)

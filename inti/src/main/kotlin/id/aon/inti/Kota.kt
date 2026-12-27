@@ -14,7 +14,16 @@ enum class Jiwa { PEREMPUAN, ANAK }
 enum class Kegiatan { DIAM, MENCUCI, MENYAPU, BERMAIN, MENIMBA, NGOBROL }
 
 /** Sumur kayu beratap di petak (x, y): tempat mencuci dan mengambil air. */
-class Sumur internal constructor(val x: Int, val y: Int, val pihak: Int)
+class Sumur internal constructor(val x: Int, val y: Int, val pihak: Int) {
+    /** Detik sejak terakhir dibersihkan. */
+    internal var lamaKotor = 0f
+    /** Berlumut dan penuh daun: perlu dibersihkan tukang. */
+    val kotor get() = lamaKotor >= DETIK_KOTOR
+
+    companion object {
+        const val DETIK_KOTOR = 240f
+    }
+}
 
 /** Perempuan atau anak-anak di sekitar rumah. Tidak ikut disimpan; dibuat ulang saat dimuat. */
 class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, var y: Float) {
@@ -80,6 +89,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         jalanLama.forEach(::aspal)
         periksa(pihak)
         sumur.addAll(sumurLama)
+        catatSumur()
         tata(pihak)
     }
 
@@ -181,6 +191,14 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         }
         i.rehat -= detik
         if (i.rehat > 0f) return
+        // Sesekali berbelanja atau bermain di pasar.
+        if (i.kegiatan != Kegiatan.MENIMBA && acak.nextFloat() < 0.3f) {
+            val titik = titikPasar(s)
+            if (titik != null && pergi(i, petakDi(titik.first, titik.second))) {
+                i.jalur.add(titik)
+                return
+            }
+        }
         if (i.kegiatan != Kegiatan.MENIMBA && acak.nextFloat() < PELUANG_NGOBROL && datangiTeman(i)) return
         if (i.jenis == Jiwa.PEREMPUAN) {
             // Selesai menimba: kendi dibawa pulang.
@@ -214,6 +232,15 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
             }
         }
         i.rehat = 2f
+    }
+
+    /** Tempat berdiri di lorong salah satu pasar milik [s], atau null bila belum ada pasar. */
+    fun titikPasar(s: Pihak): Pair<Float, Float>? {
+        val pasar = s.gedung.filter { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh }
+        if (pasar.isEmpty()) return null
+        val b = pasar[acak.nextInt(pasar.size)]
+        val (dx, dy) = LORONG_PASAR[acak.nextInt(LORONG_PASAR.size)]
+        return b.x + 0.5f + dx + (acak.nextFloat() - 0.5f) * 0.25f to b.y + 0.5f + dy + (acak.nextFloat() - 0.5f) * 0.25f
     }
 
     private fun bisaDiajak(o: Insan) = !o.tidur && o.jalur.isEmpty() && !o.membawaAir &&
@@ -488,6 +515,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     private fun tata(pihak: List<Pihak>) {
         jalanDitata = jalan.size
         for (s in pihak) tataSumur(s)
+        catatSumur()
         val baru = ArrayList<Obor>()
         fun coba(x: Float, y: Float, pemilik: Int, jarak: Float): Boolean {
             if (peta.diAlun(floor(x).toInt(), floor(y).toInt()) || !lowong(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false
@@ -534,6 +562,14 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         peta.medan(x, y) == Medan.DATARAN && peta.bisaDilalui(x, y) && peta.sumberDi(x, y) == null && !peta.diAlun(x, y) &&
             y * peta.lebar + x !in jalan && (-1..1).all { dy -> (-1..1).all { dx -> !peta.adaBangunan(x + dx, y + dy) } }
 
+    private fun catatSumur() {
+        val baru = sumur.mapTo(HashSet()) { it.y * peta.lebar + it.x }
+        if (baru == peta.petakSumur) return
+        peta.petakSumur.clear()
+        peta.petakSumur.addAll(baru)
+        pencari.hitungDaratan()
+    }
+
     /** Sumur yang tertimpa bangunan atau jalan hilang. */
     private fun tataSumur(s: Pihak) {
         sumur.removeAll { it.pihak == s.nomor && !tempatSumur(it.x, it.y) }
@@ -543,6 +579,7 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     fun bangunSumur(u: Sumur) {
         if (!tempatSumur(u.x, u.y)) return
         sumur.add(u)
+        catatSumur()
         jalanDitata = -1
     }
 
@@ -597,6 +634,8 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         private const val BATAS_RUTE = 150f
         private const val HARGA_BERSAMA = 0.35f
         const val MAKS_SUMUR = 3
+        /** Celah di antara lapak, dihitung dari tengah pasar. */
+        private val LORONG_PASAR = listOf(-0.45f to 0.05f, 0.2f to 0.3f, 0.45f to -0.35f, -0.2f to -0.45f, 0.75f to 0.75f, 0.35f to -0.05f)
         /** Sejauh ini perempuan pergi mengambil air. */
         const val JARI_AIR = 10
         private const val BATAS_AMBIL_AIR = 30f

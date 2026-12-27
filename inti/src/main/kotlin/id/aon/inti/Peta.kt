@@ -122,6 +122,9 @@ class Peta(
     fun medan(x: Int, y: Int): Medan =
         if (x in 0 until lebar && y in 0 until tinggi) petak[y * lebar + x] else Medan.LAUT
 
+    /** Petak bersumur: orang tidak boleh berjalan menembusnya. */
+    val petakSumur = HashSet<Int>()
+
     fun bisaDilalui(x: Int, y: Int): Boolean {
         if (x !in 0 until lebar || y !in 0 until tinggi) return false
         val m = medan(x, y)
