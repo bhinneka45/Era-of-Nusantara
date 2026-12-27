@@ -201,7 +201,8 @@ class TampilanWilayah(
     private val putaran = object : Choreographer.FrameCallback {
         override fun doFrame(nanos: Long) {
             if (!berputar) return
-            val maks = if (santai) 0.3f else 0.1f
+            // Main bersama harus mengejar waktu sesungguhnya, jadi bingkai yang lama tidak dipendekkan.
+            val maks = if (bersama != null) 1f else if (santai) 0.3f else 0.1f
             val dt = if (waktu == 0L) 0f else ((nanos - waktu) / 1e9f).coerceIn(0f, maks)
             waktu = nanos
             if (bersama != null) {

@@ -161,6 +161,21 @@ class JaringanTest {
         assertEquals(jalankan(1f / 120), jalankan(1f / 24))
     }
 
+    /** HP lambat: menggambar satu bingkai butuh satu detik dan satu langkah 5 milidetik. */
+    @Test fun hpLambatTetapBisaMenyusul() {
+        var jam = 0L
+        val lambat = MainBersama(Catatan(), { jam }) { m, p, jadi ->
+            val asli = DuniaTiruan.buat(m, p)
+            jadi(object : Dunia by asli { override fun langkah() { jam += 5_000_000; asli.langkah() } })
+        }
+        lambat.terima(Pesan.Mulai(1, 9, emptyList(), 0, 100, 6, 50, 0))
+        var n = 0
+        fun datang(banyak: Int) = repeat(banyak) { lambat.terima(Pesan.Giliran(IsiGiliran(++n, emptyList(), emptyList()))) }
+        datang(300)
+        repeat(60) { datang(10); jam += 1_000_000_000; lambat.majukan(1f) }
+        assertTrue(n - lambat.n <= 25, "tertinggal ${n - lambat.n} giliran")
+    }
+
     @Test fun penontonMengejarDariPotret() {
         mulai(potret = 100, sesi = 2)
         assertEquals(null, main.dunia)

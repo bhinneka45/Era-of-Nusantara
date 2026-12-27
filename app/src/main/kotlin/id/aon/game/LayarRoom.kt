@@ -1,6 +1,7 @@
 package id.aon.game
 
 import android.app.Activity
+import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
@@ -10,6 +11,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -91,13 +94,17 @@ class LayarRoom(
     // ---- Nama ----
 
     private fun susunNama() {
-        judul("Bermain bersama", "Pemain lain melihat nama ini di room.")
+        judul("Main bersama", "Pemain lain melihat nama ini di room.")
         val badan = kolom()
         isi.addView(badan, bagi())
-        val isian = isian("Nama kamu", "", Bersama.PANJANG_NAMA)
+        val isian = isian("Nama kamu", "", Bersama.PANJANG_NAMA) { pakaiNama(it) }
         badan.addView(isian, MATCH_PARENT, WRAP_CONTENT)
         tombol(kaki, "Lanjut", utama = true) { pakaiNama(isian) }
         tombol(kaki, "Kembali") { kembali() }
+    }
+
+    private fun tutupPapanKetik(isian: EditText) {
+        (layar.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(isian.windowToken, 0)
     }
 
     private fun pakaiNama(isian: EditText): Boolean {
@@ -111,7 +118,7 @@ class LayarRoom(
 
     private fun ubahNama() {
         val panel = Panel(layar, "Ubah nama")
-        val isian = isian("Nama kamu", bersama.nama, Bersama.PANJANG_NAMA)
+        val isian = isian("Nama kamu", bersama.nama, Bersama.PANJANG_NAMA) { if (pakaiNama(it)) panel.tutup() }
         panel.isi.addView(isian)
         panel.tombol("Simpan", utama = true) { if (pakaiNama(isian)) panel.tutup() }
         panel.tombol("Batal") { panel.tutup() }
@@ -121,7 +128,7 @@ class LayarRoom(
     // ---- Daftar room ----
 
     private fun susunDaftar() {
-        judul("Bermain bersama", "Pilih room yang tersedia, atau buat room sendiri.")
+        judul("Main bersama", "Pilih room yang tersedia, atau buat room sendiri.")
         val badan = kolom()
         isi.addView(badan, bagi())
         baris(badan, "Nama kamu: ${bersama.nama}", "", "Ubah") { ubahNama() }
@@ -163,7 +170,7 @@ class LayarRoom(
 
     private fun buatRoom() {
         val panel = Panel(layar, "Buat room")
-        val isian = isian("Nama room", "Room ${bersama.nama}", 24)
+        val isian = isian("Nama room", "Room ${bersama.nama}", 24) { }
         panel.isi.addView(isian)
         panel.isi.addView(panel.teks("Kerajaan dan bot diatur sesudah room dibuat.", 12f, Gaya.REDUP))
         panel.tombol("Buat", utama = true) {
@@ -360,13 +367,20 @@ class LayarRoom(
         wadah.addView(buatTombol(tulisan, utama, nyala, aksi), ukuran)
     }
 
-    private fun isian(petunjuk: String, awal: String, maks: Int) = EditText(layar).apply {
+    /** [selesai] dipanggil saat tombol selesai di papan ketik ditekan, sebab papan ketik menutupi tombol di bawah. */
+    private fun isian(petunjuk: String, awal: String, maks: Int, selesai: (EditText) -> Unit) = EditText(layar).apply {
         hint = petunjuk
         setText(awal)
         setSelection(text.length)
         filters = arrayOf(InputFilter.LengthFilter(maks))
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         setSingleLine()
+        imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        setOnEditorActionListener { _, _, _ ->
+            tutupPapanKetik(this)
+            selesai(this)
+            true
+        }
         setTextColor(Gaya.TEKS)
         setHintTextColor(Gaya.REDUP)
         backgroundTintList = android.content.res.ColorStateList.valueOf(Gaya.EMAS)

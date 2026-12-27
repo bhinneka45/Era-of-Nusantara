@@ -123,12 +123,14 @@ class MainBersama(
         val m = mulai ?: return 0
         val d = dunia?.takeIf { siap } ?: return 0
         val awal = jam()
+        // Di HP yang lambat menggambar, jatah tetap per bingkai terlalu kecil untuk menyusul; jatahnya ikut lamanya bingkai.
+        val anggaran = maxOf(ANGGARAN, (minOf(detik, BINGKAI_MAKS) * 0.5e9f).toLong())
         val tersedia = diterima - n - langkahKe.toFloat() / m.langkah
         var banyak = 0
         if (tersedia > KEJAR) {
             // Tertinggal jauh: secepat yang sanggup, asal layar masih sempat digambar.
             if (!mengejar) { mengejar = true; awalKejar = n }
-            while (diterima - n > KEJAR_USAI && jam() - awal < ANGGARAN) { selangkah(m, d); sesudah(); banyak++ }
+            while (diterima - n > KEJAR_USAI && jam() - awal < anggaran) { selangkah(m, d); sesudah(); banyak++ }
             sisa = 0f
         } else {
             mengejar = false
@@ -147,7 +149,7 @@ class MainBersama(
                 selangkah(m, d)
                 sesudah()
                 banyak++
-                if (jam() - awal > ANGGARAN) { sisa = minOf(sisa, DETIK_LANGKAH * 3); break }
+                if (jam() - awal > anggaran) { sisa = minOf(sisa, DETIK_LANGKAH * 3); break }
             }
             lancar += detik
             if (lancar > 20f) { lancar = 0f; cadangan = maxOf(CADANGAN_AWAL, cadangan - 0.5f) }
@@ -190,6 +192,8 @@ class MainBersama(
         private const val KEJAR_USAI = 2
         /** Waktu paling lama untuk menghitung di dalam satu bingkai layar. */
         private const val ANGGARAN = 25_000_000L
+        /** Bingkai yang lebih lama dari ini (detik) dianggap jeda, bukan HP lambat. */
+        private const val BINGKAI_MAKS = 1f
         private const val SELANG_MAJU = 250_000_000L
     }
 }
