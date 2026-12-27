@@ -32,6 +32,8 @@ class MainActivity : Activity() {
     private var layarRoom: LayarRoom? = null
     /** Permainan bersama yang sedang berjalan; tidak pernah menyentuh simpanan permainan sendiri. */
     private var wilayahBersama: TampilanWilayah? = null
+    /** Jendela obrolan yang sedang terbuka, di room maupun di permainan. */
+    private var panelObrolan: PanelObrolan? = null
 
     // Simpan berkala, berjaga bila aplikasi mati mendadak.
     private val berkala = Handler(Looper.getMainLooper())
@@ -103,6 +105,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         suara.lepas()
+        panelObrolan?.tutup()
         bersama?.putuskan()
         super.onDestroy()
     }
@@ -192,13 +195,25 @@ class MainActivity : Activity() {
 
             override fun dimulai() = bukaBersama(b)
             override fun tamat(pemenang: Int) = Unit
+            override fun obrolan() {
+                panelObrolan?.segarkan()
+                if (tampak == Tampak.ROOM) layarRoom?.obrolanBerubah() else wilayahBersama?.invalidate()
+            }
         }
         bersama = b
         val awal = Persiapan.dari(getSharedPreferences("persiapan", MODE_PRIVATE).getString("terakhir", null))
-        val lawan = awal.terjangkau.firstOrNull() ?: Persiapan.sepulau(awal.saya).firstOrNull() ?: DaftarKerajaan.semua.first { it.kode != awal.saya }.kode
-        layarRoom = LayarRoom(this, b, listOf(awal.saya, lawan), versi) { tutupBersama() }
+        layarRoom = LayarRoom(this, b, awal.saya, versi, obrolan = { bukaObrolan() }) { tutupBersama() }
         bukaRoom()
         b.sambungkan()
+    }
+
+    private fun bukaObrolan() {
+        val b = bersama ?: return
+        if (panelObrolan != null) return
+        panelObrolan = PanelObrolan(this, b) {
+            panelObrolan = null
+            if (tampak == Tampak.ROOM) layarRoom?.obrolanBerubah() else wilayahBersama?.invalidate()
+        }.also { it.tampilkan() }
     }
 
     private fun bukaRoom() {
@@ -212,6 +227,7 @@ class MainActivity : Activity() {
     }
 
     private fun tutupBersama() {
+        panelObrolan?.tutup()
         bersama?.putuskan()
         bersama = null
         layarRoom = null
@@ -223,12 +239,14 @@ class MainActivity : Activity() {
         val dunia = b.main.dunia as? DuniaPermainan ?: return
         val lama = wilayahBersama?.takeIf { tampak == Tampak.BERSAMA && it.permainan.hasil == null }
         lama?.let { dunia.teruskanPilihan(it.permainan) }
+        // Permainan yang baru dimulai langsung tampak.
+        if (lama == null) panelObrolan?.tutup()
         // Permainan sendiri tidak ikut memakan memori; nanti dimuat lagi dari simpanannya.
         simpanGame()
         wilayah = null
         val layar = TampilanWilayah(
             this, gambar, suara, dunia.permainan,
-            menu = { menuBersama() }, keluar = { selesaiBersama() }, mainLagi = {}, bersama = b,
+            menu = { menuBersama() }, keluar = { selesaiBersama() }, mainLagi = {}, bersama = b, obrolan = { bukaObrolan() },
         )
         lama?.let(layar::teruskan)
         wilayahBersama = layar
@@ -242,6 +260,7 @@ class MainActivity : Activity() {
         val panel = Panel(this, "Permainan tetap berjalan")
         fun pilihan(judul: String, utama: Boolean = false, aksi: () -> Unit) = panel.tombol(judul, utama) { panel.tutup(); aksi() }
         pilihan("Kembali bermain", utama = true) {}
+        pilihan("Obrolan") { bukaObrolan() }
         pilihan("Cara bermain") { bukaPanduan { menuBersama() } }
         pilihan("Pengaturan") {
             Pengaturan(this, suara, diAwal = false, { null }, ditutup = { menuBersama() }, bolehCheat = false).tampilkan()

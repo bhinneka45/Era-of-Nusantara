@@ -30,6 +30,7 @@ internal class Keadaan(private val p: Permainan) {
         for (s in p.pihak) for (w in s.unit) {
             catat(w.incaran); catat(w.incaranGedung); catat(w.incaranAsal); catat(w.proyek); catat(w.depot); catat(w.ladang)
             catat(w.pajakDari); catat(w.urusPintu); catat(w.masukKe); catat(w.didalam)
+            catat(w.naikKe)
         }
         for (a in p.terbang) { catat(a.penyerang); catat(a.sasaran); catat(a.gedung); catat(a.menara) }
 
@@ -46,7 +47,7 @@ internal class Keadaan(private val p: Permainan) {
             k.bulat(s.unit.size)
             for (w in s.unit) unit(k, w, layar)
             k.daftar(s.pajakHariIni.map { it.id })
-            s.komputer?.let { c -> k.pecahan(c.jeda); k.pecahan(c.saatKentongan); k.bulat(c.besarGelombang); k.bulat(c.incaran) }
+            s.komputer?.let { c -> k.pecahan(c.jeda); k.pecahan(c.saatKentongan); k.bulat(c.besarGelombang); k.bulat(c.incaran); k.bulat(c.armada.tahap.ordinal); k.pecahan(c.armada.sejak); k.bulat(c.armada.tujuan) }
         }
         k.bulat(gedungLain.size)
         for (b in gedungLain.values) gedung(k, b, layar)
@@ -123,6 +124,7 @@ internal class Keadaan(private val p: Permainan) {
         k.bulat(w.arah); k.pecahan(w.tempuh); k.jalur(w.jalur)
         k.bulat(w.tugas?.ordinal ?: -1); k.bulat(w.muatan); k.bulat(w.jenisMuatan?.ordinal ?: -1); k.benar(w.bekerja)
         k.pecahan(w.lamaKerja); k.pecahan(w.lamaTaruh); k.bulat(w.sasaran); k.benar(w.mengantar)
+        if (w.jenis.laut) { k.bulat(w.mendarat); k.bulat(w.titikDarat); k.pecahan(w.lamaTurun) }
     }
 
     private fun unit(k: Pembaca): Warga {
@@ -146,12 +148,14 @@ internal class Keadaan(private val p: Permainan) {
         w.arah = k.bulat(); w.tempuh = k.pecahan(); k.jalur(w.jalur)
         w.tugas = Sumber.values().getOrNull(k.bulat()); w.muatan = k.bulat(); w.jenisMuatan = Sumber.values().getOrNull(k.bulat()); w.bekerja = k.benar()
         w.lamaKerja = k.pecahan(); w.lamaTaruh = k.pecahan(); w.sasaran = k.bulat(); w.mengantar = k.benar()
+        if (jenis.laut) { w.mendarat = k.bulat(); w.titikDarat = k.bulat(); w.lamaTurun = k.pecahan() }
         return w
     }
 
     /** Yang ditunjuk [w], ditulis sesudah semua orang dan bangunan dikenal. */
     private fun rujukan(k: Penulis, w: Warga) {
-        k.bulat(w.incaran?.id ?: 0)
+        k.bulat(w.incaran?.id ?: 0); k.bulat(w.naikKe?.id ?: 0)
+        if (w.jenis.muat > 0) k.daftar(w.dalamKapal.map { it.id })
         for (b in arrayOf(w.incaranGedung, w.incaranAsal, w.proyek, w.depot, w.ladang, w.pajakDari, w.urusPintu, w.masukKe, w.didalam)) k.bulat(b?.id ?: 0)
     }
 
@@ -188,13 +192,18 @@ internal class Keadaan(private val p: Permainan) {
             repeat(k.bulat()) { s.unit.add(bacaUnit()) }
             s.pajakHariIni.clear()
             k.daftar().mapNotNullTo(s.pajakHariIni) { gedung[it] }
-            s.komputer?.let { c -> c.jeda = k.pecahan(); c.saatKentongan = k.pecahan(); c.besarGelombang = k.bulat(); c.incaran = k.bulat() }
+            s.komputer?.let { c ->
+                c.jeda = k.pecahan(); c.saatKentongan = k.pecahan(); c.besarGelombang = k.bulat(); c.incaran = k.bulat()
+                if (versi >= KAPAL) { c.armada.tahap = Armada.Tahap.values()[k.bulat()]; c.armada.sejak = k.pecahan(); c.armada.tujuan = k.bulat() }
+            }
         }
         repeat(k.bulat()) { bacaGedung() }
         repeat(k.bulat()) { bacaUnit() }
         for ((b, isi) in dalam) isi.mapNotNullTo(b.orangDalam) { unit[it] }
         for (s in p.pihak) for (w in s.unit) {
             w.incaran = unit[k.bulat()]
+            if (versi >= KAPAL) w.naikKe = unit[k.bulat()]
+            if (w.jenis.muat > 0) for (n in k.daftar()) unit[n]?.let { w.dalamKapal.add(it); it.diKapal = w }
             w.incaranGedung = gedung[k.bulat()]; w.incaranAsal = gedung[k.bulat()]; w.proyek = gedung[k.bulat()]; w.depot = gedung[k.bulat()]
             w.ladang = gedung[k.bulat()]; w.pajakDari = gedung[k.bulat()]; w.urusPintu = gedung[k.bulat()]; w.masukKe = gedung[k.bulat()]; w.didalam = gedung[k.bulat()]
         }
@@ -208,8 +217,10 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 9
+        const val VERSI = 10
         private const val VERSI_TERTUA = 8
+        /** Sejak versi ini ada kapal. */
+        private const val KAPAL = 10
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

@@ -22,10 +22,12 @@ Server Altare pemilik (`azmunaasgameserver.go.tryaltare.ai:38886`) sudah menjala
 4. Di jawaban `/health` tambahkan `nusantara: nusantara.kesehatan()`.
 5. Nyalakan ulang server. Room game lain yang sedang berjalan ikut terputus, jadi pilih saat sepi.
 
-Sudah terpasang bila `/health` memuat `"nusantara":{"versi":1,"kursi":32,...}`.
+Sudah terpasang bila `/health` memuat `"nusantara":{"versi":2,"kursi":32,...}`. `versi` = protokol: 2 menambah slot pemain dan obrolan. Game lama yang memakai protokol 1 (build 234) tetap dilayani, dengan roomnya sendiri.
 
 ## Cara kerja singkat
 
+- Pemilik room mengatur tiap kerajaan: boleh dipilih pemain, dimainkan bot, atau tidak ikut. Slot pemain dihitung terpisah, dan yang masuk memilih kerajaannya sendiri.
+- Obrolan diteruskan langsung, di luar giliran, jadi tidak memengaruhi permainan. Server mengingat 60 ucapan terakhir selama roomnya ada, lalu membuangnya.
 - Tiap 100 ms server menutup satu giliran: semua perintah yang masuk diberi nomor giliran yang sama dan dikirim ke semua orang. Tiap HP menjalankan giliran itu dalam 6 langkah tetap (60 langkah per detik).
 - Pemain yang tertinggal lebih dari 4 detik ditunggu; sesudah 20 detik ia dianggap terputus.
 - Pemain yang terputus 30 detik digantikan bot, dan mendapat kerajaannya lagi begitu kembali.

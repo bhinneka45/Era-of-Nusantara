@@ -85,6 +85,20 @@ class JaringanTest {
         assertEquals(null, Pesan.baca("""{"t":"pesan_baru"}"""))
     }
 
+    @Test fun alasanBelumBisaMulai() {
+        fun orang(id: Int, siap: Boolean = false, penonton: Boolean = false, hadir: Boolean = true) = Orang(id, "O$id", penonton, siap, hadir)
+        fun alasan(kursi: List<Kursi>, vararg o: Orang, saya: Int = 1) = IsiRuang("AB2C", "Uji", false, 1, 1, saya, kursi, o.toList(), 4).alasanTidakBisaMulai()
+        val dua = listOf(Kursi("sriwijaya", orang = 1), Kursi("melayu", orang = 2))
+        assertEquals("Menunggu pemilik room memulai", alasan(dua, orang(1), orang(2), saya = 2))
+        assertEquals("Pilih kerajaanmu dulu", alasan(listOf(Kursi("sriwijaya"), Kursi("bali", bot = true)), orang(1)))
+        assertEquals("Belum ada pemain yang memilih kerajaan", alasan(listOf(Kursi("bali", bot = true)), orang(1, penonton = true)))
+        assertEquals("Tunggu pemain lain atau tambahkan bot", alasan(listOf(Kursi("sriwijaya", orang = 1), Kursi("melayu")), orang(1)))
+        // Pemain yang terputus tidak ikut dihitung sebagai lawan.
+        assertEquals("Tunggu pemain lain atau tambahkan bot", alasan(dua, orang(1), orang(2, siap = true, hadir = false)))
+        assertEquals("Menunggu siap: O2", alasan(dua, orang(1), orang(2)))
+        assertEquals(null, alasan(dua, orang(1), orang(2, siap = true)))
+    }
+
     @Test fun roomMengingatkanKerajaanYangSendirianDiPulaunya() {
         fun ruang(vararg k: Kursi) = IsiRuang("AB2C", "Uji", false, 1, 1, 1, k.toList(), emptyList()).peringatan()
         val sriwijaya = Kursi("sriwijaya", orang = 1)

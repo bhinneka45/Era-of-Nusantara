@@ -8,7 +8,7 @@ Rekaman mentah tidak disimpan di repositori. Ambil dulu ke satu folder:
   git clone --depth 1 https://github.com/karolpiczak/ESC-50 esc   (hanya klip berlisensi CC0)
 lalu, dari akar repositori (perlu numpy dan ffmpeg):
   python3 tools/buat_suara.py FOLDER
-Bunyi panah dan kentongan dibuat sendiri tanpa rekaman: python3 tools/buat_suara.py panah (atau kentongan)
+Bunyi panah, kentongan, dan laut dibuat sendiri tanpa rekaman: python3 tools/buat_suara.py panah (atau kentongan, laut)
 """
 import functools, glob, os, subprocess, sys
 import numpy as np
@@ -157,6 +157,57 @@ def kentongan():
         jeda = max(0.085, jeda * 0.87)
     simpan('kentongan_0', potong(campur(titir), mulai + 0.3), 0.8)
     simpan('kentongan_aman_0', potong(campur([(i * 0.34, ketuk(430 if i < 2 else 392, 1.0), 0.9) for i in range(3)]), 1.05), 0.75)
+
+
+def laut():
+    """Cetbang, jala yang ditebar, dan kapal karam: derau yang disaring dan nada rendah, tanpa rekaman."""
+    acak = np.random.default_rng(80)
+    def pita(detik, bawah, atas):
+        """Derau di antara dua frekuensi, bertepi halus."""
+        n = int(R * detik)
+        f = np.fft.rfftfreq(n, 1 / R)
+        bentuk = 1 / (1 + (bawah / np.maximum(f, 1)) ** 6) / (1 + (f / atas) ** 6)
+        s = np.fft.irfft(np.fft.rfft(acak.normal(0, 1, n)) * bentuk, n)
+        return s / np.abs(s).max()
+    def waktu(detik):
+        return np.arange(int(R * detik)) / R
+    def tetes(nada, detik=0.09):
+        """Gelembung pecah: nada pendek yang meluncur naik."""
+        t = waktu(detik)
+        return np.sin(2 * np.pi * nada * (t + 3.2 * t * t)) * np.exp(-t * 42) * np.clip(t / 0.004, 0, 1)
+    def cebur(detik, terang):
+        """Air tersibak: hempasan terang yang cepat reda di atas gemuruh air yang lebih lama."""
+        t = waktu(detik)
+        naik = np.clip(t / 0.03, 0, 1)
+        return pita(detik, 900, terang) * naik * np.exp(-t * 9) * 0.8 + pita(detik, 220, 1100) * naik * np.exp(-t * 4.5) * 0.7
+    def derak(nada):
+        """Kayu patah: beberapa letupan rapat berdengung kayu."""
+        s = []
+        for i in range(5):
+            t = waktu(0.12)
+            f = nada * acak.uniform(0.8, 1.3)
+            letup = np.sin(2 * np.pi * f * t) * np.exp(-t * 55) + pita(0.12, 500, 4200) * np.exp(-t * 90)
+            s.append((i * acak.uniform(0.02, 0.06), letup, acak.uniform(0.5, 1.0)))
+        return campur(s)
+
+    for i, nada in enumerate((74, 66, 82)):
+        t = waktu(1.5)
+        # Dentum: nada rendah yang meluncur turun, hentakan mesiu, lalu gema yang menggelinding di atas air.
+        dentum = np.sin(2 * np.pi * nada * (0.55 * t + 0.09 * (1 - np.exp(-t * 16)))) * np.exp(-t * 6.5)
+        letus = pita(1.5, 120, 4200) * np.exp(-t * 30)
+        gema = pita(1.5, 50, 420) * np.exp(-t * 3.4) * np.clip(t / 0.05, 0, 1)
+        # Pengeras suara HP lemah di nada rendah, jadi dentumnya dibantu nada tengah.
+        badan = pita(1.5, 190, 1500) * np.exp(-t * 11) + 0.5 * np.sin(2 * np.pi * nada * 2.9 * t) * np.exp(-t * 15)
+        s = np.tanh(1.7 * (dentum * 0.55 + letus * 1.0 + badan * 1.25 + gema * 0.4))
+        simpan(f'cetbang_{i}', potong(s, 1.4, 0.6), 0.9)
+    for i in range(3):
+        b = [(0, pita(0.25, 700, 5200) * np.sin(np.pi * waktu(0.25) / 0.25) ** 2, 0.22), (0.2, cebur(0.8, 5200), 0.8)]
+        b += [(0.3 + acak.uniform(0, 0.6), tetes(acak.uniform(500, 1300)), acak.uniform(0.08, 0.2)) for _ in range(9)]
+        simpan(f'jaring_{i}', potong(campur(b), 1.1, 0.4), 0.55)
+    for i in range(2):
+        b = [(0, derak(210 + 40 * i), 0.7), (0.32, derak(160), 0.8), (0.75, derak(250), 0.45), (0.35, cebur(1.8, 3600), 0.9), (1.0, cebur(1.5, 2400), 0.55)]
+        b += [(0.9 + acak.uniform(0, 1.5), tetes(acak.uniform(160, 520), 0.14), acak.uniform(0.15, 0.4)) for _ in range(22)]
+        simpan(f'karam_{i}', potong(campur(b), 2.7, 0.8), 0.85)
 
 
 # ---------- musik ----------
@@ -412,11 +463,12 @@ def tanda_melayu():
 
 if __name__ == '__main__':
     os.makedirs(KELUAR, exist_ok=True)
-    if SUMBER in ('panah', 'kentongan'):
+    if SUMBER in ('panah', 'kentongan', 'laut'):
         globals()[SUMBER]()
         raise SystemExit
     panah()
     kentongan()
+    laut()
     efek()
     tanda_sriwijaya()
     tanda_melayu()

@@ -8,13 +8,13 @@ import kotlin.math.sqrt
 
 /**
  * Rupa satu kerajaan. Bangunan pusat, rumah, istana, lumbung, dan baraknya punya gambar sendiri.
- * Orang, menara, benteng, bengkel, dan balai tabib memakai gambar [rumpun] ("sriwijaya" atau
+ * Orang, kapal, dermaga, menara, benteng, bengkel, dan balai tabib memakai gambar [rumpun] ("sriwijaya" atau
  * "melayu", juga menentukan musiknya) yang kainnya diganti menjadi [warna].
  */
 class RupaKerajaan private constructor(val kode: String, val rumpun: String, val warna: Int) {
     val pewarna = if (kode == rumpun) null else Pewarna(rumpun, warna)
 
-    /** Nama gambar bangunan [jenis] yang sudah jadi; [ragam] = pilihan rumah, zaman istana, atau menara berisi. */
+    /** Nama gambar bangunan [jenis] yang sudah jadi; [ragam] = pilihan rumah, zaman istana, menara berisi, atau sisi darat dermaga. */
     fun gedung(jenis: JenisBangunan, ragam: Int = 0): String {
         val nama = jenis.name.lowercase()
         return when (jenis) {
@@ -22,6 +22,7 @@ class RupaKerajaan private constructor(val kode: String, val rumpun: String, val
             JenisBangunan.RUMAH, JenisBangunan.ISTANA -> "${nama}_${kode}_$ragam"
             JenisBangunan.MENARA -> "menara_${rumpun}_$ragam"
             JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BENTENG -> "${nama}_$rumpun"
+            JenisBangunan.DERMAGA -> "dermaga_${rumpun}_$ragam"
             JenisBangunan.PAGAR -> "pagar_kayu"
             JenisBangunan.GERBANG_KAYU -> "gerbang_kayu_0_0"
             JenisBangunan.GERBANG_BATA -> "gerbang_${rumpun}_0_0"
@@ -36,12 +37,16 @@ class RupaKerajaan private constructor(val kode: String, val rumpun: String, val
     fun orang(jenis: JenisUnit) = when (jenis) {
         JenisUnit.WARGA -> "warga_${rumpun}_1_0"
         JenisUnit.PRAJURIT -> "prajurit${if (rumpun == "sriwijaya") "" else "_$rumpun"}_0_1"
+        // Kapal tampak dari samping; jung dengan layar terkembang.
+        JenisUnit.PERAHU, JenisUnit.LANCARAN -> "${jenis.name.lowercase()}_${rumpun}_0_7"
+        JenisUnit.JUNG, JenisUnit.JUNG_PERANG -> "${jenis.name.lowercase()}_${rumpun}_1_7"
         else -> "${jenis.name.lowercase()}_${rumpun}_0_1"
     }
 
     companion object {
         private val BERSAMA = setOf(
             JenisBangunan.MENARA, JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BENTENG, JenisBangunan.GERBANG_BATA,
+            JenisBangunan.DERMAGA,
         )
         private val semua = listOf(
             RupaKerajaan("pasai", "melayu", Color.rgb(84, 150, 58)),

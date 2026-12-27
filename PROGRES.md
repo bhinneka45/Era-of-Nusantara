@@ -2,18 +2,41 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: tahap 20, kapal angkut dan kapal perang (permintaan pemilik 2026-12-27 17:50)
+**Cabang:** `claude/project-thread-5zhizx`. Kawasan bangun dan stats unit darat dikerjakan di cabang lain; layar room dan chat di `claude/project-thread-x0rmj8`. Cabang ini menyentuh `inti/` (berkas baru `Perairan`, `Pelayaran`, `Armada`; sambungannya di `Permainan`, `Pasukan`, `Komputer`, `Keadaan`, `Peta`, `Nusantara`), perintah baru di `Perintah`/`Penyuruh`, tampilan permainan, dan skrip gambar.
+
+PR #9, sudah berisi PR #8 (kawasan bangun dan stats terhadap bangunan) supaya keduanya terbit dalam satu build. Cetbang jung perang memakai patokan yang sama: pengali 1 terhadap bangunan, sedikit di bawah gajah.
+
+Rancangan:
+- Semua laut lepas di peta tersambung. Kapal berlayar lurus dan menjauhi karang; danau tidak dihitung.
+- **Dermaga** (120 kayu) berdiri di air di tepi pantai kota: melatih kapal, tempat nelayan mengantar ikan, dan memperbaiki kapal di dekatnya.
+- **Perahu nelayan** mengambil ikan dari gerombolan ikan di laut. **Jung** mengangkut 12 orang (gajah dihitung dua) dan tidak bersenjata. **Lancaran** kapal perang cepat berisi pemanah (Kedatuan). **Jung perang** lamban, bercetbang, jarak jauh, merobohkan bangunan pesisir (Kemaharajaan). Lancaran unggul atas jung perang, jung perang unggul atas bangunan.
+- Naik: pilih orang, ketuk jung; keduanya bertemu di pantai terdekat. Mendarat: pilih jung, ketuk daratan. Kapal yang karam dekat pantai: penumpangnya berenang ke darat dengan separuh nyawa; di laut lepas ikut tenggelam.
+- Komputer membangun dermaga, menangkap ikan, mengirim gelombang lewat laut dengan kawalan, dan menjemput pasukannya.
+- [x] 20a `inti/`: laut dan jalur kapal, dermaga, ikan, naik dan turun, pertempuran laut, karam, simpanan, perintah baru, beserta ujinya
+- [x] 20b Komputer berlayar, mendarat di pulau lain, dan menjaga lautnya
+- [x] 20c Gambar kapal delapan arah, dermaga, dan ikan
+- [x] 20d `app/`: tombol, tampilan kapal dan penumpang, peta kecil, bunyi
+- [x] 20e Panduan, README, situs, catatan rilis; kalimat "kapal belum ada" dihapus
+- [ ] 20f Diperiksa lewat Robolectric portrait dan landscape, APK dirakit di PR
+- [ ] Dicoba di HP
+
+Yang perlu dilihat saat dicoba di HP: letak dermaga (mudah dipasang atau tidak), menaikkan dan menurunkan pasukan, keseimbangan lancaran dan jung perang, volume cetbang, dan kelancaran saat banyak kapal tampak.
+
+Sesudah ini berhenti dan minta konfirmasi sebelum tahap 21 (unit khas tiap kerajaan).
+
 ## Sedang dikerjakan: menu Main bersama dan chat (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-x0rmj8`. Kawasan bangun dan stats unit dikerjakan di cabang lain, begitu juga kapal dan unit baru; cabang ini hanya menyentuh `server/`, `inti/.../jaringan/`, layar room, layar sebelum bermain (bagian yang dipakai bersama dipisah ke berkas sendiri), dan tombol chat di permainan.
 
 Rancangan: tiap kerajaan di room punya satu dari tiga keadaan yang diatur pemilik room: boleh dipilih pemain, dimainkan bot (dengan tingkatnya), atau tidak ikut. Slot pemain dihitung terpisah, dan yang masuk memilih kerajaannya sendiri. Chat lewat server, terpisah dari giliran permainan, jadi tidak memengaruhi hitungannya. **Modul server berubah dan harus dipasang ulang di Altare**; modul baru tetap melayani build 234.
-- [ ] Server: slot pemain, kerajaan yang boleh dipilih, mengeluarkan orang dari room, chat, beserta ujinya
-- [ ] `inti/`: pesan dan aturan room yang baru, beserta ujinya
-- [ ] Layar nama, daftar room, dan buat room yang baru
-- [ ] Layar room yang mirip layar "Main sendiri"
-- [ ] Chat di room dan di dalam permainan
-- [ ] Panduan, README, situs, catatan rilis
-- [ ] Dicoba di emulator, portrait dan landscape
-- [ ] Modul server baru dipasang pemilik di Altare
+- [x] Server: slot pemain, kerajaan yang boleh dipilih, mengeluarkan orang dari room, chat, beserta ujinya
+- [x] `inti/`: pesan dan aturan room yang baru, beserta ujinya
+- [x] Layar nama, daftar room, dan buat room yang baru
+- [x] Layar room yang mirip layar "Main sendiri"
+- [x] Chat di room dan di dalam permainan
+- [x] Panduan, README, situs, catatan rilis
+- [x] Dicoba di emulator, portrait dan landscape
+- [x] Modul server baru dipasang pemilik di Altare (2026-12-27 18:55; `/health` memuat `"nusantara":{"versi":2,"kursi":32`)
 - [ ] Dicoba di HP
 
 ## Di `main` (PR #8, build 239), menunggu dicoba pemilik: kawasan bangun yang meluas dan stats unit terhadap bangunan (permintaan pemilik 2026-12-27 17:50)
@@ -28,8 +51,8 @@ Rancangan: (1) tiap bangunan yang sudah jadi (selain pagar dan menara) membuka t
 
 Simpanan lama (versi 8) tetap bisa dibuka; semua bangunannya dianggap utuh. **Belum dicoba di HP.**
 
-## Di `main` (PR #5), menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
-**Cabang:** `claude/project-thread-5zhizx`. Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
+## Di `main` (PR #5, build 231), menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-5zhizx`, digabung Claude atas permintaan pemilik (2026-12-27 14:00). Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (PR #7) sudah di `main` juga: tahap 20 berangkat dari sana, dan setiap perintah baru dari layar lewat `Penyuruh`.
 
 Aturan yang dipegang bersama cabang multiplayer: `Susunan` berisi daftar `Peserta` (kerajaan, manusia atau komputer, tingkat); nomor pihak = urutan di daftar itu; hitungan `inti` harus sama persis di setiap HP. Kerajaan kalah saat bangunan pusatnya roboh; yang terakhir berdiri menang.
 - [x] 19a `inti/`: banyak kerajaan sekaligus, perintah atas nama pihak mana pun, hitungan yang sama di semua HP, simpanan utuh, sidik jari keadaan (`cap`)
@@ -618,7 +641,10 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): Cabang kapal (PR #9) digabung ke cabang main bersama (PR #10) atas pilihan pemilik, supaya keduanya terbit dalam satu build. Bentroknya hanya di berkas catatan; 293 uji `inti` lulus sesudah disatukan. Modul server versi 2 sudah terpasang di Altare dan tidak berubah karena kapal.
+- **2026-12-27** (Claude Opus 5.6): Menu Main bersama dan obrolan dicoba di emulator melawan pemain JVM: sebagai pemilik room, pemain lain, dan penonton, portrait dan landscape, sampai permainan selesai dan kembali ke room; tidak pernah berselisih. Yang ditemukan dan diperbaiki: papan ketik menutupi tempat menulis (`Panel.tampilUntukMengetik` menyusut mengikutinya; semua dialog kini naik di atas papan ketik), obrolan di dalam permainan dibuat pendek supaya kotanya tetap terlihat, dan "Isi sisanya dengan bot" kini menyisakan kerajaan terbuka secukupnya untuk slot kosong. 267 uji `inti` dan 32 uji server lulus. Protokol server naik ke 2, jadi modul di Altare harus dipasang ulang; modul baru tetap melayani build 234.
 - **2026-12-27** (Claude Opus 5.6): PR #8 (kawasan bangun yang meluas dan stats terhadap bangunan) digabung ke `main` atas permintaan pemilik, rilis `uji` build 239. Belum dicoba di HP.
+- **2026-12-27** (Claude Opus 5.6): Tahap 20a-20e, kapal. Laut dihitung sekali per peta (`Perairan`); jalur kapal memakai `Pencari` yang sama dengan orang darat, dengan biaya lebih mahal di dekat karang dan tepi. Naik dan turun kapal adalah perintah baru `NAIK_KAPAL` dan `TURUN_KAPAL` di `Perintah.Jenis`, jadi ikut berjalan di permainan bersama; `Keadaan.VERSI` menjadi 10; simpanan versi 8 dan 9 tetap bisa dibuka. Kapal menghadap delapan arah, digambar `tools/gambar_kapal.py`. Yang ditemukan saat simulasi: komputer tidak pernah berlayar karena kayunya habis untuk bangunan lain, jadi sekarang ia menyisihkan kayu (`Armada.butuhKayu`) dan melatih jung sebelum perahu nelayan. Sesudah digabung dengan PR #8 jungnya masih terlambat (sampai menit ke-22) karena kayunya dipakai bangunan lain dan latihan berhenti selagi menabung untuk naik zaman; kini jung pertama didahulukan (`Armada.menungguJung`) dan jadi di menit ke-6 sampai ke-13 di semua tingkat, lalu mendarat sekitar menit ke-9 sampai ke-14. Hitungan dengan 21 kerajaan di komputer: rata-rata 0,2-0,5 milidetik tiap langkah. 293 uji lulus; tampilannya diperiksa lewat Robolectric, portrait dan landscape. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Kawasan bangun dan stats terhadap bangunan. Dulu seekor gajah merobohkan rumah dalam 2 hantaman dan barak dalam 3; lima prajurit merobohkan candi dalam 21 detik. Kini di Kemaharajaan tanpa tempaan: seekor gajah 12 hantaman (24 detik) untuk rumah, 22 (46 detik) untuk barak, 100 untuk candi; lima gajah 4, 9, dan 42 detik; lima prajurit 15, 31, dan 144 detik. Pengalinya di `JenisUnit.gempur`, nyawanya di `JenisBangunan` dikali `Zaman.kokoh`. Angka antarunit tidak diubah, jadi urutan saling mengalahkan tetap. Simulasi empat tingkat: waktu serangan pertama komputer sama, kemenangannya atas pemain yang hanya bertahan mundur sekitar 1 sampai 7 menit (sekali malah lebih cepat 2 menit). 21 komputer sekaligus tetap sekitar 1 md tiap langkah. Perbaikan 8 nyawa per detik, 3 selagi diserang; tanda `terancam` kini juga reda sebelum ada istana. Komputer mencari lahan sampai 32 petak bila tanah intinya penuh, dan hanya yang bisa didatangi lewat darat.
 - **2026-12-27** (Claude Opus 5.6): PR #7 (multiplayer) digabung ke `main` atas persetujuan pemilik, rilis `uji` build 234. Belum dicoba lewat server Altare maupun di HP.
 - **2026-12-27** (Claude Opus 5.6): PR #5 masuk `main` dan digabung ke cabang multiplayer tanpa bentrok; 259 uji `inti` lulus. Pemilik memasang program room versi terbaru di server Altare (`/health` memuat `"kursi":32`). Permainan lewat server itu belum pernah dicoba.

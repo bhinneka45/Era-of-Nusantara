@@ -77,7 +77,7 @@ internal fun Perintah.jalankan(p: Permainan, nomor: Int): Int {
     val s = p.pihak.getOrNull(nomor) ?: return 0
     if (p.hasil != null || s.kalah) return 0
     val ikut = unit.toHashSet()
-    val regu = if (ikut.isEmpty()) emptyList() else s.unit.filter { it.id in ikut && !it.pegawai && it.nyawa > 0 }
+    val regu = if (ikut.isEmpty()) emptyList() else s.unit.filter { it.id in ikut && !it.pegawai && it.nyawa > 0 && it.diKapal == null }
     if (jenis.perluUnit && regu.isEmpty()) return 0
     val warga = regu.any { !it.prajurit }
 
@@ -125,5 +125,7 @@ internal fun Perintah.jalankan(p: Permainan, nomor: Int): Int {
             val nyala = angka[0] != 0
             if (s.berlindung == nyala) 0 else { p.kentongan(s, nyala); 1 }
         }
+        Perintah.Jenis.NAIK_KAPAL -> p.wargaBerId(nomor, angka[0])?.let { p.pelayaran.naik(regu, it) } ?: 0
+        Perintah.Jenis.TURUN_KAPAL -> p.suruhTurun(regu)
     }
 }

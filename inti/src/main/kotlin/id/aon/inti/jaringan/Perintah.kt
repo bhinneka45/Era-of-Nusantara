@@ -44,6 +44,10 @@ class Perintah(val jenis: Jenis, val unit: List<Int> = emptyList(), vararg val a
         TEMPA("t", 1, false),
         /** 1 = berlindung, 0 = kembali bekerja */
         KENTONGAN("kt", 1, false),
+        /** id kapal yang dinaiki */
+        NAIK_KAPAL("nk", 1),
+        /** kapal-kapal yang menurunkan penumpangnya di pantai terdekat */
+        TURUN_KAPAL("tr", 0),
     }
 
     fun tulis() = "${jenis.kode};${unit.joinToString(",")};${angka.joinToString(",")}"

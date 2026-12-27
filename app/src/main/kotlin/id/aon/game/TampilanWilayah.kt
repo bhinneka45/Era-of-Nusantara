@@ -71,6 +71,7 @@ class TampilanWilayah(
     private val keluar: () -> Unit,
     private val mainLagi: () -> Unit,
     private val bersama: Bersama? = null,
+    private val obrolan: () -> Unit = {},
 ) : View(context) {
     private enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, PAGAR, DUA, TOMBOL, SAMPING, MINIMAP }
 
@@ -107,6 +108,7 @@ class TampilanWilayah(
     private val lukis = Lukis(dp)
     private val minimap = Minimap(permainan, rupa, dp, lukis)
     private val riak = Riak(dp)
+    private val kapal by lazy { LukisKapal(kamera, gambar, ::rupaOrang, ::sprite) { catGambar.alpha = it } }
     private val geserMin = ViewConfiguration.get(context).scaledTouchSlop
 
     private var sentuhan = Sentuhan.TIDAK
@@ -312,7 +314,7 @@ class TampilanWilayah(
                 val sisa = (0 until permainan.banyakPihak).filter { it != saya && !permainan.kalah(it) }
                 pesan = "Kerajaan ${permainan.kerajaanDari(k.pihak).nama} telah runtuh" + when {
                     permainan.kalah(saya) || sisa.isEmpty() -> ""
-                    sisa.none { it in permainan.lawanSedaratan() } -> ". Lawan di pulau lain menunggu kapal, di pembaruan berikutnya"
+                    sisa.none { it in permainan.lawanSedaratan() } -> ", tersisa ${sisa.size} lawan di seberang laut"
                     else -> ", tersisa ${sisa.size} lawan"
                 }
             }
@@ -434,14 +436,16 @@ class TampilanWilayah(
     private fun layarX(w: Warga) = kamera.keLayarX(w.x, w.y)
 
     /** Tengah badan warga di layar, sedikit di atas titik kakinya. */
-    private fun badanY(w: Warga) = kamera.keLayarY(w.x, w.y) - kamera.skala * if (w.jenis == JenisUnit.GAJAH) 0.6f else 0.22f
+    private fun badanY(w: Warga) = kamera.keLayarY(w.x, w.y) - kamera.skala *
+        if (w.jenis.laut) LukisKapal.tengah(w.jenis) else if (w.jenis == JenisUnit.GAJAH) 0.6f else 0.22f
 
     private fun wargaDi(x: Float, y: Float) = terdekat(permainan.warga.filter { !it.tidur && !it.pegawai }, x, y)
 
-    /** Unit yang badannya kena ketuk; gajah lebih besar, jadi lebih mudah kena. */
+    /** Unit yang badannya kena ketuk; gajah dan kapal lebih besar, jadi lebih mudah kena. */
     private fun terdekat(unit: List<Warga>, x: Float, y: Float): Warga? {
         fun jarak(w: Warga) = hypot(layarX(w) - x, badanY(w) - y) -
-            if (w.jenis == JenisUnit.GAJAH) minOf(kamera.skala * 0.4f, 24 * dp) else 0f
+            if (w.jenis.laut) minOf(kamera.skala * LukisKapal.setengahPanjang(w.jenis) * 0.6f, 30 * dp)
+            else if (w.jenis == JenisUnit.GAJAH) minOf(kamera.skala * 0.4f, 24 * dp) else 0f
         return unit.minByOrNull(::jarak)?.takeIf { jarak(it) < 24 * dp }
     }
 
@@ -450,7 +454,8 @@ class TampilanWilayah(
             removeCallbacks(tahan)
             sentuhan = Sentuhan.TIDAK
             if (e.actionMasked == MotionEvent.ACTION_UP) {
-                if (tombolLagi.contains(e.x, e.y)) mainLagi()
+                if (hud.tombolObrolan.contains(e.x, e.y)) obrolan()
+                else if (tombolLagi.contains(e.x, e.y)) mainLagi()
                 else if (tombolKePeta.contains(e.x, e.y)) keluar()
                 else if (tombolTonton.contains(e.x, e.y)) {
                     menonton = true
@@ -470,7 +475,7 @@ class TampilanWilayah(
             MotionEvent.ACTION_DOWN -> {
                 petunjuk.disentuh()
                 awalX = e.x; awalY = e.y; kiniX = e.x; kiniY = e.y
-                val t = if (hud.tombolMenu.contains(e.x, e.y) || hud.tombolKecepatan.any { it.contains(e.x, e.y) }) namaTombol.size
+                val t = if (hud.tombolMenu.contains(e.x, e.y) || hud.tombolObrolan.contains(e.x, e.y) || hud.tombolKecepatan.any { it.contains(e.x, e.y) }) namaTombol.size
                 else tombol.indexOfFirst { it.contains(e.x, e.y) }
                 aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) }
                 sampingDitekan = if (t >= 0 || aksiDitekan != null) -1 else tombolSamping.indexOfFirst { it.contains(e.x, e.y) }
@@ -559,6 +564,8 @@ class TampilanWilayah(
                     if (a.kotak.contains(x, y)) a.jalankan()
                 } else if (hud.tombolMenu.contains(x, y) && hud.tombolMenu.contains(awalX, awalY)) {
                     menu()
+                } else if (hud.tombolObrolan.contains(x, y) && hud.tombolObrolan.contains(awalX, awalY)) {
+                    obrolan()
                 } else if (hud.tombolKecepatan.any { it.contains(x, y) && it.contains(awalX, awalY) }) {
                     val k = hud.tombolKecepatan.indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }
                     kecepatan = k
@@ -569,7 +576,7 @@ class TampilanWilayah(
                     }
                 } else when (tombol.indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }) {
                     0 -> { bersihkan(); permainan.pilihYang { !it.prajurit }; pesanPilihan() }
-                    1 -> { bersihkan(); permainan.pilihYang { it.prajurit }; pesanPilihan() }
+                    1 -> { bersihkan(); pilihPasukan(); pesanPilihan() }
                     2 -> {
                         modeBlok = !modeBlok
                         pesan = if (modeBlok) "Mode Blok: seret satu jari untuk memilih" else "Mode Blok mati"
@@ -706,6 +713,18 @@ class TampilanWilayah(
         if (permainan.penonton) pesan = "Menonton. Ketuk nama kerajaan di atas untuk berganti kerajaan"
     }
 
+    /** Pasukan darat; bila sudah terpilih semua, tekan sekali lagi untuk kapal perang dan jung. */
+    private fun pilihPasukan() {
+        fun darat(w: Warga) = w.prajurit && !w.jenis.laut
+        fun armada(w: Warga) = w.jenis.laut && w.jenis != JenisUnit.PERAHU
+        val terpilih = permainan.warga.filter { it.terpilih }
+        val kapal = permainan.warga.any(::armada) && (permainan.warga.none { darat(it) && !it.tidur } || terpilih.isNotEmpty() && terpilih.all(::darat))
+        permainan.pilihYang { if (kapal) armada(it) else darat(it) }
+    }
+
+    /** "3 orang", atau "2 kapal" bila yang terpilih hanya kapal. */
+    private fun sebut(n: Int) = "$n ${if (permainan.warga.all { !it.terpilih || it.jenis.laut }) "kapal" else "orang"}"
+
     private fun petakDi(x: Float, y: Float) =
         floor(kamera.kePetaX(x, y)).toInt() to floor(kamera.kePetaY(x, y)).toInt()
 
@@ -739,11 +758,22 @@ class TampilanWilayah(
         val nama = permainan.kerajaanDari(w?.pihak ?: b?.pihak ?: return false).nama
         gedungPilihan = null
         val n = if (hanyaLihat) 0 else if (w != null) suruh.serang(w) else suruh.serang(b!!)
+        if (n == 0 && !hanyaLihat) {
+            // Jung tidak bersenjata: penumpangnya didaratkan di dekat sasaran.
+            if (permainan.warga.any { it.terpilih && it.penumpang.isNotEmpty() }) {
+                jalan(x, y)
+                return true
+            }
+            if (permainan.warga.any { it.terpilih && it.tempur && it.jenis.laut }) {
+                pesan = "Terlalu jauh dari laut untuk kapal perang"
+                return true
+            }
+        }
         val sasaran = when {
             w == null -> "${namaGedung(b!!)} $nama"
             else -> "${w.jenis.nama.replaceFirstChar(Char::uppercase)} $nama"
         }
-        pesan = if (n > 0) "$n orang menyerang: $sasaran"
+        pesan = if (n > 0) "${sebut(n)} menyerang: $sasaran"
         else "$sasaran: ${w?.nyawa ?: b!!.nyawa}/${w?.nyawaPenuh ?: b!!.nyawaPenuh}"
         return true
     }
@@ -777,8 +807,11 @@ class TampilanWilayah(
                 ujung = px to py
                 return susunGaris()
             }
-            rencanaX = px; rencanaY = py
-            pesan = permainan.alasanLetak(rencana!!, px, py) ?: "Tekan Letakkan"
+            // Tepi pantai berkelok, jadi dermaga bergeser sendiri ke letak sah di dekat ketukan.
+            val geser = if (rencana!!.pesisir) permainan.letakTerdekat(rencana!!, px, py)?.takeIf { (x, y) -> maxOf(abs(x - px), abs(y - py)) <= 3 } else null
+            rencanaX = geser?.first ?: px
+            rencanaY = geser?.second ?: py
+            pesan = permainan.alasanLetak(rencana!!, rencanaX, rencanaY) ?: "Tekan Letakkan"
             return
         }
         if (!aturKumpul && kartu.contains(x, y)) return
@@ -794,6 +827,16 @@ class TampilanWilayah(
         }
         if (aturKumpul) return taruhKumpul(x, y)
         val w = wargaDi(x, y)
+        if (w != null && w.jenis.muat > 0 && permainan.warga.any { it.terpilih && !it.jenis.laut }) {
+            gedungPilihan = null
+            val n = suruh.naikKapal(w)
+            pesan = when {
+                n > 0 -> "$n orang menuju jung" + if (permainan.warga.count { it.terpilih && !it.jenis.laut } > n) ", yang lain tidak muat" else ""
+                w.isiKapal >= w.jenis.muat -> "Jung ini sudah penuh"
+                else -> "Tidak ada pantai untuk naik ke jung ini"
+            }
+            return
+        }
         if (w != null) {
             gedungPilihan = null
             if (ketukDua(w)) {
@@ -825,6 +868,7 @@ class TampilanWilayah(
                 b.jenis == JenisBangunan.ISTANA -> "Istana: kerja +${(permainan.zaman.bonusIstana * 100).roundToInt()}%, penduduk +${permainan.zaman.pendudukIstana}, pegawai ${permainan.zaman.pegawai}, tukang ${permainan.zaman.tukang}"
                 b.jenis == JenisBangunan.BENGKEL -> "Bengkel: pilih yang akan ditempa"
                 b.jenis == JenisBangunan.LUMBUNG -> "Lumbung: tempat mengantar hasil"
+                b.jenis == JenisBangunan.DERMAGA -> "Dermaga: pilih kapal yang akan dibuat"
                 b.sedangDiisi -> "${b.jenis.nama} sedang diisi ulang"
                 b.kosong -> "${b.jenis.nama} kosong: pilih warga, ketuk untuk mengisi ulang"
                 b.jenis.panen > 0f -> "${b.jenis.nama}: isi ${b.isi}/${b.jenis.isi}"
@@ -858,7 +902,11 @@ class TampilanWilayah(
             else "Tarik dengan satu jari dari titik ke titik; dua jari untuk menggeser peta"
             return
         }
-        pesan = permainan.alasanTidakBisaBangun(jenis) ?: "Ketuk tanah untuk memindah, lalu tekan Letakkan"
+        pesan = permainan.alasanTidakBisaBangun(jenis) ?: when {
+            !jenis.pesisir -> "Ketuk tanah untuk memindah, lalu tekan Letakkan"
+            permainan.alasanLetak(jenis, tx, ty) == null -> "Ketuk tepi pantai untuk memindah, lalu tekan Letakkan"
+            else -> "Tidak ada pantai yang cocok di kawasan kotamu"
+        }
     }
 
     private fun letakkan() {
@@ -906,6 +954,7 @@ class TampilanWilayah(
             !suruh.titikKumpul(b, px, py) -> return beriTahu("Tidak bisa dicapai dari ${b.jenis.nama.lowercase()}, pilih tempat lain")
             abs(px - b.x) <= b.setengahX && abs(py - b.y) <= b.setengahY -> "Titik kumpul dihapus"
             b.jenis == JenisBangunan.CANDI -> "Warga baru akan langsung ke sana"
+            b.jenis == JenisBangunan.DERMAGA -> "Kapal baru akan berlayar ke sana"
             else -> "Pasukan baru akan berkumpul di sana"
         }
         aturKumpul = false
@@ -942,7 +991,10 @@ class TampilanWilayah(
 
     /** Satuan berdiri menghadap pemain, untuk ikon. */
     private fun diam(j: JenisUnit) =
-        rupaOrang(saya).let { if (j == JenisUnit.WARGA) it.warga else it.pasukan.getValue(j).jalan }[0][1]
+        rupaOrang(saya).let { r ->
+            // Kapal tampak dari samping, jung dengan layar terkembang.
+            r.kapal[j]?.let { it[if (it.size == 2) 1 else 0][7] } ?: (if (j == JenisUnit.WARGA) r.warga else r.pasukan.getValue(j).jalan)[0][1]
+        }
 
     private fun ikonIlmu(i: Ilmu) = listOf(
         Lapis(
@@ -1077,11 +1129,21 @@ class TampilanWilayah(
             daftar.add(Aksi("Kumpul", "", true, bendera = true) {
                 aturKumpul = true
                 pesan = if (b.jenis == JenisBangunan.CANDI) "Ketuk pohon, tambang, ladang, atau tanah tujuan warga baru"
+                else if (b.jenis == JenisBangunan.DERMAGA) "Ketuk laut tempat kapal baru berkumpul"
                 else "Ketuk tempat pasukan baru berkumpul"
             })
             return daftar
         }
-        if (permainan.warga.none { it.terpilih && !it.prajurit }) { kelompok = Kelompok.UTAMA; return emptyList() }
+        if (permainan.warga.none { it.terpilih && !it.prajurit }) {
+            kelompok = Kelompok.UTAMA
+            val isi = permainan.warga.filter { it.terpilih }.flatMap { it.penumpang }
+            if (isi.isEmpty()) return emptyList()
+            return listOf(
+                Aksi("Turunkan", "${isi.size} orang di pantai terdekat", true) {
+                    pesan = if (suruh.turunkanPenumpang() > 0) "Jung merapat untuk menurunkan penumpangnya" else "Tidak ada pantai untuk merapat"
+                },
+            )
+        }
         val daftar = JenisBangunan.values().filter { it != JenisBangunan.CANDI && !it.gerbang && kelompokDari(it) == kelompok }.map { j ->
             Aksi(j.nama.removePrefix("Kandang "), "", permainan.alasanTidakBisaBangun(j) == null, ikon(j)) { pilihRencana(j) }
         }
@@ -1141,6 +1203,12 @@ class TampilanWilayah(
         if (sumber != null) {
             val (sx, sy) = sumber
             val jenis = peta.sumberDi(sx, sy)!!
+            if (peta.ikanDi(sx, sy)) {
+                val n = suruh.kumpulkan(sx, sy)
+                if (n == 0 && permainan.jumlahTerpilih > 0) suruhJalan(x, y)
+                pesan = if (n > 0) "$n perahu menangkap ikan" else "Kawanan ikan: ${peta.sisaDi(sx, sy)} tersisa, ditangkap perahu nelayan"
+                return
+            }
             if (permainan.warga.none { it.terpilih && !it.prajurit }) {
                 if (permainan.jumlahTerpilih > 0) {
                     suruhJalan(x, y)
@@ -1153,9 +1221,15 @@ class TampilanWilayah(
             pesan = if (n > 0) "$n warga mengumpulkan ${namaSumber(jenis).lowercase()}" else "Tidak bisa dicapai"
             return
         }
+        val muatan = permainan.warga.filter { it.terpilih }.sumOf { it.penumpang.size }
         val n = suruhJalan(x, y)
         if (n > 0) {
-            pesan = "$n orang berjalan"
+            val darat = petakDi(x, y).let { (px, py) -> peta.medan(px, py) != Medan.LAUT }
+            pesan = when {
+                muatan > 0 && darat -> "Berlayar untuk mendaratkan $muatan orang di sana"
+                permainan.warga.all { !it.terpilih || it.jenis.laut } -> "$n kapal berlayar"
+                else -> "$n orang berjalan"
+            }
         }
     }
 
@@ -1175,6 +1249,11 @@ class TampilanWilayah(
         val siapa = JenisUnit.values().map { j -> j to pilihan.count { it.jenis == j } }.filter { it.second > 0 }
             .joinToString(", ") { (j, n) -> "$n ${j.nama}" }
         val satu = pilihan.singleOrNull()
+        if (satu != null && satu.jenis.laut && !satu.tempur) {
+            val isi = if (satu.jenis.muat > 0) ", muatan ${satu.isiKapal}/${satu.jenis.muat}" else ""
+            pesan = "${satu.jenis.nama.replaceFirstChar(Char::uppercase)} ${satu.nyawa}/${satu.nyawaPenuh}$isi: ${satu.jenis.keunggulan}"
+            return
+        }
         if (satu != null && satu.prajurit) {
             pesan = "${satu.pangkat.nama} ${satu.jenis.nama}".trim().replaceFirstChar(Char::uppercase) +
                 " ${satu.nyawa}/${satu.nyawaPenuh}, daya ${satu.daya} tiap ${angka(satu.jedaSerang)} detik, " +
@@ -1228,13 +1307,27 @@ class TampilanWilayah(
         }
         if (SystemClock.uptimeMillis() < dewasaSampai) {
             gambarKabar(c, "Anak telah dewasa!", Color.argb(225, 40, 120, 60), atasKabar)
+            atasKabar += 32 * dp
         }
+        ucapanBaru(c, atasKabar)
         if (!hanyaLihat) {
             gambarSamping(c)
             gambarTombol(c)
             gambarKartu(c)
         }
         petaBesar.gambar(c, kamera, minimap, atasAman)
+    }
+
+    /** Ucapan pemain lain tampil sebentar di kiri atas; selengkapnya di tombol obrolan. */
+    private fun ucapanBaru(c: Canvas, atas: Float) {
+        val baru = bersama?.ucapanBaru(LAMA_UCAPAN)?.ifEmpty { null } ?: return
+        val batas = if (minimap.kotak.right > 0f && !tamat) minimap.kotak.left - 12 * dp else width - 12 * dp
+        hud.gambarUcapan(c, atas, minOf(batas, 340 * dp), baru.map { u ->
+            val warna = if (u.kerajaan.isEmpty()) Gaya.REDUP else RupaKerajaan.dari(u.kerajaan).warna
+            "${if (u.dari == bersama.ruang?.saya) "Kamu" else u.nama}: ${u.isi}" to warna
+        })
+        // Sesudah permainan berhenti layarnya tidak digambar terus, jadi hilangnya dijadwalkan.
+        if (tamat) postInvalidateDelayed(500L)
     }
 
     /** Kosongkan semua pilihan dan tombol perintah. */
@@ -1257,6 +1350,8 @@ class TampilanWilayah(
         baris[1] = "Manfaat: ${baris[1]}"
         // Yang sudah berdiri tidak perlu harganya; kartunya jadi tidak menutupi peta di layar lebar.
         if (rencana == null && b?.selesai == true) baris.removeAt(0)
+        // Di layar lebar daftar kapalnya menutupi dermaga; keunggulannya tetap muncul saat kapalnya dibuat.
+        if (jenis == JenisBangunan.DERMAGA && width > height) baris.subList(baris.indexOfFirst { it.startsWith("Manfaat") } + 1, baris.size).clear()
         rencana?.let { r -> permainan.alasanTidakBisaBangun(r)?.let { baris.add("Belum bisa: $it") } }
         if (rencana == null && b != null && b.selesai && jenis == JenisBangunan.MENARA) {
             baris.add(if (b.penghuni == 0) "Kosong: pilih orang, lalu ketuk menara ini" else "Berisi ${b.penghuni} dari ${jenis.tampung} orang")
@@ -1315,6 +1410,9 @@ class TampilanWilayah(
         tombolKePeta.set(x + 6 * dp, y + 22 * dp, x + setengah - 16 * dp, y + 72 * dp)
         val tombolnya = arrayListOf(tombolLagi to "Main lagi", tombolKePeta to "Ke peta")
         if (bersama != null) {
+            // Obrolan tetap bisa dibuka sesudah permainan selesai.
+            hud.gambarTombolObrolan(c, bersama.belumDibaca)
+            ucapanBaru(c, hud.bawahKecepatan + 6 * dp)
             // Permainan berikutnya dimulai dari room.
             tombolLagi.setEmpty()
             tombolnya.clear()
@@ -1372,12 +1470,14 @@ class TampilanWilayah(
     private fun gambarGedung(b: Bangunan) = when {
         !b.selesai && b.jenis == JenisBangunan.MENARA -> gambar[if (b.kemajuan < b.jenis.lamaBangun / 2) "fondasi_menara_0" else "fondasi_menara_1"]
         !b.selesai && b.jenis.dinding -> gambar[if (b.jenis.bahanKayu) "fondasi_dinding_0" else "fondasi_dinding_1"]
+        !b.selesai && b.jenis == JenisBangunan.DERMAGA ->
+            gambar.fondasiDermaga[(b.kemajuan / b.jenis.lamaBangun * 3).toInt().coerceIn(0, 2)][permainan.sisiDermaga(b.x, b.y)]
         b.jenis == JenisBangunan.MENARA -> gambar.gedung(b.jenis, rupa[b.pihak], if (b.penghuni > 0) 1 else 0)
         !b.selesai -> (b.kemajuan / b.jenis.lamaBangun * 3).toInt().coerceIn(0, 2).let {
             if (b.jenis.panen > 0f) gambar.lahan[it] else gambar.fondasi[it]
         }
         b.kosong -> gambar["${b.jenis.name.lowercase()}_kosong"]
-        else -> gambarJadi(b.jenis, b.pihak, (b.x + b.y) and 1)
+        else -> gambarJadi(b.jenis, b.pihak, if (b.jenis == JenisBangunan.DERMAGA) permainan.sisiDermaga(b.x, b.y) else (b.x + b.y) and 1)
     }
 
     /** Bangunan kecil di sudut belakang kandang; null = bukan kandang. */
@@ -1442,7 +1542,7 @@ class TampilanWilayah(
     private fun gambarJadi(jenis: JenisBangunan, pihak: Int, ragam: Int) =
         if (jenis.dinding) gambar.dinding(jenis.bahanKayu, rupa[pihak]).tiang
         else gambar.gedung(jenis, rupa[pihak], when (jenis) {
-            JenisBangunan.RUMAH -> ragam
+            JenisBangunan.RUMAH, JenisBangunan.DERMAGA -> ragam
             JenisBangunan.ISTANA -> permainan.zaman(pihak).ordinal
             else -> 0
         })
@@ -1534,10 +1634,12 @@ class TampilanWilayah(
         for (b in semuaGedung) if (b.runtuh) {
             // Puing hilang bila petaknya sudah dibangun lagi.
             if (permainan.bangunanDi(b.x, b.y) != null || permainan.bangunanMusuhDi(b.x, b.y) != null) continue
-            val puing = gambar[if (b.jenis == JenisBangunan.CANDI) "puing" else if (b.jenis.pertahanan) "puing_dinding" else "puing_rumah"]
+            val puing = if (b.jenis == JenisBangunan.DERMAGA) gambar.fondasiDermaga[0][permainan.sisiDermaga(b.x, b.y)]
+            else gambar[if (b.jenis == JenisBangunan.CANDI) "puing" else if (b.jenis.pertahanan) "puing_dinding" else "puing_rumah"]
             sprite(c, puing, b.x + 0.5f, b.y + 0.5f, zoom)
         }
         for (j in permainan.jenazah) if (terlihat(j.x.toInt(), j.y.toInt())) {
+            if (j.jenis.laut) { kapal.karam(c, j, zoom); continue }
             val r = rupaOrang(j.pihak)
             val bingkai = ((Permainan.DETIK_JENAZAH - j.sisa) / 0.12f).toInt()
             // Memudar pada detik terakhir.
@@ -1608,16 +1710,17 @@ class TampilanWilayah(
                 }
                 val w = urutanUnit[iu++]
                 if (w.kena > 0f) catGambar.colorFilter = kedip
-                orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
+                if (w.jenis.laut) kapal.gambar(c, w, zoom) else orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
                 catGambar.colorFilter = null
             }
         }
 
+        for (w in urutanUnit) kapal.asap(c, w)
         gambarPanah(c)
 
         // Bayangan tembus: unit sendiri tetap terlihat di balik pohon, gunung, atau bangunan.
         catGambar.alpha = 100
-        for (w in permainan.warga) if (!w.tidur) orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
+        for (w in permainan.warga) if (!w.tidur && !w.jenis.laut) orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
         catGambar.alpha = 255
 
         // Malam: dunia diredupkan; tulisan dan bilah di atasnya tetap terang.
@@ -1655,7 +1758,7 @@ class TampilanWilayah(
             val boleh = permainan.bisaBangun(j, rencanaX, rencanaY)
             tapak(c, rencanaX, rencanaY, j.setengah, if (boleh) Color.argb(110, 90, 230, 90) else Color.argb(130, 230, 70, 60), true)
             catGambar.alpha = 150
-            val s = gambarJadi(j, saya, 0)
+            val s = gambarJadi(j, saya, if (j == JenisBangunan.DERMAGA) permainan.sisiDermaga(rencanaX, rencanaY) else 0)
             if (j == JenisBangunan.MENARA) lingkar(c, rencanaX, rencanaY, permainan.jangkauanMenara(), Color.argb(150, 255, 230, 120))
             sprite(c, s, rencanaX + 0.5f, rencanaY + 0.5f, zoom)
             teduhan(j)?.let { sprite(c, it, rencanaX + 0.5f, rencanaY + 0.5f, zoom) }
@@ -1722,7 +1825,16 @@ class TampilanWilayah(
         for (w in permainan.warga) if (w.lamaTaruh > 0f) {
             val jenis = w.jenisMuatan ?: continue
             val naik = 0.9f + w.lamaTaruh / Permainan.DETIK_TARUH * 0.7f
+            if (w.jenis.laut) {
+                teks(c, "+${w.muatan} Ikan", layarX(w), kamera.keLayarY(w.x, w.y) - sk * naik, Color.rgb(255, 230, 120))
+                continue
+            }
             teks(c, "+${w.muatan} ${when (asal(w)?.ternak) { null -> namaSumber(jenis); Ternak.AYAM -> "Telur"; else -> "Daging" }}", layarX(w), kamera.keLayarY(w.x, w.y) - sk * naik, Color.rgb(255, 230, 120))
+        }
+
+        // Banyak penumpang di atas jung sendiri.
+        for (w in permainan.warga) if (w.penumpang.isNotEmpty() && terlihat(w.x.toInt(), w.y.toInt())) {
+            teks(c, "${w.isiKapal}/${w.jenis.muat}", layarX(w), kamera.keLayarY(w.x, w.y) - sk * tinggiBadan(w) - 17 * dp, Color.WHITE)
         }
 
         // Penanda kecil di atas unit terpilih.
@@ -1749,8 +1861,8 @@ class TampilanWilayah(
     }
 
     /** Setengah lebar lingkaran pilihan dan letak puncak kepala, dalam satuan lebar petak di layar. */
-    private fun lebarTapak(w: Warga) = if (w.jenis == JenisUnit.GAJAH) 0.55f else 0.25f
-    private fun tinggiBadan(w: Warga) = if (w.jenis == JenisUnit.GAJAH) 1.55f else 0.68f
+    private fun lebarTapak(w: Warga) = if (w.jenis.laut) LukisKapal.lebarTapak(w.jenis) else if (w.jenis == JenisUnit.GAJAH) 0.55f else 0.25f
+    private fun tinggiBadan(w: Warga) = if (w.jenis.laut) LukisKapal.tinggi(w.jenis) else if (w.jenis == JenisUnit.GAJAH) 1.55f else 0.68f
 
     /** Pangkat berupa siku emas di atas kepala, dan tanda tambah hijau selagi memulihkan diri. */
     private fun tandaUnit(c: Canvas, w: Warga) {
@@ -1781,6 +1893,7 @@ class TampilanWilayah(
         val sk = kamera.skala
         for (p in permainan.panah) {
             if (!p.dilepas) continue
+            if (p.peluru) { kapal.peluru(c, p); continue }
             val tinggi = if (p.menara == null) 0.4f else TINGGI_MENARA
             val lengkung = minOf(0.6f, hypot(p.x1 - p.x0, p.y1 - p.y0) * 0.1f)
             fun x(f: Float) = kamera.keLayarX(p.x0 + (p.x1 - p.x0) * f, p.y0 + (p.y1 - p.y0) * f)
@@ -1876,6 +1989,16 @@ class TampilanWilayah(
             // Yang berenang lebih rendah, apinya ikut turun.
             val tinggi = if (diSungai(w.x, w.y)) 0.53f - TENGGELAM / 1.22f else 0.53f
             api(w.x + 0.12f * cs + 0.13f * sn, w.y + 0.12f * sn - 0.13f * cs, tinggi, i + 7)
+        } else if (w.jenis.laut && permainan.gelap > 0.3f) {
+            // Pelita di ujung kapal yang menghadap pemain, supaya kapal tampak di laut yang gelap dan tidak tertutup layarnya.
+            val sudut = w.arah * (Math.PI / 4).toFloat()
+            val jauh = LukisKapal.setengahPanjang(w.jenis) * if (kotlin.math.cos(sudut) + kotlin.math.sin(sudut) > 0.3f) -0.78f else 0.8f
+            api(w.x - jauh * kotlin.math.cos(sudut), w.y - jauh * kotlin.math.sin(sudut), if (w.jenis == JenisUnit.PERAHU) 0.3f else 0.62f, i + 3)
+        }
+        if (permainan.gelap > 0.3f) for ((i, b) in semuaGedung.withIndex()) if (b.jenis == JenisBangunan.DERMAGA && b.selesai && !b.runtuh) {
+            // Obor di kedua ujung geladak, di sisi laut.
+            val (dx, dy) = when (permainan.sisiDermaga(b.x, b.y)) { 0 -> 1f to 0f; 1 -> 0f to 1f; 2 -> -1f to 0f; else -> 0f to -1f }
+            for (s in intArrayOf(-1, 1)) api(b.x + 0.5f + dx * 1.12f - s * dy * 1.2f, b.y + 0.5f + dy * 1.12f + s * dx * 1.2f, 0.7f, i + s)
         }
     }
 
@@ -1974,6 +2097,10 @@ class TampilanWilayah(
     private fun tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
         val medan = peta.medan(x, y)
         val sumber = peta.sumberDi(x, y)
+        if (medan == Medan.LAUT) {
+            if (sumber != null) kapal.ikan(c, x, y, Peta.acak(x + 7, y + 13), zoom)
+            return
+        }
         if (sumber == null) {
             // Di jalan tidak ada tunggul, semak, atau kelapa.
             if (y * peta.lebar + x in permainan.jalanTanah) return
@@ -1984,7 +2111,7 @@ class TampilanWilayah(
                 }
                 return
             }
-            if (medan != Medan.PANTAI) return
+            if (medan != Medan.PANTAI || peta.adaBangunan(x, y)) return
         }
         val acak = Peta.acak(x + 7, y + 13)
         val ragam = acak / 100
@@ -2098,7 +2225,7 @@ class TampilanWilayah(
             ),
         )
         if (bersama == null) hud.gambarKecepatan(c, kecepatan, lamaMain(permainan.waktu))
-        else hud.gambarStatus(c, statusBersama(bersama), lamaMain(permainan.waktu))
+        else hud.gambarStatus(c, statusBersama(bersama), lamaMain(permainan.waktu), bersama.belumDibaca)
         // Pesan memudar sesudah beberapa detik, kecuali selagi menaruh bangunan.
         val umur = SystemClock.uptimeMillis() - pesanSejak
         val pekat = if (rencana != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)
@@ -2181,6 +2308,8 @@ class TampilanWilayah(
     private companion object {
         /** Lama kabar di kiri atas tampak, dalam milidetik. */
         const val LAMA_KABAR = 6000L
+        /** Lama ucapan pemain lain tampak di atas permainan. */
+        const val LAMA_UCAPAN = 8000L
         /** Bagian badan yang terendam saat berenang, dalam satuan setengah lebar petak. */
         const val TENGGELAM = 0.3f
         /** Letak kentongan di antara tombol samping. */

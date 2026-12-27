@@ -56,9 +56,9 @@ class Persiapan(saya: String = "sriwijaya", lawan: Map<String, Kesulitan> = mapO
         val pulau = DaftarKerajaan.dari(saya)!!.pulau
         return when {
             isiLawan.isEmpty() -> "Tanpa lawan (Sandbox): bebas membangun, tidak ada yang menyerang."
-            terjangkau.isEmpty() -> "Tidak ada lawan di $pulau. Kapal belum ada, jadi kerajaanmu dan lawan belum bisa saling menyerang."
+            terjangkau.isEmpty() -> "Tidak ada lawan di $pulau. Semua serangan harus menyeberang laut dengan jung dari dermaga."
             terjangkau.size < isiLawan.size ->
-                "${isiLawan.size - terjangkau.size} lawan ada di pulau lain dan belum bisa didatangi karena kapal belum ada."
+                "${isiLawan.size - terjangkau.size} lawan ada di pulau lain. Untuk mendatanginya perlu dermaga dan jung."
             else -> null
         }
     }

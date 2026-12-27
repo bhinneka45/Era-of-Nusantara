@@ -18,8 +18,18 @@ const POTRET_SEGAR = 300;      // potret semuda ini langsung dipakai untuk yang 
 const POTRET_TUNGGU = 10_000;
 const CAP_SELANG = 50;         // giliran antara dua sidik keadaan
 const CATATAN_MAKS = 200_000;  // perintah yang disimpan per permainan
+const OBROLAN_MAKS = 60;       // ucapan yang diingat untuk yang baru masuk
+const UCAPAN_MAKS = 200;       // huruf dalam satu ucapan
+const UCAPAN_BERUNTUN = 6;     // sesudah ini harus menunggu JEDA_UCAPAN untuk tiap ucapan
+const JEDA_UCAPAN = 1500;
 
 const bilangan = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+
+/** Satu baris tanpa huruf kendali, paling panjang [maks]; [bawaan] bila kosong. */
+const rapikan = (v, maks, bawaan) => {
+  const s = String(v ?? '').replace(/[\p{C}\s]+/gu, ' ').trim();
+  return [...s].slice(0, maks).join('') || bawaan;
+};
 
 class Galat extends Error {}
 
@@ -33,6 +43,8 @@ class Anggota {
     this.peran = 'pemain';
     this.siap = false;
     this.putus = 0;
+    this.jatahUcapan = UCAPAN_BERUNTUN;
+    this.ucapanTerakhir = 0;
     this.awal();
   }
 
@@ -52,12 +64,21 @@ class Anggota {
 }
 
 class Ruang {
-  /** [alat]: { kini(), acak(n), berubah(), lepas(anggota), catat(teks) }. */
-  constructor(kode, nama, versi, kursi, alat) {
+  /**
+   * [alat]: { kini(), acak(n), berubah(), lepas(anggota), catat(teks) }.
+   * [slot] = paling banyak berapa pemain; tiap pemain memilih kerajaannya sendiri di antara yang
+   * dibuka pemilik room. null = room dari game lama (protokol 1): slotnya sebanyak kerajaan yang
+   * dibuka, dan yang masuk langsung mendapat kerajaan.
+   */
+  constructor(kode, nama, versi, kursi, alat, slot = null) {
     this.kode = kode;
     this.nama = nama;
     this.versi = versi;
     this.alat = alat;
+    this.batas = slot;
+    this.obrolan = [];
+    this.nomorUcapan = 0;
+    this.ditolak = new Set();
     this.anggota = [];
     this.tuan = null;
     this.status = 'menunggu';
@@ -67,12 +88,12 @@ class Ruang {
 
   // ---- Persiapan ----
 
-  static periksaKursi(daftar) {
-    if (!Array.isArray(daftar) || daftar.length < 2) throw new Galat('Pilih paling sedikit 2 kerajaan');
+  static periksaKursi(daftar, palingSedikit = 2) {
+    if (!Array.isArray(daftar) || daftar.length < palingSedikit) throw new Galat(`Pilih paling sedikit ${palingSedikit} kerajaan`);
     if (daftar.length > KURSI_MAKS) throw new Galat(`Paling banyak ${KURSI_MAKS} kerajaan`);
     const kode = new Set();
     return daftar.map((k) => {
-      if (!k || !/^[a-z0-9_]{1,32}$/.test(k.kerajaan) || kode.has(k.kerajaan)) throw new Galat('Susunan kerajaan tidak sah');
+      if (typeof k?.kerajaan !== 'string' || !/^[a-z0-9_]{1,32}$/.test(k.kerajaan) || kode.has(k.kerajaan)) throw new Galat('Susunan kerajaan tidak sah');
       kode.add(k.kerajaan);
       return { kerajaan: k.kerajaan, bot: k.bot === true, tingkat: bilangan(k.tingkat, 0, 9) ? k.tingkat : 0, orang: null };
     });
@@ -80,7 +101,7 @@ class Ruang {
 
   pasangKursi(daftar) {
     const lama = this.kursi ?? [];
-    this.kursi = Ruang.periksaKursi(daftar);
+    this.kursi = Ruang.periksaKursi(daftar, this.batas === null ? 2 : 0);
     const berdiri = [];
     for (const k of lama) {
       if (!k.orang) continue;
@@ -94,10 +115,19 @@ class Ruang {
     }
   }
 
+  /** Hanya untuk room dari game lama: beri kerajaan pertama yang masih kosong. */
   dudukkan(a) {
+    if (this.batas !== null) return;
     const k = this.kursi.find((x) => !x.bot && !x.orang);
     if (k) k.orang = a;
-    return Boolean(k);
+  }
+
+  get pemain() { return this.anggota.filter((a) => a.peran === 'pemain'); }
+  get penonton() { return this.anggota.filter((a) => a.peran === 'penonton'); }
+  /** Slot pemain yang belum terisi. */
+  get slotKosong() {
+    if (this.batas !== null) return Math.max(0, this.batas - this.pemain.length);
+    return this.kursi.filter((k) => !k.bot && !k.orang).length;
   }
 
   kursiDari(a) { return this.kursi.find((k) => k.orang === a) ?? null; }
@@ -109,11 +139,12 @@ class Ruang {
   }
 
   masuk(a, peran) {
+    if (this.ditolak.has(a.kunci)) throw new Galat('Pemilik room mengeluarkanmu dari room ini');
     if (this.status === 'bermain' && peran === 'pemain') throw new Galat('Permainan sudah berjalan. Masuk sebagai penonton');
-    if (peran === 'penonton') {
-      if (this.anggota.filter((x) => x.peran === 'penonton').length >= PENONTON_MAKS) throw new Galat('Penonton sudah penuh');
-    } else if (!this.kursi.some((k) => !k.bot && !k.orang)) throw new Galat('Kursi pemain penuh. Masuk sebagai penonton');
+    this.wajibMuat(peran, 'Slot pemain penuh. Masuk sebagai penonton');
     a.peran = peran;
+    if (this.anggota.length) this.umumkan(`${a.nama} masuk sebagai ${peran}`);
+    a.kirim({ t: 'riwayat', isi: this.obrolan });
     this.anggota.push(a);
     if (peran === 'pemain') this.dudukkan(a);
     this.tuan ??= a;
@@ -124,17 +155,41 @@ class Ruang {
     this.kabarkan();
   }
 
+  wajibMuat(peran, penuh) {
+    if (peran === 'penonton') {
+      if (this.penonton.length >= PENONTON_MAKS) throw new Galat('Penonton sudah penuh');
+    } else if (!this.slotKosong) throw new Galat(penuh);
+  }
+
   /** Meninggalkan room untuk seterusnya. */
-  keluar(a) {
+  keluar(a, kabar = `${a.nama} keluar`) {
     const letak = this.anggota.indexOf(a);
     if (letak < 0) return;
     if (this.status === 'bermain') this.gantikan(a);
     this.anggota.splice(letak, 1);
     this.alat.lepas(a);
     this.berdirikan(a);
-    if (this.tuan === a) this.tuan = this.anggota.find((x) => x.hadir && x.peran === 'pemain') ?? this.anggota.find((x) => x.hadir) ?? this.anggota[0] ?? null;
+    this.umumkan(kabar);
+    if (this.tuan === a) this.gantiTuan(this.anggota.find((x) => x.hadir && x.peran === 'pemain') ?? this.anggota.find((x) => x.hadir) ?? this.anggota[0] ?? null);
     if (this.status === 'bermain') this.periksaUsai();
     this.kabarkan();
+  }
+
+  gantiTuan(a) {
+    if (a === this.tuan) return;
+    this.tuan = a;
+    if (a) this.umumkan(`${a.nama} sekarang pemilik room`);
+  }
+
+  /** Pemilik room mengeluarkan orang bernomor [id]; ia tidak bisa masuk lagi ke room ini. */
+  keluarkan(a, id) {
+    this.wajibMenunggu();
+    this.wajibTuan(a);
+    const x = this.anggota.find((y) => y.id === id);
+    if (!x || x === a) throw new Galat('Orang itu sudah tidak ada di room');
+    this.ditolak.add(x.kunci);
+    this.keluar(x, `${x.nama} dikeluarkan pemilik room`);
+    return x;
   }
 
   /** Tutup room tanpa menunggu siapa pun. */
@@ -143,14 +198,14 @@ class Ruang {
   get habis() { return this.anggota.length === 0; }
 
   wajibMenunggu() { if (this.status !== 'menunggu') throw new Galat('Permainan sedang berjalan'); }
-  wajibTuan(a) { if (a !== this.tuan) throw new Galat('Hanya pembuat room yang bisa mengatur ini'); }
+  wajibTuan(a) { if (a !== this.tuan) throw new Galat('Hanya pemilik room yang bisa mengatur ini'); }
 
   gantiPeran(a, peran) {
     this.wajibMenunggu();
     if (a.peran === peran) return;
-    if (peran === 'pemain') {
-      if (!this.dudukkan(a)) throw new Galat('Kursi pemain penuh');
-    } else this.berdirikan(a);
+    this.wajibMuat(peran, 'Slot pemain sudah penuh');
+    if (peran === 'pemain') this.dudukkan(a);
+    else this.berdirikan(a);
     a.peran = peran;
     a.siap = false;
     this.kabarkan();
@@ -160,7 +215,9 @@ class Ruang {
     this.wajibMenunggu();
     if (a.peran !== 'pemain') throw new Galat('Penonton tidak memilih kerajaan');
     const k = this.kursi.find((x) => x.kerajaan === kerajaan);
-    if (!k || k.bot || (k.orang && k.orang !== a)) throw new Galat('Kerajaan itu sudah dipakai');
+    if (!k) throw new Galat('Kerajaan itu tidak dibuka pemilik room');
+    if (k.bot || (k.orang && k.orang !== a)) throw new Galat('Kerajaan itu sudah dipakai');
+    if (k.orang === a) return;
     this.berdirikan(a);
     k.orang = a;
     this.kabarkan();
@@ -170,6 +227,31 @@ class Ruang {
     this.wajibMenunggu();
     this.wajibTuan(a);
     this.pasangKursi(kursi);
+    this.kabarkan();
+  }
+
+  /**
+   * Pemilik room mengubah sebagian: [kerajaan] berisi { kerajaan, izin, tingkat } dengan izin
+   * 'terbuka' (boleh dipilih pemain), 'bot', atau 'tutup' (tidak ikut); [slot] = banyaknya slot pemain.
+   * Yang tidak disebut tidak berubah, jadi dua ubahan yang hampir bersamaan tidak saling menghapus.
+   */
+  ubah(a, kerajaan, slot) {
+    this.wajibMenunggu();
+    this.wajibTuan(a);
+    if (slot !== undefined) {
+      if (!bilangan(slot, 1, KURSI_MAKS)) throw new Galat('Banyaknya slot pemain tidak sah');
+      if (slot < this.pemain.length) throw new Galat(`Sudah ada ${this.pemain.length} pemain di room`);
+      this.batas = slot;
+    }
+    if (kerajaan !== undefined) {
+      if (!Array.isArray(kerajaan) || kerajaan.length > KURSI_MAKS) throw new Galat('Susunan kerajaan tidak sah');
+      const baru = new Map(this.kursi.map((k) => [k.kerajaan, k]));
+      for (const u of kerajaan) {
+        if (u?.izin === 'tutup') baru.delete(u.kerajaan);
+        else baru.set(u?.kerajaan, { kerajaan: u?.kerajaan, bot: u?.izin === 'bot', tingkat: u?.tingkat });
+      }
+      this.pasangKursi([...baru.values()]);
+    }
     this.kabarkan();
   }
 
@@ -185,6 +267,7 @@ class Ruang {
   mulai(a) {
     this.wajibMenunggu();
     this.wajibTuan(a);
+    if (a.peran === 'pemain' && !this.kursiDari(a)) throw new Galat('Pilih kerajaanmu dulu');
     const kursi = this.kursi.filter((k) => k.bot || k.orang?.hadir);
     if (!kursi.some((k) => k.orang)) throw new Galat('Belum ada pemain yang memilih kerajaan');
     if (kursi.length < 2) throw new Galat('Perlu lawan: tunggu pemain lain atau tambahkan bot');
@@ -404,13 +487,36 @@ class Ruang {
     this.kabarkan();
   }
 
+  // ---- Obrolan: di luar giliran, jadi tidak pernah memengaruhi permainannya ----
+
+  ucapkan(a, isi) {
+    const bersih = rapikan(isi, UCAPAN_MAKS, '');
+    if (!bersih) return;
+    const kini = this.alat.kini();
+    a.jatahUcapan = Math.min(UCAPAN_BERUNTUN, a.jatahUcapan + (kini - a.ucapanTerakhir) / JEDA_UCAPAN);
+    a.ucapanTerakhir = kini;
+    if (a.jatahUcapan < 1) throw new Galat('Terlalu cepat. Tunggu sebentar sebelum mengirim lagi');
+    a.jatahUcapan--;
+    this.sebarkan({ dari: a.id, nama: a.nama, penonton: a.peran === 'penonton', kerajaan: this.kursiDari(a)?.kerajaan ?? '', isi: bersih });
+  }
+
+  /** Kabar dari room sendiri, mis. siapa yang masuk. */
+  umumkan(isi) { this.sebarkan({ dari: 0, nama: '', penonton: false, kerajaan: '', isi }); }
+
+  sebarkan(ucapan) {
+    const u = { no: ++this.nomorUcapan, ...ucapan };
+    this.obrolan.push(u);
+    if (this.obrolan.length > OBROLAN_MAKS) this.obrolan.shift();
+    for (const a of this.anggota) a.kirim({ t: 'obrolan', ...u });
+  }
+
   // ---- Sambungan ----
 
   terputus(a) {
     a.klien = null;
     a.putus = this.alat.kini();
     a.menyusul = false;
-    if (this.tuan === a && this.status === 'menunggu') this.tuan = this.anggota.find((x) => x.hadir) ?? a;
+    if (this.tuan === a && this.status === 'menunggu') this.gantiTuan(this.anggota.find((x) => x.hadir) ?? a);
     if (this.status === 'bermain') {
       if (this.permintaan?.dari === a) this.gagalPotret();
       this.periksaUsai();
@@ -421,6 +527,7 @@ class Ruang {
   tersambungLagi(a, klien) {
     a.klien = klien;
     a.putus = 0;
+    a.kirim({ t: 'riwayat', isi: this.obrolan });
     if (this.status === 'bermain') {
       this.kendalikan(a, false);
       a.usai = null;
@@ -435,10 +542,11 @@ class Ruang {
     return {
       kode: this.kode, nama: this.nama, status: this.status, versi: this.versi, tuan: this.tuan?.nama ?? '',
       kursi: this.kursi.length,
-      pemain: this.anggota.filter((a) => a.peran === 'pemain').length,
-      terbuka: this.kursi.filter((k) => !k.bot && !k.orang).length,
+      pemain: this.pemain.length,
+      slot: this.pemain.length + this.slotKosong,
+      terbuka: this.slotKosong,
       bot: this.kursi.filter((k) => k.bot).length,
-      penonton: this.anggota.filter((a) => a.peran === 'penonton').length,
+      penonton: this.penonton.length,
       menit: this.status === 'bermain' ? Math.floor(this.n * SELANG / 60_000) : 0,
     };
   }
@@ -446,6 +554,7 @@ class Ruang {
   lengkap() {
     return {
       t: 'ruang', kode: this.kode, nama: this.nama, status: this.status, versi: this.versi, tuan: this.tuan?.id ?? 0,
+      slot: this.pemain.length + this.slotKosong,
       kursi: this.kursi.map((k) => ({ kerajaan: k.kerajaan, bot: k.bot, tingkat: k.tingkat, orang: k.orang?.id ?? 0 })),
       orang: this.anggota.map((a) => ({ id: a.id, nama: a.nama, peran: a.peran, siap: a.siap, hadir: a.hadir })),
     };
@@ -458,4 +567,4 @@ class Ruang {
   }
 }
 
-module.exports = { Ruang, Anggota, Galat, SELANG, KURSI_MAKS };
+module.exports = { Ruang, Anggota, Galat, SELANG, KURSI_MAKS, rapikan };

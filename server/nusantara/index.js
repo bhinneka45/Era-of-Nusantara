@@ -10,9 +10,10 @@
 //   nusantara.tutup();                                // menghentikan pewaktunya
 const { randomInt } = require('node:crypto');
 const { jabatTangan } = require('./soket.js');
-const { Ruang, Anggota, Galat, SELANG, KURSI_MAKS } = require('./ruang.js');
+const { Ruang, Anggota, Galat, SELANG, KURSI_MAKS, rapikan } = require('./ruang.js');
 
-const PROTOKOL = 1;
+const PROTOKOL = 2;
+const PROTOKOL_LAMA = 1;       // build 234: tanpa slot pemain dan tanpa obrolan
 const ALAMAT = '/ws-nusantara';
 const SAMBUNGAN_MAKS = 300;
 const RUANG_MAKS = 60;
@@ -22,11 +23,6 @@ const TERTUNDA_MAKS = 16 * 1024 * 1024;
 const PING = 10_000;
 const DIAM_MAKS = 30_000;
 const HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-
-const rapikan = (v, maks, bawaan) => {
-  const s = String(v ?? '').replace(/[\p{C}\s]+/gu, ' ').trim();
-  return [...s].slice(0, maks).join('') || bawaan;
-};
 
 function buat({ kini = Date.now, catat = (t) => console.log(`[nusantara] ${t}`), pewaktu = true } = {}) {
   const sambungan = new Set();
@@ -57,6 +53,7 @@ function buat({ kini = Date.now, catat = (t) => console.log(`[nusantara] ${t}`),
       this.kunci = null;
       this.nama = '';
       this.versi = 0;
+      this.protokol = PROTOKOL;
       this.jatah = 60;
       this.jatahSejak = kini();
       soket.penerima = this;
@@ -124,6 +121,9 @@ function buat({ kini = Date.now, catat = (t) => console.log(`[nusantara] ${t}`),
         case 'peran': return r.gantiPeran(a, p.peran === 'penonton' ? 'penonton' : 'pemain');
         case 'kerajaan': return r.pilihKerajaan(a, p.kerajaan);
         case 'atur': return r.atur(a, p.kursi);
+        case 'ubah': return r.ubah(a, p.kerajaan, p.slot);
+        case 'keluarkan': return this.keluarkan(r, a, p.id);
+        case 'obrolan': return r.ucapkan(a, p.isi);
         case 'siap': return r.siapkan(a, p.siap === true);
         case 'mulai': return r.mulai(a);
         case 'p':
@@ -134,20 +134,21 @@ function buat({ kini = Date.now, catat = (t) => console.log(`[nusantara] ${t}`),
           if (typeof p.cap === 'string' && p.cap.length <= 40) r.terimaCap(a, p.n, p.s, p.cap);
           return;
         case 'usai': return r.terimaUsai(a, p.pemenang);
-        default: throw new Galat('Pesan tidak dikenal. Perbarui game Anda');
+        default: throw new Galat('Pesan tidak dikenal. Perbarui game kamu');
       }
     }
 
     halo(p) {
       if (this.kunci) throw new Galat('Sudah berkenalan');
-      if (p.protokol !== PROTOKOL) {
-        this.kirim({ t: 'galat', pesan: 'Versi game ini tidak cocok dengan server. Perbarui game Anda', kode: 'versi' });
+      if (p.protokol !== PROTOKOL && p.protokol !== PROTOKOL_LAMA) {
+        this.kirim({ t: 'galat', pesan: 'Versi game ini tidak cocok dengan server. Perbarui game kamu', kode: 'versi' });
         return this.soket.tutup();
       }
       if (typeof p.kunci !== 'string' || !/^[A-Za-z0-9]{16,64}$/.test(p.kunci)) throw new Galat('Tanda pengenal tidak sah');
       this.kunci = p.kunci;
       this.nama = rapikan(p.nama, 16, 'Pemain');
       this.versi = Number.isInteger(p.versi) ? p.versi : 0;
+      this.protokol = p.protokol;
       const d = this.tempat;
       this.kirim({ t: 'halo', ruang: d ? d.ruang.kode : null });
       if (!d) return this.kirim(daftar());
@@ -163,9 +164,19 @@ function buat({ kini = Date.now, catat = (t) => console.log(`[nusantara] ${t}`),
       if (ruang.size >= RUANG_MAKS) throw new Galat('Room di server sudah penuh, coba lagi nanti');
       let kode;
       do kode = Array.from({ length: 4 }, () => HURUF[randomInt(HURUF.length)]).join(''); while (ruang.has(kode));
-      const r = new Ruang(kode, rapikan(p.nama, 24, `Room ${this.nama}`), this.versi, p.kursi, alat);
+      const slot = this.protokol === PROTOKOL_LAMA ? null : Number.isInteger(p.slot) ? Math.min(Math.max(p.slot, 1), KURSI_MAKS) : 2;
+      const r = new Ruang(kode, rapikan(p.nama, 24, `Room ${this.nama}`), this.versi, p.kursi, alat, slot);
       this.gabung(r, 'pemain');
       ruang.set(kode, r);
+      // Pemilik room boleh langsung menyebut kerajaannya.
+      if (slot !== null && r.kursi.some((k) => k.kerajaan === p.kerajaan && !k.bot)) r.pilihKerajaan(this.tempat.anggota, p.kerajaan);
+    }
+
+    keluarkan(r, a, id) {
+      const x = r.keluarkan(a, id);
+      x.kirim({ t: 'keluar' });
+      x.kirim({ t: 'galat', pesan: 'Kamu dikeluarkan pemilik room' });
+      x.kirim(daftar());
     }
 
     masuk(p) {

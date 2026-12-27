@@ -24,7 +24,8 @@ internal class TanahKota(private val pihak: List<Pihak>) {
     /** Pagar dan menara tidak meluaskan kota, supaya tidak bisa dijulurkan ke arah lawan. */
     private fun meluaskan(b: Bangunan) = b.selesai && !b.runtuh && !b.jenis.pertahanan
 
-    private fun lebih(jenis: JenisBangunan) = if (jenis.pertahanan) Permainan.LEBIH_PAGAR else 0f
+    /** Pagar dan menara boleh mengelilingi bangunan yang paling tepi, dan dermaga boleh menjorok ke laut. */
+    private fun lebih(jenis: JenisBangunan) = if (jenis.longgar) Permainan.LEBIH_PAGAR else 0f
 
     private fun dekat(b: Bangunan, x: Int, y: Int, jari: Float): Boolean {
         val dx = x - b.x
@@ -48,7 +49,7 @@ internal class TanahKota(private val pihak: List<Pihak>) {
         return true
     }
 
-    /** Seluruh tapak [jenis] di (x, y) berada di tanah [s]. Pagar dan menara boleh sedikit di luarnya. */
+    /** Seluruh tapak [jenis] di (x, y) berada di tanah [s]. Yang [JenisBangunan.longgar] boleh sedikit di luarnya. */
     fun muat(s: Pihak, jenis: JenisBangunan, x: Int, y: Int): Boolean {
         if (s.gedung.isEmpty()) return false
         val lebih = lebih(jenis)
