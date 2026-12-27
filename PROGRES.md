@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: jembatan jalur ramai dan optimasi (pemilik 2026-12-28 00:58)
+`session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`.
+- [ ] 1. Jembatan di tempat warga berenang, dan sambung jalan yang terputus
+- [ ] 2. Arsipkan riwayat lama `PROGRES.md`/`PERMINTAAN.md`
+- [ ] 3. `tools/buat_gambar.py` bisa membuat sebagian sprite saja
+
 ## Selesai, menunggu dicoba: jalan, pasar, animasi (pemilik 2026-12-28 00:19)
 `session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. Sesi lain jangan mengerjakan ini.
 - [x] 1. Tukang membuat jalan di jalur yang sering dilalui (rapi)
