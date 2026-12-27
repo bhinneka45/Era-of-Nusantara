@@ -155,6 +155,55 @@ class KeseharianTest {
         assertTrue(t in q.jalanTanah, "dibongkar sesudah dimuat")
     }
 
+    @Test fun sungaiYangSeringDirenangiDiberiJembatan() {
+        val p = Permainan(Sumatera.buat(), Susunan(listOf(Peserta("sriwijaya", Kendali.MANUSIA), Peserta("melayu", Kendali.PENJAGA)), 0, bantuOtomatis = false))
+        jadikan(p, JenisBangunan.ISTANA)
+        p.lengkapiPegawai()
+        p.jalan(0.1f)
+        val w = p.peta.lebar
+        fun sungai(t: Int) = p.peta.medan(t % w, t / w) == Medan.SUNGAI
+        var t = -1
+        for (r in 5..40) for (dy in -r..r) for (dx in -r..r) {
+            if (t >= 0 || maxOf(abs(dx), abs(dy)) != r) continue
+            val i = (p.candi.y + dy) * w + p.candi.x + dx
+            if (!sungai(i) || p.kota.calonJalan(i)) continue
+            // Berpencar: tidak satu petak pun yang cukup ramai sendirian.
+            for (e in listOf(i, i + 1, i - 1, i + w, i - w)) if (sungai(e)) repeat(4) { p.kota.injak(0, e) }
+            repeat(p.pihak.size) { p.kota.telaahJejak(p.pihak, 7f) }
+            if (p.kota.ramaiMilik(p.pihak[0]).any(::sungai)) t = i
+        }
+        assertTrue(t >= 0, "tidak ada jembatan")
+        val ramai = p.kota.ramaiMilik(p.pihak[0]).toList()
+        p.selesaikanJalan()
+        assertTrue(ramai.any(::sungai) && ramai.any { !sungai(it) } && ramai.all { it in p.jalanTanah }, "jembatan dan tepinya jadi")
+    }
+
+    @Test fun jalanRamaiYangLamaSepiDibongkarLagi() {
+        val p = berIstana()
+        p.jalan(0.1f)
+        val w = p.peta.lebar
+        var t = -1
+        for (r in 7..14) for (dy in -r..r) for (dx in -r..r) if (t < 0 && maxOf(abs(dx), abs(dy)) == r) {
+            val i = (p.candi.y + dy) * w + p.candi.x + dx
+            if (p.peta.medan(i % w, i / w) != Medan.DATARAN || p.kota.calonJalan(i) || !p.peta.bisaDilalui(i % w, i / w)) continue
+            repeat(20) { p.kota.injak(0, i) }
+            repeat(p.pihak.size) { p.kota.telaahJejak(p.pihak, 7f) }
+            if (i in p.kota.ramaiMilik(p.pihak[0])) t = i
+        }
+        assertTrue(t >= 0)
+        p.selesaikanJalan()
+        // Selama masih dilewati, jalannya tetap.
+        repeat(20) { repeat(3) { p.kota.injak(0, t) }; p.kota.telaahJejak(p.pihak, 90f) }
+        assertTrue(t in p.kota.ramaiMilik(p.pihak[0]), "dibongkar padahal masih dilewati")
+        val sebelum = p.kota.ramaiMilik(p.pihak[0]).size
+        repeat(12) { p.kota.telaahJejak(p.pihak, 90f) }
+        assertTrue(p.kota.ramaiMilik(p.pihak[0]).size < sebelum, "tidak dipendekkan")
+        assertTrue(t !in p.kota.ramaiMilik(p.pihak[0]), "ujungnya masih direncanakan")
+        p.selesaikanJalan()
+        assertTrue(t !in p.jalanTanah, "tidak dibongkar")
+        ulang(p)
+    }
+
     @Test fun petakJarangDilewatiTidakDijadikanJalan() {
         val p = berIstana()
         p.jalan(0.1f)

@@ -84,7 +84,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         /** Obor dan sumurnya sudah ditata menurut jalan sekarang. */
         var ditata = false
         val obor = ArrayList<Obor>()
-        /** Berapa kali tiap petak di luar jalan diinjak warga; luntur seiring waktu. */
+        /** Berapa kali tiap petak di luar jalan, atau di jalan ramai, diinjak warga; luntur seiring waktu. */
         val jejak = LinkedHashMap<Int, Float>()
         /** Petak yang dijadikan jalan karena sering dilewati, bukan karena ada bangunannya. */
         val ramai = LinkedHashSet<Int>()
@@ -105,9 +105,9 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
 
     /** Warga pihak [nomor] melangkah ke petak [p]. */
     fun injak(nomor: Int, p: Int) {
-        if (peta.jalanTanah[p]) return
-        val jejak = jaringan[nomor].jejak
-        jejak[p] = (jejak[p] ?: 0f) + 1f
+        val j = jaringan[nomor]
+        if (peta.jalanTanah[p] && p !in j.ramai) return
+        j.jejak[p] = (j.jejak[p] ?: 0f) + 1f
     }
 
     /** Bergiliran, tiap kerajaan yang punya tukang mencari satu jalur ramai yang layak dijadikan jalan. */
@@ -122,12 +122,82 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
                     if (e.value < 1f) iter.remove() else e.setValue(e.value / 2)
                 }
             }
+            jaringan.forEach(::pangkas)
         }
         jedaTelaah += detik
         if (jedaTelaah < DETIK_TELAAH / pihak.size) return
         jedaTelaah = 0f
         val s = pihak[giliranTelaah++.mod(pihak.size)]
-        if (!s.kalah && s.istana != null) rencanakanRamai(s)
+        if (!s.kalah && s.istana != null && !rencanakanJembatan(s)) rencanakanRamai(s)
+    }
+
+    /**
+     * Jalan ramai yang jejaknya sudah hilang, mis. karena sumbernya habis, dipendekkan satu petak dari
+     * tiap ujung buntunya. Yang sudah jadi lalu dibongkar tukang.
+     */
+    private fun pangkas(j: Jaringan) {
+        val w = peta.lebar
+        fun ada(p: Int) = p in j.rencana || p in jalan
+        // Seperti [sambungan]: serong hanya dihitung bila tidak ada siku yang menghubungkan.
+        fun cabang(p: Int) = intArrayOf(1, -1, w, -w).count { ada(p + it) } + intArrayOf(-w, w).sumOf { dy ->
+            intArrayOf(-1, 1).count { dx -> ada(p + dx + dy) && !ada(p + dx) && !ada(p + dy) }
+        }
+        val sepi = j.ramai.filter { p -> (-1..1).none { dy -> (-1..1).any { dx -> p + dy * w + dx in j.jejak } } && cabang(p) <= 1 }
+        if (sepi.isEmpty()) return
+        j.ramai.removeAll(sepi.toSet())
+        j.rencana = j.rencana - sepi.toSet()
+        j.ditata = false
+    }
+
+    /**
+     * Sungai yang sering direnangi warga [s] diberi jembatan lurus sependek mungkin, dan kedua tepinya
+     * disambungkan ke jalan di sisinya. true = ada jembatan baru yang direncanakan.
+     */
+    private fun rencanakanJembatan(s: Pihak): Boolean {
+        val j = jaringan[s.nomor]
+        if (j.ramai.size >= MAKS_RAMAI || j.rencana.isEmpty()) return false
+        val w = peta.lebar
+        fun sungai(p: Int) = peta.medan(p % w, p / w) == Medan.SUNGAI
+        var pilihan = -1
+        var nilai = 0f
+        for (p in j.jejak.keys) {
+            if (!sungai(p) || p in j.rencana || p in jalan || hypot((p % w - s.candi.x).toFloat(), (p / w - s.candi.y).toFloat()) > RADIUS_RAMAI) continue
+            // Perenang tidak selalu lewat petak yang sama, jadi petak di sekitarnya ikut dihitung.
+            var jumlah = 0f
+            for (dy in -2..2) for (dx in -2..2) if (sungai(p + dy * w + dx)) jumlah += j.jejak[p + dy * w + dx] ?: 0f
+            if (jumlah < AMBANG_JEJAK || jumlah <= nilai) continue
+            val r = JARAK_ANTAR_JEMBATAN
+            if ((-r..r).any { dy -> (-r..r).any { dx -> val t = p + dy * w + dx; sungai(t) && (t in j.rencana || t in jalan) } }) continue
+            pilihan = p
+            nilai = jumlah
+        }
+        if (pilihan < 0) return false
+        /** Petak dari [pilihan] ke arah (dx, dy) sampai tepi daratnya; null bila terhalang atau terlalu lebar. */
+        fun keTepi(dx: Int, dy: Int): List<Int>? {
+            val hasil = ArrayList<Int>()
+            for (i in 1..MAKS_BENTANG) {
+                val x = pilihan % w + dx * i
+                val y = pilihan / w + dy * i
+                if (!bisaJalan(x, y) || pohon(x, y)) return null
+                hasil.add(y * w + x)
+                if (!sungai(y * w + x)) return hasil
+            }
+            return null
+        }
+        val bentang = listOf(1 to 0, 0 to 1).mapNotNull { (dx, dy) ->
+            val a = keTepi(-dx, -dy) ?: return@mapNotNull null
+            val b = keTepi(dx, dy) ?: return@mapNotNull null
+            a.asReversed() + pilihan + b
+        }.minByOrNull { it.size }
+        val sambungan = bentang?.let { listOf(it.first(), it.last()) }.orEmpty()
+            .mapNotNull { tepi -> cariRute(listOf(tepi), j.rencana, j.jejak, lewatSungai = false)?.takeIf { it.size <= MAKS_SAMBUNG } }
+        // Tanpa sambungan ke jalan yang ada, jembatannya tidak berguna.
+        if (bentang == null || sambungan.isEmpty()) { j.jejak.remove(pilihan); return false }
+        val petak = bentang + sambungan.flatten()
+        j.ramai.addAll(petak.filter { it !in j.rencana })
+        j.rencana = j.rencana + petak
+        j.ditata = false
+        return true
     }
 
     /**
@@ -556,7 +626,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         cariRute(sisi.filter { (dx, dy) -> bisaJalan(b.x + dx, b.y + dy) }.map { (dx, dy) -> (b.y + dy) * peta.lebar + b.x + dx }, jaringan)
 
     /** Seperti di atas, mulai dari petak-petak [awal]. Bila [jejak] diisi, pohon tidak ditebang dan jejak yang ramai diikuti. */
-    private fun cariRute(awal: List<Int>, jaringan: Set<Int>, jejak: Map<Int, Float>? = null): List<Int>? {
+    private fun cariRute(awal: List<Int>, jaringan: Set<Int>, jejak: Map<Int, Float>? = null, lewatSungai: Boolean = true): List<Int>? {
         val w = peta.lebar
         pencarian++
         val antre = PriorityQueue<Pair<Float, Int>>(compareBy<Pair<Float, Int>> { it.first }.thenBy { it.second })
@@ -591,6 +661,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             val y = p / w
             for (dy in -1..1) for (dx in -1..1) {
                 if (dx == 0 && dy == 0 || !bisaJalan(x + dx, y + dy) || jejak != null && pohon(x + dx, y + dy)) continue
+                if (!lewatSungai && peta.medan(x + dx, y + dy) == Medan.SUNGAI) continue
                 val serong = dx != 0 && dy != 0
                 // Serong tidak memotong sudut.
                 if (serong && (!peta.bisaDilalui(x + dx, y) || !peta.bisaDilalui(x, y + dy))) continue
@@ -903,6 +974,10 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         /** Jalan ramai sedikitnya sejauh ini dari jalan yang sudah ada, dan sebanyak ini tiap kerajaan. */
         private const val JARAK_RAMAI = 3
         const val MAKS_RAMAI = 160
+        /** Jembatan karena sering direnangi: selebar ini sungainya, sejauh ini dari jembatan lain, dan sepanjang ini sambungannya. */
+        private const val MAKS_BENTANG = 8
+        private const val JARAK_ANTAR_JEMBATAN = 5
+        private const val MAKS_SAMBUNG = 25
         private const val JAUH_MAKS = 12
         private const val RADIUS_RAMAI = 45f
         /** Celah di antara lapak, dihitung dari tengah pasar. */

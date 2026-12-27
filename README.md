@@ -29,7 +29,7 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 - **Alun-alun & Pasar** — Tiap kota punya alun-alun dengan tugu, balai, dan hiasan khas kerajaannya yang berganti tiap zaman; warga baru berkumpul di sana. Di pasar, kayu, makanan, dan batu ditukar dengan emas dengan harga yang naik turun mengikuti jual beli. Penduduk berbelanja di siang hari, dan malamnya pasar tutup.
 - **Menata Kota** — Bangunan bisa dipindahkan atau dibongkar, puingnya bisa dibersihkan, dan rancangan bangunan baru bisa diseret dengan kotak hijau dan merah sebagai penunjuk letak. Warga bisa dikirim ke sebuah bangunan langsung dari kartunya.
 - **Istana & Pegawai Kerajaan** — Istana mempercepat kerja dan menambah penduduk. Pegawainya menarik pajak dari rumah ke rumah, menyalakan obor, berpatroli, memperbaiki bangunan, dan ikut bertahan.
-- **Jalan, Jembatan & Sumur** — Pegawai tukang menyambung jalan sampai ke depan pintu tiap bangunan, membuat jembatan kayu yang melengkung mengikuti jalannya, menggali sumur, dan membongkar ruas lama yang tidak dipakai. Jalur yang sering dilewati orang ikut dijadikan jalan. Bila senggang, tukang memungut puing, menguras sumur kotor, dan menyapu alun-alun. Orang berjalan lebih cepat di jalan.
+- **Jalan, Jembatan & Sumur** — Pegawai tukang menyambung jalan sampai ke depan pintu tiap bangunan, membuat jembatan kayu yang melengkung mengikuti jalannya, menggali sumur, dan membongkar ruas lama yang tidak dipakai. Jalur yang sering dilewati orang ikut dijadikan jalan, sungai yang sering direnangi diberi jembatan, dan jalur yang lama sepi dibongkar lagi. Bila senggang, tukang memungut puing, menguras sumur kotor, dan menyapu alun-alun. Orang berjalan lebih cepat di jalan.
 - **Siang & Malam** — Siang 2,5 menit dan malam 1,5 menit: obor menyala, warga pulang tidur atau meronda. Perempuan dan anak-anak punya kegiatan sendiri dan saling mengobrol, dan anak yang tumbuh dewasa menjadi warga baru.
 - **Pengatur Kecepatan** — Jeda, 1×, 2×, dan 3×, lengkap dengan jam di dalam gim dan lama bermain.
 - **Pasukan yang Saling Mengalahkan** — Prajurit bertombak unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit, dan gajah perang menerjang kerumunan serta bangunan. Tiap satuan punya kecepatan jalan dan irama serangan sendiri. Bengkel menempa bilah, perisai, dan perkakas.
@@ -240,7 +240,7 @@ Penjelasan lengkapnya ada di dalam gim, tombol **Cara bermain**.
 
 ```text
 Era-of-Nusantara/
-├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 357 uji unit
+├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 359 uji unit
 ├── app/                     # Aplikasi Android (tampilan isometrik, sentuhan, suara, pembaruan)
 │   └── src/main/assets/     # Sprite WebP (2×), suara OGG, logo, dan catatan_rilis.txt
 ├── situs/                   # Website statis resmi (diterbitkan otomatis ke GitHub Pages)

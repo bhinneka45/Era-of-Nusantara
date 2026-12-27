@@ -395,7 +395,8 @@ object Panduan {
             Butir(
                 "Istana dan pegawainya",
                 "Istana mempercepat kerja dan menambah tempat tinggal. Pegawainya datang sendiri tanpa biaya: menarik pajak emas, menyalakan obor, berpatroli, dan memperbaiki bangunan.",
-                "Pegawai tukang membuat jalan, jembatan, dan sumur, juga di jalur yang sering dilewati orang. Bila senggang ia memungut puing, menguras sumur yang kotor, dan menyapu alun-alun.",
+                "Pegawai tukang membuat jalan, jembatan, dan sumur. Bila senggang ia memungut puing, menguras sumur yang kotor, dan menyapu alun-alun.",
+                "Jalur yang sering dilewati orang dijadikan jalan, dan sungai yang sering direnangi diberi jembatan. Yang lama sepi dibongkar lagi.",
                 "Orang berjalan lebih cepat di jalan, dan lebih pelan saat berenang di sungai.",
                 contoh = Contoh.Gedung(JenisBangunan.ISTANA),
             ),

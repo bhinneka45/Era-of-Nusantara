@@ -1,6 +1,8 @@
 YANG BARU
 
 28 Desember 2026
+- Sungai yang sering direnangi warga kini diberi jembatan, dan jalannya disambungkan.
+- Jalan di jalur yang sudah lama tidak dilewati dibongkar lagi oleh tukang.
 - Baru: tiap kota punya alun-alun dengan tugu, balai, dan hiasan khas kerajaannya, yang berganti tiap naik zaman. Warga yang baru dilatih menunggu di sana.
 - Baru: pasar. Tukar kayu, makanan, dan batu dengan emas. Harganya naik turun mengikuti jual beli, dan pasar tutup di malam hari.
 - Baru: bangunan bisa dipindahkan atau dibongkar. Ketuk bangunannya, lalu pilih Pindah atau Bongkar.
