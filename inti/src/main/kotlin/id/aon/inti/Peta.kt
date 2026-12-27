@@ -23,7 +23,7 @@ class Peta(
     private val petak: Array<Medan>,
     val kerajaan: List<Kerajaan>,
     benda: List<Benda> = emptyList(),
-    /** Endapan selain kayu (semak, tambang), menurut nomor petak. */
+    /** Endapan selain kayu (semak, tambang, dan ikan di laut), menurut nomor petak. */
     endapan: Map<Int, Sumber> = emptyMap(),
 ) {
     // Larik (bukan HashMap/Set) karena diperiksa ribuan kali tiap bingkai.
@@ -190,6 +190,13 @@ class Peta(
 
     /** Bisa dilalui siapa pun: gerbang yang sudah berdiri dianggap tertutup. */
     internal fun bisaDilaluiSemua(x: Int, y: Int) = bisaDilalui(x, y) && gerbang[y * lebar + x] <= 0
+
+    /** Laut yang tidak tertutup dermaga; gerombolan ikan tidak menghalangi kapal. */
+    fun bisaDilayari(x: Int, y: Int) =
+        x in 0 until lebar && y in 0 until tinggi && petak[y * lebar + x] == Medan.LAUT && !tertutup[y * lebar + x]
+
+    /** Gerombolan ikan, hanya bisa diambil perahu nelayan. */
+    fun ikanDi(x: Int, y: Int) = medan(x, y) == Medan.LAUT && sumberDi(x, y) == Sumber.MAKANAN
 
     /** Petak hutan yang benar-benar berpohon (yang lain semak rendah tanpa kayu). */
     fun adaPohon(x: Int, y: Int) = medan(x, y) == Medan.HUTAN && acak(x + 7, y + 13) % 100 < 70

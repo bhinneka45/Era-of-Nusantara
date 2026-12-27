@@ -35,8 +35,8 @@ internal class BatasKawasan(private val permainan: Permainan) {
     }
 
     private fun susun(jenis: JenisBangunan) {
-        // Pagar dan menara boleh sedikit lebih jauh; bangunan lain semuanya sama.
-        val kunci = "${permainan.sudut} ${jenis.pertahanan} ${permainan.capKawasan}"
+        // Pagar, menara, dan dermaga boleh sedikit lebih jauh; bangunan lain semuanya sama.
+        val kunci = "${permainan.sudut} ${jenis.longgar} ${permainan.capKawasan}"
         if (kunci == untuk) return
         untuk = kunci
         val k = permainan.kawasan(jenis)

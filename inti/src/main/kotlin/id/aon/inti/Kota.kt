@@ -314,14 +314,18 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         petak.add(pintu(s.candi) ?: return)
         for (b in j.urutan) {
             // Jalan berakhir tepat di depan pintu; sisi lain hanya bila pintunya terhalang.
-            val r = cariRute(b, petak, sisiPintu(b))
-                ?: (if (b.jenis.berpagar) null else cariRute(b, petak, sisiLain(b))) ?: continue
+            val r = cariRute(b, petak, if (b.jenis.pesisir) sekeliling(b) else sisiPintu(b))
+                ?: (if (b.jenis.berpagar || b.jenis.pesisir) null else cariRute(b, petak, sisiLain(b))) ?: continue
             j.rute[b.id] = r
             petak.addAll(r)
         }
     }
 
     private fun sisiPintu(b: Bangunan) = listOf(b.setengahX + 1 to 0)
+
+    /** Dermaga didatangi dari sisi mana pun yang ada daratnya. */
+    private fun sekeliling(b: Bangunan) = (-b.setengahY - 1..b.setengahY + 1).flatMap { dy -> (-b.setengahX - 1..b.setengahX + 1).map { it to dy } }
+        .filter { (dx, dy) -> (abs(dx) > b.setengahX) != (abs(dy) > b.setengahY) }
 
     private fun sisiLain(b: Bangunan) = listOf(0 to b.setengahY + 1, -b.setengahX - 1 to 0, 0 to -b.setengahY - 1)
 

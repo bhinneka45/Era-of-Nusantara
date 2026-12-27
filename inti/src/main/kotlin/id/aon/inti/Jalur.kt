@@ -2,65 +2,24 @@ package id.aon.inti
 
 import kotlin.math.abs
 
-/** Ruang kerja A*, dipakai bersama semua pihak supaya tiap pencarian tidak membuat larik besar baru. */
-internal class RuangJalur(n: Int) {
-    val biaya = FloatArray(n)
-    val asal = IntArray(n)
-    val cap = IntArray(n)
-    var pencarian = 0
-    val antre = IntArray(n)
-}
-
 /**
  * Pencarian jalur A* delapan arah, tanpa memotong sudut laut atau gunung, untuk orang [pihak]:
  * gerbangnya sendiri bisa dilewati, gerbang lawan tidak.
  */
 class Jalur internal constructor(
-    private val peta: Peta, private val pihak: Int, private val daratan: Daratan, private val ruang: RuangJalur,
-) {
+    peta: Peta, private val pihak: Int, private val daratan: Daratan, ruang: RuangJalur,
+) : Pencari(peta, ruang) {
     constructor(peta: Peta, pihak: Int = PEMAIN) : this(peta, pihak, Daratan(peta), RuangJalur(peta.lebar * peta.tinggi))
 
     private val biaya = ruang.biaya
     private val asal = ruang.asal
     private val cap = ruang.cap
-    private var tumpukan = IntArray(1024)
-    private var kunci = FloatArray(1024)
-    private var isi = 0
+    private val tumpukan = Tumpukan()
 
-    private fun bisa(x: Int, y: Int) = peta.bisaDilalui(x, y, pihak)
-
-    private fun masukkan(p: Int, k: Float) {
-        if (isi == tumpukan.size) {
-            tumpukan = tumpukan.copyOf(isi * 2)
-            kunci = kunci.copyOf(isi * 2)
-        }
-        var i = isi++
-        while (i > 0 && kunci[(i - 1) / 2] > k) {
-            val induk = (i - 1) / 2
-            tumpukan[i] = tumpukan[induk]; kunci[i] = kunci[induk]
-            i = induk
-        }
-        tumpukan[i] = p; kunci[i] = k
-    }
-
-    private fun ambil(): Int {
-        val hasil = tumpukan[0]
-        val p = tumpukan[--isi]
-        val k = kunci[isi]
-        var i = 0
-        while (2 * i + 1 < isi) {
-            var anak = 2 * i + 1
-            if (anak + 1 < isi && kunci[anak + 1] < kunci[anak]) anak++
-            if (kunci[anak] >= k) break
-            tumpukan[i] = tumpukan[anak]; kunci[i] = kunci[anak]
-            i = anak
-        }
-        tumpukan[i] = p; kunci[i] = k
-        return hasil
-    }
+    override fun bisa(x: Int, y: Int) = peta.bisaDilalui(x, y, pihak)
 
     /** Nomor daratan [petak] bagi pihak ini; petak bernomor sama bisa saling dicapai. -1 = tidak bisa dilalui. */
-    fun nomorDaratan(petak: Int) = daratan.nomor(petak, pihak)
+    override fun nomorDaratan(petak: Int) = daratan.nomor(petak, pihak)
 
     private inline fun tetangga(p: Int, aksi: (Int, Float) -> Unit) {
         val x = p % peta.lebar
@@ -74,32 +33,7 @@ class Jalur internal constructor(
         }
     }
 
-    /** [jumlah] petak berbeda yang terdekat dengan (x, y), berada di daratan [nomor], dan memenuhi [boleh]. */
-    fun tujuanSekitar(x: Int, y: Int, nomor: Int, jumlah: Int, boleh: (Int) -> Boolean = { true }): List<Int> {
-        val awal = y.coerceIn(0, peta.tinggi - 1) * peta.lebar + x.coerceIn(0, peta.lebar - 1)
-        val hasil = ArrayList<Int>(jumlah)
-        if (nomor < 0) return hasil
-        val dilihat = ++ruang.pencarian
-        val antre = ruang.antre
-        var depan = 0
-        var belakang = 0
-        antre[belakang++] = awal
-        cap[awal] = dilihat
-        while (depan < belakang && hasil.size < jumlah) {
-            val p = antre[depan++]
-            if (nomorDaratan(p) == nomor && boleh(p)) hasil.add(p)
-            val px = p % peta.lebar
-            val py = p / peta.lebar
-            for (i in ARAH_X.indices) {
-                val nx = px + ARAH_X[i]
-                val ny = py + ARAH_Y[i]
-                if (nx < 0 || ny < 0 || nx >= peta.lebar || ny >= peta.tinggi) continue
-                val t = ny * peta.lebar + nx
-                if (cap[t] != dilihat) { cap[t] = dilihat; antre[belakang++] = t }
-            }
-        }
-        return hasil
-    }
+    override fun rute(awal: Int, tujuan: Int) = cari(awal, tujuan)
 
     /**
      * Daftar petak dari [awal] (tidak termasuk) sampai [tujuan]; kosong bila tidak ada jalan.
@@ -109,13 +43,13 @@ class Jalur internal constructor(
         val nomor = nomorDaratan(awal)
         if (awal == tujuan || nomor < 0 || nomor != nomorDaratan(tujuan)) return emptyList()
         val pencarian = ++ruang.pencarian
-        isi = 0
+        tumpukan.kosongkan()
         cap[awal] = pencarian
         biaya[awal] = 0f
         asal[awal] = -1
-        masukkan(awal, 0f)
-        while (isi > 0) {
-            val p = ambil()
+        tumpukan.masukkan(awal, 0f)
+        while (!tumpukan.kosong) {
+            val p = tumpukan.ambil()
             if (p == tujuan) break
             tetangga(p) { t, jarak ->
                 val sungai = peta.medan(t % peta.lebar, t / peta.lebar) == Medan.SUNGAI
@@ -133,7 +67,7 @@ class Jalur internal constructor(
                     val dx = abs(t % peta.lebar - tujuan % peta.lebar)
                     val dy = abs(t / peta.lebar - tujuan / peta.lebar)
                     val sisaJarak = maxOf(dx, dy) + 0.414f * minOf(dx, dy)
-                    masukkan(t, baru + if (peta.adaJalanTanah) sisaJarak / LAJU_JALAN else sisaJarak)
+                    tumpukan.masukkan(t, baru + if (peta.adaJalanTanah) sisaJarak / LAJU_JALAN else sisaJarak)
                 }
             }
         }
@@ -147,7 +81,5 @@ class Jalur internal constructor(
         const val LAJU_JALAN = 1.5f
         /** Seberapa enggan orang berenang: memutar lewat jembatan sejauh sekian kali masih dipilih. */
         const val BIAYA_RENANG = 4f
-        private val ARAH_X = intArrayOf(1, -1, 0, 0, 1, -1, 1, -1)
-        private val ARAH_Y = intArrayOf(0, 0, 1, -1, 1, -1, -1, 1)
     }
 }

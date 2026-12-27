@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
 import id.aon.inti.JenisBangunan
+import id.aon.inti.JenisUnit
 import id.aon.inti.KameraIso
 import id.aon.inti.Medan
 import id.aon.inti.Permainan
@@ -83,7 +84,7 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
             piksel[my * peta.lebar + mx] = when (peta.sumberDi(mx, my)) {
                 Sumber.EMAS -> Color.rgb(240, 200, 60)
                 Sumber.BATU -> Color.rgb(165, 165, 170)
-                Sumber.MAKANAN -> Color.rgb(200, 100, 150)
+                Sumber.MAKANAN -> if (peta.medan(mx, my) == Medan.LAUT) Color.rgb(150, 206, 220) else Color.rgb(200, 100, 150)
                 else -> lukis.warna(peta.medan(mx, my))
             }
         }
@@ -129,7 +130,7 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
                 if (w.tidur) continue
                 val px = x(w.x, w.y)
                 val py = y(w.x, w.y)
-                if (kotak.contains(px, py)) c.drawCircle(px, py, 1.5f * dp, cat)
+                if (kotak.contains(px, py)) c.drawCircle(px, py, (if (w.jenis.laut && w.jenis != JenisUnit.PERAHU) 2.4f else 1.5f) * dp, cat)
             }
         }
 

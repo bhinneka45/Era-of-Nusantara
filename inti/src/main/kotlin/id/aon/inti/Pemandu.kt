@@ -64,6 +64,11 @@ enum class Langkah(val judul: String, private val isi: String, val contoh: Conto
         "Ketuk {pusat}, lalu Zaman ${Zaman.KEDATUAN.nama} (${Zaman.KEDATUAN.makanan} makanan, ${Zaman.KEDATUAN.emas} emas). Pasukan dan bangunan baru terbuka.",
         Contoh.Gedung(JenisBangunan.ISTANA),
     ),
+    KAPAL(
+        "Siapkan kapal",
+        "Lawanmu di seberang laut. Pilih warga, dirikan Dermaga (${JenisBangunan.DERMAGA.kayu} kayu) di air tepi pantai, lalu latih Jung.",
+        Contoh.Orang(JenisUnit.JUNG),
+    ),
     SERBU(
         "Robohkan pusat kota lawan",
         "Kumpulkan pasukan, lalu ketuk bangunan pusat kota lawan. Itulah cara menang. Jaga {pusat}: bila roboh, kamu kalah.",
@@ -73,8 +78,12 @@ enum class Langkah(val judul: String, private val isi: String, val contoh: Conto
     /** Kalimatnya, dengan nama bangunan pusat kerajaan yang dimainkan. */
     fun petunjuk(pusat: String = "candi") = isi.replace("{pusat}", pusat)
 
-    /** Butir terakhir hanya berlaku bila ada lawan yang bisa didatangi. */
-    internal fun berlaku(p: Permainan) = this != SERBU || p.lawanSedaratan().isNotEmpty()
+    /** Menyerang hanya bila ada lawan; kapal hanya bila tidak ada lawan yang bisa didatangi lewat darat. */
+    internal fun berlaku(p: Permainan) = when (this) {
+        KAPAL -> p.banyakPihak > 1 && p.lawanSedaratan().isEmpty() && p.letakDermaga() != null
+        SERBU -> p.banyakPihak > 1
+        else -> true
+    }
 }
 
 /**
@@ -82,12 +91,13 @@ enum class Langkah(val judul: String, private val isi: String, val contoh: Conto
  * itu dikerjakan. Hanya mengamati [p]; tidak mengubah permainan. [nomor] disimpan oleh tampilan.
  */
 class Pemandu(private val p: Permainan, nomor: Int = 0) {
+    private val langkah = Langkah.values().filter { it.berlaku(p) }
     /** Banyak langkah di permainan ini. */
-    val banyak = Langkah.values().count { it.berlaku(p) }
+    val banyak = langkah.size
     var nomor = nomor.coerceIn(0, banyak)
         private set
     /** Langkah yang sedang ditunjukkan; null bila semuanya sudah dikerjakan. */
-    val kini: Langkah? get() = Langkah.values().getOrNull(nomor)?.takeIf { nomor < banyak }
+    val kini: Langkah? get() = langkah.getOrNull(nomor)
 
     private var sumberDicari: Sumber? = null
     private var letakSumber: Pair<Int, Int>? = null
@@ -117,6 +127,7 @@ class Pemandu(private val p: Permainan, nomor: Int = 0) {
         Langkah.BARAK -> berdiri { it.jenis == JenisBangunan.BARAK }
         Langkah.PASUKAN -> p.warga.any { it.prajurit } || berdiri { it.jenis == JenisBangunan.BARAK && it.antrean > 0 }
         Langkah.ZAMAN -> p.sedangNaikZaman || p.zaman != Zaman.WANUA
+        Langkah.KAPAL -> p.warga.any { it.jenis == JenisUnit.JUNG } || berdiri { it.jenis == JenisBangunan.DERMAGA && it.antrean > 0 }
         Langkah.SERBU -> p.hasil != null
     }
 
@@ -129,10 +140,15 @@ class Pemandu(private val p: Permainan, nomor: Int = 0) {
         Langkah.TAMBANG -> sumber(if (mengambil(Sumber.BATU)) Sumber.EMAS else Sumber.BATU)
         Langkah.LATIH, Langkah.ZAMAN -> tengah(p.candi)
         Langkah.PASUKAN -> p.bangunan.firstOrNull { it.jenis == JenisBangunan.BARAK && !it.runtuh }?.let(::tengah)
-        Langkah.SERBU -> p.lawanSedaratan().filter { !p.kalah(it) }.map { p.pihak[it].candi }
+        Langkah.KAPAL -> p.bangunan.firstOrNull { it.jenis == JenisBangunan.DERMAGA && !it.runtuh }?.let(::tengah) ?: pantai
+        Langkah.SERBU -> (p.lawanSedaratan().filter { !p.kalah(it) }.ifEmpty { (0 until p.banyakPihak).filter { it != p.sudut && !p.kalah(it) } })
+            .map { p.pihak[it].candi }
             .minByOrNull { hypot((it.x - p.candi.x).toFloat(), (it.y - p.candi.y).toFloat()) }?.let(::tengah)
         Langkah.RUMAH, Langkah.LADANG, Langkah.BARAK, null -> null
     }
+
+    /** Letak dermaga terdekat; dicari sekali saja. */
+    private val pantai by lazy { p.letakDermaga()?.let { (x, y) -> x + 0.5f to y + 0.5f } }
 
     private fun tengah(b: Bangunan) = b.x + 0.5f to b.y + 0.5f
 

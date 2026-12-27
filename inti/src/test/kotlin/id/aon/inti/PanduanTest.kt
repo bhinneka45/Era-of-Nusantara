@@ -57,7 +57,7 @@ class PanduanTest {
         }
         fun dirikan(j: JenisBangunan): Bangunan {
             pilihWarga(2)
-            val (x, y) = p.letakTerdekat(j, p.candi.x, p.candi.y)!!
+            val (x, y) = (if (j.pesisir) p.letakDermaga() else p.letakTerdekat(j, p.candi.x, p.candi.y))!!
             return p.bangun(j, x, y)!!
         }
         when (m.kini!!) {
@@ -72,6 +72,11 @@ class PanduanTest {
             }
             Langkah.PASUKAN -> assertTrue(p.latih(p.bangunan.first { it.jenis == JenisBangunan.BARAK }))
             Langkah.ZAMAN -> assertTrue(p.naikZaman())
+            Langkah.KAPAL -> {
+                val d = dirikan(JenisBangunan.DERMAGA)
+                repeat(4000) { if (!d.selesai) p.perbarui(0.1f) }
+                assertTrue(p.latih(d, Latihan.JUNG))
+            }
             Langkah.SERBU -> {
                 val candi = p.bangunanMusuh.first { it.jenis == JenisBangunan.CANDI }
                 p.tambahPasukan(JenisUnit.GAJAH, 40)
@@ -100,7 +105,7 @@ class PanduanTest {
                 // Tambang batu dan emas dianggap sudah ada bila persediaannya tak terbatas.
                 kerjakan(p, m)
             }
-            assertEquals(Langkah.values().toList() - Langkah.TAMBANG, urutan)
+            assertEquals(Langkah.values().toList() - Langkah.TAMBANG - Langkah.KAPAL, urutan)
             assertEquals(PEMAIN, p.hasil)
         }
     }
@@ -125,8 +130,21 @@ class PanduanTest {
         val p = Permainan(Sumatera.buat(), Susunan(listOf(Peserta("melayu", Kendali.MANUSIA))))
         val m = Pemandu(p, Langkah.SERBU.ordinal)
         assertEquals(null, m.kini)
-        assertEquals(Langkah.values().size - 1, m.banyak)
+        assertEquals(Langkah.values().size - 2, m.banyak)
         assertEquals(null, m.letak())
+    }
+
+    @Test fun lawanDiSeberangMenyuruhMenyiapkanKapal() {
+        val p = Permainan(Nusantara.buat(), Susunan(listOf(Peserta("bali", Kendali.MANUSIA), Peserta("selaparang", Kendali.KOMPUTER, Kesulitan.MUDAH))))
+        p.sumberTakTerbatas = true
+        val m = Pemandu(p, Langkah.KAPAL.ordinal)
+        assertEquals(Langkah.KAPAL, m.kini)
+        val (x, y) = m.letak()!!
+        assertEquals(p.letakDermaga(), x.toInt() to y.toInt())
+        kerjakan(p, m)
+        assertTrue(m.perbarui())
+        assertEquals(Langkah.SERBU, m.kini)
+        assertEquals(p.pihak[1].candi.x, m.letak()!!.first.toInt())
     }
 
     @Test fun langkahTidakMundurWalauPilihanDilepas() {

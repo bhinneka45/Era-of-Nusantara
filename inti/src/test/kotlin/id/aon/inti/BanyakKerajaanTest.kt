@@ -57,13 +57,18 @@ class BanyakKerajaanTest {
         assertTrue((0..2).count { p.kalah(it) } >= 1, "tidak ada yang kalah pada ${p.waktu}")
     }
 
-    @Test fun komputerDiPulauLainTidakMengejarYangTidakTerjangkau() {
-        val p = Permainan(Nusantara.buat(), susunan("ternate", "gowa", saya = 0, tingkat = Kesulitan.SANGAT_SULIT)).jalan(900)
-        assertEquals(null, p.hasil)
+    @Test fun komputerDiPulauLainMenungguKapal() {
+        val p = Permainan(Nusantara.buat(), susunan("ternate", "gowa", saya = 0, tingkat = Kesulitan.SANGAT_SULIT))
         val gowa = p.pihak[1]
-        assertTrue(gowa.gedung.size > 12, "gowa hanya ${gowa.gedung.size} bangunan")
         val asal = p.peta.pulau(gowa.kerajaan.y.toInt() * p.peta.lebar + gowa.kerajaan.x.toInt())
-        assertTrue(gowa.unit.all { w -> p.peta.pulau(p.petak(w)).let { it == asal || it < 0 } })
+        // Sebelum punya jung, tidak ada yang mencoba menyeberang dengan berenang.
+        while (gowa.unit.none { it.jenis == JenisUnit.JUNG } && p.waktu < 900f) {
+            p.jalan(1)
+            assertTrue(gowa.unit.all { w -> w.jenis.laut || p.peta.pulau(p.petak(w)).let { it == asal || it < 0 } })
+        }
+        assertTrue(p.waktu < 900f, "gowa tidak membuat jung")
+        assertEquals(null, p.hasil)
+        assertTrue(gowa.gedung.size > 8, "gowa hanya ${gowa.gedung.size} bangunan")
     }
 
     @Test fun semuaKerajaanBersamaanTetapSamaDanBisaDipulihkan() {

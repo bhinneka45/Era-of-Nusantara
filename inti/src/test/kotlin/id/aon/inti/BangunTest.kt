@@ -61,7 +61,7 @@ class BangunTest {
         val lawan = p.bangunanMusuh.first()
         for (jenis in JenisBangunan.values().filter { it != JenisBangunan.CANDI }) {
             // Seluruh peta, termasuk di tengah kota lawan: yang sah hanya di sekitar bangunan sendiri.
-            val lebih = if (jenis.pertahanan) Permainan.LEBIH_PAGAR else 0f
+            val lebih = if (jenis.longgar) Permainan.LEBIH_PAGAR else 0f
             for (y in 2 until p.peta.tinggi - 2) for (x in 2 until p.peta.lebar - 2) {
                 if (!p.bisaBangun(jenis, x, y)) continue
                 assertTrue(

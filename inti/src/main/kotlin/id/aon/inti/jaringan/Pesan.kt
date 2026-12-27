@@ -45,14 +45,14 @@ class IsiRuang(
     }
 }
 
-/** Yang perlu diketahui sebelum mulai: kerajaan yang tidak bisa mendatangi siapa pun. null bila tidak ada. */
+/** Yang perlu diketahui sebelum mulai: kerajaan yang hanya bisa mendatangi lawan lewat laut. null bila tidak ada. */
 fun IsiRuang.peringatan(): String? {
     val ikut = kursi.filter { it.bot || it.orang != 0 }.map { it.kerajaan }
     val sendirian = ikut.filter { k -> Persiapan.sepulau(k).none { it in ikut } }
     return when {
         ikut.size < 2 || sendirian.isEmpty() -> null
-        sendirian.size == ikut.size -> "Semua kerajaan berada di pulau berbeda. Kapal belum ada, jadi belum bisa saling menyerang."
-        else -> "${sendirian.joinToString { DaftarKerajaan.nama(it) }} sendirian di pulaunya. Kapal belum ada, jadi belum bisa menyerang atau diserang."
+        sendirian.size == ikut.size -> "Semua kerajaan berada di pulau berbeda. Untuk saling menyerang perlu dermaga dan jung."
+        else -> "${sendirian.joinToString { DaftarKerajaan.nama(it) }} sendirian di pulaunya. Untuk menyerang perlu dermaga dan jung."
     }
 }
 
