@@ -70,7 +70,7 @@ Pilihan kerajaan menentukan letak kota, tetangga, dan cara bermain. Kelebihannya
 | **Sahulau** | Seram | sebelum abad ke-17 | Baileo | Pendekar Alifuru: pendekar bernyawa 15% lebih banyak; Tidak melambat di dalam hutan |
 | **Onin** | Papua | sejak sekitar abad ke-14 | Balai Raja | Pemburu Papua: pemanah menyerang 12% lebih kuat; Menebang kayu 15% lebih cepat |
 
-Bangunan pusat, rumah, istana, lumbung, dan barak tiap kerajaan bergambar sendiri; pakaian, menara, benteng, bengkel, dan balai tabib memakai warna kerajaannya. Kapal belum ada, jadi untuk sekarang hanya kerajaan sepulau yang bisa saling mendatangi.
+Bangunan pusat, rumah, istana, lumbung, dan barak tiap kerajaan bergambar sendiri; pakaian, menara, benteng, bengkel, dan balai tabib memakai warna kerajaannya. Kerajaan sepulau saling mendatangi lewat darat; yang di pulau lain diseberangi dengan kapal dari dermaga.
 
 > Desain visual dan musik merupakan rekaan artistik yang terinspirasi sumber sejarah Nusantara, bukan rekonstruksi arkeologis mutlak.
 

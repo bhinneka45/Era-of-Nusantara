@@ -23,7 +23,7 @@ object Panduan {
     /** Bab pertama sengaja tentang menang dan kalah: itu yang paling dulu ditanyakan pemain baru. */
     val bab: List<Bab> by lazy {
         listOf(
-            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(),
+            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(), kapal(),
             zaman(), kehidupanKota(), bertahan(), menyerang(), tingkatLawan(), mainBersama(), kalauBingung(), istilah(),
         )
     }
@@ -72,7 +72,7 @@ object Panduan {
             Butir(
                 "Kerajaan menentukan letak dan cara bermain",
                 "Kotamu berada di pulau tempat kerajaan itu dulu berdiri. Ukuran pulau di peta tidak sama dengan aslinya, supaya semua kota muat.",
-                "Kerajaan di pulau yang sama bisa saling mendatangi lewat darat. Menyeberang laut belum bisa, sebab kapal belum ada.",
+                "Kerajaan di pulau yang sama bisa saling mendatangi lewat darat. Yang di pulau lain didatangi dengan kapal, dan mereka pun bisa datang kepadamu.",
             ),
         ) + DaftarKerajaan.semua.map { k ->
             Butir("${k.nama}, ${k.pulau}", k.kelebihan.teks + k.sejarah)
@@ -85,7 +85,7 @@ object Panduan {
             Butir(
                 "Sebelum mulai",
                 "Di layar sebelum bermain, ketuk sebuah kerajaan di peta untuk membaca kelebihannya, lalu tekan Mainkan kerajaan ini atau Jadikan lawan.",
-                "Lawan bisa dipilih sekaligus: Sepulau, Semua kerajaan, atau Tanpa lawan. Yang sepulau bisa saling mendatangi; yang di pulau lain belum, karena kapal belum ada.",
+                "Lawan bisa dipilih sekaligus: Sepulau, Semua kerajaan, atau Tanpa lawan. Yang sepulau berjalan kaki kepadamu; yang di pulau lain harus menyeberang dengan kapal.",
                 "Tiap lawan punya tingkatnya sendiri; ketuk tingkatnya di daftar untuk mengganti. Pakai ${Kesulitan.MUDAH.nama} untuk pertama kali, atau tanpa lawan supaya bisa belajar tanpa diserang.",
                 "Pilihanmu diingat untuk permainan berikutnya.",
                 "Di dalam permainan, kartu petunjuk menuntunmu melewati langkah-langkah di bawah ini.",
@@ -219,7 +219,7 @@ object Panduan {
     )
 
     private fun bangunan(): Bab {
-        fun kelompok(j: JenisBangunan) = if (j.pertahanan) 2 else if (j.panen > 0f) 1 else 0
+        fun kelompok(j: JenisBangunan) = if (j.pertahanan) 3 else if (j.pesisir) 2 else if (j.panen > 0f) 1 else 0
         return Bab(
             "Bangunan", "Biaya dan kegunaan tiap bangunan",
             listOf(
@@ -245,20 +245,7 @@ object Panduan {
                 "Gajah perang kuat melawan kerumunan dan bangunan.",
                 "Lihat dulu pasukan lawan, lalu latih yang unggul atasnya. Pasukan campuran paling aman.",
             ),
-        ) + Latihan.values().map { l ->
-            val u = l.unit
-            Butir(
-                besar(l.nama) + sejak(l.zaman),
-                listOfNotNull(
-                    besar(u.keunggulan) + ".",
-                    "Dilatih di ${l.tempat.nama.lowercase()}: ${biaya(l.biaya)}, ${l.lama.roundToInt()} detik.",
-                    "Nyawa ${u.nyawa}, daya serang ${u.daya}; bertambah tiap naik zaman." +
-                        if (u.jarakJauh) " Memanah sejauh ${u.jangkau.roundToInt()} petak." else "",
-                    "Memakan ${u.tempat} tempat tinggal.".takeIf { u.tempat > 1 },
-                ),
-                Contoh.Orang(u),
-            )
-        } + listOf(
+        ) + Latihan.values().filter { !it.unit.laut }.map(::satuan) + listOf(
             Butir(
                 "Naik pangkat",
                 Pangkat.values().filter { it.perlu > 0 }.map {
@@ -271,6 +258,56 @@ object Panduan {
                 contoh = Contoh.Gedung(JenisBangunan.BALAI_TABIB),
             ),
         ),
+    )
+
+    private fun satuan(l: Latihan): Butir {
+        val u = l.unit
+        return Butir(
+            besar(l.nama) + sejak(l.zaman),
+            listOfNotNull(
+                besar(u.keunggulan) + ".",
+                "Dilatih di ${l.tempat.nama.lowercase()}: ${biaya(l.biaya)}, ${l.lama.roundToInt()} detik.",
+                "Nyawa ${u.nyawa}" + if (u.daya > 0) ", daya serang ${u.daya}; bertambah tiap naik zaman." else "; bertambah tiap naik zaman.",
+                "${if (u == JenisUnit.JUNG_PERANG) "Menembak" else "Memanah"} sejauh ${u.jangkau.roundToInt()} petak.".takeIf { u.jarakJauh },
+                "Memakan ${u.tempat} tempat tinggal.".takeIf { u.tempat > 1 },
+            ),
+            Contoh.Orang(u),
+        )
+    }
+
+    private fun kapal() = Bab(
+        "Laut dan kapal", "Menyeberang, menangkap ikan, dan perang laut",
+        listOf(
+            Butir(
+                "Dermaga",
+                "Pilih warga, pilih Dermaga, lalu letakkan di air yang menempel ke pantai. Di sinilah semua kapal dibuat.",
+                "Kapal yang rusak pulih sendiri bila berlabuh di dekat dermaga.",
+                contoh = Contoh.Gedung(JenisBangunan.DERMAGA),
+            ),
+            Butir(
+                "Menaikkan pasukan ke jung",
+                "Pilih pasukan atau warga, lalu ketuk jungmu. Jung merapat ke pantai terdekat dan mereka naik sendiri.",
+                "Satu jung memuat ${JenisUnit.JUNG.muat} orang; gajah perang memakan ${JenisUnit.GAJAH.tempat} tempat. Angka di atas jung menunjukkan muatannya.",
+                contoh = Contoh.Orang(JenisUnit.JUNG),
+            ),
+            Butir(
+                "Mendarat di pulau lain",
+                "Pilih jung yang berisi, lalu ketuk daratan tujuannya. Jung merapat, lalu semua turun dan berjalan ke tempat yang kamu ketuk.",
+                "Ketuk laut bila hanya ingin berlayar. Tombol Turunkan menurunkan semuanya di pantai terdekat.",
+                "Kawal jung dengan kapal perang. Jung yang karam jauh dari pantai menenggelamkan isinya; di dekat pantai mereka masih bisa berenang, tetapi terluka.",
+            ),
+            Butir(
+                "Menangkap ikan",
+                "Perahu nelayan yang baru jadi langsung mencari kawanan ikan. Untuk memilih tempatnya, pilih perahunya lalu ketuk ikan di laut.",
+                "Sekali jalan ia membawa ${Permainan.MUATAN_PERAHU} makanan ke dermaga. Ikan berkembang lagi sesudah habis.",
+                contoh = Contoh.Orang(JenisUnit.PERAHU),
+            ),
+            Butir(
+                "Perang laut",
+                "Lancaran cepat dan unggul atas jung perang serta kapal angkut. Jung perang menang atas bangunan di tepi pantai dan kapal yang bergerombol.",
+                "Pemanah dan menara di pantai bisa mengenai kapal. Prajurit hanya bisa menyerang kapal yang merapat.",
+            ),
+        ) + Latihan.values().filter { it.unit.laut }.map(::satuan),
     )
 
     private fun zaman() = Bab(
@@ -362,7 +399,7 @@ object Panduan {
                 "Berangkat",
                 "Kumpulkan pasukan dulu, jangan mengirim satu per satu. Simpan sebagai regu supaya mudah dipanggil.",
                 "Cari kota lawan dengan tombol Peta, atau lewat kotak merah di peta kecil.",
-                "Pilih lawan yang sepulau denganmu. Laut belum bisa diseberangi, karena kapal belum ada.",
+                "Lawan sepulau didatangi dengan berjalan kaki. Untuk lawan di pulau lain, naikkan pasukan ke jung; baca bab Laut dan kapal.",
                 "Pasukan yang berjalan ke tanah kosong akan melawan musuh yang ditemui di jalan.",
             ),
             Butir(
@@ -444,6 +481,7 @@ object Panduan {
             Butir(
                 "Bangunan tidak bisa diletakkan",
                 "Tapak merah berarti tempatnya tidak cocok: terlalu jauh dari candi, terlalu dekat bangunan lain, atau ada pohon, air, dan orang. Geser ke tanah lapang sampai hijau.",
+                "Dermaga sebaliknya: seluruh tapaknya harus di air laut dan menempel ke pantai.",
             ),
             Butir("Gambar bangunan tidak muncul", "Pilih warga dulu. Pasukan tidak bisa membangun."),
             Butir("Warga menghilang", "Hari sudah malam dan mereka tidur, atau sedang berlindung karena kentongan."),
@@ -472,6 +510,9 @@ object Panduan {
             ),
             Butir("Kentongan", "Alat bunyi dari kayu atau bambu yang dipukul sebagai tanda bahaya."),
             Butir("Hulubalang dan Senapati", "Pangkat pasukan yang sudah banyak mengalahkan lawan."),
+            Butir("Jung", "Kapal layar besar buatan Nusantara bertiang lebih dari satu, dipakai berdagang dan mengangkut pasukan."),
+            Butir("Lancaran", "Kapal dayung berlayar yang ramping dan cepat, disebut dalam banyak hikayat Melayu dan Jawa."),
+            Butir("Cetbang", "Meriam kecil dari perunggu yang dipakai kapal-kapal Majapahit."),
             Butir("Petak", "Satuan jarak di peta. Satu bangunan biasa menempati 3 × 3 petak."),
             Butir("Nyawa", "Ketahanan orang atau bangunan. Bila habis, ia gugur atau roboh."),
             Butir("Daya", "Besar luka dari satu serangan."),
