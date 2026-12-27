@@ -50,8 +50,10 @@ Satu peta berisi semua pulau besar dan sedang. Ukuran pulau **simbolis**: Jawa, 
 - Tiap kerajaan punya bangunan pusat, istana, rumah, pakaian, dan satu **kelebihan** sendiri.
 - Kerajaan kalah saat bangunan pusatnya roboh; yang terakhir berdiri menang.
 
-## Tahap 20: kapal (dipilih pemilik 2026-12-27)
-Dermaga, kapal angkut, dan kapal perang bergaya zaman itu (jung, lancaran, kora-kora, padewakang), jalur laut, pendaratan, dan komputer yang bisa berlayar. Sesudah ini semua kerajaan bisa saling mendatangi. Usulan tambahan: perahu nelayan dan **cukai selat**.
+## Tahap 20: kapal (dipilih pemilik 2026-12-27, dibuat di cabang `claude/project-thread-5zhizx`)
+Dermaga, perahu nelayan, jung pengangkut, lancaran, jung perang bercetbang, jalur laut, pendaratan, dan komputer yang berlayar. Semua kerajaan bisa saling mendatangi. Angkanya ada di README, bagian "Kapal".
+
+Belum dibuat, untuk dipilih nanti: ★ **cukai selat** (dermaga di selat sempit memungut emas dari kapal yang lewat), dan kapal khas seperti kora-kora Ternate dan padewakang Gowa (masuk tahap 21).
 
 ## Tahap 21: satuan khas (dipilih pemilik 2026-12-27)
 Tiap kerajaan punya satuan yang tidak dimiliki kerajaan lain, dengan gambar sendiri. Usulan awal untuk Sriwijaya dan Melayu ada di "Usulan: jati diri kerajaan" di bawah.

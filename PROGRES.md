@@ -11,13 +11,15 @@ Rancangan:
 - **Perahu nelayan** mengambil ikan dari gerombolan ikan di laut. **Jung** mengangkut 12 orang (gajah dihitung dua) dan tidak bersenjata. **Lancaran** kapal perang cepat berisi pemanah (Kedatuan). **Jung perang** lamban, bercetbang, jarak jauh, merobohkan bangunan pesisir (Kemaharajaan). Lancaran unggul atas jung perang, jung perang unggul atas bangunan.
 - Naik: pilih orang, ketuk jung; keduanya bertemu di pantai terdekat. Mendarat: pilih jung, ketuk daratan. Kapal yang karam dekat pantai: penumpangnya berenang ke darat dengan separuh nyawa; di laut lepas ikut tenggelam.
 - Komputer membangun dermaga, menangkap ikan, mengirim gelombang lewat laut dengan kawalan, dan menjemput pasukannya.
-- [ ] 20a `inti/`: laut dan jalur kapal, dermaga, ikan, naik dan turun, pertempuran laut, karam, simpanan, perintah baru, beserta ujinya
-- [ ] 20b Komputer berlayar, mendarat di pulau lain, dan menjaga lautnya
-- [ ] 20c Gambar kapal delapan arah, dermaga, dan ikan
-- [ ] 20d `app/`: tombol, tampilan kapal dan penumpang, peta kecil, bunyi
-- [ ] 20e Panduan, README, situs, catatan rilis; kalimat "kapal belum ada" dihapus
+- [x] 20a `inti/`: laut dan jalur kapal, dermaga, ikan, naik dan turun, pertempuran laut, karam, simpanan, perintah baru, beserta ujinya
+- [x] 20b Komputer berlayar, mendarat di pulau lain, dan menjaga lautnya
+- [x] 20c Gambar kapal delapan arah, dermaga, dan ikan
+- [x] 20d `app/`: tombol, tampilan kapal dan penumpang, peta kecil, bunyi
+- [x] 20e Panduan, README, situs, catatan rilis; kalimat "kapal belum ada" dihapus
 - [ ] 20f Diperiksa lewat Robolectric portrait dan landscape, APK dirakit di PR
 - [ ] Dicoba di HP
+
+Yang perlu dilihat saat dicoba di HP: letak dermaga (mudah dipasang atau tidak), menaikkan dan menurunkan pasukan, keseimbangan lancaran dan jung perang, volume cetbang, dan kelancaran saat banyak kapal tampak.
 
 Sesudah ini berhenti dan minta konfirmasi sebelum tahap 21 (unit khas tiap kerajaan).
 
@@ -625,6 +627,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): Tahap 20a-20e, kapal. Laut dihitung sekali per peta (`Perairan`); jalur kapal memakai `Pencari` yang sama dengan orang darat, dengan biaya lebih mahal di dekat karang dan tepi. Naik dan turun kapal adalah perintah baru `NAIK_KAPAL` dan `TURUN_KAPAL` di `Perintah.Jenis`, jadi ikut berjalan di permainan bersama; `Keadaan.VERSI` menjadi 9 dan simpanan lama tidak terbaca. Kapal menghadap delapan arah, digambar `tools/gambar_kapal.py`. Yang ditemukan saat simulasi: komputer tidak pernah berlayar karena kayunya habis untuk bangunan lain, jadi sekarang ia menyisihkan kayu (`Armada.butuhKayu`) dan melatih jung sebelum perahu nelayan. Hitungan dengan 21 kerajaan di komputer: rata-rata 0,2-0,5 milidetik tiap langkah. 284 uji lulus; tampilannya diperiksa lewat Robolectric, portrait dan landscape. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): PR #7 (multiplayer) digabung ke `main` atas persetujuan pemilik, rilis `uji` build 234. Belum dicoba lewat server Altare maupun di HP.
 - **2026-12-27** (Claude Opus 5.6): PR #5 masuk `main` dan digabung ke cabang multiplayer tanpa bentrok; 259 uji `inti` lulus. Pemilik memasang program room versi terbaru di server Altare (`/health` memuat `"kursi":32`). Permainan lewat server itu belum pernah dicoba.
 - **2026-12-27** (Claude Opus 5.6): Multiplayer dicoba di emulator melawan pemain JVM yang memakai `inti` yang sama; tidak pernah berselisih. Yang ditemukan dan diperbaiki: pemenang sekarang dikabarkan di langkah itu juga (dulu pemain lain bisa menunggu lebih dari 20 detik), sambungan yang mati diam-diam diketahui dalam 6 detik, HP lambat bisa menyusul (jatah hitung ikut lamanya bingkai), layar room tidak digambar ulang tiap giliran, tombol selesai di papan ketik meneruskan, dan yang kalah diberi tahu pemenangnya. `server/` tidak berubah, jadi `nusantara-server.zip` tetap sama.
