@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: puing dan rapikan catatan (pemilik 2026-12-27 23:08)
+`session_01HjhGdTpkzErcG5YYHCnT59`, bertahap, langsung ke `main`.
+- [ ] 1. Puing bisa dibersihkan warga (perintah) dan tukang (otomatis)
+- [ ] 2. Rapikan catatan basi dan tulis aturan jarak bangunan final
+- [ ] 3. Nanti (tunggu pemilik): nama gambar per bingkai, pecah `Permainan.kt`
+
 ## Selesai, menunggu dicoba: jarak bangunan, tempat menyapu, notifikasi (pemilik 2026-12-27 21:28)
 `session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
 - [x] Jarak gunung 1 kotak dari penanda; petak hutan tanpa pohon bisa dibangun
