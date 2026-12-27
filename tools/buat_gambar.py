@@ -260,9 +260,19 @@ def busur(m, x, y, z, condong, tarikan=None, anak=False):
         m.batang(a, b, 0.008, (214, 180, 120), 5)
         m.kerucut(b[0], b[1], b[2] - 0.012, 0.014, 0.014, 0.024, (206, 210, 220), 5)
 
-def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False, satuan=None, panah=None):
+# Letak tangan (kiri, kanan) tiap bingkai isyarat: menyodorkan, menunjuk, membuka tangan, melambai.
+ISYARAT = (((0.11, -0.09, 0.22), (0.11, 0.09, 0.22)), ((0.16, -0.09, 0.38), (0.03, 0.11, 0.19)),
+           ((0.15, -0.17, 0.3), (0.15, 0.17, 0.3)), ((0.06, -0.17, 0.47), (0.08, 0.09, 0.25)))
+# Bingkai 4..6: tengah jalan dari diam ke gerak 1..3, supaya gerakannya halus.
+ISYARAT += tuple(tuple(tuple(round((a + b) / 2, 3) for a, b in zip(diam, gerak)) for diam, gerak in zip(ISYARAT[0], ISYARAT[t]))
+                 for t in (1, 2, 3))
+KURAS = (0.3, 0.25, 0.2, 0.34)   # tinggi ember saat menguras sumur
+
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False, satuan=None, panah=None, isyarat=None, duduk=False, kuras=None):
     """fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
     serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak.
+    isyarat = 0..6 gerak tangan saat bercakap atau menawarkan dagangan; duduk = bersila;
+    kuras = 0..3 menaikturunkan ember di atas sumur.
     satuan = 'pemanah' (panah = saat 0..1 dalam satu tembakan) atau 'pendekar' (menyerang dengan pukul).
     tongkat = membawa kayu gembala; halau = saat (0..1) mengayunkannya untuk memanggil hewan."""
     m = Model()
@@ -381,6 +391,10 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             ujung = (0.13, -0.13 - 0.03 * g, 0.31 + 0.03 * g) if sisi < 0 else (0.08 + 0.05 * g, 0.15, 0.4 + 0.05 * g)
         elif buku and sisi < 0:
             ujung = (0.13, -0.075, 0.29 + naik)
+        elif isyarat is not None:
+            ujung = ISYARAT[isyarat][sisi > 0]
+        elif kuras is not None:     # kedua tangan memegang tali ember
+            ujung = (0.17, 0.03 if sisi > 0 else -0.03, KURAS[kuras])
         elif pedang and sisi < 0 and pukul is None:
             ujung = (0.13, -0.13, 0.27 + naik)
         elif obor and sisi < 0:
@@ -528,11 +542,25 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
     if taruh is not None and bawa:
         x, z = ((0.2, 0.26), (0.24, 0.13), (0.27, 0.05))[taruh]
         pikulan(m, bawa, x, z)
+    if kuras is not None:     # ember kayu bertali
+        z = KURAS[kuras]
+        m.batang((0.17, 0, z), (0.2, 0, z - 0.09), 0.009, (196, 172, 120))
+        m.kerucut(0.2, 0, z - 0.17, 0.05, 0.065, 0.08, (132, 92, 52), 10)
+    if duduk:       # badan turun, kaki dilipat di depan
+        turun = np.array([0, 0, -0.11])
+        atas = [(p + turun, w) for p, w in m.tri[pinggang:]]
+        m.tri = []
+        for sisi in (-1, 1):
+            m.batang((0, sisi * 0.04, 0.06), (0.09, sisi * 0.13, 0.03), 0.033, kulit)
+            m.batang((0.09, sisi * 0.13, 0.03), (0.13, -sisi * 0.02, 0.025), 0.027, kulit)
+        m.kerucut(0, 0, 0.0, 0.11, 0.08, 0.08, kain, 12)
+        m.tri += atas
     return m
 
 
 def perempuan(fase, kerajaan, aksi=None, t=0):
-    """Berkemben dan berkain panjang, bersanggul. fase 0 = diam, 1..8 = melangkah; t = 0..3 saat bekerja."""
+    """Berkemben dan berkain panjang, bersanggul. fase 0 = diam, 1..8 = melangkah; t = 0..3 saat bekerja.
+    aksi 'isyarat' = bercakap dan 'tawar' = duduk menawarkan dagangan, dengan t = bingkai ISYARAT."""
     m = Model()
     kulit, hitam = (196, 138, 98), (30, 22, 18)
     sri = kerajaan == 'sriwijaya'
@@ -542,7 +570,7 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     ayun = 0 if fase == 0 else 0.045 * math.cos(langkah)
     naik = 0 if fase == 0 else 0.01 * abs(math.sin(langkah))
     g = math.sin(t / 4 * math.tau)
-    jongkok = 0.09 if aksi == 'cuci' else 0.07 if aksi == 'timba' else 0
+    jongkok = 0.09 if aksi in ('cuci', 'tawar') else 0.07 if aksi == 'timba' else 0
     for sisi, a in ((-0.035, ayun), (0.035, -ayun)):
         m.kotak(a - 0.02, sisi - 0.025, 0, a + 0.05, sisi + 0.025, 0.022, (150, 100, 68))
         m.batang((0, sisi, 0.1), (a, sisi, 0.015), 0.022, kulit)
@@ -555,7 +583,10 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
     m.kerucut(0, 0, z + 0.09, 0.062, 0.05, 0.02, kulit, 10)
     for sisi in (-1, 1):
         bahu = (0, sisi * 0.072, z + 0.09)
-        if aksi == 'cuci':
+        if aksi in ('isyarat', 'tawar'):
+            hx, hy, hz = ISYARAT[t][sisi > 0]
+            ujung = (hx, hy * 0.85, hz - 0.01 - jongkok)
+        elif aksi == 'cuci':
             ujung = (0.17 + 0.025 * g, sisi * 0.04, 0.12 + 0.015 * sisi * g)
         elif aksi == 'sapu':
             ujung = (0.11 + 0.04 * g, sisi * 0.02 + 0.06 * g, 0.22 + sisi * 0.04)
@@ -596,8 +627,8 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
             m.batang(ujung, ujung + (0.03, k * 0.022, -0.065), 0.005, (176, 148, 92), 4)
     return m
 
-def anak(fase, kerajaan, main=None):
-    """Anak-anak: kecil, berkepala agak besar. main = 0..3 saat melompat riang."""
+def anak(fase, kerajaan, main=None, putri=False):
+    """Anak-anak: kecil, berkepala agak besar. main = 0..3 saat melompat riang; putri = berkemben dan bersanggul."""
     m = Model()
     kulit, hitam = (196, 136, 94), (30, 22, 18)
     kain = (190, 82, 54) if kerajaan == 'sriwijaya' else (64, 140, 118)
@@ -607,8 +638,14 @@ def anak(fase, kerajaan, main=None):
     naik = lompat + (0 if fase == 0 else 0.012 * abs(math.sin(langkah)))
     for sisi, a in ((-0.03, ayun), (0.03, -ayun)):
         m.batang((0, sisi, 0.1 + naik), (a, sisi, 0.012 + lompat), 0.022, kulit)
-    m.kerucut(0, 0, 0.07 + naik, 0.064, 0.05, 0.065, kain, 10)
-    m.kerucut(0, 0, 0.13 + naik, 0.048, 0.056, 0.07, kulit, 10)
+    if putri:
+        kain = (206, 92, 120) if kerajaan == 'sriwijaya' else (218, 150, 62)
+        m.kerucut(0, 0, 0.04 + naik, 0.078, 0.05, 0.1, kain, 10)
+        m.kerucut(0, 0, 0.13 + naik, 0.05, 0.056, 0.055, warnai(kain, 1.2), 10)
+        m.kerucut(0, 0, 0.185 + naik, 0.052, 0.04, 0.02, kulit, 10)
+    else:
+        m.kerucut(0, 0, 0.07 + naik, 0.064, 0.05, 0.065, kain, 10)
+        m.kerucut(0, 0, 0.13 + naik, 0.048, 0.056, 0.07, kulit, 10)
     for sisi in (-1, 1):
         ujung = (0.02, sisi * 0.11, 0.27 + naik - (0.04 if main == 0 else 0)) if main is not None \
             else (-sisi * ayun, sisi * 0.072, 0.11 + naik)
@@ -620,7 +657,11 @@ def anak(fase, kerajaan, main=None):
         m.bola(0.06, sisi, kz + 0.004, 0.006, 0.007, 0.007, hitam, 6, 4)
     m.batang((0.052, -0.012, kz - 0.022), (0.052, 0.012, kz - 0.022), 0.004, (150, 60, 50), 4)
     m.bola(-0.014, 0, kz + 0.022, 0.062, 0.062, 0.046, hitam)
-    m.bola(0.0, 0, kz + 0.068, 0.022, 0.022, 0.024, hitam, 6, 4)     # kuncung
+    if putri:       # sanggul kecil berbunga
+        m.bola(-0.066, 0, kz + 0.012, 0.038, 0.038, 0.038, hitam, 8, 5)
+        m.bola(-0.06, 0.036, kz + 0.035, 0.018, 0.018, 0.018, (250, 240, 200), 6, 4)
+    else:
+        m.bola(0.0, 0, kz + 0.068, 0.022, 0.022, 0.024, hitam, 6, 4)     # kuncung
     return m
 
 def sumur():
@@ -2727,8 +2768,9 @@ def main():
     for kerajaan in ('sriwijaya', 'melayu'):
         for tahap in range(3):
             simpan(f'istana_{kerajaan}_{tahap}', istana(kerajaan, tahap), 440, 420, 220, 290, bayang=2.3)
-    import gambar_kerajaan
+    import gambar_kerajaan, gambar_kota
     jangkar.extend(gambar_kerajaan.semua())
+    jangkar.extend(gambar_kota.semua())
     satuan()
     pertahanan()
     simpan_jembatan()
