@@ -10,6 +10,8 @@ class RencanaPagar internal constructor(
     val jenis: JenisBangunan,
     /** Yang akan didirikan, menurut urutan garisnya. */
     val ruas: List<Ruas>,
+    /** Ada bagian garis yang dilewati karena di luar kawasan kota. */
+    val terpotong: Boolean = false,
 ) {
     class Ruas(val x: Int, val y: Int, val jenis: JenisBangunan)
 
@@ -35,7 +37,13 @@ internal class Pertahanan(private val p: Permainan) {
             x + dx in 0 until peta.lebar && y + dy in 0 until peta.tinggi && cari.nomorDaratan((y + dy) * peta.lebar + x + dx).let { it >= 0 && it in daratan }
         } }
         var tadiGerbang = false
+        var terpotong = false
         for ((x, y) in garis(x0, y0, x1, y1)) {
+            // Pagar yang sudah telanjur berdiri di luar kawasan masih boleh ditingkatkan.
+            if (!p.diKawasan(jenis, x, y, s.nomor) && s.gedung.none { !it.runtuh && it.x == x && it.y == y && it.jenis.dinding }) {
+                terpotong = true
+                continue
+            }
             val lama = s.gedung.firstOrNull { !it.runtuh && it.x == x && it.y == y && it.jenis.dinding }
             val gerbang = lama?.jenis?.gerbang ?: (y * peta.lebar + x in p.jalanTanah && !tadiGerbang)
             tadiGerbang = false
@@ -44,7 +52,7 @@ internal class Pertahanan(private val p: Permainan) {
             ruas.add(RencanaPagar.Ruas(x, y, pasang))
             tadiGerbang = gerbang
         }
-        return RencanaPagar(jenis, ruas)
+        return RencanaPagar(jenis, ruas, terpotong)
     }
 
     /** Garis delapan arah; sambungan serongnya tetap rapat karena orang tidak memotong sudut. */
@@ -65,7 +73,7 @@ internal class Pertahanan(private val p: Permainan) {
     }
 
     fun alasan(s: Pihak, r: RencanaPagar): String? = when {
-        r.ruas.isEmpty() -> "Tidak bisa dibangun di sini"
+        r.ruas.isEmpty() -> if (r.terpotong) Permainan.TERLALU_JAUH else "Tidak bisa dibangun di sini"
         s.zaman < r.jenis.zaman -> "Perlu Zaman ${r.jenis.zaman.nama}"
         p.gratis(s) -> null
         p.punya(s, Sumber.KAYU) < r.kayu -> "Kayu kurang (perlu ${r.kayu})"
@@ -115,7 +123,11 @@ internal class Pertahanan(private val p: Permainan) {
                 .sortedBy { hypot(it.x - b.x - 0.5f, it.y - b.y - 0.5f) + if (it.prajurit) 0f else jangkau }
             if (sasaran.isEmpty()) continue
             b.lamaTembak = 0f
-            for (i in 0..b.orangDalam.size) p.panahMenara(b, sasaran[i % sasaran.size], i)
+            // Yang sudah pasti tumbang oleh panah yang masih melayang tidak dibidik lagi.
+            for (i in 0..b.orangDalam.size) {
+                val sisa = sasaran.filter { !p.akanGugur(it) }.ifEmpty { sasaran }
+                p.panahMenara(b, sisa[i % sisa.size], i)
+            }
         }
     }
 

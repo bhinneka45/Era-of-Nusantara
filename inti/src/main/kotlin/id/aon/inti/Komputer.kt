@@ -146,7 +146,7 @@ internal class Komputer(private val permainan: Permainan) {
                 if (maxOf(abs(dx), abs(dy)) != r || (cy + dy) * permainan.peta.lebar + cx + dx in permainan.jalanTanah) continue
                 // Sekelilingnya lapang, supaya tidak ada yang terkurung.
                 if ((-1..1).any { b -> (-1..1).any { a -> !permainan.peta.bisaDilalui(cx + dx + a, cy + dy + b, MUSUH) } }) continue
-                if (permainan.bisaBangun(JenisBangunan.MENARA, cx + dx, cy + dy)) return cx + dx to cy + dy
+                if (permainan.bisaBangun(JenisBangunan.MENARA, cx + dx, cy + dy, MUSUH)) return cx + dx to cy + dy
             }
         }
         return null
@@ -173,9 +173,9 @@ internal class Komputer(private val permainan: Permainan) {
 
     /** Letak sah terdekat dengan candi. */
     private fun lahan(jenis: JenisBangunan): Pair<Int, Int>? {
-        for (r in 4..16) for (dy in -r..r) for (dx in -r..r) {
+        for (r in 4..Permainan.JARI_KAWASAN.toInt()) for (dy in -r..r) for (dx in -r..r) {
             if (maxOf(abs(dx), abs(dy)) != r) continue
-            if (permainan.bisaBangun(jenis, s.candi.x + dx, s.candi.y + dy)) return s.candi.x + dx to s.candi.y + dy
+            if (permainan.bisaBangun(jenis, s.candi.x + dx, s.candi.y + dy, MUSUH)) return s.candi.x + dx to s.candi.y + dy
         }
         return null
     }

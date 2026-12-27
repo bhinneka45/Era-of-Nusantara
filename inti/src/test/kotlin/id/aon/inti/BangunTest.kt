@@ -49,6 +49,58 @@ class BangunTest {
         assertTrue(p.peta.bisaDilalui(x, y))
     }
 
+    @Test fun hanyaBisaMembangunDiKawasanKota() {
+        val p = baru().also { it.pihak[PEMAIN].zaman = Zaman.KEMAHARAJAAN; it.pihak[PEMAIN].stok.fill(5000) }
+        p.pilihSemua()
+        val lawan = p.bangunanMusuh.first()
+        for (jenis in JenisBangunan.values().filter { it != JenisBangunan.CANDI }) {
+            // Seluruh peta, termasuk di tengah kota lawan: yang sah hanya di sekitar candi sendiri.
+            for (y in 2 until p.peta.tinggi - 2) for (x in 2 until p.peta.lebar - 2) {
+                val jauh = kotlin.math.hypot(x - p.candi.x + 0f, y - p.candi.y + 0f)
+                if (jauh > p.jariKawasan(jenis)) assertTrue(!p.bisaBangun(jenis, x, y), "$jenis boleh sejauh $jauh")
+            }
+        }
+        assertEquals("Terlalu jauh dari candi", p.alasanLetak(JenisBangunan.MENARA, lawan.x + 5, lawan.y + 5))
+        assertEquals(null, p.bangun(JenisBangunan.MENARA, lawan.x + 5, lawan.y + 5))
+        val garis = p.rencanaPagar(JenisBangunan.PAGAR, lawan.x + 5, lawan.y - 3, lawan.x + 5, lawan.y + 3)
+        assertEquals("Terlalu jauh dari candi", p.alasanTidakBisaPagar(garis))
+        assertTrue(!p.bangunPagar(garis))
+        assertEquals(5000, p.stok(Sumber.KAYU))
+        // Cheat bangun gratis tetap mengikuti batasnya.
+        p.bangunGratis = true
+        assertEquals(null, p.bangun(JenisBangunan.RUMAH, lawan.x + 6, lawan.y + 6))
+        // Letak usulan selalu sah, walau pemain sedang melihat kota lawan.
+        val (x, y) = p.letakTerdekat(JenisBangunan.RUMAH, lawan.x, lawan.y)!!
+        assertEquals(null, p.alasanLetak(JenisBangunan.RUMAH, x, y))
+    }
+
+    @Test fun kawasanKeduaKotaCukupLuasDanTidakBeririsan() {
+        for (pilihan in 0..1) {
+            val p = Permainan(Sumatera.buat(), pilihan = pilihan)
+            val c = p.candi
+            val letak = ArrayList<Pair<Int, Int>>()
+            val r = Permainan.JARI_KAWASAN.toInt()
+            for ((x, y) in (-r..r).flatMap { dy -> (-r..r).map { c.x + it to c.y + dy } }
+                .sortedBy { (x, y) -> kotlin.math.hypot(x - c.x + 0f, y - c.y + 0f) }) {
+                // Sedikitnya satu petak lorong di antara dua bangunan.
+                if (letak.none { maxOf(kotlin.math.abs(it.first - x), kotlin.math.abs(it.second - y)) < 4 } && p.bisaBangun(JenisBangunan.RUMAH, x, y)) letak.add(x to y)
+            }
+            assertTrue(letak.size >= 24, "${p.kerajaan.nama} hanya muat ${letak.size} bangunan")
+            val d = p.bangunanMusuh.first()
+            assertTrue(kotlin.math.hypot(d.x - c.x + 0f, d.y - c.y + 0f) > 2 * p.jariKawasan(JenisBangunan.MENARA))
+        }
+    }
+
+    @Test fun pagarMelewatiBatasDipotong() {
+        val p = baru().also { it.pihak[PEMAIN].stok.fill(5000) }
+        p.pilihSemua()
+        val c = p.candi
+        val r = p.rencanaPagar(JenisBangunan.PAGAR, c.x - 40, c.y + 7, c.x - 5, c.y + 7)
+        assertTrue(r.terpotong && r.ruas.isNotEmpty())
+        assertEquals(null, p.alasanTidakBisaPagar(r))
+        assertTrue(r.ruas.all { p.diKawasan(JenisBangunan.PAGAR, it.x, it.y) })
+    }
+
     @Test fun melatihWargaSampaiBatasPenduduk() {
         val p = baru()
         repeat(4) { assertTrue(p.latih(p.candi)) }

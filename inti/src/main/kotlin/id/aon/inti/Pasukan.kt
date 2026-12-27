@@ -6,23 +6,29 @@ package id.aon.inti
  * [nyawa] dan [daya] bertambah [nyawaZaman] dan [dayaZaman] tiap naik zaman. [jangkau] = jarak
  * serang dalam petak (0 = harus bersebelahan), [jeda] = detik antara dua serangan, [laju] =
  * pengali kecepatan berjalan, [tempat] = jatah tempat tinggal.
+ *
+ * Laju dan jedanya sengaja berbeda semua. Yang unggul atas satuan lain bisa mengejarnya, atau
+ * menembaknya dari jauh. Bila angkanya diubah, periksa lagi `PasukanTest.tiapSatuanPunyaPenangkal`.
  */
 enum class JenisUnit(
     val nama: String,
     val nyawa: Int, val nyawaZaman: Int,
     val daya: Int, val dayaZaman: Int,
+    val jeda: Float,
+    val laju: Float,
     val jangkau: Float = 0f,
-    val jeda: Float = 1f,
-    val laju: Float = 1f,
     val tempat: Int = 1,
 ) {
-    WARGA("warga", 25, 5, 2, 1),
-    /** Bertombak dan berperisai: menahan panah, menghentikan gajah. */
-    PRAJURIT("prajurit", 60, 20, 8, 3),
-    PEMANAH("pemanah", 40, 12, 8, 2, jangkau = 5f, jeda = 1.5f),
-    /** Berpedang tanpa perisai: lincah menembus barisan tombak, tetapi rapuh terhadap panah. */
-    PENDEKAR("pendekar", 50, 18, 9, 3, laju = 1.2f),
-    GAJAH("gajah perang", 210, 55, 17, 4, jeda = 1.6f, laju = 0.8f, tempat = 2);
+    /** Memukul dengan alat kerjanya: pelan dan lemah. */
+    WARGA("warga", 25, 5, 2, 1, jeda = 1.4f, laju = 1f),
+    /** Bertombak dan berperisai: tangguh, menahan panah, menghentikan gajah. */
+    PRAJURIT("prajurit", 60, 20, 9, 3, jeda = 1.1f, laju = 0.95f),
+    /** Melukai dari jauh, tetapi lama membidik dan mudah terkejar. */
+    PEMANAH("pemanah", 40, 12, 9, 2, jeda = 1.7f, laju = 0.9f, jangkau = 5f),
+    /** Berpedang tanpa perisai: tercepat, tebasannya ringan tetapi beruntun, rapuh terhadap panah. */
+    PENDEKAR("pendekar", 50, 18, 6, 2, jeda = 0.7f, laju = 1.3f),
+    /** Paling lamban; sekali menghantam, semua yang di sekitar sasarannya ikut terluka. */
+    GAJAH("gajah perang", 210, 55, 23, 6, jeda = 2.2f, laju = 0.75f, tempat = 2);
 
     val jarakJauh get() = jangkau > 0f
 
@@ -43,10 +49,26 @@ enum class JenisUnit(
     /** Satu baris untuk pemain: untuk apa satuan ini. */
     val keunggulan get() = when (this) {
         WARGA -> "bekerja dan membangun"
-        PRAJURIT -> "unggul atas pemanah dan gajah"
+        PRAJURIT -> "tangguh, unggul atas pemanah dan gajah"
         PEMANAH -> "memanah dari jauh, unggul atas pendekar"
-        PENDEKAR -> "lincah, unggul atas prajurit"
-        GAJAH -> "menerjang kerumunan dan bangunan"
+        PENDEKAR -> "tercepat, unggul atas prajurit"
+        GAJAH -> "lamban, menghantam kerumunan dan bangunan"
+    }
+
+    companion object {
+        /** Terjangan gajah: sasarannya terluka penuh, lawan lain sejauh ini darinya ikut terkena. */
+        const val JARI_INJAK = 1.5f
+        /** Sedekat ini dianggap tepat di bawah kakinya. */
+        const val INTI_INJAK = 0.5f
+        private const val INJAK_TERDEKAT = 0.6f
+        private const val INJAK_TERJAUH = 0.2f
+
+        /** Bagian kerusakan bagi lawan sejauh [jarak] petak dari titik hantaman; makin jauh makin ringan. */
+        fun bagianInjak(jarak: Float): Float = when {
+            jarak <= INTI_INJAK -> INJAK_TERDEKAT
+            jarak <= JARI_INJAK -> INJAK_TERDEKAT - (INJAK_TERDEKAT - INJAK_TERJAUH) * (jarak - INTI_INJAK) / (JARI_INJAK - INTI_INJAK)
+            else -> 0f
+        }
     }
 }
 

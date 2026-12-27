@@ -31,11 +31,13 @@ class PasukanTest {
         error("tidak ada lahan untuk $jenis")
     }
 
-    /** Petak terbuka memanjang ke timur, jauh dari kedua candi. */
-    private fun lapangan(p: Permainan, panjang: Int): Pair<Int, Int> {
+    /** Petak terbuka memanjang ke timur, jauh dari kedua candi. [datar] = baris tengahnya tanah datar semua. */
+    private fun lapangan(p: Permainan, panjang: Int, datar: Boolean = false): Pair<Int, Int> {
         for (y in 10 until p.peta.tinggi - 10) for (x in 10 until p.peta.lebar - panjang - 10) {
             if (p.pihak.any { hypot((it.candi.x - x).toFloat(), (it.candi.y - y).toFloat()) < 25f }) continue
-            if ((0..panjang).all { dx -> (-3..3).all { p.peta.bisaDilalui(x + dx, y + it) } }) return x to y
+            if ((0..panjang).all { dx -> (-3..3).all {
+                p.peta.bisaDilalui(x + dx, y + it) && (!datar || it != 0 || p.peta.medan(x + dx, y) == Medan.DATARAN)
+            } }) return x to y
         }
         error("tidak ada lapangan sepanjang $panjang")
     }
@@ -80,6 +82,168 @@ class PasukanTest {
         assertEquals(0, adu(JenisUnit.PEMANAH, 8, JenisUnit.PENDEKAR, 8).second, "pemanah harus mengalahkan pendekar")
         assertEquals(0, adu(JenisUnit.PRAJURIT, 8, JenisUnit.GAJAH, 3).second, "prajurit harus mengalahkan gajah")
         assertEquals(0, adu(JenisUnit.GAJAH, 3, JenisUnit.PENDEKAR, 8).second, "gajah harus mengalahkan pendekar")
+    }
+
+    @Test fun tiapUnitPunyaLajuDanSeranganSendiri() {
+        val semua = JenisUnit.values()
+        assertEquals(semua.size, semua.map { it.laju }.toSet().size, "ada laju yang sama")
+        assertEquals(semua.size, semua.map { it.jeda }.toSet().size, "ada kecepatan serang yang sama")
+        // Penangkal harus bisa mengejar mangsanya, atau menembaknya dari jauh.
+        for (a in semua) for (b in semua) if (a.unggul(b) > 1f) {
+            assertTrue(a.laju > b.laju || a.jarakJauh, "${a.nama} tidak bisa mengejar ${b.nama}")
+        }
+        // Yang tertulis sama dengan yang terjadi di peta.
+        val jarak = semua.associateWith { j ->
+            val p = baru()
+            p.pihak[MUSUH].unit.clear()
+            val (x, y) = lapangan(p, 12, datar = true)
+            val w = taruh(p, j, x, y)
+            p.pilih(w)
+            assertEquals(1, p.perintahkan(x + 11.5f, y + 0.5f))
+            maju(p, 5f)
+            w.tempuh
+        }
+        for (j in semua) assertEquals(j.laju, jarak.getValue(j) / jarak.getValue(JenisUnit.WARGA), 0.03f, j.nama)
+    }
+
+    private fun assertEquals(harap: Float, nyata: Float, beda: Float, pesan: String) =
+        assertTrue(kotlin.math.abs(harap - nyata) <= beda, "$pesan: harap $harap, nyata $nyata")
+
+    @Test fun bergantiSasaranTidakMempercepatSerangan() {
+        for (j in listOf(JenisUnit.PRAJURIT, JenisUnit.PENDEKAR)) {
+            val p = baru()
+            p.pihak[MUSUH].unit.clear()
+            val (x, y) = lapangan(p, 10)
+            val w = taruh(p, j, x, y)
+            // Setitik, dan masing-masing tumbang sekali pukul.
+            val lawan = List(12) { taruh(p, JenisUnit.WARGA, x + 1, y, MUSUH).also { it.nyawa = 1 } }
+            w.incaran = lawan[0]
+            var pertama = -1f
+            var tumbang = 0
+            repeat(100) {
+                p.perbarui(0.05f)
+                val n = lawan.count { it.nyawa <= 0 }
+                assertTrue(n - tumbang <= 1, "satu pukulan menumbangkan ${n - tumbang} orang")
+                if (n > 0 && pertama < 0f) pertama = p.waktu
+                tumbang = n
+                if (pertama >= 0f) assertTrue(n <= (p.waktu - pertama + 0.06f) / j.jeda + 1, "${j.nama}: $n pukulan dalam ${p.waktu - pertama} detik")
+            }
+            assertTrue(tumbang >= 3, "${j.nama} hanya menumbangkan $tumbang")
+        }
+    }
+
+    @Test fun mundurLaluMenyerangLagiTidakMenghapusJeda() {
+        val p = baru()
+        p.pihak[MUSUH].unit.clear()
+        val (x, y) = lapangan(p, 10)
+        val w = taruh(p, JenisUnit.GAJAH, x, y)
+        val lawan = taruh(p, JenisUnit.GAJAH, x + 1, y, MUSUH)
+        w.incaran = lawan
+        val saat = ArrayList<Float>()
+        var nyawa = lawan.nyawa
+        repeat(200) {
+            p.perbarui(0.05f)
+            if (lawan.nyawa < nyawa) {
+                saat.add(p.waktu)
+                nyawa = lawan.nyawa
+                // Batalkan dan serang lagi tepat sesudah menghantam.
+                w.incaran = null
+                w.menyerang = false
+                w.lamaSerang = 0f
+            }
+            w.incaran = lawan
+        }
+        assertTrue(saat.size >= 3)
+        assertTrue(saat.zipWithNext().all { (a, b) -> b - a >= JenisUnit.GAJAH.jeda - 0.06f }, "$saat")
+    }
+
+    @Test fun seranganTunggalHanyaMelukaiSatuDariYangBertumpuk() {
+        for (j in listOf(JenisUnit.PRAJURIT, JenisUnit.PENDEKAR, JenisUnit.PEMANAH)) {
+            val p = baru()
+            p.pihak[MUSUH].unit.clear()
+            val (x, y) = lapangan(p, 10)
+            val w = taruh(p, j, x, y)
+            val lawan = List(8) { taruh(p, JenisUnit.WARGA, x + 1, y, MUSUH) }
+            w.incaran = lawan[3]
+            var n = 0
+            while (lawan.all { it.nyawa == it.nyawaPenuh } && n++ < 100) p.perbarui(0.05f)
+            val terluka = lawan.filter { it.nyawa < it.nyawaPenuh }
+            assertEquals(listOf(lawan[3]), terluka, "${j.nama} melukai ${terluka.size} orang")
+            assertEquals(p.kerusakan(w, lawan[3]), lawan[3].nyawaPenuh - lawan[3].nyawa)
+        }
+    }
+
+    @Test fun panahTidakTerbuangPadaLawanYangBertumpuk() {
+        val p = baru()
+        p.pihak[MUSUH].unit.clear()
+        val (x, y) = lapangan(p, 10)
+        val regu = List(7) { taruh(p, JenisUnit.PEMANAH, x, y - 3 + it) }
+        // Tiap orang tumbang oleh satu panah; semuanya setitik dan terus berjalan di tempat.
+        val lawan = List(14) { taruh(p, JenisUnit.WARGA, x + 4, y, MUSUH).also { it.nyawa = 5 } }
+        regu.forEach { it.incaran = lawan[0] }
+        val panah = HashSet<Panah>()
+        var n = 0
+        while (lawan.any { it.nyawa > 0 } && n++ < 400) { p.perbarui(0.05f); panah.addAll(p.panah) }
+        assertTrue(lawan.all { it.nyawa <= 0 }, "tersisa ${lawan.count { it.nyawa > 0 }}")
+        assertTrue(panah.size <= 16, "${panah.size} panah untuk 14 orang")
+    }
+
+    @Test fun panahMengenaiYangBertumpukBilaSasarannyaKeburuTumbang() {
+        val p = baru()
+        p.pihak[MUSUH].unit.clear()
+        val (x, y) = lapangan(p, 10)
+        val w = taruh(p, JenisUnit.PEMANAH, x, y)
+        val sasaran = taruh(p, JenisUnit.WARGA, x + 4, y, MUSUH)
+        val setitik = taruh(p, JenisUnit.WARGA, x + 4, y + 1, MUSUH)
+        val jauh = taruh(p, JenisUnit.WARGA, x + 6, y, MUSUH)
+        w.incaran = sasaran
+        while (p.panah.isEmpty()) p.perbarui(0.05f)
+        setitik.x = sasaran.x
+        setitik.y = sasaran.y
+        sasaran.nyawa = 0
+        while (p.panah.isNotEmpty()) p.perbarui(0.05f)
+        assertTrue(setitik.nyawa < setitik.nyawaPenuh, "panahnya hilang")
+        assertEquals(jauh.nyawaPenuh, jauh.nyawa)
+    }
+
+    @Test fun hantamanGajahMelukaiSemuaYangBertumpukMenurutJaraknya() {
+        val p = baru()
+        p.pihak[MUSUH].unit.clear()
+        val (x, y) = lapangan(p, 10)
+        val gajah = taruh(p, JenisUnit.GAJAH, x, y)
+        val kawan = taruh(p, JenisUnit.PRAJURIT, x + 1, y)
+        val sasaran = taruh(p, JenisUnit.PRAJURIT, x + 1, y, MUSUH)
+        val setitik = List(5) { taruh(p, JenisUnit.PRAJURIT, x + 1, y, MUSUH) }
+        val dekat = taruh(p, JenisUnit.PRAJURIT, x + 1, y + 1, MUSUH)
+        val jauh = taruh(p, JenisUnit.PRAJURIT, x + 3, y, MUSUH)
+        val kaki = Warga(gajah.x - 0.2f, gajah.y, JenisUnit.PRAJURIT, MUSUH).also(p::tambah)
+        // Langsung satu hantaman, sebelum ada yang sempat bergeser.
+        gajah.incaran = sasaran
+        gajah.menyerang = true
+        gajah.lamaSerang = gajah.jedaSerang - 0.01f
+        p.perbarui(0.02f)
+        fun luka(w: Warga) = w.nyawaPenuh - w.nyawa
+        assertEquals(p.kerusakan(gajah, sasaran), luka(sasaran))
+        assertEquals(1, setitik.map(::luka).toSet().size, "yang setitik harus terluka sama")
+        assertTrue(luka(sasaran) > luka(setitik[0]) && luka(setitik[0]) > luka(dekat) && luka(dekat) > 0)
+        assertTrue(luka(kaki) > 0, "yang di bawah kaki gajah lolos")
+        assertEquals(0, luka(jauh))
+        assertEquals(0, luka(kawan), "kawan ikut terluka")
+        assertEquals(0f, JenisUnit.bagianInjak(JenisUnit.JARI_INJAK + 0.01f))
+    }
+
+    @Test fun gerakMenyerangMulusSampaiHantaman() {
+        for (j in JenisUnit.values()) {
+            val w = Warga(0f, 0f, j)
+            var lama = 0f
+            for (i in 0..200) {
+                w.lamaSerang = j.jeda * i / 201f
+                val f = w.faseSerang
+                assertTrue(f in lama..1f && f - lama < 0.05f, "${j.nama} melompat dari $lama ke $f")
+                lama = f
+            }
+            assertTrue(lama > 0.95f)
+        }
     }
 
     @Test fun pemanahMemanahDariJauh() {

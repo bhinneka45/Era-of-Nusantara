@@ -27,10 +27,11 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 - **Jalan, Jembatan & Sumur** — Pegawai tukang menyambung jalan sampai ke depan pintu tiap bangunan, membuat jembatan kayu yang melengkung mengikuti jalannya, menggali sumur, dan membongkar ruas lama yang tidak dipakai. Orang berjalan lebih cepat di jalan.
 - **Siang & Malam** — Siang 2,5 menit dan malam 1,5 menit: obor menyala, warga pulang tidur atau meronda. Perempuan dan anak-anak punya kegiatan sendiri, dan anak yang tumbuh dewasa menjadi warga baru.
 - **Pengatur Kecepatan** — Jeda, 1×, 2×, dan 3×, lengkap dengan jam di dalam gim dan lama bermain.
-- **Pasukan yang Saling Mengalahkan** — Prajurit bertombak unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit, dan gajah perang menerjang kerumunan serta bangunan. Bengkel menempa bilah, perisai, dan perkakas.
+- **Pasukan yang Saling Mengalahkan** — Prajurit bertombak unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit, dan gajah perang menerjang kerumunan serta bangunan. Tiap satuan punya kecepatan jalan dan irama serangan sendiri. Bengkel menempa bilah, perisai, dan perkakas.
 - **Pangkat & Pemulihan** — Satuan yang mengalahkan 3 lawan bersenjata menjadi *Hulubalang* dan 7 lawan menjadi *Senapati*: lebih kuat dan bertanda emas. Pasukan yang terluka pulih perlahan di dekat candi atau istana.
 - **Pertahanan Kota** — Menara jaga yang memanah dan bisa diisi orang, pagar kayu dan benteng bata yang ditarik dengan jari, serta gerbang yang terbuka sendiri untuk kawan. Pukul *kentongan*, dan semua warga berlindung; ketuk lagi, semua kembali bekerja. Balai tabib menyembuhkan yang terluka.
 - **Kendali Pasukan** — Tiga regu, titik kumpul, tombol warga menganggur, dan serang sambil jalan.
+- **Kawasan Kota** — Bangunan didirikan paling jauh 20 petak dari candi (pagar dan menara 22 petak); batasnya tampak di peta saat memilih letak. Aturan yang sama berlaku bagi lawan.
 - **Pembangunan & Pertempuran** — Pembangunan tampil dalam 3 tahap; pertempuran mendukung pilihan satuan, blok banyak unit, animasi tempur mulus, unit gugur, dan peringatan serangan.
 - **Tiga Zaman** — Penelitian di Candi (*Wanua* → *Kedatuan* → *Kemaharajaan*) untuk mempercepat kerja warga, meningkatkan nyawa dan daya serang unit, serta membuka satuan dan bangunan baru.
 - **Audio & Musik Asli per Kerajaan** — Efek suara dan musik latar dirakit dari rekaman berlisensi CC0, dengan tanda bunyi berbeda antara Sriwijaya dan Melayu serta slider volume musik dan efek.
@@ -73,12 +74,17 @@ Setiap bangunan menempati lahan `3 × 3` petak, kecuali menara, pagar, benteng, 
 
 ### Pasukan
 
-| Satuan | Sejak | Biaya | Lama | Nyawa / Daya di Wanua (tambahan tiap zaman) | Unggul atas | Kalah oleh |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Prajurit** | Wanua | 60 makanan, 20 emas | 15 detik | 60 / 8 (+20 / +3) | Pemanah, Gajah perang | Pendekar |
-| **Pemanah** | Kedatuan | 60 kayu, 25 emas | 15 detik | 40 / 8 (+12 / +2), jangkauan 5 petak | Pendekar | Prajurit, Gajah perang |
-| **Pendekar** | Kedatuan | 60 makanan, 25 emas | 15 detik | 50 / 9 (+18 / +3), berjalan 20% lebih cepat | Prajurit | Pemanah, Gajah perang |
-| **Gajah perang** | Kemaharajaan | 160 makanan, 90 emas | 35 detik | 210 / 17 (+55 / +4), 3× terhadap bangunan, memakan 2 tempat tinggal | Pemanah, Pendekar | Prajurit |
+| Satuan | Sejak | Biaya | Lama | Nyawa / Daya di Wanua (tambahan tiap zaman) | Laju | Jeda serang | Unggul atas | Kalah oleh |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Prajurit** | Wanua | 60 makanan, 20 emas | 15 detik | 60 / 9 (+20 / +3) | 0,95× | 1,1 detik | Pemanah, Gajah perang | Pendekar |
+| **Pemanah** | Kedatuan | 60 kayu, 25 emas | 15 detik | 40 / 9 (+12 / +2), jangkauan 5 petak | 0,9× | 1,7 detik | Pendekar | Prajurit, Gajah perang |
+| **Pendekar** | Kedatuan | 60 makanan, 25 emas | 15 detik | 50 / 6 (+18 / +2) | 1,3× | 0,7 detik | Prajurit | Pemanah, Gajah perang |
+| **Gajah perang** | Kemaharajaan | 160 makanan, 90 emas | 35 detik | 210 / 23 (+55 / +6), 3× terhadap bangunan, memakan 2 tempat tinggal | 0,75× | 2,2 detik | Pemanah, Pendekar | Prajurit |
+
+Laju dibandingkan dengan warga (1×, jeda serang 1,4 detik); pegawai istana 1,1× dan 1 detik.
+
+- **Serangan satu sasaran** (semua selain gajah) selalu melukai satu orang saja, walau lawannya bertumpuk. Pemanah tidak membidik lawan yang sudah pasti tumbang oleh panah yang masih melayang, dan ayunan pedang atau tombak diteruskan ke lawan di sebelahnya.
+- **Hantaman gajah** melukai sasarannya penuh dan semua lawan lain dalam 1,5 petak: 60% bagi yang bertumpuk di titik hantaman, berkurang sampai 20% di tepinya.
 
 ---
 
@@ -89,9 +95,9 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 
 | Zaman | Biaya Penelitian | Lama | Laju Kerja | Nyawa / Daya Warga | Nyawa / Daya Prajurit | Yang Terbuka |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Wanua** | *(Awal)* | — | 1,0× | 25 / 2 | 60 / 8 | Prajurit |
-| **Kedatuan** | 300 makanan, 100 emas | 40 detik | 1,2× | 30 / 3 | 80 / 11 | Pemanah, Pendekar, Bengkel (tempaan tingkat 1), Benteng bata, Balai tabib |
-| **Kemaharajaan** | 600 makanan, 300 emas | 60 detik | 1,4× | 35 / 4 | 100 / 14 | Gajah perang, tempaan tingkat 2 |
+| **Wanua** | *(Awal)* | — | 1,0× | 25 / 2 | 60 / 9 | Prajurit |
+| **Kedatuan** | 300 makanan, 100 emas | 40 detik | 1,2× | 30 / 3 | 80 / 12 | Pemanah, Pendekar, Bengkel (tempaan tingkat 1), Benteng bata, Balai tabib |
+| **Kemaharajaan** | 600 makanan, 300 emas | 60 detik | 1,4× | 35 / 4 | 100 / 15 | Gajah perang, tempaan tingkat 2 |
 
 ### Tingkat Kesulitan Lawan AI
 
