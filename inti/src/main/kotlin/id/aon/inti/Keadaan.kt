@@ -7,6 +7,9 @@ import java.io.EOFException
  * harus ikut di sini; `KeadaanTest` memeriksa bahwa permainan yang dipulihkan berjalan sama persis.
  */
 internal class Keadaan(private val p: Permainan) {
+    /** Versi berkas yang sedang dibaca. */
+    private var versi = VERSI
+
     /** [layar] = ikut menulis pilihan dan regu pemain, yang tidak memengaruhi hitungan. */
     fun tulis(k: Penulis, layar: Boolean) {
         k.bulat(VERSI)
@@ -80,7 +83,10 @@ internal class Keadaan(private val p: Permainan) {
         val b = Bangunan(jenis, k.bulat(), k.bulat(), k.bulat(), k.bulat(), k.bulat(), k.teks().ifEmpty { null })
         b.id = k.bulat()
         b.nyawaPenuh = p.nyawaPenuh(b)
-        b.nyawa = k.bulat(); b.kemajuan = k.pecahan(); b.sisaPerbaikan = k.pecahan()
+        b.nyawa = k.bulat()
+        // Nyawa bangunan versi 8 jauh lebih kecil; dianggap utuh supaya kotanya tidak tampak rusak.
+        if (versi < 9 && b.nyawa > 0) b.nyawa = b.nyawaPenuh
+        b.kemajuan = k.pecahan(); b.sisaPerbaikan = k.pecahan()
         k.daftar().mapTo(b.daftarLatih) { Latihan.values()[it] }
         b.lamaLatih = k.pecahan(); b.kumpul = k.bulat()
         b.isi = k.bulat(); b.sedangDiisi = k.benar(); b.kemajuanIsi = k.pecahan(); b.diurus = k.benar(); b.lamaTembak = k.pecahan()
@@ -152,7 +158,8 @@ internal class Keadaan(private val p: Permainan) {
     /** false bila isinya untuk versi, peta, atau kerajaan lain; permainannya belum diubah. */
     fun baca(k: Pembaca): Boolean {
         try {
-            if (k.bulat() != VERSI || k.bulat() != p.peta.lebar || k.bulat() != p.peta.tinggi || k.bulat() != p.pihak.size) return false
+            versi = k.bulat()
+            if (!terbaca(versi) || k.bulat() != p.peta.lebar || k.bulat() != p.peta.tinggi || k.bulat() != p.pihak.size) return false
             for (s in p.pihak) if (k.teks() != s.kerajaan.kode) return false
         } catch (e: EOFException) {
             return false
@@ -201,6 +208,10 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 8
+        const val VERSI = 9
+        private const val VERSI_TERTUA = 8
+
+        /** Simpanan [versi] masih bisa dibuka. */
+        fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI
     }
 }

@@ -31,7 +31,7 @@ object Simpanan {
     /** null bila berkasnya rusak, terpotong, atau dari versi game yang simpanannya berbeda. */
     fun baca(isi: ByteArray): Isi? = try {
         val k = Pembaca(isi)
-        if (k.bulat() != TANDA || k.bulat() != Keadaan.VERSI) null
+        if (k.bulat() != TANDA || !Keadaan.terbaca(k.bulat())) null
         else {
             val kamera = FloatArray(k.bulat().coerceIn(0, 8)) { k.pecahan() }
             val saya = k.bulat()

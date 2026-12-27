@@ -103,7 +103,7 @@ class TampilanWilayah(
     private val kedip = LightingColorFilter(Color.WHITE, Color.rgb(90, 40, 30))
     private val kotak = RectF()
     private val jalurTapak = Path()
-    private val jalurKawasan = Path()
+    private val batasKawasan = BatasKawasan(permainan)
     private val dp = resources.displayMetrics.density
     private val lukis = Lukis(dp)
     private val minimap = Minimap(permainan, rupa, dp, lukis)
@@ -636,7 +636,7 @@ class TampilanWilayah(
         val r = permainan.rencanaPagar(jenis, x0, y0, x1, y1)
         garis = r
         val gerbang = if (r.gerbang > 0) " (${r.gerbang} gerbang di atas jalan)" else ""
-        val potong = if (r.terpotong) "; yang di luar kawasan kota dilewati" else ""
+        val potong = if (r.terpotong) "; yang di luar tanah kota dilewati" else ""
         pesan = permainan.alasanTidakBisaPagar(r) ?: "Tekan Letakkan$gerbang, atau tarik lagi ujungnya$potong"
     }
 
@@ -1448,23 +1448,6 @@ class TampilanWilayah(
 
     private fun jalanDi(x: Int, y: Int) = y * peta.lebar + x in permainan.jalanTanah
 
-    /** Kawasan kota tempat [jenis] boleh berdiri: di luarnya digelapkan, batasnya bergaris emas. */
-    private fun gambarKawasan(c: Canvas, jenis: JenisBangunan) {
-        val pusat = permainan.candi
-        val px = kamera.keLayarX(pusat.x + 0.5f, pusat.y + 0.5f)
-        val py = kamera.keLayarY(pusat.x + 0.5f, pusat.y + 0.5f)
-        // Jaraknya dihitung antar tengah petak; setengah petak lagi sampai ke tepinya.
-        val jari = permainan.jariKawasan(jenis) + 0.5f
-        val r = jari * kamera.skala * 1.4142f
-        jalurKawasan.rewind()
-        jalurKawasan.fillType = Path.FillType.EVEN_ODD
-        jalurKawasan.addRect(0f, 0f, width.toFloat(), height.toFloat(), Path.Direction.CW)
-        jalurKawasan.addOval(px - r, py - r / 2, px + r, py + r / 2, Path.Direction.CW)
-        lukis.cat.color = Color.argb(95, 0, 0, 0)
-        c.drawPath(jalurKawasan, lukis.cat)
-        lingkar(c, pusat.x, pusat.y, jari, Color.argb(200, 255, 214, 102))
-    }
-
     /** Lingkaran jangkauan [jari] petak di tanah. */
     private fun lingkar(c: Canvas, x: Int, y: Int, jari: Float, warna: Int) {
         val px = kamera.keLayarX(x + 0.5f, y + 0.5f)
@@ -1673,7 +1656,7 @@ class TampilanWilayah(
         }
 
         // Letak bangunan yang sedang direncanakan.
-        rencana?.let { gambarKawasan(c, it) }
+        rencana?.let { batasKawasan.gambar(c, kamera, it, lukis.cat, 1.5f * dp) }
         garis?.let { r ->
             val ada = r.ruas.mapTo(HashSet()) { it.y * peta.lebar + it.x }
             val hijau = permainan.alasanTidakBisaPagar(r) == null

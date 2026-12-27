@@ -43,8 +43,11 @@ enum class JenisUnit(
         else -> 1f
     }
 
-    /** Pengali kerusakan terhadap bangunan. */
-    val gempur get() = when (this) { GAJAH -> 3f; PEMANAH -> 0.3f; else -> 1f }
+    /**
+     * Pengali kerusakan terhadap bangunan. Gajah tetap yang terbaik, tetapi seekor pun perlu sekitar
+     * sembilan hantaman untuk merobohkan sebuah rumah (lihat `PasukanTest.bangunanTidakRobohSekejap`).
+     */
+    val gempur get() = when (this) { GAJAH -> 1.5f; PRAJURIT -> 0.5f; PENDEKAR, WARGA -> 0.4f; PEMANAH -> 0.15f }
 
     /** Satu baris untuk pemain: untuk apa satuan ini. */
     val keunggulan get() = when (this) {

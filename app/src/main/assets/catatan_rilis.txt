@@ -4,6 +4,11 @@ YANG BARU
 - Baru: menu Main bersama yang lebih rapi. Room kini mirip layar Main sendiri: peta, keterangan tiap kerajaan, serta daftar pemain dan penonton yang hadir.
 - Baru: pemilik room mengatur banyaknya slot pemain, kerajaan yang boleh dipilih, bot, dan tingkatnya. Pemain lain memilih sendiri kerajaannya.
 - Baru: obrolan di room dan di dalam permainan, dengan kalimat siap pakai yang cukup diketuk sekali.
+- Kawasan bangun sekarang meluas bersama kotamu. Selain 20 petak di sekitar candi, tiap bangunan yang sudah jadi membuka 10 petak di sekelilingnya, jadi kamu bisa membangun sampai ke tambang yang jauh. Pagar dan menara tidak meluaskan kota.
+- Tanah kerajaan lain tidak bisa dibangun selama kerajaannya masih berdiri. Bila bangunanmu roboh, tanah yang dibukanya ikut tertutup.
+- Bangunan tidak lagi roboh dalam dua hantaman gajah. Nyawa bangunan dan daya semua pasukan terhadap bangunan diatur ulang: seekor gajah kini perlu sekitar 12 hantaman untuk sebuah rumah dan 22 untuk barak, dan tetap yang tercepat merobohkannya.
+- Bangunan bertambah kokoh 25% tiap naik zaman, seperti pasukan yang bertambah kuat.
+- Memperbaiki bangunan lebih cepat saat kota aman, dan lebih lambat selagi diserang.
 - Baru: peta seluruh Nusantara, dari Aceh sampai Papua, sekitar tujuh kali lebih luas dari peta Sumatera yang lama.
 - Baru: 21 kerajaan menurut sejarahnya, antara lain Majapahit, Mataram Kuno, Pajajaran, Kutai, Gowa, Ternate, dan Onin. Masing-masing berada di pulaunya sendiri, dengan kelebihan, bangunan, dan warna pakaian yang berbeda.
 - Baru: layar sebelum bermain. Pilih kerajaanmu di peta, kerajaan mana saja yang menjadi lawan (sepulau, semua, atau pilih sendiri), dan tingkat tiap lawan. Pilihannya diingat.

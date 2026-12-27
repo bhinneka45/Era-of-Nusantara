@@ -176,11 +176,13 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
         permainan.kentongan(s, true)
     }
 
-    /** Letak sah terdekat dengan candi. */
+    /** Letak sah terdekat dengan candi; sesudah tanah intinya penuh, di sekitar bangunan yang paling tepi. */
     private fun lahan(jenis: JenisBangunan): Pair<Int, Int>? {
-        for (r in 4..Permainan.JARI_KAWASAN.toInt()) for (dy in -r..r) for (dx in -r..r) {
+        for (r in 4..JARI_LAHAN) for (dy in -r..r) for (dx in -r..r) {
             if (maxOf(abs(dx), abs(dy)) != r) continue
-            if (permainan.bisaBangun(jenis, s.candi.x + dx, s.candi.y + dy, s.nomor)) return s.candi.x + dx to s.candi.y + dy
+            val x = s.candi.x + dx
+            val y = s.candi.y + dy
+            if (permainan.bisaBangun(jenis, x, y, s.nomor) && permainan.sekota(s, x, y)) return x to y
         }
         return null
     }
@@ -310,7 +312,7 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
     /** Prajurit kerajaan mana pun yang sejauh paling banyak [jari] dari bangunan kota. */
     private fun prajuritDekat(jari: Float, dinding: Boolean = true): List<Warga> {
         val hasil = ArrayList<Warga>()
-        permainan.lawanSekitar(s.nomor, s.candi.x + 0.5f, s.candi.y + 0.5f, Permainan.JARI_KAWASAN + Permainan.LEBIH_PAGAR + jari) { m, _ ->
+        permainan.lawanSekitar(s.nomor, s.candi.x + 0.5f, s.candi.y + 0.5f, permainan.tanah.jangkauan(s) + jari) { m, _ ->
             if (m.prajurit && s.gedung.any { !it.runtuh && (dinding || !it.jenis.dinding) && hypot(it.x - m.x, it.y - m.y) <= jari }) hasil.add(m)
         }
         return hasil
@@ -412,6 +414,8 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
         const val MAKANAN_LEBIH = 800
         const val EMAS_CUKUP = 250
         const val SERBUAN_KECIL = 4
+        /** Sejauh ini dari candi lahan bangunan dicari. */
+        const val JARI_LAHAN = 32
         const val JARI_BELA = 12f
         const val JARI_HITUNG = 6f
         const val JARAK_MENARA = 7f
