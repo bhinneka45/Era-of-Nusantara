@@ -9,7 +9,7 @@ Terakhir diperbarui: 2026-12-27
 `session_01HjhGdTpkzErcG5YYHCnT59`, bertahap, langsung ke `main`.
 - [x] 1. Puing bisa dibersihkan: warga lewat ketuk puing lalu "Bersihkan", tukang otomatis (hanya puing pihaknya, sesudah sumur baru, sebelum jalan). Uji `PuingTest`. Menunggu dicoba
 - [x] 2. Rapikan catatan basi; aturan jarak bangunan final ada di `AGENTS.md`
-- [ ] 3. Nanti (tunggu pemilik): nama gambar per bingkai, pecah `Permainan.kt`
+- [x] 3. `Permainan.kt` sudah dipecah; nama gambar per bingkai dilewati atas persetujuan pemilik (kecuali terasa patah-patah). Langkah berikutnya: tunggu laporan tes build 188
 
 ## Selesai, menunggu dicoba: jarak bangunan, tempat menyapu, notifikasi (pemilik 2026-12-27 21:28)
 `session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
