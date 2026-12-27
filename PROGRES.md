@@ -30,7 +30,7 @@ Baru dicatat; rinciannya di `PERMINTAAN.md`. Yang sama dengan permintaan lama at
 Dikerjakan sejak 2026-12-27 03:50 oleh `session_01HjhGdTpkzErcG5YYHCnT59` di cabang `tahap-b`, `tahap-c`, `tahap-d` (bertumpuk; gabungkan berurutan); sesi lain jangan mengerjakan ini.
 - [x] B: titik kumpul barak; pilih semua per jenis unit; ketuk tiga kali = semua sejenis di layar
 - [x] C: tombol bangunan untuk menempatkan warga (menganggur atau sudah bertugas)
-- [ ] D: notifikasi anak menjadi warga, dan warga menganggur beserta penyebabnya
+- [x] D: notifikasi anak menjadi warga, dan warga menganggur beserta penyebabnya
 
 ## Sedang dikerjakan: desain ulang alun-alun (permintaan pemilik 2026-12-26 22:30)
 **Cabang:** `alun-alun`, sejak 22:35 diambil alih `session_01HjhGdTpkzErcG5YYHCnT59` atas permintaan pemilik (token sesi 01LW habis); sesi lain jangan mengerjakan ini. Pemilik yang menggabungkan.
@@ -529,6 +529,8 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Tambahan di `tahap-d` (PR #40). Tukang senggang memperbaiki, menyapu alun-alun (`Warga.menyapu`), dan menyalakan obor menjelang malam. `Kegiatan.NGOBROL` untuk perempuan dan anak; warga pemain mengobrol paling lama 6 detik sebelum tidur; pegawai di dekatnya ikut (`yangMengobrol`). 152 uji `inti` lulus. Belum dicoba di HP.
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-d` (di atas `tahap-c`). `AlasanDiam` dan `kabarDiam`: warga pemain yang menganggur 5 detik di siang hari dikabarkan sekali beserta sebabnya. Tulisan anak dewasa sudah ada dari PR #37. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-c` (di atas `tahap-b`). `butuhPekerja`, `calonPekerja`, `tempatkan` (satu warga per tekan, terdekat dulu) untuk bangunan yang dibangun, rusak, atau bisa digarap. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): Cabang `tahap-b`. `Bangunan.titikKumpul` (ikut disimpan, `TANDA_KUMPUL`), `Permainan.pilihJenis`, `KetukBeruntun`, tombol bawah jadi Semua/Warga/Prajurit/Blok/Batal. 146 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): PR #37 digabung atas persetujuan pemilik. Jalan, jembatan, gambar, dan posisi rumah tetap versi `main`; penggambaran tanah dan jalan memakai cara PR (utas latar, `PotretJalan`, `LukisJalan`), dan `Kota` kini menandai `peta.berubah` saat jalan berubah. Tambahan: penghuni tidur keluar saat rumahnya roboh; warga sendiri yang tidur tetap tampak di peta kecil. 143 uji `inti` lulus. Belum dicoba di HP.

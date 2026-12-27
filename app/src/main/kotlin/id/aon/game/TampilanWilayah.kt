@@ -18,6 +18,7 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
+import id.aon.inti.AlasanDiam
 import id.aon.inti.Bangunan
 import id.aon.inti.Bunyi
 import id.aon.inti.Insan
@@ -98,6 +99,8 @@ class TampilanWilayah(
     private var waktu = 0L
     private var atasAman = 0f
     private var dewasaSampai = 0L
+    private var diamSampai = 0L
+    private var diamTulisan = ""
     private var pesanSejak = SystemClock.uptimeMillis()
     private var pesan = "Ketuk warga, atau tahan lalu seret untuk memilih banyak"
         set(nilai) {
@@ -164,6 +167,7 @@ class TampilanWilayah(
             repeat(kecepatan) {
                 permainan.perbarui(dt)
                 permainan.kejadian.forEach(::dengar)
+                if (permainan.kabarDiam.isNotEmpty()) kabariDiam(permainan.kabarDiam)
             }
             invalidate()
             // Tanpa kegiatan, jam siang-malam tetap berjalan dengan bingkai jarang.
@@ -190,6 +194,15 @@ class TampilanWilayah(
     fun beriTahu(teks: String) {
         pesan = teks
         invalidate()
+    }
+
+    /** Tulisan warga menganggur: banyaknya sekarang, dan sebab yang paling sering di antara yang baru. */
+    private fun kabariDiam(sebab: List<AlasanDiam>) {
+        val n = permainan.jumlahMenganggur
+        val utama = sebab.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: return
+        diamTulisan = "$n warga menganggur"
+        diamSampai = SystemClock.uptimeMillis() + LAMA_KABAR
+        pesan = "$n warga menganggur: ${utama.teks}"
     }
 
     /** Bunyi kerja dan tempur hanya yang tampak di layar; kabar penting selalu terdengar. */
@@ -818,6 +831,7 @@ class TampilanWilayah(
             c.drawCircle(kiniX, kiniY, 8 * dp, lukis.cat)
         }
 
+        gambarKehidupan(c)
         gambarTitikKumpul(c)
         gambarAtas(c)
         val pemenang = permainan.hasil
@@ -836,6 +850,10 @@ class TampilanWilayah(
         }
         if (SystemClock.uptimeMillis() < dewasaSampai) {
             gambarKabar(c, "Anak telah dewasa!", Color.argb(225, 40, 120, 60), atasKabar)
+            atasKabar += 32 * dp
+        }
+        if (SystemClock.uptimeMillis() < diamSampai) {
+            gambarKabar(c, diamTulisan, Color.argb(225, 165, 105, 20), atasKabar)
         }
         gambarTombol(c)
         gambarKartu(c)
@@ -1260,6 +1278,32 @@ class TampilanWilayah(
         lintasanBendera.lineTo(x, y - sk * 0.74f)
         lintasanBendera.close()
         c.drawPath(lintasanBendera, lukis.cat)
+    }
+
+    /** Sapu di tangan tukang yang sedang menyapu, dan balon obrolan di atas yang mengobrol. */
+    private fun gambarKehidupan(c: Canvas) {
+        val sk = kamera.skala
+        val jam = SystemClock.uptimeMillis()
+        for (w in permainan.warga + permainan.musuh) if (w.menyapu && !w.tidur) {
+            val x = layarX(w)
+            val y = kamera.keLayarY(w.x, w.y)
+            val ayun = kotlin.math.sin(jam / 160f) * sk * 0.14f
+            lukis.cat.strokeWidth = sk * 0.035f
+            lukis.cat.color = Color.rgb(120, 84, 46)
+            c.drawLine(x + sk * 0.05f, y - sk * 0.3f, x + sk * 0.2f + ayun, y - sk * 0.02f, lukis.cat)
+            lukis.cat.color = Color.rgb(196, 164, 96)
+            for (k in -2..2) c.drawLine(x + sk * 0.2f + ayun, y - sk * 0.02f, x + sk * (0.2f + k * 0.045f) + ayun, y + sk * 0.09f, lukis.cat)
+        }
+        for ((n, o) in permainan.yangMengobrol().withIndex()) {
+            // Bergantian bicara.
+            if ((jam / 900 + n) % 2 != 0L) continue
+            val x = kamera.keLayarX(o.first, o.second)
+            val y = kamera.keLayarY(o.first, o.second) - sk * 0.72f
+            lukis.cat.color = Color.argb(225, 250, 246, 232)
+            c.drawRoundRect(x - sk * 0.16f, y - sk * 0.09f, x + sk * 0.16f, y + sk * 0.09f, sk * 0.09f, sk * 0.09f, lukis.cat)
+            lukis.cat.color = Color.rgb(90, 70, 50)
+            for (k in -1..1) c.drawCircle(x + k * sk * 0.08f, y, sk * 0.024f, lukis.cat)
+        }
     }
 
     private fun gambarJembatan(c: Canvas, zoom: Float) {
