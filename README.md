@@ -29,6 +29,7 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 - **Pengatur Kecepatan** — Jeda, 1×, 2×, dan 3×, lengkap dengan jam di dalam gim dan lama bermain.
 - **Pasukan yang Saling Mengalahkan** — Prajurit bertombak unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit, dan gajah perang menerjang kerumunan serta bangunan. Bengkel menempa bilah, perisai, dan perkakas.
 - **Pangkat & Pemulihan** — Satuan yang mengalahkan 3 lawan bersenjata menjadi *Hulubalang* dan 7 lawan menjadi *Senapati*: lebih kuat dan bertanda emas. Pasukan yang terluka pulih perlahan di dekat candi atau istana.
+- **Pertahanan Kota** — Menara jaga yang memanah dan bisa diisi orang, pagar kayu dan benteng bata yang ditarik dengan jari, serta gerbang yang terbuka sendiri untuk kawan. Pukul *kentongan*, dan semua warga berlindung; ketuk lagi, semua kembali bekerja. Balai tabib menyembuhkan yang terluka.
 - **Kendali Pasukan** — Tiga regu, titik kumpul, tombol warga menganggur, dan serang sambil jalan.
 - **Pembangunan & Pertempuran** — Pembangunan tampil dalam 3 tahap; pertempuran mendukung pilihan satuan, blok banyak unit, animasi tempur mulus, unit gugur, dan peringatan serangan.
 - **Tiga Zaman** — Penelitian di Candi (*Wanua* → *Kedatuan* → *Kemaharajaan*) untuk mempercepat kerja warga, meningkatkan nyawa dan daya serang unit, serta membuka satuan dan bangunan baru.
@@ -50,7 +51,7 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 
 ## Bangunan & Produksi
 
-Setiap bangunan menempati lahan `3 × 3` petak.
+Setiap bangunan menempati lahan `3 × 3` petak, kecuali menara, pagar, benteng, dan gerbang yang hanya satu petak.
 
 | Bangunan | Biaya | Lama Bangun | Nyawa | Fungsi / Hasil |
 | --- | --- | --- | --- | --- |
@@ -59,6 +60,10 @@ Setiap bangunan menempati lahan `3 × 3` petak.
 | **Lumbung** | 60 kayu | 25 detik | 150 | Tempat tambahan untuk mengantar kayu, makanan, emas, dan batu |
 | **Barak** | 100 kayu, 50 batu | 40 detik | 250 | Melatih pasukan (lihat tabel di bawah) |
 | **Bengkel** | 120 kayu, 40 batu | 35 detik | 250 | Sejak Kedatuan. Menempa untuk seluruh kerajaan, masing-masing dua tingkat: Bilah (serangan +15%), Perisai (kerusakan −12%), Perkakas (kerja +10%) |
+| **Balai tabib** | 100 kayu, 30 batu | 35 detik | 200 | Sejak Kedatuan. Menyembuhkan orang sendiri dalam jarak 6 petak, 5% nyawa tiap detik (di dekat candi dan istana 2,5%) |
+| **Menara jaga** | 80 kayu, 20 batu | 25 detik | 250 | Memanah lawan dalam jarak 6 petak. Muat 4 orang: tiap orang menambah satu anak panah, dan jangkauannya menjadi 8 petak |
+| **Pagar kayu** | 4 kayu tiap petak | 2,5 detik | 200 | Menahan lawan. Petak yang memotong jalan menjadi gerbang kayu (20 kayu, 260 nyawa) |
+| **Benteng bata** | 5 batu tiap petak | 5 detik | 500 | Sejak Kedatuan. Serangan selain gajah hanya terasa sepertiganya; bisa ditarik di atas pagar kayu untuk menggantinya. Gerbang bata: 10 kayu, 15 batu, 600 nyawa |
 | **Istana** | 200 kayu, 100 batu | 60 detik | 800 | Kerja +5/10/15% dan penduduk +3/6/9 menurut zaman; 2/4/6 pegawai dan 1/2/3 tukang (hanya satu istana) |
 | **Kebun** | 40 kayu | 15 detik | 100 | 200 makanan/isi, laju 1×, berpagar & berpintu (isi ulang gratis 20 detik) |
 | **Sawah** | 70 kayu | 25 detik | 100 | 350 makanan/isi, laju 1,4× (isi ulang gratis 25 detik) |
@@ -85,7 +90,7 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 | Zaman | Biaya Penelitian | Lama | Laju Kerja | Nyawa / Daya Warga | Nyawa / Daya Prajurit | Yang Terbuka |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Wanua** | *(Awal)* | — | 1,0× | 25 / 2 | 60 / 8 | Prajurit |
-| **Kedatuan** | 300 makanan, 100 emas | 40 detik | 1,2× | 30 / 3 | 80 / 11 | Pemanah, Pendekar, Bengkel (tempaan tingkat 1) |
+| **Kedatuan** | 300 makanan, 100 emas | 40 detik | 1,2× | 30 / 3 | 80 / 11 | Pemanah, Pendekar, Bengkel (tempaan tingkat 1), Benteng bata, Balai tabib |
 | **Kemaharajaan** | 600 makanan, 300 emas | 60 detik | 1,4× | 35 / 4 | 100 / 14 | Gajah perang, tempaan tingkat 2 |
 
 ### Tingkat Kesulitan Lawan AI
@@ -96,9 +101,9 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
 | --- | --- | --- | --- | --- | --- |
 | **Sandbox** | *(tanpa lawan)* | — | — | — | — |
 | **Mudah** | Menit ke-12 | 3 → 6 prajurit | 9 | — | 2,0 detik |
-| **Sedang** | Menit ke-7 | 5 → 12 prajurit | 12 | Membela kotanya, memakai bengkel | 1,5 detik |
-| **Sulit** | Menit ke-5,5 | 5 → 18 prajurit | 18 | + mengimbangi jumlah dan jenis pasukan pemain | 0,5 detik |
-| **Sangat Sulit** | Menit ke-4 | 6 → 24 prajurit | 20 | + menyerbu candi, menyerang saat lengah, mundur saat kalah jumlah | 0,25 detik |
+| **Sedang** | Menit ke-7 | 5 → 12 prajurit | 12 | Membela kotanya, memakai bengkel, menara, dan kentongan | 1,5 detik |
+| **Sulit** | Menit ke-5,5 | 5 → 18 prajurit | 18 | + mengimbangi jumlah dan jenis pasukan pemain, dua menara, balai tabib | 0,5 detik |
+| **Sangat Sulit** | Menit ke-4 | 6 → 24 prajurit | 20 | + menyerbu candi, menyerang saat lengah, mundur saat kalah jumlah, tiga menara | 0,25 detik |
 
 ---
 
@@ -121,6 +126,9 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
 - **Tahan lalu seret** *(atau tombol **Blok**)* — Memilih banyak unit sekaligus.
 - **Tombol Warga / Pasukan** — Memilih semua warga atau semua pasukan.
 - **Tombol 1, 2, 3 di tepi kanan** — Regu: tahan untuk menyimpan pilihan, ketuk untuk memilih, ketuk dua kali untuk melihat ke sana. Tombol di atasnya melompat ke warga yang menganggur.
+- **Tombol kentongan di tepi kanan** — Semua warga, perempuan, dan anak berlindung di candi, istana, rumah, atau menara; ketuk lagi untuk kembali bekerja. Memerah saat kota diserang.
+- **Pagar dan benteng** — Pilih warga, buka *Pertahanan*, pilih pagarnya, lalu tarik dengan satu jari dari titik ke titik (dua jari menggeser peta) dan tekan *Letakkan*. Ketuk satu petak pagar untuk menjadikannya gerbang atau membongkarnya.
+- **Mengisi menara** — Pilih orang lalu ketuk menara; ketuk menaranya untuk mengeluarkan mereka.
 - **Ketuk tanah / seret ke tujuan** — Memerintahkan unit berjalan. Pasukan melawan musuh yang ditemui di jalan; yang diperintah saat sedang bertempur akan mundur.
 - **Kumpul** *(di kartu candi atau barak)* — Menentukan tempat berkumpul bagi yang baru dilatih. Warga yang dikumpulkan di pohon atau tambang langsung bekerja.
 - **Ketuk pohon, semak, tambang, atau ladang** — Memerintahkan warga mengumpulkan hasil atau menggarap ladang.
@@ -135,7 +143,7 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain.
 
 ```text
 Era-of-Nusantara/
-├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 158 uji unit
+├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 181 uji unit
 ├── app/                     # Aplikasi Android (tampilan isometrik, sentuhan, suara, pembaruan)
 │   └── src/main/assets/     # Sprite PNG (2×), suara OGG, logo, dan catatan_rilis.txt
 ├── situs/                   # Website statis resmi (diterbitkan otomatis ke GitHub Pages)

@@ -94,7 +94,7 @@ class Minimap(private val permainan: Permainan, private val dp: Float, private v
 
         for (daftar in arrayOf(permainan.bangunan, permainan.bangunanMusuh)) for (b in daftar) {
             if (b.runtuh) continue
-            val s = (if (b.jenis == JenisBangunan.CANDI) 3.5f else 2f) * dp
+            val s = (if (b.jenis == JenisBangunan.CANDI) 3.5f else if (b.jenis.dinding) 0.9f else if (b.jenis.pertahanan) 1.5f else 2f) * dp
             val px = x(b.x + 0.5f, b.y + 0.5f)
             val py = y(b.x + 0.5f, b.y + 0.5f)
             cat.color = if (b.pihak == PEMAIN) Color.rgb(70, 190, 255) else Color.rgb(235, 60, 50)

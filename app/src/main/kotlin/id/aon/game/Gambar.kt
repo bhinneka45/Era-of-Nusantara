@@ -158,6 +158,18 @@ class Gambar(private val aset: AssetManager) {
     /** Satu petak jembatan utuh yang melengkung dari arah [a] ke arah [b] ([a] < [b]). */
     fun jembatanBelok(a: Int, b: Int) = jembatanBelok[a * 8 + b]
 
+    /** Pagar atau benteng satu petak: tiang tengah, dan separuh ruas menurut [id.aon.inti.PotretJalan.ARAH]. */
+    inner class Dinding(nama: String, gerbang: String) {
+        val tiang = this@Gambar[nama]
+        val ruas = Array(8) { this@Gambar["${nama}_$it"] }
+        /** Menurut arah garisnya (0..3), tertutup lalu terbuka. */
+        val gerbang = Array(4) { a -> Array(2) { this@Gambar["gerbang_${gerbang}_${a}_$it"] } }
+    }
+
+    private val pagarKayu = Dinding("pagar_kayu", "kayu")
+    private val benteng = listOf("sriwijaya", "melayu").associateWith { Dinding("benteng_$it", it) }
+    fun dinding(kayu: Boolean, kerajaan: String) = if (kayu) pagarKayu else benteng.getValue(kerajaan.lowercase())
+
     /** Pohon tropis: 0-2 rimba, 3-4 peneduh, 5-6 meranti, 7 pisang. */
     val pohon = Array(8) { this["pohon_$it"] }
     val kelapa = Array(5) { this["kelapa_$it"] }

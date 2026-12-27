@@ -1,6 +1,14 @@
 YANG BARU
 
 27 Desember 2026
+- Pertahanan kota (pilih warga, lalu tombol Pertahanan): Menara jaga yang memanah, Pagar kayu, dan Benteng bata (sejak Kedatuan).
+- Menara bisa diisi 4 orang: pilih orangnya lalu ketuk menara. Panahnya bertambah dan lebih jauh.
+- Pagar dan benteng ditarik dengan satu jari dari titik ke titik; dua jari menggeser peta. Petak di atas jalan menjadi gerbang, yang terbuka sendiri untuk orang kita. Ketuk satu petak pagar untuk membuat gerbang lain atau membongkarnya.
+- Tombol kentongan di tepi kanan: semua warga, perempuan, dan anak berlindung. Ketuk lagi, semua kembali ke pekerjaannya.
+- Balai tabib (sejak Kedatuan) menyembuhkan orang kita di sekitarnya.
+- Pesan singkat di atas tidak lagi tertutup minimap; yang panjang jadi dua baris.
+- Lawan juga membangun menara dan balai tabib, memukul kentongan, dan menjebol pagar yang menghalangi jalannya.
+- Orang yang berhenti tidak lagi menumpuk di titik yang sama: yang baru datang mencari tempat kosong, dan pasukan menyebar mengepung lawannya.
 - Pasukan baru di barak: Pemanah dan Pendekar (sejak Kedatuan), Gajah perang (sejak Kemaharajaan). Prajurit unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit. Lawan juga memakainya.
 - Bangunan baru: Bengkel (120 kayu, 40 batu, sejak Kedatuan). Menempa bilah, perisai, dan perkakas untuk seluruh kerajaan.
 - Pangkat: satuan yang mengalahkan 3 lawan bersenjata menjadi Hulubalang, 7 lawan menjadi Senapati. Lebih kuat dan bertanda emas.

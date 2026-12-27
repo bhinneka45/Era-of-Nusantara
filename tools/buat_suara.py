@@ -8,7 +8,7 @@ Rekaman mentah tidak disimpan di repositori. Ambil dulu ke satu folder:
   git clone --depth 1 https://github.com/karolpiczak/ESC-50 esc   (hanya klip berlisensi CC0)
 lalu, dari akar repositori (perlu numpy dan ffmpeg):
   python3 tools/buat_suara.py FOLDER
-Bunyi panah dibuat sendiri tanpa rekaman: python3 tools/buat_suara.py panah
+Bunyi panah dan kentongan dibuat sendiri tanpa rekaman: python3 tools/buat_suara.py panah (atau kentongan)
 """
 import functools, glob, os, subprocess, sys
 import numpy as np
@@ -131,6 +131,32 @@ def panah():
         desir *= np.sin(np.pi * np.clip(t / 0.3, 0, 1)) ** 0.7 * np.exp(-t * 7)
         desir /= np.abs(desir).max()
         simpan(f'panah_{i}', potong(campur([(0, petik / np.abs(petik).max(), 0.8), (0.015, desir, 0.55)]), 0.32), 0.6)
+
+
+def kentongan():
+    """Kentongan bambu buatan: rongga berdengung pendek ditambah ketukan pemukul kayu.
+
+    Titir (beruntun, makin rapat) = berlindung; tiga ketukan jarang = aman.
+    """
+    acak = np.random.default_rng(60)
+    def ketuk(nada, keras):
+        t = np.arange(int(R * 0.3)) / R
+        s = np.zeros(len(t))
+        # Ragam getar tabung bercelah: nada rongga, lalu dinding bambunya yang cepat padam.
+        for kali, kuat, padam in ((1, 1, 19), (1.52, 0.5, 30), (2.74, 0.34, 46), (4.1, 0.2, 70), (6.3, 0.1, 110)):
+            f = nada * kali * acak.uniform(0.994, 1.006)
+            s += kuat * np.sin(2 * np.pi * f * t * (1 + 0.012 * np.exp(-t * 60))) * np.exp(-t * padam)
+        sentuh = np.convolve(acak.normal(0, 1, len(t)), np.ones(5) / 5, 'same') * np.exp(-t * 420)
+        s = s + 0.9 * sentuh / np.abs(sentuh).max()
+        s[:24] *= np.linspace(0, 1, 24)
+        return s / np.abs(s).max() * keras
+    titir, mulai, jeda = [], 0.0, 0.2
+    for i in range(13):
+        titir.append((mulai, ketuk(392 if i % 2 else 430, acak.uniform(0.8, 1.0)), 0.55 + 0.035 * i))
+        mulai += jeda
+        jeda = max(0.085, jeda * 0.87)
+    simpan('kentongan_0', potong(campur(titir), mulai + 0.3), 0.8)
+    simpan('kentongan_aman_0', potong(campur([(i * 0.34, ketuk(430 if i < 2 else 392, 1.0), 0.9) for i in range(3)]), 1.05), 0.75)
 
 
 # ---------- musik ----------
@@ -386,9 +412,11 @@ def tanda_melayu():
 
 if __name__ == '__main__':
     os.makedirs(KELUAR, exist_ok=True)
-    panah()
-    if SUMBER == 'panah':
+    if SUMBER in ('panah', 'kentongan'):
+        globals()[SUMBER]()
         raise SystemExit
+    panah()
+    kentongan()
     efek()
     tanda_sriwijaya()
     tanda_melayu()

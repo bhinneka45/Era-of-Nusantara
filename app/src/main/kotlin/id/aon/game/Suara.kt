@@ -87,6 +87,7 @@ class Suara(private val konteks: Context) {
             Bunyi.TEBANG, Bunyi.TAMBANG, Bunyi.PETIK, Bunyi.TERNAK, Bunyi.TERNAK_AYAM, Bunyi.TERNAK_DOMBA, Bunyi.BANGUN -> 0.5f
             Bunyi.PUKUL, Bunyi.GUGUR, Bunyi.UNIT_JADI, Bunyi.DEWASA, Bunyi.PANGKAT -> 0.7f
             Bunyi.PANAH -> 0.6f
+            Bunyi.KENTONGAN, Bunyi.KENTONGAN_AMAN -> 0.9f
             else -> 1f
         }
         // Nada sedikit diacak agar ulangan tidak terdengar sama persis.

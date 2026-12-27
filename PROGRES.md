@@ -2,7 +2,17 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Di `main` (PR #2), menunggu dicoba: tahap 17, pasukan dan komando (dipilih pemilik 2026-12-27 04:36)
+## Di `main` (PR #3), menunggu dicoba pemilik: orang tidak menumpuk dan tahap 18, pertahanan kota (permintaan pemilik 2026-12-27 05:56)
+**Cabang:** `claude/project-thread-57ffdl`, digabung Claude atas permintaan pemilik (2026-12-27 07:14). Rancangan: `RANCANGAN.md`, tahap 18.
+- [x] Orang yang berhenti (diam, bekerja, bertempur) tidak berdiri di titik yang sama; saat berjalan boleh berpapasan
+- [x] Menara jaga yang memanah, lebih kuat bila diisi orang
+- [x] Pagar kayu, benteng bata, dan gerbang yang terbuka sendiri untuk kawan; ditarik dengan jari
+- [x] Kentongan: semua warga berlindung, ketuk lagi untuk kembali bekerja
+- [x] Balai tabib yang menyembuhkan
+- [x] Komputer membangun pertahanan dan bisa menembusnya (menara, balai tabib, kentongan; komputer belum membuat pagar)
+- [x] Sprite, tampilan, README, catatan rilis, APK dirakit di PR
+
+## Di `main` (PR #2, build 208), sudah dicoba pemilik: tahap 17, pasukan dan komando (dipilih pemilik 2026-12-27 04:36)
 **Cabang:** `claude/project-thread-57ffdl`, digabung Claude atas permintaan pemilik (2026-12-27 05:16). Rancangan: `RANCANGAN.md`.
 
 Prajurit yang sudah ada ternyata bertombak dan berperisai, jadi satuan baru "tombak" diganti **Pendekar** (pedang, tanpa perisai). Prajurit mengalahkan Pemanah dan Gajah, Pemanah mengalahkan Pendekar, Pendekar mengalahkan Prajurit.
@@ -10,12 +20,10 @@ Prajurit yang sudah ada ternyata bertombak dan berperisai, jadi satuan baru "tom
 - [x] 17b `inti/`: Pemanah, Pendekar, Gajah, antrean campuran, Bengkel dengan tiga ilmu
 - [x] Komputer memakai semuanya; keseimbangan disimulasikan
 - [x] Sprite satuan dan bengkel, bunyi panah
-- [x] `app/`: tombol, panah, tanda pangkat, bendera kumpul. Tampilannya diperiksa lewat tiruan `android.graphics` di komputer, **belum di HP**
+- [x] `app/`: tombol, panah, tanda pangkat, bendera kumpul. Tampilannya diperiksa lewat tiruan `android.graphics` di komputer, lalu dicoba pemilik di HP: tombol regu nyaman, pasukan banyak lancar, pertempuran baik
 - [x] README, situs, catatan rilis, APK dirakit di PR
 
-Yang perlu diperhatikan saat dicoba di HP: apakah tombol regu di tepi kanan dan menu bangun dua baris nyaman disentuh, apakah lancar saat banyak pasukan (memori gambar bertambah), dan apakah pertempuran terasa seimbang.
-
-Tahap berikutnya (usulan, belum dipilih): 18 pertahanan kota, 19 kampung/pasar/pusaka, 20 jati diri kerajaan, 21 kabut/malam/musim, 22 kisah dan cara menang, 23 kapal.
+Tahap berikutnya (usulan, belum dipilih): 19 kampung/pasar/pusaka, 20 jati diri kerajaan, 21 kabut/malam/musim, 22 kisah dan cara menang, 23 kapal.
 
 ## Di PR #1: perbaikan temuan dan rilis dari repositori ini (permintaan pemilik 2026-12-26 22:36)
 **Cabang:** `claude/project-thread-t3ya5g`. Pemilik yang menggabungkan.
@@ -532,6 +540,8 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): Tahap 18 selesai. Logika di `inti/Pertahanan.kt` (rencana pagar, gerbang, menara, berlindung) dan `Permainan` (`terhalang`, `penghalang`, `mendekat`: lawan hanya menjebol pagar yang benar-benar menghalangi, lalu melanjutkan sasarannya). Pagar tidak bisa menutup jalan (petaknya jadi gerbang) dan melewati petak yang tidak terjangkau warga. Orang yang baru dilatih kini keluar di petak yang tersambung dengan candi (dulu bisa terjebak di celah hutan). Simpanan lama tetap terbaca; tanda baru: -9 (berlindung), -10 (di dalam bangunan). Komputer belum membuat pagar, hanya menara (1/2/3 menurut tingkat), balai tabib, dan kentongan. Simulasi: penyerang tidak ada yang macet di kota berpagar, putaran terlama sekitar 7 ms. Sprite: `python3 tools/buat_gambar.py pertahanan` (5 detik, menambah 2,5 MB); bunyi: `python3 tools/buat_suara.py kentongan`. 181 uji `inti` lulus. Pesan singkat (`Hud.gambarPesan`) kini berhenti di tepi minimap dan jadi dua baris bila panjang; kabar "Kita diserang!" turun di bawahnya. Belum dicoba di HP.
+- **2026-12-27** (Claude Opus 5.6): Orang yang berhenti tidak lagi menumpuk (`Kerapatan`, `Permainan.renggangkan`). Petak tujuan dibagikan tanpa memakai petak orang lain, yang senggang menepi ke petak kosong, yang bekerja atau bertarung bergeser tanpa meninggalkan tugasnya, dan pengeroyok yang datang dari titik yang sama menyebar. Pencari jalur kini satu untuk tiap pihak (persiapan gerbang). Simulasi 14 menit di Sedang dan Sangat Sulit: tidak ada pasangan yang menumpuk lebih dari 2 detik; urutan saling mengalahkan tidak berubah. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Tahap 17 selesai di PR #2. `inti/Pasukan.kt` memuat angka tiap satuan, tempaan, dan pangkat; simulasi biaya setara memastikan urutan saling mengalahkan berlaku di Kedatuan dan Kemaharajaan. Serangan pertama komputer sama cepat atau lebih cepat dari sebelumnya. Komputer berhenti melatih demi menabung biaya tempaan hanya bila pasukannya sudah 12 dan kotanya tidak diserang, supaya serangannya tidak tertunda. Simpanan lama tetap terbaca; tanda baru di `simpan`: -5 (tempaan), -6 (sedang ditempa), -7 (titik kumpul), -8 (tunggul bersih, sebelumnya terbaca kembali sebagai jalan). Sprite baru: `python3 tools/buat_gambar.py satuan` (sekitar 1,5 menit), menambah sekitar 13 MB. `tools/uji_lokal.sh` bisa menyaring nama uji. 158 uji `inti` lulus. Belum dicoba di HP.
 - **2026-12-26** (Claude Opus 5.6): Menulis `RANCANGAN.md` (usulan tahap 17-23 dari Age of Empires II ditambah ide sendiri). Hanya catatan; kode tidak berubah. Jarak kampung di rancangan dihitung dengan `Jalur` pada peta Sumatera.
 - **2026-12-26** (Claude Opus 5.6): Semua temuan tinjauan dan pekerjaan tertunda dikerjakan di PR #1. 140 uji `inti` lulus, `app/` lolos pemeriksaan tipe terhadap `android-all`, simulasi 30 menit di empat tingkat tanpa macet. APK belum dirakit (SDK tidak terjangkau di sini) dan belum dicoba di HP. `tools/uji_lokal.sh` kini menjalankan uji bersamaan.

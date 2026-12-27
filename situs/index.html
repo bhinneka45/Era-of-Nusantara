@@ -255,13 +255,14 @@
           <span class="eyebrow">Ensiklopedia Bangunan</span>
           <h2>Bangunan, Ladang &amp; Peternakan</h2>
           <p>
-            Setiap bangunan menempati lahan 3 × 3 petak, dibangun dalam tiga tahap, dan dapat diperbaiki warga bila rusak diserang. Ketuk bangunan di dalam gim untuk melihat kartu keterangan biaya, lama bangun, serta hasilnya.
+            Bangunan menempati lahan 3 × 3 petak (menara dan pagar satu petak), dibangun dalam tiga tahap, dan dapat diperbaiki warga bila rusak diserang. Ketuk bangunan di dalam gim untuk melihat kartu keterangan biaya, lama bangun, serta hasilnya.
           </p>
         </div>
 
         <div class="filter-row" role="group" aria-label="Saring bangunan">
-          <button class="filter-btn active" data-filter="all" id="filterAll">Semua (11)</button>
-          <button class="filter-btn" data-filter="umum" id="filterUmum">Umum &amp; Militer (6)</button>
+          <button class="filter-btn active" data-filter="all" id="filterAll">Semua (15)</button>
+          <button class="filter-btn" data-filter="umum" id="filterUmum">Umum &amp; Militer (7)</button>
+          <button class="filter-btn" data-filter="pertahanan" id="filterPertahanan">Pertahanan (3)</button>
           <button class="filter-btn" data-filter="pangan" id="filterPangan">Ladang &amp; Peternakan (5)</button>
         </div>
 
@@ -335,6 +336,54 @@
               </div>
               <div class="building-cost">120 kayu, 40 batu · 35 detik · sejak Kedatuan</div>
               <p>Menempa untuk seluruh kerajaan, masing-masing dua tingkat: bilah (serangan +15%), perisai (kerusakan −12%), dan perkakas (kerja warga +10%).</p>
+            </div>
+          </article>
+
+          <article class="building-card" data-category="umum">
+            <div class="building-art"><img src="aset/balai_tabib.png" alt="Balai tabib" /></div>
+            <div class="building-body">
+              <div class="building-head">
+                <h3>Balai tabib</h3>
+                <span class="building-hp">200 Nyawa</span>
+              </div>
+              <div class="building-cost">100 kayu, 30 batu · 35 detik · sejak Kedatuan</div>
+              <p>Menyembuhkan orang sendiri yang mendekat, jauh lebih cepat daripada di dekat candi atau istana.</p>
+            </div>
+          </article>
+
+          <article class="building-card" data-category="pertahanan">
+            <div class="building-art"><img src="aset/menara.png" alt="Menara jaga" /></div>
+            <div class="building-body">
+              <div class="building-head">
+                <h3>Menara jaga</h3>
+                <span class="building-hp">250 Nyawa</span>
+              </div>
+              <div class="building-cost">80 kayu, 20 batu · 25 detik</div>
+              <p>Memanah lawan yang mendekat. Muat 4 orang: tiap orang menambah satu anak panah, dan jangkauannya lebih jauh.</p>
+            </div>
+          </article>
+
+          <article class="building-card" data-category="pertahanan">
+            <div class="building-art"><img src="aset/pagar.png" alt="Pagar kayu" /></div>
+            <div class="building-body">
+              <div class="building-head">
+                <h3>Pagar kayu</h3>
+                <span class="building-hp">200 Nyawa</span>
+              </div>
+              <div class="building-cost">4 kayu tiap petak · 2,5 detik</div>
+              <p>Ditarik dengan jari dari titik ke titik. Petak yang memotong jalan menjadi gerbang, yang terbuka sendiri untuk kawan dan tertutup bagi lawan.</p>
+            </div>
+          </article>
+
+          <article class="building-card" data-category="pertahanan">
+            <div class="building-art"><img src="aset/benteng.png" alt="Benteng bata" /></div>
+            <div class="building-body">
+              <div class="building-head">
+                <h3>Benteng bata</h3>
+                <span class="building-hp">500 Nyawa</span>
+              </div>
+              <div class="building-cost">5 batu tiap petak · 5 detik · sejak Kedatuan</div>
+              <p>Hanya gajah perang yang cepat merobohkannya. Tarik di atas pagar kayu untuk menggantinya. Saat genting, pukul kentongan supaya semua warga berlindung.</p>
             </div>
           </article>
 
@@ -438,7 +487,7 @@
               <li>Laju kerja: <strong>1,2× (+20%)</strong></li>
               <li>Warga: <strong>30 nyawa · 3 daya</strong></li>
               <li>Prajurit: <strong>80 nyawa · 11 daya</strong></li>
-              <li>Terbuka: <strong>Pemanah, Pendekar, Bengkel</strong></li>
+              <li>Terbuka: <strong>Pemanah, Pendekar, Bengkel, Benteng bata, Balai tabib</strong></li>
             </ul>
           </article>
 
@@ -494,7 +543,7 @@
                 <td>5 → 12 prajurit (+2)</td>
                 <td>12 warga</td>
                 <td>1,5 detik</td>
-                <td>Membela kota saat diserang; bangunan terdekat lalu candi.</td>
+                <td>Membela kota saat diserang, membangun menara, memukul kentongan; bangunan terdekat lalu candi.</td>
               </tr>
               <tr>
                 <td><strong>Sulit</strong></td>
@@ -502,7 +551,7 @@
                 <td>5 → 18 prajurit (+2)</td>
                 <td>18 warga</td>
                 <td>0,5 detik</td>
-                <td>Membela kota &amp; mengimbangi pasukan/barak pemain; bangunan terdekat lalu candi.</td>
+                <td>Membela kota &amp; mengimbangi pasukan/barak pemain, dua menara dan balai tabib; bangunan terdekat lalu candi.</td>
               </tr>
               <tr>
                 <td><strong>Sangat Sulit</strong></td>
@@ -510,7 +559,7 @@
                 <td>6 → 24 prajurit (+4)</td>
                 <td>20 warga</td>
                 <td>0,25 detik</td>
-                <td>Membela, mengimbangi, langsung incar candi, serang saat lengah, &amp; mundur saat kalah jumlah.</td>
+                <td>Membela dengan tiga menara, mengimbangi, langsung incar candi, serang saat lengah, &amp; mundur saat kalah jumlah.</td>
               </tr>
             </tbody>
           </table>
@@ -545,6 +594,18 @@
           <div class="control-row">
             <div class="control-gesture">Tombol 1, 2, 3</div>
             <div class="control-desc">Regu pasukan: tahan untuk menyimpan pilihan, ketuk untuk memilihnya lagi, ketuk dua kali untuk melihat ke sana.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Tarik pagar</div>
+            <div class="control-desc">Pilih warga, buka <em>Pertahanan</em>, pilih pagarnya, lalu tarik satu jari dari titik ke titik dan tekan <em>Letakkan</em>. Ketuk satu petak pagar untuk menjadikannya gerbang.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Tombol kentongan</div>
+            <div class="control-desc">Semua warga, perempuan, dan anak berlindung; ketuk lagi untuk kembali bekerja. Tombolnya memerah saat kota diserang.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Ketuk menara</div>
+            <div class="control-desc">Saat ada orang terpilih, memasukkan mereka ke menara (muat 4). Ketuk lagi menaranya untuk mengeluarkan mereka.</div>
           </div>
           <div class="control-row">
             <div class="control-gesture">Kumpul</div>
