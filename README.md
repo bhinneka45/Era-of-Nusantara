@@ -17,11 +17,12 @@
 
 **Age of Nusantara** adalah game strategi real-time orisinal untuk perangkat Android yang terinspirasi oleh gim strategi klasik era *Age of Empires II*. Pemain memilih salah satu kerajaan Nusantara, membangun pemukiman, mengelola sumber daya, bertani dan beternak, meneliti zaman baru, serta memimpin pasukan melawan AI komputer di peta wilayah isometrik.
 
-Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk berjalan **sepenuhnya offline** (koneksi internet hanya dipakai saat menekan tombol *Periksa pembaruan* di menu Pengaturan).
+Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk berjalan **sepenuhnya offline** saat main sendiri (koneksi internet hanya dipakai untuk *Main bersama* dan tombol *Periksa pembaruan* di menu Pengaturan).
 
 ### Fitur Utama
 - **Panduan Cara Bermain** — Tombol *Cara bermain* di layar awal dan menu jeda menjelaskan kapan menang dan kalah, kendali, bangunan, pasukan, dan jawaban untuk masalah yang sering muncul. Pemain baru dituntun 11 langkah pertama dengan lingkaran di tempat yang perlu diketuk; petunjuk ini bisa ditutup.
 - **Peta Wilayah Sumatera (180 × 180 petak)** — Tampilan isometrik 2× tajam dengan Bukit Barisan, Danau Toba, Sungai Musi, Batanghari, Kampar, animasi air bergerak, serta minimap interaktif.
+- **Main Bersama Lewat Internet** — Buat room atau masuk ke room yang tersedia, ikut bermain atau menonton saja. Pembuat room menentukan kerajaan yang ikut, mana yang dimainkan orang atau komputer, dan tingkatnya. Pemain yang terputus bisa kembali; sementara itu kerajaannya dijalankan komputer.
 - **Lawan Komputer Cerdas** — Empat tingkat (*Mudah*, *Sedang*, *Sulit*, *Sangat Sulit*) dengan modal dan kecepatan kerja yang sama dengan pemain; bedanya hanya kecerdasan. Komputer mengumpulkan sumber daya, membangun, bertani, naik zaman, dan menyerang bergelombang. Ada juga mode *Sandbox* tanpa lawan.
 - **Siklus Alam & Pangan Hidup** — Pohon dan semak buah tumbuh kembali setelah 7 menit; gunung berisi emas/batu (2.500 per petak). Ladang meliputi Kebun, Sawah, Kandang Kerbau, Kandang Ayam, dan Kandang Domba dengan pintu pagar yang dibuka-tutup warga serta hewan yang bergerak dan beranimasi.
 - **Istana & Pegawai Kerajaan** — Istana mempercepat kerja dan menambah penduduk. Pegawainya menarik pajak dari rumah ke rumah, menyalakan obor, berpatroli, memperbaiki bangunan, dan ikut bertahan.

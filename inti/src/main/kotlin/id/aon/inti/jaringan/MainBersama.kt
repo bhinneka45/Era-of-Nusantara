@@ -102,7 +102,8 @@ class MainBersama(
             is Pesan.Tunggu -> ditunggu = p.siapa
             Pesan.Lanjut -> ditunggu = emptyList()
             Pesan.MintaPotret -> mintaPotret = true
-            Pesan.Selisih -> { siap = false; pesanan++ }
+            // Dunia yang sedang dimuat pun tidak dipakai lagi.
+            Pesan.Selisih, Pesan.Keluar -> { siap = false; pesanan++ }
             else -> Unit
         }
     }

@@ -16,14 +16,14 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import id.aon.inti.DaftarKerajaan
 import id.aon.inti.Kesulitan
+import id.aon.inti.ProfilKerajaan
 import id.aon.inti.jaringan.IsiRuang
 import id.aon.inti.jaringan.Keadaan
 import id.aon.inti.jaringan.Kursi
 import id.aon.inti.jaringan.RingkasRuang
-
-/** Kerajaan yang bisa dipilih di room; [kode] sama di semua HP, [letak] mis. "Sumatera bagian selatan". */
-class PilihanKerajaan(val kode: String, val nama: String, val letak: String)
+import id.aon.inti.jaringan.peringatan
 
 /**
  * Layar multiplayer sebelum bermain: daftar room yang tersedia, lalu isi room yang diikuti
@@ -32,7 +32,8 @@ class PilihanKerajaan(val kode: String, val nama: String, val letak: String)
 class LayarRoom(
     private val layar: Activity,
     private val bersama: Bersama,
-    private val kerajaan: List<PilihanKerajaan>,
+    /** Kerajaan pertama di room baru: yang terakhir dimainkan, lalu lawannya. */
+    private val kerajaanAwal: List<String>,
     private val versi: Int,
     private val kembali: () -> Unit,
 ) : FrameLayout(layar) {
@@ -93,7 +94,7 @@ class LayarRoom(
         judul("Bermain bersama", "Pemain lain melihat nama ini di room.")
         val badan = kolom()
         isi.addView(badan, bagi())
-        val isian = isian("Nama Anda", "", Bersama.PANJANG_NAMA)
+        val isian = isian("Nama kamu", "", Bersama.PANJANG_NAMA)
         badan.addView(isian, MATCH_PARENT, WRAP_CONTENT)
         tombol(kaki, "Lanjut", utama = true) { pakaiNama(isian) }
         tombol(kaki, "Kembali") { kembali() }
@@ -110,7 +111,7 @@ class LayarRoom(
 
     private fun ubahNama() {
         val panel = Panel(layar, "Ubah nama")
-        val isian = isian("Nama Anda", bersama.nama, Bersama.PANJANG_NAMA)
+        val isian = isian("Nama kamu", bersama.nama, Bersama.PANJANG_NAMA)
         panel.isi.addView(isian)
         panel.tombol("Simpan", utama = true) { if (pakaiNama(isian)) panel.tutup() }
         panel.tombol("Batal") { panel.tutup() }
@@ -123,7 +124,7 @@ class LayarRoom(
         judul("Bermain bersama", "Pilih room yang tersedia, atau buat room sendiri.")
         val badan = kolom()
         isi.addView(badan, bagi())
-        baris(badan, "Nama Anda: ${bersama.nama}", "", "Ubah") { ubahNama() }
+        baris(badan, "Nama kamu: ${bersama.nama}", "", "Ubah") { ubahNama() }
         if (!bersama.tersambung) {
             val sebab = bersama.keterangan
             kosong(badan, when (bersama.keadaan) {
@@ -150,7 +151,7 @@ class LayarRoom(
         ).joinToString(" · ")
         kartu.addView(teks("$keadaan\n$jumlah", 13f, Gaya.REDUP))
         if (r.versi != versi) {
-            kartu.addView(teks(if (r.versi > versi) "Room ini memakai versi yang lebih baru. Perbarui game Anda." else "Room ini memakai versi lama.", 13f, Gaya.EMAS))
+            kartu.addView(teks(if (r.versi > versi) "Room ini memakai versi yang lebih baru. Perbarui game kamu." else "Room ini memakai versi lama.", 13f, Gaya.EMAS))
             return
         }
         val aksi = LinearLayout(layar)
@@ -166,7 +167,7 @@ class LayarRoom(
         panel.isi.addView(isian)
         panel.isi.addView(panel.teks("Kerajaan dan bot diatur sesudah room dibuat.", 12f, Gaya.REDUP))
         panel.tombol("Buat", utama = true) {
-            bersama.server?.buat(isian.text.toString(), kerajaan.take(2).map { Kursi(it.kode) })
+            bersama.server?.buat(isian.text.toString(), kerajaanAwal.map { Kursi(it) })
             panel.tutup()
         }
         panel.tombol("Batal") { panel.tutup() }
@@ -177,13 +178,13 @@ class LayarRoom(
 
     private fun susunRoom(r: IsiRuang) {
         val aku = r.aku ?: return
-        if (bersama.memuat) {
-            judul(r.nama, "Permainan dimulai.")
-            isi.addView(kolom().also { kosong(it, "Menyiapkan peta…") }, bagi())
+        if (r.bermain) {
+            judul(r.nama, "Permainan sedang berjalan.")
+            isi.addView(kolom().also { kosong(it, if (bersama.memuat) "Menyiapkan peta…" else "Menunggu permainan selesai di HP pemain lain…") }, bagi())
             tombol(kaki, "Keluar room") { tanyaKeluar() }
             return
         }
-        judul(r.nama, if (!bersama.tersambung) "Sambungan terputus. Mencoba lagi…" else if (r.akuTuan) "Anda yang mengatur room ini." else "Dibuat ${r.orang.firstOrNull { it.id == r.tuan }?.nama ?: ""}.")
+        judul(r.nama, if (!bersama.tersambung) "Sambungan terputus. Mencoba lagi…" else if (r.akuTuan) "Kamu yang mengatur room ini." else "Dibuat ${r.orang.firstOrNull { it.id == r.tuan }?.nama ?: ""}.")
         val lebar = width > px(640)
         isi.orientation = if (lebar) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         val kiri = kolom()
@@ -194,14 +195,14 @@ class LayarRoom(
         bagian(kiri, "Kerajaan yang ikut")
         for (k in r.kursi) kartuKursi(kiri, r, k)
         if (r.akuTuan) {
-            val lain = kerajaan.filter { p -> r.kursi.none { it.kerajaan == p.kode } }
+            val lain = DaftarKerajaan.semua.filter { p -> r.kursi.none { it.kerajaan == p.kode } }
             if (lain.isNotEmpty()) tombol(kiri, "Tambah kerajaan") { tambahKerajaan(r, lain) }
         }
 
         bagian(kanan, "Pemain")
         for (o in r.orang.filter { !it.penonton }) kanan.addView(
             teks(
-                o.nama + (if (o.id == r.saya) " (Anda)" else "") + " · " + when {
+                o.nama + (if (o.id == r.saya) " (kamu)" else "") + " · " + when {
                     !o.hadir -> "terputus"
                     r.kursi.none { it.orang == o.id } -> "belum memilih kerajaan"
                     o.id == r.tuan -> "pembuat room"
@@ -213,13 +214,14 @@ class LayarRoom(
         )
         val penonton = r.orang.filter { it.penonton }
         bagian(kanan, "Penonton")
-        kanan.addView(teks(if (penonton.isEmpty()) "Belum ada" else penonton.joinToString { it.nama + if (it.id == r.saya) " (Anda)" else "" }, 14f, Gaya.REDUP))
+        kanan.addView(teks(if (penonton.isEmpty()) "Belum ada" else penonton.joinToString { it.nama + if (it.id == r.saya) " (kamu)" else "" }, 14f, Gaya.REDUP))
         if (aku.penonton) {
             if (r.kursi.any { !it.bot && it.orang == 0 }) tombol(kanan, "Ikut bermain") { bersama.server?.gantiPeran(penonton = false) }
         } else tombol(kanan, "Jadi penonton saja") { bersama.server?.gantiPeran(penonton = true) }
 
         val alasan = r.alasanTidakBisaMulai()
         val aksi = LinearLayout(layar)
+        r.peringatan()?.let { kaki.addView(teks(it, 13f, Gaya.REDUP).apply { gravity = Gravity.CENTER }) }
         if (r.akuTuan || aku.penonton || aku.siap) alasan?.let { kaki.addView(teks(it, 13f, Gaya.EMAS).apply { gravity = Gravity.CENTER }) }
         kaki.addView(aksi, MATCH_PARENT, WRAP_CONTENT)
         tombol(aksi, "Keluar room", sebaris = true) { tanyaKeluar() }
@@ -232,25 +234,24 @@ class LayarRoom(
     }
 
     private fun kartuKursi(wadah: LinearLayout, r: IsiRuang, k: Kursi) {
-        val p = pilihan(k.kerajaan)
         val milikku = k.orang != 0 && k.orang == r.saya
         val aku = r.aku!!
         val penghuni = when {
             k.bot -> "Bot, tingkat ${tingkat(k.tingkat).lowercase()}"
-            milikku -> "Anda"
+            milikku -> "Kamu"
             k.orang != 0 -> r.orangDi(k)?.nama ?: ""
             else -> "Menunggu pemain"
         }
         val bisaPilih = !k.bot && k.orang == 0 && !aku.penonton
         baris(
-            wadah, p.nama, p.letak, sorot = milikku, tengah = penghuni,
+            wadah, DaftarKerajaan.nama(k.kerajaan), DaftarKerajaan.dari(k.kerajaan)?.pulau ?: "", sorot = milikku, tengah = penghuni,
             aksi = if (bisaPilih) "Pilih" else null, aksi2 = if (r.akuTuan) "Atur" else null,
             tekan2 = { aturKursi(r, k) },
         ) { bersama.server?.pilihKerajaan(k.kerajaan) }
     }
 
     private fun aturKursi(r: IsiRuang, k: Kursi) {
-        val panel = Panel(layar, pilihan(k.kerajaan).nama)
+        val panel = Panel(layar, DaftarKerajaan.nama(k.kerajaan))
         fun ganti(judul: String, dipakai: Boolean, baru: Kursi?) = panel.tombol(judul, utama = dipakai) {
             bersama.server?.atur(r.kursi.mapNotNull { if (it.kerajaan == k.kerajaan) baru else it })
             panel.tutup()
@@ -262,9 +263,9 @@ class LayarRoom(
         panel.tampil()
     }
 
-    private fun tambahKerajaan(r: IsiRuang, lain: List<PilihanKerajaan>) {
+    private fun tambahKerajaan(r: IsiRuang, lain: List<ProfilKerajaan>) {
         val panel = Panel(layar, "Tambah kerajaan")
-        for (p in lain) panel.tombol("${p.nama} · ${p.letak}") {
+        for (p in lain) panel.tombol("${p.nama} · ${p.pulau}") {
             // Kerajaan tambahan dianggap bot dulu, supaya permainan tidak tertahan menunggu orang.
             bersama.server?.atur(r.kursi + Kursi(p.kode, bot = true, tingkat = Kesulitan.SEDANG.kode))
             panel.tutup()
@@ -276,14 +277,12 @@ class LayarRoom(
     private fun tanyaKeluar() {
         val panel = Panel(layar, "Keluar dari room?")
         panel.tombol("Keluar room", utama = true) {
-            bersama.server?.keluar()
+            bersama.keluarRoom()
             panel.tutup()
         }
         panel.tombol("Tetap di sini") { panel.tutup() }
         panel.tampil()
     }
-
-    private fun pilihan(kode: String) = kerajaan.firstOrNull { it.kode == kode } ?: PilihanKerajaan(kode, kode.replaceFirstChar(Char::uppercase), "")
 
     // ---- Bahan ----
 

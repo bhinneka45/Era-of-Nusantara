@@ -1,5 +1,8 @@
 package id.aon.inti.jaringan
 
+import id.aon.inti.DaftarKerajaan
+import id.aon.inti.Persiapan
+
 /** Satu baris di daftar room. */
 class RingkasRuang(
     val kode: String, val nama: String, val bermain: Boolean, val versi: Int, val tuan: String,
@@ -31,6 +34,17 @@ class IsiRuang(
             belum.isNotEmpty() -> "Menunggu siap: ${belum.joinToString { it.nama }}"
             else -> null
         }
+    }
+}
+
+/** Yang perlu diketahui sebelum mulai: kerajaan yang tidak bisa mendatangi siapa pun. null bila tidak ada. */
+fun IsiRuang.peringatan(): String? {
+    val ikut = kursi.filter { it.bot || it.orang != 0 }.map { it.kerajaan }
+    val sendirian = ikut.filter { k -> Persiapan.sepulau(k).none { it in ikut } }
+    return when {
+        ikut.size < 2 || sendirian.isEmpty() -> null
+        sendirian.size == ikut.size -> "Semua kerajaan berada di pulau berbeda. Kapal belum ada, jadi belum bisa saling menyerang."
+        else -> "${sendirian.joinToString { DaftarKerajaan.nama(it) }} sendirian di pulaunya. Kapal belum ada, jadi belum bisa menyerang atau diserang."
     }
 }
 

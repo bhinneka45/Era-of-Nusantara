@@ -24,7 +24,7 @@ object Panduan {
     val bab: List<Bab> by lazy {
         listOf(
             menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(),
-            zaman(), kehidupanKota(), bertahan(), menyerang(), tingkatLawan(), kalauBingung(), istilah(),
+            zaman(), kehidupanKota(), bertahan(), menyerang(), tingkatLawan(), mainBersama(), kalauBingung(), istilah(),
         )
     }
 
@@ -51,7 +51,7 @@ object Panduan {
                 "Yang tidak menentukan menang",
                 "Angka di sebelah gambar pedang hanya perbandingan kekuatan, bukan nilai akhir.",
                 "Tidak ada batas waktu dan tidak ada seri.",
-                "Keluar dari permainan bukan berarti kalah: permainanmu tersimpan dan bisa dilanjutkan.",
+                "Keluar saat main sendiri bukan berarti kalah: permainanmu tersimpan dan bisa dilanjutkan.",
             ),
             Butir(
                 "Bangunan pusat tiap kerajaan bernama sendiri",
@@ -388,6 +388,40 @@ object Panduan {
                 ),
             )
         },
+    )
+
+    private fun mainBersama() = Bab(
+        "Main bersama", "Bermain dengan orang lain lewat internet",
+        listOf(
+            Butir(
+                "Masuk ke room",
+                "Tekan \"Main bersama\" di layar Permainan baru, lalu isi namamu. Room yang tersedia tampil di daftar.",
+                "Pilih \"Ikut bermain\" atau \"Menonton\". Room yang sudah berjalan hanya bisa ditonton.",
+                "Semua pemain harus memakai versi game yang sama.",
+            ),
+            Butir(
+                "Membuat room",
+                "Pembuat room menentukan kerajaan yang ikut, mana yang dimainkan orang, mana yang dimainkan komputer (bot), dan tingkat bot.",
+                "Pemain lain memilih kerajaannya lalu menekan \"Siap\". Sesudah semuanya siap, pembuat room menekan \"Mulai bermain\".",
+            ),
+            Butir(
+                "Yang berbeda dari main sendiri",
+                "Permainan tidak bisa dijeda, dipercepat, atau disimpan. Membuka menu tidak menghentikan pemain lain.",
+                "Perintahmu dijalankan sekejap kemudian, sebab harus terjadi bersamaan di semua HP.",
+                "Aturan menang dan kalah tetap sama: kerajaan terakhir yang candinya berdiri menjadi pemenang.",
+            ),
+            Butir(
+                "Bila sambungan terputus",
+                "Biarkan game terbuka, nanti menyambung lagi sendiri. Pemain lain menunggumu paling lama 20 detik.",
+                "Bila terlalu lama, kerajaanmu dijalankan komputer dulu dan kembali kepadamu begitu kamu tersambung.",
+                "Bila kamu keluar dari permainan, kerajaanmu diteruskan komputer dan tidak bisa diambil lagi.",
+            ),
+            Butir(
+                "Menonton",
+                "Penonton melihat seluruh peta tanpa bisa memerintah. Ketuk nama kerajaan di kiri atas untuk melihat kerajaan lain.",
+                "Pemain yang sudah kalah boleh terus menonton sampai ada pemenang.",
+            ),
+        ),
     )
 
     private fun kalauBingung() = Bab(

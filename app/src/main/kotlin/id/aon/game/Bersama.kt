@@ -75,6 +75,14 @@ class Bersama(
     val tersambung get() = keadaan == Keadaan.TERSAMBUNG
     val server get() = sambungan
 
+    /** Nama pemain kerajaan nomor [pihak] di permainan ini; null bila sejak awal dimainkan komputer. */
+    fun namaPemain(pihak: Int) = main.mulai?.peserta?.getOrNull(pihak)?.nama?.takeIf { it.isNotEmpty() }
+
+    /** Kirim perintah pemain; terjadinya nanti, pada giliran yang sama di semua HP. */
+    fun perintah(isi: String) {
+        if (tersambung && main.siap) sambungan?.perintah(isi) else pendengar?.kabar("Sambungan terputus, perintah tidak terkirim")
+    }
+
     fun gantiNama(baru: String) {
         nama = baru.trim().take(PANJANG_NAMA)
         simpanan.edit().putString("nama", nama).apply()
@@ -97,18 +105,29 @@ class Bersama(
         keadaan = Keadaan.BERHENTI
         daftar = emptyList()
         ruang = null
+        main.terima(Pesan.Keluar)
+    }
+
+    private var keluarNanti = false
+
+    /** Tinggalkan room. Bila sedang terputus, disampaikan begitu tersambung lagi. */
+    fun keluarRoom() {
+        if (tersambung) sambungan?.keluar() else keluarNanti = true
+        main.terima(Pesan.Keluar)
+        ruang = null
+        pendengar?.berubah()
     }
 
     private fun dimuat(baru: Dunia, jadi: (Dunia) -> Unit) {
         jadi(baru)
-        if (main.dunia !== baru || ruang == null) return
+        if (main.dunia !== baru) return
         pendengar?.dimulai()
         pendengar?.berubah()
     }
 
     private fun gagalMemuat() {
         pendengar?.kabar("Permainan di room ini tidak bisa dimuat")
-        sambungan?.keluar()
+        keluarRoom()
     }
 
     private fun olah(p: Pesan) {
@@ -120,13 +139,13 @@ class Bersama(
                 if (p.keadaan != Keadaan.TERSAMBUNG) daftar = emptyList()
             }
             is Pesan.Daftar -> daftar = p.ruang
-            is Pesan.Ruang -> ruang = p.isi
-            Pesan.Keluar -> ruang = null
+            is Pesan.Ruang -> if (keluarNanti) { keluarNanti = false; keluarRoom() } else ruang = p.isi
+            Pesan.Keluar -> { keluarNanti = false; ruang = null; main.terima(p) }
             is Pesan.Galat -> {
                 if (keadaan != Keadaan.TERSAMBUNG) keterangan = p.pesan
                 pendengar?.kabar(p.pesan)
             }
-            else -> {
+            else -> if (!keluarNanti) {
                 main.terima(p)
                 if (p is Pesan.Tamat) pendengar?.tamat(p.pemenang)
             }

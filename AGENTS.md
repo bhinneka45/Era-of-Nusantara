@@ -35,7 +35,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Game strategi real-time orisinal bertema kerajaan Nusantara, nama: **Age of Nusantara**.
 - Bernuansa seperti Age of Empires II, tetapi jangan menyalin aset game lain. Gambar dan suara diutamakan buatan sendiri; aset berlisensi bebas (utamakan CC0) boleh bila hasilnya jauh lebih bagus, dengan sumber dan lisensi dicatat di `ASET.md`.
 - Semua teks di game berbahasa Indonesia.
-- Harus jalan di portrait dan landscape. Offline, melawan komputer (internet hanya untuk tombol pembaruan).
+- Harus jalan di portrait dan landscape. Main sendiri melawan komputer sepenuhnya offline; internet hanya untuk main bersama dan tombol pembaruan.
 - Perangkat uji pemilik: Motorola Edge 60 Fusion (Android 17, RAM 12 GB).
 - Repositori ini (`yourbestregard/Era-of-Nusantara`) adalah fork dari `bhinneka45/Era-of-Nusantara` dan tempat rilis resmi. Jangan mengubah apa pun di repositori asal.
 

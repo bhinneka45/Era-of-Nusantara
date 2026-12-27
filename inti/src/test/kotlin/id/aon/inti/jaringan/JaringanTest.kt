@@ -85,6 +85,32 @@ class JaringanTest {
         assertEquals(null, Pesan.baca("""{"t":"pesan_baru"}"""))
     }
 
+    @Test fun roomMengingatkanKerajaanYangSendirianDiPulaunya() {
+        fun ruang(vararg k: Kursi) = IsiRuang("AB2C", "Uji", false, 1, 1, 1, k.toList(), emptyList()).peringatan()
+        val sriwijaya = Kursi("sriwijaya", orang = 1)
+        assertEquals(null, ruang(sriwijaya, Kursi("melayu", bot = true)))
+        assertTrue("pulau berbeda" in ruang(sriwijaya, Kursi("bali", bot = true))!!)
+        assertTrue(ruang(sriwijaya, Kursi("melayu", bot = true), Kursi("bali", bot = true))!!.startsWith("Bali sendirian"))
+        // Kursi yang masih kosong tidak ikut bermain.
+        assertEquals(null, ruang(sriwijaya, Kursi("melayu", bot = true), Kursi("bali")))
+    }
+
+    @Test fun duniaYangDimuatSesudahKeluarTidakDipakai() {
+        val jadi = ArrayList<(Dunia) -> Unit>()
+        val m = MainBersama(Catatan(), { 0L }) { _, _, j -> jadi.add(j) }
+        m.terima(Pesan.Mulai(1, 9, emptyList(), 0, 100, 6, 50, 0))
+        m.terima(Pesan.Keluar)
+        jadi[0](DuniaTiruan(1))
+        assertTrue(m.dunia == null && !m.siap)
+        // Dimulai lagi dua kali: hanya yang terakhir yang dipakai.
+        m.terima(Pesan.Mulai(2, 9, emptyList(), 0, 100, 6, 50, 0))
+        m.terima(Pesan.Mulai(3, 9, emptyList(), 0, 100, 6, 50, 0))
+        val baru = DuniaTiruan(3)
+        jadi[2](baru)
+        jadi[1](DuniaTiruan(2))
+        assertTrue(m.dunia === baru && m.siap)
+    }
+
     @Test fun berjalanHanyaSejauhGiliranYangDatang() {
         mulai()
         assertEquals(0, bingkai(30))
