@@ -109,6 +109,19 @@ class KomputerTest {
         for (b in p.bangunanMusuh.drop(3)) assertTrue(p.diKawasan(b.jenis, b.x, b.y, MUSUH), "${b.jenis} di ${b.x},${b.y}")
     }
 
+    @Test fun komputerMeluaskanKotaSaatTanahIntinyaPenuh() {
+        val p = tingkat(Kesulitan.SULIT)
+        val c = p.bangunanMusuh.first()
+        // Tanah inti dipadati lumbung; yang di tepi membuka tanah baru.
+        for (r in 4..19) for (dy in -r..r) for (dx in -r..r) if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dy)) == r &&
+            p.bisaBangun(JenisBangunan.LUMBUNG, c.x + dx, c.y + dy, MUSUH) && hypot(dx + 0f, dy + 0f) <= Permainan.JARI_KAWASAN
+        ) p.dirikan(Bangunan(JenisBangunan.LUMBUNG, c.x + dx, c.y + dy, MUSUH))
+        val lama = p.bangunanMusuh.size
+        while (p.waktu < 240f) p.perbarui(0.1f)
+        val baru = p.bangunanMusuh.drop(lama)
+        assertTrue(baru.any { hypot(it.x - c.x + 0f, it.y - c.y + 0f) > Permainan.JARI_KAWASAN }, "tidak ada bangunan di luar tanah inti")
+    }
+
     @Test fun modalSemuaTingkatSama() {
         val modal = Kesulitan.values()
             .map { k -> Sumber.values().map { tingkat(k).pihak[MUSUH].stok[it.ordinal] } }
@@ -135,6 +148,28 @@ class KomputerTest {
             while (b.rusak && n++ < 3000) p.perbarui(0.1f)
             assertEquals(b.jenis.nyawa, b.nyawa, b.jenis.nama)
         }
+    }
+
+    @Test fun perbaikanLebihLambatSaatDiserang() {
+        fun pulih(terancam: Boolean): Int {
+            val p = Permainan(Sumatera.buat())
+            p.candi.nyawa = 1000
+            p.warga.forEach { p.pilih(it) }
+            p.lanjutkanBangun(p.candi)
+            maju(p, 10)
+            val awal = p.candi.nyawa
+            repeat(200) { if (terancam) p.pihak[PEMAIN].terancam = 5f; p.perbarui(0.1f) }
+            return p.candi.nyawa - awal
+        }
+        val aman = pulih(false)
+        val diserang = pulih(true)
+        assertTrue(diserang > 0 && aman > 2 * diserang, "aman $aman, diserang $diserang")
+        // Tandanya reda sendiri, juga sebelum ada istana.
+        val p = Permainan(Sumatera.buat())
+        p.gempur(p.candi, Warga(3f, 3f, JenisUnit.PRAJURIT, MUSUH).also { p.tambah(it) })
+        assertTrue(p.pihak[PEMAIN].terancam > 0f)
+        maju(p, 12)
+        assertEquals(0f, p.pihak[PEMAIN].terancam)
     }
 
     @Test fun kebunBerpagarBisaDiperbaiki() {
