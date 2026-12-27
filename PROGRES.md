@@ -2,6 +2,10 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: obor tidak menimpa rumah berdempetan (pemilik 2026-12-27 21:16)
+`session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
+- [ ] Obor menghindari gambar rumah, lumbung, dan barak (termasuk tangga); tanpa tempat = tanpa obor
+
 ## Selesai, menunggu dicoba: koreksi build 183 (pemilik 2026-12-27 20:52)
 `session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
 - [x] Aturan jarak kembali seperti sebelum build 183 (rumah/lumbung rapat)
