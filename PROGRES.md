@@ -2,6 +2,29 @@
 
 Terakhir diperbarui: 2026-12-28
 
+## Sedang dikerjakan: sinkron dengan repositori asal `bhinneka45` (permintaan pemilik 2026-12-28 00:55)
+**Cabang:** `claude/project-thread-96rwhu`, dari `main` sesudah PR #11. Menyentuh `Kota`, `Permainan` (bangunan, pekerjaan warga, pegawai istana), `TataKota`, `Keadaan`, `Perintah`/`Penyuruh`, `Panduan`, `TampilanWilayah`, dan `tools/buat_gambar.py`. Pesan chat saat bermain dan darah unit baru dikerjakan di cabang lain; cabang ini tidak menyentuhnya.
+
+Repositori asal menambah 96 commit sejak fork (`06ba90b`), termasuk PR #37 dari sini yang sudah digabungnya. Riwayatnya digabung ke sini supaya fork tidak lagi tertinggal, tetapi isinya dipilih satu per satu.
+
+Diambil dan disesuaikan (21 kerajaan, main bersama, simpanan):
+- [ ] Alun-alun di depan candi: lantai dan hiasan menurut zaman, tempat berkumpul warga baru
+- [ ] Pasar: jual beli kayu, makanan, dan batu dengan emas; harga naik turun; tutup malam hari; ada pedagang dan pengunjung
+- [ ] Bangunan bisa dibongkar (separuh bahan kembali) dan dipindahkan (dibangun ulang, 30% lebih murah)
+- [ ] Puing bisa dibersihkan warga, dan oleh tukang istana dengan sendirinya
+- [ ] Rancangan bangunan bisa diseret, dengan kotak hijau dan merah penunjuk letak
+- [ ] Tombol menempatkan warga menganggur atau yang bertugas ke sebuah bangunan
+- [ ] Kabar warga menganggur beserta sebabnya
+- [ ] Tukang istana: menyapu alun-alun, menimba sumur kotor, membuat jalan di jalur yang ramai dilewati; bersama pegawai menggiring ternak saat malam
+- [ ] Penduduk mengobrol dengan gerakan tangan; ada anak perempuan; menyapu hanya di halaman rumah dan tanah kosong
+- [ ] Orang tidak menembus sumur; penghuni yang tidur keluar hidup-hidup saat rumahnya roboh
+- [ ] Obor: dinyalakan saat mulai gelap, tidak menimpa gambar bangunan, apinya tidak tembus di depan pohon dan bangunan
+- [ ] Panduan, README, situs, catatan rilis
+
+Tidak diambil karena di sini sudah ada dengan cara lain: jembatan lengkung, jalan sampai pintu, dan penataan ulang jalan; titik kumpul; memilih semua yang sejenis; tulisan anak dewasa; gambar WebP; kunci rilis di workflow; pesan yang tidak tertutup minimap; darah warga baru (cabang `claude/project-thread-iwgrlp`). Bangunan rapat tanpa jarak juga tidak diambil: pemilik meminta tetap ada ruang antar bangunan (2026-12-27). Pemecahan `Permainan.kt` tidak diambil supaya tidak bentrok dengan cabang yang sedang berjalan.
+
+Sesudah itu: pull request ke `bhinneka45` dari cabang tersendiri, dengan tautan dan tempat rilis repositori asal tetap seperti semula.
+
 ## Sedang dikerjakan: pesan chat tampil jelas di layar saat bermain (permintaan pemilik 2026-12-28 00:46)
 **Cabang:** `claude/project-thread-x0rmj8`, dari `main` sesudah PR #11. Terbit dalam satu PR dan satu build dengan darah unit baru dari `claude/project-thread-iwgrlp`. Server tidak berubah.
 

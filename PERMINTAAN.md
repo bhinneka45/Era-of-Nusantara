@@ -144,3 +144,5 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Stats semua unit disesuaikan, terutama gajah perang: dua kali serang saja kebanyakan bangunan sudah hancur | Di `main` (PR #8, digabung atas permintaan pemilik 2026-12-27 18:47), menunggu dicoba |
 | 2026-12-28 | Unit yang baru selesai dibuat darahnya harus penuh; sekarang tidak | Dikerjakan di cabang `claude/project-thread-iwgrlp` |
 | 2026-12-28 | Pesan yang dikirim saat permainan tampil di layar untuk beberapa saat, sehingga pemain tidak perlu mengetuk tombol chat hanya untuk mengecek pesan masuk | Dikerjakan di cabang `claude/project-thread-x0rmj8`, terbit satu build dengan darah unit baru |
+| 2026-12-28 | Periksa perubahan di repositori asal (`bhinneka45`) dan sinkronkan fork: yang ia tambahkan dan belum ada di sini diambil dan disesuaikan; yang sudah ada di sini tetapi berbeda tidak perlu disamakan | Dikerjakan di cabang `claude/project-thread-96rwhu`; daftarnya di `PROGRES.md` |
+| 2026-12-28 | Kirim pull request ke repositori asal (`bhinneka45`) berisi semua yang sudah dikerjakan di sini | Dikerjakan sesudah sinkron, supaya PR-nya tidak bentrok |
