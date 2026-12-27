@@ -27,6 +27,10 @@ class Gambar(private val aset: AssetManager) {
     companion object {
         /** Lebar satu petak dalam piksel gambar. */
         const val PETAK = 256f
+        private val BANGUNAN_AWAL = listOf(
+            "rumah_sriwijaya_0", "rumah_sriwijaya_1", "rumah_melayu_0", "rumah_melayu_1", "lumbung", "lumbung_melayu",
+            "barak", "barak_melayu", "candi_sriwijaya", "candi_melayu", "puing_rumah",
+        )
     }
 
     private val tembolok = object : LruCache<String, Bitmap>(160 * 1024 * 1024) {
@@ -173,6 +177,10 @@ class Gambar(private val aset: AssetManager) {
             s.isi
             s.bitmap.prepareToDraw()
         }
+        // Orang dan bangunan yang hampir pasti tampil sejak awal.
+        for (r in rupa.values) for (d in arrayOf(r.warga, r.perempuan, r.anak)) for (arah in d) for (s in arah) s.bitmap.prepareToDraw()
+        for (nama in BANGUNAN_AWAL) get(nama).bitmap.prepareToDraw()
+        for (s in fondasi + fondasiKecil + lahan) s.bitmap.prepareToDraw()
     }
 
     val rumput = Array(6) { this["rumput_$it"] }

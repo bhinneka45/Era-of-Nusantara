@@ -4,6 +4,7 @@
 Model 3D sederhana dirender dengan proyeksi isometrik 2:1.
 Jalankan dari akar repositori: python3 tools/buat_gambar.py
 """
+import sys
 import math, os, random, re
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -124,13 +125,20 @@ def render(model, lebar, tinggi, ax, ay, garis=True, bayang=0.0, derau=7, benih=
 
 
 jangkar = []
+# Awalan nama yang dibuat; kosong = semuanya. Contoh: python3 tools/buat_gambar.py rumah_ fondasi_kecil
+PILIH = []
+
+def dipilih(nama):
+    return not PILIH or nama.startswith(tuple(PILIH))
 
 def daftar_gambar(nama, gambar, ax, ay):
     """Jangkar dan ukuran dicatat supaya game bisa menata sprite sebelum berkasnya dimuat."""
+    if not dipilih(nama): return
     gambar.save(f'{KELUAR}/{nama}.webp', lossless=True, quality=100, method=6)
     jangkar.append(f'{nama} {ax} {ay} {gambar.width} {gambar.height}')
 
 def simpan(nama, model, lebar, tinggi, ax, ay, **k):
+    if not dipilih(nama): return
     daftar_gambar(nama, render(model, lebar, tinggi, ax, ay, **k), ax * R, ay * R)
 
 
@@ -2307,6 +2315,7 @@ def penjual(n, kerajaan, t):
 
 def _pangkas(nama):
     """Buang tepi kosong dan sesuaikan jangkarnya."""
+    if not dipilih(nama): return
     n, ax, ay, _, _ = jangkar[-1].split()
     g = Image.open(f'{KELUAR}/{nama}.webp').convert('RGBA')
     x0, y0, x1, y1 = g.getchannel('A').getbbox() or (0, 0, 2, 2)
@@ -2777,12 +2786,21 @@ def main():
     for a in range(8):
         for b in range(a + 1, 8):
             simpan(f'jembatan_{a}_{b}', jembatan_lengkung(a, b), 144, 112, 72, 56, garis=False, derau=5)
-    petak()
+    # Tiga kelompok ini menulis berkasnya sendiri, jadi dipilih menurut namanya.
+    if not PILIH or any(p.startswith(('petak', 'tepi')) for p in PILIH): petak()
     hiasan()
-    nusantara()
-    buat_jalan()
-    open(f'{KELUAR}/jangkar.txt', 'w').write('\n'.join(jangkar) + '\n')
+    if dipilih('nusantara'): nusantara()
+    if dipilih('jalan'): buat_jalan()
+    berkas = f'{KELUAR}/jangkar.txt'
+    baris = jangkar
+    if PILIH:   # hanya baris yang dibuat ulang yang diganti
+        lama = {b.split()[0]: b for b in open(berkas).read().splitlines() if b}
+        lama.update({b.split()[0]: b for b in jangkar})
+        baris = list(lama.values())
+        print(f'{len(jangkar)} sprite dibuat ulang')
+    open(berkas, 'w').write('\n'.join(baris) + '\n')
 
 
 if __name__ == '__main__':
+    PILIH.extend(sys.argv[1:])
     main()

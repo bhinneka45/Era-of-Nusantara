@@ -135,7 +135,10 @@ internal fun Permainan.petakKeluar(b: Bangunan): Int? {
 }
 
 /** Petak puing yang masih tampak: bangunan runtuh, dan tempat lama bangunan yang dipindahkan. */
-internal fun Permainan.petakPuing(): List<Int> = buildList {
+internal fun Permainan.petakPuing(): List<Int> = if (pihak.none { s ->
+        s.gedung.any { it.runtuh && !it.puingBersih || !it.runtuh && !it.selesai && it.puingDi >= 0 }
+    }) emptyList() else buildList {
+    // Dipanggil tiap langkah: daftar baru hanya dibuat bila memang ada puing.
     for (s in pihak) for (b in s.gedung) {
         if (b.runtuh && !b.puingBersih && bangunanDi(b.x, b.y) == null && bangunanMusuhDi(b.x, b.y) == null) {
             add(b.y * peta.lebar + b.x)

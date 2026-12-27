@@ -655,7 +655,8 @@ class Permainan(
     }
 
     /** Petak lama bangunan yang sedang dipindahkan, selama belum ditempati yang lain. */
-    fun puingPindah(): List<Pair<Int, Int>> = saya.gedung.filter { it.puingDi >= 0 && !it.selesai && !it.runtuh }
+    fun puingPindah(): List<Pair<Int, Int>> = if (saya.gedung.none { it.puingDi >= 0 && !it.selesai && !it.runtuh }) emptyList()
+    else saya.gedung.filter { it.puingDi >= 0 && !it.selesai && !it.runtuh }
         .map { it.puingDi % peta.lebar to it.puingDi / peta.lebar }
         .filter { (x, y) -> saya.gedung.none { !it.runtuh && it.menempati(x, y) } }
 

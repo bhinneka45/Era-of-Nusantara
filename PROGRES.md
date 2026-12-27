@@ -5,11 +5,11 @@ Terakhir diperbarui: 2026-12-27
 ## Sedang dikerjakan: jembatan jalur ramai dan optimasi (pemilik 2026-12-28 00:58; dilanjutkan 01:55)
 Diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx` (token sesi 01Hj habis), langsung ke `main`, satu commit per butir.
 - [x] 1. Jembatan di tempat warga berenang, dan sambung jalan yang terputus
-- [ ] 2. `petakPuing`/`puingPindah` tidak membuat daftar baru berulang
+- [x] 2. `petakPuing`/`puingPindah` tidak membuat daftar baru berulang
 - [x] 3. Jalur ramai yang sumbernya habis dibongkar
-- [ ] 4. Gambar dimuat lebih awal di utas latar
+- [x] 4. Gambar dimuat lebih awal di utas latar
 - [ ] 5. Arsipkan riwayat lama `PROGRES.md`/`PERMINTAAN.md`
-- [ ] 6. `tools/buat_gambar.py` bisa membuat sebagian sprite saja
+- [x] 6. `tools/buat_gambar.py` bisa membuat sebagian sprite saja
 
 ## Selesai, menunggu dicoba: jalan, pasar, animasi (pemilik 2026-12-28 00:19)
 `session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. Sesi lain jangan mengerjakan ini.
