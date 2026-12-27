@@ -4,6 +4,11 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Sedang dikerjakan: perbarui README dan website (pemilik 2026-12-28 02:48)
+`session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
+- [ ] `README.md`
+- [ ] `situs/`
+
 ## Selesai, menunggu dicoba: jembatan jalur ramai dan optimasi (pemilik 2026-12-28 00:58; dilanjutkan 01:55)
 Diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx` (token sesi 01Hj habis), langsung ke `main`, satu commit per butir.
 - [x] 1. Jembatan di tempat warga berenang, dan sambung jalan yang terputus
