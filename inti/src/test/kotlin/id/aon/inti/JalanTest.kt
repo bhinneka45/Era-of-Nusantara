@@ -129,7 +129,7 @@ class JalanTest {
         assertTrue(p.jalanTanah.size < panjang, "ruas lama tidak dibongkar")
         periksa(p)
         // Semua petak yang tersisa masih dipakai: tidak ada lagi yang usang.
-        assertEquals(null, p.kota.petakUsang(p.pihak[PEMAIN], p.pihak[MUSUH]))
+        assertEquals(null, p.kota.petakUsang(p.pihak[PEMAIN]))
     }
 
     @Test fun potretJalanMembedakanJembatanDanArahnya() {

@@ -14,7 +14,8 @@ fun main(args: Array<String>) {
         try {
             m.invoke(kelas.getDeclaredConstructor().newInstance()); false
         } catch (e: java.lang.reflect.InvocationTargetException) {
-            println("GAGAL ${kelas.simpleName}.${m.name}: ${e.cause}"); true
+            val baris = e.cause?.stackTrace?.firstOrNull { it.className.startsWith(kelas.name) }?.lineNumber
+            println("GAGAL ${kelas.simpleName}.${m.name}:$baris: ${e.cause}"); true
         }
     }.count()
     val lulus = uji.size - gagal

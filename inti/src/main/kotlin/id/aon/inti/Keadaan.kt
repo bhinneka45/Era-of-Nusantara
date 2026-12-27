@@ -1,0 +1,206 @@
+package id.aon.inti
+
+import java.io.EOFException
+
+/**
+ * Menulis dan membaca seluruh keadaan [Permainan]. Setiap nilai yang memengaruhi langkah berikutnya
+ * harus ikut di sini; `KeadaanTest` memeriksa bahwa permainan yang dipulihkan berjalan sama persis.
+ */
+internal class Keadaan(private val p: Permainan) {
+    /** [layar] = ikut menulis pilihan dan regu pemain, yang tidak memengaruhi hitungan. */
+    fun tulis(k: Penulis, layar: Boolean) {
+        k.bulat(VERSI)
+        k.bulat(p.peta.lebar); k.bulat(p.peta.tinggi)
+        k.bulat(p.pihak.size)
+        for (s in p.pihak) k.teks(s.kerajaan.kode)
+        k.pecahan(p.waktu); k.bulat(p.hasil ?: -1); k.bulat(p.idBerikut); k.bulat(p.acakPintu.keadaan)
+        p.peta.tulis(k)
+
+        // Yang sudah gugur atau dibongkar bisa masih ditunjuk panah atau penyerangnya.
+        val gedungLain = LinkedHashMap<Int, Bangunan>()
+        val unitLain = LinkedHashMap<Int, Warga>()
+        val gedungAda = HashSet<Int>()
+        val unitAda = HashSet<Int>()
+        for (s in p.pihak) { s.gedung.mapTo(gedungAda) { it.id }; s.unit.mapTo(unitAda) { it.id } }
+        fun catat(b: Bangunan?) { if (b != null && b.id !in gedungAda) gedungLain[b.id] = b }
+        fun catat(w: Warga?) { if (w != null && w.id !in unitAda) unitLain[w.id] = w }
+        for (s in p.pihak) for (w in s.unit) {
+            catat(w.incaran); catat(w.incaranGedung); catat(w.incaranAsal); catat(w.proyek); catat(w.depot); catat(w.ladang)
+            catat(w.pajakDari); catat(w.urusPintu); catat(w.masukKe); catat(w.didalam)
+        }
+        for (a in p.terbang) { catat(a.penyerang); catat(a.sasaran); catat(a.gedung); catat(a.menara) }
+
+        for (s in p.pihak) {
+            k.bulat(s.kendali.ordinal); k.bulat(s.kesulitan.kode); k.benar(s.kalah); k.benar(s.takTerbatas); k.benar(s.bangunGratis)
+            for (n in s.stok) k.bulat(n)
+            k.bulat(s.zaman.ordinal); k.pecahan(s.naik)
+            for (n in s.ilmu) k.bulat(n)
+            k.bulat(s.tempa?.ordinal ?: -1); k.pecahan(s.lamaTempa)
+            k.bulat(s.hariPajak); k.bulat(s.giliranPajak); k.pecahan(s.jedaPegawai); k.pecahan(s.jedaTukang)
+            k.pecahan(s.terancam); k.benar(s.berlindung)
+            k.bulat(s.gedung.size)
+            for (b in s.gedung) gedung(k, b, layar)
+            k.bulat(s.unit.size)
+            for (w in s.unit) unit(k, w, layar)
+            k.daftar(s.pajakHariIni.map { it.id })
+            s.komputer?.let { c -> k.pecahan(c.jeda); k.pecahan(c.saatKentongan); k.bulat(c.besarGelombang); k.bulat(c.incaran) }
+        }
+        k.bulat(gedungLain.size)
+        for (b in gedungLain.values) gedung(k, b, layar)
+        k.bulat(unitLain.size)
+        for (w in unitLain.values) unit(k, w, layar)
+        for (s in p.pihak) for (w in s.unit) rujukan(k, w)
+        k.bulat(p.terbang.size)
+        for (a in p.terbang) {
+            k.pecahan(a.x0); k.pecahan(a.y0); k.pecahan(a.x1); k.pecahan(a.y1); k.pecahan(a.terbang); k.pecahan(a.lama)
+            k.bulat(a.penyerang?.id ?: 0); k.bulat(a.sasaran?.id ?: 0); k.bulat(a.gedung?.id ?: 0); k.bulat(a.menara?.id ?: 0)
+        }
+        p.kota.tulis(k)
+    }
+
+    private fun gedung(k: Penulis, b: Bangunan, layar: Boolean) {
+        k.bulat(b.jenis.ordinal); k.bulat(b.x); k.bulat(b.y); k.bulat(b.pihak); k.bulat(b.setengahX); k.bulat(b.setengahY)
+        k.teks(b.gambar.orEmpty()); k.bulat(b.id); k.bulat(b.nyawa); k.pecahan(b.kemajuan); k.pecahan(b.sisaPerbaikan)
+        k.daftar(b.daftarLatih.map { it.ordinal }); k.pecahan(b.lamaLatih); k.bulat(b.kumpul)
+        k.bulat(b.isi); k.benar(b.sedangDiisi); k.pecahan(b.kemajuanIsi); k.benar(b.diurus); k.pecahan(b.lamaTembak)
+        k.daftar(b.orangDalam.map { it.id })
+        val c = b.kawanan
+        k.benar(c != null)
+        if (c == null) return
+        k.bulat(c.acak.keadaan); k.bulat(c.pintu.ordinal); k.benar(c.malam); k.benar(c.ditunggu)
+        k.bulat(c.hariBuka); k.bulat(c.fasePerintah); k.pecahan(c.tunda)
+        for (h in c.ekor) {
+            k.pecahan(h.dx); k.pecahan(h.dy); k.bulat(h.arah); k.benar(h.berjalan); k.pecahan(h.lama); k.benar(h.diLuar)
+            k.jalur(h.antrean); k.jalur(h.jejak); k.pecahan(h.rehat); k.bulat(h.ke); k.bulat(h.singgah); k.benar(h.pulang)
+        }
+    }
+
+    private fun gedung(k: Pembaca): Pair<Bangunan, List<Int>> {
+        val jenis = JenisBangunan.values()[k.bulat()]
+        val b = Bangunan(jenis, k.bulat(), k.bulat(), k.bulat(), k.bulat(), k.bulat(), k.teks().ifEmpty { null })
+        b.id = k.bulat()
+        b.nyawaPenuh = p.nyawaPenuh(b)
+        b.nyawa = k.bulat(); b.kemajuan = k.pecahan(); b.sisaPerbaikan = k.pecahan()
+        k.daftar().mapTo(b.daftarLatih) { Latihan.values()[it] }
+        b.lamaLatih = k.pecahan(); b.kumpul = k.bulat()
+        b.isi = k.bulat(); b.sedangDiisi = k.benar(); b.kemajuanIsi = k.pecahan(); b.diurus = k.benar(); b.lamaTembak = k.pecahan()
+        val dalam = k.daftar()
+        if (k.benar()) {
+            val c = Kawanan(jenis.ternak!!, 0)
+            c.acak.keadaan = k.bulat(); c.pintu = Pintu.values()[k.bulat()]; c.malam = k.benar(); c.ditunggu = k.benar()
+            c.hariBuka = k.bulat(); c.fasePerintah = k.bulat(); c.tunda = k.pecahan()
+            for (h in c.ekor) {
+                h.dx = k.pecahan(); h.dy = k.pecahan(); h.arah = k.bulat(); h.berjalan = k.benar(); h.lama = k.pecahan(); h.diLuar = k.benar()
+                k.jalur(h.antrean)
+                val jejak = ArrayDeque<Pair<Float, Float>>().also { k.jalur(it) }
+                h.jejak.clear(); h.jejak.addAll(jejak)
+                h.rehat = k.pecahan(); h.ke = k.bulat(); h.singgah = k.bulat(); h.pulang = k.benar()
+            }
+            b.kawanan = c
+        }
+        return b to dalam
+    }
+
+    private fun unit(k: Penulis, w: Warga, layar: Boolean) {
+        k.bulat(w.jenis.ordinal); k.bulat(w.pihak); k.benar(w.pegawai); k.benar(w.tukang); k.bulat(w.id)
+        k.pecahan(w.x); k.pecahan(w.y); k.bulat(w.kalahkan); k.bulat(w.tingkat); k.bulat(w.nyawa)
+        if (layar) { k.bulat(w.regu); k.benar(w.terpilih) }
+        k.bulat(w.tujuanSergap); k.pecahan(w.sergapX); k.pecahan(w.sergapY); k.pecahan(w.jedaTengok); k.pecahan(w.lamaTenang)
+        k.pecahan(w.sisaPulih); k.benar(w.pulih); k.bulat(w.garapJalan); k.bulat(w.bongkarJalan); k.pecahan(w.lamaTagih)
+        val u = w.garapSumur
+        k.benar(u != null)
+        if (u != null) { k.bulat(u.x); k.bulat(u.y) }
+        k.pecahan(w.kena); k.benar(w.menyerang); k.pecahan(w.lamaSerang); k.pecahan(w.pulihSerang); k.bulat(w.petakKejar); k.pecahan(w.tunda)
+        k.pecahan(w.posX); k.pecahan(w.posY); k.benar(w.menyerbu); k.benar(w.mundur); k.benar(w.lelap); k.benar(w.lindung); k.bulat(w.asalLindung)
+        k.benar(w.meronda); k.benar(w.pulangTidur); k.bulat(w.bersihkan); k.benar(w.baru); k.pecahan(w.lamaDiam); k.daftar(w.singgahan)
+        k.bulat(w.begadang); k.benar(w.inginBuka); k.bulat(w.asalMuatan?.ordinal ?: -1); k.benar(w.membangun)
+        k.bulat(w.arah); k.pecahan(w.tempuh); k.jalur(w.jalur)
+        k.bulat(w.tugas?.ordinal ?: -1); k.bulat(w.muatan); k.bulat(w.jenisMuatan?.ordinal ?: -1); k.benar(w.bekerja)
+        k.pecahan(w.lamaKerja); k.pecahan(w.lamaTaruh); k.bulat(w.sasaran); k.benar(w.mengantar)
+    }
+
+    private fun unit(k: Pembaca): Warga {
+        val jenis = JenisUnit.values()[k.bulat()]
+        val nomor = k.bulat()
+        val pegawai = k.benar()
+        val tukang = k.benar()
+        val id = k.bulat()
+        val w = Warga(k.pecahan(), k.pecahan(), jenis, nomor, pegawai, tukang)
+        w.id = id
+        w.sifat = p.pihak[nomor].kelebihan
+        w.kalahkan = k.bulat(); w.tingkat = k.bulat(); w.nyawa = k.bulat()
+        w.regu = k.bulat(); w.terpilih = k.benar()
+        w.tujuanSergap = k.bulat(); w.sergapX = k.pecahan(); w.sergapY = k.pecahan(); w.jedaTengok = k.pecahan(); w.lamaTenang = k.pecahan()
+        w.sisaPulih = k.pecahan(); w.pulih = k.benar(); w.garapJalan = k.bulat(); w.bongkarJalan = k.bulat(); w.lamaTagih = k.pecahan()
+        if (k.benar()) w.garapSumur = Sumur(k.bulat(), k.bulat(), nomor)
+        w.kena = k.pecahan(); w.menyerang = k.benar(); w.lamaSerang = k.pecahan(); w.pulihSerang = k.pecahan(); w.petakKejar = k.bulat(); w.tunda = k.pecahan()
+        w.posX = k.pecahan(); w.posY = k.pecahan(); w.menyerbu = k.benar(); w.mundur = k.benar(); w.lelap = k.benar(); w.lindung = k.benar(); w.asalLindung = k.bulat()
+        w.meronda = k.benar(); w.pulangTidur = k.benar(); w.bersihkan = k.bulat(); w.baru = k.benar(); w.lamaDiam = k.pecahan(); w.singgahan.addAll(k.daftar())
+        w.begadang = k.bulat(); w.inginBuka = k.benar(); w.asalMuatan = JenisBangunan.values().getOrNull(k.bulat()); w.membangun = k.benar()
+        w.arah = k.bulat(); w.tempuh = k.pecahan(); k.jalur(w.jalur)
+        w.tugas = Sumber.values().getOrNull(k.bulat()); w.muatan = k.bulat(); w.jenisMuatan = Sumber.values().getOrNull(k.bulat()); w.bekerja = k.benar()
+        w.lamaKerja = k.pecahan(); w.lamaTaruh = k.pecahan(); w.sasaran = k.bulat(); w.mengantar = k.benar()
+        return w
+    }
+
+    /** Yang ditunjuk [w], ditulis sesudah semua orang dan bangunan dikenal. */
+    private fun rujukan(k: Penulis, w: Warga) {
+        k.bulat(w.incaran?.id ?: 0)
+        for (b in arrayOf(w.incaranGedung, w.incaranAsal, w.proyek, w.depot, w.ladang, w.pajakDari, w.urusPintu, w.masukKe, w.didalam)) k.bulat(b?.id ?: 0)
+    }
+
+    /** false bila isinya untuk versi, peta, atau kerajaan lain; permainannya belum diubah. */
+    fun baca(k: Pembaca): Boolean {
+        try {
+            if (k.bulat() != VERSI || k.bulat() != p.peta.lebar || k.bulat() != p.peta.tinggi || k.bulat() != p.pihak.size) return false
+            for (s in p.pihak) if (k.teks() != s.kerajaan.kode) return false
+        } catch (e: EOFException) {
+            return false
+        }
+        p.waktu = k.pecahan(); p.hasil = k.bulat().takeIf { it >= 0 }; p.idBerikut = k.bulat(); p.acakPintu.keadaan = k.bulat()
+        p.peta.baca(k)
+        val gedung = HashMap<Int, Bangunan>()
+        val unit = HashMap<Int, Warga>()
+        val dalam = ArrayList<Pair<Bangunan, List<Int>>>()
+        fun bacaGedung(): Bangunan = gedung(k).let { (b, isi) -> gedung[b.id] = b; if (isi.isNotEmpty()) dalam.add(b to isi); b }
+        fun bacaUnit(): Warga = unit(k).also { unit[it.id] = it }
+        for (s in p.pihak) {
+            val kendali = Kendali.values()[k.bulat()]
+            val kode = k.bulat()
+            p.ubahKendali(s.nomor, kendali, Kesulitan.values().firstOrNull { it.kode == kode } ?: Kesulitan.SEDANG)
+            s.kalah = k.benar(); s.takTerbatas = k.benar(); s.bangunGratis = k.benar()
+            for (i in s.stok.indices) s.stok[i] = k.bulat()
+            s.zaman = Zaman.values()[k.bulat()]; s.naik = k.pecahan()
+            for (i in s.ilmu.indices) s.ilmu[i] = k.bulat()
+            s.tempa = Ilmu.values().getOrNull(k.bulat()); s.lamaTempa = k.pecahan()
+            s.hariPajak = k.bulat(); s.giliranPajak = k.bulat(); s.jedaPegawai = k.pecahan(); s.jedaTukang = k.pecahan()
+            s.terancam = k.pecahan(); s.berlindung = k.benar()
+            s.gedung.clear()
+            repeat(k.bulat()) { s.gedung.add(bacaGedung()) }
+            s.unit.clear()
+            repeat(k.bulat()) { s.unit.add(bacaUnit()) }
+            s.pajakHariIni.clear()
+            k.daftar().mapNotNullTo(s.pajakHariIni) { gedung[it] }
+            s.komputer?.let { c -> c.jeda = k.pecahan(); c.saatKentongan = k.pecahan(); c.besarGelombang = k.bulat(); c.incaran = k.bulat() }
+        }
+        repeat(k.bulat()) { bacaGedung() }
+        repeat(k.bulat()) { bacaUnit() }
+        for ((b, isi) in dalam) isi.mapNotNullTo(b.orangDalam) { unit[it] }
+        for (s in p.pihak) for (w in s.unit) {
+            w.incaran = unit[k.bulat()]
+            w.incaranGedung = gedung[k.bulat()]; w.incaranAsal = gedung[k.bulat()]; w.proyek = gedung[k.bulat()]; w.depot = gedung[k.bulat()]
+            w.ladang = gedung[k.bulat()]; w.pajakDari = gedung[k.bulat()]; w.urusPintu = gedung[k.bulat()]; w.masukKe = gedung[k.bulat()]; w.didalam = gedung[k.bulat()]
+        }
+        p.terbang.clear()
+        repeat(k.bulat()) {
+            val x0 = k.pecahan(); val y0 = k.pecahan(); val x1 = k.pecahan(); val y1 = k.pecahan(); val terbang = k.pecahan(); val lama = k.pecahan()
+            p.terbang.add(Panah(x0, y0, unit[k.bulat()], unit[k.bulat()], gedung[k.bulat()], x1, y1, gedung[k.bulat()]).also { it.terbang = terbang; it.lama = lama })
+        }
+        p.kota.baca(k) { gedung[it] }
+        return true
+    }
+
+    companion object {
+        const val VERSI = 8
+    }
+}

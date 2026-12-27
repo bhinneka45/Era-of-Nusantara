@@ -1,9 +1,6 @@
 package id.aon.inti
 
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.sin
 
 /**
  * Ruang gerak orang: yang berhenti tidak berdiri di titik yang sama. Yang sedang berjalan boleh
@@ -15,10 +12,10 @@ internal class Kerapatan(private val peta: Peta) {
     private val untukGajah = IntArray(peta.lebar * peta.tinggi)
     private var catatan = 0
 
-    /** Mulai mencatat petak yang terpakai: letak [penghuni], atau tujuan bagi yang sedang berjalan. */
-    fun catat(vararg penghuni: List<Warga>, kecuali: (Warga) -> Boolean = { false }) {
+    /** Mulai mencatat petak yang terpakai: letak orang semua [pihak], atau tujuan bagi yang sedang berjalan. */
+    inline fun catat(pihak: List<Pihak>, kecuali: (Warga) -> Boolean = { false }) {
         catatan++
-        for (daftar in penghuni) for (w in daftar) if (!w.tidur && w.nyawa > 0 && !kecuali(w)) pakai(petakAkhir(w), w.jenis)
+        for (s in pihak) for (w in s.unit) if (!w.tidur && w.nyawa > 0 && !kecuali(w)) pakai(petakAkhir(w), w.jenis)
     }
 
     fun petakAkhir(w: Warga): Int {
@@ -55,14 +52,40 @@ internal class Kerapatan(private val peta: Peta) {
         return hasil
     }
 
-    /** Pasangan yang berhenti terlalu rapat, untuk dipisahkan. */
-    fun tumpukan(diam: List<Warga>, aksi: (Warga, Warga) -> Unit) {
+    // Urutan orang di tiap petak: [kepala] = yang terakhir dicatat, [sebelum] = sambungannya.
+    private val kepala = IntArray(peta.lebar * peta.tinggi)
+    private val capKepala = IntArray(peta.lebar * peta.tinggi)
+    private var hitungan = 0
+    private var sebelum = IntArray(256)
+
+    /** Pasangan yang berhenti terlalu rapat, untuk dipisahkan. [aksi] juga mendapat nomor urut yang kedua. */
+    fun tumpukan(diam: List<Warga>, aksi: (Warga, Warga, Int) -> Unit) {
+        hitungan++
+        if (sebelum.size < diam.size) sebelum = IntArray(diam.size * 2)
+        for (i in diam.indices) {
+            val t = petakAkhir(diam[i])
+            sebelum[i] = if (capKepala[t] == hitungan) kepala[t] else -1
+            capKepala[t] = hitungan
+            kepala[t] = i
+        }
+        val dekat = ArrayList<Int>()
         for (i in diam.indices) {
             val a = diam[i]
-            for (j in i + 1 until diam.size) {
-                val b = diam[j]
-                if (abs(a.x - b.x) < JARAK_GAJAH && abs(a.y - b.y) < JARAK_GAJAH && terlaluRapat(a, b)) aksi(a, b)
+            // Hanya sesama gajah yang bisa terlalu rapat dari dua petak jauhnya.
+            val r = if (a.jenis == JenisUnit.GAJAH) 2 else 1
+            val t = petakAkhir(a)
+            val x = t % peta.lebar
+            val y = t / peta.lebar
+            for (b in maxOf(0, y - r)..minOf(peta.tinggi - 1, y + r)) for (c in maxOf(0, x - r)..minOf(peta.lebar - 1, x + r)) {
+                val p = b * peta.lebar + c
+                if (capKepala[p] != hitungan) continue
+                var j = kepala[p]
+                while (j >= 0) { if (j > i) dekat.add(j); j = sebelum[j] }
             }
+            if (dekat.isEmpty()) continue
+            dekat.sort()
+            for (j in dekat) if (terlaluRapat(a, diam[j])) aksi(a, diam[j], j)
+            dekat.clear()
         }
     }
 
@@ -81,10 +104,12 @@ internal class Kerapatan(private val peta: Peta) {
         val dx = a.x - b.x
         val dy = a.y - b.y
         val d = hypot(dx, dy)
-        return if (d > 0.01f) dx / d to dy / d else cos(kunci * 2.4f) to sin(kunci * 2.4f)
+        return if (d > 0.01f) dx / d to dy / d else ACAK_ARAH[kunci % ACAK_ARAH.size]
     }
 
     companion object {
+        /** Arah tetap yang tersebar merata, untuk memisahkan yang tepat setitik. */
+        private val ACAK_ARAH = listOf(1f to 0f, -0.74f to 0.68f, 0.09f to -1f, 0.61f to 0.79f, -0.98f to -0.17f, 0.84f to -0.54f, -0.26f to 0.97f)
         /** Jarak terdekat dua orang yang sama-sama berhenti, dalam petak. */
         const val JARAK_ORANG = 0.7f
         const val JARAK_ORANG_GAJAH = 0.95f

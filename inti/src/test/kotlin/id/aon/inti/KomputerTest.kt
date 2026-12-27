@@ -49,7 +49,7 @@ class KomputerTest {
         val p = baru(1)
         assertEquals("Melayu", p.kerajaan.nama)
         assertEquals("candi_melayu", p.candi.gambar)
-        assertEquals("Sriwijaya", p.kerajaanLawan.nama)
+        assertEquals("Sriwijaya", p.kerajaanDari(MUSUH).nama)
         assertEquals(6, p.musuh.size)
     }
 
@@ -94,8 +94,8 @@ class KomputerTest {
             waktu.zipWithNext().all { (a, b) -> a.second < b.second + 45f }, "$waktu")
     }
 
-    @Test fun sandboxTanpaMusuh() {
-        val p = tingkat(Kesulitan.SANDBOX)
+    @Test fun bermainSendiriTanpaLawan() {
+        val p = Permainan(Sumatera.buat(), Susunan(listOf(Peserta("sriwijaya", Kendali.MANUSIA))))
         maju(p, 900)
         assertTrue(p.musuh.isEmpty() && p.diserang <= 0f && p.hasil == null)
         assertTrue(p.insan.all { it.pihak == PEMAIN })
@@ -110,13 +110,13 @@ class KomputerTest {
     }
 
     @Test fun modalSemuaTingkatSama() {
-        val modal = Kesulitan.values().filter { !it.tanpaMusuh }
+        val modal = Kesulitan.values()
             .map { k -> Sumber.values().map { tingkat(k).pihak[MUSUH].stok[it.ordinal] } }
         assertEquals(1, modal.toSet().size, "$modal")
     }
 
     @Test fun semuaTingkatAkhirnyaMerobohkanCandi() {
-        for (k in Kesulitan.values().filter { !it.tanpaMusuh }) {
+        for (k in Kesulitan.values()) {
             val p = tingkat(k)
             var n = 0
             while (p.hasil == null && n++ < 3600 * 10) p.perbarui(0.1f)
@@ -157,11 +157,10 @@ class KomputerTest {
         for (k in Kesulitan.values()) {
             val p = tingkat(k)
             maju(p, 5)
-            val data = p.simpan()
             val q = tingkat(Kesulitan.SEDANG)
-            q.pulihkan(data)
+            q.pulihkan(p.simpan())
             assertEquals(k, q.kesulitan)
-            assertEquals(k, Simpanan.baca(Simpanan.tulis(FloatArray(3), data))!!.kesulitan)
+            assertEquals(k, Simpanan.baca(Simpanan.tulis(FloatArray(3), q))!!.susunan.peserta[MUSUH].kesulitan)
         }
     }
 

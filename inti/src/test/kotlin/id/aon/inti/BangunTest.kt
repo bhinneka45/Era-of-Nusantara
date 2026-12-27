@@ -60,10 +60,10 @@ class BangunTest {
                 if (jauh > p.jariKawasan(jenis)) assertTrue(!p.bisaBangun(jenis, x, y), "$jenis boleh sejauh $jauh")
             }
         }
-        assertEquals("Terlalu jauh dari candi", p.alasanLetak(JenisBangunan.MENARA, lawan.x + 5, lawan.y + 5))
+        assertEquals("Terlalu jauh dari pusat kota", p.alasanLetak(JenisBangunan.MENARA, lawan.x + 5, lawan.y + 5))
         assertEquals(null, p.bangun(JenisBangunan.MENARA, lawan.x + 5, lawan.y + 5))
         val garis = p.rencanaPagar(JenisBangunan.PAGAR, lawan.x + 5, lawan.y - 3, lawan.x + 5, lawan.y + 3)
-        assertEquals("Terlalu jauh dari candi", p.alasanTidakBisaPagar(garis))
+        assertEquals("Terlalu jauh dari pusat kota", p.alasanTidakBisaPagar(garis))
         assertTrue(!p.bangunPagar(garis))
         assertEquals(5000, p.stok(Sumber.KAYU))
         // Cheat bangun gratis tetap mengikuti batasnya.
