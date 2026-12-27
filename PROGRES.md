@@ -2,9 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: pecah `Permainan.kt` (pemilik 2026-12-27 23:33)
-`session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. Sesi lain jangan mengubah `Permainan.kt` dulu.
-- [ ] Pindahkan bagian ke berkas terpisah tanpa mengubah isi
+## Selesai: pecah `Permainan.kt` (pemilik 2026-12-27 23:33)
+`session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. - [x] Tipe ke `Jenis`/`Bangunan`/`Warga.kt`; letak, gerak, perintah, simpan ke fungsi ekstensi di `Letak`/`Gerak`/`Perintah`/`Simpan.kt`. Isi tidak diubah; 173 uji lulus
 
 ## Selesai, menunggu dicoba: puing dan rapikan catatan (pemilik 2026-12-27 23:08)
 `session_01HjhGdTpkzErcG5YYHCnT59`, bertahap, langsung ke `main`.
@@ -618,6 +617,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): `Permainan.kt` dipecah (rincian di atas). Tidak ada perubahan perilaku, jadi tidak ada baris catatan rilis.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): puing bisa dibersihkan; catatan dirapikan. Pemilik sudah mencoba di HP: rumah berdempetan, seret blueprint, dan bermain sebagai Melayu oke. Tukang menimba sumur belum dilaporkan. Puing sendiri belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLX): `JARAK_GUNUNG` 2 jadi 1, dihitung dari penanda (rumah 1 x 3); petak `HUTAN` tanpa pohon bisa dibangun (semaknya dibersihkan di `tempati`); `Kota.bolehSapu`; kabar dan minimap di bawah `Hud.bawahPesan`. Uji inti 171 lulus; tata letak hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLX): obor tidak lagi diletakkan di atas gambar rumah, lumbung, atau barak (`Kota.tertimpaGambar`); bila semua letak tertimpa, bangunan itu tanpa obor. Belum dicoba di HP.

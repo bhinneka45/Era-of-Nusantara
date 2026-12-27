@@ -18,6 +18,8 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
+import id.aon.inti.pulihkan
+import id.aon.inti.simpan
 import id.aon.inti.AlasanDiam
 import id.aon.inti.Bangunan
 import id.aon.inti.Bunyi

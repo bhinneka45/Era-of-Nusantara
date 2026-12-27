@@ -39,7 +39,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 ## Struktur kode
 | Lokasi | Isi |
 |---|---|
-| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan`, `Kota` (jalan, sumur, penduduk), `PotretJalan` (jaringan jalan untuk digambar)) |
+| `inti/src/main/kotlin/id/aon/inti/` | Logika game, Kotlin murni tanpa Android (`Peta`, `Sumatera`, `Kamera` (layar Nusantara), `KameraIso` (permainan), `Jalur`, `Permainan` (inti dan API; sisanya di `Jenis`, `Bangunan`, `Warga`, `Letak`, `Gerak`, `Perintah`, `Simpan`, `Pekerjaan`, `PegawaiIstana`, `MalamHari`, `Pertempuran`, `KandangTernak`), `Kota` (jalan, sumur, penduduk), `PotretJalan` (jaringan jalan untuk digambar)) |
 | `inti/src/test/` | Uji logika |
 | `app/src/main/kotlin/id/aon/game/` | Tampilan Android: `MainActivity`, `TampilanPeta` (layar Nusantara), `TampilanWilayah` (permainan, isometrik), `LapisTanah` dan `LukisJalan` (tanah dan jalan, dibuat di utas latar), `Gambar`, `Lukis` |
 | `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow). Ubah skrip lalu jalankan; jangan sunting gambarnya dengan tangan |
