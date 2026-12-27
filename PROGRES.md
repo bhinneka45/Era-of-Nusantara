@@ -2,9 +2,12 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: kelancaran gambar tiap bingkai (pemilik 2026-12-27 16:59, sisa kuota 8%)
-`session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. Bila terhenti, sesi lain boleh meneruskan: kurangi daftar baru per bingkai dan `insan.indexOf` di `GambarDunia.kt`.
-- [ ] Kurangi alokasi per bingkai
+## Selesai sebagian, menunggu dicoba: kelancaran gambar tiap bingkai (pemilik 2026-12-27 16:59, sisa kuota 8%)
+`session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. Sesi lain boleh meneruskan yang belum dicentang.
+- [x] `GambarDunia.kt`: tanpa daftar salinan warga/musuh per bingkai; nomor insan tidak lagi dicari dengan `indexOf`
+- [ ] `urutanBenda`/`urutanSela` masih membuat Pair dan lambda tiap bingkai; `semuaGedung` dan pengecekan `peta.benda` juga tiap bingkai
+- [ ] Lag saat digeser dalam keadaan zoom out (belum diukur di HP; ukur dulu sebelum mengubah)
+- [ ] Api obor masih tembus di depan bangunan (tiru `catatPohon`/`tertutupPohon` di `GambarDunia.kt`)
 
 ## Selesai, menunggu dicoba: laporan pemain (pemilik 2026-12-27 16:36)
 `session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. Sesi lain jangan mengerjakan ini.
@@ -34,7 +37,7 @@ Sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Berur
 ## Temuan pemeriksaan 2026-12-27 (sesi 01LW, belum diperbaiki, menunggu pemilik)
 - [x] Bug: rumah awal yang dipindahkan masih tergambar di tempat lama, dan kembali ke tempat lama sesudah dimuat (dari PR #42)
 - [x] APK 62 MB: sprite PNG bisa jadi WebP lossless (contoh acak sekitar 37% lebih kecil)
-- [ ] Gambar tiap bingkai membuat banyak daftar baru; `insan.indexOf` per anak per bingkai
+- [ ] Gambar tiap bingkai membuat banyak daftar baru (`insan.indexOf` sudah beres; sisanya lihat "kelancaran gambar" di atas)
 - [x] Catatan basi di PERMINTAAN.md dan PROGRES.md
 
 ## Selesai dan digabung: pindah bangunan dan petak diperkecil (PR #42, build-164)
@@ -568,6 +571,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): alokasi per bingkai dikurangi sebagian (rincian dan sisanya di atas). Kuota pemilik hampir habis, jadi tidak diteruskan. Hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): susulan 5-7. Api melayang karena digambar juga saat sprite tidak memegang obor (tukang, sedang mengobrol). Sapu alun-alun kini mengikuti arah hadap. Kode tampilan hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): laporan pemain 1-4. Sebab 1 dan 2: `Alun.pihak` bernomor kerajaan dipakai sebagai nomor pihak (salah bila pemain Melayu); kini `Permainan.alun` dan `Kota` memetakannya. Obor dibawa dan dinyalakan mulai `DETIK_OBOR` (±17.40), bukan `petang` (16.48). Warga dewasa `nyawa = nyawaPenuh`. Penganggur tidak mampir pasar; yang berdiri di sana (sesudah membangun) tetap keluar. 164 uji inti lulus, belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): lima permintaan pasar, penganggur, jarak bangunan, dan pindah bangunan (rincian di atas), dipasang di atas berkas yang sudah dipecah. 161 uji inti lulus. Obor di depan bangunan diberi dua letak cadangan supaya deretan rapat tetap kebagian. Belum dicoba di HP.

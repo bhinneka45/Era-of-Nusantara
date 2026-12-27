@@ -191,8 +191,8 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     catGambar.alpha = 255
 
     urutanUnit.clear()
-    urutanUnit.addAll(permainan.warga.filter { !it.tidur })
-    urutanUnit.addAll(permainan.musuh.filter { !it.tidur })
+    for (w in permainan.warga) if (!w.tidur) urutanUnit.add(w)
+    for (w in permainan.musuh) if (!w.tidur) urutanUnit.add(w)
     urutanUnit.sortWith(menurutLetak)
 
     urutanBenda.clear()
@@ -258,9 +258,12 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         hias("gapura_alun_$zaman", 1.95f, 0.68f)
         for (dy in floatArrayOf(-2.4f, 2.4f)) hias("panji_alun_${kerajaan}_$zaman", 0f, dy)
     }
-    for (i in permainan.insan) if (!i.tidur) urutanSela.add(
-        (i.x + i.y) to { orang(c, rupaInsan(i), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },
-    )
+    for (n in permainan.insan.indices) {
+        val i = permainan.insan[n]
+        if (!i.tidur) urutanSela.add(
+            (i.x + i.y) to { orang(c, rupaInsan(i, n), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },
+        )
+    }
     urutanSela.sortBy { it.first }
     var sela = 0
 
@@ -372,19 +375,19 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     }
 }
 
-internal fun TampilanWilayah.rupaInsan(i: Insan): Gambar.Sprite {
+internal fun TampilanWilayah.rupaInsan(i: Insan, nomor: Int): Gambar.Sprite {
     val r = if (i.pihak == PEMAIN) rupaSaya else rupaLawan
     val jalan = if (i.berjalan) 1 + (i.tempuh * 14f).toInt() % 8 else 0
     val kerja = (i.lama * 6f).toInt() % 4
     return when {
-        i.jenis == Jiwa.ANAK -> if (permainan.insan.indexOf(i) % 2 == 1) {
+        i.jenis == Jiwa.ANAK -> if (nomor % 2 == 1) {
             if (i.kegiatan == Kegiatan.BERMAIN) r.mainPutri[kerja][i.arah] else r.anakPutri[jalan][i.arah]
         } else if (i.kegiatan == Kegiatan.BERMAIN) r.main[kerja][i.arah] else r.anak[jalan][i.arah]
         i.membawaAir -> r.air[jalan][i.arah]
         i.kegiatan == Kegiatan.MENIMBA -> r.timba[kerja][i.arah]
         i.kegiatan == Kegiatan.MENCUCI -> r.cuci[kerja][i.arah]
         i.kegiatan == Kegiatan.MENYAPU -> r.sapu[kerja][i.arah]
-        i.berisyarat && !i.berjalan -> r.isyarat[bingkaiIsyarat(permainan.insan.indexOf(i))][i.arah]
+        i.berisyarat && !i.berjalan -> r.isyarat[bingkaiIsyarat(nomor)][i.arah]
         else -> r.perempuan[jalan][i.arah]
     }
 }
@@ -426,7 +429,8 @@ internal fun TampilanWilayah.gambarTitikKumpul(c: Canvas) {
 internal fun TampilanWilayah.gambarKehidupan(c: Canvas) {
     val sk = kamera.skala
     val jam = SystemClock.uptimeMillis()
-    for (w in permainan.warga + permainan.musuh) if (w.menyapu && !w.menguras && !w.tidur) {
+    // urutanUnit sudah berisi warga dan musuh yang tidak tidur.
+    for (w in urutanUnit) if (w.menyapu && !w.menguras) {
         val x = layarX(w)
         val y = kamera.keLayarY(w.x, w.y)
         val ayun = kotlin.math.sin(jam / 160f) * sk * 0.14f
@@ -496,11 +500,13 @@ internal fun TampilanWilayah.gambarApi(c: Canvas) {
         c.drawOval(px - sk * 0.024f, py - sk * 0.06f * kedipan, px + sk * 0.024f, py + sk * 0.01f, lukis.cat)
     }
     for ((i, o) in permainan.obor.withIndex()) if (o.nyala) api(o.x, o.y, if (o.kecil) 0.19f else 0.3f, i)
-    for ((i, w) in (permainan.warga + permainan.musuh).withIndex()) if (w.meronda && !w.tidur) {
+    for ((i, w) in urutanUnit.withIndex()) if (w.meronda) {
         // Yang sedang berpose tanpa obor (mengobrol, bekerja) tidak diberi api melayang.
         val r = if (w.pihak == PEMAIN) rupaSaya else rupaLawan
         val gambarnya = rupa(w)
-        if ((r.ronda + r.pegawaiObor + r.oborTukang).none { it[w.arah] === gambarnya }) continue
+        if (!memuat(r.ronda, w.arah, gambarnya) && !memuat(r.pegawaiObor, w.arah, gambarnya) &&
+            !memuat(r.oborTukang, w.arah, gambarnya)
+        ) continue
         // Ujung obor di tangan kanan, ikut arah hadap.
         val sudut = w.arah * (Math.PI / 4).toFloat()
         val cs = kotlin.math.cos(sudut)
@@ -509,6 +515,11 @@ internal fun TampilanWilayah.gambarApi(c: Canvas) {
         val tinggi = if (diSungai(w.x, w.y)) 0.53f - TENGGELAM / 1.22f else 0.53f
         api(w.x + 0.12f * cs + 0.13f * sn, w.y + 0.12f * sn - 0.13f * cs, tinggi, i + 7)
     }
+}
+
+private fun memuat(deret: Array<Array<Gambar.Sprite>>, arah: Int, s: Gambar.Sprite): Boolean {
+    for (bingkai in deret) if (bingkai[arah] === s) return true
+    return false
 }
 
 internal fun TampilanWilayah.teks(c: Canvas, isi: String, x: Float, y: Float, warna: Int) {
