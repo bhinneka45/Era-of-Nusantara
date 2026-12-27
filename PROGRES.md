@@ -2,8 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: tahap 21, unit khas tiap kerajaan (permintaan pemilik 2026-12-27 17:50)
-**Cabang:** `claude/project-thread-5zhizx`, dimulai lagi dari `main` sesudah kapal (PR #9) dan menu Main bersama (PR #10) masuk; PR baru dibuka sesudah selesai. Menyentuh `inti/` (`Khas.kt` baru; `Pasukan`, `Kelebihan`, `Permainan`, `Komputer`, `Armada`, `Keadaan`, `Panduan`), skrip gambar `tools/gambar_khas.py`, dan layar yang menampilkan satuan (`Postur.kt` baru). Tidak menyentuh `server/` dan layar room.
+## Menunggu digabung (PR #11): tahap 21, unit khas tiap kerajaan (permintaan pemilik 2026-12-27 17:50)
+**Cabang:** `claude/project-thread-5zhizx`, dimulai lagi dari `main` sesudah kapal (PR #9) dan menu Main bersama (PR #10) masuk; PR #11. Menyentuh `inti/` (`Khas.kt` baru; `Pasukan`, `Kelebihan`, `Permainan`, `Komputer`, `Armada`, `Keadaan`, `Panduan`), skrip gambar `tools/gambar_khas.py`, dan layar yang menampilkan satuan (`Postur.kt` baru). Tidak menyentuh `server/` dan layar room.
 
 Rancangan (improvisasi Claude atas izin pemilik, boleh diubah):
 - Tiap kerajaan punya **satu** satuan khas, dilatih di barak (atau dermaga) sejak zaman Kedatuan. Yang lain tetap sama untuk semua, jadi pemain lama tidak perlu belajar ulang.
@@ -16,7 +16,7 @@ Rancangan (improvisasi Claude atas izin pemilik, boleh diubah):
 - [x] 21d `app/`: barak, dermaga, layar memilih kerajaan (juga di room), tanda racun dan tertahan, lembing, damak, dan tempuling bertali
 - [x] 21e Panduan, README, situs, catatan rilis
 - [x] 21f Keseimbangan disimulasikan; diperiksa lewat Robolectric portrait dan landscape
-- [ ] APK dirakit di PR
+- [x] APK dirakit di PR #11 (59 MB)
 - [ ] Dicoba di HP
 
 Yang perlu dilihat saat dicoba di HP: apakah satuan khas mudah dikenali saat dilihat dari jauh, keseimbangan penunggang jara dan tubarani (keduanya sengaja menang tipis melawan penangkalnya), dan ukuran APK yang naik sekitar 15 MB karena 3.848 gambar baru.
