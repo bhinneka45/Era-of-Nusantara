@@ -2,6 +2,10 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: petak bangunan tidak saling menimpa (pemilik 2026-12-27 18:23)
+`session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`. Sesi lain jangan mengerjakan ini.
+- [ ] Petak 3x3 antar bangunan (dan dengan alun-alun) boleh bersentuhan, tidak boleh bertumpuk; berlaku juga untuk pindah dan komputer
+
 ## Selesai, menunggu dicoba: seret blueprint dan kotak penunjuk (pemilik 2026-12-27 18:09, PR #47, build-182)
 `session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`.
 - [x] Geser rumah awal Melayu di 102,127 yang terlalu dekat gunung
