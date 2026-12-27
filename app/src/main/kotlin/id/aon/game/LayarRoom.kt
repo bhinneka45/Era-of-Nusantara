@@ -237,7 +237,7 @@ class LayarRoom(
         }
         val bisaPilih = !k.bot && k.orang == 0 && !aku.penonton
         baris(
-            wadah, p.nama, "${p.letak}\n$penghuni", sorot = milikku,
+            wadah, p.nama, p.letak, sorot = milikku, tengah = penghuni,
             aksi = if (bisaPilih) "Pilih" else null, aksi2 = if (r.akuTuan) "Atur" else null,
             tekan2 = { aturKursi(r, k) },
         ) { bersama.server?.pilihKerajaan(k.kerajaan) }
@@ -323,13 +323,14 @@ class LayarRoom(
 
     /** Kartu satu baris: keterangan di kiri, sampai dua tombol kecil di kanan. */
     private fun baris(
-        wadah: LinearLayout, utama: String, bawah: String, aksi: String?, sorot: Boolean = false,
+        wadah: LinearLayout, utama: String, bawah: String, aksi: String?, sorot: Boolean = false, tengah: String = "",
         aksi2: String? = null, tekan2: () -> Unit = {}, tekan: () -> Unit,
     ) {
         val datar = LinearLayout(layar).apply { gravity = Gravity.CENTER_VERTICAL }
         val kiri = kolom()
         kiri.addView(teks(utama, 16f, tebal = true))
-        if (bawah.isNotBlank()) kiri.addView(teks(bawah.trim(), 13f, Gaya.REDUP))
+        if (tengah.isNotEmpty()) kiri.addView(teks(tengah, 14f))
+        if (bawah.isNotEmpty()) kiri.addView(teks(bawah, 13f, Gaya.REDUP))
         datar.addView(kiri, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         for ((tulisan, jalankan) in listOf(aksi to tekan, aksi2 to tekan2)) if (tulisan != null) {
             datar.addView(buatTombol(tulisan, tulisan == aksi && aksi2 != null, true, jalankan), LinearLayout.LayoutParams(WRAP_CONTENT, px(44)).apply { leftMargin = px(8) })

@@ -3,10 +3,12 @@ package id.aon.game
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import id.aon.inti.jaringan.AlamatServer
 import id.aon.inti.jaringan.Dunia
 import id.aon.inti.jaringan.IsiRuang
 import id.aon.inti.jaringan.Keadaan
 import id.aon.inti.jaringan.MainBersama
+import id.aon.inti.jaringan.Pengirim
 import id.aon.inti.jaringan.Pesan
 import id.aon.inti.jaringan.RingkasRuang
 import id.aon.inti.jaringan.Sambungan
@@ -15,7 +17,12 @@ import id.aon.inti.jaringan.Sambungan
  * Multiplayer selama aplikasi terbuka: sambungan ke server, room yang diikuti, dan permainan
  * bersamanya. Semua keadaannya hanya disentuh dari utas layar.
  */
-class Bersama(konteks: Context, private val versi: Int, buat: (Pesan.Mulai, ByteArray?) -> Dunia) {
+class Bersama(
+    konteks: Context,
+    private val versi: Int,
+    private val alamat: AlamatServer = AlamatServer.RESMI,
+    buat: (Pesan.Mulai, ByteArray?) -> Dunia,
+) {
     /** Yang ingin tahu bila sesuatu berubah: layar room atau layar permainan. */
     interface Pendengar {
         fun berubah()
@@ -29,7 +36,7 @@ class Bersama(konteks: Context, private val versi: Int, buat: (Pesan.Mulai, Byte
     private val simpanan = konteks.getSharedPreferences("bersama", Context.MODE_PRIVATE)
     private val utas = Handler(Looper.getMainLooper())
     private var sambungan: Sambungan? = null
-    private val pengirim = object : id.aon.inti.jaringan.Pengirim {
+    private val pengirim = object : Pengirim {
         override fun perintah(isi: String) { sambungan?.perintah(isi) }
         override fun maju(n: Int, sesi: Int) { sambungan?.maju(n, sesi) }
         override fun cap(n: Int, sesi: Int, cap: String) { sambungan?.cap(n, sesi, cap) }
@@ -67,7 +74,7 @@ class Bersama(konteks: Context, private val versi: Int, buat: (Pesan.Mulai, Byte
     fun sambungkan() {
         if (sambungan != null || nama.isEmpty()) return
         lateinit var baru: Sambungan
-        baru = Sambungan(nama, kunci, versi) { p -> utas.post { if (sambungan === baru) olah(p) } }
+        baru = Sambungan(nama, kunci, versi, alamat) { p -> utas.post { if (sambungan === baru) olah(p) } }
         sambungan = baru
         baru.mulai()
     }
