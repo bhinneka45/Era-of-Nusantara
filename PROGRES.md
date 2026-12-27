@@ -16,6 +16,15 @@ Rancangan: tiap kerajaan di room punya satu dari tiga keadaan yang diatur pemili
 - [ ] Modul server baru dipasang pemilik di Altare
 - [ ] Dicoba di HP
 
+## Sedang dikerjakan: kawasan bangun yang meluas dan stats unit terhadap bangunan (permintaan pemilik 2026-12-27 17:50)
+**Cabang:** `claude/project-thread-iwgrlp`. Menyentuh aturan kawasan dan nyawa bangunan di `Permainan.kt`, `Pasukan.kt`, `Pertahanan.kt`, `Komputer.kt`, dan gambar batas kawasan di `TampilanWilayah.kt`. Kapal dan unit baru di cabang lain memakai patokan angka dari sini.
+
+Rancangan: (1) tiap bangunan yang sudah jadi (selain pagar dan menara) membuka tanah di sekitarnya, bersambung dari kota; kawasan kerajaan lain tetap tertutup, dan kawasan inti di sekitar pusat kota selalu milik sendiri. (2) Bangunan lebih kokoh dan ikut menguat tiap zaman, daya gempur tiap satuan diatur ulang, sehingga gajah tetap yang terbaik merobohkan bangunan tetapi tidak dalam dua hantaman.
+- [ ] Nyawa bangunan dan daya gempur tiap satuan, disimulasikan
+- [ ] Kawasan bangun yang meluas, berlaku juga untuk komputer dan main bersama
+- [ ] Batas kawasan di layar mengikuti bentuknya
+- [ ] Uji, panduan, README, situs, catatan rilis, PR
+
 ## Di `main` (PR #5), menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-5zhizx`. Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
 
