@@ -216,6 +216,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     urutanBenda.sortBy { it.first }
 
     urutanSela.clear()
+    jumlahPohon = 0
     for (b in didirikan) if (b.selesai && b.jenis.berpagar) {
         pagarDepan(b.x, b.y, permainan.pintuTampak(b)) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
         if (!b.kosong) b.jenis.ternak?.let { ternak(c, b, it, zoom) }
@@ -425,15 +426,18 @@ internal fun TampilanWilayah.gambarTitikKumpul(c: Canvas) {
 internal fun TampilanWilayah.gambarKehidupan(c: Canvas) {
     val sk = kamera.skala
     val jam = SystemClock.uptimeMillis()
-    for (w in permainan.warga + permainan.musuh) if (w.menyapu && !w.tidur) {
+    for (w in permainan.warga + permainan.musuh) if (w.menyapu && !w.menguras && !w.tidur) {
         val x = layarX(w)
         val y = kamera.keLayarY(w.x, w.y)
         val ayun = kotlin.math.sin(jam / 160f) * sk * 0.14f
+        // Sapu di sisi depan penyapunya: ke kiri layar bila ia menghadap ke kiri.
+        val sudut = w.arah * (Math.PI / 4)
+        val depan = if (kotlin.math.cos(sudut) - kotlin.math.sin(sudut) < -0.1) -1 else 1
         lukis.cat.strokeWidth = sk * 0.035f
         lukis.cat.color = Color.rgb(120, 84, 46)
-        c.drawLine(x + sk * 0.05f, y - sk * 0.3f, x + sk * 0.2f + ayun, y - sk * 0.02f, lukis.cat)
+        c.drawLine(x + depan * sk * 0.05f, y - sk * 0.3f, x + depan * (sk * 0.2f + ayun), y - sk * 0.02f, lukis.cat)
         lukis.cat.color = Color.rgb(196, 164, 96)
-        for (k in -2..2) c.drawLine(x + sk * 0.2f + ayun, y - sk * 0.02f, x + sk * (0.2f + k * 0.045f) + ayun, y + sk * 0.09f, lukis.cat)
+        for (k in -2..2) c.drawLine(x + depan * (sk * 0.2f + ayun), y - sk * 0.02f, x + depan * (sk * (0.2f + k * 0.045f) + ayun), y + sk * 0.09f, lukis.cat)
     }
 }
 
@@ -478,6 +482,7 @@ internal fun TampilanWilayah.gambarApi(c: Canvas) {
         val px = kamera.keLayarX(x, y)
         val py = kamera.keLayarY(x, y) - sk * 1.22f * tinggi
         if (px < -sk * 2 || px > width + sk * 2 || py < -sk * 2 || py > height + sk * 2) return
+        if (tertutupPohon(px, py, x + y)) return
         val kedipan = 1f + 0.12f * kotlin.math.sin(jam / 90f + benih * 2.3f)
         c.save()
         c.translate(px, py)
@@ -492,6 +497,10 @@ internal fun TampilanWilayah.gambarApi(c: Canvas) {
     }
     for ((i, o) in permainan.obor.withIndex()) if (o.nyala) api(o.x, o.y, if (o.kecil) 0.19f else 0.3f, i)
     for ((i, w) in (permainan.warga + permainan.musuh).withIndex()) if (w.meronda && !w.tidur) {
+        // Yang sedang berpose tanpa obor (mengobrol, bekerja) tidak diberi api melayang.
+        val r = if (w.pihak == PEMAIN) rupaSaya else rupaLawan
+        val gambarnya = rupa(w)
+        if ((r.ronda + r.pegawaiObor + r.oborTukang).none { it[w.arah] === gambarnya }) continue
         // Ujung obor di tangan kanan, ikut arah hadap.
         val sudut = w.arah * (Math.PI / 4).toFloat()
         val cs = kotlin.math.cos(sudut)
@@ -540,13 +549,18 @@ internal fun TampilanWilayah.rupa(w: Warga): Gambar.Sprite {
         val f = (w.lamaSerang / Permainan.JEDA_SERANG * 12).toInt().coerceIn(0, 11)
         return (if (w.prajurit) r.serang else if (w.pegawai) r.pegawaiPukul else r.pukul)[f][w.arah]
     }
-    if (w.berisyarat && !w.berjalan && !w.tukang) {
+    if (w.menguras) return r.kuras[(w.lamaKerja * 4f).toInt() % 4][w.arah]
+    if (w.berisyarat && !w.berjalan && !w.tukang && !(w.pegawai && w.meronda)) {
         val f = bingkaiIsyarat(permainan.warga.indexOf(w) + 1)
         return (if (w.pegawai) r.pegawaiBicara else r.bicara)[f][w.arah]
     }
     if (w.prajurit) return r.prajurit[jalan][w.arah]
     if (w.tukang) {
-        return if (w.membangun) r.gali[(w.lamaKerja * 10f).toInt() % 8][w.arah] else r.tukang[jalan][w.arah]
+        return when {
+            w.membangun -> r.gali[(w.lamaKerja * 10f).toInt() % 8][w.arah]
+            w.meronda -> r.oborTukang[jalan][w.arah]
+            else -> r.tukang[jalan][w.arah]
+        }
     }
     // Buku catatan hanya dibuka saat menagih pajak.
     if (w.pegawai && w.lamaTagih > 0f && !w.siaga && !w.berjalan) return r.tagih[w.arah]
@@ -623,6 +637,33 @@ internal fun TampilanWilayah.tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
     val gx = if (medan == Medan.GUNUNG) 0f else (acak / 7 % 25 - 12) / 100f
     val gy = if (medan == Medan.GUNUNG) 0f else (acak / 181 % 25 - 12) / 100f
     sprite(c, s, x + 0.5f + gx, y + 0.5f + gy, zoom)
+    if (sumber == Sumber.KAYU || sumber == null) catatPohon(s, x + 0.5f + gx, y + 0.5f + gy, zoom)
+}
+
+/** Kotak tajuk pohon yang tergambar, supaya api di belakangnya tidak menembus. */
+private fun TampilanWilayah.catatPohon(s: Gambar.Sprite, x: Float, y: Float, zoom: Float) {
+    val kiri = kamera.keLayarX(x, y) - s.jangkarX * zoom
+    val atas = kamera.keLayarY(x, y) - s.jangkarY * zoom
+    val lebar = s.lebar * zoom
+    val tinggi = s.tinggi * zoom
+    if (jumlahPohon * 5 + 5 > kotakPohon.size) kotakPohon = kotakPohon.copyOf(kotakPohon.size * 2)
+    val i = jumlahPohon++ * 5
+    // Hanya bagian tengah gambar: tepinya berupa daun jarang dan ruang kosong.
+    kotakPohon[i] = kiri + lebar * 0.3f
+    kotakPohon[i + 1] = atas + tinggi * 0.12f
+    kotakPohon[i + 2] = kiri + lebar * 0.7f
+    kotakPohon[i + 3] = atas + tinggi * 0.8f
+    kotakPohon[i + 4] = x + y
+}
+
+private fun TampilanWilayah.tertutupPohon(px: Float, py: Float, letak: Float): Boolean {
+    for (n in 0 until jumlahPohon) {
+        val i = n * 5
+        if (kotakPohon[i + 4] > letak && px >= kotakPohon[i] && px <= kotakPohon[i + 2] &&
+            py >= kotakPohon[i + 1] && py <= kotakPohon[i + 3]
+        ) return true
+    }
+    return false
 }
 
 internal fun TampilanWilayah.diSungai(x: Float, y: Float) = peta.medan(x.toInt(), y.toInt()) == Medan.SUNGAI &&

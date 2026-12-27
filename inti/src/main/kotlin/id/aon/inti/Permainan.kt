@@ -192,6 +192,8 @@ class Warga(
     internal var garapJalan = -1
     /** Sumur kotor yang sedang dibersihkan tukang. */
     internal var bersihSumur: Sumur? = null
+    /** Sedang menguras sumur, bukan menyapu. */
+    val menguras get() = menyapu && bersihSumur != null
     /** Sumur yang sedang digali tukang. */
     internal var garapSumur: Sumur? = null
     /** Sisa waktu pegawai mencatat di bukunya sesudah menerima pajak. */

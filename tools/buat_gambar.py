@@ -222,7 +222,7 @@ PUKUL = ((0, 0.17, 0.27, 1.9, 1.0), (0.15, 0.13, 0.31, 1.6, 0.8), (0.45, 0.04, 0
 ISYARAT = (((0.11, -0.09, 0.22), (0.11, 0.09, 0.22)), ((0.16, -0.09, 0.38), (0.03, 0.11, 0.19)),
            ((0.15, -0.17, 0.3), (0.15, 0.17, 0.3)), ((0.06, -0.17, 0.47), (0.08, 0.09, 0.25)))
 
-def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False, isyarat=None, duduk=False):
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False, isyarat=None, duduk=False, kuras=None):
     """isyarat = 0..3 gerak tangan saat bercakap atau menawarkan dagangan; duduk = bersila.
     fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
     serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak.
@@ -322,6 +322,8 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             ujung = (0.13, -0.075, 0.29 + naik)
         elif isyarat is not None:
             ujung = ISYARAT[isyarat][sisi > 0]
+        elif kuras is not None:     # kedua tangan memegang tali ember di atas sumur
+            ujung = (0.17, 0.03 if sisi > 0 else -0.03, (0.3, 0.25, 0.2, 0.34)[kuras])
         elif pedang and sisi < 0 and pukul is None:
             ujung = (0.13, -0.13, 0.27 + naik)
         elif obor and sisi < 0:
@@ -448,6 +450,10 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
     if taruh is not None and bawa:
         x, z = ((0.2, 0.26), (0.24, 0.13), (0.27, 0.05))[taruh]
         pikulan(m, bawa, x, z)
+    if kuras is not None:     # ember kayu bertali, dinaik-turunkan
+        z = (0.3, 0.25, 0.2, 0.34)[kuras]
+        m.batang((0.17, 0, z), (0.2, 0, z - 0.09), 0.009, (196, 172, 120))
+        m.kerucut(0.2, 0, z - 0.17, 0.05, 0.065, 0.08, (132, 92, 52), 10)
     if duduk:       # bersila: badan turun, kaki dilipat di depan
         turun = np.array([0, 0, -0.11])
         badan_ = [(p + turun, w) for p, w in m.tri[pinggang:]]
@@ -2573,6 +2579,9 @@ def main():
                 pose(f'tukang_{kerajaan}_{fase}', kerajaan, arah, fase=fase, pegawai=True, tukang=True)
                 pose(f'siaga_{kerajaan}_{fase}', kerajaan, arah, fase=fase, pedang=True, pegawai=True)
                 pose(f'obor_pegawai_{kerajaan}_{fase}', kerajaan, arah, fase=fase, obor=True, pegawai=True)
+                pose(f'obor_tukang_{kerajaan}_{fase}', kerajaan, arah, fase=fase, obor=True, pegawai=True, tukang=True)
+            for t in range(4):
+                pose(f'kuras_{kerajaan}_{t}', kerajaan, arah, kuras=t, pegawai=True, tukang=True)
             pose(f'tagih_{kerajaan}', kerajaan, arah, buku=True, pegawai=True)
             for fase in range(GERAK):
                 pose(f'gali_{kerajaan}_{fase}', kerajaan, arah, fase=fase, aksi='tambang', pegawai=True, tukang=True)

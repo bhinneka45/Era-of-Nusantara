@@ -257,6 +257,7 @@ internal fun Permainan.sapuAlun(w: Warga, detik: Float): Boolean {
     val a = alun.firstOrNull { it.pihak == w.pihak } ?: return false
     val di = floor(w.x).toInt() in a.x until a.x + a.lebar && floor(w.y).toInt() in a.y until a.y + a.tinggi
     if (di && w.lamaKerja < DETIK_SAPU) {
+        w.bersihSumur = null
         w.menyapu = true
         w.lamaKerja += detik
         return true

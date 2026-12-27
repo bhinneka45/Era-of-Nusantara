@@ -1,6 +1,8 @@
 YANG BARU
 
 27 Desember 2026
+- Tukang membersihkan sumur dengan menimba memakai ember, bukan menyapu.
+- Obor di tangan selalu bergagang, dan apinya tidak lagi tembus di depan pohon.
 - Perbaikan: bermain sebagai Melayu, alun-alun kini di samping candi Melayu; warga dan pegawai musuh tidak lagi datang ke alun-alunmu.
 - Obor baru dinyalakan saat hari mulai gelap.
 - Warga yang baru dewasa darahnya penuh.

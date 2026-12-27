@@ -124,6 +124,8 @@ class Gambar(private val aset: AssetManager) {
         val isyarat = deret(4) { f, a -> "isyarat_${kerajaan}_${f}_$a" }
         val bicara = deret(4) { f, a -> "bicara_${kerajaan}_${f}_$a" }
         val pegawaiBicara = deret(4) { f, a -> "bicara_pegawai_${kerajaan}_${f}_$a" }
+        val oborTukang = deret(9) { f, a -> "obor_tukang_${kerajaan}_${f}_$a" }
+        val kuras = deret(4) { f, a -> "kuras_${kerajaan}_${f}_$a" }
         val mainPutri = deret(4) { f, a -> "lompat_${kerajaan}_${f}_$a" }
         val tebang = deret(8) { f, a -> "kerja_tebang${akhiran}_${f}_$a" }
         val petik = deret(8) { f, a -> "kerja_petik${akhiran}_${f}_$a" }

@@ -179,6 +179,9 @@ class TampilanWilayah(
     internal val menurutLetak = Comparator<Warga> { a, b -> (a.x + a.y).compareTo(b.x + b.y) }
     /** Pagar depan dan kerbau, diurutkan bersama unit menurut x + y. */
     internal val urutanSela = ArrayList<Pair<Float, () -> Unit>>()
+    /** Tajuk pohon yang tergambar di bingkai ini: kiri, atas, kanan, bawah, letak. */
+    internal var kotakPohon = FloatArray(5 * 256)
+    internal var jumlahPohon = 0
 
     // Permainan dimajukan seirama layar (vsync), bukan saat menggambar.
     internal var berputar = false
