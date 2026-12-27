@@ -137,3 +137,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Kerjakan beberapa permintaan lain, gabungkan dengan PR #40 | Sesi 01Hj: tukang merawat dan interaksi sosial |
 | 2026-12-27 | Membersihkan fasilitas umum mencakup sumur juga; kerjakan di sesi berikutnya. PR #38, #39, #40 digabungkan oleh Claude | Di `main` (PR #41, build-162) |
 | 2026-12-27 | Periksa seluruh repositori: apa yang bisa diperbaiki atau dioptimalkan | Diperiksa sesi 01LW, laporan di chat |
+| 2026-12-27 | Perbaiki bug rumah awal (PR #42), lalu APK diperkecil, lalu kerapian kode dan catatan; langsung ke `main` tanpa menunggu konfirmasi; kelancaran menunggu | Dikerjakan sesi 01LW |

@@ -2,6 +2,13 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Sedang dikerjakan: perbaikan dan optimasi (pemilik 2026-12-27 11:08)
+Sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Berurutan, tiap tahap langsung digabung ke `main`.
+- [ ] 1. Bug rumah awal yang dipindahkan (cabang `perbaiki-pindah`)
+- [ ] 2. APK diperkecil: sprite WebP lossless
+- [ ] 3. Pecah berkas besar, rapikan catatan basi
+- Menunggu: kelancaran gambar tiap bingkai
+
 ## Temuan pemeriksaan 2026-12-27 (sesi 01LW, belum diperbaiki, menunggu pemilik)
 - [ ] Bug: rumah awal yang dipindahkan masih tergambar di tempat lama, dan kembali ke tempat lama sesudah dimuat (dari PR #42)
 - [ ] APK 62 MB: sprite PNG bisa jadi WebP lossless (contoh acak sekitar 37% lebih kecil)
