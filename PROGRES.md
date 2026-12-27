@@ -2,8 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Di PR #4, menunggu digabung: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
-**Cabang:** `claude/project-thread-iwgrlp`. Diminta sebelum tahap 19; tahap 19-23 belum dipilih.
+## Di `main` (PR #4), menunggu dicoba pemilik: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
+**Cabang:** `claude/project-thread-iwgrlp`, digabung Claude atas permintaan pemilik (2026-12-27 09:51). Diminta sebelum tahap 19; tahap 19-23 belum dipilih.
 - [x] Tiap unit punya kecepatan jalan, kecepatan serang, dan karakter sendiri; tampak di keterangan unit
 - [x] Serangan satu sasaran hanya melukai satu orang dan tidak terbuang saat lawan bertumpuk; serangan area mengenai semua yang bertumpuk menurut jaraknya
 - [x] Bangunan hanya boleh di kawasan dekat candi (`Permainan.JARI_KAWASAN` 20 petak, pagar dan menara +2), dengan batas yang tampak di peta; berlaku juga untuk komputer
