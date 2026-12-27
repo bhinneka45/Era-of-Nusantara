@@ -390,7 +390,9 @@ class Peta(
             val n = titik.size / 2
             val px = FloatArray(n) { keX(titik[it * 2]) }
             val py = FloatArray(n) { keY(titik[it * 2 + 1]) }
-            for (y in 0 until tinggi) for (x in 0 until lebar) {
+            val baris = maxOf(0, py.min().toInt())..minOf(tinggi - 1, py.max().toInt() + 1)
+            val lajur = maxOf(0, px.min().toInt())..minOf(lebar - 1, px.max().toInt() + 1)
+            for (y in baris) for (x in lajur) {
                 val cx = x + 0.5f
                 val cy = y + 0.5f
                 var dalam = false

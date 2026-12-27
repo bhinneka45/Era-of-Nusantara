@@ -17,8 +17,8 @@ class ProfilKerajaan internal constructor(
 
 /** Semua kerajaan yang bisa dimainkan, dari barat ke timur. */
 object DaftarKerajaan {
-    /** Paling banyak kerajaan dalam satu permainan. */
-    const val MAKS_PESERTA = 12
+    /** Paling banyak kerajaan dalam satu permainan. 21 komputer sekaligus masih sekitar 0,3 md tiap langkah di komputer. */
+    const val MAKS_PESERTA = 21
 
     private val SATUAN = listOf(JenisUnit.PRAJURIT, JenisUnit.PEMANAH, JenisUnit.PENDEKAR, JenisUnit.GAJAH)
     private fun semuaSatuan(n: Float) = SATUAN.associateWith { n }

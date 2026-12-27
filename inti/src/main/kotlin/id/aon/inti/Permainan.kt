@@ -2894,7 +2894,7 @@ class Permainan(
         w.jalur.clear()
     }
 
-    private fun gempur(b: Bangunan, penyerang: Warga) {
+    internal fun gempur(b: Bangunan, penyerang: Warga) {
         if (b.runtuh) return
         if (b.pihak == sudut) peringatkan(b.x.toFloat(), b.y.toFloat())
         catat(Bunyi.PUKUL, b.x.toFloat(), b.y.toFloat(), b.pihak)

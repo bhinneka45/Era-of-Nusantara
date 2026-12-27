@@ -1,6 +1,9 @@
 package id.aon.inti
 
-/** Peta wilayah Sumatera (95 BT sampai 107 BT, 6 LU sampai 6 LS), 1 petak = 1/15 derajat. */
+/**
+ * Peta wilayah Sumatera (95 BT sampai 107 BT, 6 LU sampai 6 LS), 1 petak = 1/15 derajat. Permainan
+ * memakai [Nusantara]; peta kecil ini dipakai uji, yang mengandalkan letak petaknya.
+ */
 object Sumatera {
     const val UKURAN = 180
     private const val PER_DERAJAT = 15f
@@ -40,11 +43,13 @@ object Sumatera {
         val darat = BooleanArray(UKURAN * UKURAN)
         for (d in DARATAN) Peta.isiPoligon(darat, UKURAN, UKURAN, d, ::keX, ::keY)
         fun laut(x: Int, y: Int) = x in 0 until UKURAN && y in 0 until UKURAN && !darat[y * UKURAN + x]
+        val barisan = kePetak(BARISAN)
+        val aliran = SUNGAI.map(::kePetak)
         val petak = Array(UKURAN * UKURAN) { i ->
             val x = i % UKURAN
             val y = i / UKURAN
-            val gunung = jarak(BARISAN, x + 0.5f, y + 0.5f)
-            val sungai = SUNGAI.minOf { jarak(it, x + 0.5f, y + 0.5f) }
+            val gunung = TataKota.jarak(barisan, x + 0.5f, y + 0.5f)
+            val sungai = aliran.minOf { TataKota.jarak(it, x + 0.5f, y + 0.5f) }
             when {
                 !darat[i] -> Medan.LAUT
                 // Sungai didahulukan dari pantai, agar muaranya tidak terputus.
@@ -64,80 +69,12 @@ object Sumatera {
             val dy = y + 0.5f - keY(2.65f)
             if (dx * dx / 20f + dy * dy / 45f < 1f) petak[y * UKURAN + x] = Medan.LAUT
         }
-        // Tanah lapang di sekitar ibu kota.
-        for (k in KERAJAAN) for (dy in -3..3) for (dx in -3..3) {
-            val i = (k.y.toInt() + dy) * UKURAN + k.x.toInt() + dx
-            if (petak[i] != Medan.LAUT && petak[i] != Medan.SUNGAI) petak[i] = Medan.DATARAN
-        }
-        val bangunan = KERAJAAN.flatMap { k ->
-            val x = k.x.toInt()
-            val y = k.y.toInt()
-            val nama = k.nama.lowercase()
-            listOf(
-                Benda("candi_$nama", x, y - 1, 1, 1),
-                // Tidak di depan tangga candi (sisi +x), supaya jalan bisa sampai ke sana.
-                Benda("rumah_${nama}_0", x + 1, y - 4, 1, 0),
-                Benda("rumah_${nama}_1", x - 3, y + 1, 1, 0),
-            )
-        }
+        for (k in KERAJAAN) TataKota.lapangkan(petak, UKURAN, k, 3)
+        val bangunan = KERAJAAN.flatMap(TataKota::benda)
         for (b in bangunan) for (dy in -1..1) for (dx in -1..1) petak[(b.y + dy) * UKURAN + b.x + dx] = Medan.DATARAN
-        return Peta(UKURAN, UKURAN, petak, KERAJAAN, bangunan, endapan(petak))
+        val endapan = TataKota.endapan(petak, UKURAN, UKURAN, KERAJAAN) { x, y -> TataKota.jarak(barisan, x + 0.5f, y + 0.5f) < 9f }
+        return Peta(UKURAN, UKURAN, petak, KERAJAAN, bangunan, endapan)
     }
 
-    /** Letak endapan di sekitar tiap ibu kota, relatif terhadap petak ibu kota. */
-    private val DEKAT_KOTA = listOf(
-        Sumber.MAKANAN to listOf(-5 to -2, -6 to -2, -5 to -3, -6 to -3),
-        Sumber.EMAS to listOf(5 to 3, 6 to 3, 6 to 4),
-        Sumber.BATU to listOf(1 to -6, 2 to -6, 2 to -7),
-    )
-
-    private fun endapan(petak: Array<Medan>): Map<Int, Sumber> {
-        val hasil = HashMap<Int, Sumber>()
-        for (k in KERAJAAN) for ((jenis, letak) in DEKAT_KOTA) for ((dx, dy) in letak) {
-            val x = k.x.toInt() + dx
-            val y = k.y.toInt() + dy
-            val i = y * UKURAN + x
-            if (petak[i] == Medan.LAUT || petak[i] == Medan.SUNGAI) continue
-            // Tanah lapang di sekelilingnya agar bisa didatangi.
-            for (ty in -1..1) for (tx in -1..1) {
-                val j = (y + ty) * UKURAN + x + tx
-                if (petak[j] == Medan.HUTAN || petak[j] == Medan.GUNUNG) petak[j] = Medan.DATARAN
-            }
-            petak[i] = Medan.DATARAN
-            hasil[i] = jenis
-        }
-        // Tersebar: hanya di petak yang 8 tetangganya terbuka, supaya tidak menutup jalan.
-        for (y in 2 until UKURAN - 2) for (x in 2 until UKURAN - 2) {
-            if (petak[y * UKURAN + x] != Medan.DATARAN) continue
-            if (KERAJAAN.any { kotlin.math.abs(it.x.toInt() - x) <= 10 && kotlin.math.abs(it.y.toInt() - y) <= 10 }) continue
-            val terbuka = (-1..1).all { dy ->
-                (-1..1).all { dx ->
-                    val j = (y + dy) * UKURAN + x + dx
-                    (petak[j] == Medan.DATARAN || petak[j] == Medan.HUTAN) && j !in hasil
-                }
-            }
-            if (!terbuka) continue
-            val dekatGunung = jarak(BARISAN, x + 0.5f, y + 0.5f) < 9f
-            val n = Peta.acak(x + 31, y + 57) % 1000
-            hasil[y * UKURAN + x] = when {
-                n < 8 -> Sumber.MAKANAN
-                dekatGunung && n < 20 -> Sumber.EMAS
-                dekatGunung && n < 32 -> Sumber.BATU
-                else -> continue
-            }
-        }
-        return hasil
-    }
-
-    /** Jarak titik ke garis patah (bujur, lintang), dalam satuan petak. */
-    private fun jarak(garis: FloatArray, x: Float, y: Float): Float {
-        var terdekat = Float.MAX_VALUE
-        for (i in 0 until garis.size / 2 - 1) {
-            val ax = keX(garis[i * 2]); val ay = keY(garis[i * 2 + 1])
-            val dx = keX(garis[i * 2 + 2]) - ax; val dy = keY(garis[i * 2 + 3]) - ay
-            val t = (((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)).coerceIn(0f, 1f)
-            terdekat = minOf(terdekat, kotlin.math.hypot(x - ax - t * dx, y - ay - t * dy))
-        }
-        return terdekat
-    }
+    private fun kePetak(garis: FloatArray) = FloatArray(garis.size) { if (it % 2 == 0) keX(garis[it]) else keY(garis[it]) }
 }
