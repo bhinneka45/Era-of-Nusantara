@@ -10,10 +10,10 @@ android {
         applicationId = "id.aon.game"
         minSdk = 26
         targetSdk = 35
-        versionCode = (System.getenv("NOMOR_BUILD") ?: "1").toInt()
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.9-nusantara"
     }
-    // Build main di CI memakai kunci rilis dari GitHub Secrets; selain itu kunci uji.
+    // Build di CI memakai kunci rilis dari GitHub Secrets; build lokal dan PR dari fork memakai kunci uji.
     signingConfigs {
         getByName("debug") {
             val rilis = System.getenv("BERKAS_KUNCI")

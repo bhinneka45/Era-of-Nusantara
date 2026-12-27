@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const REPO = "yourbestregard/Era-of-Nusantara";
+  const REPO = "bhinneka45/Era-of-Nusantara";
   const RELEASES_URL = `https://github.com/${REPO}/releases`;
   const API_UJI = `https://api.github.com/repos/${REPO}/releases/tags/uji`;
   const API_RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=20`;

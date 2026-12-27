@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Alun-alun, pasar dan pedagangnya, sumur kotor, serta gerak orang yang bercakap.
 
-Sebagian besar diambil dari repositori asal (bhinneka45) dan disesuaikan: tugu, balai, payung, dan panji
+Sebagian besar diambil dari `buat_gambar.py` yang lama dan disesuaikan: tugu, balai, payung, dan panji
 alun-alun digambar untuk tiap kerajaan menurut warna dan atap rumahnya, dan lantainya menurut batunya.
 Orang dan pasar memakai rumpun Sriwijaya atau Melayu, kainnya diwarnai game.
 Dari akar repositori: python3 tools/gambar_kota.py [awal nama ...], sekitar dua menit untuk semuanya

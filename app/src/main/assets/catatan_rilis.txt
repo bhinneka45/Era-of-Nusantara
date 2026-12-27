@@ -1,20 +1,9 @@
 YANG BARU
 
-28 Desember 2026
-- Sungai yang sering direnangi warga kini diberi jembatan, dan jalannya disambungkan.
-- Jalan di jalur yang sudah lama tidak dilewati dibongkar lagi oleh tukang.
-- Baru: tiap kota punya alun-alun dengan tugu, balai, dan hiasan khas kerajaannya, yang berganti tiap naik zaman. Warga yang baru dilatih menunggu di sana.
-- Baru: pasar. Tukar kayu, makanan, dan batu dengan emas. Harganya naik turun mengikuti jual beli, dan pasar tutup di malam hari.
-- Baru: bangunan bisa dipindahkan atau dibongkar. Ketuk bangunannya, lalu pilih Pindah atau Bongkar.
-- Baru: tombol Kirim warga dan Alihkan warga di kartu bangunan, jadi tidak perlu mencari orangnya dulu.
-- Memilih letak bangunan lebih mudah: seret rancangannya. Kotak hijau berarti boleh, merah berarti tidak.
-- Bila ada warga yang berhenti bekerja, sebabnya diberitahukan.
-- Puing bangunan bisa dibersihkan warga. Tukang istana memungutnya sendiri, juga menguras sumur kotor, menyapu alun-alun, dan membuat jalan di jalur yang ramai.
-- Kota lebih hidup: penduduk mengobrol, berbelanja di pasar, dan ada anak perempuan. Obor menyala saat mulai gelap, dan apinya tidak lagi tembus di depan pohon dan bangunan.
+28 Desember 2026, sumbangan yourbestregard
+- Alun-alun dan pasar kini berbeda untuk tiap kerajaan.
 - Main bersama: pesan yang datang selama bermain kini tampil besar dan utuh di kiri atas dengan nama pengirimnya, jadi obrolan tidak perlu dibuka untuk memeriksanya. Pesan panjang tampil lebih lama. Ketuk pesannya untuk membalas.
 - Unit yang baru selesai dibuat sekarang darahnya penuh di semua zaman, termasuk kapal dan satuan khas. Dulu sejak Zaman Kedatuan unit baru muncul dengan darah kurang.
-
-27 Desember 2026
 - Baru: tiap kerajaan punya satu satuan khas yang tidak dimiliki kerajaan lain, dilatih sejak Zaman Kedatuan di barak atau dermaga (tombol bertanda bintang). Contohnya Bhayangkara Majapahit yang melindungi kawan di dekatnya, penunggang jara Bima yang menerjang di atas kuda, penyumpit Tanjungpura yang damaknya beracun, dan kora-kora Ternate, kapal perang yang juga mengangkut orang.
 - Satuan khas dan kemampuannya tampak saat memilih kerajaan, dan semuanya dijelaskan di "Cara bermain", bab Satuan khas. Lawan komputer juga melatih dan memakainya.
 - Baru: menu Main bersama yang lebih rapi. Room kini mirip layar Main sendiri: peta, keterangan tiap kerajaan, serta daftar pemain dan penonton yang hadir.
@@ -60,14 +49,69 @@ YANG BARU
 - Tombol "Semua" diganti "Warga" dan "Pasukan". Ketuk dua kali satu orang untuk memilih semua yang sejenis di layar.
 - Pasukan yang dikirim ke tanah kosong melawan musuh yang ditemui di jalan. Perintah jalan saat bertempur berarti mundur.
 - Perbaikan: tunggul yang sudah dibersihkan tidak lagi berubah menjadi jalan sesudah permainan dilanjutkan.
-
-26 Desember 2026
-- Lebih lancar saat zoom out dan digeser: tanah dan jalan disiapkan di latar belakang.
 - Jembatan melengkung mulus di belokan, dan persimpangannya terbuka tanpa pagar.
 - Jalan sampai tepat di depan pintu tiap bangunan; tukang membongkar ruas lama yang tidak dipakai lagi.
+
+28 Desember 2026
+- Sungai yang sering direnangi warga kini diberi jembatan, dan jalannya disambungkan.
+- Jalan di jalur yang sudah lama tidak dilewati dibongkar lagi oleh tukang.
+- Pasar tutup di malam hari, harga jual beli naik turun, dan gerakan orang mengobrol serta berdagang lebih halus.
+- Tukang kini membuat jalan (dan jembatan) di jalur yang sering dilewati wargamu.
+
+27 Desember 2026
+- Puing bisa dibersihkan: pilih warga, ketuk puing, lalu "Bersihkan". Tukang kerajaan juga memungutnya sendiri.
+- Bangunan cukup berselang 1 kotak dari gunung, dan petak bersemak tanpa pohon kini bisa dibangun.
+- Perempuan menyapu di halaman rumah dan tanah kosong saja, tidak lagi di lereng, pasar, atau bangunan lain.
+- Peringatan, pesan, dan minimap tidak lagi saling menimpa.
+- Obor tidak lagi menimpa tangga rumah yang berdempetan; dipindah, atau ditiadakan bila tidak ada tempat.
+- Rumah dan lumbung bisa dibangun rapat lagi seperti sebelumnya.
+- Gambar tahap pembangunan rumah, lumbung, dan barak diperkecil supaya tidak menindih bangunan di sebelahnya.
+- Penanda petak rumah kini 1 x 3, sesuai ukuran rumahnya.
+- Rancangan bangunan bisa diseret, baik saat membangun maupun memindahkan; kotak kecil hijau dan merah menunjukkan letak yang bisa dipakai.
+- Memindahkan bangunan kini dikonfirmasi dengan tombol Pindahkan.
+- Di permainan baru, satu rumah awal Melayu tidak lagi terlalu dekat gunung.
+- Bangunan tidak bisa lagi dibuat menempel gunung; harus berjarak 2 petak dari penanda bangunan.
+- Api obor tidak lagi tembus di depan bangunan.
+- Tukang membersihkan sumur dengan menimba memakai ember, bukan menyapu.
+- Obor di tangan selalu bergagang, dan apinya tidak lagi tembus di depan pohon.
+- Perbaikan: bermain sebagai Melayu, alun-alun kini di samping candi Melayu; warga dan pegawai musuh tidak lagi datang ke alun-alunmu.
+- Obor baru dinyalakan saat hari mulai gelap.
+- Warga yang baru dewasa darahnya penuh.
+- Warga yang menganggur tidak lagi mendatangi pasar.
+- Pedagang pasar kini lelaki dan perempuan, dan bergerak menawarkan dagangan.
+- Balon obrolan diganti gerakan tangan.
+- Rumah dan lumbung bisa dibangun jauh lebih rapat; penanda petak kembali ke ukuran semula.
+- Memindahkan bangunan berarti membangunnya ulang (30% lebih murah); puing di tempat lama hilang sesudah selesai.
+- Ukuran APK jauh lebih kecil (sekitar 40 MB, dari 62 MB).
+- Bangunan baru Pasar: jual beli kayu, makanan, dan batu dengan emas; warga, perempuan, anak-anak, pegawai, dan tukang bisa masuk dan mengobrol di dalamnya.
+- Bangunan sendiri (selain candi) bisa dibongkar; separuh bahannya kembali.
+- Ada anak-anak perempuan.
+- Malam hari pegawai dan tukang ikut menggiring ternak.
+- Orang tidak lagi berjalan menembus sumur.
+- Sumur lama-lama kotor, lalu dibersihkan tukang.
+- Bangunan bisa dipindahkan.
+- Perbaikan: rumah awal yang dipindahkan kini ikut pindah gambarnya dan tetap di tempat baru sesudah dimuat.
+- Tukang istana yang senggang memperbaiki bangunan dan menyapu alun-alun, serta ikut menyalakan obor menjelang malam.
+- Penduduk saling mendatangi dan mengobrol; warga juga mengobrol sebentar sepulang kerja.
+- Muncul tulisan saat ada warga menganggur, beserta sebabnya.
+- Ketuk bangunan yang butuh tenaga lalu tekan "+ Menganggur" atau "+ Bertugas" untuk mengirim warga ke sana.
+- Barak punya titik kumpul: pilih barak, tekan "Titik kumpul", lalu ketuk tanah.
+- Tombol "Warga" dan "Prajurit" memilih semua yang sejenis.
+- Ketuk satu orang tiga kali untuk memilih semua yang sejenis di layar.
+
+26 Desember 2026
+- Terima kasih kepada yourbestregard atas sumbangan perbaikan ekonomi lawan dan kelancaran game.
+- Lebih lancar saat zoom out dan digeser: tanah dan jalan disiapkan di latar belakang.
 - Muncul tulisan "Anak telah dewasa!" saat ada warga baru.
-- Lawan lebih pandai mengatur ekonomi: kelebihan kayu dijadikan sawah, dan tingkat Mudah pun bisa naik zaman.
+- Rumah yang roboh: penghuni yang tidur keluar hidup-hidup.
 - Lawan yang sedang tidur tidak bisa lagi terketuk atau tampak di minimap.
+- Lawan lebih pandai mengatur ekonomi: kelebihan kayu dijadikan sawah, dan tingkat Mudah pun bisa naik zaman.
+- Alun-alun didesain ulang: berlantai tanah padat, lalu bata, lalu bata berpola menurut zaman, dengan beringin, balai, gong, gapura, payung, dan umbul-umbul.
+- Alun-alun kini tepat di depan candi, dan rumah awal dijauhkan supaya lahan untuk kompleks istana lebih lega. Mulailah permainan baru.
+- Sekitar candi kini lapang tanpa pohon, dengan alun-alun tempat warga baru berkumpul. Hiasannya berganti tiap zaman dan obor kecilnya dinyalakan pegawai istana.
+- Jembatan yang berbelok kini tersambung mulus.
+- Jalan sampai tepat di depan pintu bangunan.
+- Tukang istana menata ulang jalan: membuat jalur yang lebih pendek dan membongkar jalan lama, tanpa jalan berdampingan.
 - Jembatan kayu baru bertiang dan berpagar; orang lebih memilih jalan dan jembatan daripada berenang.
 - Pegawai tukang bercaping (1/2/3 orang menurut zaman) membuat jalan, jembatan, dan sumur; bersembunyi di istana saat ada serangan atau malam, dan diganti sesudah 30 detik bila gugur. Sumur tidak muncul sendiri lagi.
 - Pegawai istana hanya membuka buku catatan saat menagih pajak.

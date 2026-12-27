@@ -36,8 +36,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Bernuansa seperti Age of Empires II, tetapi jangan menyalin aset game lain. Gambar dan suara diutamakan buatan sendiri; aset berlisensi bebas (utamakan CC0) boleh bila hasilnya jauh lebih bagus, dengan sumber dan lisensi dicatat di `ASET.md`.
 - Semua teks di game berbahasa Indonesia.
 - Harus jalan di portrait dan landscape. Main sendiri melawan komputer sepenuhnya offline; internet hanya untuk main bersama dan tombol pembaruan.
-- Perangkat uji pemilik: Motorola Edge 60 Fusion (Android 17, RAM 12 GB).
-- Repositori ini (`yourbestregard/Era-of-Nusantara`) adalah fork dari `bhinneka45/Era-of-Nusantara` dan tempat rilis resmi. Jangan mengubah apa pun di repositori asal.
+- Perangkat uji pemilik: Poco X8 Pro Max (HyperOS).
 
 ## Struktur kode
 | Lokasi | Isi |
@@ -65,7 +64,6 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 - Menerbitkan rilis stabil (hanya atas permintaan pemilik): pilih build yang sudah dicoba, lalu buat rilis bertag tepat `stabil`, **bukan** pre-release, berisi APK-nya. Sesi Claude di web tidak diizinkan membuat atau mengubah rilis, jadi dilakukan pemilik di halaman Releases atau lewat alat yang berizin:
   `gh release create stabil AgeOfNusantara.apk --target <commit> --title "Age of Nusantara (stabil)" --latest`
   Rilis stabil berikutnya: ganti APK dan judul di rilis `stabil` yang sama (`gh release upload stabil AgeOfNusantara.apk --clobber`), supaya linknya tetap.
-- Nomor build = 200 + nomor run GitHub Actions (`NOMOR_BUILD`), supaya melanjutkan nomor repositori asal. Tanpa rahasia kunci, build `main` berhenti sebelum menerbitkan.
 - Build `main` (dan build manual `workflow_dispatch`) ditandatangani kunci rilis pemilik dari GitHub Secrets (`KUNCI_RILIS` = keystore base64, `SANDI_KUNCI`, alias `rilis`). Kunci itu tidak boleh masuk repositori.
 
 ## Gaya kode

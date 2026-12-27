@@ -13,7 +13,7 @@ Uji: `cd server && node --test` (Node 22). Uji bersama kode Kotlin: `ServerTest`
 
 ## Memasang di server yang sudah ada
 
-Server Altare pemilik (`azmunaasgameserver.go.tryaltare.ai:38886`) sudah menjalankan game lain (Garis Depan, Karam, Skak, Galasin) dalam satu proses Node. Program ini hanya memakai alamat `/ws-nusantara`, jadi bisa berdampingan:
+Server Altare milik yourbestregard (`azmunaasgameserver.go.tryaltare.ai:38886`) sudah menjalankan game lain (Garis Depan, Karam, Skak, Galasin) dalam satu proses Node. Program ini hanya memakai alamat `/ws-nusantara`, jadi bisa berdampingan:
 
 1. Salin folder `nusantara/` ke samping berkas server yang sudah ada.
 2. Di berkas server itu tambahkan `const nusantara = require('./nusantara').buat();`

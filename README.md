@@ -4,9 +4,9 @@
   <p><strong>Game strategi real-time (RTS) bertema kerajaan Nusantara untuk Android.</strong><br/>Offline, berbahasa Indonesia, mendukung orientasi portrait maupun landscape.</p>
 
   <p>
-    <a href="https://yourbestregard.github.io/Era-of-Nusantara/"><strong>Website Resmi</strong></a> ·
-    <a href="https://github.com/yourbestregard/Era-of-Nusantara/releases/tag/uji"><strong>Unduh APK (Versi Uji)</strong></a> ·
-    <a href="https://github.com/yourbestregard/Era-of-Nusantara/releases"><strong>Arsip Build</strong></a> ·
+    <a href="https://bhinneka45.github.io/Era-of-Nusantara/"><strong>Website Resmi</strong></a> ·
+    <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji"><strong>Unduh APK (Versi Uji)</strong></a> ·
+    <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases"><strong>Arsip Build</strong></a> ·
     <a href="PROGRES.md"><strong>Progres Pengembangan</strong></a>
   </p>
 </div>
@@ -193,12 +193,10 @@ Modal awal dan kecepatan kerja semua tingkat sama dengan pemain. Tiap lawan bole
 
 **Syarat minimum:** Android 8.0 (API 26) atau lebih baru.
 
-1. Buka [Website Resmi](https://yourbestregard.github.io/Era-of-Nusantara/) atau halaman [Rilis `uji`](https://github.com/yourbestregard/Era-of-Nusantara/releases/tag/uji).
+1. Buka [Website Resmi](https://bhinneka45.github.io/Era-of-Nusantara/) atau halaman [Rilis `uji`](https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji).
 2. Unduh berkas `AgeOfNusantara.apk`.
 3. Buka berkas APK yang telah diunduh; jika diminta, izinkan pemasangan dari sumber tidak dikenal.
 4. Untuk pembaruan berikutnya, buka menu **Pengaturan → Periksa pembaruan** dari layar awal gim.
-
-> Sudah memasang versi dari repositori lama (`bhinneka45`)? Hapus dulu sekali, karena kunci tanda tangannya berbeda. Permainan yang tersimpan ikut terhapus.
 
 ---
 
@@ -256,6 +254,8 @@ Era-of-Nusantara/
 ├── .github/workflows/       # CI/CD build APK & rilis (apk.yml) + GitHub Pages (pages.yml)
 ├── AGENTS.md                # Panduan wajib untuk AI dan pengembang
 ├── PERMINTAAN.md            # Riwayat permintaan dan keputusan pemilik proyek
+├── ARSIP_PROGRES.md         # Riwayat progres lama
+├── ARSIP_PERMINTAAN.md      # Riwayat permintaan lama
 ├── PROGRES.md               # Status tiap tahap, daftar kerja, dan kendala
 └── ASET.md                  # Sumber dan lisensi aset eksternal (CC0)
 ```
@@ -281,12 +281,6 @@ Sebelum mengubah kode atau melanjutkan pengembangan, **wajib membaca**:
 - **CI/CD:** Setiap push ke `main` (selain perubahan `.md`) otomatis menguji, merakit APK, memperbarui rilis `uji`, dan membuat arsip permanen `build-N` (nomornya 200 + nomor run). APK hanya diterbitkan bila rahasia `KUNCI_RILIS` dan `SANDI_KUNCI` sudah dipasang. Website di `situs/` diterbitkan otomatis lewat `.github/workflows/pages.yml`.
 
 > **Catatan teknis:** Repositori ini memakai format objek Git **SHA-256**. Workflow GitHub Actions memakai clone manual (`git init --object-format=sha256`), jangan diganti dengan `actions/checkout@v4`.
-
----
-
-## Asal Proyek
-
-Repositori ini adalah pengembangan mandiri (fork) dari [`bhinneka45/Era-of-Nusantara`](https://github.com/bhinneka45/Era-of-Nusantara) dan menjadi tempat rilis resminya. Arah pengembangannya bisa berbeda dari repositori asal.
 
 ---
 
