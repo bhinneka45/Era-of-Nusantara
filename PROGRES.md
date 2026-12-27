@@ -2,6 +2,10 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: pecah `Permainan.kt` (pemilik 2026-12-27 23:33)
+`session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. Sesi lain jangan mengubah `Permainan.kt` dulu.
+- [ ] Pindahkan bagian ke berkas terpisah tanpa mengubah isi
+
 ## Selesai, menunggu dicoba: puing dan rapikan catatan (pemilik 2026-12-27 23:08)
 `session_01HjhGdTpkzErcG5YYHCnT59`, bertahap, langsung ke `main`.
 - [x] 1. Puing bisa dibersihkan: warga lewat ketuk puing lalu "Bersihkan", tukang otomatis (hanya puing pihaknya, sesudah sumur baru, sebelum jalan). Uji `PuingTest`. Menunggu dicoba
