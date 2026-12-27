@@ -2,8 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Di PR, menunggu dicoba pemilik: panduan cara main (permintaan pemilik 2026-12-27 11:45)
-**Cabang:** `claude/project-thread-2qvt0a`. Hanya menjelaskan game yang ada sekarang (build 216). Peta seluruh Nusantara, kerajaan lain, kapal, layar pengaturan sebelum bermain, dan multiplayer dikerjakan di cabang lain; panduannya ditambah sesudah fiturnya ada.
+## Di `main` (PR #6), menunggu dicoba pemilik: panduan cara main (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-2qvt0a`, digabung Claude atas permintaan pemilik (2026-12-27 12:16). Hanya menjelaskan game yang ada sekarang (build 216). Peta seluruh Nusantara, kerajaan lain, kapal, layar pengaturan sebelum bermain, dan multiplayer dikerjakan di cabang lain; panduannya ditambah sesudah fiturnya ada.
 - [x] Isi panduan di `inti/` (`Panduan.kt`, 14 bab): cara menang dan kalah, langkah awal, kendali, layar, sumber daya, bangunan, pasukan, zaman, kota, pertahanan, menyerang, tingkat lawan, kalau bingung, istilah. Angkanya diambil dari kode; bangunan, satuan, dan tingkat baru muncul sendiri
 - [x] Layar "Cara bermain" di layar awal dan di menu jeda (`PanelPanduan.kt`)
 - [x] Petunjuk 11 langkah di dalam permainan (`Pemandu.kt`, `KartuPemandu.kt`): tempat yang perlu diketuk dilingkari dan kamera bergeser ke sana, bisa ditutup dan dinyalakan lagi. Permainan yang tersimpan sebelum ada fitur ini tidak diganggu
