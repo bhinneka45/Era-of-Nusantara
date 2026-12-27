@@ -130,8 +130,8 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Tukang kerajaan memperbaiki bangunan, membersihkan dan merawat fasilitas umum termasuk alun-alun (dengan animasi), serta membantu menyalakan obor | Di `main` (PR #40) |
 | 2026-12-27 | Interaksi sosial antarpenduduk, terutama perempuan dan anak-anak; pegawai kerajaan dan tukang juga ikut; untuk para pria sesudah pulang kerja | Di `main` (PR #40) |
 | 2026-12-27 | Ada anak-anak perempuan | Di `main` (PR #41, build-162) |
-| 2026-12-27 | Bangunan bisa dihapus atau dipindahkan | Di cabang `pindah-petak`, menunggu digabung |
-| 2026-12-27 | Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan | Di cabang `pindah-petak`, menunggu digabung |
+| 2026-12-27 | Bangunan bisa dihapus atau dipindahkan | Di `main` (PR #42, build-164) |
+| 2026-12-27 | Petak (tapak) bangunan diperkecil agar bisa dibangun berdempetan; ukuran gambar bangunan tidak dikecilkan | Di `main` (PR #42, build-164) |
 | 2026-12-27 | Pasar untuk jual beli sumber daya dengan mata uang emas | Di `main` (PR #41, build-162) |
 | 2026-12-27 | Pasar didesain ulang: lebih realistis dan sesuai zaman, lapak terbuka, karung, keranjang, pedagang | Di `main` (PR #41, build-162) |
 | 2026-12-27 | Kerjakan beberapa permintaan lain, gabungkan dengan PR #40 | Sesi 01Hj: tukang merawat dan interaksi sosial |

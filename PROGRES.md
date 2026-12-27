@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2026-12-26
 
-## Sedang dikerjakan: pindah bangunan dan petak diperkecil (pemilik 2026-12-27 10:41)
+## Selesai dan digabung: pindah bangunan dan petak diperkecil (PR #42, build-164)
 **Cabang:** `pindah-petak`, sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini.
 - [x] Bangunan bisa dipindahkan
 - [x] Petak (tapak) bangunan diperkecil, gambar tetap (rumah, lumbung, barak jadi 1 petak, jarak tengah 2; jarak kosong antar bangunan dihapus)
