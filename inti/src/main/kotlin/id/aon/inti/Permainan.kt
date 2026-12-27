@@ -607,12 +607,13 @@ class Permainan(
         s.komputer = if (s.kendali == Kendali.KOMPUTER) Komputer(this, s) else null
     }
 
-    /** Orang baru masuk permainan: mendapat nomor dan sifat kerajaannya. */
+    /** Orang baru masuk permainan: mendapat nomor, sifat kerajaan, dan tingkat zamannya, dengan nyawa penuh. */
     private fun daftarkan(w: Warga) {
         val s = pihak[w.pihak]
         w.id = idBerikut++
         val biasa = w.nyawaPenuh
         w.sifat = s.kelebihan
+        w.tingkat = s.zaman.ordinal
         w.nyawa += w.nyawaPenuh - biasa
         s.unit.add(w)
         if (kisi.segar) kisi.tambah(w)
@@ -1639,7 +1640,6 @@ class Permainan(
             val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l.unit, s.nomor)
             w.baru = s.manusia && !w.prajurit
             w.lindung = s.berlindung && !w.prajurit
-            w.tingkat = s.zaman.ordinal
             daftarkan(w)
             b.daftarLatih.removeFirst()
             b.lamaLatih = 0f
@@ -2265,7 +2265,6 @@ class Permainan(
     private fun datangkanPegawai(s: Pihak, tukang: Boolean = false): Boolean {
         val t = petakKeluar(s.istana ?: return false) ?: return false
         val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, pihak = s.nomor, pegawai = true, tukang = tukang)
-        w.tingkat = s.zaman.ordinal
         daftarkan(w)
         return true
     }
@@ -2529,7 +2528,6 @@ class Permainan(
             val wy = if (t != null) t / peta.lebar + 0.5f else anak.y
             kota.lepas(anak)
             val w = Warga(wx, wy, false, s.nomor)
-            w.tingkat = s.zaman.ordinal
             w.baru = s.manusia
             daftarkan(w)
             if (s.manusia && !s.berlindung) kumpulDiAlun(w)

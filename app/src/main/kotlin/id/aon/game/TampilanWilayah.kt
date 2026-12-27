@@ -55,6 +55,7 @@ import id.aon.inti.calonPekerja
 import id.aon.inti.hargaBeli
 import id.aon.inti.hargaJual
 import id.aon.inti.hasilBongkar
+import id.aon.inti.jaringan.Obrolan
 import id.aon.inti.jaringan.Penyuruh
 import id.aon.inti.pasarBuka
 import id.aon.inti.pekerjaDi
@@ -501,7 +502,7 @@ class TampilanWilayah(
             removeCallbacks(tahan)
             sentuhan = Sentuhan.TIDAK
             if (e.actionMasked == MotionEvent.ACTION_UP) {
-                if (hud.tombolObrolan.contains(e.x, e.y)) obrolan()
+                if (hud.tombolObrolan.contains(e.x, e.y) || hud.kotakUcapan.contains(e.x, e.y)) obrolan()
                 else if (tombolLagi.contains(e.x, e.y)) mainLagi()
                 else if (tombolKePeta.contains(e.x, e.y)) keluar()
                 else if (tombolTonton.contains(e.x, e.y)) {
@@ -513,7 +514,9 @@ class TampilanWilayah(
             return true
         }
         if (petaBesar.terbuka) {
-            if (e.actionMasked == MotionEvent.ACTION_UP) petaBesar.ketuk(e.x, e.y, kamera)
+            if (e.actionMasked == MotionEvent.ACTION_UP) {
+                if (hud.kotakUcapan.contains(e.x, e.y)) obrolan() else petaBesar.ketuk(e.x, e.y, kamera)
+            }
             invalidate()
             return true
         }
@@ -643,7 +646,8 @@ class TampilanWilayah(
                 }
                 else -> panggilRegu(sampingDitekan)
             }
-            Sentuhan.TUNGGU -> ketuk(x, y)
+            // Ucapan yang diketuk dibalas; jangan sampai menjadi perintah ke tempat yang tertutup olehnya.
+            Sentuhan.TUNGGU -> if (hud.kotakUcapan.contains(x, y)) obrolan() else ketuk(x, y)
             Sentuhan.KOTAK -> if (hypot(x - awalX, y - awalY) <= geserMin) ketuk(x, y) else {
                 val kiri = minOf(awalX, x); val kanan = maxOf(awalX, x)
                 val atas = minOf(awalY, y); val bawah = maxOf(awalY, y)
@@ -1487,25 +1491,27 @@ class TampilanWilayah(
             gambarKabar(c, "Anak telah dewasa!", Color.argb(225, 40, 120, 60), atasKabar)
             atasKabar += 32 * dp
         }
-        ucapanBaru(c, atasKabar)
         if (!hanyaLihat) {
             gambarSamping(c)
             gambarTombol(c)
             gambarKartu(c)
         }
         petaBesar.gambar(c, kamera, minimap, atasAman)
+        // Paling atas, supaya ucapan teman tetap terbaca selagi peta besar terbuka; di sana letaknya di bawah petanya.
+        if (petaBesar.terbuka) ucapanBaru(c, height - 14 * dp, dariBawah = true) else ucapanBaru(c, atasKabar)
     }
 
     /** Ucapan pemain lain tampil sebentar di kiri atas; selengkapnya di tombol obrolan. */
-    private fun ucapanBaru(c: Canvas, atas: Float) {
-        val baru = bersama?.ucapanBaru(LAMA_UCAPAN)?.ifEmpty { null } ?: return
-        val batas = if (minimap.kotak.right > 0f && !tamat) minimap.kotak.left - 12 * dp else width - 12 * dp
-        hud.gambarUcapan(c, atas, minOf(batas, 340 * dp), baru.map { u ->
+    private fun ucapanBaru(c: Canvas, batasnya: Float, dariBawah: Boolean = false) {
+        val baru = bersama?.ucapanBaru().orEmpty()
+        val lebar = if (minimap.kotak.right > 0f && !tamat && !dariBawah) minimap.kotak.left - 12 * dp else width - 12 * dp
+        hud.gambarUcapan(c, batasnya, dariBawah, minOf(lebar, 360 * dp), minOf(height * 0.4f, 240 * dp), baru.map { (u, umur) ->
+            val nama = if (u.dari == bersama?.ruang?.saya) "Kamu" else if (u.penonton) "${u.nama} (penonton)" else u.nama
             val warna = if (u.kerajaan.isEmpty()) Gaya.REDUP else RupaKerajaan.dari(u.kerajaan).warna
-            "${if (u.dari == bersama.ruang?.saya) "Kamu" else u.nama}: ${u.isi}" to warna
+            Hud.Melayang(nama, u.isi, warna, (minOf(umur, Obrolan.lamaTampil(u.isi) - umur) / 250f).coerceIn(0f, 1f))
         })
-        // Sesudah permainan berhenti layarnya tidak digambar terus, jadi hilangnya dijadwalkan.
-        if (tamat) postInvalidateDelayed(500L)
+        // Sesudah permainan berhenti layarnya tidak digambar terus.
+        if (tamat && baru.isNotEmpty()) postInvalidateOnAnimation()
     }
 
     /** Kosongkan semua pilihan dan tombol perintah. */
@@ -2617,8 +2623,6 @@ class TampilanWilayah(
         const val LAMA_BACA = 2500L
         /** Kotak hijau dan merah tampil sejauh ini dari tengah rancangan, dalam petak. */
         const val JARI_KOTAK = 7
-        /** Lama ucapan pemain lain tampak di atas permainan. */
-        const val LAMA_UCAPAN = 8000L
         /** Bagian badan yang terendam saat berenang, dalam satuan setengah lebar petak. */
         const val TENGGELAM = 0.3f
         /** Letak kentongan di antara tombol samping. */

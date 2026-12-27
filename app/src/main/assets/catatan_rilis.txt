@@ -9,6 +9,8 @@ YANG BARU
 - Bila ada warga yang berhenti bekerja, sebabnya diberitahukan.
 - Puing bangunan bisa dibersihkan warga. Tukang istana memungutnya sendiri, juga menguras sumur kotor, menyapu alun-alun, dan membuat jalan di jalur yang ramai.
 - Kota lebih hidup: penduduk mengobrol, berbelanja di pasar, dan ada anak perempuan. Obor menyala saat mulai gelap, dan apinya tidak lagi tembus di depan pohon dan bangunan.
+- Main bersama: pesan yang datang selama bermain kini tampil besar dan utuh di kiri atas dengan nama pengirimnya, jadi obrolan tidak perlu dibuka untuk memeriksanya. Pesan panjang tampil lebih lama. Ketuk pesannya untuk membalas.
+- Unit yang baru selesai dibuat sekarang darahnya penuh di semua zaman, termasuk kapal dan satuan khas. Dulu sejak Zaman Kedatuan unit baru muncul dengan darah kurang.
 
 27 Desember 2026
 - Baru: tiap kerajaan punya satu satuan khas yang tidak dimiliki kerajaan lain, dilatih sejak Zaman Kedatuan di barak atau dermaga (tombol bertanda bintang). Contohnya Bhayangkara Majapahit yang melindungi kawan di dekatnya, penunggang jara Bima yang menerjang di atas kuda, penyumpit Tanjungpura yang damaknya beracun, dan kora-kora Ternate, kapal perang yang juga mengangkut orang.

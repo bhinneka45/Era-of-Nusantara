@@ -73,7 +73,7 @@ class Bersama(
         private set
     val obrolan = Obrolan()
     val belumDibaca get() = obrolan.belumDibaca(ruang?.saya ?: 0)
-    /** Ucapan orang yang baru datang dan waktunya, untuk ditampilkan sebentar di atas permainan. */
+    /** Waktu datang dan ucapan orang yang baru datang, untuk ditampilkan sebentar di atas permainan. */
     private val baruDatang = ArrayDeque<Pair<Long, Ucapan>>()
     var nama: String = simpanan.getString("nama", "") ?: ""
         private set
@@ -95,12 +95,15 @@ class Bersama(
         baruDatang.clear()
     }
 
-    /** Paling banyak tiga ucapan yang datang dalam [umur] milidetik terakhir. */
-    fun ucapanBaru(umur: Long): List<Ucapan> {
-        val sejak = SystemClock.uptimeMillis() - umur
-        while (baruDatang.isNotEmpty() && baruDatang.first().first < sejak) baruDatang.removeFirst()
-        return baruDatang.takeLast(3).map { it.second }
+    /** Ucapan yang masih tampil di atas permainan dan umurnya (milidetik), paling banyak tiga, yang terbaru di belakang. */
+    fun ucapanBaru(): List<Pair<Ucapan, Long>> {
+        val kini = SystemClock.uptimeMillis()
+        baruDatang.removeAll { (datang, u) -> kini - datang >= Obrolan.lamaTampil(u.isi) }
+        while (baruDatang.size > 3) baruDatang.removeFirst()
+        return baruDatang.map { (datang, u) -> u to kini - datang }
     }
+
+    private fun tampilkan(u: Ucapan) { baruDatang.addLast(SystemClock.uptimeMillis() to u) }
 
     /** Kirim perintah pemain; terjadinya nanti, pada giliran yang sama di semua HP. */
     fun perintah(isi: String) {
@@ -173,10 +176,10 @@ class Bersama(
             Pesan.Keluar -> { keluarNanti = false; tinggalkan() }
             is Pesan.Obrolan, is Pesan.Riwayat -> {
                 if (keluarNanti) return
-                if (p is Pesan.Riwayat) obrolan.ganti(p.isi)
+                if (p is Pesan.Riwayat) obrolan.ganti(p.isi).forEach(::tampilkan)
                 else (p as Pesan.Obrolan).ucapan.let {
                     obrolan.tambah(it)
-                    if (!it.kabar) baruDatang.addLast(SystemClock.uptimeMillis() to it)
+                    if (!it.kabar) tampilkan(it)
                 }
                 pendengar?.obrolan()
                 return
