@@ -1357,7 +1357,7 @@ class TampilanWilayah(
         // Di layar lebar daftar kapalnya menutupi dermaga; keunggulannya tetap muncul saat kapalnya dibuat.
         if (jenis == JenisBangunan.DERMAGA && width > height) baris.subList(baris.indexOfFirst { it.startsWith("Manfaat") } + 1, baris.size).clear()
         if (rencana == null && b != null && b.selesai) permainan.latihan(b).firstOrNull { it.unit.khas != null }?.let { l ->
-            // Tempatnya diambil dari baris manfaat, yang sudah jelas bagi pemiliknya.
+            // Manfaat barak sudah jelas; barisnya dipakai untuk ini supaya kartunya tidak makin tinggi.
             if (jenis == JenisBangunan.BARAK) baris.removeAt(0)
             baris.add("★ ${l.nama.replaceFirstChar(Char::uppercase)}, satuan khas ${permainan.kerajaan.nama} (${l.zaman.nama}):")
             baris.add(l.unit.keunggulan)
@@ -1891,7 +1891,7 @@ class TampilanWilayah(
         if (w.racun > 0f) {
             // Gelembung racun hijau yang naik bergantian.
             for (k in 0 until 3) {
-                val naik = (SystemClock.uptimeMillis() / 900f + k / 3f) % 1f
+                val naik = (SystemClock.uptimeMillis() % 900 / 900f + k / 3f) % 1f
                 lukis.cat.color = Color.argb((235 * (1 - naik)).toInt(), 150, 220, 60)
                 c.drawCircle(x + (k - 1) * 5 * dp, y + (16 - 14 * naik) * dp, (2.6f - naik) * dp, lukis.cat)
             }
