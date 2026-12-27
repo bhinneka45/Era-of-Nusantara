@@ -2,8 +2,8 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Selesai, menunggu dicoba dan digabung pemilik (PR #3): orang tidak menumpuk dan tahap 18, pertahanan kota (permintaan pemilik 2026-12-27 05:56)
-**Cabang:** `claude/project-thread-57ffdl`. Pemilik yang menggabungkan. Rancangan: `RANCANGAN.md`, tahap 18.
+## Di `main` (PR #3), menunggu dicoba pemilik: orang tidak menumpuk dan tahap 18, pertahanan kota (permintaan pemilik 2026-12-27 05:56)
+**Cabang:** `claude/project-thread-57ffdl`, digabung Claude atas permintaan pemilik (2026-12-27 07:14). Rancangan: `RANCANGAN.md`, tahap 18.
 - [x] Orang yang berhenti (diam, bekerja, bertempur) tidak berdiri di titik yang sama; saat berjalan boleh berpapasan
 - [x] Menara jaga yang memanah, lebih kuat bila diisi orang
 - [x] Pagar kayu, benteng bata, dan gerbang yang terbuka sendiri untuk kawan; ditarik dengan jari
