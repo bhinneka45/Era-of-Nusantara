@@ -138,3 +138,4 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Membersihkan fasilitas umum mencakup sumur juga; kerjakan di sesi berikutnya. PR #38, #39, #40 digabungkan oleh Claude | Di `main` (PR #41, build-162) |
 | 2026-12-27 | Periksa seluruh repositori: apa yang bisa diperbaiki atau dioptimalkan | Diperiksa sesi 01LW, laporan di chat |
 | 2026-12-27 | Perbaiki bug rumah awal (PR #42), lalu APK diperkecil, lalu kerapian kode dan catatan; langsung ke `main` tanpa menunggu konfirmasi; kelancaran menunggu | Dikerjakan sesi 01LW |
+| 2026-12-27 | Berurutan, langsung ke `main`: (1) pedagang pasar lelaki dan perempuan, beranimasi; (2) interaksi lewat gerakan tanpa balon teks; (3) penganggur hanya sebentar di pasar; (4) penanda petak kembali seperti semula, bangunan bisa dibangun rapat tanpa jarak; (5) pindah bangunan = dibangun ulang 30% lebih murah, puing hilang sesudah selesai | Dikerjakan sesi 01Hj |

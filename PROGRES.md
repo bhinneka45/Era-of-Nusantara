@@ -2,6 +2,14 @@
 
 Terakhir diperbarui: 2026-12-26
 
+## Sedang dikerjakan: pasar, penganggur, jarak bangunan, pindah (pemilik 2026-12-27 11:28)
+`session_01HjhGdTpkzErcG5YYHCnT59`, berurutan, langsung ke `main`. **Sesi 01LW:** tahap "pecah berkas besar" mohon ditunda sampai ini selesai, atau ambil `main` terbaru dulu.
+- [ ] 1. Pasar: pedagang lelaki dan perempuan, bergerak
+- [ ] 2. Interaksi lewat gerakan, tanpa balon teks
+- [ ] 3. Warga menganggur hanya mampir sebentar di pasar, tidak menumpuk
+- [ ] 4. Penanda petak kembali ke ukuran semula; bangunan bisa lebih rapat
+- [ ] 5. Pindah bangunan: dibangun ulang 30% lebih murah; puing lama hilang sesudah selesai
+
 ## Sedang dikerjakan: perbaikan dan optimasi (pemilik 2026-12-27 11:08)
 Sesi `session_01LWUWLYgSe3X1puSGNN3BBs`; sesi lain jangan mengerjakan ini. Berurutan, tiap tahap langsung digabung ke `main`.
 - [x] 1. Bug rumah awal yang dipindahkan (cabang `perbaiki-pindah`)
