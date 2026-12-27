@@ -2,6 +2,10 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: jarak bangunan dari gunung (pemilik 2026-12-27 17:52)
+`session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`. Sesi lain jangan mengerjakan ini.
+- [ ] Bangunan baru atau dipindahkan berjarak 2 petak dari gunung (dihitung dari penanda 3x3), dengan uji
+
 ## Selesai, menunggu dicoba: sisa kelancaran gambar dan api obor (PR #46, build-179)
 `session_01LWUWLbJojJRGcH2PVWJJse`, meneruskan `session_01HjhG...`.
 - [x] Api obor tidak tembus di depan bangunan (`tertutupBangunan`, cek piksel)
