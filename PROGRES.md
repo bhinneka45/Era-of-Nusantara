@@ -2,6 +2,29 @@
 
 Terakhir diperbarui: 2026-12-28
 
+## Sedang dikerjakan: sinkron dengan repositori asal `bhinneka45` (permintaan pemilik 2026-12-28 00:55)
+**Cabang:** `claude/project-thread-96rwhu`, dari `main` sesudah PR #11. Menyentuh `Kota`, `Permainan` (bangunan, pekerjaan warga, pegawai istana), `TataKota`, `Keadaan`, `Perintah`/`Penyuruh`, `Panduan`, `TampilanWilayah`, dan `tools/buat_gambar.py`. Pesan chat saat bermain dan darah unit baru dikerjakan di cabang lain; cabang ini tidak menyentuhnya.
+
+Repositori asal menambah 96 commit sejak fork (`06ba90b`), termasuk PR #37 dari sini yang sudah digabungnya. Riwayatnya digabung ke sini supaya fork tidak lagi tertinggal, tetapi isinya dipilih satu per satu.
+
+Diambil dan disesuaikan (21 kerajaan, main bersama, simpanan):
+- [ ] Alun-alun di depan candi: lantai dan hiasan menurut zaman, tempat berkumpul warga baru
+- [ ] Pasar: jual beli kayu, makanan, dan batu dengan emas; harga naik turun; tutup malam hari; ada pedagang dan pengunjung
+- [ ] Bangunan bisa dibongkar (separuh bahan kembali) dan dipindahkan (dibangun ulang, 30% lebih murah)
+- [ ] Puing bisa dibersihkan warga, dan oleh tukang istana dengan sendirinya
+- [ ] Rancangan bangunan bisa diseret, dengan kotak hijau dan merah penunjuk letak
+- [ ] Tombol menempatkan warga menganggur atau yang bertugas ke sebuah bangunan
+- [ ] Kabar warga menganggur beserta sebabnya
+- [ ] Tukang istana: menyapu alun-alun, menimba sumur kotor, membuat jalan di jalur yang ramai dilewati; bersama pegawai menggiring ternak saat malam
+- [ ] Penduduk mengobrol dengan gerakan tangan; ada anak perempuan; menyapu hanya di halaman rumah dan tanah kosong
+- [ ] Orang tidak menembus sumur; penghuni yang tidur keluar hidup-hidup saat rumahnya roboh
+- [ ] Obor: dinyalakan saat mulai gelap, tidak menimpa gambar bangunan, apinya tidak tembus di depan pohon dan bangunan
+- [ ] Panduan, README, situs, catatan rilis
+
+Tidak diambil karena di sini sudah ada dengan cara lain: jembatan lengkung, jalan sampai pintu, dan penataan ulang jalan; titik kumpul; memilih semua yang sejenis; tulisan anak dewasa; gambar WebP; kunci rilis di workflow; pesan yang tidak tertutup minimap; darah warga baru (cabang `claude/project-thread-iwgrlp`). Bangunan rapat tanpa jarak juga tidak diambil: pemilik meminta tetap ada ruang antar bangunan (2026-12-27). Pemecahan `Permainan.kt` tidak diambil supaya tidak bentrok dengan cabang yang sedang berjalan.
+
+Sesudah itu: pull request ke `bhinneka45` dari cabang tersendiri, dengan tautan dan tempat rilis repositori asal tetap seperti semula.
+
 ## Sedang dikerjakan: pesan chat tampil jelas di layar saat bermain (permintaan pemilik 2026-12-28 00:46)
 **Cabang:** `claude/project-thread-x0rmj8`, dari `main` sesudah PR #11. Terbit dalam satu PR dan satu build dengan darah unit baru dari `claude/project-thread-iwgrlp`. Server tidak berubah.
 
@@ -19,7 +42,7 @@ Penyebab: sejak zaman Kedatuan, unit baru langsung diberi tingkat zamannya, teta
 - [x] Uji untuk semua jenis satuan di semua zaman, termasuk kapal dan satuan khas (`KhasTest.semuaUnitBaruDarahnyaPenuh`)
 - [ ] Dicoba di HP
 
-## Di `main` (PR #11), menunggu dicoba pemilik: tahap 21, unit khas tiap kerajaan (permintaan pemilik 2026-12-27 17:50)
+## Di `main` (PR #11, build 248), sudah dicoba pemilik di HP: tahap 21, unit khas tiap kerajaan (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-5zhizx`, dimulai lagi dari `main` sesudah kapal (PR #9) dan menu Main bersama (PR #10) masuk; PR #11. Menyentuh `inti/` (`Khas.kt` baru; `Pasukan`, `Kelebihan`, `Permainan`, `Komputer`, `Armada`, `Keadaan`, `Panduan`), skrip gambar `tools/gambar_khas.py`, dan layar yang menampilkan satuan (`Postur.kt` baru). Tidak menyentuh `server/` dan layar room.
 
 Rancangan (improvisasi Claude atas izin pemilik, boleh diubah):
@@ -34,11 +57,11 @@ Rancangan (improvisasi Claude atas izin pemilik, boleh diubah):
 - [x] 21e Panduan, README, situs, catatan rilis
 - [x] 21f Keseimbangan disimulasikan; diperiksa lewat Robolectric portrait dan landscape
 - [x] APK dirakit di PR #11 (59 MB)
-- [ ] Dicoba di HP
+- [x] Dicoba di HP oleh pemilik (build 248, laporan 2026-12-28 00:54): satuan khas cukup mudah dikenali; keseimbangannya dianggap sudah oke untuk sekarang
 
-Yang perlu dilihat saat dicoba di HP: apakah satuan khas mudah dikenali saat dilihat dari jauh, keseimbangan penunggang jara dan tubarani (keduanya sengaja menang tipis melawan penangkalnya), dan ukuran APK yang naik sekitar 15 MB karena 3.848 gambar baru.
+Keseimbangan dilihat lagi seiring banyaknya permainan (kata pemilik). Yang paling perlu diperhatikan: penunggang jara dan tubarani, karena keduanya sengaja menang tipis melawan penangkalnya.
 
-## Di `main` (PR #9 lewat PR #10, build 243), menunggu dicoba pemilik: tahap 20, kapal angkut dan kapal perang (permintaan pemilik 2026-12-27 17:50)
+## Di `main` (PR #9 lewat PR #10, build 243), sudah dicoba pemilik di HP: tahap 20, kapal angkut dan kapal perang (permintaan pemilik 2026-12-27 17:50)
 **Cabang:** `claude/project-thread-5zhizx`. Kawasan bangun dan stats unit darat dikerjakan di cabang lain; layar room dan chat di `claude/project-thread-x0rmj8`. Cabang ini menyentuh `inti/` (berkas baru `Perairan`, `Pelayaran`, `Armada`; sambungannya di `Permainan`, `Pasukan`, `Komputer`, `Keadaan`, `Peta`, `Nusantara`), perintah baru di `Perintah`/`Penyuruh`, tampilan permainan, dan skrip gambar.
 
 PR #9, sudah berisi PR #8 (kawasan bangun dan stats terhadap bangunan) supaya keduanya terbit dalam satu build. Cetbang jung perang memakai patokan yang sama: pengali 1 terhadap bangunan, sedikit di bawah gajah.
@@ -54,10 +77,10 @@ Rancangan:
 - [x] 20c Gambar kapal delapan arah, dermaga, dan ikan
 - [x] 20d `app/`: tombol, tampilan kapal dan penumpang, peta kecil, bunyi
 - [x] 20e Panduan, README, situs, catatan rilis; kalimat "kapal belum ada" dihapus
-- [ ] 20f Diperiksa lewat Robolectric portrait dan landscape, APK dirakit di PR
-- [ ] Dicoba di HP
+- [x] 20f Diperiksa lewat Robolectric portrait dan landscape, APK dirakit di PR
+- [x] Dicoba di HP oleh pemilik (build 248, laporan 2026-12-28 00:54): naik dan turun kapal terasa mudah
 
-Yang perlu dilihat saat dicoba di HP: letak dermaga (mudah dipasang atau tidak), menaikkan dan menurunkan pasukan, keseimbangan lancaran dan jung perang, volume cetbang, dan kelancaran saat banyak kapal tampak.
+Belum ada laporan khusus tentang letak dermaga, volume cetbang, dan kelancaran saat banyak kapal tampak.
 
 Tahap 21 (unit khas) sudah termasuk permintaan pemilik 2026-12-27 17:50, jadi langsung dilanjutkan di cabang terpisah.
 
@@ -679,6 +702,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 ## Catatan kerja (terbaru di atas)
 - **2026-12-28** (Claude Opus 5.6): Pesan yang datang selama bermain bersama tampil besar di kiri atas (`Hud.gambarUcapan`): nama pengirim, isi utuh sampai beberapa baris, bingkai emas, masuk dari tepi kiri, di atas semua yang lain termasuk peta besar. Lamanya `Obrolan.lamaTampil` (8 detik ditambah 1 detik tiap 20 huruf). Yang datang selagi terputus ikut tampil begitu tersambung lagi (`Obrolan.ganti`). Server tidak berubah. Darah unit baru yang penuh dari cabang `claude/project-thread-iwgrlp` digabung ke cabang ini.
 - **2026-12-28** (Claude Opus 5.6): Darah unit baru. `samakanTingkat` hanya menambah nyawa bila tingkat unit berbeda dari zaman kerajaannya, sedangkan unit baru sudah diberi tingkat zaman tanpa tambahan nyawanya. Karena itu unit yang dibuat sejak Kedatuan lahir kurang darah, di semua kerajaan termasuk komputer. Uji barunya melatih semua satuan di 21 kerajaan pada tiga zaman; gagal sebelum perbaikan, lulus sesudahnya. Bentuk simpanan tidak berubah. Belum dicoba di HP.
+- **2026-12-28** (Claude Opus 5.6): Mencatat hasil tes pemilik di HP (build 248) untuk tahap 20 dan 21: naik dan turun kapal mudah, satuan khas cukup mudah dikenali, keseimbangan dianggap oke untuk sekarang. Tahap berikutnya belum dipilih.
 - **2026-12-27** (Claude Opus 5.6): PR #11 (satuan khas tiap kerajaan) digabung ke `main` atas permintaan pemilik (2026-12-27 19:53). Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Tahap 21, satuan khas tiap kerajaan. Kemampuannya di `Khas.kt` (satu objek tiap satuan, dibaca `Permainan` saat menyerang, terluka, dan berjalan); satuannya di belakang `JenisUnit` dan `Latihan`, dan `JenisUnit.golongan` menentukan untung-rugi, kelebihan kerajaan, kerapatan, serta cara komputer memakainya. `Permainan.latihan(b)` mengembalikan yang boleh dilatih pemilik bangunan itu, jadi jangan memakai `Bangunan.latihan` untuk tombol. `Keadaan.VERSI` menjadi 11; simpanan versi 8 sampai 10 tetap bisa dibuka. Diadu dengan biaya sama: tiap satuan khas mengalahkan golongannya sendiri, dan penangkal golongannya tetap menang kecuali terhadap tubarani dan penunggang jara, yang memang dibuat untuk itu. Komputer Sulit dengan 21 kerajaan melatih satuan khasnya sejak menit 8-14 (kora-kora sekitar menit 20); yang ditemukan dan diperbaiki: komputer menimbun makanan sampai kehabisan kayu, kini petaninya dialihkan. Gambarnya dari `tools/gambar_khas.py`, langsung berwarna kerajaannya, WebP mutu 80 (15 MB). 321 uji `inti` lulus. Tampilan diperiksa di aplikasi asli lewat Robolectric. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): PR #10 (menu Main bersama dan chat, berisi juga kapal dari PR #9) digabung ke `main` atas permintaan pemilik, rilis `uji` build 243. Gabungannya dicoba di emulator: dermaga, jung, dan naik kapal berjalan bersama chat, melawan pemain JVM, tanpa selisih. Belum dicoba di HP.
