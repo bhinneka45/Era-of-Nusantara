@@ -1,0 +1,114 @@
+package id.aon.game
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import id.aon.inti.jaringan.Dunia
+import id.aon.inti.jaringan.IsiRuang
+import id.aon.inti.jaringan.Keadaan
+import id.aon.inti.jaringan.MainBersama
+import id.aon.inti.jaringan.Pesan
+import id.aon.inti.jaringan.RingkasRuang
+import id.aon.inti.jaringan.Sambungan
+
+/**
+ * Multiplayer selama aplikasi terbuka: sambungan ke server, room yang diikuti, dan permainan
+ * bersamanya. Semua keadaannya hanya disentuh dari utas layar.
+ */
+class Bersama(konteks: Context, private val versi: Int, buat: (Pesan.Mulai, ByteArray?) -> Dunia) {
+    /** Yang ingin tahu bila sesuatu berubah: layar room atau layar permainan. */
+    interface Pendengar {
+        fun berubah()
+        /** Penolakan server atau kabar singkat, sudah berupa kalimat untuk pemain. */
+        fun kabar(pesan: String)
+        /** Permainan dimulai, atau dimuat ulang dengan dunia yang baru. */
+        fun dimulai()
+        fun tamat(pemenang: Int)
+    }
+
+    private val simpanan = konteks.getSharedPreferences("bersama", Context.MODE_PRIVATE)
+    private val utas = Handler(Looper.getMainLooper())
+    private var sambungan: Sambungan? = null
+    private val pengirim = object : id.aon.inti.jaringan.Pengirim {
+        override fun perintah(isi: String) { sambungan?.perintah(isi) }
+        override fun maju(n: Int, sesi: Int) { sambungan?.maju(n, sesi) }
+        override fun cap(n: Int, sesi: Int, cap: String) { sambungan?.cap(n, sesi, cap) }
+        override fun potret(n: Int, sesi: Int, data: ByteArray) { sambungan?.potret(n, sesi, data) }
+        override fun usai(pemenang: Int) { sambungan?.usai(pemenang) }
+    }
+
+    val main = MainBersama(pengirim, buat = buat)
+    var pendengar: Pendengar? = null
+    var keadaan = Keadaan.BERHENTI
+        private set
+    var keterangan = ""
+        private set
+    var daftar: List<RingkasRuang> = emptyList()
+        private set
+    var ruang: IsiRuang? = null
+        private set
+    var nama: String = simpanan.getString("nama", "") ?: ""
+        private set
+    /** Tanda pengenal rahasia HP ini, supaya bisa kembali ke room yang sama sesudah terputus. */
+    private val kunci: String = simpanan.getString("kunci", null) ?: List(32) { HURUF.random(ACAK) }.joinToString("").also {
+        simpanan.edit().putString("kunci", it).apply()
+    }
+
+    val tersambung get() = keadaan == Keadaan.TERSAMBUNG
+    val server get() = sambungan
+
+    fun gantiNama(baru: String) {
+        nama = baru.trim().take(PANJANG_NAMA)
+        simpanan.edit().putString("nama", nama).apply()
+        // Server mengenal nama dari perkenalan, jadi sambungannya diulang.
+        if (sambungan != null) { putuskan(); sambungkan() }
+    }
+
+    fun sambungkan() {
+        if (sambungan != null || nama.isEmpty()) return
+        lateinit var baru: Sambungan
+        baru = Sambungan(nama, kunci, versi) { p -> utas.post { if (sambungan === baru) olah(p) } }
+        sambungan = baru
+        baru.mulai()
+    }
+
+    /** Tutup sambungan; bila masih di room, tempatnya ditahan server sebentar. */
+    fun putuskan() {
+        sambungan?.tutup()
+        sambungan = null
+        keadaan = Keadaan.BERHENTI
+        daftar = emptyList()
+        ruang = null
+    }
+
+    private fun olah(p: Pesan) {
+        when (p) {
+            is Pesan.Sambungan -> {
+                // Kegagalan yang berulang tetap terbaca sambil mencoba lagi.
+                if (p.keterangan.isNotEmpty() || p.keadaan == Keadaan.TERSAMBUNG) keterangan = p.keterangan
+                keadaan = p.keadaan
+                if (p.keadaan != Keadaan.TERSAMBUNG) daftar = emptyList()
+            }
+            is Pesan.Daftar -> daftar = p.ruang
+            is Pesan.Ruang -> ruang = p.isi
+            Pesan.Keluar -> ruang = null
+            is Pesan.Galat -> {
+                if (keadaan != Keadaan.TERSAMBUNG) keterangan = p.pesan
+                pendengar?.kabar(p.pesan)
+            }
+            else -> {
+                val lama = main.dunia
+                main.terima(p)
+                if (main.dunia !== lama) pendengar?.dimulai()
+                if (p is Pesan.Tamat) pendengar?.tamat(p.pemenang)
+            }
+        }
+        pendengar?.berubah()
+    }
+
+    companion object {
+        const val PANJANG_NAMA = 16
+        private const val HURUF = "abcdefghijklmnopqrstuvwxyz0123456789"
+        private val ACAK = kotlin.random.Random(java.security.SecureRandom().nextLong())
+    }
+}
