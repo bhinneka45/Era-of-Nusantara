@@ -7,6 +7,7 @@ on:
     paths-ignore:
       - '**.md'
       - 'situs/**'
+      - 'server/**'
       - '.github/workflows/pages.yml'
   pull_request:
   workflow_dispatch:
@@ -47,6 +48,12 @@ jobs:
           if [ -z "$KUNCI_RILIS" ]; then echo "::warning::KUNCI_RILIS kosong, memakai kunci uji; rilis tidak akan diterbitkan"; exit 0; fi
           echo "$KUNCI_RILIS" | base64 -d > "$RUNNER_TEMP/rilis.jks"
           echo "BERKAS_KUNCI=$RUNNER_TEMP/rilis.jks" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Uji server multiplayer
+        working-directory: server
+        run: node --test
       - name: Uji dan rakit
         env:
           SANDI_KUNCI: ${{ secrets.SANDI_KUNCI }}

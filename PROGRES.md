@@ -6,8 +6,8 @@ Terakhir diperbarui: 2026-12-27
 **Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`; `Permainan.kt` dan kawan-kawannya tidak disentuh dari sini sampai cabang itu masuk `main`.
 
 Rancangan: lockstep. Server hanya mengurus room dan meneruskan perintah; setiap HP menjalankan `inti` yang sama dengan langkah tetap, bot ikut dihitung di tiap HP. Berkas baru saja: `server/`, `inti/.../jaringan/`, dan layar room di `app/`.
-- [ ] Server room: daftar room, bergabung sebagai pemain atau spectator, bot, mulai, giliran perintah, tersambung lagi
-- [ ] Sambungan dari game ke server dan pengatur giliran, beserta ujinya
+- [x] Server room: daftar room, bergabung sebagai pemain atau spectator, bot, mulai, giliran perintah, tersambung lagi
+- [x] Sambungan dari game ke server dan pengatur giliran, beserta ujinya
 - [ ] Layar daftar room dan layar persiapan room
 - [ ] Kelas perintah disambungkan ke `Permainan` (sesudah cabang Nusantara masuk `main`)
 - [ ] Program dipasang di server Altare (perlu izin dan akses pemilik)
