@@ -2,6 +2,39 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: tahap 20, kapal angkut dan kapal perang (permintaan pemilik 2026-12-27 17:50)
+**Cabang:** `claude/project-thread-5zhizx`. Kawasan bangun dan stats unit darat dikerjakan di cabang lain; layar room dan chat di `claude/project-thread-x0rmj8`. Cabang ini menyentuh `inti/` (berkas baru `Perairan`, `Pelayaran`, `Armada`; sambungannya di `Permainan`, `Pasukan`, `Komputer`, `Keadaan`, `Peta`, `Nusantara`), perintah baru di `Perintah`/`Penyuruh`, tampilan permainan, dan skrip gambar.
+
+Rancangan:
+- Semua laut lepas di peta tersambung. Kapal berlayar lurus dan menjauhi karang; danau tidak dihitung.
+- **Dermaga** (120 kayu) berdiri di air di tepi pantai kota: melatih kapal, tempat nelayan mengantar ikan, dan memperbaiki kapal di dekatnya.
+- **Perahu nelayan** mengambil ikan dari gerombolan ikan di laut. **Jung** mengangkut 12 orang (gajah dihitung dua) dan tidak bersenjata. **Lancaran** kapal perang cepat berisi pemanah (Kedatuan). **Jung perang** lamban, bercetbang, jarak jauh, merobohkan bangunan pesisir (Kemaharajaan). Lancaran unggul atas jung perang, jung perang unggul atas bangunan.
+- Naik: pilih orang, ketuk jung; keduanya bertemu di pantai terdekat. Mendarat: pilih jung, ketuk daratan. Kapal yang karam dekat pantai: penumpangnya berenang ke darat dengan separuh nyawa; di laut lepas ikut tenggelam.
+- Komputer membangun dermaga, menangkap ikan, mengirim gelombang lewat laut dengan kawalan, dan menjemput pasukannya.
+- [ ] 20a `inti/`: laut dan jalur kapal, dermaga, ikan, naik dan turun, pertempuran laut, karam, simpanan, perintah baru, beserta ujinya
+- [ ] 20b Komputer berlayar, mendarat di pulau lain, dan menjaga lautnya
+- [ ] 20c Gambar kapal delapan arah, dermaga, dan ikan
+- [ ] 20d `app/`: tombol, tampilan kapal dan penumpang, peta kecil, bunyi
+- [ ] 20e Panduan, README, situs, catatan rilis; kalimat "kapal belum ada" dihapus
+- [ ] 20f Diperiksa lewat Robolectric portrait dan landscape, APK dirakit di PR
+- [ ] Dicoba di HP
+
+Sesudah ini berhenti dan minta konfirmasi sebelum tahap 21 (unit khas tiap kerajaan).
+
+## Sedang dikerjakan: menu Main bersama dan chat (permintaan pemilik 2026-12-27 17:50)
+**Cabang:** `claude/project-thread-x0rmj8`. Kawasan bangun dan stats unit dikerjakan di cabang lain, begitu juga kapal dan unit baru; cabang ini hanya menyentuh `server/`, `inti/.../jaringan/`, layar room, layar sebelum bermain (bagian yang dipakai bersama dipisah ke berkas sendiri), dan tombol chat di permainan.
+
+Rancangan: tiap kerajaan di room punya satu dari tiga keadaan yang diatur pemilik room: boleh dipilih pemain, dimainkan bot (dengan tingkatnya), atau tidak ikut. Slot pemain dihitung terpisah, dan yang masuk memilih kerajaannya sendiri. Chat lewat server, terpisah dari giliran permainan, jadi tidak memengaruhi hitungannya. **Modul server berubah dan harus dipasang ulang di Altare**; modul baru tetap melayani build 234.
+- [ ] Server: slot pemain, kerajaan yang boleh dipilih, mengeluarkan orang dari room, chat, beserta ujinya
+- [ ] `inti/`: pesan dan aturan room yang baru, beserta ujinya
+- [ ] Layar nama, daftar room, dan buat room yang baru
+- [ ] Layar room yang mirip layar "Main sendiri"
+- [ ] Chat di room dan di dalam permainan
+- [ ] Panduan, README, situs, catatan rilis
+- [ ] Dicoba di emulator, portrait dan landscape
+- [ ] Modul server baru dipasang pemilik di Altare
+- [ ] Dicoba di HP
+
 ## Di `main` (PR #5, build 231), menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-5zhizx`, digabung Claude atas permintaan pemilik (2026-12-27 14:00). Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (PR #7) sudah di `main` juga: tahap 20 berangkat dari sana, dan setiap perintah baru dari layar lewat `Penyuruh`.
 
@@ -29,7 +62,7 @@ Untuk cabang lain (peta Nusantara, kerajaan, kapal, layar pengaturan, multiplaye
 
 Tampilannya diperiksa dengan menjalankan aplikasi asli di komputer lewat Robolectric (portrait dan landscape). **Belum dicoba di HP.**
 
-## Di `main` (PR #7), menunggu dicoba pemilik: multiplayer online (permintaan pemilik 2026-12-27 11:45)
+## Di `main` (PR #7), sudah dicoba pemilik dengan dua HP: multiplayer online (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`. Digabung Claude atas persetujuan pemilik (2026-12-27 14:10), terbit sebagai build 234.
 
 Rancangan: lockstep. Server hanya mengurus room dan meneruskan perintah; setiap HP menjalankan `inti` yang sama dengan langkah tetap, bot ikut dihitung di tiap HP. Berkas baru saja: `server/`, `inti/.../jaringan/`, dan layar room di `app/`.
@@ -43,7 +76,7 @@ Rancangan: lockstep. Server hanya mengurus room dan meneruskan perintah; setiap 
 - [x] Dicoba dari game di emulator Android 11 dengan server percobaan di komputer: membuat room, lawan online ditambah bot, memberi perintah, putus lalu kembali, game ditutup lalu dibuka lagi, kalah, menonton, selesai, main lagi; portrait dan landscape
 - [x] Program terpasang di server Altare (`/health` memuat `nusantara`, dilihat 2026-12-27 14:02)
 - [x] Server Altare memakai versi terbaru, 32 kursi (dipasang pemilik 2026-12-27 14:07; berkasnya sama persis dengan `server/nusantara`)
-- [ ] Dicoba lewat server Altare dari HP. Tidak bisa dicoba dari komputer Claude karena jaringannya tidak meneruskan WebSocket
+- [x] Dicoba pemilik lewat server Altare dengan dua HP: berjalan dengan baik (2026-12-27). Dari komputer Claude tidak bisa, karena jaringannya tidak meneruskan WebSocket
 
 ## Di `main` (PR #4), menunggu dicoba pemilik: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
 **Cabang:** `claude/project-thread-iwgrlp`, digabung Claude atas permintaan pemilik (2026-12-27 09:51). Diminta sebelum tahap 19; tahap 19-23 belum dipilih.
