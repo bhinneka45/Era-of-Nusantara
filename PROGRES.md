@@ -2,6 +2,12 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: seret blueprint dan kotak penunjuk (pemilik 2026-12-27 18:09)
+`session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`. Sesi lain jangan mengerjakan ini.
+- [ ] Geser rumah awal Melayu di 102,127 yang terlalu dekat gunung
+- [ ] Blueprint bangun dan pindah bisa diseret (pindah kini lewat blueprint, lalu tombol Pindahkan)
+- [ ] Garis kotak kecil di sekitar blueprint: hijau bisa dibangun, merah tidak
+
 ## Selesai, menunggu dicoba: jarak bangunan dari gunung (pemilik 2026-12-27 17:52)
 `session_01LWUWLbJojJRGcH2PVWJJse`, langsung ke `main`.
 - [x] Bangunan baru atau dipindahkan berjarak 2 petak dari gunung (dihitung dari penanda 3x3, `JARAK_GUNUNG`), dengan uji
@@ -17,7 +23,7 @@ Terakhir diperbarui: 2026-12-27
 `session_01HjhGdTpkzErcG5YYHCnT59`, langsung ke `main`. Sesi lain boleh meneruskan yang belum dicentang.
 - [x] `GambarDunia.kt`: tanpa daftar salinan warga/musuh per bingkai; nomor insan tidak lagi dicari dengan `indexOf`
 - [x] (sesi 01LWUWLbJ) `urutanBenda`/`urutanSela` dulu membuat Pair dan lambda tiap bingkai; `semuaGedung` dan pengecekan `peta.benda` juga tiap bingkai
-- [ ] Lag saat digeser dalam keadaan zoom out (belum diukur di HP; ukur dulu sebelum mengubah)
+- [x] Lag saat digeser dalam keadaan zoom out: pemilik mencoba di HP (2026-12-27 18:09), sejauh ini aman
 - [x] (sesi 01LWUWLbJ) Api obor tembus di depan bangunan (tiru `catatPohon`/`tertutupPohon` di `GambarDunia.kt`)
 
 ## Selesai, menunggu dicoba: laporan pemain (pemilik 2026-12-27 16:36)

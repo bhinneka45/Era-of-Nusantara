@@ -144,3 +144,5 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Sisa kuota 8%: kerjakan salah satu dari tiga hal tersisa yang sempat selesai, dan tinggalkan catatan agar akun AI lain bisa melanjutkan | Sebagian di `main` (sesi 01Hj: kelancaran gambar); sisanya tercatat di `PROGRES.md` |
 | 2026-12-27 | Teruskan pekerjaan sesi terakhir | Di `main` (PR #46, build-179), menunggu dicoba |
 | 2026-12-27 | Bangunan tidak boleh menempel gunung: beri jarak sekitar 2 petak kecil | Di `main`, menunggu dicoba |
+| 2026-12-27 | Rumah awal dekat gunung digeser; blueprint bangun/pindah bisa diseret; garis kotak kecil penunjuk bisa/tidaknya dibangun | Dikerjakan sesi 01LWUWLbJ |
+| 2026-12-27 | Laporan: lag saat zoom out dan digeser sejauh ini tidak ditemukan di HP pemilik | Dicatat, tidak diubah |
