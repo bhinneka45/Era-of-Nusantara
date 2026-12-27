@@ -241,8 +241,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         // Tombol bergambar boleh sedikit mengecil supaya tetap sebaris di layar lebar.
         val sisa = muat(lebar - lebarPilihan - 36 * dp, aksi.size)
         val sebaris = aksi.isEmpty() || sisa >= (if (bergambar) penuh * 0.8f else penuh)
-        // Di layar sempit tombol bergambar yang banyak dibagi dua deret supaya tetap mudah diketuk.
-        val deret = if (!sebaris && bergambar && muat(lebar - 12 * dp, aksi.size) < penuh * 0.8f) 2 else 1
+        // Di layar sempit tombol yang banyak dibagi dua deret supaya tetap mudah diketuk.
+        val deret = if (!sebaris && muat(lebar - 12 * dp, aksi.size) < (if (bergambar) penuh * 0.8f else 84 * dp)) 2 else 1
         val kolom = (aksi.size + deret - 1) / deret
         val la = if (sebaris) sisa else muat(lebar - 12 * dp, kolom)
         val ta = if (bergambar) la + (if (berbiaya) 24 else 12) * dp else 46 * dp
@@ -281,11 +281,12 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         t.isFakeBoldText = false
     }
 
-    /** Biaya berupa ikon kecil dan angka, berpusat di (x, y). */
-    fun gambarBiaya(c: Canvas, biaya: List<Pair<Sumber, Int>>, x: Float, y: Float, lebar: Float, warna: Int) {
+    /** Biaya berupa ikon kecil dan angka, berpusat di (x, y); [untung] = yang didapat, ditandai tambah. */
+    fun gambarBiaya(c: Canvas, biaya: List<Pair<Sumber, Int>>, x: Float, y: Float, lebar: Float, warna: Int, untung: Boolean = false) {
+        fun angka(n: Int) = if (untung) "+$n" else "$n"
         val t = lukis.tulisan
         t.textSize = 9.5f * dp
-        val ruas = biaya.map { 11 * dp + t.measureText(it.second.toString()) }
+        val ruas = biaya.map { 11 * dp + t.measureText(angka(it.second)) }
         val jumlah = ruas.sum() + (biaya.size - 1) * 5 * dp
         val skala = minOf(1f, lebar / jumlah)
         c.save()
@@ -297,7 +298,7 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
             c.scale(0.6f, 0.6f)
             ikon(c, b.first.ordinal, 0f, 0f)
             c.restore()
-            tulis(c, b.second.toString(), kiri + 11 * dp, y + 3.4f * dp, 9.5f, warna, Paint.Align.LEFT)
+            tulis(c, angka(b.second), kiri + 11 * dp, y + 3.4f * dp, 9.5f, warna, Paint.Align.LEFT)
             kiri += ruas[i] + 5 * dp
         }
         c.restore()

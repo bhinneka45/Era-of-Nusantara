@@ -1,5 +1,15 @@
 YANG BARU
 
+28 Desember 2026
+- Baru: tiap kota punya alun-alun dengan tugu, balai, dan hiasan khas kerajaannya, yang berganti tiap naik zaman. Warga yang baru dilatih menunggu di sana.
+- Baru: pasar. Tukar kayu, makanan, dan batu dengan emas. Harganya naik turun mengikuti jual beli, dan pasar tutup di malam hari.
+- Baru: bangunan bisa dipindahkan atau dibongkar. Ketuk bangunannya, lalu pilih Pindah atau Bongkar.
+- Baru: tombol Kirim warga dan Alihkan warga di kartu bangunan, jadi tidak perlu mencari orangnya dulu.
+- Memilih letak bangunan lebih mudah: seret rancangannya. Kotak hijau berarti boleh, merah berarti tidak.
+- Bila ada warga yang berhenti bekerja, sebabnya diberitahukan.
+- Puing bangunan bisa dibersihkan warga. Tukang istana memungutnya sendiri, juga menguras sumur kotor, menyapu alun-alun, dan membuat jalan di jalur yang ramai.
+- Kota lebih hidup: penduduk mengobrol, berbelanja di pasar, dan ada anak perempuan. Obor menyala saat mulai gelap, dan apinya tidak lagi tembus di depan pohon dan bangunan.
+
 27 Desember 2026
 - Baru: tiap kerajaan punya satu satuan khas yang tidak dimiliki kerajaan lain, dilatih sejak Zaman Kedatuan di barak atau dermaga (tombol bertanda bintang). Contohnya Bhayangkara Majapahit yang melindungi kawan di dekatnya, penunggang jara Bima yang menerjang di atas kuda, penyumpit Tanjungpura yang damaknya beracun, dan kora-kora Ternate, kapal perang yang juga mengangkut orang.
 - Satuan khas dan kemampuannya tampak saat memilih kerajaan, dan semuanya dijelaskan di "Cara bermain", bab Satuan khas. Lawan komputer juga melatih dan memakainya.

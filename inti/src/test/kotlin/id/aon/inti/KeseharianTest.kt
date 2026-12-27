@@ -101,6 +101,17 @@ class KeseharianTest {
         assertTrue(p.warga.all { it.tidur }, "obrolan harus berakhir dengan tidur")
     }
 
+    @Test fun separuhAnakPerempuanDanTetapSamaSesudahDimuat() {
+        val p = kota()
+        p.perbarui(0.05f)
+        val anak = p.insan.filter { it.jenis == Jiwa.ANAK && it.pihak == 0 }
+        assertTrue(anak.size >= 2)
+        assertTrue(kotlin.math.abs(anak.count { it.putri } * 2 - anak.size) <= 1, "${anak.count { it.putri }} dari ${anak.size}")
+        assertTrue(p.insan.none { it.putri && it.jenis != Jiwa.ANAK })
+        val q = kota().also { assertTrue(it.pulihkan(p.simpan())) }
+        assertEquals(p.insan.map { it.putri }, q.insan.map { it.putri })
+    }
+
     @Test fun menyapuHanyaDiHalamanAtauTanahKosong() {
         val p = kota()
         var menyapu = 0

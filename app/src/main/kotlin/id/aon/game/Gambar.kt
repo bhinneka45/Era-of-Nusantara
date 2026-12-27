@@ -175,6 +175,10 @@ class Gambar(private val aset: AssetManager) {
         /** Tukang bercaping: berjalan memanggul cangkul, dan mengayunkannya. */
         val tukang = deret(9) { f, a -> "tukang_${kerajaan}_${f}_$a" }
         val gali = deret(8) { f, a -> "gali_${kerajaan}_${f}_$a" }
+        val tukangObor = deret(9) { f, a -> "obor_tukang_${kerajaan}_${f}_$a" }
+        val tukangSapu = deret(4) { f, a -> "sapu_tukang_${kerajaan}_${f}_$a" }
+        /** Tukang menguras sumur dengan ember bertali. */
+        val kuras = deret(4) { f, a -> "kuras_${kerajaan}_${f}_$a" }
         val ronda = deret(9) { f, a -> "ronda_${kerajaan}_${f}_$a" }
         val perempuan = deret(9) { f, a -> "perempuan_${kerajaan}_${f}_$a" }
         val air = deret(9) { f, a -> "air_${kerajaan}_${f}_$a" }
@@ -183,10 +187,21 @@ class Gambar(private val aset: AssetManager) {
         val cuci = deret(4) { f, a -> "cuci_${kerajaan}_${f}_$a" }
         val sapu = deret(4) { f, a -> "sapu_${kerajaan}_${f}_$a" }
         val main = deret(4) { f, a -> "main_${kerajaan}_${f}_$a" }
+        /** Anak perempuan: berjalan dan bermain. */
+        val putri = deret(9) { f, a -> "putri_${kerajaan}_${f}_$a" }
+        val mainPutri = deret(4) { f, a -> "lompat_${kerajaan}_${f}_$a" }
+        /** Bercakap sambil menggerakkan tangan; bingkainya dari [LukisKota.isyarat]. */
+        val isyarat = deret(LukisKota.ISYARAT) { f, a -> "isyarat_${kerajaan}_${f}_$a" }
+        val bicara = deret(LukisKota.ISYARAT) { f, a -> "bicara_${kerajaan}_${f}_$a" }
+        val pegawaiBicara = deret(LukisKota.ISYARAT) { f, a -> "bicara_pegawai_${kerajaan}_${f}_$a" }
         val tebang = deret(8) { f, a -> "kerja_tebang${akhiran}_${f}_$a" }
         val petik = deret(8) { f, a -> "kerja_petik${akhiran}_${f}_$a" }
         val tambang = deret(8) { f, a -> "kerja_tambang${akhiran}_${f}_$a" }
         val bangun = deret(8) { f, a -> "kerja_bangun${akhiran}_${f}_$a" }
+
+        private val berobor = (ronda + pegawaiObor + tukangObor).flatMapTo(HashSet()) { it.asList() }
+        /** Di gambar [s] orangnya memegang obor, jadi apinya perlu digambar. */
+        fun memegangObor(s: Sprite) = s in berobor
     }
 
     private val rupa = HashMap<String, Rupa>()

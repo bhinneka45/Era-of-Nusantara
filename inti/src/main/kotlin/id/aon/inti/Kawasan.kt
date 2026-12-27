@@ -60,8 +60,8 @@ internal class TanahKota(private val pihak: List<Pihak>) {
     }
 
     /** null bila [muat]; selain itu alasannya untuk pemain. */
-    fun alasan(s: Pihak, jenis: JenisBangunan, x: Int, y: Int): String? = when {
-        muat(s, jenis, x, y) -> null
+    fun alasan(s: Pihak, jenis: JenisBangunan, x: Int, y: Int, kecuali: Bangunan? = null): String? = when {
+        muat(s, jenis, x, y, kecuali) -> null
         !tapak(jenis, x, y) { tx, ty -> !petakLain(s, tx, ty) } -> TANAH_LAIN
         else -> TERLALU_JAUH
     }

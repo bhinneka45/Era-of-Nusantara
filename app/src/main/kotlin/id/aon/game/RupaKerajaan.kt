@@ -8,13 +8,13 @@ import kotlin.math.sqrt
 
 /**
  * Rupa satu kerajaan. Bangunan pusat, rumah, istana, lumbung, dan baraknya punya gambar sendiri.
- * Orang, kapal, dermaga, menara, benteng, bengkel, dan balai tabib memakai gambar [rumpun] ("sriwijaya" atau
+ * Orang, kapal, dermaga, menara, benteng, bengkel, balai tabib, dan pasar memakai gambar [rumpun] ("sriwijaya" atau
  * "melayu", juga menentukan musiknya) yang kainnya diganti menjadi [warna]. Satuan khas bergambar sendiri.
  */
 class RupaKerajaan private constructor(val kode: String, val rumpun: String, val warna: Int) {
     val pewarna = if (kode == rumpun) null else Pewarna(rumpun, warna)
 
-    /** Nama gambar bangunan [jenis] yang sudah jadi; [ragam] = pilihan rumah, zaman istana, menara berisi, atau sisi darat dermaga. */
+    /** Nama gambar bangunan [jenis] yang sudah jadi; [ragam] = pilihan rumah, zaman istana dan pasar, menara berisi, atau sisi darat dermaga. */
     fun gedung(jenis: JenisBangunan, ragam: Int = 0): String {
         val nama = jenis.name.lowercase()
         return when (jenis) {
@@ -22,13 +22,16 @@ class RupaKerajaan private constructor(val kode: String, val rumpun: String, val
             JenisBangunan.RUMAH, JenisBangunan.ISTANA -> "${nama}_${kode}_$ragam"
             JenisBangunan.MENARA -> "menara_${rumpun}_$ragam"
             JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BENTENG -> "${nama}_$rumpun"
-            JenisBangunan.DERMAGA -> "dermaga_${rumpun}_$ragam"
+            JenisBangunan.DERMAGA, JenisBangunan.PASAR -> "${nama}_${rumpun}_$ragam"
             JenisBangunan.PAGAR -> "pagar_kayu"
             JenisBangunan.GERBANG_KAYU -> "gerbang_kayu_0_0"
             JenisBangunan.GERBANG_BATA -> "gerbang_${rumpun}_0_0"
             else -> nama // kebun, sawah, kandang
         }
     }
+
+    /** Akhiran nama gambar lantai dan gapura alun-alun: tanah padat di Wanua, lalu bahan khas kerajaannya. */
+    fun lantaiAlun(zaman: Int) = if (zaman == 0) "0" else "${if (kode in BERBATA) "bata" else if (kode in BERBATU) "batu" else "karang"}_$zaman"
 
     /** Bangunan bergambar sendiri sudah memakai warna kerajaannya; yang lain perlu [pewarna]. */
     fun warnaGedung(jenis: JenisBangunan) = pewarna.takeIf { jenis in BERSAMA }
@@ -46,8 +49,11 @@ class RupaKerajaan private constructor(val kode: String, val rumpun: String, val
     companion object {
         private val BERSAMA = setOf(
             JenisBangunan.MENARA, JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BENTENG, JenisBangunan.GERBANG_BATA,
-            JenisBangunan.DERMAGA,
+            JenisBangunan.DERMAGA, JenisBangunan.PASAR,
         )
+        /** Bahan alun-alunnya, sama dengan LANTAI di tools/gambar_kota.py; yang tidak disebut memakai batu karang. */
+        private val BERBATA = setOf("sriwijaya", "melayu", "majapahit", "pajajaran", "bali", "selaparang", "tanjungpura", "dipa", "kutai", "gowa")
+        private val BERBATU = setOf("mataram", "bima", "larantuka", "luwu", "sahulau", "umalulu")
         private val semua = listOf(
             RupaKerajaan("pasai", "melayu", Color.rgb(84, 150, 58)),
             RupaKerajaan("melayu", "melayu", Color.rgb(36, 128, 112)),

@@ -268,11 +268,11 @@ ISYARAT += tuple(tuple(tuple(round((a + b) / 2, 3) for a, b in zip(diam, gerak))
                  for t in (1, 2, 3))
 KURAS = (0.3, 0.25, 0.2, 0.34)   # tinggi ember saat menguras sumur
 
-def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False, satuan=None, panah=None, isyarat=None, duduk=False, kuras=None):
+def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, serang=None, pukul=None, tongkat=False, halau=None, obor=False, pegawai=False, buku=False, pedang=False, tukang=False, satuan=None, panah=None, isyarat=None, duduk=False, kuras=None, sapu=None):
     """fase 0 = diam, 1..8 = melangkah. aksi = pekerjaan (fase 0..7); taruh = 0..2 saat menaruh.
     serang/pukul = saat (0..1) dalam satu tusukan tombak / ayunan kapak.
     isyarat = 0..6 gerak tangan saat bercakap atau menawarkan dagangan; duduk = bersila;
-    kuras = 0..3 menaikturunkan ember di atas sumur.
+    kuras = 0..3 menaikturunkan ember di atas sumur; sapu = 0..3 mengayun sapu lidi.
     satuan = 'pemanah' (panah = saat 0..1 dalam satu tembakan) atau 'pendekar' (menyerang dengan pukul).
     tongkat = membawa kayu gembala; halau = saat (0..1) mengayunkannya untuk memanggil hewan."""
     m = Model()
@@ -395,6 +395,9 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             ujung = ISYARAT[isyarat][sisi > 0]
         elif kuras is not None:     # kedua tangan memegang tali ember
             ujung = (0.17, 0.03 if sisi > 0 else -0.03, KURAS[kuras])
+        elif sapu is not None:
+            g = math.sin(sapu / 4 * math.tau)
+            ujung = (0.12 + 0.04 * g, sisi * 0.02 + 0.06 * g, 0.24 + sisi * 0.04)
         elif pedang and sisi < 0 and pukul is None:
             ujung = (0.13, -0.13, 0.27 + naik)
         elif obor and sisi < 0:
@@ -546,6 +549,8 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         z = KURAS[kuras]
         m.batang((0.17, 0, z), (0.2, 0, z - 0.09), 0.009, (196, 172, 120))
         m.kerucut(0.2, 0, z - 0.17, 0.05, 0.065, 0.08, (132, 92, 52), 10)
+    if sapu is not None:
+        sapu_lidi(m, math.sin(sapu / 4 * math.tau))
     if duduk:       # badan turun, kaki dilipat di depan
         turun = np.array([0, 0, -0.11])
         atas = [(p + turun, w) for p, w in m.tri[pinggang:]]
@@ -557,6 +562,14 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         m.tri += atas
     return m
 
+
+def sapu_lidi(m, g):
+    """Sapu lidi di kedua tangan; g = -1..1 ayunannya."""
+    pangkal = np.array((0.11 + 0.04 * g, 0.06 * g, 0.28))
+    ujung = np.array((0.24 + 0.05 * g, 0.14 * g, 0.07))
+    m.batang(pangkal, ujung, 0.011, (150, 112, 66))
+    for k in range(-3, 4):
+        m.batang(ujung, ujung + (0.03, k * 0.022, -0.065), 0.005, (176, 148, 92), 4)
 
 def perempuan(fase, kerajaan, aksi=None, t=0):
     """Berkemben dan berkain panjang, bersanggul. fase 0 = diam, 1..8 = melangkah; t = 0..3 saat bekerja.
@@ -619,12 +632,8 @@ def perempuan(fase, kerajaan, aksi=None, t=0):
         m.kerucut(0.24, 0, 0.07, 0.092, 0.092, 0.01, (120, 178, 204), 10)
         m.bola(0.22 + 0.02 * g, 0, 0.095, 0.052, 0.04, 0.026 + 0.008 * abs(g), (228, 220, 200), 8, 5)
         m.bola(0.28, -0.04, 0.085, 0.022, 0.022, 0.015, (240, 248, 252), 6, 4)
-    if aksi == 'sapu':      # sapu lidi
-        pangkal = np.array((0.11 + 0.04 * g, 0.06 * g, 0.28))
-        ujung = np.array((0.24 + 0.05 * g, 0.14 * g, 0.07))
-        m.batang(pangkal, ujung, 0.011, (150, 112, 66))
-        for k in range(-3, 4):
-            m.batang(ujung, ujung + (0.03, k * 0.022, -0.065), 0.005, (176, 148, 92), 4)
+    if aksi == 'sapu':
+        sapu_lidi(m, g)
     return m
 
 def anak(fase, kerajaan, main=None, putri=False):

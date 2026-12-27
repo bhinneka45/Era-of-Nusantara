@@ -3,9 +3,17 @@ package id.aon.inti
 import kotlin.math.abs
 import kotlin.math.floor
 
-/* Menata kota: memindahkan bangunan, memungut puing, mengirim warga ke bangunan, dan alun-alun. */
+/* Menata kota: membongkar dan memindahkan bangunan, memungut puing, mengirim warga ke bangunan, dan alun-alun. */
 
-// ---------- memindahkan ----------
+// ---------- membongkar dan memindahkan ----------
+
+/** Kayu dan batu yang kembali bila [b] dibongkar: separuhnya menurut keutuhannya, atau semuanya bila belum mulai dikerjakan. */
+fun Permainan.hasilBongkar(b: Bangunan): Pair<Int, Int> {
+    if (gratis(pihak[b.pihak])) return 0 to 0
+    // Yang baru dipindahkan sudah pernah dipakai: tidak dihitung baru.
+    val bagian = if (b.kemajuan <= 0f && b.puingDi < 0) 1f else 0.5f * b.nyawa / b.nyawaPenuh
+    return (b.jenis.kayu * bagian).toInt() to (b.jenis.batu * bagian).toInt()
+}
 
 /** Kayu dan batu untuk memindahkan [jenis]: 30% lebih murah daripada mendirikannya. */
 fun Permainan.biayaPindah(jenis: JenisBangunan, nomor: Int = sudut): Pair<Int, Int> =

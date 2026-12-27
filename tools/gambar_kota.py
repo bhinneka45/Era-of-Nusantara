@@ -655,6 +655,7 @@ def daftar():
             for i in range(4):
                 t.append((f'lompat_{r}_{i}_{a}', 'anak', (0, r, i, True), a, KECIL, False))
                 t.append((f'kuras_{r}_{i}_{a}', 'warga', (0, r, dict(kuras=i, pegawai=True, tukang=True)), a, POSE, False))
+                t.append((f'sapu_tukang_{r}_{i}_{a}', 'warga', (0, r, dict(sapu=i, pegawai=True, tukang=True)), a, dict(POSE, tinggi=POSE['tinggi'] + 10), False))
             for i in range(len(ISYARAT)):
                 t.append((f'isyarat_{r}_{i}_{a}', 'perempuan', (0, r, 'isyarat', i), a, KECIL, False))
                 t.append((f'bicara_{r}_{i}_{a}', 'warga', (0, r, dict(isyarat=i)), a, POSE, False))

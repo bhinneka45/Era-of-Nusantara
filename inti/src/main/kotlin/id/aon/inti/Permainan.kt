@@ -931,10 +931,11 @@ class Permainan(
     fun kawasan(jenis: JenisBangunan) = tanah.bentuk(saya, jenis)
     val capKawasan get() = tanah.cap()
 
-    /** null bila [jenis] boleh berdiri di (x, y); selain itu alasannya, tanpa menghitung biaya. */
-    fun alasanLetak(jenis: JenisBangunan, x: Int, y: Int): String? =
-        tanah.alasan(saya, jenis, x, y) ?: when {
-            bisaBangun(jenis, x, y) -> null
+    /** null bila [jenis] boleh berdiri di (x, y); selain itu alasannya, tanpa menghitung biaya. [kecuali] seperti pada [bisaBangun]. */
+    fun alasanLetak(jenis: JenisBangunan, x: Int, y: Int, kecuali: Bangunan? = null): String? =
+        tanah.alasan(saya, jenis, x, y, kecuali) ?: when {
+            bisaBangun(jenis, x, y, kecuali = kecuali) -> null
+            kecuali != null && x == kecuali.x && y == kecuali.y -> "Itu tempatnya yang sekarang"
             jenis.pesisir -> "Dermaga harus di air, menempel ke pantai"
             else -> "Tidak bisa dibangun di sini"
         }
@@ -1093,12 +1094,9 @@ class Permainan(
             bayar(s, Sumber.KAYU, -l.kayu)
             bayar(s, Sumber.EMAS, -l.emas)
         }
-        if (!gratis(s)) {
-            // Yang baru dipindahkan sudah pernah dipakai: tidak dihitung baru.
-            val bagian = if (b.kemajuan <= 0f && b.puingDi < 0) 1f else 0.5f * b.nyawa / b.nyawaPenuh
-            s.stok[Sumber.KAYU.ordinal] += (b.jenis.kayu * bagian).toInt()
-            s.stok[Sumber.BATU.ordinal] += (b.jenis.batu * bagian).toInt()
-        }
+        val (kayu, batu) = hasilBongkar(b)
+        s.stok[Sumber.KAYU.ordinal] += kayu
+        s.stok[Sumber.BATU.ordinal] += batu
         b.nyawa = 0
         if (!b.jenis.pertahanan) {
             runtuhkan(b)

@@ -21,8 +21,8 @@ class Sumur internal constructor(val x: Int, val y: Int, val pihak: Int) {
     }
 }
 
-/** Perempuan atau anak-anak di sekitar rumah. */
-class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, var y: Float) {
+/** Perempuan atau anak-anak di sekitar rumah; [putri] = anak perempuan. */
+class Insan internal constructor(val jenis: Jiwa, val pihak: Int, var x: Float, var y: Float, val putri: Boolean = false) {
     var arah = 1
         internal set
     var tempuh = 0f
@@ -209,10 +209,16 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             var ada = insan.count { it.pihak == s.nomor && it.jenis == jenis }
             while (ada < ingin) {
                 val t = pintu(rumah[ada % rumah.size]) ?: break
-                insan.add(Insan(jenis, s.nomor, t % peta.lebar + 0.5f, t / peta.lebar + 0.5f))
+                insan.add(Insan(jenis, s.nomor, t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, jenis == Jiwa.ANAK && giliranPutri(s.nomor)))
                 ada++
             }
         }
+    }
+
+    /** Anak berikutnya perempuan bila yang laki-laki lebih banyak. */
+    private fun giliranPutri(nomor: Int): Boolean {
+        val anak = insan.filter { it.pihak == nomor && it.jenis == Jiwa.ANAK }
+        return anak.count { it.putri } * 2 < anak.size
     }
 
     /** Seorang anak sudah besar dan meninggalkan rumahnya. */
@@ -809,7 +815,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         for (i in insan) {
             k.bulat(i.jenis.ordinal); k.bulat(i.pihak); k.pecahan(i.x); k.pecahan(i.y); k.bulat(i.arah); k.pecahan(i.tempuh)
             k.bulat(i.kegiatan.ordinal); k.pecahan(i.lama); k.benar(i.tidur); k.benar(i.membawaAir)
-            k.bulat(i.niat?.ordinal ?: -1); k.bulat(i.air); k.pecahan(i.rehat); k.bulat(i.urut)
+            k.bulat(i.niat?.ordinal ?: -1); k.bulat(i.air); k.pecahan(i.rehat); k.bulat(i.urut); k.benar(i.putri)
             k.bulat(i.teman?.let(insan::indexOf) ?: -1)
             k.jalur(i.jalur)
         }
@@ -839,10 +845,13 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         insan.clear()
         val teman = ArrayList<Int>()
         repeat(k.bulat()) {
-            val i = Insan(Jiwa.values()[k.bulat()], k.bulat(), k.pecahan(), k.pecahan())
-            i.arah = k.bulat(); i.tempuh = k.pecahan()
-            i.kegiatan = Kegiatan.values()[k.bulat()]; i.lama = k.pecahan(); i.tidur = k.benar(); i.membawaAir = k.benar()
-            i.niat = Kegiatan.values().getOrNull(k.bulat()); i.air = k.bulat(); i.rehat = k.pecahan(); i.urut = k.bulat()
+            val jenis = Jiwa.values()[k.bulat()]
+            val nomor = k.bulat(); val x = k.pecahan(); val y = k.pecahan(); val arah = k.bulat(); val tempuh = k.pecahan()
+            val kegiatan = Kegiatan.values()[k.bulat()]; val lamanya = k.pecahan(); val tidur = k.benar(); val membawaAir = k.benar()
+            val niat = Kegiatan.values().getOrNull(k.bulat()); val air = k.bulat(); val rehat = k.pecahan(); val urut = k.bulat()
+            val i = Insan(jenis, nomor, x, y, if (lama) jenis == Jiwa.ANAK && giliranPutri(nomor) else k.benar())
+            i.arah = arah; i.tempuh = tempuh; i.kegiatan = kegiatan; i.lama = lamanya; i.tidur = tidur; i.membawaAir = membawaAir
+            i.niat = niat; i.air = air; i.rehat = rehat; i.urut = urut
             teman.add(if (lama) -1 else k.bulat())
             k.jalur(i.jalur)
             insan.add(i)
