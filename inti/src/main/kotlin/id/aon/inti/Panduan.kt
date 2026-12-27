@@ -405,14 +405,26 @@ object Panduan {
         listOf(
             Butir(
                 "Masuk ke room",
-                "Tekan \"Main bersama\" di layar Permainan baru, lalu isi namamu. Room yang tersedia tampil di daftar.",
+                "Tekan \"Main bersama\" di layar Permainan baru, lalu isi namamu. Pilih room yang tersedia, atau buat room baru dan beri nama.",
                 "Pilih \"Ikut bermain\" atau \"Menonton\". Room yang sudah berjalan hanya bisa ditonton.",
                 "Semua pemain harus memakai versi game yang sama.",
             ),
             Butir(
                 "Membuat room",
-                "Pembuat room menentukan kerajaan yang ikut, mana yang dimainkan orang, mana yang dimainkan komputer (bot), dan tingkat bot.",
-                "Pemain lain memilih kerajaannya lalu menekan \"Siap\". Sesudah semuanya siap, pembuat room menekan \"Mulai bermain\".",
+                "Pembuatnya menjadi pemilik room. Ia mengatur banyaknya slot pemain, kerajaan yang boleh dipilih, kerajaan yang dimainkan komputer (bot), dan tingkat bot.",
+                "Ketuk sebuah kerajaan di peta untuk mengaturnya: boleh dipilih, bot, atau tidak ikut.",
+                "Pemilik room bisa mengeluarkan orang dengan tombol ✕ di samping namanya. Bila pemiliknya pergi, orang lain di room menggantikannya.",
+            ),
+            Butir(
+                "Memilih kerajaan dan mulai",
+                "Tiap pemain memilih sendiri kerajaannya di peta atau di daftar, lalu menekan \"Siap\". Sesudah semuanya siap, pemilik room menekan \"Mulai bermain\".",
+                "Penonton bisa mengisi slot pemain yang kosong, dan pemain bisa pindah menjadi penonton, selama permainan belum mulai.",
+            ),
+            Butir(
+                "Obrolan",
+                "Ketuk baris obrolan di room, atau tombol balon percakapan di kiri atas saat bermain. Permainan tetap berjalan selama kamu menulis.",
+                "Kalimat siap pakai di atas tempat menulis cukup diketuk sekali. Pesan yang baru datang tampil sebentar di kiri atas.",
+                "Semua orang di room membacanya, termasuk lawan dan penonton. Jangan menulis kata sandi atau data pribadi.",
             ),
             Butir(
                 "Yang berbeda dari main sendiri",

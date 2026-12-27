@@ -1,6 +1,9 @@
 YANG BARU
 
 27 Desember 2026
+- Baru: menu Main bersama yang lebih rapi. Room kini mirip layar Main sendiri: peta, keterangan tiap kerajaan, serta daftar pemain dan penonton yang hadir.
+- Baru: pemilik room mengatur banyaknya slot pemain, kerajaan yang boleh dipilih, bot, dan tingkatnya. Pemain lain memilih sendiri kerajaannya.
+- Baru: obrolan di room dan di dalam permainan, dengan kalimat siap pakai yang cukup diketuk sekali.
 - Baru: peta seluruh Nusantara, dari Aceh sampai Papua, sekitar tujuh kali lebih luas dari peta Sumatera yang lama.
 - Baru: 21 kerajaan menurut sejarahnya, antara lain Majapahit, Mataram Kuno, Pajajaran, Kutai, Gowa, Ternate, dan Onin. Masing-masing berada di pulaunya sendiri, dengan kelebihan, bangunan, dan warna pakaian yang berbeda.
 - Baru: layar sebelum bermain. Pilih kerajaanmu di peta, kerajaan mana saja yang menjadi lawan (sepulau, semua, atau pilih sendiri), dan tingkat tiap lawan. Pilihannya diingat.

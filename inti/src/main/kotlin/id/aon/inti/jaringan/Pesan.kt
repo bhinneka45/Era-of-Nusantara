@@ -7,9 +7,11 @@ import id.aon.inti.Persiapan
 class RingkasRuang(
     val kode: String, val nama: String, val bermain: Boolean, val versi: Int, val tuan: String,
     val kursi: Int, val pemain: Int, val terbuka: Int, val bot: Int, val penonton: Int, val menit: Int,
+    /** Banyaknya slot pemain; [terbuka] di antaranya masih kosong. */
+    val slot: Int = pemain + terbuka,
 )
 
-/** Kerajaan di room; [orang] = id pemain yang mendudukinya, 0 bila masih kosong atau bot. */
+/** Kerajaan yang ikut di room: dibuka untuk pemain atau dimainkan bot. [orang] = id pemain yang memilihnya, 0 bila belum ada. */
 data class Kursi(val kerajaan: String, val bot: Boolean = false, val tingkat: Int = 0, val orang: Int = 0)
 
 class Orang(val id: Int, val nama: String, val penonton: Boolean, val siap: Boolean, val hadir: Boolean)
@@ -17,20 +19,26 @@ class Orang(val id: Int, val nama: String, val penonton: Boolean, val siap: Bool
 /** Keadaan room yang sedang diikuti; [saya] dan [tuan] menunjuk [Orang.id]. */
 class IsiRuang(
     val kode: String, val nama: String, val bermain: Boolean, val versi: Int, val tuan: Int, val saya: Int,
-    val kursi: List<Kursi>, val orang: List<Orang>,
+    val kursi: List<Kursi>, val orang: List<Orang>, val slot: Int = 0,
 ) {
+    val pemain get() = orang.filter { !it.penonton }
+    val penonton get() = orang.filter { it.penonton }
+    val slotKosong get() = maxOf(0, slot - pemain.size)
     val aku get() = orang.firstOrNull { it.id == saya }
     val akuTuan get() = saya == tuan
     val kursiku get() = kursi.firstOrNull { it.orang == saya }
     fun orangDi(k: Kursi) = orang.firstOrNull { it.id == k.orang }
+    fun kursiDari(o: Orang) = kursi.firstOrNull { it.orang == o.id }
 
     /** null bila permainan bisa dimulai; selain itu alasannya. Aturannya sama dengan di server. */
     fun alasanTidakBisaMulai(): String? {
         val belum = orang.filter { it.hadir && !it.penonton && it.id != tuan && !it.siap }
+        val bermain = kursi.filter { orangDi(it)?.hadir == true }
         return when {
-            !akuTuan -> "Menunggu pembuat room memulai"
-            kursi.none { it.orang != 0 } -> "Belum ada pemain yang memilih kerajaan"
-            kursi.count { it.bot || it.orang != 0 } < 2 -> "Tunggu pemain lain atau tambahkan bot"
+            !akuTuan -> "Menunggu pemilik room memulai"
+            aku?.penonton == false && kursiku == null -> "Pilih kerajaanmu dulu"
+            bermain.isEmpty() -> "Belum ada pemain yang memilih kerajaan"
+            bermain.size + kursi.count { it.bot } < 2 -> "Tunggu pemain lain atau tambahkan bot"
             belum.isNotEmpty() -> "Menunggu siap: ${belum.joinToString { it.nama }}"
             else -> null
         }
@@ -61,6 +69,9 @@ sealed class Pesan {
     class Sambungan(val keadaan: Keadaan, val keterangan: String = "") : Pesan()
     class Daftar(val ruang: List<RingkasRuang>, val online: Int) : Pesan()
     class Ruang(val isi: IsiRuang) : Pesan()
+    class Obrolan(val ucapan: Ucapan) : Pesan()
+    /** Obrolan sebelum HP ini masuk atau tersambung lagi. */
+    class Riwayat(val isi: List<Ucapan>) : Pesan()
     /** Tidak lagi di room mana pun. */
     object Keluar : Pesan()
     class Galat(val pesan: String) : Pesan()
@@ -88,6 +99,8 @@ sealed class Pesan {
             return when (p.teks("t")) {
                 "daftar" -> Daftar(p.objek("ruang").map(::ringkas), p.angka("online"))
                 "ruang" -> Ruang(ruang(p))
+                "obrolan" -> Obrolan(ucapan(p))
+                "riwayat" -> Riwayat(p.objek("isi").map(::ucapan))
                 "halo" -> if (p["ruang"] == null) Keluar else null
                 "keluar" -> Keluar
                 "galat" -> Galat(p.teks("pesan"))
@@ -117,13 +130,16 @@ sealed class Pesan {
 
         private fun ringkas(p: Map<*, *>) = RingkasRuang(
             p.teks("kode"), p.teks("nama"), p.teks("status") == "bermain", p.angka("versi"), p.teks("tuan"),
-            p.angka("kursi"), p.angka("pemain"), p.angka("terbuka"), p.angka("bot"), p.angka("penonton"), p.angka("menit"),
+            p.angka("kursi"), p.angka("pemain"), p.angka("terbuka"), p.angka("bot"), p.angka("penonton"), p.angka("menit"), p.angka("slot"),
         )
+
+        private fun ucapan(p: Map<*, *>) = Ucapan(p.angka("no"), p.angka("dari"), p.teks("nama"), p.ya("penonton"), p.teks("kerajaan"), p.teks("isi"))
 
         private fun ruang(p: Map<*, *>) = IsiRuang(
             p.teks("kode"), p.teks("nama"), p.teks("status") == "bermain", p.angka("versi"), p.angka("tuan"), p.angka("saya"),
             p.objek("kursi").map { Kursi(it.teks("kerajaan"), it.ya("bot"), it.angka("tingkat"), it.angka("orang")) },
             p.objek("orang").map { Orang(it.angka("id"), it.teks("nama"), it.teks("peran") == "penonton", it.ya("siap"), it.ya("hadir")) },
+            p.angka("slot"),
         )
     }
 }

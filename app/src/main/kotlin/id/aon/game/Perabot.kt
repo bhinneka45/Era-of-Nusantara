@@ -1,10 +1,17 @@
 package id.aon.game
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.InputFilter
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -66,5 +73,79 @@ open class Perabot(private val konteks: Context) {
         }
         wadah.addView(baris, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         return baris
+    }
+
+    /** Tombol kecil di ujung sebuah baris; [lebar] 0 = selebar tulisannya. */
+    fun kecil(baris: LinearLayout, tulisan: String, lebar: Int, utama: Boolean = false, nyala: Boolean = true, aksi: () -> Unit) =
+        tombol(tulisan, utama, baris, aksi).apply {
+            val tepi = px(if (lebar == 0) 12 else 2)
+            setPadding(tepi, 0, tepi, 0)
+            textSize = 12.5f
+            minWidth = 0
+            minimumWidth = 0
+            isEnabled = nyala
+            if (!nyala) {
+                background = latar(Gaya.MATI, 9)
+                setTextColor(Gaya.REDUP)
+            }
+            layoutParams = LinearLayout.LayoutParams(if (lebar == 0) ViewGroup.LayoutParams.WRAP_CONTENT else px(lebar), px(38)).apply { marginStart = px(6) }
+        }
+
+    /** Keterangan singkat berlatar warna, mis. "Siap". */
+    fun cap(tulisan: String, warna: Int) = teks(tulisan, 11.5f).apply {
+        typeface = Typeface.DEFAULT_BOLD
+        background = latar(warna, 9, Color.TRANSPARENT)
+        setPadding(px(8), px(3), px(8), px(4))
+    }
+
+    fun bulatan(warna: Int) = View(konteks).apply {
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(warna)
+            setStroke(px(1).coerceAtLeast(1), Color.argb(150, 255, 240, 210))
+        }
+    }
+
+    /** Lingkaran berisi huruf pertama [nama], berwarna kerajaannya bila sudah memilih. */
+    fun lencanaHuruf(nama: String, warna: Int? = null) = teks(nama.trim().take(1).uppercase(), 17f, Color.WHITE).apply {
+        gravity = Gravity.CENTER
+        typeface = Typeface.DEFAULT_BOLD
+        setShadowLayer(2 * dp, 0f, dp, Color.BLACK)
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(warna ?: Gaya.TOMBOL)
+            setStroke(px(2), Gaya.EMAS)
+        }
+    }
+
+    /**
+     * Tempat menulis satu baris. [selesai] dipanggil saat tombol selesai di papan ketik ditekan, sebab
+     * papan ketik bisa menutupi tombol di bawahnya.
+     */
+    fun isian(petunjuk: String, awal: String, maks: Int, tombolSelesai: Int = EditorInfo.IME_ACTION_DONE, selesai: (EditText) -> Unit) = EditText(konteks).apply {
+        hint = petunjuk
+        setText(awal)
+        setSelection(text.length)
+        filters = arrayOf(InputFilter.LengthFilter(maks))
+        inputType = InputType.TYPE_CLASS_TEXT or
+            if (tombolSelesai == EditorInfo.IME_ACTION_DONE) InputType.TYPE_TEXT_FLAG_CAP_WORDS else InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        setSingleLine()
+        imeOptions = tombolSelesai or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        setOnEditorActionListener { _, _, _ ->
+            selesai(this)
+            true
+        }
+        textSize = 16f
+        setTextColor(Gaya.TEKS)
+        setHintTextColor(Gaya.REDUP)
+        background = latar(Color.rgb(24, 17, 11), 9)
+        setPadding(px(12), px(9), px(12), px(9))
+        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    companion object {
+        val HIJAU = Color.rgb(136, 200, 112)
+        val JINGGA = Color.rgb(240, 190, 110)
+        val SIAP = Color.rgb(54, 112, 54)
     }
 }

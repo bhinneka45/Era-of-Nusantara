@@ -3,15 +3,18 @@ package id.aon.game
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import id.aon.inti.jaringan.AlamatServer
 import id.aon.inti.jaringan.Dunia
 import id.aon.inti.jaringan.IsiRuang
 import id.aon.inti.jaringan.Keadaan
 import id.aon.inti.jaringan.MainBersama
+import id.aon.inti.jaringan.Obrolan
 import id.aon.inti.jaringan.Pengirim
 import id.aon.inti.jaringan.Pesan
 import id.aon.inti.jaringan.RingkasRuang
 import id.aon.inti.jaringan.Sambungan
+import id.aon.inti.jaringan.Ucapan
 import java.util.concurrent.Executors
 
 /**
@@ -33,6 +36,8 @@ class Bersama(
         /** Permainan dimulai, atau dimuat ulang dengan dunia yang baru. */
         fun dimulai()
         fun tamat(pemenang: Int)
+        /** Ada ucapan baru, atau riwayat obrolannya baru datang. */
+        fun obrolan()
     }
 
     private val simpanan = konteks.getSharedPreferences("bersama", Context.MODE_PRIVATE)
@@ -61,8 +66,15 @@ class Bersama(
         private set
     var daftar: List<RingkasRuang> = emptyList()
         private set
+    /** Banyaknya orang yang tersambung ke server, di room mana pun. */
+    var online = 0
+        private set
     var ruang: IsiRuang? = null
         private set
+    val obrolan = Obrolan()
+    val belumDibaca get() = obrolan.belumDibaca(ruang?.saya ?: 0)
+    /** Ucapan orang yang baru datang dan waktunya, untuk ditampilkan sebentar di atas permainan. */
+    private val baruDatang = ArrayDeque<Pair<Long, Ucapan>>()
     var nama: String = simpanan.getString("nama", "") ?: ""
         private set
     /** Tanda pengenal rahasia HP ini, supaya bisa kembali ke room yang sama sesudah terputus. */
@@ -77,6 +89,18 @@ class Bersama(
 
     /** Nama pemain kerajaan nomor [pihak] di permainan ini; null bila sejak awal dimainkan komputer. */
     fun namaPemain(pihak: Int) = main.mulai?.peserta?.getOrNull(pihak)?.nama?.takeIf { it.isNotEmpty() }
+
+    fun obrolanDibaca() {
+        obrolan.dibaca()
+        baruDatang.clear()
+    }
+
+    /** Paling banyak tiga ucapan yang datang dalam [umur] milidetik terakhir. */
+    fun ucapanBaru(umur: Long): List<Ucapan> {
+        val sejak = SystemClock.uptimeMillis() - umur
+        while (baruDatang.isNotEmpty() && baruDatang.first().first < sejak) baruDatang.removeFirst()
+        return baruDatang.takeLast(3).map { it.second }
+    }
 
     /** Kirim perintah pemain; terjadinya nanti, pada giliran yang sama di semua HP. */
     fun perintah(isi: String) {
@@ -104,7 +128,14 @@ class Bersama(
         sambungan = null
         keadaan = Keadaan.BERHENTI
         daftar = emptyList()
+        tinggalkan()
+    }
+
+    /** Lupakan room yang tadi diikuti beserta permainan dan obrolannya. */
+    private fun tinggalkan() {
         ruang = null
+        obrolan.kosongkan()
+        baruDatang.clear()
         main.terima(Pesan.Keluar)
     }
 
@@ -113,8 +144,7 @@ class Bersama(
     /** Tinggalkan room. Bila sedang terputus, disampaikan begitu tersambung lagi. */
     fun keluarRoom() {
         if (tersambung) sambungan?.keluar() else keluarNanti = true
-        main.terima(Pesan.Keluar)
-        ruang = null
+        tinggalkan()
         pendengar?.berubah()
     }
 
@@ -138,9 +168,19 @@ class Bersama(
                 keadaan = p.keadaan
                 if (p.keadaan != Keadaan.TERSAMBUNG) daftar = emptyList()
             }
-            is Pesan.Daftar -> daftar = p.ruang
+            is Pesan.Daftar -> { daftar = p.ruang; online = p.online }
             is Pesan.Ruang -> if (keluarNanti) { keluarNanti = false; keluarRoom() } else ruang = p.isi
-            Pesan.Keluar -> { keluarNanti = false; ruang = null; main.terima(p) }
+            Pesan.Keluar -> { keluarNanti = false; tinggalkan() }
+            is Pesan.Obrolan, is Pesan.Riwayat -> {
+                if (keluarNanti) return
+                if (p is Pesan.Riwayat) obrolan.ganti(p.isi)
+                else (p as Pesan.Obrolan).ucapan.let {
+                    obrolan.tambah(it)
+                    if (!it.kabar) baruDatang.addLast(SystemClock.uptimeMillis() to it)
+                }
+                pendengar?.obrolan()
+                return
+            }
             is Pesan.Galat -> {
                 if (keadaan != Keadaan.TERSAMBUNG) keterangan = p.pesan
                 pendengar?.kabar(p.pesan)

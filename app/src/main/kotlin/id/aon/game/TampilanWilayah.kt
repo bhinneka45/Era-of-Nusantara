@@ -71,6 +71,7 @@ class TampilanWilayah(
     private val keluar: () -> Unit,
     private val mainLagi: () -> Unit,
     private val bersama: Bersama? = null,
+    private val obrolan: () -> Unit = {},
 ) : View(context) {
     private enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, PAGAR, DUA, TOMBOL, SAMPING, MINIMAP }
 
@@ -450,7 +451,8 @@ class TampilanWilayah(
             removeCallbacks(tahan)
             sentuhan = Sentuhan.TIDAK
             if (e.actionMasked == MotionEvent.ACTION_UP) {
-                if (tombolLagi.contains(e.x, e.y)) mainLagi()
+                if (hud.tombolObrolan.contains(e.x, e.y)) obrolan()
+                else if (tombolLagi.contains(e.x, e.y)) mainLagi()
                 else if (tombolKePeta.contains(e.x, e.y)) keluar()
                 else if (tombolTonton.contains(e.x, e.y)) {
                     menonton = true
@@ -470,7 +472,7 @@ class TampilanWilayah(
             MotionEvent.ACTION_DOWN -> {
                 petunjuk.disentuh()
                 awalX = e.x; awalY = e.y; kiniX = e.x; kiniY = e.y
-                val t = if (hud.tombolMenu.contains(e.x, e.y) || hud.tombolKecepatan.any { it.contains(e.x, e.y) }) namaTombol.size
+                val t = if (hud.tombolMenu.contains(e.x, e.y) || hud.tombolObrolan.contains(e.x, e.y) || hud.tombolKecepatan.any { it.contains(e.x, e.y) }) namaTombol.size
                 else tombol.indexOfFirst { it.contains(e.x, e.y) }
                 aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) }
                 sampingDitekan = if (t >= 0 || aksiDitekan != null) -1 else tombolSamping.indexOfFirst { it.contains(e.x, e.y) }
@@ -559,6 +561,8 @@ class TampilanWilayah(
                     if (a.kotak.contains(x, y)) a.jalankan()
                 } else if (hud.tombolMenu.contains(x, y) && hud.tombolMenu.contains(awalX, awalY)) {
                     menu()
+                } else if (hud.tombolObrolan.contains(x, y) && hud.tombolObrolan.contains(awalX, awalY)) {
+                    obrolan()
                 } else if (hud.tombolKecepatan.any { it.contains(x, y) && it.contains(awalX, awalY) }) {
                     val k = hud.tombolKecepatan.indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }
                     kecepatan = k
@@ -1228,13 +1232,27 @@ class TampilanWilayah(
         }
         if (SystemClock.uptimeMillis() < dewasaSampai) {
             gambarKabar(c, "Anak telah dewasa!", Color.argb(225, 40, 120, 60), atasKabar)
+            atasKabar += 32 * dp
         }
+        ucapanBaru(c, atasKabar)
         if (!hanyaLihat) {
             gambarSamping(c)
             gambarTombol(c)
             gambarKartu(c)
         }
         petaBesar.gambar(c, kamera, minimap, atasAman)
+    }
+
+    /** Ucapan pemain lain tampil sebentar di kiri atas; selengkapnya di tombol obrolan. */
+    private fun ucapanBaru(c: Canvas, atas: Float) {
+        val baru = bersama?.ucapanBaru(LAMA_UCAPAN)?.ifEmpty { null } ?: return
+        val batas = if (minimap.kotak.right > 0f && !tamat) minimap.kotak.left - 12 * dp else width - 12 * dp
+        hud.gambarUcapan(c, atas, minOf(batas, 340 * dp), baru.map { u ->
+            val warna = if (u.kerajaan.isEmpty()) Gaya.REDUP else RupaKerajaan.dari(u.kerajaan).warna
+            "${if (u.dari == bersama.ruang?.saya) "Kamu" else u.nama}: ${u.isi}" to warna
+        })
+        // Sesudah permainan berhenti layarnya tidak digambar terus, jadi hilangnya dijadwalkan.
+        if (tamat) postInvalidateDelayed(500L)
     }
 
     /** Kosongkan semua pilihan dan tombol perintah. */
@@ -1315,6 +1333,9 @@ class TampilanWilayah(
         tombolKePeta.set(x + 6 * dp, y + 22 * dp, x + setengah - 16 * dp, y + 72 * dp)
         val tombolnya = arrayListOf(tombolLagi to "Main lagi", tombolKePeta to "Ke peta")
         if (bersama != null) {
+            // Obrolan tetap bisa dibuka sesudah permainan selesai.
+            hud.gambarTombolObrolan(c, bersama.belumDibaca)
+            ucapanBaru(c, hud.bawahKecepatan + 6 * dp)
             // Permainan berikutnya dimulai dari room.
             tombolLagi.setEmpty()
             tombolnya.clear()
@@ -2115,7 +2136,7 @@ class TampilanWilayah(
             ),
         )
         if (bersama == null) hud.gambarKecepatan(c, kecepatan, lamaMain(permainan.waktu))
-        else hud.gambarStatus(c, statusBersama(bersama), lamaMain(permainan.waktu))
+        else hud.gambarStatus(c, statusBersama(bersama), lamaMain(permainan.waktu), bersama.belumDibaca)
         // Pesan memudar sesudah beberapa detik, kecuali selagi menaruh bangunan.
         val umur = SystemClock.uptimeMillis() - pesanSejak
         val pekat = if (rencana != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)
@@ -2198,6 +2219,8 @@ class TampilanWilayah(
     private companion object {
         /** Lama kabar di kiri atas tampak, dalam milidetik. */
         const val LAMA_KABAR = 6000L
+        /** Lama ucapan pemain lain tampak di atas permainan. */
+        const val LAMA_UCAPAN = 8000L
         /** Bagian badan yang terendam saat berenang, dalam satuan setengah lebar petak. */
         const val TENGGELAM = 0.3f
         /** Letak kentongan di antara tombol samping. */

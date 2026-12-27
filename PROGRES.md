@@ -6,11 +6,11 @@ Terakhir diperbarui: 2026-12-27
 **Cabang:** `claude/project-thread-x0rmj8`. Kawasan bangun dan stats unit dikerjakan di cabang lain, begitu juga kapal dan unit baru; cabang ini hanya menyentuh `server/`, `inti/.../jaringan/`, layar room, layar sebelum bermain (bagian yang dipakai bersama dipisah ke berkas sendiri), dan tombol chat di permainan.
 
 Rancangan: tiap kerajaan di room punya satu dari tiga keadaan yang diatur pemilik room: boleh dipilih pemain, dimainkan bot (dengan tingkatnya), atau tidak ikut. Slot pemain dihitung terpisah, dan yang masuk memilih kerajaannya sendiri. Chat lewat server, terpisah dari giliran permainan, jadi tidak memengaruhi hitungannya. **Modul server berubah dan harus dipasang ulang di Altare**; modul baru tetap melayani build 234.
-- [ ] Server: slot pemain, kerajaan yang boleh dipilih, mengeluarkan orang dari room, chat, beserta ujinya
-- [ ] `inti/`: pesan dan aturan room yang baru, beserta ujinya
-- [ ] Layar nama, daftar room, dan buat room yang baru
-- [ ] Layar room yang mirip layar "Main sendiri"
-- [ ] Chat di room dan di dalam permainan
+- [x] Server: slot pemain, kerajaan yang boleh dipilih, mengeluarkan orang dari room, chat, beserta ujinya
+- [x] `inti/`: pesan dan aturan room yang baru, beserta ujinya
+- [x] Layar nama, daftar room, dan buat room yang baru
+- [x] Layar room yang mirip layar "Main sendiri"
+- [x] Chat di room dan di dalam permainan
 - [ ] Panduan, README, situs, catatan rilis
 - [ ] Dicoba di emulator, portrait dan landscape
 - [ ] Modul server baru dipasang pemilik di Altare

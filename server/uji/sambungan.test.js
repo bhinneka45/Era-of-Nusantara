@@ -18,7 +18,8 @@ async function nyalakan(t) {
   return { n, port: server.address().port };
 }
 
-async function sambung(port, nama, k, versi = 5) {
+/** [protokol] 1 = game build 234, yang belum mengenal slot pemain dan obrolan. */
+async function sambung(port, nama, k, versi = 5, protokol = 1) {
   const ws = new WebSocket(`ws://127.0.0.1:${port}${ALAMAT}`);
   ws.binaryType = 'arraybuffer';
   const antre = [], tunggu = [];
@@ -43,7 +44,7 @@ async function sambung(port, nama, k, versi = 5) {
       }
     },
   };
-  o.kirim({ t: 'halo', protokol: 1, nama, kunci: k, versi });
+  o.kirim({ t: 'halo', protokol, nama, kunci: k, versi });
   o.halo = await o.tunggu('halo');
   return o;
 }
@@ -55,7 +56,7 @@ test('dari daftar room sampai bermain, menonton, terputus, dan kembali', async (
   a.kirim({ t: 'buat', nama: 'Room Ayu', kursi: KURSI });
   const { kode } = await a.tunggu('ruang');
   const d = await b.tunggu('daftar', (p) => p.ruang.length === 1);
-  assert.deepEqual({ ...d.ruang[0] }, { kode, nama: 'Room Ayu', status: 'menunggu', versi: 5, tuan: 'Ayu', kursi: 3, pemain: 1, terbuka: 1, bot: 1, penonton: 0, menit: 0 });
+  assert.deepEqual({ ...d.ruang[0] }, { kode, nama: 'Room Ayu', status: 'menunggu', versi: 5, tuan: 'Ayu', kursi: 3, pemain: 1, slot: 2, terbuka: 1, bot: 1, penonton: 0, menit: 0 });
 
   b.kirim({ t: 'masuk', kode, peran: 'pemain' });
   const r = await b.tunggu('ruang');
@@ -90,6 +91,52 @@ test('dari daftar room sampai bermain, menonton, terputus, dan kembali', async (
   for (const x of [a, b2, c]) x.kirim({ t: 'keluar' });
   await c.tunggu('daftar', (p) => p.ruang.length === 0);
   assert.equal(n.kesehatan().rooms, 0);
+});
+
+test('memilih kerajaan sendiri, mengobrol, dan dikeluarkan', async (t) => {
+  const { port } = await nyalakan(t);
+  const [a, b, c] = [await sambung(port, 'Ayu', kunci('a'), 5, 2), await sambung(port, 'Bima', kunci('b'), 5, 2), await sambung(port, 'Citra', kunci('c'), 5, 2)];
+  a.kirim({ t: 'buat', nama: 'Uji', kursi: KURSI, slot: 3, kerajaan: 'sriwijaya' });
+  const r = await a.tunggu('ruang', (p) => p.kursi[0].orang === p.saya);
+  assert.equal(r.slot, 3);
+  a.kirim({ t: 'obrolan', isi: 'halo\n  semua ' });
+  const u = await a.tunggu('obrolan');
+  assert.deepEqual([u.nama, u.kerajaan, u.isi, u.dari], ['Ayu', 'sriwijaya', 'halo semua', r.saya]);
+
+  b.kirim({ t: 'masuk', kode: r.kode, peran: 'pemain' });
+  assert.deepEqual((await b.tunggu('riwayat')).isi.map((x) => x.isi), ['halo semua', 'Bima masuk sebagai pemain']);
+  const rb = await b.tunggu('ruang');
+  assert.ok(rb.kursi.every((k) => k.orang !== rb.saya));
+  b.kirim({ t: 'siap', siap: true });
+  assert.match((await b.tunggu('galat')).pesan, /Pilih kerajaan dulu/);
+  b.kirim({ t: 'kerajaan', kerajaan: 'melayu' });
+  b.kirim({ t: 'siap', siap: true });
+  await a.tunggu('ruang', (p) => p.orang[1]?.siap);
+
+  c.kirim({ t: 'masuk', kode: r.kode, peran: 'pemain' });
+  const { saya } = await c.tunggu('ruang');
+  a.kirim({ t: 'keluarkan', id: saya });
+  await c.tunggu('keluar');
+  assert.match((await c.tunggu('galat')).pesan, /dikeluarkan/);
+  c.kirim({ t: 'masuk', kode: r.kode, peran: 'penonton' });
+  assert.match((await c.tunggu('galat')).pesan, /mengeluarkanmu/);
+
+  a.kirim({ t: 'mulai' });
+  assert.equal((await b.tunggu('mulai')).saya, 1);
+  b.kirim({ t: 'obrolan', isi: 'ayo' });
+  assert.equal((await a.tunggu('obrolan', (p) => p.nama === 'Bima')).isi, 'ayo');
+  b.ws.close();
+  const b2 = await sambung(port, 'Bima', kunci('b'), 5, 2);
+  assert.equal((await b2.tunggu('riwayat')).isi.at(-1).isi, 'ayo');
+});
+
+test('protokol yang tidak dikenal ditolak dengan ajakan memperbarui', async (t) => {
+  const { port } = await nyalakan(t);
+  const ws = new WebSocket(`ws://127.0.0.1:${port}${ALAMAT}`);
+  await new Promise((ok) => { ws.onopen = ok; });
+  const jawab = new Promise((ok) => { ws.onmessage = (e) => ok(JSON.parse(e.data)); });
+  ws.send(JSON.stringify({ t: 'halo', protokol: 99, nama: 'Ayu', kunci: kunci('a') }));
+  assert.equal((await jawab).kode, 'versi');
 });
 
 test('versi game yang berbeda tidak bisa masuk room', async (t) => {

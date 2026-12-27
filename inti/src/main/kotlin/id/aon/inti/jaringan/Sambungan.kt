@@ -55,15 +55,22 @@ class Sambungan(
 
     // ---- Room ----
 
-    fun buat(nama: String, kursi: List<Kursi>) = kirim("buat", "nama" to nama, "kursi" to susunan(kursi))
+    /** Room baru dengan [slot] pemain; [kerajaan] = yang langsung dipilih pembuatnya. */
+    fun buat(nama: String, kursi: List<Kursi>, slot: Int, kerajaan: String?) =
+        kirim("buat", "nama" to nama, "kursi" to susunan(kursi), "slot" to slot, "kerajaan" to kerajaan)
     fun masuk(kode: String, penonton: Boolean) = kirim("masuk", "kode" to kode, "peran" to peran(penonton))
     fun keluar() = kirim("keluar")
     fun gantiPeran(penonton: Boolean) = kirim("peran", "peran" to peran(penonton))
     fun pilihKerajaan(kode: String) = kirim("kerajaan", "kerajaan" to kode)
-    /** Hanya pembuat room: kerajaan mana saja yang ikut, dan mana yang dimainkan bot. */
-    fun atur(kursi: List<Kursi>) = kirim("atur", "kursi" to susunan(kursi))
+    /** Hanya pemilik room: mana yang boleh dipilih pemain, mana yang dimainkan bot, dan mana yang tidak ikut. */
+    fun ubah(kerajaan: List<Ubahan>) {
+        if (kerajaan.isNotEmpty()) kirim("ubah", "kerajaan" to kerajaan.map { mapOf("kerajaan" to it.kerajaan, "izin" to it.izin.kode, "tingkat" to it.tingkat) })
+    }
+    fun aturSlot(slot: Int) = kirim("ubah", "slot" to slot)
+    fun keluarkan(orang: Int) = kirim("keluarkan", "id" to orang)
     fun siap(siap: Boolean) = kirim("siap", "siap" to siap)
     fun mulaiMain() = kirim("mulai")
+    fun ucapkan(isi: String) = kirim("obrolan", "isi" to isi)
 
     private fun peran(penonton: Boolean) = if (penonton) "penonton" else "pemain"
     private fun susunan(kursi: List<Kursi>) = kursi.map { mapOf("kerajaan" to it.kerajaan, "bot" to it.bot, "tingkat" to it.tingkat) }
@@ -149,7 +156,7 @@ class Sambungan(
     }
 
     companion object {
-        const val PROTOKOL = 1
+        const val PROTOKOL = 2
         private val JEDA = longArrayOf(500, 1000, 2000, 4000, 8000)
         /** Awal pesan giliran; bila sesudahnya diam selama DIAM_BERMAIN (milidetik), sambungannya dianggap putus. */
         private const val GILIRAN = "{\"t\":\"g\""

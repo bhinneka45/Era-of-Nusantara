@@ -17,7 +17,8 @@ import kotlin.math.hypot
 class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
     /** Satu kerajaan di peta. */
     class Titik(val x: Float, val y: Float, val nama: String, val warna: Int, val peran: Peran)
-    enum class Peran { SAYA, IKUT, TIDAK_IKUT, RUNTUH }
+    /** TERBUKA = di room, boleh dipilih pemain tetapi belum ada yang mengambilnya. */
+    enum class Peran { SAYA, IKUT, TERBUKA, TIDAK_IKUT, RUNTUH }
 
     /** Tempat petanya di layar, selalu berbanding sama dengan aslinya. */
     val kotak = RectF()
@@ -57,7 +58,7 @@ class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
             val y = keLayarY(t.y)
             val besar = when (t.peran) {
                 Peran.SAYA -> 7f
-                Peran.IKUT -> 5.5f
+                Peran.IKUT, Peran.TERBUKA -> 5.5f
                 else -> 4f
             } * dp
             if (i == dipilih) {
@@ -68,6 +69,10 @@ class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
             c.drawCircle(x, y, besar + 1.5f * dp, cat)
             cat.color = if (t.peran == Peran.TIDAK_IKUT || t.peran == Peran.RUNTUH) Color.rgb(150, 146, 136) else t.warna
             c.drawCircle(x, y, besar, cat)
+            if (t.peran == Peran.TERBUKA) {
+                cat.color = Color.rgb(250, 244, 226)
+                c.drawCircle(x, y, besar * 0.5f, cat)
+            }
             if (t.peran == Peran.RUNTUH) {
                 cat.color = Color.rgb(200, 40, 30)
                 cat.strokeWidth = 2 * dp
@@ -115,7 +120,7 @@ class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
             c.drawRoundRect(label, 5 * dp, 5 * dp, lukis.cat)
             tulisan.color = when {
                 t.peran == Peran.SAYA -> Color.rgb(255, 224, 96)
-                t.peran == Peran.IKUT || dipilih -> Color.WHITE
+                t.peran == Peran.IKUT || t.peran == Peran.TERBUKA || dipilih -> Color.WHITE
                 else -> Color.rgb(190, 182, 164)
             }
             c.drawText(t.nama, label.centerX(), label.bottom - 3.5f * dp, tulisan)

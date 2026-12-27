@@ -29,6 +29,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
 
     /** Tombol menu di ujung kanan bar sumber daya. */
     val tombolMenu = RectF()
+    /** Tombol obrolan, hanya saat bermain bersama. */
+    val tombolObrolan = RectF()
     /** Tombol kecepatan: 0 = jeda (||), 1 = normal (1x), 2 = 2x, 3 = 3x. */
     val tombolKecepatan = List(4) { RectF() }
     private val bar = RectF()
@@ -128,18 +130,56 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         gambarLama(c, lama, atas, tinggi)
     }
 
-    /** Pengganti tombol kecepatan saat bermain bersama: [status] di kiri, lama bermain di kanan. */
-    fun gambarStatus(c: Canvas, status: String, lama: String) {
+    /**
+     * Pengganti tombol kecepatan saat bermain bersama: tombol obrolan dan [status] di kiri, lama bermain
+     * di kanan. [belumDibaca] = banyaknya ucapan yang belum dibaca.
+     */
+    fun gambarStatus(c: Canvas, status: String, lama: String, belumDibaca: Int) {
         val atas = adu.bottom + 4 * dp
         val tinggi = 28 * dp
         for (r in tombolKecepatan) r.setEmpty()
         gambarLama(c, lama, atas, tinggi)
+        tombolObrolan.set(adu.left, atas, adu.left + 44 * dp, atas + tinggi)
         lukis.tulisan.textSize = 12 * dp
-        val lebar = minOf(lukis.tulisan.measureText(status) + 22 * dp, pilLama.left - adu.left - 6 * dp)
-        pil.set(adu.left, atas, adu.left + lebar, atas + tinggi)
+        val kiri = tombolObrolan.right + 4 * dp
+        val lebar = minOf(lukis.tulisan.measureText(status) + 22 * dp, pilLama.left - kiri - 6 * dp)
+        pil.set(kiri, atas, kiri + lebar, atas + tinggi)
         kananKecepatan = pil.right
         Gaya.panel(c, lukis.cat, pil, 7 * dp, dp)
         tulis(c, status, pil.centerX(), pil.centerY() + 4.5f * dp, 12f, Gaya.EMAS, Paint.Align.CENTER, lebar - 14 * dp)
+        gambarTombolObrolan(c, belumDibaca)
+    }
+
+    fun gambarTombolObrolan(c: Canvas, belumDibaca: Int) {
+        val r = tombolObrolan
+        Gaya.panel(c, lukis.cat, r, 7 * dp, dp, if (belumDibaca > 0) Gaya.UTAMA else Gaya.PANEL)
+        IkonObrolan.gambar(c, lukis.cat, if (belumDibaca > 0) r.centerX() - 8 * dp else r.centerX(), r.centerY(), 0.9f * dp, Gaya.EMAS)
+        if (belumDibaca > 0) tulis(c, if (belumDibaca > 9) "9+" else "$belumDibaca", r.right - 11 * dp, r.centerY() + 5 * dp, 13f, Gaya.TEKS, lebar = 18 * dp, tebal = true)
+    }
+
+    /** Ucapan yang baru datang, di kiri mulai dari [atas]; [warna] = kerajaan pengirimnya. */
+    fun gambarUcapan(c: Canvas, atas: Float, lebarMaks: Float, isi: List<Pair<String, Int>>) {
+        var y = atas
+        for ((tulisan, warna) in isi) {
+            lukis.tulisan.textSize = 12 * dp
+            val ruang = lebarMaks - 28 * dp
+            var baris = listOf(tulisan)
+            if (lukis.tulisan.measureText(tulisan) > ruang) {
+                val muat = lukis.tulisan.breakText(tulisan, true, ruang, null)
+                val potong = tulisan.lastIndexOf(' ', muat).takeIf { it > muat / 2 } ?: muat
+                val sisa = tulisan.substring(potong).trim()
+                val muatSisa = lukis.tulisan.breakText(sisa, true, ruang, null)
+                baris = listOf(tulisan.take(potong), if (muatSisa < sisa.length) sisa.take(maxOf(0, muatSisa - 1)) + "…" else sisa)
+            }
+            val lebar = baris.maxOf { lukis.tulisan.measureText(it) } + 28 * dp
+            pil.set(6 * dp, y, 6 * dp + lebar, y + (8 + 16 * baris.size) * dp)
+            lukis.cat.color = Color.argb(205, 20, 14, 10)
+            c.drawRoundRect(pil, 10 * dp, 10 * dp, lukis.cat)
+            lukis.cat.color = warna
+            c.drawCircle(pil.left + 11 * dp, pil.top + 12 * dp, 4 * dp, lukis.cat)
+            for ((i, b) in baris.withIndex()) tulis(c, b, pil.left + 20 * dp, pil.top + (16.5f + 16 * i) * dp, 12f, Gaya.TEKS, Paint.Align.LEFT)
+            y = pil.bottom + 4 * dp
+        }
     }
 
     private fun gambarLama(c: Canvas, lama: String, atas: Float, tinggi: Float) {

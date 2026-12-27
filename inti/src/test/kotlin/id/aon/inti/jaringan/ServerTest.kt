@@ -64,12 +64,16 @@ class ServerTest {
         val a = Hp("Ayu", port)
         val b = Hp("Bima", port)
         tunggu(a, b, apa = "tersambung") { a.riwayat.any { it is Pesan.Daftar } && b.riwayat.any { it is Pesan.Daftar } }
-        a.sambungan.buat("Room Ayu", susunan)
+        a.sambungan.buat("Room Ayu", susunan, slot = 2, kerajaan = "sriwijaya")
         tunggu(a, b, apa = "room tampak di daftar") { (b.riwayat.last { it is Pesan.Daftar } as Pesan.Daftar).ruang.any { it.nama == "Room Ayu" } }
         b.sambungan.masuk(a.ruang!!.kode, penonton = false)
-        tunggu(a, b, apa = "Bima masuk") { b.ruang?.kursiku?.kerajaan == "melayu" }
+        tunggu(a, b, apa = "Bima masuk") { b.ruang?.aku != null }
+        assertEquals(null, b.ruang!!.kursiku)
+        b.sambungan.ucapkan("Halo, aku pakai Melayu")
+        b.sambungan.pilihKerajaan("melayu")
         b.sambungan.siap(true)
         tunggu(a, b, apa = "siap") { a.ruang?.alasanTidakBisaMulai() == null }
+        assertEquals("Halo, aku pakai Melayu", (a.riwayat.last { it is Pesan.Obrolan } as Pesan.Obrolan).ucapan.isi)
         a.sambungan.mulaiMain()
         tunggu(a, b, apa = "mulai") { a.main.n > 3 && b.main.n > 3 }
         assertEquals(listOf(false, false, true), a.main.mulai!!.peserta.map { it.bot })
@@ -99,10 +103,18 @@ class ServerTest {
         val a = Hp("Ayu", port)
         val b = Hp("Bima", port)
         tunggu(a, b, apa = "tersambung") { a.riwayat.any { it is Pesan.Daftar } && b.riwayat.any { it is Pesan.Daftar } }
-        a.sambungan.buat("", susunan)
+        a.sambungan.buat("", susunan, slot = 3, kerajaan = "kutai")
         tunggu(a, apa = "room") { a.ruang != null }
         assertEquals("Room Ayu", a.ruang!!.nama)
+        // Kutai dimainkan bot, jadi pilihan itu diabaikan sampai pemiliknya membukanya.
+        tunggu(a, apa = "belum memilih") { a.ruang?.alasanTidakBisaMulai() == "Pilih kerajaanmu dulu" }
+        a.sambungan.ubah(listOf(Ubahan("kutai", Izin.TERBUKA), Ubahan("bali", Izin.BOT, 3), Ubahan("sriwijaya", Izin.TUTUP)))
+        a.sambungan.pilihKerajaan("kutai")
+        a.sambungan.aturSlot(2)
+        tunggu(a, apa = "susunan baru") { a.ruang?.kursiku?.kerajaan == "kutai" && a.ruang?.slot == 2 }
+        assertEquals(listOf("melayu", "kutai", "bali"), a.ruang!!.kursi.map { it.kerajaan })
         b.sambungan.masuk(a.ruang!!.kode.lowercase(), penonton = false)
+        b.sambungan.pilihKerajaan("melayu")
         b.sambungan.siap(true)
         tunggu(a, b, apa = "siap") { a.ruang?.orang?.size == 2 && a.ruang?.alasanTidakBisaMulai() == null }
         a.sambungan.mulaiMain()
