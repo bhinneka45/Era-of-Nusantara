@@ -53,7 +53,7 @@ Satu peta berisi semua pulau besar dan sedang. Ukuran pulau **simbolis**: Jawa, 
 ## Tahap 20: kapal (dipilih pemilik 2026-12-27, dibuat di cabang `claude/project-thread-5zhizx`)
 Dermaga, perahu nelayan, jung pengangkut, lancaran, jung perang bercetbang, jalur laut, pendaratan, dan komputer yang berlayar. Semua kerajaan bisa saling mendatangi. Angkanya ada di README, bagian "Kapal".
 
-Belum dibuat, untuk dipilih nanti: ★ **cukai selat** (dermaga di selat sempit memungut emas dari kapal yang lewat), dan kapal khas seperti kora-kora Ternate dan padewakang Gowa (masuk tahap 21).
+Belum dibuat, untuk dipilih nanti: ★ **cukai selat** (dermaga di selat sempit memungut emas dari kapal yang lewat), dan padewakang Gowa (kora-kora Ternate sudah dibuat di tahap 21).
 
 ## Tahap 21: satuan khas (dipilih pemilik 2026-12-27)
 Satu satuan khas tiap kerajaan, dilatih sejak zaman Kedatuan. Golongan menentukan untung-ruginya melawan satuan lain. Nama yang bertanda † dan **semua kemampuannya** adalah rekaan untuk permainan; yang lain dicari dasarnya lebih dulu.
@@ -147,4 +147,5 @@ Dikerjakan sesudah lag zoom out dipastikan beres di HP, karena kabut dan hujan m
 ## Sumber
 - AoE II: [Wikipedia](https://en.wikipedia.org/wiki/Age_of_Empires_2), [Harbor](https://ageofempires.fandom.com/wiki/Harbor_(Age_of_Empires_II)). RA2: [Wikipedia](https://en.wikipedia.org/wiki/Red_Alert_2), [bangunan yang bisa direbut](https://cncnz.com/games/yuris-revenge/new-tech-buildings/).
 - Sejarah: [Kedukan Bukit](https://en.wikipedia.org/wiki/Kedukan_Bukit_inscription), [Telaga Batu](https://en.wikipedia.org/wiki/Telaga_Batu_inscription) (memuat *senāpati*, *puhāvam* atau nakhoda, pembuat senjata, dan pedagang), [Sriwijaya](https://en.wikipedia.org/wiki/Srivijaya) (kapur barus, gaharu, gading, timah, emas; cukai kapal; tambang emas Melayu; serbuan Chola 1025), [Pamalayu](https://en.wikipedia.org/wiki/Pamalayu).
+- Satuan khas: [peledang Lamalera](https://en.wikipedia.org/wiki/Paledang) (layar anyaman pandan, tempuling bambu bertali), [kora-kora](https://en.wikipedia.org/wiki/Kora_kora) (cadik berpendayung, panggung prajurit), [pasola](https://en.wikipedia.org/wiki/Pasola) (lembing berkuda, Sumba Barat), [sejarah militer Indonesia](https://en.wikipedia.org/wiki/Military_history_of_Indonesia), Dulang Mangap di [jurnal IPS Mahadewa](https://ojs.mahadewa.ac.id/index.php/socialstudies/article/view/452). Rupa dan warnanya rekaan yang diilhami pakaian dan senjata daerahnya.
 - Rekaan, bukan catatan sejarah: Hulubalang sebagai pangkat, gajah perang Sriwijaya, Pengawal Batanghari, amuk gajah, dan pembagian hasil tiap kampung.

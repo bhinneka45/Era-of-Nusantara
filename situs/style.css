@@ -639,6 +639,33 @@ code {
   color: var(--text);
 }
 
+.kingdom-unit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.kingdom-unit img {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  object-fit: contain;
+}
+
+.kingdom-card .kingdom-unit p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.kingdom-unit strong {
+  display: block;
+  color: var(--gold);
+}
+
 /* Ages & AI Difficulty */
 .ages-grid {
   display: grid;

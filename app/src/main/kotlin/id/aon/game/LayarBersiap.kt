@@ -18,7 +18,9 @@ import android.view.WindowInsets
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import id.aon.inti.Contoh
 import id.aon.inti.DaftarKerajaan
+import id.aon.inti.JenisUnit
 import id.aon.inti.Nusantara
 
 /**
@@ -124,11 +126,28 @@ abstract class LayarBersiap(protected val layar: Activity) : LinearLayout(layar)
         for (k in p.kelebihan.teks) judul.addView(alat.teks("★ $k", 13f).apply { setPadding(0, px(3), 0, 0) })
         atas.addView(judul, LayoutParams(0, WRAP_CONTENT, 1f))
         kotak.addView(atas)
+        JenisUnit.khas(kode)?.let { kotak.addView(satuanKhas(kode, it)) }
         kotak.addView(alat.teks("${p.sejarah} Bangunan pusatnya: ${p.pusat}.", 12.5f).apply {
             setPadding(0, px(8), 0, 0)
             setLineSpacing(0f, 1.1f)
         })
         return kotak
+    }
+
+    /** Gambar, nama, dan kemampuan satuan khas kerajaan [kode]. */
+    private fun satuanKhas(kode: String, j: JenisUnit) = LinearLayout(layar).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        background = alat.latar(BARIS_KHAS, 10)
+        setPadding(px(8), px(6), px(10), px(6))
+        addView(ImageView(layar).apply {
+            setImageBitmap(KHAS.getOrPut(kode) { Cuplikan(layar.assets, kode).ambil(Contoh.Orang(j)) })
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }, LayoutParams(px(60), px(60)).apply { marginEnd = px(10) })
+        val tulisan = wadah()
+        tulisan.addView(alat.teks("Satuan khas: ${j.nama}", 13.5f, Gaya.EMAS).apply { typeface = Typeface.DEFAULT_BOLD })
+        tulisan.addView(alat.teks("${j.khas!!.asal} Kemampuannya: ${j.khas!!.teks}.", 12.5f).apply { setLineSpacing(0f, 1.08f) })
+        addView(tulisan, LayoutParams(0, WRAP_CONTENT, 1f))
+        layoutParams = LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(8) }
     }
 
     protected fun gambarPusat(kode: String) = ImageView(layar).apply {
@@ -197,5 +216,7 @@ abstract class LayarBersiap(protected val layar: Activity) : LinearLayout(layar)
         val KOTAK = Color.rgb(50, 37, 26)
         /** Gambar bangunan pusat yang sudah pernah dilihat, dipakai semua layar. */
         val PUSAT = HashMap<String, Bitmap?>()
+        val KHAS = HashMap<String, Bitmap?>()
+        val BARIS_KHAS = Color.rgb(68, 50, 34)
     }
 }

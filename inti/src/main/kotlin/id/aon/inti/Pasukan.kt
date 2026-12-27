@@ -99,7 +99,7 @@ enum class JenisUnit(
     ),
     PENDOBRAK(
         "pendobrak ulin", 130, 35, 11, 3, jeda = 2.5f, laju = 0.7f, tempat = 2, golongan = GAJAH,
-        khas = Khas("dipa", "merobohkan bangunan sejak zaman Kedatuan dan tahan panah, tetapi lemah melawan orang", "Regu pembawa balok ulin, kayu besi dari Kalimantan.", keOrang = 0.4f, tahanPanah = 0.5f, gempur = 2.2f),
+        khas = Khas("dipa", "cepat merobohkan bangunan dan tahan panah, tetapi lemah melawan orang", "Regu pembawa balok ulin, kayu besi dari Kalimantan.", keOrang = 0.4f, tahanPanah = 0.5f, gempur = 2.2f),
     ),
     PRAJURIT_MANDAU(
         "prajurit mandau", 64, 21, 10, 3, jeda = 1.05f, laju = 1.01f, golongan = PRAJURIT,

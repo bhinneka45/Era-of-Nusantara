@@ -125,6 +125,33 @@ class LukisKapal(
         }
     }
 
+    /** Tempuling bambu melesat dari haluan peledang; talinya terulur sampai ke perahunya. */
+    fun tempuling(c: Canvas, p: Panah) {
+        val sk = kamera.skala
+        fun x(f: Float) = kamera.keLayarX(p.x0 + (p.x1 - p.x0) * f, p.y0 + (p.y1 - p.y0) * f)
+        fun y(f: Float) = kamera.keLayarY(p.x0 + (p.x1 - p.x0) * f, p.y0 + (p.y1 - p.y0) * f) - sk * (0.75f - 0.45f * f + 0.9f * f * (1 - f))
+        val f = p.fase
+        cat.style = Paint.Style.STROKE
+        cat.color = Color.rgb(206, 180, 122)
+        cat.strokeWidth = maxOf(sk * 0.022f, 1f)
+        // Tali yang belum tegang melengkung ke bawah.
+        for (k in 0 until 8) {
+            val a = f * k / 8
+            val b = f * (k + 1) / 8
+            fun kendur(t: Float) = sk * 0.35f * (t / f.coerceAtLeast(0.01f)).let { it * (1 - it) }
+            c.drawLine(x(a), y(a) + kendur(a), x(b), y(b) + kendur(b), cat)
+        }
+        val dx = x(f) - x(f - 0.05f)
+        val dy = y(f) - y(f - 0.05f)
+        val n = sk * 0.62f / hypot(dx, dy).coerceAtLeast(0.01f)
+        cat.strokeWidth = maxOf(sk * 0.05f, 2f)
+        cat.color = Color.rgb(160, 124, 66)
+        c.drawLine(x(f) - dx * n, y(f) - dy * n, x(f), y(f), cat)
+        cat.color = Color.rgb(224, 228, 236)
+        c.drawLine(x(f) - dx * n * 0.2f, y(f) - dy * n * 0.2f, x(f), y(f), cat)
+        cat.style = Paint.Style.FILL
+    }
+
     /** Kapal karam: miring, tenggelam pelan sampai di bawah permukaan, menyisakan gelembung dan riak. */
     fun karam(c: Canvas, j: Jenazah, zoom: Float) {
         val lama = Permainan.DETIK_JENAZAH - j.sisa
@@ -177,6 +204,7 @@ class LukisKapal(
         fun setengahPanjang(j: JenisUnit) = when (j) {
             JenisUnit.PERAHU -> 0.62f
             JenisUnit.LANCARAN -> 1.15f
+            JenisUnit.PELEDANG -> 1.1f
             JenisUnit.JUNG -> 1.25f
             else -> 1.38f
         }
@@ -185,7 +213,8 @@ class LukisKapal(
         fun lebarTapak(j: JenisUnit) = setengahPanjang(j) * 1.05f
         fun tinggi(j: JenisUnit) = when (j) {
             JenisUnit.PERAHU -> 0.75f
-            JenisUnit.LANCARAN -> 1.75f
+            JenisUnit.LANCARAN, JenisUnit.PELEDANG -> 1.75f
+            JenisUnit.KORA_KORA -> 1.85f
             JenisUnit.JUNG -> 2.2f
             else -> 2.4f
         }

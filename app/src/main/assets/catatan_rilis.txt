@@ -1,6 +1,8 @@
 YANG BARU
 
 27 Desember 2026
+- Baru: tiap kerajaan punya satu satuan khas yang tidak dimiliki kerajaan lain, dilatih sejak Zaman Kedatuan di barak atau dermaga (tombol bertanda bintang). Contohnya Bhayangkara Majapahit yang melindungi kawan di dekatnya, penunggang jara Bima yang menerjang di atas kuda, penyumpit Tanjungpura yang damaknya beracun, dan kora-kora Ternate, kapal perang yang juga mengangkut orang.
+- Satuan khas dan kemampuannya tampak saat memilih kerajaan, dan semuanya dijelaskan di "Cara bermain", bab Satuan khas. Lawan komputer juga melatih dan memakainya.
 - Baru: menu Main bersama yang lebih rapi. Room kini mirip layar Main sendiri: peta, keterangan tiap kerajaan, serta daftar pemain dan penonton yang hadir.
 - Baru: pemilik room mengatur banyaknya slot pemain, kerajaan yang boleh dipilih, bot, dan tingkatnya. Pemain lain memilih sendiri kerajaannya.
 - Baru: obrolan di room dan di dalam permainan, dengan kalimat siap pakai yang cukup diketuk sekali.

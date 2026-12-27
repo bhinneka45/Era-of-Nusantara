@@ -33,6 +33,7 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 - **Pasukan yang Saling Mengalahkan** — Prajurit bertombak unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit, dan gajah perang menerjang kerumunan serta bangunan. Tiap satuan punya kecepatan jalan dan irama serangan sendiri. Bengkel menempa bilah, perisai, dan perkakas.
 - **Pangkat & Pemulihan** — Satuan yang mengalahkan 3 lawan bersenjata menjadi *Hulubalang* dan 7 lawan menjadi *Senapati*: lebih kuat dan bertanda emas. Pasukan yang terluka pulih perlahan di dekat candi atau istana.
 - **Pertahanan Kota** — Menara jaga yang memanah dan bisa diisi orang, pagar kayu dan benteng bata yang ditarik dengan jari, serta gerbang yang terbuka sendiri untuk kawan. Pukul *kentongan*, dan semua warga berlindung; ketuk lagi, semua kembali bekerja. Balai tabib menyembuhkan yang terluka.
+- **Satuan Khas** — Tiap kerajaan punya satu satuan yang tidak dimiliki kerajaan lain, seperti Bhayangkara Majapahit, penunggang jara Bima, penyumpit Tanjungpura, dan kora-kora Ternate, masing-masing dengan satu kemampuan sendiri.
 - **Kapal & Perang Laut** — Dermaga di tepi pantai membuat perahu nelayan, jung pengangkut pasukan, lancaran yang cepat, dan jung perang bercetbang. Seberangkan pasukan ke pulau mana pun; komputer juga berlayar, mendarat, mengawal kapalnya, dan menjemput pasukannya.
 - **Kendali Pasukan** — Tiga regu, titik kumpul, tombol warga menganggur, dan serang sambil jalan.
 - **Kawasan Kota yang Meluas** — Tanah kota terbentang 20 petak dari candi, dan setiap bangunan yang sudah jadi (selain pagar dan menara) menambah 10 petak di sekelilingnya. Pagar dan menara boleh 2 petak di luar batasnya. Tanah kerajaan lain tidak bisa dibangun selama kerajaannya masih berdiri. Batasnya tampak di peta saat memilih letak, dan aturan yang sama berlaku bagi lawan.
@@ -54,7 +55,7 @@ Pilihan kerajaan menentukan letak kota, tetangga, dan cara bermain. Kelebihannya
 | **Sriwijaya** | Sumatera | abad ke-7 sampai ke-13 | Candi | Orang sungai: berenang 80% lebih cepat; Menebang kayu 15% lebih cepat |
 | **Pajajaran** | Jawa | abad ke-15 sampai ke-16 | Keraton | Orang gunung: tidak melambat di dalam hutan; Pemanah menyerang 12% lebih kuat |
 | **Mataram Kuno** | Jawa | abad ke-8 sampai ke-11 | Candi | Pembangun candi: mendirikan bangunan 30% lebih cepat; Panen sawah 10% lebih cepat |
-| **Majapahit** | Jawa | 1293 sampai sekitar 1527 | Candi | Bhayangkara: prajurit bernyawa 12% lebih banyak; Barak melatih 15% lebih cepat |
+| **Majapahit** | Jawa | 1293 sampai sekitar 1527 | Candi | Prajurit bernyawa 12% lebih banyak; Barak melatih 15% lebih cepat |
 | **Bali** | Bali | abad ke-10 sampai ke-19 | Puri | Subak: panen sawah 30% lebih cepat |
 | **Selaparang** | Lombok | sekitar abad ke-14 sampai ke-17 | Balairung | Lumbung padi: menampung 5 penduduk lebih banyak sejak awal |
 | **Bima** | Sumbawa | sekitar abad ke-14 sampai ke-20 | Istana Asi | Kaki kuda: semua pasukan berjalan 12% lebih cepat |
@@ -125,9 +126,37 @@ Semua dibuat di dermaga dan hanya berlayar di laut, tidak di danau dan sungai.
 
 Laju dibandingkan dengan warga (1×, jeda serang 1,4 detik); pegawai istana 1,1× dan 1 detik.
 
-- **Serangan satu sasaran** (semua selain gajah) selalu melukai satu orang saja, walau lawannya bertumpuk. Pemanah tidak membidik lawan yang sudah pasti tumbang oleh panah yang masih melayang, dan ayunan pedang atau tombak diteruskan ke lawan di sebelahnya.
+- **Serangan satu sasaran** (semua selain gajah, pendobrak, dan penggada) selalu melukai satu orang saja, walau lawannya bertumpuk. Pemanah tidak membidik lawan yang sudah pasti tumbang oleh panah yang masih melayang, dan ayunan pedang atau tombak diteruskan ke lawan di sebelahnya.
 - **Hantaman gajah** melukai sasarannya penuh dan semua lawan lain dalam 1,5 petak: 60% bagi yang bertumpuk di titik hantaman, berkurang sampai 20% di tepinya.
-- **Terhadap bangunan** daya serang dikalikan 1,5 untuk gajah, 0,5 untuk prajurit, 0,4 untuk pendekar dan warga, 0,15 untuk pemanah, 1 untuk jung perang, dan 0,1 untuk lancaran. Di Kemaharajaan tanpa tempaan, seekor gajah merobohkan rumah dalam 12 hantaman dan barak dalam 22 hantaman; lima gajah merobohkan candi dalam sekitar 40 detik.
+- **Terhadap bangunan** daya serang dikalikan 1,5 untuk gajah, 0,5 untuk prajurit, 0,4 untuk pendekar dan warga, 0,15 untuk pemanah, 1 untuk jung perang, dan 0,1 untuk lancaran. Satuan khas mengikuti golongannya, kecuali pendobrak ulin (2,2) dan penyumpit (0,1). Di Kemaharajaan tanpa tempaan, seekor gajah merobohkan rumah dalam 12 hantaman dan barak dalam 22 hantaman; lima gajah merobohkan candi dalam sekitar 40 detik.
+
+### Satuan khas
+
+Sejak Kedatuan tiap kerajaan bisa melatih satu satuan yang tidak dimiliki kerajaan lain, di barak atau di dermaga (peledang dan kora-kora). Golongannya menentukan untung-ruginya: yang bergolongan pendekar unggul atas prajurit dan kalah oleh pemanah, seperti pendekar biasa. Dasar sejarah dan mana yang rekaan ada di [`RANCANGAN.md`](RANCANGAN.md), tahap 21.
+
+| Kerajaan | Satuan | Golongan | Biaya | Nyawa / Daya di Wanua | Laju | Kemampuan |
+| --- | --- | --- | --- | --- | --- | --- |
+| Samudera Pasai | **Pengawal bandar** | Prajurit | 65 makanan, 25 emas | 66 / 10 | 0,97× | Tiap lawan bersenjata yang dikalahkannya memberi 12 emas |
+| Melayu | **Pengawal Batanghari** | Prajurit | 70 makanan, 25 emas | 76 / 9 | 0,92× | Di dekat bangunan sendiri menahan 35% kerusakan |
+| Sriwijaya | **Puhawang** | Pemanah | 65 kayu, 30 emas | 56 / 11, jangkauan 3,6 petak | 0,93× | Berenang secepat berjalan, dan lembingnya menembus lambung kapal |
+| Pajajaran | **Prajurit kujang** | Pendekar | 65 makanan, 30 emas | 54 / 7 | 1,36× | Tebasannya dua kali lebih kuat pada lawan yang belum terluka |
+| Mataram Kuno | **Penggada** | Prajurit | 75 makanan, 35 emas | 72 / 11 | 0,94× | Ayunan gadanya ikut mengenai lawan di sebelah sasarannya |
+| Majapahit | **Bhayangkara** | Prajurit | 70 makanan, 30 emas | 72 / 10 | 0,99× | Kawan di dekatnya menerima kerusakan 15% lebih sedikit |
+| Bali | **Dulang Mangap** | Pendekar | 70 makanan, 30 emas | 55 / 7 | 1,27× | Makin terluka, serangannya makin kuat, sampai 50% |
+| Selaparang | **Pepadu** | Pendekar | 70 makanan, 30 emas | 58 / 6 | 1,22× | Menangkis setiap pukulan ketiga dari lawan di depannya |
+| Bima | **Penunggang jara** | Pendekar | 85 makanan, 40 emas | 74 / 10 | 1,7× | Sesudah berlari 4 petak, terjangan pertamanya dua kali lebih kuat |
+| Umalulu | **Penunggang lembing** | Pemanah | 30 makanan, 45 kayu, 35 emas | 52 / 10, jangkauan 3,5 petak | 1,45× | Melempar lembing dari atas kuda, paling lincah di antara penyerang jarak jauh |
+| Larantuka | **Peledang** | Lancaran (kapal) | 105 kayu, 40 emas | 142 / 18, jangkauan 3,8 petak | 1,55× | Tempulingnya bertali: yang kena melambat separuh |
+| Wehali | **Meo** | Pendekar | 70 makanan, 30 emas | 56 / 7 | 1,29× | Lawan di dekatnya menyerang 15% lebih lemah |
+| Tanjungpura | **Penyumpit** | Pemanah | 65 kayu, 30 emas | 42 / 6, jangkauan 5,5 petak | 0,94× | Damaknya beracun: yang kena terus terluka selama 5 detik |
+| Negara Dipa | **Pendobrak ulin** | Gajah | 60 makanan, 120 kayu, 40 emas | 130 / 11 | 0,7× | Cepat merobohkan bangunan dan tahan panah, tetapi lemah melawan orang |
+| Kutai | **Prajurit mandau** | Prajurit | 75 makanan, 25 emas | 64 / 10 | 1,01× | Mengalahkan lawan bersenjata memulihkan seperempat nyawanya |
+| Gowa | **Tubarani** | Pendekar | 65 makanan, 35 emas | 64 / 7 | 1,2× | Baju rantainya menahan 45% luka dari panah dan menara |
+| Luwu | **Panre bessi** | Prajurit | 65 makanan, 30 emas | 64 / 10 | 0,96× | Kawan di dekatnya menyerang 12% lebih kuat |
+| Ternate | **Kora-kora** | Lancaran (kapal) | 120 kayu, 45 emas | 160 / 12, jangkauan 5,5 petak | 1,4× | Kapal perang cepat yang juga mengangkut 6 orang |
+| Jailolo | **Kapita** | Pendekar | 65 makanan, 30 emas | 56 / 7 | 1,31× | Selama terus bertarung serangannya makin cepat, sampai 50% |
+| Sahulau | **Pemburu Alifuru** | Pendekar | 65 makanan, 30 emas | 53 / 7 | 1,33× | Di dalam hutan menahan 40% kerusakan dan pulih sendiri |
+| Onin | **Pemburu kasuari** | Pemanah | 70 kayu, 30 emas | 42 / 9, jangkauan 5 petak | 0,945× | Panahnya 60% lebih kuat pada lawan yang nyawanya tinggal separuh |
 
 ---
 
@@ -204,7 +233,7 @@ Penjelasan lengkapnya ada di dalam gim, tombol **Cara bermain**.
 
 ```text
 Era-of-Nusantara/
-├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 293 uji unit
+├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 321 uji unit
 ├── app/                     # Aplikasi Android (tampilan isometrik, sentuhan, suara, pembaruan)
 │   └── src/main/assets/     # Sprite WebP (2×), suara OGG, logo, dan catatan_rilis.txt
 ├── situs/                   # Website statis resmi (diterbitkan otomatis ke GitHub Pages)
@@ -212,6 +241,7 @@ Era-of-Nusantara/
 │   ├── buat_gambar.py       # Generator seluruh sprite (memerlukan numpy & Pillow)
 │   ├── gambar_kerajaan.py   # Bangunan khas tiap kerajaan (dipanggil juga oleh buat_gambar.py)
 │   ├── gambar_kapal.py      # Kapal, dermaga, dan ikan
+│   ├── gambar_khas.py       # Satuan khas tiap kerajaan
 │   ├── buat_suara.py        # Perakit seluruh efek & musik CC0 (memerlukan numpy & ffmpeg)
 │   ├── buat_logo.py         # Generator logo Jung Sriwijaya & ikon adaptif Android
 │   └── uji_lokal.sh         # Uji logika inti/ tanpa Android SDK
@@ -254,6 +284,6 @@ Repositori ini adalah pengembangan mandiri (fork) dari [`bhinneka45/Era-of-Nusan
 
 ## Kredit & Lisensi Aset
 
-- **Sprite & Logo:** Dibuat prosedural di repositori ini (`tools/buat_gambar.py`, `tools/gambar_kerajaan.py`, `tools/gambar_kapal.py`, `tools/buat_logo.py`). Tekstur dasar rumput memakai `Grass 5.png` (LuminousDragonGames, CC0).
+- **Sprite & Logo:** Dibuat prosedural di repositori ini (`tools/buat_gambar.py`, `tools/gambar_kerajaan.py`, `tools/gambar_kapal.py`, `tools/gambar_khas.py`, `tools/buat_logo.py`). Tekstur dasar rumput memakai `Grass 5.png` (LuminousDragonGames, CC0).
 - **Audio & Musik:** Dirakit melalui `tools/buat_suara.py` dari sumber berlisensi **CC0 1.0** (Versilian Studios VCSL, Kenney & kontributor di CC0-Public-Domain-Sounds, dan DJ WoodZ Animal-Sounds); bunyi panah, kentongan, dan laut dibuat sendiri. Rincian lengkap tersedia di [`ASET.md`](ASET.md).
 - **Kunci APK:** build `main` memakai kunci rilis rahasia dari GitHub Secrets; `app/uji.keystore` (sandi `android`) hanya untuk build pengujian.
