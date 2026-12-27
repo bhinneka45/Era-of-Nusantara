@@ -2,6 +2,19 @@
 
 Terakhir diperbarui: 2026-12-27
 
+## Sedang dikerjakan: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-5zhizx`. Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
+
+Aturan yang dipegang bersama cabang multiplayer: `Susunan` berisi daftar `Peserta` (kerajaan, manusia atau komputer, tingkat); nomor pihak = urutan di daftar itu; hitungan `inti` harus sama persis di setiap HP. Kerajaan kalah saat bangunan pusatnya roboh; yang terakhir berdiri menang.
+- [ ] 19a `inti/`: banyak kerajaan sekaligus, perintah atas nama pihak mana pun, hitungan yang sama di semua HP, simpanan utuh, sidik jari keadaan (`cap`)
+- [ ] 19b `inti/`: peta seluruh Nusantara dan daftar kerajaan menurut sejarah, dengan kelebihannya
+- [ ] 19c Komputer melawan banyak kerajaan; kecepatan hitung diukur
+- [ ] 19d Bangunan pusat, rumah, istana, dan pakaian khas tiap kerajaan; gambar diubah ke WebP supaya APK tidak membengkak
+- [ ] 19e `app/`: layar sebelum bermain (mode, peserta, kerajaan sendiri, tingkat bot), peta kecil, tampilan banyak kerajaan
+- [ ] 19f README, situs, catatan rilis, APK dirakit di PR
+
+Belum ada kapal: kerajaan di pulau lain baru bisa didatangi di tahap 20.
+
 ## Sedang dikerjakan: multiplayer online (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`; `Permainan.kt` dan kawan-kawannya tidak disentuh dari sini sampai cabang itu masuk `main`.
 
