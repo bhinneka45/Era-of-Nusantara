@@ -4,26 +4,29 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-/** Bangunan yang bisa berdiri di permainan. [setengah] 1 = menutup 3 x 3 petak. */
+/**
+ * Bangunan yang bisa berdiri di permainan. [setengah] 1 = menutup 3 x 3 petak. [nyawa] = saat Wanua;
+ * tiap zaman bertambah menurut [Zaman.kokoh].
+ */
 enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lamaBangun: Float, val nyawa: Int) {
-    CANDI("Candi", 0, 0, 0f, 1500),
-    RUMAH("Rumah", 30, 0, 20f, 150),
-    LUMBUNG("Lumbung", 60, 0, 25f, 150),
-    BARAK("Barak", 100, 50, 40f, 250),
-    KEBUN("Kebun", 40, 0, 15f, 100),
-    SAWAH("Sawah", 70, 0, 25f, 100),
-    PETERNAKAN("Kandang Kerbau", 100, 20, 30f, 150),
+    CANDI("Candi", 0, 0, 0f, 3500),
+    RUMAH("Rumah", 30, 0, 20f, 400),
+    LUMBUNG("Lumbung", 60, 0, 25f, 400),
+    BARAK("Barak", 100, 50, 40f, 750),
+    KEBUN("Kebun", 40, 0, 15f, 180),
+    SAWAH("Sawah", 70, 0, 25f, 220),
+    PETERNAKAN("Kandang Kerbau", 100, 20, 30f, 350),
     // Ditambahkan di akhir: simpanan lama memakai nomor urut.
-    KANDANG_AYAM("Kandang Ayam", 50, 0, 20f, 100),
-    KANDANG_DOMBA("Kandang Domba", 80, 10, 25f, 120),
-    ISTANA("Istana", 200, 100, 60f, 800),
-    BENGKEL("Bengkel", 120, 40, 35f, 250),
-    MENARA("Menara jaga", 80, 20, 25f, 250),
+    KANDANG_AYAM("Kandang Ayam", 50, 0, 20f, 250),
+    KANDANG_DOMBA("Kandang Domba", 80, 10, 25f, 300),
+    ISTANA("Istana", 200, 100, 60f, 1800),
+    BENGKEL("Bengkel", 120, 40, 35f, 650),
+    MENARA("Menara jaga", 80, 20, 25f, 300),
     PAGAR("Pagar kayu", 4, 0, 2.5f, 200),
     GERBANG_KAYU("Gerbang kayu", 20, 0, 6f, 260),
     BENTENG("Benteng bata", 0, 5, 5f, 500),
     GERBANG_BATA("Gerbang bata", 10, 15, 9f, 600),
-    BALAI_TABIB("Balai tabib", 100, 30, 35f, 200),
+    BALAI_TABIB("Balai tabib", 100, 30, 35f, 550),
     DERMAGA("Dermaga", 120, 0, 30f, 550);
 
     /** Ruas pagar atau benteng, termasuk gerbangnya: ditarik dari titik ke titik. */
@@ -34,11 +37,13 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     val pertahanan get() = dinding || this == MENARA
     /** Berdiri di air di tepi pantai, bukan di darat. */
     val pesisir get() = this == DERMAGA
+    /** Boleh berdiri [Permainan.LEBIH_PAGAR] petak di luar tanah kota. */
+    val longgar get() = pertahanan || pesisir
     internal val versiGerbang get() = if (bahanKayu) GERBANG_KAYU else GERBANG_BATA
     /** Banyak orang yang bisa berlindung di dalamnya. */
     val tampung get() = when (this) { CANDI -> 99; ISTANA -> 10; RUMAH -> 5; MENARA -> 4; else -> 0 }
     /** Bagian serangan yang masih terasa; gajah tidak terhalang ketebalan dinding. */
-    internal val tahan get() = when (this) { PAGAR, GERBANG_KAYU -> 0.7f; BENTENG, GERBANG_BATA -> 0.35f; MENARA -> 0.8f; else -> 1f }
+    internal val tahan get() = when (this) { PAGAR, GERBANG_KAYU -> 0.7f; BENTENG, GERBANG_BATA -> 0.35f; else -> 1f }
 
     val setengah get() = if (pertahanan) 0 else 1
     /** Zaman sejak bangunan ini boleh didirikan. */
@@ -68,7 +73,7 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                 CANDI -> listOf(
                     "Melatih warga (${Latihan.WARGA.makanan} makanan) dan meneliti zaman",
                     "Tempat mengantar hasil; menampung ${Permainan.KAPASITAS_AWAL} penduduk",
-                    "Pusat kota: bangunan lain paling jauh ${Permainan.JARI_KAWASAN.toInt()} petak dari sini",
+                    "Tanah kota: ${Permainan.JARI_KAWASAN.toInt()} petak dari sini, dan ${Permainan.JARI_LUAS.toInt()} petak di sekitar tiap bangunan lain",
                 )
                 RUMAH -> listOf("Menambah ${Permainan.PER_RUMAH} penduduk")
                 ISTANA -> listOf(
@@ -184,6 +189,8 @@ enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Fl
     val pegawai get() = 2 * (ordinal + 1)
     val tukang get() = ordinal + 1
     val pajak get() = 4 + 2 * ordinal
+    /** Pengali nyawa bangunan, mengimbangi pasukan yang ikut menguat. */
+    val kokoh get() = 1f + 0.25f * ordinal
 }
 
 /** Hal yang baru terjadi dan perlu terdengar. */
@@ -566,7 +573,7 @@ class Permainan(
         s.gedung.add(b)
     }
 
-    internal fun nyawaPenuh(b: Bangunan) = (b.jenis.nyawa * pihak[b.pihak].kelebihan.nyawa(b.jenis)).roundToInt()
+    internal fun nyawaPenuh(b: Bangunan) = pihak[b.pihak].let { (b.jenis.nyawa * it.zaman.kokoh * it.kelebihan.nyawa(b.jenis)).roundToInt() }
 
     /** Semua orang di sekitar (x, y); jaraknya masih harus diperiksa. */
     internal inline fun sekitar(x: Float, y: Float, jari: Float, aksi: (Warga) -> Unit) {
@@ -621,6 +628,9 @@ class Permainan(
 
     /** Kota [a] dan [b] sepulau, jadi bisa saling didatangi lewat darat. */
     internal fun sedaratan(a: Pihak, b: Pihak) = pulauKota(a) == pulauKota(b)
+
+    /** Petak (x, y) bisa didatangi dari pusat kota [s] lewat darat. */
+    internal fun sekota(s: Pihak, x: Int, y: Int) = peta.pulau(y * peta.lebar + x) == pulauKota(s)
 
     private fun pulauKota(s: Pihak) = peta.pulau(s.kerajaan.y.toInt() * peta.lebar + s.kerajaan.x.toInt())
 
@@ -706,12 +716,20 @@ class Permainan(
         }
     }
 
-    /** Unit lama maupun baru mengikuti zaman kerajaannya; nyawanya bertambah sebesar kenaikan. */
+    /** Unit dan bangunan mengikuti zaman kerajaannya; nyawanya bertambah sebesar kenaikan. */
     private fun samakanTingkat() {
-        for (s in pihak) for (w in s.unit) if (w.tingkat != s.zaman.ordinal) {
-            val lama = w.nyawaPenuh
-            w.tingkat = s.zaman.ordinal
-            w.nyawa += w.nyawaPenuh - lama
+        for (s in pihak) {
+            for (w in s.unit) if (w.tingkat != s.zaman.ordinal) {
+                val lama = w.nyawaPenuh
+                w.tingkat = s.zaman.ordinal
+                w.nyawa += w.nyawaPenuh - lama
+            }
+            for (b in s.gedung) {
+                val penuh = nyawaPenuh(b)
+                if (b.runtuh || b.nyawaPenuh == penuh) continue
+                b.nyawa = maxOf(1, b.nyawa + penuh - b.nyawaPenuh)
+                b.nyawaPenuh = penuh
+            }
         }
     }
 
@@ -810,7 +828,7 @@ class Permainan(
     fun kekuatan(nomor: Int): Int {
         val s = pihak[nomor]
         return s.unit.sumOf { ((it.nyawa.coerceAtLeast(0) + it.daya / it.jedaSerang * 5) / 5).toInt() } +
-            s.gedung.filter { it.selesai && !it.runtuh && !it.jenis.dinding }.sumOf { it.nyawaPenuh / 50 } +
+            s.gedung.filter { it.selesai && !it.runtuh && !it.jenis.dinding }.sumOf { it.nyawaPenuh / 100 } +
             s.zaman.ordinal * 50
     }
 
@@ -843,33 +861,37 @@ class Permainan(
 
     private fun Bangunan.menempati(tx: Int, ty: Int) = abs(tx - x) <= setengahX && abs(ty - y) <= setengahY
 
-    /**
-     * Apakah [jenis] di (x, y) masih di kawasan kota pihak [nomor]: seluruh tapaknya paling jauh
-     * [JARI_KAWASAN] petak dari candi. Pagar, menara, dan dermaga boleh [LEBIH_PAGAR] petak di luarnya, supaya
-     * bisa mengelilingi bangunan yang paling tepi.
-     */
-    fun diKawasan(jenis: JenisBangunan, x: Int, y: Int, nomor: Int = sudut): Boolean {
-        val pusat = pihak[nomor].gedung.firstOrNull() ?: return false
-        val r = jenis.setengah
-        return hypot(abs(x - pusat.x) + r + 0f, abs(y - pusat.y) + r + 0f) <= jariKawasan(jenis)
-    }
+    internal val tanah = TanahKota(pihak)
 
-    /** Jarak terjauh dari candi, dalam petak, untuk mendirikan [jenis]. */
-    fun jariKawasan(jenis: JenisBangunan) = JARI_KAWASAN + if (jenis.pertahanan || jenis.pesisir) LEBIH_PAGAR else 0f
+    /**
+     * Apakah [jenis] di (x, y) masih di kawasan kota pihak [nomor]: paling jauh [JARI_KAWASAN] petak
+     * dari candi atau [JARI_LUAS] petak dari bangunannya yang lain, dan bukan tanah kerajaan lain.
+     * Pagar, menara, dan dermaga boleh [LEBIH_PAGAR] petak di luarnya, supaya bisa mengelilingi bangunan yang
+     * paling tepi.
+     */
+    fun diKawasan(jenis: JenisBangunan, x: Int, y: Int, nomor: Int = sudut) = tanah.muat(pihak[nomor], jenis, x, y)
+
+    /** Bentuk kawasan untuk mendirikan [jenis]; berubah hanya bila [capKawasan] berubah. */
+    fun kawasan(jenis: JenisBangunan) = tanah.bentuk(saya, jenis)
+    val capKawasan get() = tanah.cap()
 
     /** null bila [jenis] boleh berdiri di (x, y); selain itu alasannya, tanpa menghitung biaya. */
-    fun alasanLetak(jenis: JenisBangunan, x: Int, y: Int): String? = when {
-        !diKawasan(jenis, x, y) -> TERLALU_JAUH
-        !bisaBangun(jenis, x, y) -> if (jenis.pesisir) "Dermaga harus di air, menempel ke pantai" else "Tidak bisa dibangun di sini"
-        else -> null
-    }
+    fun alasanLetak(jenis: JenisBangunan, x: Int, y: Int): String? =
+        tanah.alasan(saya, jenis, x, y) ?: when {
+            bisaBangun(jenis, x, y) -> null
+            jenis.pesisir -> "Dermaga harus di air, menempel ke pantai"
+            else -> "Tidak bisa dibangun di sini"
+        }
 
-    /** Letak sah untuk [jenis] yang terdekat dengan (x, y); null bila kawasannya sudah penuh. */
+    /**
+     * Letak sah untuk [jenis] yang terdekat dengan (x, y), atau dengan candi bila di sekitar (x, y)
+     * tidak ada; null bila kotanya sudah penuh.
+     */
     fun letakTerdekat(jenis: JenisBangunan, x: Int, y: Int): Pair<Int, Int>? {
-        val r = jariKawasan(jenis).toInt()
-        return (-r..r).flatMap { dy -> (-r..r).map { dx -> candi.x + dx to candi.y + dy } }
-            .sortedBy { (tx, ty) -> hypot(tx - x + 0f, ty - y + 0f) }
-            .firstOrNull { (tx, ty) -> bisaBangun(jenis, tx, ty) }
+        val r = (JARI_KAWASAN + LEBIH_PAGAR).toInt()
+        val geser = (-r..r).flatMap { dy -> (-r..r).map { dx -> dx to dy } }.sortedBy { (dx, dy) -> dx * dx + dy * dy }
+        fun sekitar(px: Int, py: Int) = geser.firstOrNull { (dx, dy) -> bisaBangun(jenis, px + dx, py + dy) }?.let { (dx, dy) -> px + dx to py + dy }
+        return sekitar(x, y) ?: sekitar(candi.x, candi.y)
     }
 
     /**
@@ -1627,7 +1649,7 @@ class Permainan(
     /** Letak dermaga yang sah, terdekat dengan pusat kota pihak [nomor]; null bila tidak ada. */
     fun letakDermaga(nomor: Int = sudut): Pair<Int, Int>? {
         val c = pihak[nomor].candi
-        val r = jariKawasan(JenisBangunan.DERMAGA).toInt()
+        val r = (JARI_KAWASAN + LEBIH_PAGAR).toInt()
         var hasil: Pair<Int, Int>? = null
         var jauh = Float.MAX_VALUE
         for (dy in -r..r) for (dx in -r..r) {
@@ -1911,8 +1933,11 @@ class Permainan(
         } else if (!b.runtuh && b.jenis.panen > 0f) mulaiGarap(w, b) // pembangun ladang langsung menggarapnya
     }
 
+    /** Selagi kotanya diserang perbaikan lebih lambat, supaya gempuran beberapa prajurit tidak tertutup olehnya. */
+    private fun lajuPerbaikan(b: Bangunan) = if (pihak[b.pihak].terancam > 0f) PULIH_PER_DETIK else PULIH_TENANG
+
     private fun perbaiki(w: Warga, b: Bangunan, kerja: Float) {
-        b.sisaPerbaikan += kerja * PULIH_PER_DETIK
+        b.sisaPerbaikan += kerja * lajuPerbaikan(b)
         val pulih = b.sisaPerbaikan.toInt()
         b.sisaPerbaikan -= pulih
         b.nyawa = minOf(b.nyawaPenuh, b.nyawa + pulih)
@@ -2055,6 +2080,7 @@ class Permainan(
         for (s in pihak) {
             if (s.istana == null) {
                 s.unit.removeAll { it.pegawai }
+                s.terancam = maxOf(0f, s.terancam - detik)
                 s.jedaPegawai = DETIK_PEGAWAI
                 s.jedaTukang = DETIK_TUKANG
                 continue
@@ -2109,8 +2135,8 @@ class Permainan(
 
     /** Ada lawan di dekat bangunan atau tukang pihak [s]. */
     private fun adaLawanDekat(s: Pihak): Boolean {
-        // Bangunan dan tukang selalu di kawasan kota, jadi cukup melihat sekitar pusatnya.
-        lawanSekitar(s.nomor, s.candi.x + 0.5f, s.candi.y + 0.5f, JARI_KAWASAN + LEBIH_PAGAR + JARI_JAGA_PEGAWAI + 2f) { o, _ ->
+        // Tukang selalu di sekitar bangunan, jadi cukup melihat sejauh bangunan yang paling tepi.
+        lawanSekitar(s.nomor, s.candi.x + 0.5f, s.candi.y + 0.5f, tanah.jangkauan(s) + JARI_JAGA_PEGAWAI + 2f) { o, _ ->
             if (s.gedung.any { !it.runtuh && hypot(it.x + 0.5f - o.x, it.y + 0.5f - o.y) <= JARI_JAGA_PEGAWAI } ||
                 s.unit.any { it.tukang && !it.tidur && hypot(it.x - o.x, it.y - o.y) <= JARI_JAGA_PEGAWAI }) return true
         }
@@ -2243,7 +2269,7 @@ class Permainan(
         val tadi = w.lamaKerja
         w.lamaKerja += detik
         ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
-        b.sisaPerbaikan += detik * PULIH_PER_DETIK
+        b.sisaPerbaikan += detik * lajuPerbaikan(b)
         val pulih = b.sisaPerbaikan.toInt()
         b.sisaPerbaikan -= pulih
         b.nyawa = minOf(b.nyawaPenuh, b.nyawa + pulih)
@@ -3341,12 +3367,13 @@ class Permainan(
         /** Panah berapi dari menara lebih berbahaya bagi kapal kayu. */
         private const val MENARA_KE_KAPAL = 1.4f
         /**
-         * Bangunan paling jauh sekian petak dari candi. Cukup untuk seluruh bangunan yang diperlukan
-         * dengan jarak di antaranya, tetapi tidak sampai ke kota lawan (kota terdekat berjarak lebih dari 40 petak).
+         * Tanah inti: sejauh ini dari candi selalu boleh dibangun, dan tidak pernah oleh kerajaan lain
+         * (kota terdekat berjarak lebih dari 40 petak).
          */
         const val JARI_KAWASAN = 20f
+        /** Tiap bangunan yang sudah jadi menambah tanah kota sejauh ini di sekelilingnya. */
+        const val JARI_LUAS = 10f
         const val LEBIH_PAGAR = 2f
-        internal const val TERLALU_JAUH = "Terlalu jauh dari pusat kota"
         /** Panah yang kehilangan sasarannya mengenai lawan lain sedekat ini dari titik jatuhnya. */
         const val JARI_PANAH = 0.6f
         /** Pasukan pulih sedekat ini dari candi atau istana, sekian detik sesudah pertarungan. */
@@ -3373,8 +3400,9 @@ class Permainan(
         /** Petak per detik kapal berlaju 1: di laut selalu lebih cepat daripada berjalan. */
         const val LAJU_LAUT = 1.9f
         private const val LAJU_RENANG = 0.45f
-        /** Nyawa bangunan yang dipulihkan satu warga per detik (naik bersama zaman). */
-        const val PULIH_PER_DETIK = 4f
+        /** Nyawa bangunan yang dipulihkan satu warga per detik (naik bersama zaman), selagi kotanya diserang dan saat aman. */
+        const val PULIH_PER_DETIK = 3f
+        const val PULIH_TENANG = 8f
         const val TUKANG_PERBAIKAN = 3
         const val DETIK_JENAZAH = 8f
         const val DETIK_SIANG = 150f

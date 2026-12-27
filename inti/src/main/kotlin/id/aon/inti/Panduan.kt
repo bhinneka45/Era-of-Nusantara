@@ -1,5 +1,6 @@
 package id.aon.inti
 
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** Satu pokok di dalam bab: judul, beberapa kalimat pendek, dan gambar kecil bila ada. */
@@ -35,7 +36,7 @@ object Panduan {
                 "Kamu MENANG bila candi lawan roboh",
                 "Bila lawannya lebih dari satu, kerajaan terakhir yang candinya masih berdiri menjadi pemenang.",
                 "Cukup candinya. Bangunan, warga, dan pasukan lawan yang lain tidak perlu dihabiskan.",
-                "Candi punya ${ribuan(JenisBangunan.CANDI.nyawa)} nyawa, jadi bawalah pasukan yang cukup banyak.",
+                "Candi punya ${ribuan(JenisBangunan.CANDI.nyawa)} nyawa, dan bertambah tiap naik zaman, jadi bawalah pasukan yang cukup banyak.",
                 contoh = Contoh.Gedung(JenisBangunan.CANDI),
             ),
             Butir(
@@ -226,7 +227,10 @@ object Panduan {
                 Butir(
                     "Aturan membangun",
                     "Hanya warga yang bisa membangun.",
-                    "Letaknya paling jauh ${Permainan.JARI_KAWASAN.toInt()} petak dari candi; pagar dan menara ${(Permainan.JARI_KAWASAN + Permainan.LEBIH_PAGAR).toInt()} petak. Batasnya tampak bergaris emas saat kamu memilih letak.",
+                    "Tanah kotamu terbentang ${Permainan.JARI_KAWASAN.toInt()} petak dari candi. Batasnya bergaris emas saat kamu memilih letak; pagar, menara, dan dermaga boleh ${Permainan.LEBIH_PAGAR.toInt()} petak di luarnya.",
+                    "Tiap bangunan yang sudah jadi, selain pagar dan menara, menambah ${Permainan.JARI_LUAS.toInt()} petak di sekelilingnya. Jadi kota bisa diluaskan sampai ke tambang yang jauh.",
+                    "Tanah kerajaan lain tidak bisa dibangun selama kerajaannya masih berdiri.",
+                    "Tiap naik zaman, semua bangunan bertambah kokoh ${persen(Zaman.KEDATUAN.kokoh - 1f)}.",
                 ),
             ) + JenisBangunan.values().sortedBy(::kelompok).map { j ->
                 Butir(j.nama + sejak(j.zaman), j.keterangan, Contoh.Gedung(j))
@@ -404,7 +408,8 @@ object Panduan {
             ),
             Butir(
                 "Merobohkan bangunan",
-                "Ketuk bangunannya. Gajah perang merusak bangunan ${JenisUnit.GAJAH.gempur.roundToInt()} kali lebih kuat, sedangkan pemanah hampir tidak berpengaruh.",
+                "Ketuk bangunannya. Untuk daya serang yang sama, gajah perang merusak bangunan ${(JenisUnit.GAJAH.gempur / JenisUnit.PRAJURIT.gempur).roundToInt()} kali lebih kuat daripada prajurit, sedangkan pemanah hampir tidak berpengaruh.",
+                "Bangunan tidak roboh dalam sekejap: seekor gajah perlu sekitar $hantamanRumah hantaman untuk sebuah rumah, jadi bawalah beberapa dan lindungi mereka.",
                 contoh = Contoh.Orang(JenisUnit.GAJAH),
             ),
             Butir(
@@ -525,6 +530,14 @@ object Panduan {
     private fun biaya(daftar: List<Pair<Sumber, Int>>) = daftar.joinToString(", ") { (s, n) -> "$n ${s.name.lowercase()}" }
 
     private fun besar(teks: String) = teks.replaceFirstChar(Char::uppercase)
+
+    /** Banyak hantaman seekor gajah sampai sebuah rumah roboh, di zaman tertinggi dan tanpa tempaan. */
+    private val hantamanRumah: Int
+        get() {
+            val zaman = Zaman.KEMAHARAJAAN
+            val luka = (JenisUnit.GAJAH.daya + JenisUnit.GAJAH.dayaZaman * zaman.ordinal) * JenisUnit.GAJAH.gempur
+            return ceil(JenisBangunan.RUMAH.nyawa * zaman.kokoh / luka).toInt()
+        }
 
     private fun persen(n: Float) = "${(n * 100).roundToInt()}%"
 

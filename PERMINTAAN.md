@@ -140,3 +140,5 @@ Catat di sini **setiap** permintaan, keputusan, atau rencana dari pemilik (terba
 | 2026-12-27 | Chat di room sebelum bermain dan di dalam permainan | Dikerjakan di cabang `claude/project-thread-x0rmj8` |
 | 2026-12-27 | Claude dipersilakan berimprovisasi dan berkreasi | Berlaku terus |
 | 2026-12-27 | Lanjut ke kapal angkut dan kapal perang; ide lain untuk macam-macam unit dan unit khas dipersilakan | Kapal di tahap 20 (cabang `claude/project-thread-5zhizx`), lalu unit khas di tahap 21 |
+| 2026-12-27 | Kawasan bangun bertambah di sekitar bangunan yang sudah berdiri, tidak lagi hanya bergantung pada jarak tetap dari bangunan utama | Selesai di PR #8, menunggu digabung dan dicoba |
+| 2026-12-27 | Stats semua unit disesuaikan, terutama gajah perang: dua kali serang saja kebanyakan bangunan sudah hancur | Selesai di PR #8, menunggu digabung dan dicoba |

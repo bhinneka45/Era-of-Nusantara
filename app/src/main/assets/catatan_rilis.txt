@@ -4,12 +4,17 @@ YANG BARU
 - Baru: kapal. Dirikan Dermaga di air tepi pantai, latih Jung, lalu seberangkan pasukan ke pulau lain: pilih orang, ketuk jung, lalu ketuk daratan tujuannya. Sekarang semua kerajaan bisa saling mendatangi, termasuk lawan komputer.
 - Baru: perang laut. Lancaran cepat dan memburu kapal lain; jung perang lamban, tetapi cetbangnya merobohkan bangunan dekat pantai. Kapal yang karam menenggelamkan penumpangnya, kecuali di dekat pantai.
 - Baru: perahu nelayan menangkap ikan untuk makanan. Kapal yang rusak pulih di dekat dermaga.
+- Kawasan bangun sekarang meluas bersama kotamu. Selain 20 petak di sekitar candi, tiap bangunan yang sudah jadi membuka 10 petak di sekelilingnya, jadi kamu bisa membangun sampai ke tambang yang jauh. Pagar dan menara tidak meluaskan kota.
+- Tanah kerajaan lain tidak bisa dibangun selama kerajaannya masih berdiri. Bila bangunanmu roboh, tanah yang dibukanya ikut tertutup.
+- Bangunan tidak lagi roboh dalam dua hantaman gajah. Nyawa bangunan dan daya semua pasukan terhadap bangunan diatur ulang: seekor gajah kini perlu sekitar 12 hantaman untuk sebuah rumah dan 22 untuk barak, dan tetap yang tercepat merobohkannya.
+- Bangunan bertambah kokoh 25% tiap naik zaman, seperti pasukan yang bertambah kuat.
+- Memperbaiki bangunan lebih cepat saat kota aman, dan lebih lambat selagi diserang.
 - Baru: peta seluruh Nusantara, dari Aceh sampai Papua, sekitar tujuh kali lebih luas dari peta Sumatera yang lama.
 - Baru: 21 kerajaan menurut sejarahnya, antara lain Majapahit, Mataram Kuno, Pajajaran, Kutai, Gowa, Ternate, dan Onin. Masing-masing berada di pulaunya sendiri, dengan kelebihan, bangunan, dan warna pakaian yang berbeda.
 - Baru: layar sebelum bermain. Pilih kerajaanmu di peta, kerajaan mana saja yang menjadi lawan (sepulau, semua, atau pilih sendiri), dan tingkat tiap lawan. Pilihannya diingat.
 - Baru: tombol "Peta" di dalam permainan membuka peta besar dan daftar kerajaan. Ketuk satu kerajaan untuk melihat kotanya.
 - Lawan bisa lebih dari satu dan mereka juga saling menyerang. Yang terakhir berdiri menang. Bila kalah, kamu bisa terus menonton.
-- Permainan yang tersimpan dari versi sebelumnya tidak bisa dilanjutkan.
+- Permainan yang tersimpan dari versi sebelumnya tidak bisa dilanjutkan, karena petanya berbeda.
 - Baru: main bersama lewat internet. Buat room atau masuk ke room yang tersedia, ikut bermain atau menonton saja, dan tambahkan bot sesuka hati. Tekan "Main bersama" di layar Permainan baru.
 - Baru: tombol "Cara bermain" di layar awal dan di menu jeda. Isinya kapan menang dan kapan kalah, langkah awal, arti tombol, semua bangunan dan pasukan, cara bertahan dan menyerang, serta jawaban bila bingung.
 - Baru: petunjuk langkah demi langkah di permainan baru. Tempat yang perlu diketuk dilingkari kuning. Tutup dengan tanda silang; nyalakan lagi di "Cara bermain".

@@ -501,4 +501,53 @@ class PasukanTest {
         assertTrue(JenisUnit.PEMANAH in jenis && JenisUnit.PENDEKAR in jenis, "hanya $jenis")
         assertTrue(p.bangunanMusuh.any { it.jenis == JenisBangunan.BENGKEL }, "lawan tidak membuat bengkel")
     }
+
+    /** Banyak hantaman seorang [jenis] di zaman tertinggi sampai [gedung] roboh. */
+    private fun hantaman(jenis: JenisUnit, gedung: JenisBangunan, bilah: Int = 0): Int {
+        val p = kaya()
+        p.pihak[MUSUH].zaman = Zaman.KEMAHARAJAAN
+        p.pihak[PEMAIN].ilmu[Ilmu.BILAH.ordinal] = bilah
+        val b = Bangunan(gedung, 5, 5, MUSUH).also { p.dirikan(it) }
+        val w = Warga(3f, 3f, jenis).also { p.tambah(it) }
+        p.perbarui(0.05f)
+        assertEquals((gedung.nyawa * Zaman.KEMAHARAJAAN.kokoh).toInt(), b.nyawaPenuh)
+        var n = 0
+        while (!b.runtuh) { p.gempur(b, w); n++ }
+        return n
+    }
+
+    @Test fun bangunanTidakRobohSekejap() {
+        for (b in JenisBangunan.values()) {
+            val gajah = hantaman(JenisUnit.GAJAH, b)
+            val perlu = when { b == JenisBangunan.CANDI -> 80; b.dinding || b.panen > 0f -> 5; b == JenisBangunan.MENARA -> 8; else -> 11 }
+            assertTrue(gajah >= perlu, "$b roboh dalam $gajah hantaman gajah")
+            // Dengan tempaan terbaik pun tidak dua-tiga hantaman.
+            assertTrue(hantaman(JenisUnit.GAJAH, b, Ilmu.TINGKAT_MAKS) >= 4, "$b")
+            // Gajah tetap yang paling cepat merobohkan, menurut waktunya; pemanah yang paling lambat.
+            val detik = JenisUnit.values().filter { it.daya > 0 }.associateWith { hantaman(it, b) * it.jeda }
+            val lamaGajah = detik[JenisUnit.GAJAH]!!
+            for ((j, lama) in detik) if (j != JenisUnit.GAJAH) assertTrue(lama > lamaGajah * if (j.laut) 1f else 2f, "$j lebih cepat daripada gajah pada $b")
+            // Cetbang jung perang jauh lebih merusak daripada panah lancaran.
+            assertTrue(detik[JenisUnit.JUNG_PERANG]!! * 4 < detik[JenisUnit.LANCARAN]!!, "$b")
+            assertTrue(detik.filterKeys { it != JenisUnit.WARGA && it != JenisUnit.PEMANAH }.values.all { it < detik[JenisUnit.PEMANAH]!! }, "$b")
+        }
+    }
+
+    @Test fun bangunanMenguatSaatNaikZaman() {
+        val p = kaya(Zaman.WANUA)
+        val c = p.candi
+        val penyerang = Warga(3f, 3f, JenisUnit.GAJAH, MUSUH).also { p.tambah(it) }
+        assertEquals(JenisBangunan.CANDI.nyawa, c.nyawaPenuh)
+        repeat(10) { p.gempur(c, penyerang) }
+        val luka = c.nyawaPenuh - c.nyawa
+        assertTrue(luka > 0)
+        assertTrue(p.naikZaman())
+        maju(p, Zaman.KEDATUAN.lama + 1f)
+        assertEquals(Zaman.KEDATUAN, p.zaman)
+        assertEquals((JenisBangunan.CANDI.nyawa * Zaman.KEDATUAN.kokoh).toInt(), c.nyawaPenuh)
+        // Lukanya tidak sembuh karena naik zaman.
+        assertTrue(c.nyawaPenuh - c.nyawa in 1..luka)
+        // Bangunan baru langsung sekuat zamannya.
+        assertEquals((JenisBangunan.RUMAH.nyawa * Zaman.KEDATUAN.kokoh).toInt(), dirikan(p, JenisBangunan.RUMAH).nyawaPenuh)
+    }
 }

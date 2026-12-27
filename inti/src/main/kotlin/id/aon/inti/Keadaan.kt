@@ -7,6 +7,9 @@ import java.io.EOFException
  * harus ikut di sini; `KeadaanTest` memeriksa bahwa permainan yang dipulihkan berjalan sama persis.
  */
 internal class Keadaan(private val p: Permainan) {
+    /** Versi berkas yang sedang dibaca. */
+    private var versi = VERSI
+
     /** [layar] = ikut menulis pilihan dan regu pemain, yang tidak memengaruhi hitungan. */
     fun tulis(k: Penulis, layar: Boolean) {
         k.bulat(VERSI)
@@ -81,7 +84,10 @@ internal class Keadaan(private val p: Permainan) {
         val b = Bangunan(jenis, k.bulat(), k.bulat(), k.bulat(), k.bulat(), k.bulat(), k.teks().ifEmpty { null })
         b.id = k.bulat()
         b.nyawaPenuh = p.nyawaPenuh(b)
-        b.nyawa = k.bulat(); b.kemajuan = k.pecahan(); b.sisaPerbaikan = k.pecahan()
+        b.nyawa = k.bulat()
+        // Nyawa bangunan versi 8 jauh lebih kecil; dianggap utuh supaya kotanya tidak tampak rusak.
+        if (versi < 9 && b.nyawa > 0) b.nyawa = b.nyawaPenuh
+        b.kemajuan = k.pecahan(); b.sisaPerbaikan = k.pecahan()
         k.daftar().mapTo(b.daftarLatih) { Latihan.values()[it] }
         b.lamaLatih = k.pecahan(); b.kumpul = k.bulat()
         b.isi = k.bulat(); b.sedangDiisi = k.benar(); b.kemajuanIsi = k.pecahan(); b.diurus = k.benar(); b.lamaTembak = k.pecahan()
@@ -156,7 +162,8 @@ internal class Keadaan(private val p: Permainan) {
     /** false bila isinya untuk versi, peta, atau kerajaan lain; permainannya belum diubah. */
     fun baca(k: Pembaca): Boolean {
         try {
-            if (k.bulat() != VERSI || k.bulat() != p.peta.lebar || k.bulat() != p.peta.tinggi || k.bulat() != p.pihak.size) return false
+            versi = k.bulat()
+            if (!terbaca(versi) || k.bulat() != p.peta.lebar || k.bulat() != p.peta.tinggi || k.bulat() != p.pihak.size) return false
             for (s in p.pihak) if (k.teks() != s.kerajaan.kode) return false
         } catch (e: EOFException) {
             return false
@@ -187,14 +194,15 @@ internal class Keadaan(private val p: Permainan) {
             k.daftar().mapNotNullTo(s.pajakHariIni) { gedung[it] }
             s.komputer?.let { c ->
                 c.jeda = k.pecahan(); c.saatKentongan = k.pecahan(); c.besarGelombang = k.bulat(); c.incaran = k.bulat()
-                c.armada.tahap = Armada.Tahap.values()[k.bulat()]; c.armada.sejak = k.pecahan(); c.armada.tujuan = k.bulat()
+                if (versi >= KAPAL) { c.armada.tahap = Armada.Tahap.values()[k.bulat()]; c.armada.sejak = k.pecahan(); c.armada.tujuan = k.bulat() }
             }
         }
         repeat(k.bulat()) { bacaGedung() }
         repeat(k.bulat()) { bacaUnit() }
         for ((b, isi) in dalam) isi.mapNotNullTo(b.orangDalam) { unit[it] }
         for (s in p.pihak) for (w in s.unit) {
-            w.incaran = unit[k.bulat()]; w.naikKe = unit[k.bulat()]
+            w.incaran = unit[k.bulat()]
+            if (versi >= KAPAL) w.naikKe = unit[k.bulat()]
             if (w.jenis.muat > 0) for (n in k.daftar()) unit[n]?.let { w.dalamKapal.add(it); it.diKapal = w }
             w.incaranGedung = gedung[k.bulat()]; w.incaranAsal = gedung[k.bulat()]; w.proyek = gedung[k.bulat()]; w.depot = gedung[k.bulat()]
             w.ladang = gedung[k.bulat()]; w.pajakDari = gedung[k.bulat()]; w.urusPintu = gedung[k.bulat()]; w.masukKe = gedung[k.bulat()]; w.didalam = gedung[k.bulat()]
@@ -209,6 +217,12 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 9
+        const val VERSI = 10
+        private const val VERSI_TERTUA = 8
+        /** Sejak versi ini ada kapal. */
+        private const val KAPAL = 10
+
+        /** Simpanan [versi] masih bisa dibuka. */
+        fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI
     }
 }

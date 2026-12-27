@@ -75,7 +75,9 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
             alihkanPekerja()
             pekerjakan()
         }
-        if (!menabung() && !tempa() && !armada.latih(lawan, besarGelombang)) latih()
+        // Kapal yang hanya memakan kayu tidak mengganggu tabungan untuk naik zaman atau menempa.
+        val menahan = menabung() || tempa()
+        if (!armada.latih(lawan, besarGelombang, hanyaKayu = menahan) && !menahan) latih()
         armada.pikir(lawan)
         serbu()
     }
@@ -113,9 +115,10 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
             permainan.suruhLanjutkan(tukang(b.x, b.y).take(if (tingkat.membela) 2 else 1), b)
         }
         if (s.gedung.any { !it.selesai && !it.runtuh }) return
+        val menungguJung = armada.menungguJung(lawan)
         val jenis = when {
             s.kapasitas - s.terisi <= 2 && s.kapasitas < Permainan.KAPASITAS_MAKS -> JenisBangunan.RUMAH
-            berdiri(JenisBangunan.BARAK) < barakPerlu() && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BARAK.batu -> JenisBangunan.BARAK
+            berdiri(JenisBangunan.BARAK) < (if (menungguJung) 1 else barakPerlu()) && s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BARAK.batu -> JenisBangunan.BARAK
             // Bila lawannya di seberang laut, kayunya dikumpulkan dulu untuk dermaga.
             armada.perluDermaga(lawan) && (armada.butuhKayu(lawan, besarGelombang) || s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.DERMAGA.kayu) -> JenisBangunan.DERMAGA
             berdiri(JenisBangunan.KEBUN) < tingkat.kebun -> JenisBangunan.KEBUN
@@ -136,6 +139,9 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
                 s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BALAI_TABIB.batu -> JenisBangunan.BALAI_TABIB
             else -> return
         }
+        // Jung pertama didahulukan daripada bangunan yang bisa menunggu.
+        if (menungguJung && jenis != JenisBangunan.RUMAH && jenis != JenisBangunan.BARAK && jenis != JenisBangunan.DERMAGA &&
+            s.stok[Sumber.KAYU.ordinal] < jenis.kayu + Latihan.JUNG.kayu) return
         // Sisakan kayu untuk barak begitu batunya cukup.
         if (s.stok[Sumber.KAYU.ordinal] < jenis.kayu || s.stok[Sumber.BATU.ordinal] < jenis.batu) return
         val (x, y) = when (jenis) {
@@ -195,11 +201,13 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
         permainan.kentongan(s, true)
     }
 
-    /** Letak sah terdekat dengan candi. */
+    /** Letak sah terdekat dengan candi; sesudah tanah intinya penuh, di sekitar bangunan yang paling tepi. */
     private fun lahan(jenis: JenisBangunan): Pair<Int, Int>? {
-        for (r in 4..Permainan.JARI_KAWASAN.toInt()) for (dy in -r..r) for (dx in -r..r) {
+        for (r in 4..JARI_LAHAN) for (dy in -r..r) for (dx in -r..r) {
             if (maxOf(abs(dx), abs(dy)) != r) continue
-            if (permainan.bisaBangun(jenis, s.candi.x + dx, s.candi.y + dy, s.nomor)) return s.candi.x + dx to s.candi.y + dy
+            val x = s.candi.x + dx
+            val y = s.candi.y + dy
+            if (permainan.bisaBangun(jenis, x, y, s.nomor) && permainan.sekota(s, x, y)) return x to y
         }
         return null
     }
@@ -233,6 +241,7 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
 
     /** Persediaan yang sudah berlebih: seorang pekerjanya dipindahkan ke yang lebih perlu. */
     private fun alihkanPekerja() {
+        if (armada.menungguJung(lawan)) tambahPenebang()
         for (j in Sumber.values()) {
             if (!lebih(j)) continue
             val w = s.unit.firstOrNull { it.tugas == j && it.ladang == null && it.muatan == 0 && it.incaran == null } ?: continue
@@ -243,6 +252,16 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
                 if (permainan.suruhKumpul(listOf(w), x, y) > 0) break
             }
         }
+    }
+
+    /** Selagi jung pertama ditunggu, dua dari lima warga menebang kayu; diambil dari hasil yang masih ada persediaannya. */
+    private fun tambahPenebang() {
+        if (s.unit.count { it.tugas == Sumber.KAYU } * 5 >= s.unit.count { !it.prajurit && !it.pegawai } * 2) return
+        val w = s.unit.firstOrNull {
+            it.tugas != null && it.tugas != Sumber.KAYU && s.stok[it.tugas!!.ordinal] >= STOK_DIALIHKAN && it.ladang == null && it.muatan == 0 && it.incaran == null && !it.jenis.laut
+        } ?: return
+        val (x, y) = permainan.cariSumber(s, Sumber.KAYU) ?: return
+        permainan.suruhKumpul(listOf(w), x, y)
     }
 
     private fun perluBengkel() = tingkat.membela && s.zaman >= JenisBangunan.BENGKEL.zaman && berdiri(JenisBangunan.BENGKEL) == 0
@@ -331,7 +350,7 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
     /** Prajurit kerajaan mana pun yang sejauh paling banyak [jari] dari bangunan kota. */
     private fun prajuritDekat(jari: Float, dinding: Boolean = true): List<Warga> {
         val hasil = ArrayList<Warga>()
-        permainan.lawanSekitar(s.nomor, s.candi.x + 0.5f, s.candi.y + 0.5f, Permainan.JARI_KAWASAN + Permainan.LEBIH_PAGAR + jari) { m, _ ->
+        permainan.lawanSekitar(s.nomor, s.candi.x + 0.5f, s.candi.y + 0.5f, permainan.tanah.jangkauan(s) + jari) { m, _ ->
             if (m.tempur && s.gedung.any { !it.runtuh && (dinding || !it.jenis.dinding) && hypot(it.x - m.x, it.y - m.y) <= jari }) hasil.add(m)
         }
         return hasil
@@ -453,10 +472,13 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
         /** Persediaan sebanyak ini tidak perlu ditambah lagi. */
         const val STOK_LEBIH = 400
         const val KAYU_LEBIH = 150
+        const val STOK_DIALIHKAN = 100
         const val MAKANAN_CUKUP = 150
         const val MAKANAN_LEBIH = 800
         const val EMAS_CUKUP = 250
         const val SERBUAN_KECIL = 4
+        /** Sejauh ini dari candi lahan bangunan dicari. */
+        const val JARI_LAHAN = 32
         const val JARI_BELA = 12f
         const val JARI_HITUNG = 6f
         const val JARAK_MENARA = 7f

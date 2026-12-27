@@ -38,6 +38,10 @@ internal class Armada(private val permainan: Permainan, private val s: Pihak) {
     fun butuhKayu(lawan: Pihak?, gelombang: Int) = seberang(lawan) && permainan.waktu >= tingkat.seranganPertama * SAAT_DERMAGA &&
         (dermaga == null || s.unit.count { it.jenis == JenisUnit.JUNG && it.nyawa > 0 } < jungPerlu(gelombang))
 
+    /** Lawannya di seberang dan jung pertamanya belum ada maupun dibayar: kayunya didahulukan untuk itu. */
+    fun menungguJung(lawan: Pihak?) = seberang(lawan) && permainan.waktu >= tingkat.seranganPertama * SAAT_DERMAGA &&
+        s.unit.none { it.jenis == JenisUnit.JUNG && it.nyawa > 0 } && dermaga?.daftarLatih?.contains(Latihan.JUNG) != true
+
     private fun jungPerlu(gelombang: Int) = ((gelombang + JenisUnit.JUNG.muat - 1) / JenisUnit.JUNG.muat).coerceIn(1, JUNG_MAKS)
 
     /** Kapal berikutnya yang perlu dilatih; null bila sudah cukup. [gelombang] = banyaknya prajurit yang akan dikirim. */
@@ -65,11 +69,15 @@ internal class Armada(private val permainan: Permainan, private val s: Pihak) {
         }
     }
 
-    /** Latih satu kapal bila perlu. true = biayanya sedang dikumpulkan, latihan lain ditahan dulu. */
-    fun latih(lawan: Pihak?, gelombang: Int): Boolean {
+    /**
+     * Latih satu kapal bila perlu, atau bila [hanyaKayu] hanya yang tidak memakan sumber lain.
+     * true = biayanya sedang dikumpulkan, latihan lain ditahan dulu.
+     */
+    fun latih(lawan: Pihak?, gelombang: Int, hanyaKayu: Boolean = false): Boolean {
         val b = dermaga ?: return false
         if (b.antrean > 0) return false
         val l = perluKapal(lawan, gelombang) ?: return false
+        if (hanyaKayu && l.biaya.any { it.first != Sumber.KAYU }) return false
         if (permainan.latih(b, l)) return false
         // Jung ditunggu, sebab tanpanya pasukan yang sudah siap tidak bisa berangkat.
         return l == Latihan.JUNG && s.unit.count { it.tempur && !it.jenis.laut } >= gelombang && s.terisi + l.unit.tempat <= s.kapasitas

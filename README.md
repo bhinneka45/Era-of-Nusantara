@@ -35,7 +35,7 @@ Seluruh antarmuka dan teks dalam gim berbahasa Indonesia, serta dirancang untuk 
 - **Pertahanan Kota** — Menara jaga yang memanah dan bisa diisi orang, pagar kayu dan benteng bata yang ditarik dengan jari, serta gerbang yang terbuka sendiri untuk kawan. Pukul *kentongan*, dan semua warga berlindung; ketuk lagi, semua kembali bekerja. Balai tabib menyembuhkan yang terluka.
 - **Kapal & Perang Laut** — Dermaga di tepi pantai membuat perahu nelayan, jung pengangkut pasukan, lancaran yang cepat, dan jung perang bercetbang. Seberangkan pasukan ke pulau mana pun; komputer juga berlayar, mendarat, mengawal kapalnya, dan menjemput pasukannya.
 - **Kendali Pasukan** — Tiga regu, titik kumpul, tombol warga menganggur, dan serang sambil jalan.
-- **Kawasan Kota** — Bangunan didirikan paling jauh 20 petak dari candi (pagar dan menara 22 petak); batasnya tampak di peta saat memilih letak. Aturan yang sama berlaku bagi lawan.
+- **Kawasan Kota yang Meluas** — Tanah kota terbentang 20 petak dari candi, dan setiap bangunan yang sudah jadi (selain pagar dan menara) menambah 10 petak di sekelilingnya. Pagar dan menara boleh 2 petak di luar batasnya. Tanah kerajaan lain tidak bisa dibangun selama kerajaannya masih berdiri. Batasnya tampak di peta saat memilih letak, dan aturan yang sama berlaku bagi lawan.
 - **Pembangunan & Pertempuran** — Pembangunan tampil dalam 3 tahap; pertempuran mendukung pilihan satuan, blok banyak unit, animasi tempur mulus, unit gugur, dan peringatan serangan.
 - **Tiga Zaman** — Penelitian di Candi (*Wanua* → *Kedatuan* → *Kemaharajaan*) untuk mempercepat kerja warga, meningkatkan nyawa dan daya serang unit, serta membuka satuan dan bangunan baru.
 - **Audio & Musik Asli per Kerajaan** — Efek suara dan musik latar dirakit dari rekaman berlisensi CC0, dalam dua ragam (Sriwijaya dan Melayu) yang dibagi menurut kerajaannya, serta slider volume musik dan efek.
@@ -79,26 +79,26 @@ Bangunan pusat, rumah, istana, lumbung, dan barak tiap kerajaan bergambar sendir
 
 ## Bangunan & Produksi
 
-Setiap bangunan menempati lahan `3 × 3` petak, kecuali menara, pagar, benteng, dan gerbang yang hanya satu petak. Dermaga berdiri di air di tepi pantai; yang lain di darat.
+Setiap bangunan menempati lahan `3 × 3` petak, kecuali menara, pagar, benteng, dan gerbang yang hanya satu petak. Dermaga berdiri di air di tepi pantai; yang lain di darat. Nyawa di bawah berlaku di zaman Wanua dan bertambah 25% tiap naik zaman. Satu warga memulihkan 8 nyawa bangunan tiap detik, atau 3 selagi kotanya diserang.
 
 | Bangunan | Biaya | Lama Bangun | Nyawa | Fungsi / Hasil |
 | --- | --- | --- | --- | --- |
-| **Candi** | *(Sudah ada)* | — | 1.500 | Melatih warga (50 makanan), meneliti zaman, tempat antar hasil, +10 penduduk |
-| **Rumah** | 30 kayu | 20 detik | 150 | Menambah +5 kapasitas penduduk (maksimum 50) |
-| **Lumbung** | 60 kayu | 25 detik | 150 | Tempat tambahan untuk mengantar kayu, makanan, emas, dan batu |
-| **Barak** | 100 kayu, 50 batu | 40 detik | 250 | Melatih pasukan (lihat tabel di bawah) |
-| **Bengkel** | 120 kayu, 40 batu | 35 detik | 250 | Sejak Kedatuan. Menempa untuk seluruh kerajaan, masing-masing dua tingkat: Bilah (serangan +15%), Perisai (kerusakan −12%), Perkakas (kerja +10%) |
-| **Balai tabib** | 100 kayu, 30 batu | 35 detik | 200 | Sejak Kedatuan. Menyembuhkan orang sendiri dalam jarak 6 petak, 5% nyawa tiap detik (di dekat candi dan istana 2,5%) |
-| **Menara jaga** | 80 kayu, 20 batu | 25 detik | 250 | Memanah lawan dalam jarak 6 petak. Muat 4 orang: tiap orang menambah satu anak panah, dan jangkauannya menjadi 8 petak |
+| **Candi** | *(Sudah ada)* | — | 3.500 | Melatih warga (50 makanan), meneliti zaman, tempat antar hasil, +10 penduduk |
+| **Rumah** | 30 kayu | 20 detik | 400 | Menambah +5 kapasitas penduduk (maksimum 50) |
+| **Lumbung** | 60 kayu | 25 detik | 400 | Tempat tambahan untuk mengantar kayu, makanan, emas, dan batu |
+| **Barak** | 100 kayu, 50 batu | 40 detik | 750 | Melatih pasukan (lihat tabel di bawah) |
+| **Bengkel** | 120 kayu, 40 batu | 35 detik | 650 | Sejak Kedatuan. Menempa untuk seluruh kerajaan, masing-masing dua tingkat: Bilah (serangan +15%), Perisai (kerusakan −12%), Perkakas (kerja +10%) |
+| **Balai tabib** | 100 kayu, 30 batu | 35 detik | 550 | Sejak Kedatuan. Menyembuhkan orang sendiri dalam jarak 6 petak, 5% nyawa tiap detik (di dekat candi dan istana 2,5%) |
+| **Menara jaga** | 80 kayu, 20 batu | 25 detik | 300 | Memanah lawan dalam jarak 6 petak. Muat 4 orang: tiap orang menambah satu anak panah, dan jangkauannya menjadi 8 petak |
 | **Pagar kayu** | 4 kayu tiap petak | 2,5 detik | 200 | Menahan lawan. Petak yang memotong jalan menjadi gerbang kayu (20 kayu, 260 nyawa) |
 | **Benteng bata** | 5 batu tiap petak | 5 detik | 500 | Sejak Kedatuan. Serangan selain gajah hanya terasa sepertiganya; bisa ditarik di atas pagar kayu untuk menggantinya. Gerbang bata: 10 kayu, 15 batu, 600 nyawa |
 | **Dermaga** | 120 kayu | 30 detik | 550 | Berdiri di air yang menempel ke pantai kota. Membuat kapal, menerima ikan, dan memulihkan kapal yang berlabuh di dekatnya |
-| **Istana** | 200 kayu, 100 batu | 60 detik | 800 | Kerja +5/10/15% dan penduduk +3/6/9 menurut zaman; 2/4/6 pegawai dan 1/2/3 tukang (hanya satu istana) |
-| **Kebun** | 40 kayu | 15 detik | 100 | 200 makanan/isi, laju 1×, berpagar & berpintu (isi ulang gratis 20 detik) |
-| **Sawah** | 70 kayu | 25 detik | 100 | 350 makanan/isi, laju 1,4× (isi ulang gratis 25 detik) |
-| **Kandang Kerbau** | 100 kayu, 20 batu | 30 detik | 150 | 750 makanan/isi, laju 1,8×, kerbau bergerak & bersuara lenguhan (isi ulang 30 detik) |
-| **Kandang Ayam** | 50 kayu | 20 detik | 100 | 300 makanan/isi, laju 1,2×, ayam bergerak & berkokok (isi ulang 20 detik) |
-| **Kandang Domba** | 80 kayu, 10 batu | 25 detik | 120 | 540 makanan/isi, laju 1,5×, domba bergerak & mengembik (isi ulang 25 detik) |
+| **Istana** | 200 kayu, 100 batu | 60 detik | 1.800 | Kerja +5/10/15% dan penduduk +3/6/9 menurut zaman; 2/4/6 pegawai dan 1/2/3 tukang (hanya satu istana) |
+| **Kebun** | 40 kayu | 15 detik | 180 | 200 makanan/isi, laju 1×, berpagar & berpintu (isi ulang gratis 20 detik) |
+| **Sawah** | 70 kayu | 25 detik | 220 | 350 makanan/isi, laju 1,4× (isi ulang gratis 25 detik) |
+| **Kandang Kerbau** | 100 kayu, 20 batu | 30 detik | 350 | 750 makanan/isi, laju 1,8×, kerbau bergerak & bersuara lenguhan (isi ulang 30 detik) |
+| **Kandang Ayam** | 50 kayu | 20 detik | 250 | 300 makanan/isi, laju 1,2×, ayam bergerak & berkokok (isi ulang 20 detik) |
+| **Kandang Domba** | 80 kayu, 10 batu | 25 detik | 300 | 540 makanan/isi, laju 1,5×, domba bergerak & mengembik (isi ulang 25 detik) |
 
 ### Pasukan
 
@@ -107,7 +107,7 @@ Setiap bangunan menempati lahan `3 × 3` petak, kecuali menara, pagar, benteng, 
 | **Prajurit** | Wanua | 60 makanan, 20 emas | 15 detik | 60 / 9 (+20 / +3) | 0,95× | 1,1 detik | Pemanah, Gajah perang | Pendekar |
 | **Pemanah** | Kedatuan | 60 kayu, 25 emas | 15 detik | 40 / 9 (+12 / +2), jangkauan 5 petak | 0,9× | 1,7 detik | Pendekar | Prajurit, Gajah perang |
 | **Pendekar** | Kedatuan | 60 makanan, 25 emas | 15 detik | 50 / 6 (+18 / +2) | 1,3× | 0,7 detik | Prajurit | Pemanah, Gajah perang |
-| **Gajah perang** | Kemaharajaan | 160 makanan, 90 emas | 35 detik | 210 / 23 (+55 / +6), 3× terhadap bangunan, memakan 2 tempat tinggal | 0,75× | 2,2 detik | Pemanah, Pendekar | Prajurit |
+| **Gajah perang** | Kemaharajaan | 160 makanan, 90 emas | 35 detik | 210 / 23 (+55 / +6), memakan 2 tempat tinggal | 0,75× | 2,2 detik | Pemanah, Pendekar | Prajurit |
 
 ### Kapal
 
@@ -127,6 +127,7 @@ Laju dibandingkan dengan warga (1×, jeda serang 1,4 detik); pegawai istana 1,1�
 
 - **Serangan satu sasaran** (semua selain gajah) selalu melukai satu orang saja, walau lawannya bertumpuk. Pemanah tidak membidik lawan yang sudah pasti tumbang oleh panah yang masih melayang, dan ayunan pedang atau tombak diteruskan ke lawan di sebelahnya.
 - **Hantaman gajah** melukai sasarannya penuh dan semua lawan lain dalam 1,5 petak: 60% bagi yang bertumpuk di titik hantaman, berkurang sampai 20% di tepinya.
+- **Terhadap bangunan** daya serang dikalikan 1,5 untuk gajah, 0,5 untuk prajurit, 0,4 untuk pendekar dan warga, 0,15 untuk pemanah, 1 untuk jung perang, dan 0,1 untuk lancaran. Di Kemaharajaan tanpa tempaan, seekor gajah merobohkan rumah dalam 12 hantaman dan barak dalam 22 hantaman; lima gajah merobohkan candi dalam sekitar 40 detik.
 
 ---
 
@@ -203,7 +204,7 @@ Penjelasan lengkapnya ada di dalam gim, tombol **Cara bermain**.
 
 ```text
 Era-of-Nusantara/
-├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 284 uji unit
+├── inti/                    # Logika permainan Kotlin murni (tanpa Android) + 293 uji unit
 ├── app/                     # Aplikasi Android (tampilan isometrik, sentuhan, suara, pembaruan)
 │   └── src/main/assets/     # Sprite WebP (2×), suara OGG, logo, dan catatan_rilis.txt
 ├── situs/                   # Website statis resmi (diterbitkan otomatis ke GitHub Pages)
