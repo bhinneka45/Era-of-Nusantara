@@ -12,6 +12,7 @@ import id.aon.inti.jaringan.Pengirim
 import id.aon.inti.jaringan.Pesan
 import id.aon.inti.jaringan.RingkasRuang
 import id.aon.inti.jaringan.Sambungan
+import java.util.concurrent.Executors
 
 /**
  * Multiplayer selama aplikasi terbuka: sambungan ke server, room yang diikuti, dan permainan
@@ -21,7 +22,8 @@ class Bersama(
     konteks: Context,
     private val versi: Int,
     private val alamat: AlamatServer = AlamatServer.RESMI,
-    buat: (Pesan.Mulai, ByteArray?) -> Dunia,
+    /** Membuat permainan dari susunan pemainnya, atau dari potret; dipanggil di utas latar. null bila tidak bisa dimuat. */
+    private val buat: (Pesan.Mulai, ByteArray?) -> Dunia?,
 ) {
     /** Yang ingin tahu bila sesuatu berubah: layar room atau layar permainan. */
     interface Pendengar {
@@ -44,7 +46,14 @@ class Bersama(
         override fun usai(pemenang: Int) { sambungan?.usai(pemenang) }
     }
 
-    val main = MainBersama(pengirim, buat = buat)
+    // Peta besar perlu waktu untuk dibuat, jadi tidak di utas layar.
+    private val pemuat = Executors.newSingleThreadExecutor { Thread(it, "nusantara-muat").apply { isDaemon = true } }
+    val main: MainBersama = MainBersama(pengirim) { m, potret, jadi ->
+        pemuat.execute {
+            val baru = buat(m, potret)
+            utas.post { if (baru == null) gagalMemuat() else dimuat(baru, jadi) }
+        }
+    }
     var pendengar: Pendengar? = null
     var keadaan = Keadaan.BERHENTI
         private set
@@ -61,6 +70,8 @@ class Bersama(
         simpanan.edit().putString("kunci", it).apply()
     }
 
+    /** Permainan di room ini sudah dimulai, tetapi petanya belum siap di HP ini. */
+    val memuat get() = ruang?.bermain == true && !main.siap
     val tersambung get() = keadaan == Keadaan.TERSAMBUNG
     val server get() = sambungan
 
@@ -88,6 +99,18 @@ class Bersama(
         ruang = null
     }
 
+    private fun dimuat(baru: Dunia, jadi: (Dunia) -> Unit) {
+        jadi(baru)
+        if (main.dunia !== baru || ruang == null) return
+        pendengar?.dimulai()
+        pendengar?.berubah()
+    }
+
+    private fun gagalMemuat() {
+        pendengar?.kabar("Permainan di room ini tidak bisa dimuat")
+        sambungan?.keluar()
+    }
+
     private fun olah(p: Pesan) {
         when (p) {
             is Pesan.Sambungan -> {
@@ -104,9 +127,7 @@ class Bersama(
                 pendengar?.kabar(p.pesan)
             }
             else -> {
-                val lama = main.dunia
                 main.terima(p)
-                if (main.dunia !== lama) pendengar?.dimulai()
                 if (p is Pesan.Tamat) pendengar?.tamat(p.pemenang)
             }
         }

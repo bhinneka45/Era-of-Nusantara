@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { Ruang, Anggota, Galat } = require('../nusantara/ruang.js');
+const { Ruang, Anggota, Galat, KURSI_MAKS } = require('../nusantara/ruang.js');
 
 const KURSI = [{ kerajaan: 'sriwijaya' }, { kerajaan: 'melayu' }, { kerajaan: 'kutai', bot: true, tingkat: 2 }];
 
@@ -267,4 +267,12 @@ test('sebelum bermain, yang terputus lama dikeluarkan', () => {
   d.jalan(21_000);
   assert.deepEqual(d.r.anggota, [b]);
   assert.equal(d.r.kursi[0].orang, null);
+});
+
+test('semua kerajaan boleh ikut, asal tidak melewati batas', () => {
+  const banyak = (n) => Array.from({ length: n }, (_, i) => ({ kerajaan: `k${i}`, bot: i > 0, tingkat: 1 }));
+  assert.equal(Ruang.periksaKursi(banyak(21)).length, 21);
+  assert.equal(Ruang.periksaKursi(banyak(KURSI_MAKS)).length, KURSI_MAKS);
+  assert.throws(() => Ruang.periksaKursi(banyak(KURSI_MAKS + 1)), Galat);
+  assert.throws(() => Ruang.periksaKursi(banyak(1)), Galat);
 });

@@ -177,6 +177,12 @@ class LayarRoom(
 
     private fun susunRoom(r: IsiRuang) {
         val aku = r.aku ?: return
+        if (bersama.memuat) {
+            judul(r.nama, "Permainan dimulai.")
+            isi.addView(kolom().also { kosong(it, "Menyiapkan peta…") }, bagi())
+            tombol(kaki, "Keluar room") { tanyaKeluar() }
+            return
+        }
         judul(r.nama, if (!bersama.tersambung) "Sambungan terputus. Mencoba lagi…" else if (r.akuTuan) "Anda yang mengatur room ini." else "Dibuat ${r.orang.firstOrNull { it.id == r.tuan }?.nama ?: ""}.")
         val lebar = width > px(640)
         isi.orientation = if (lebar) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL

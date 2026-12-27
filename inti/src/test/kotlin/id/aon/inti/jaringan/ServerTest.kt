@@ -14,7 +14,7 @@ class ServerTest {
         val riwayat = ArrayList<Pesan>()
         var saluran: Saluran? = null
         val sambungan = Sambungan(nama, nama.repeat(20).take(20), versi, AlamatServer("127.0.0.1", port), { SoketWeb.buka(it).also { s -> saluran = s } }) { masuk.add(it) }
-        val main = MainBersama(sambungan) { m, p -> DuniaTiruan.buat(m, p) }
+        val main = MainBersama(sambungan) { m, p, jadi -> jadi(DuniaTiruan.buat(m, p)) }
         val dunia get() = main.dunia as DuniaTiruan
         var ruang: IsiRuang? = null
         private var tadi = System.nanoTime()
@@ -110,9 +110,10 @@ class ServerTest {
         b.dunia.keadaan++
         tunggu(a, b, apa = "selisih ditemukan") { b.riwayat.any { it is Pesan.Selisih } }
         tunggu(a, b, apa = "dimuat ulang") { b.riwayat.any { it is Pesan.Potret } && b.main.n >= 60 && a.main.n >= 60 }
-        // Dibandingkan pada umur yang sama.
-        tunggu(a, b, apa = "umur sama") { a.dunia.umur == b.dunia.umur }
-        assertEquals(a.dunia.cap(), b.dunia.cap())
+        // Dibandingkan pada umur yang sama: keduanya tidak pernah persis seiring.
+        val seumur = { b.dunia.jejak.filterKeys { it in a.dunia.jejak } }
+        tunggu(a, b, apa = "umur sama") { seumur().size >= 30 }
+        for ((umur, keadaan) in seumur()) assertEquals(a.dunia.jejak[umur], keadaan, "umur $umur")
         listOf(a, b).forEach { it.sambungan.tutup() }
     }
 

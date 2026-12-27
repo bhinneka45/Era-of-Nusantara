@@ -5,7 +5,7 @@
 
 const SELANG = 100;            // lama satu giliran
 const LANGKAH = 6;             // langkah permainan per giliran (6 x 1/60 detik)
-const KURSI_MAKS = 16;
+const KURSI_MAKS = 32;         // lebih longgar dari gamenya, supaya kerajaan baru tidak perlu server baru
 const PENONTON_MAKS = 20;
 const TERTINGGAL_MAKS = 40;    // pemain yang tertinggal lebih dari ini ditunggu
 const MENGEJAR_USAI = 10;
@@ -68,7 +68,8 @@ class Ruang {
   // ---- Persiapan ----
 
   static periksaKursi(daftar) {
-    if (!Array.isArray(daftar) || daftar.length < 2 || daftar.length > KURSI_MAKS) throw new Galat('Pilih 2 sampai 16 kerajaan');
+    if (!Array.isArray(daftar) || daftar.length < 2) throw new Galat('Pilih paling sedikit 2 kerajaan');
+    if (daftar.length > KURSI_MAKS) throw new Galat(`Paling banyak ${KURSI_MAKS} kerajaan`);
     const kode = new Set();
     return daftar.map((k) => {
       if (!k || !/^[a-z0-9_]{1,32}$/.test(k.kerajaan) || kode.has(k.kerajaan)) throw new Galat('Susunan kerajaan tidak sah');
@@ -457,4 +458,4 @@ class Ruang {
   }
 }
 
-module.exports = { Ruang, Anggota, Galat, SELANG };
+module.exports = { Ruang, Anggota, Galat, SELANG, KURSI_MAKS };

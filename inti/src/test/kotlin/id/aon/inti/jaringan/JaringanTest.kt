@@ -7,12 +7,14 @@ import kotlin.test.assertTrue
 /** Dunia tiruan: keadaannya bergantung pada urutan dan saat tiap perintah dijalankan. */
 internal class DuniaTiruan(var keadaan: Long, var umur: Int = 0) : Dunia {
     val riwayat = ArrayList<String>()
-    val akhir = ArrayList<Int>()
+    /** Keadaan pada tiap umur, supaya dua HP yang tidak seiring tetap bisa dibandingkan. */
+    val jejak = HashMap<Int, Long>()
     override var pemenang: Int? = null
 
     override fun langkah() {
         umur++
         keadaan = keadaan * 6364136223846793005L + 1442695040888963407L
+        jejak[umur] = keadaan
     }
 
     override fun perintah(pihak: Int, isi: String) {
@@ -47,7 +49,7 @@ class JaringanTest {
 
     private var waktu = 0L
     private val kirim = Catatan()
-    private val main = MainBersama(kirim, { waktu }, DuniaTiruan::buat)
+    private val main = MainBersama(kirim, { waktu }) { m, p, jadi -> jadi(DuniaTiruan.buat(m, p)) }
     private val dunia get() = main.dunia as DuniaTiruan
 
     private fun mulai(potret: Int = 0, sesi: Int = 1) = main.terima(Pesan.Mulai(sesi, 9, emptyList(), 0, 100, 6, 50, potret))
@@ -120,7 +122,7 @@ class JaringanTest {
 
     @Test fun duaHpDenganLajuBerbedaTetapSama() {
         fun jalankan(detik: Float): String {
-            val m = MainBersama(Catatan(), { 0L }, DuniaTiruan::buat)
+            val m = MainBersama(Catatan(), { 0L }) { m, p, jadi -> jadi(DuniaTiruan.buat(m, p)) }
             m.terima(Pesan.Mulai(1, 5, emptyList(), 0, 100, 6, 50, 0))
             for (n in 1..200) {
                 m.terima(Pesan.Giliran(IsiGiliran(n, if (n % 7 == 0) listOf(n % 2 to "p$n") else emptyList(), emptyList())))

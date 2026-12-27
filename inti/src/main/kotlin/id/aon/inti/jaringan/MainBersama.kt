@@ -19,12 +19,14 @@ interface Dunia {
  * Lockstep: menjalankan [Dunia] persis menurut giliran dari server, dengan laju yang mengikuti
  * datangnya giliran. Semua dipanggil dari satu utas (utas layar).
  *
- * [buat] membuat dunia baru dari susunan peserta, atau dari potret bila ada.
+ * [buat] membuat dunia baru dari susunan peserta, atau dari potret bila ada, lalu menyerahkannya
+ * lewat fungsi yang diberikan: boleh nanti, asal dari utas yang sama. Selama itu giliran yang datang
+ * dikumpulkan dulu.
  */
 class MainBersama(
     private val pengirim: Pengirim,
     private val jam: () -> Long = System::nanoTime,
-    private val buat: (Pesan.Mulai, ByteArray?) -> Dunia,
+    private val buat: (Pesan.Mulai, ByteArray?, (Dunia) -> Unit) -> Unit,
 ) {
     /** Selama dimuat ulang, dunia yang lama tetap ada (tetapi diam) sampai penggantinya siap. */
     var dunia: Dunia? = null
@@ -45,7 +47,11 @@ class MainBersama(
     /** 0..1 selama [mengejar]. */
     val kemajuan get() = if (diterima <= awalKejar) 1f else (n - awalKejar).toFloat() / (diterima - awalKejar)
 
-    private var siap = false
+    /** false selama dunia yang baru masih dimuat. */
+    var siap = false
+        private set
+    /** Dunia yang sedang dibuat; yang datang untuk nomor lama tidak dipakai lagi. */
+    private var pesanan = 0
     private var awalKejar = 0
     private val isi = HashMap<Int, IsiGiliran>()
     private var langkahKe = 0
@@ -63,8 +69,8 @@ class MainBersama(
         when (p) {
             is Pesan.Mulai -> {
                 mulai = p
-                siap = p.potret == 0
-                if (siap) dunia = buat(p, null)
+                siap = false
+                pesanan++
                 n = p.potret
                 diterima = p.potret
                 isi.clear()
@@ -75,12 +81,12 @@ class MainBersama(
                 usai = false
                 majuTerkirim = -1
                 ditunggu = emptyList()
+                if (p.potret == 0) pesan(p, null)
             }
             is Pesan.Potret -> {
                 val m = mulai ?: return
-                if (siap || p.sesi != m.sesi || p.n != m.potret) return
-                dunia = buat(m, p.data)
-                siap = true
+                if (siap || m.potret == 0 || p.sesi != m.sesi || p.n != m.potret) return
+                pesan(m, p.data)
             }
             is Pesan.Susul -> {
                 for (g in p.isi) if (g.n > n) isi[g.n] = g
@@ -96,8 +102,15 @@ class MainBersama(
             is Pesan.Tunggu -> ditunggu = p.siapa
             Pesan.Lanjut -> ditunggu = emptyList()
             Pesan.MintaPotret -> mintaPotret = true
-            Pesan.Selisih -> siap = false
+            Pesan.Selisih -> { siap = false; pesanan++ }
             else -> Unit
+        }
+    }
+
+    private fun pesan(m: Pesan.Mulai, potret: ByteArray?) {
+        val nomor = ++pesanan
+        buat(m, potret) { baru ->
+            if (nomor == pesanan) { dunia = baru; siap = true }
         }
     }
 

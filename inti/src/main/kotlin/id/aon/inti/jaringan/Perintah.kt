@@ -42,7 +42,8 @@ class Perintah(val jenis: Jenis, val unit: List<Int> = emptyList(), vararg val a
         NAIK_ZAMAN("z", 0, false),
         /** jenis ilmu */
         TEMPA("t", 1, false),
-        KENTONGAN("kt", 0, false),
+        /** 1 = berlindung, 0 = kembali bekerja */
+        KENTONGAN("kt", 1, false),
     }
 
     fun tulis() = "${jenis.kode};${unit.joinToString(",")};${angka.joinToString(",")}"

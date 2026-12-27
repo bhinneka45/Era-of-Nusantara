@@ -22,7 +22,7 @@ Server Altare pemilik (`azmunaasgameserver.go.tryaltare.ai:38886`) sudah menjala
 4. Di jawaban `/health` tambahkan `nusantara: nusantara.kesehatan()`.
 5. Nyalakan ulang server. Room game lain yang sedang berjalan ikut terputus, jadi pilih saat sepi.
 
-Sudah terpasang bila `/health` memuat `"nusantara":{"versi":1,...}`.
+Sudah terpasang bila `/health` memuat `"nusantara":{"versi":1,"kursi":32,...}`.
 
 ## Cara kerja singkat
 
