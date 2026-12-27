@@ -2,7 +2,14 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Di `main` (PR #3), menunggu dicoba pemilik: orang tidak menumpuk dan tahap 18, pertahanan kota (permintaan pemilik 2026-12-27 05:56)
+## Sedang dikerjakan: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
+**Cabang:** `claude/project-thread-iwgrlp`. Diminta sebelum tahap 19; tahap 19-23 belum dipilih.
+- [ ] Tiap unit punya kecepatan jalan, kecepatan serang, dan karakter sendiri; tampak di keterangan unit
+- [ ] Serangan satu sasaran hanya melukai satu orang dan tidak terbuang saat lawan bertumpuk; serangan area mengenai semua yang bertumpuk menurut jaraknya
+- [ ] Bangunan hanya boleh di kawasan dekat candi, dengan batas yang tampak di peta; berlaku juga untuk komputer
+- [ ] Keseimbangan disimulasikan, uji ditambah, README dan catatan rilis, APK dirakit di PR
+
+## Di `main` (PR #3, build 212), sudah dicoba pemilik (pagar, kentongan, kota berpagar oke): orang tidak menumpuk dan tahap 18, pertahanan kota (permintaan pemilik 2026-12-27 05:56)
 **Cabang:** `claude/project-thread-57ffdl`, digabung Claude atas permintaan pemilik (2026-12-27 07:14). Rancangan: `RANCANGAN.md`, tahap 18.
 - [x] Orang yang berhenti (diam, bekerja, bertempur) tidak berdiri di titik yang sama; saat berjalan boleh berpapasan
 - [x] Menara jaga yang memanah, lebih kuat bila diisi orang

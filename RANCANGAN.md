@@ -2,7 +2,7 @@
 
 Permintaan pemilik 2026-12-26 23:39 WIB: apa saja dari Age of Empires II (AoE II) yang bisa diadaptasi dan belum ada padanannya di game, ditambah improvisasi Claude. Pemilik pribadi lebih suka Red Alert 2 dan Yuri's Revenge (RA2), jadi beberapa ide mengambil rasanya.
 
-**Status: tahap 17 selesai (build 208), tahap 18 selesai dan menunggu dicoba (2026-12-27); tahap lain masih usulan.** Tanda ★ = improvisasi, bukan dari AoE II. Angka hanya nilai awal.
+**Status: tahap 17 selesai (build 208), tahap 18 selesai dan sudah dicoba (build 212, 2026-12-27); tahap lain masih usulan.** Tanda ★ = improvisasi, bukan dari AoE II. Angka hanya nilai awal.
 
 ## Keadaan sekarang (dicek di kode, build 202)
 
