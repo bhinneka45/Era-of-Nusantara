@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Di PR #5, menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
+## Di `main` (PR #5), menunggu dicoba pemilik: tahap 19, seluruh Nusantara (permintaan pemilik 2026-12-27 11:45)
 **Cabang:** `claude/project-thread-5zhizx`. Sesudah ini berhenti dan minta konfirmasi sebelum tahap 20 (kapal). Rancangan: `RANCANGAN.md`, tahap 19-21. Multiplayer (`claude/project-thread-x0rmj8`) menunggu cabang ini masuk `main`, jadi `inti/` hanya diubah dari sini.
 
 Aturan yang dipegang bersama cabang multiplayer: `Susunan` berisi daftar `Peserta` (kerajaan, manusia atau komputer, tingkat); nomor pihak = urutan di daftar itu; hitungan `inti` harus sama persis di setiap HP. Kerajaan kalah saat bangunan pusatnya roboh; yang terakhir berdiri menang.
@@ -29,8 +29,8 @@ Untuk cabang lain (peta Nusantara, kerajaan, kapal, layar pengaturan, multiplaye
 
 Tampilannya diperiksa dengan menjalankan aplikasi asli di komputer lewat Robolectric (portrait dan landscape). **Belum dicoba di HP.**
 
-## Sedang dikerjakan: multiplayer online (permintaan pemilik 2026-12-27 11:45)
-**Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`. Cabang ini sudah memuat isinya sampai tahap 19f, jadi PR #5 harus masuk `main` lebih dulu.
+## Di PR #7, menunggu keputusan pemilik: multiplayer online (permintaan pemilik 2026-12-27 11:45)
+**Cabang:** `claude/project-thread-x0rmj8`. Peta Nusantara, kerajaan, kapal, dan layar persiapan dikerjakan di cabang `claude/project-thread-5zhizx`. PR #5 sudah masuk `main` dan sudah digabung ke cabang ini.
 
 Rancangan: lockstep. Server hanya mengurus room dan meneruskan perintah; setiap HP menjalankan `inti` yang sama dengan langkah tetap, bot ikut dihitung di tiap HP. Berkas baru saja: `server/`, `inti/.../jaringan/`, dan layar room di `app/`.
 - [x] Server room: daftar room, bergabung sebagai pemain atau spectator, bot, mulai, giliran perintah, tersambung lagi
@@ -41,8 +41,9 @@ Rancangan: lockstep. Server hanya mengurus room dan meneruskan perintah; setiap 
 - [x] Tombol "Main bersama" membuka daftar room; permainan bersama tanpa jeda, kecepatan, dan cheat; penonton bisa berganti kerajaan; terputus lalu kembali
 - [x] Bab "Main bersama" di panduan, README, catatan rilis
 - [x] Dicoba dari game di emulator Android 11 dengan server percobaan di komputer: membuat room, lawan online ditambah bot, memberi perintah, putus lalu kembali, game ditutup lalu dibuka lagi, kalah, menonton, selesai, main lagi; portrait dan landscape
-- [ ] Dicoba lewat server Altare dan di HP
-- [ ] Program dipasang di server Altare: pemilik meneruskan `nusantara-server.zip` ke proyek pengurus server (2026-12-27 12:16), belum dipastikan terpasang
+- [x] Program terpasang di server Altare (`/health` memuat `nusantara`, dilihat 2026-12-27 14:02)
+- [ ] Server Altare diperbarui ke versi terbaru: `/health` di sana belum memuat `"kursi":32`, tanda versi pertama yang menolak room lebih dari 16 kerajaan. Selain itu cara kerjanya sama
+- [ ] Dicoba lewat server Altare dari HP. Tidak bisa dicoba dari komputer Claude karena jaringannya tidak meneruskan WebSocket
 
 ## Di `main` (PR #4), menunggu dicoba pemilik: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
 **Cabang:** `claude/project-thread-iwgrlp`, digabung Claude atas permintaan pemilik (2026-12-27 09:51). Diminta sebelum tahap 19; tahap 19-23 belum dipilih.
@@ -591,6 +592,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): PR #5 masuk `main` dan digabung ke cabang multiplayer tanpa bentrok; 259 uji `inti` lulus. Server Altare sudah memuat `/ws-nusantara`, tampaknya versi pertama (belum ada `kursi`). Permainan lewat server itu belum pernah dicoba.
 - **2026-12-27** (Claude Opus 5.6): Multiplayer dicoba di emulator melawan pemain JVM yang memakai `inti` yang sama; tidak pernah berselisih. Yang ditemukan dan diperbaiki: pemenang sekarang dikabarkan di langkah itu juga (dulu pemain lain bisa menunggu lebih dari 20 detik), sambungan yang mati diam-diam diketahui dalam 6 detik, HP lambat bisa menyusul (jatah hitung ikut lamanya bingkai), layar room tidak digambar ulang tiap giliran, tombol selesai di papan ketik meneruskan, dan yang kalah diberi tahu pemenangnya. `server/` tidak berubah, jadi `nusantara-server.zip` tetap sama.
 - **2026-12-27** (Claude Opus 5.6): Multiplayer tersambung ke permainan. `TampilanWilayah` menerima `Permainan` jadi dan `Bersama?`; bila ada, waktunya diatur `MainBersama` dan perintahnya dikirim lewat server. Perintah baru dari layar harus ditambahkan di `Perintah.Jenis`, `Perintah.jalankan`, dan `Penyuruh`; memanggil `Permainan` langsung dari layar akan membuat HP lain berselisih. `DuniaPermainanTest` memberi tiga HP ribuan perintah acak dan membandingkan `cap()`. Permainan bersama tidak menyentuh simpanan permainan sendiri. Kerajaan di pulau berbeda belum bisa saling menyerang sampai ada kapal, jadi room menampilkan peringatan.
 - **2026-12-27** (Claude Opus 5.6): Multiplayer, persiapan untuk peta besar. `MainBersama.buat` boleh selesai belakangan (`siap`), jadi `Bersama` memuat permainan di utas latar dan `LayarRoom` menampilkan "Menyiapkan peta…". Batas server `KURSI_MAKS` 16 menjadi 32, terlihat di `/health` (`kursi`), sehingga versi server yang terpasang bisa dibedakan. Perintah kentongan membawa keadaan yang diminta, bukan membalik, supaya ketukan ganda tidak saling membatalkan.
