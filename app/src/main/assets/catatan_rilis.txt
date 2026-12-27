@@ -1,6 +1,11 @@
 YANG BARU
 
 27 Desember 2026
+- Tiap unit kini punya kecepatan jalan dan kecepatan serang sendiri. Pendekar tercepat dengan tebasan beruntun, pemanah lama membidik, gajah lamban tetapi hantamannya berat. Pilih satu orang untuk melihat angkanya.
+- Bangunan hanya bisa didirikan di kawasan kota, paling jauh 20 petak dari candi (pagar dan menara 22 petak). Batasnya tampak bergaris emas saat memilih letak. Lawan mengikuti aturan yang sama; bangunan yang sudah telanjur berdiri di luar tidak hilang.
+- Panah tidak lagi terbuang ke lawan yang sudah pasti tumbang, dan pasukan langsung meneruskan serangan ke lawan di sebelahnya.
+- Hantaman gajah mengenai semua lawan yang bertumpuk: paling berat di titik hantaman, makin ringan di tepinya.
+- Berganti sasaran atau mundur sebentar tidak lagi mempercepat serangan.
 - Pertahanan kota (pilih warga, lalu tombol Pertahanan): Menara jaga yang memanah, Pagar kayu, dan Benteng bata (sejak Kedatuan).
 - Menara bisa diisi 4 orang: pilih orangnya lalu ketuk menara. Panahnya bertambah dan lebih jauh.
 - Pagar dan benteng ditarik dengan satu jari dari titik ke titik; dua jari menggeser peta. Petak di atas jalan menjadi gerbang, yang terbuka sendiri untuk orang kita. Ketuk satu petak pagar untuk membuat gerbang lain atau membongkarnya.

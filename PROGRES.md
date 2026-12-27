@@ -2,12 +2,14 @@
 
 Terakhir diperbarui: 2026-12-27
 
-## Sedang dikerjakan: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
+## Di PR #4, menunggu digabung: karakter unit, damage unit bertumpuk, dan kawasan bangun (permintaan pemilik 2026-12-27 08:48)
 **Cabang:** `claude/project-thread-iwgrlp`. Diminta sebelum tahap 19; tahap 19-23 belum dipilih.
-- [ ] Tiap unit punya kecepatan jalan, kecepatan serang, dan karakter sendiri; tampak di keterangan unit
-- [ ] Serangan satu sasaran hanya melukai satu orang dan tidak terbuang saat lawan bertumpuk; serangan area mengenai semua yang bertumpuk menurut jaraknya
-- [ ] Bangunan hanya boleh di kawasan dekat candi, dengan batas yang tampak di peta; berlaku juga untuk komputer
-- [ ] Keseimbangan disimulasikan, uji ditambah, README dan catatan rilis, APK dirakit di PR
+- [x] Tiap unit punya kecepatan jalan, kecepatan serang, dan karakter sendiri; tampak di keterangan unit
+- [x] Serangan satu sasaran hanya melukai satu orang dan tidak terbuang saat lawan bertumpuk; serangan area mengenai semua yang bertumpuk menurut jaraknya
+- [x] Bangunan hanya boleh di kawasan dekat candi (`Permainan.JARI_KAWASAN` 20 petak, pagar dan menara +2), dengan batas yang tampak di peta; berlaku juga untuk komputer
+- [x] Keseimbangan disimulasikan, uji ditambah, README dan catatan rilis, APK dirakit di PR
+
+Belum dicoba di HP. Lumbung ikut aturan kawasan, jadi tidak bisa lagi didirikan di samping tambang yang jauh dari candi.
 
 ## Di `main` (PR #3, build 212), sudah dicoba pemilik (pagar, kentongan, kota berpagar oke): orang tidak menumpuk dan tahap 18, pertahanan kota (permintaan pemilik 2026-12-27 05:56)
 **Cabang:** `claude/project-thread-57ffdl`, digabung Claude atas permintaan pemilik (2026-12-27 07:14). Rancangan: `RANCANGAN.md`, tahap 18.
@@ -547,6 +549,7 @@ Ditulis sebelum eksekusi, 2026-12-23, Claude Sonnet 5.6. **Cabang:** `tahap-4e-c
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-27** (Claude Opus 5.6): PR #4. Angka laju dan jeda tiap satuan di `inti/Pasukan.kt`, semuanya berbeda; adu berbiaya setara di Kedatuan dan Kemaharajaan tetap mengikuti urutan saling mengalahkan. Di `Permainan`: `akanGugur` dan `lawanSejangkau` (panah dan ayunan tidak terbuang; 16 pemanah lawan 12 orang setitik dulu 68 dari 106 panah sia-sia, kini 3 dari 31), `injak` menurut jarak, `pulihSerang` (ganti sasaran tidak mempercepat serangan), dan `diKawasan` (dipakai pemain, pagar, dan komputer). Radius 20 petak dipilih karena kedua kota masih muat sedikitnya 24 bangunan berjarak satu petak, dan dua candi berjarak 47 petak. Simulasi empat tingkat: waktu serangan pertama komputer tidak berubah. 193 uji lulus. Tampilan diperiksa lewat tiruan `android.graphics` di komputer, belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Tahap 18 selesai. Logika di `inti/Pertahanan.kt` (rencana pagar, gerbang, menara, berlindung) dan `Permainan` (`terhalang`, `penghalang`, `mendekat`: lawan hanya menjebol pagar yang benar-benar menghalangi, lalu melanjutkan sasarannya). Pagar tidak bisa menutup jalan (petaknya jadi gerbang) dan melewati petak yang tidak terjangkau warga. Orang yang baru dilatih kini keluar di petak yang tersambung dengan candi (dulu bisa terjebak di celah hutan). Simpanan lama tetap terbaca; tanda baru: -9 (berlindung), -10 (di dalam bangunan). Komputer belum membuat pagar, hanya menara (1/2/3 menurut tingkat), balai tabib, dan kentongan. Simulasi: penyerang tidak ada yang macet di kota berpagar, putaran terlama sekitar 7 ms. Sprite: `python3 tools/buat_gambar.py pertahanan` (5 detik, menambah 2,5 MB); bunyi: `python3 tools/buat_suara.py kentongan`. 181 uji `inti` lulus. Pesan singkat (`Hud.gambarPesan`) kini berhenti di tepi minimap dan jadi dua baris bila panjang; kabar "Kita diserang!" turun di bawahnya. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Orang yang berhenti tidak lagi menumpuk (`Kerapatan`, `Permainan.renggangkan`). Petak tujuan dibagikan tanpa memakai petak orang lain, yang senggang menepi ke petak kosong, yang bekerja atau bertarung bergeser tanpa meninggalkan tugasnya, dan pengeroyok yang datang dari titik yang sama menyebar. Pencari jalur kini satu untuk tiap pihak (persiapan gerbang). Simulasi 14 menit di Sedang dan Sangat Sulit: tidak ada pasangan yang menumpuk lebih dari 2 detik; urutan saling mengalahkan tidak berubah. Belum dicoba di HP.
 - **2026-12-27** (Claude Opus 5.6): Tahap 17 selesai di PR #2. `inti/Pasukan.kt` memuat angka tiap satuan, tempaan, dan pangkat; simulasi biaya setara memastikan urutan saling mengalahkan berlaku di Kedatuan dan Kemaharajaan. Serangan pertama komputer sama cepat atau lebih cepat dari sebelumnya. Komputer berhenti melatih demi menabung biaya tempaan hanya bila pasukannya sudah 12 dan kotanya tidak diserang, supaya serangannya tidak tertunda. Simpanan lama tetap terbaca; tanda baru di `simpan`: -5 (tempaan), -6 (sedang ditempa), -7 (titik kumpul), -8 (tunggul bersih, sebelumnya terbaca kembali sebagai jalan). Sprite baru: `python3 tools/buat_gambar.py satuan` (sekitar 1,5 menit), menambah sekitar 13 MB. `tools/uji_lokal.sh` bisa menyaring nama uji. 158 uji `inti` lulus. Belum dicoba di HP.

@@ -734,7 +734,8 @@ class TampilanWilayah(
         rencana = jenis
         // Mulai dari letak sah terdekat dengan tengah layar. Bila pemain sedang melihat tempat jauh,
         // mis. kota lawan, kamera kembali ke kawasan kota sendiri.
-        val tengah = petakDi(width / 2f, height / 2f)
+        val tengah = petakDi(width / 2f, height / 2f).takeIf { (x, y) -> permainan.diKawasan(jenis, x, y) }
+            ?: (permainan.candi.x to permainan.candi.y)
         val (tx, ty) = permainan.letakTerdekat(jenis, tengah.first, tengah.second) ?: tengah
         rencanaX = tx; rencanaY = ty
         val tampak = kamera.keLayarX(tx + 0.5f, ty + 0.5f) in 0f..width.toFloat() &&
