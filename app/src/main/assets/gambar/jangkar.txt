@@ -11642,3 +11642,6 @@ sapu_tukang_melayu_0_7 80 132 160 180
 sapu_tukang_melayu_1_7 80 132 160 180
 sapu_tukang_melayu_2_7 80 132 160 180
 sapu_tukang_melayu_3_7 80 132 160 180
+fondasi_kecil_0 300 340 600 520
+fondasi_kecil_1 300 340 600 520
+fondasi_kecil_2 300 340 600 520

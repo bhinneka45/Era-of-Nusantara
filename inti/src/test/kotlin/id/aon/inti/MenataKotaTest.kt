@@ -208,12 +208,12 @@ class MenataKotaTest {
 
     @Test fun bangunanBisaDigeserSedikitKeBekasTapaknya() {
         val p = kotaKaya()
-        val barak = jadikan(p, JenisBangunan.BARAK)
+        val barak = jadikan(p, JenisBangunan.PASAR)
         val (dx, dy) = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).first { (dx, dy) ->
-            p.bisaBangun(JenisBangunan.BARAK, barak.x + dx, barak.y + dy, kecuali = barak)
+            p.bisaBangun(JenisBangunan.PASAR, barak.x + dx, barak.y + dy, kecuali = barak)
         }
-        assertTrue(!p.bisaBangun(JenisBangunan.BARAK, barak.x + dx, barak.y + dy))
-        val sah = p.petakSah(JenisBangunan.BARAK, barak.x, barak.y, 1, barak)
+        assertTrue(!p.bisaBangun(JenisBangunan.PASAR, barak.x + dx, barak.y + dy))
+        val sah = p.petakSah(JenisBangunan.PASAR, barak.x, barak.y, 1, barak)
         assertTrue(sah[(dy + 1) * 3 + dx + 1] && !sah[4], "letak lama sendiri tidak dihitung pindah")
         assertTrue(p.suruhPindah(p.pihak[0], barak, barak.x + dx, barak.y + dy))
         assertTrue(p.petakPuing().isEmpty(), "puingnya tertutup bangunan")

@@ -704,7 +704,7 @@ class TampilanWilayah(
         // Gambarnya menjulang di atas tapaknya, jadi menyentuh badannya juga boleh.
         val kena = floatArrayOf(0f, 0.7f, 1.4f).any { turun ->
             val (tx, ty) = petakDi(x, y + turun * kamera.skala)
-            maxOf(abs(tx - rencanaX), abs(ty - rencanaY)) <= jenis.setengah
+            maxOf(abs(tx - rencanaX), abs(ty - rencanaY)) <= maxOf(jenis.setengah, 1)
         }
         pegangX = px - rencanaX
         pegangY = py - rencanaY
@@ -1637,9 +1637,9 @@ class TampilanWilayah(
     }
 
     /** Belah ketupat tapak bangunan berpusat di petak (x, y). */
-    private fun tapak(c: Canvas, x: Int, y: Int, r: Int, warna: Int, isi: Boolean) {
+    private fun tapak(c: Canvas, x: Int, y: Int, r: Int, warna: Int, isi: Boolean, ry: Int = r) {
         val x0 = (x - r).toFloat(); val x1 = (x + r + 1).toFloat()
-        val y0 = (y - r).toFloat(); val y1 = (y + r + 1).toFloat()
+        val y0 = (y - ry).toFloat(); val y1 = (y + ry + 1).toFloat()
         jalurTapak.rewind()
         jalurTapak.moveTo(kamera.keLayarX(x0, y0), kamera.keLayarY(x0, y0))
         jalurTapak.lineTo(kamera.keLayarX(x1, y0), kamera.keLayarY(x1, y0))
@@ -1672,7 +1672,7 @@ class TampilanWilayah(
             gambar.fondasiDermaga[(b.kemajuan / b.jenis.lamaBangun * 3).toInt().coerceIn(0, 2)][permainan.sisiDermaga(b.x, b.y)]
         b.jenis == JenisBangunan.MENARA -> gambar.gedung(b.jenis, rupa[b.pihak], if (b.penghuni > 0) 1 else 0)
         !b.selesai -> (b.kemajuan / b.jenis.lamaBangun * 3).toInt().coerceIn(0, 2).let {
-            if (b.jenis.panen > 0f) gambar.lahan[it] else gambar.fondasi[it]
+            if (b.jenis.panen > 0f) gambar.lahan[it] else if (b.setengahX == 0) gambar.fondasiKecil[it] else gambar.fondasi[it]
         }
         b.gambar != null -> gambar[b.gambar!!]
         b.kosong -> gambar["${b.jenis.name.lowercase()}_kosong"]
@@ -1817,7 +1817,7 @@ class TampilanWilayah(
             lukis.cat.style = Paint.Style.FILL
         }
         gedungPilihan?.let {
-            tapak(c, it.x, it.y, it.jenis.setengah, Color.rgb(255, 230, 120), false)
+            tapak(c, it.x, it.y, if (it.jenis.pertahanan) 0 else 1, Color.rgb(255, 230, 120), false, it.jenis.penandaY)
             val jangkau = Color.argb(150, 255, 230, 120)
             if (it.selesai && it.jenis == JenisBangunan.MENARA) lingkar(c, it.x, it.y, permainan.jangkauanMenara(it), jangkau)
             if (it.selesai && it.jenis == JenisBangunan.BALAI_TABIB) lingkar(c, it.x, it.y, Permainan.JARI_TABIB + 1.5f, jangkau)
@@ -1982,7 +1982,7 @@ class TampilanWilayah(
         rencana?.takeIf { !it.dinding }?.let { j ->
             gambarKotakSah(c, j)
             val boleh = permainan.bisaBangun(j, rencanaX, rencanaY, kecuali = pindahan)
-            tapak(c, rencanaX, rencanaY, j.setengah, if (boleh) Color.argb(110, 90, 230, 90) else Color.argb(130, 230, 70, 60), true)
+            tapak(c, rencanaX, rencanaY, if (j.pertahanan) 0 else 1, if (boleh) Color.argb(110, 90, 230, 90) else Color.argb(130, 230, 70, 60), true, j.penandaY)
             catGambar.alpha = 150
             val s = pindahan?.let(::gambarGedung)
                 ?: gambarJadi(j, saya, if (j == JenisBangunan.DERMAGA) permainan.sisiDermaga(rencanaX, rencanaY) else 0)
@@ -2107,7 +2107,9 @@ class TampilanWilayah(
         for (i in kotakSah.indices) {
             val x = rencanaX - JARI_KOTAK + i % lebar
             val y = rencanaY - JARI_KOTAK + i / lebar
-            tapak(c, x, y, 0, if (kotakSah[i]) Color.argb(60, 90, 230, 90) else Color.argb(60, 230, 70, 60), true)
+            tapak(c, x, y, 0, if (kotakSah[i]) Color.argb(75, 90, 230, 90) else Color.argb(75, 230, 70, 60), true)
+            // Garis tepi memisahkan tiap petak; tanpanya petak sewarna menyatu jadi satu bidang.
+            tapak(c, x, y, 0, Color.argb(90, 255, 255, 255), false)
         }
     }
 

@@ -236,6 +236,14 @@ class Peta(
     /** Petak hutan yang benar-benar berpohon (yang lain semak rendah tanpa kayu). */
     fun adaPohon(x: Int, y: Int) = medan(x, y) == Medan.HUTAN && acak(x + 7, y + 13) % 100 < 70
 
+    /** Petak hutan tanpa pohon yang dibangun menjadi dataran. */
+    internal fun bersihkanSemak(x: Int, y: Int) {
+        if (medan(x, y) != Medan.HUTAN || adaPohon(x, y)) return
+        petak[y * lebar + x] = Medan.DATARAN
+        dibersihkan.add(y * lebar + x) // supaya ikut tersimpan
+        berubah.add(y * lebar + x)
+    }
+
     fun sumberDi(x: Int, y: Int): Sumber? {
         if (x !in 0 until lebar || y !in 0 until tinggi) return null
         endapan[y * lebar + x]?.let { return it }
@@ -348,6 +356,7 @@ class Peta(
         tunas.clear()
         for ((p, t) in waktu) lama[p]?.let { it.sisa = t; tunas[p] = it }
         repeat(k.bulat()) { dibersihkan.add(k.bulat()) }
+        for (p in dibersihkan) bersihkanSemak(p % lebar, p / lebar)
         tertutup.fill(false); lahan.fill(false); pertahanan.fill(false); kandang.fill(0); gerbang.fill(0)
         gerbangBerdiri.clear()
         var i = 0

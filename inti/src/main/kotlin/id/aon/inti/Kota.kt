@@ -767,9 +767,15 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         if (s.kalah) return
         tataSumur(s)
         val baru = ArrayList<Obor>()
-        // Rumah awal tapaknya sebaris, tetapi gambarnya lebih lebar: obor di situ tampak menembusnya.
-        fun tertimpa(x: Float, y: Float) = s.gedung.any {
-            !it.runtuh && it.gambar != null && it.setengahY == 0 && abs(x - it.x - 0.5f) < 1.5f && abs(y - it.y - 0.5f) < 0.8f
+        // Rumah, lumbung, dan barak gambarnya lebih lebar dari tapaknya: obor di situ tampak menembusnya.
+        fun tertimpa(x: Float, y: Float) = s.gedung.any { b ->
+            val dx = x - (b.x + 0.5f)
+            val dy = y - (b.y + 0.5f)
+            !b.runtuh && when {
+                b.jenis == JenisBangunan.BARAK -> dx in -1.1f..1.25f && dy in -0.9f..1.1f
+                b.jenis == JenisBangunan.RUMAH || b.jenis == JenisBangunan.LUMBUNG -> dx in -1.0f..1.25f && dy in -0.7f..0.7f
+                else -> false
+            }
         }
         fun coba(x: Float, y: Float, jarak: Float): Boolean {
             if (!lowong(x, y) || peta.diAlun(floor(x).toInt(), floor(y).toInt()) || tertimpa(x, y) || jarakKeJalan(x, y) < JARAK_TEPI || baru.any { hypot(it.x - x, it.y - y) < jarak }) return false

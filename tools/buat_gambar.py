@@ -1821,6 +1821,66 @@ def fondasi(tahap):
     bata_kotak(m, 0.62, 0.78, 0.02, 0.98, 1.05, 0.22 - tahap * 0.06, (170, 90, 62), acak)
     return m
 
+def fondasi_kecil(tahap):
+    """Tahap mendirikan rumah, lumbung, dan barak. Semuanya muat di dalam 1,8 x 1 petak supaya tidak
+    menindih tetangga yang dibangun rapat (selang 2 petak searah x, 1 petak searah y)."""
+    acak = random.Random(12)
+    m = Model()
+    m.kotak(-0.82, -0.47, 0, 0.92, 0.47, 0.02, (150, 116, 80))
+    for _ in range(100):
+        x, y = acak.uniform(-0.82, 0.87), acak.uniform(-0.47, 0.42)
+        u = acak.uniform(0.015, 0.045)
+        m.kotak(x, y, 0.02, x + u, y + u, 0.022 + u * 0.2, warnai((150, 116, 80), acak.uniform(0.78, 1.22)))
+    kayu, tua = (176, 128, 78), (132, 92, 56)
+    if tahap == 0:      # patok dan tali, lalu bahan di dalamnya
+        for x in (-0.72, 0.0, 0.72):
+            for y in (-0.4, 0.4):
+                m.batang((x, y, 0), (x, y, 0.2), 0.024, (168, 120, 72))
+        for a, b in (((-0.72, -0.4), (0.72, -0.4)), ((0.72, -0.4), (0.72, 0.4)),
+                     ((0.72, 0.4), (-0.72, 0.4)), ((-0.72, 0.4), (-0.72, -0.4))):
+            m.batang((*a, 0.17), (*b, 0.17), 0.007, (228, 214, 170), 4)
+        for k in range(5):
+            y, z = -0.16 + (k % 3) * 0.1, 0.07 + (k // 3) * 0.09
+            m.batang((-0.55, y, z), (0.2, y, z), 0.047, warnai((150, 100, 58), acak.uniform(0.9, 1.15)), 8)
+        bata_kotak(m, 0.34, -0.14, 0.02, 0.62, 0.14, 0.2, (170, 90, 62), acak)
+    else:               # umpak, tiang, dan rangka
+        for x in (-0.6, 0.0, 0.6):
+            for y in (-0.36, 0.36):
+                m.kotak(x - 0.07, y - 0.07, 0.02, x + 0.07, y + 0.07, 0.06, (136, 128, 116))
+                m.batang((x, y, 0.05), (x, y, 0.8), 0.04, tua, 8)
+        for y in (-0.36, 0.36):
+            for z in (0.34, 0.8):
+                m.batang((-0.64, y, z), (0.64, y, z), 0.028, kayu)
+        for x in (-0.6, 0.0, 0.6):
+            for z in (0.34, 0.8):
+                m.batang((x, -0.38, z), (x, 0.38, z), 0.025, kayu)
+    if tahap == 1:      # tangga bambu dan sisa balok
+        for s in (-0.1, 0.1):
+            m.batang((0.9, s, 0.02), (0.64, s, 0.76), 0.018, BAMBU)
+        for k in range(1, 5):
+            x = 0.9 - k * 0.052
+            m.batang((x, -0.1, k * 0.148), (x, 0.1, k * 0.148), 0.012, BAMBU_TUA)
+        for k in range(3):
+            m.batang((-0.45, -0.1 + k * 0.1, 0.07), (0.3, -0.1 + k * 0.1, 0.07), 0.045, (150, 100, 58), 8)
+    if tahap == 2:      # lantai, dinding, dan kuda-kuda atap
+        m.kotak(-0.6, -0.36, 0.3, 0.6, 0.36, 0.36, tua)
+        x = -0.6
+        while x < 0.56:   # dinding belakang selesai, depan baru separuh
+            m.kotak(x, -0.36, 0.36, x + 0.068, -0.335, 0.78, warnai(kayu, acak.uniform(0.85, 1.12)))
+            if x < -0.05:
+                m.kotak(x, 0.335, 0.36, x + 0.068, 0.36, 0.78, warnai(kayu, acak.uniform(0.85, 1.12)))
+            x += 0.075
+        y = -0.33
+        while y < 0.3:
+            m.kotak(-0.6, y, 0.36, -0.575, y + 0.065, 0.78, warnai(kayu, acak.uniform(0.8, 1.05)))
+            y += 0.072
+        for x in (-0.6, -0.2, 0.2, 0.6):
+            for s in (-1, 1):
+                m.batang((x, s * 0.45, 0.78), (x, 0, 1.2), 0.024, kayu)
+            m.batang((x, 0, 0.8), (x, 0, 1.2), 0.02, tua)
+        m.batang((-0.7, 0, 1.2), (0.7, 0, 1.2), 0.03, tua)
+    return m
+
 def lahan(tahap):
     """Tiga tahap membuka ladang: patok, tanah dicangkul, lalu pematang dan tiang pagar."""
     acak = random.Random(13)
@@ -2761,6 +2821,7 @@ def main():
     for i in range(3):
         simpan(f'fondasi_{i}', fondasi(i), 340, 300, 170, 200, derau=5)
         simpan(f'lahan_{i}', lahan(i), 420, 300, 210, 160, derau=5)
+        simpan(f'fondasi_kecil_{i}', fondasi_kecil(i), 300, 260, 150, 170, derau=5)
     for i in range(3):
         simpan(f'emas_{i}', bongkah(random.Random(41 + i * 7), (128, 108, 82), (255, 208, 52)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=5)
         simpan(f'batu_{i}', bongkah(random.Random(42 + i * 7), (156, 158, 162)).skala(1.15, 1.25), 140, 120, 70, 82, bayang=0.8, benih=6)

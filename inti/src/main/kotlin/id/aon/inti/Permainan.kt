@@ -47,7 +47,14 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     /** Bagian serangan yang masih terasa; gajah tidak terhalang ketebalan dinding. */
     internal val tahan get() = when (this) { PAGAR, GERBANG_KAYU -> 0.7f; BENTENG, GERBANG_BATA -> 0.35f; else -> 1f }
 
-    val setengah get() = if (pertahanan) 0 else 1
+    /**
+     * Setengah lebar tapak. Rumah, lumbung, dan barak gambarnya jauh lebih kecil dari 3 x 3 petak,
+     * jadi hanya petak tengahnya yang terpakai supaya bisa dibangun berdempetan.
+     */
+    val setengah get() = if (pertahanan || this == RUMAH || this == LUMBUNG || this == BARAK) 0 else 1
+    /** Setengah lebar penanda searah y. Rumah memanjang searah x, penandanya 1 x 3 petak. */
+    val penandaY get() = if (this == RUMAH || pertahanan) 0 else 1
+    internal val bisaRapat get() = this == RUMAH || this == LUMBUNG
     /** Zaman sejak bangunan ini boleh didirikan. */
     val zaman get() = when (this) { BENGKEL, BENTENG, GERBANG_BATA, BALAI_TABIB -> Zaman.KEDATUAN; else -> Zaman.WANUA }
     /** Hewan yang dipelihara di sini; null = bukan kandang. */
@@ -912,6 +919,8 @@ class Permainan(
 
     /** Bila pagar sedang ditingkatkan, fondasi penggantinya didahulukan. */
     fun bangunanDi(x: Int, y: Int): Bangunan? = saya.gedung.filter { !it.runtuh && it.menempati(x, y) }.minByOrNull { it.selesai }
+        // Gambar rumah kecil menjulur melewati tapaknya: ketukan di sebelahnya tetap kena.
+        ?: saya.gedung.firstOrNull { !it.runtuh && !it.jenis.pertahanan && abs(x - it.x) <= 1 && abs(y - it.y) <= 1 }
 
     fun bangunanMusuhDi(x: Int, y: Int): Bangunan? =
         pihak.firstNotNullOfOrNull { s -> if (s === saya) null else s.gedung.firstOrNull { !it.runtuh && it.menempati(x, y) } }
@@ -963,23 +972,69 @@ class Permainan(
         if (jenis.pesisir) return pelayaran.bisaDermaga(x, y, nomor)
         if (jenis.pertahanan) return !peta.adaBangunan(x, y) && !peta.depanPintuPagar(x, y) && bisaDitimpa(x, y) &&
             peta.medan(x, y).let { it == Medan.DATARAN || it == Medan.PANTAI }
+        fun bekas(tx: Int, ty: Int) = kecuali?.menempati(tx, ty) == true
+        // Memakai kendali pihaknya (bukan [sudut]) supaya sama di semua HP saat main bersama.
+        val rapat = pihak[nomor].manusia
+        // Komputer menata kotanya longgar: tiap bangunan dihitung 3 x 3 dan dikelilingi satu petak kosong.
+        if (!rapat) return lapangUntukKomputer(jenis, x, y, ::bekas)
         val r = jenis.setengah
-        for (dy in -r - 1..r + 1) for (dx in -r - 1..r + 1) {
+        for (dy in -r..r) for (dx in -r..r) {
             val tx = x + dx
             val ty = y + dy
-            val tepi = abs(dx) > r || abs(dy) > r
-            if (kecuali?.menempati(tx, ty) == true) continue
+            if (bekas(tx, ty)) continue
+            if (peta.adaBangunan(tx, ty) || peta.diAlun(tx, ty)) return false
+            val m = peta.medan(tx, ty)
+            // Petak hutan yang tidak berpohon cuma semak rendah: dianggap tanah kosong.
+            val kosong = m == Medan.DATARAN || m == Medan.PANTAI || m == Medan.HUTAN && !peta.adaPohon(tx, ty)
+            if (!kosong || !bisaDitimpa(tx, ty)) return false
+        }
+        if (dekatGunung(jenis, x, y)) return false
+        // Rumah dan lumbung boleh berderet rapat; bangunan lain dijaga jaraknya.
+        for (p in pihak) for (g in p.gedung) {
+            if (g.runtuh || g === kecuali || g.jenis.pertahanan) continue
+            val dekat = if (r == 0 && jenis.bisaRapat && g.jenis.bisaRapat) abs(g.x - x) < 2 && abs(g.y - y) < 1
+            else maxOf(abs(g.x - x), abs(g.y - y)) < if (r == 0 && g.setengahX == 0) 2 else 3
+            if (dekat) return false
+            // Pintu tetangga, dan pintu bangunan yang baru, tidak boleh tertutup.
+            if (abs(g.x + g.setengahX + 1 - x) <= r && abs(g.y - y) <= r ||
+                abs(x + r + 1 - g.x) <= g.setengahX && abs(y - g.y) <= g.setengahY) return false
+            if (g.jenis.berpagar && abs(g.x + g.setengahX + 1 - x) <= r && abs(g.y - y) <= r) return false
+        }
+        // Pintu pagar harus menghadap petak yang bisa dilalui.
+        if (jenis.berpagar && !peta.bisaDilalui(x + r + 1, y) && !bekas(x + r + 1, y)) return false
+        sekitar(x + 0.5f, y + 0.5f, r + 1f) { w ->
+            if (abs(floor(w.x).toInt() - x) <= r && abs(floor(w.y).toInt() - y) <= r) return false
+        }
+        return true
+    }
+
+    private fun lapangUntukKomputer(jenis: JenisBangunan, x: Int, y: Int, bekas: (Int, Int) -> Boolean): Boolean {
+        for (dy in -2..2) for (dx in -2..2) {
+            val tx = x + dx
+            val ty = y + dy
+            val tepi = abs(dx) > 1 || abs(dy) > 1
+            if (bekas(tx, ty)) continue
             if (peta.adaBangunan(tx, ty) && !(tepi && peta.adaPertahanan(tx, ty))) return false
             if (tepi) continue
             val m = peta.medan(tx, ty)
             if (m != Medan.DATARAN && m != Medan.PANTAI || !bisaDitimpa(tx, ty) || peta.diAlun(tx, ty)) return false
         }
-        // Pintu pagar harus menghadap petak yang bisa dilalui.
-        if (jenis.berpagar && !peta.bisaDilalui(x + r + 1, y) && kecuali?.menempati(x + r + 1, y) != true) return false
-        sekitar(x + 0.5f, y + 0.5f, r + 1f) { w ->
-            if (abs(floor(w.x).toInt() - x) <= r && abs(floor(w.y).toInt() - y) <= r) return false
+        if (dekatGunung(jenis, x, y)) return false
+        if (jenis.berpagar && !peta.bisaDilalui(x + 2, y) && !bekas(x + 2, y)) return false
+        sekitar(x + 0.5f, y + 0.5f, 2f) { w ->
+            if (abs(floor(w.x).toInt() - x) <= 1 && abs(floor(w.y).toInt() - y) <= 1) return false
         }
         return true
+    }
+
+    /**
+     * Ada gunung dalam [JARAK_GUNUNG] petak dari penanda bangunan. Penanda rumah 1 x 3, bangunan
+     * lain minimal 3 x 3.
+     */
+    private fun dekatGunung(jenis: JenisBangunan, x: Int, y: Int): Boolean {
+        val jx = maxOf(jenis.setengah, 1) + JARAK_GUNUNG
+        val jy = maxOf(jenis.setengah, jenis.penandaY) + JARAK_GUNUNG
+        return (-jy..jy).any { dy -> (-jx..jx).any { dx -> peta.medan(x + dx, y + dy) == Medan.GUNUNG } }
     }
 
     /** Sumur boleh ditimpa bangunan. */
@@ -1018,7 +1073,9 @@ class Permainan(
             bayar(s, Sumber.KAYU, jenis.kayu)
             bayar(s, Sumber.BATU, jenis.batu)
         }
-        val b = Bangunan(jenis, x, y, s.nomor).also { it.kemajuan = 0f }
+        // Bangunan komputer tetap menempati 3 x 3, seperti jarak longgarnya.
+        val setengah = if (s.manusia || jenis.pertahanan) jenis.setengah else 1
+        val b = Bangunan(jenis, x, y, s.nomor, setengah, setengah).also { it.kemajuan = 0f }
         dirikan(b)
         alihkanJalur()
         suruhLanjutkan(regu, b)
@@ -1213,6 +1270,7 @@ class Permainan(
         peta.bisaDilalui(x, y, w.pihak) && pencari[w.pihak].nomorDaratan(y * peta.lebar + x) == daratan(w)
 
     internal fun tempati(b: Bangunan) {
+        for (dy in -b.setengahY..b.setengahY) for (dx in -b.setengahX..b.setengahX) peta.bersihkanSemak(b.x + dx, b.y + dy)
         if (b.jenis.pertahanan) {
             // Selama pagar lamanya masih berdiri, fondasi penggantinya tidak membuka apa pun.
             if (!b.selesai && pertahanan.sepetak(b)?.selesai == true) return
@@ -3612,6 +3670,7 @@ class Permainan(
          * Tanah inti: sejauh ini dari candi selalu boleh dibangun, dan tidak pernah oleh kerajaan lain
          * (kota terdekat berjarak lebih dari 40 petak).
          */
+        const val JARAK_GUNUNG = 1
         const val JARI_KAWASAN = 20f
         /** Tiap bangunan yang sudah jadi menambah tanah kota sejauh ini di sekelilingnya. */
         const val JARI_LUAS = 10f
