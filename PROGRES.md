@@ -8,7 +8,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 `session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan ini. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
 Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (boleh berbeda dari `AGENTS.md`); ketuk dua kali untuk pilih sejenis tidak masalah; kunci rilis dipakai; tombol pembaruan tetap.
 - [x] 1. Catat, buat cabang `uji-pr48` (`main` + PR #48 `9588a8c`)
-- [ ] 2. Cek fitur kita (alun-alun, pasar, pindah/bongkar, puing, jalan, jembatan); pulihkan yang hilang atau berubah
+- [x] 2. Cek fitur kita (alun-alun, pasar, pindah/bongkar, puing, jalan, jembatan): logikanya ada di PR, 351 uji lulus; yang hilang hanya tombol "Semua" dan sudah dipulihkan (belum dikompilasi, dicek di tahap 3). Hanya bisa dicek di HP: penanda, obor, sapu dan animasi, tombol bawah di portrait
 - [ ] 3. Pisahkan uji dari langkah berkunci rilis, lalu rakit APK uji (jalankan manual di cabang, tidak menerbitkan rilis)
 - [ ] 4. Panduan server di akun Altare pemilik (console.altare.gg), ganti alamat di `SoketWeb.kt`
 - [ ] 5. Daftar centang uji HP: peta Nusantara, kapal, satuan khas, kelancaran, main bersama

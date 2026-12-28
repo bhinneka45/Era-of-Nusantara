@@ -151,7 +151,7 @@ class TampilanWilayah(
     private val hud = Hud(dp, lukis)
     private val petaBesar = PetaBesar(permainan, rupa, dp, lukis, hud)
     private val petunjuk = KartuPemandu(context, permainan, dp, lukis, hud, aktif = bersama == null)
-    private val namaTombol = listOf("Warga", "Pasukan", "Blok", "Batal")
+    private val namaTombol = listOf("Semua", "Warga", "Pasukan", "Blok", "Batal")
     private val tombol = List(namaTombol.size) { RectF() }
     /** Di tepi kanan, di bawah minimap: 0 = warga menganggur, 1..3 = regu, 4 = kentongan. Kosong = sedang tidak tampil. */
     private val tombolSamping = List(5) { RectF() }
@@ -627,13 +627,14 @@ class TampilanWilayah(
                         else -> "Kecepatan ${k}×"
                     }
                 } else when (tombol.indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }) {
-                    0 -> { bersihkan(); permainan.pilihYang { !it.prajurit }; pesanPilihan() }
-                    1 -> { bersihkan(); pilihPasukan(); pesanPilihan() }
-                    2 -> {
+                    0 -> { bersihkan(); permainan.pilihSemua(); pesanPilihan() }
+                    1 -> { bersihkan(); permainan.pilihYang { !it.prajurit }; pesanPilihan() }
+                    2 -> { bersihkan(); pilihPasukan(); pesanPilihan() }
+                    3 -> {
                         modeBlok = !modeBlok
                         pesan = if (modeBlok) "Mode Blok: seret satu jari untuk memilih" else "Mode Blok mati"
                     }
-                    3 -> { bersihkan(); permainan.batalPilih(); pesan = "Pilihan dibatalkan" }
+                    4 -> { bersihkan(); permainan.batalPilih(); pesan = "Pilihan dibatalkan" }
                 }
             }
             Sentuhan.SAMPING -> when {
@@ -2588,7 +2589,7 @@ class TampilanWilayah(
         hud.tataTombol(width.toFloat(), height.toFloat(), tombol, aksi.map { it.kotak }, bergambar, berbiaya)
         for (i in namaTombol.indices) {
             val t = tombol[i]
-            hud.gambarTombol(c, t, if (i == 2 && modeBlok) Gaya.UTAMA else Gaya.PANEL)
+            hud.gambarTombol(c, t, if (i == 3 && modeBlok) Gaya.UTAMA else Gaya.PANEL)
             hud.tulis(c, namaTombol[i], t.centerX(), t.centerY() + 4.5f * dp, 13f, Gaya.TEKS)
         }
         for (a in aksi) {

@@ -101,7 +101,7 @@ object Panduan {
                 "Memilih orang",
                 "Ketuk satu orang untuk memilihnya. Ketuk dua kali untuk memilih semua yang sejenis di layar.",
                 "Tahan jari sebentar lalu seret untuk memilih banyak orang. Bisa juga dengan tombol Blok, lalu seret.",
-                "Tombol Warga dan Pasukan memilih semuanya sekaligus. Tombol Batal melepas pilihan.",
+                "Tombol Semua, Warga, dan Pasukan memilih sekaligus. Tombol Batal melepas pilihan.",
                 contoh = Contoh.Orang(JenisUnit.WARGA),
             ),
             Butir(
