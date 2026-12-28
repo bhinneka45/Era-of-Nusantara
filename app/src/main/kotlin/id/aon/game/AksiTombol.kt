@@ -1,0 +1,404 @@
+package id.aon.game
+
+import android.graphics.Canvas
+import android.graphics.Rect
+import android.graphics.RectF
+import id.aon.game.TampilanWilayah.Aksi
+import id.aon.game.TampilanWilayah.Kelompok
+import id.aon.game.TampilanWilayah.Lapis
+import id.aon.inti.Bangunan
+import id.aon.inti.Dagang
+import id.aon.inti.Ilmu
+import id.aon.inti.JenisBangunan
+import id.aon.inti.JenisUnit
+import id.aon.inti.Medan
+import id.aon.inti.Pintu
+import id.aon.inti.Sumber
+import id.aon.inti.Ternak
+import id.aon.inti.Warga
+import id.aon.inti.alasanTidakBisaBeli
+import id.aon.inti.alasanTidakBisaJual
+import id.aon.inti.alasanTidakBisaPindah
+import id.aon.inti.biayaPindah
+import id.aon.inti.butuhPekerja
+import id.aon.inti.calonPekerja
+import id.aon.inti.hargaBeli
+import id.aon.inti.hargaJual
+import id.aon.inti.hasilBongkar
+import id.aon.inti.puingDekat
+import kotlin.math.floor
+
+internal fun TampilanWilayah.ikonHewan(hewan: Ternak, x: Float, y: Float): List<Lapis> {
+    val deret = when (hewan) {
+        Ternak.KERBAU -> gambar.kerbauMakan
+        Ternak.AYAM -> gambar.ayamMakan
+        Ternak.DOMBA -> gambar.dombaMakan
+    }
+    // Dua ekor supaya jelas terbaca sebagai peternakan.
+    return listOf(Lapis(deret[0][0], x, y), Lapis(deret[0][3], x - 0.5f, y + 0.5f))
+}
+
+/** Sepotong pagar yang memanjang, untuk ikon. */
+internal fun TampilanWilayah.ikonPagar(j: JenisBangunan): List<Lapis> {
+    val d = gambar.dinding(j.bahanKayu, rupa[saya])
+    return listOf(Lapis(d.ruas[4]), Lapis(d.tiang), Lapis(d.ruas[0]), Lapis(d.ruas[4], 1f), Lapis(d.tiang, 1f))
+}
+
+internal fun TampilanWilayah.ikon(j: JenisBangunan): List<Lapis> {
+    val dasar = listOf(Lapis(gambarJadi(j, saya, 0)))
+    if (j.dinding) return ikonPagar(j)
+    val hewan = j.ternak ?: return dasar
+    return dasar + listOfNotNull(teduhan(j)?.let { Lapis(it) }) + ikonHewan(hewan, 0.6f, 0.1f)
+}
+
+/** Satuan berdiri menghadap pemain, untuk ikon. */
+internal fun TampilanWilayah.diam(j: JenisUnit) =
+    rupaOrang(saya).let { r ->
+        // Kapal tampak dari samping, jung dengan layar terkembang.
+        r.kapal[j]?.let { it[if (it.size == 2) 1 else 0][Postur.arahIkon(j)] }
+            ?: (if (j == JenisUnit.WARGA) r.warga else r.pasukan.getValue(j).jalan)[0][Postur.arahIkon(j)]
+    }
+
+internal fun TampilanWilayah.ikonIlmu(i: Ilmu) = listOf(
+    Lapis(
+        when (i) {
+            Ilmu.BILAH -> rupaOrang(saya).pasukan.getValue(JenisUnit.PENDEKAR).jalan[0][0]
+            Ilmu.PERISAI -> diam(JenisUnit.PRAJURIT)
+            Ilmu.PERKAKAS -> rupaOrang(saya).bangun[0][0]
+        },
+    ),
+)
+
+internal fun TampilanWilayah.isiSprite(s: Gambar.Sprite) = tepiIsi.getOrPut(s) {
+    val b = s.bitmap
+    val piksel = IntArray(b.width * b.height)
+    b.getPixels(piksel, 0, b.width, 0, 0, b.width, b.height)
+    val r = Rect(b.width, b.height, 0, 0)
+    for (y in 0 until b.height) for (x in 0 until b.width) if (piksel[y * b.width + x] ushr 24 > 120) {
+        r.left = minOf(r.left, x); r.top = minOf(r.top, y)
+        r.right = maxOf(r.right, x + 1); r.bottom = maxOf(r.bottom, y + 1)
+    }
+    r
+}
+
+/** Gambar ikon (lapis demi lapis) sebesar mungkin di dalam [ruang]. */
+internal fun TampilanWilayah.gambarIkon(c: Canvas, ikon: List<Lapis>, ruang: RectF) {
+    fun letak(l: Lapis): RectF {
+        val s = l.gambar
+        val isi = isiSprite(s)
+        val skalaX = s.lebar.toFloat() / s.bitmap.width
+        val skalaY = s.tinggi.toFloat() / s.bitmap.height
+        val x = (l.x - l.y) * Gambar.PETAK / 2 - s.jangkarX
+        val y = (l.x + l.y) * Gambar.PETAK / 4 - s.jangkarY
+        return RectF(x + isi.left * skalaX, y + isi.top * skalaY, x + isi.right * skalaX, y + isi.bottom * skalaY)
+    }
+    val letak = ikon.map(::letak)
+    val semua = RectF(letak[0])
+    for (r in letak) semua.union(r)
+    val skala = minOf(ruang.width() / semua.width(), ruang.height() / semua.height())
+    for ((l, r) in ikon.zip(letak)) {
+        val kiri = ruang.centerX() + (r.left - semua.centerX()) * skala
+        val atas = ruang.centerY() + (r.top - semua.centerY()) * skala
+        kotak.set(kiri, atas, kiri + r.width() * skala, atas + r.height() * skala)
+        c.drawBitmap(l.gambar.bitmap, isiSprite(l.gambar), kotak, catGambar)
+    }
+}
+
+internal fun TampilanWilayah.susunAksi(): List<Aksi> {
+    val jenis = rencana
+    if (jenis != null && jenis.dinding) {
+        val r = garis
+        val bangun = if (r == null) null else {
+            val biaya = listOfNotNull("${r.kayu} kayu".takeIf { r.kayu > 0 }, "${r.batu} batu".takeIf { r.batu > 0 })
+            Aksi("Letakkan", (listOf("${r.ruas.size} petak") + biaya).joinToString(", "), permainan.alasanTidakBisaPagar(r) == null) { letakkan() }
+        }
+        return listOfNotNull(
+            bangun,
+            Aksi("Selesai", if (r == null) "kembali" else "garis ini batal", true) { urungRencana(); pesan = "Selesai memagari" },
+        )
+    }
+    pindahan?.let { b ->
+        val (kayu, batu) = permainan.biayaPindah(b.jenis)
+        val boleh = permainan.bisaBangun(b.jenis, rencanaX, rencanaY, kecuali = b) && permainan.alasanTidakBisaPindah(b) == null
+        return listOf(
+            Aksi("Pindahkan", bahan(kayu, batu), boleh) { pindahkan(b) },
+            Aksi("Urung", "tidak jadi", true) { urungRencana(); gedungPilihan = b; pesan = "${b.jenis.nama} tetap di tempatnya" },
+        )
+    }
+    if (jenis != null) return listOf(
+        Aksi(
+            "Letakkan", jenis.nama,
+            permainan.bisaBangun(jenis, rencanaX, rencanaY) && permainan.alasanTidakBisaBangun(jenis) == null,
+        ) { letakkan() },
+        Aksi("Urung", "tidak jadi", true) { urungRencana(); pesan = "Batal membangun" },
+    )
+    val tunggul = tunggulPilihan
+    if (tunggul != null) {
+        val (tx, ty) = tunggul
+        val tunas = peta.tunasDi(tx, ty) != null
+        if (tunas || permainan.puingDekat(tx, ty) != null) return listOf(
+            Aksi("Bersihkan", if (tunas) "tidak tumbuh lagi" else "pungut puingnya", true) {
+                tunggulPilihan = null
+                val n = suruh.bersihkan(tx, ty)
+                pesan = if (n > 0) "$n warga membersihkan" else "Tidak bisa dicapai"
+            },
+            Aksi("Biarkan", "warga ke sana", true) {
+                tunggulPilihan = null
+                val n = suruh.jalan(tx, ty)
+                if (n > 0) pesan = "$n orang berjalan"
+            },
+        )
+        tunggulPilihan = null
+    }
+    val b = gedungPilihan
+    if (aturKumpul) return listOf(
+        Aksi("Urung", "titik kumpul tetap", true) { aturKumpul = false; pesan = "Titik kumpul tidak diubah" },
+    )
+    if (b != null && yakinBongkar) return listOf(
+        Aksi("Ya, bongkar", permainan.hasilBongkar(b).let { (kayu, batu) -> "kembali ${bahan(kayu, batu)}" }, true) { bongkar(b) },
+        Aksi("Urung", "tidak jadi", true) { yakinBongkar = false; pesan = "${b.jenis.nama} tidak jadi dibongkar" },
+    )
+    if (b != null && b.jenis == JenisBangunan.PASAR && b.selesai) return aksiPasar() + aksiTata(b, bergambar = true)
+    if (b != null && b.kawanan != null) {
+        val tutup = b.kawanan?.pintu == Pintu.TERBUKA
+        return aksiPekerja(b) + listOf(
+            Aksi(if (tutup) "Tutup pintu" else "Buka pintu", "warga ke pintu", true) {
+                pesan = if (suruh.pintu(b)) "Warga menuju pintu kandang" else "Tidak ada warga yang bisa ke pintu"
+            },
+        ) + aksiTata(b)
+    }
+    if (b != null && b.jenis.pertahanan) return aksiPekerja(b) + aksiPertahanan(b)
+    if (b != null && b.selesai && b.jenis == JenisBangunan.BENGKEL) return Ilmu.values().map { i ->
+        val t = permainan.tingkatIlmu(i) + 1
+        val ditempa = permainan.tempa == i
+        val judul = when {
+            ditempa -> "${i.nama} ${(permainan.kemajuanTempa * 100).toInt()}%"
+            t > Ilmu.TINGKAT_MAKS -> "${i.nama} penuh"
+            else -> "${i.nama} $t"
+        }
+        val biaya = if (ditempa || t > Ilmu.TINGKAT_MAKS) emptyList() else i.biaya(t)
+        Aksi(judul, "", permainan.alasanTidakBisaTempa(i) == null, ikonIlmu(i), biaya) { tempa(i) }
+    } + aksiTata(b, bergambar = true)
+    val latihan = b?.let(permainan::latihan).orEmpty()
+    if (b != null && latihan.isNotEmpty() && b.selesai) {
+        val daftar = latihan.mapTo(ArrayList()) { l ->
+            Aksi(l.nama.replaceFirstChar(Char::uppercase), "", permainan.alasanTidakBisaLatih(b, l) == null, listOf(Lapis(diam(l.unit))), l.biaya, bintang = l.unit.khas != null) {
+                latih(b, l)
+            }
+        }
+        val z = permainan.zamanBerikutnya
+        if (b.jenis == JenisBangunan.CANDI && z != null) {
+            val ikon = listOf(Lapis(gambar.gedung(JenisBangunan.ISTANA, rupa[saya], z.ordinal)))
+            daftar.add(
+                if (permainan.sedangNaikZaman) {
+                    Aksi("${z.nama} ${(permainan.kemajuanZaman * 100).toInt()}%", "", false, ikon) {
+                        pesan = permainan.alasanTidakBisaNaik() ?: pesan
+                    }
+                } else {
+                    Aksi("Zaman ${z.nama}", "", permainan.alasanTidakBisaNaik() == null, ikon, listOf(Sumber.MAKANAN to z.makanan, Sumber.EMAS to z.emas)) {
+                        naikZaman()
+                    }
+                },
+            )
+        }
+        daftar.add(Aksi("Kumpul", "", true, bendera = true) {
+            aturKumpul = true
+            pesan = if (b.jenis == JenisBangunan.CANDI) "Ketuk pohon, tambang, ladang, atau tanah tujuan warga baru"
+            else if (b.jenis == JenisBangunan.DERMAGA) "Ketuk laut tempat kapal baru berkumpul"
+            else "Ketuk tempat pasukan baru berkumpul"
+        })
+        return daftar + aksiTata(b, bergambar = true)
+    }
+    if (b != null) return aksiPekerja(b) + aksiTata(b)
+    if (permainan.warga.none { it.terpilih && !it.prajurit }) {
+        kelompok = Kelompok.UTAMA
+        val isi = permainan.warga.filter { it.terpilih }.flatMap { it.penumpang }
+        if (isi.isEmpty()) return emptyList()
+        return listOf(
+            Aksi("Turunkan", "${isi.size} orang di pantai terdekat", true) {
+                pesan = if (suruh.turunkanPenumpang() > 0) "Jung merapat untuk menurunkan penumpangnya" else "Tidak ada pantai untuk merapat"
+            },
+        )
+    }
+    val daftar = JenisBangunan.values().filter { it != JenisBangunan.CANDI && !it.gerbang && kelompokDari(it) == kelompok }.map { j ->
+        Aksi(j.nama.removePrefix("Kandang "), "", permainan.alasanTidakBisaBangun(j) == null, ikon(j)) { pilihRencana(j) }
+    }
+    if (kelompok != Kelompok.UTAMA) return daftar + Aksi("Kembali", "bangunan lain", true) { kelompok = Kelompok.UTAMA }
+    return daftar + listOf(
+        Aksi("Peternakan", "", true, ikonHewan(Ternak.KERBAU, 0f, 0f)) { kelompok = Kelompok.KANDANG; pesan = "Pilih kandang" },
+        Aksi("Pertahanan", "", true, ikonPagar(JenisBangunan.BENTENG)) { kelompok = Kelompok.PERTAHANAN; pesan = "Pilih menara, pagar, atau benteng" },
+    )
+}
+
+internal fun TampilanWilayah.bahan(kayu: Int, batu: Int) =
+    listOfNotNull("$kayu kayu".takeIf { kayu > 0 }, "$batu batu".takeIf { batu > 0 }).joinToString(", ").ifEmpty { "tanpa bahan" }
+
+/**
+ * Tombol memindahkan dan membongkar [b]. [bergambar] = di samping tombol bergambar: biayanya berupa ikon,
+ * dan mengirim warga untuk memperbaikinya cukup satu tombol.
+ */
+internal fun TampilanWilayah.aksiTata(b: Bangunan, bergambar: Boolean = false): List<Aksi> {
+    val perbaiki = if (!bergambar || !b.rusak) emptyList() else listOf(
+        Aksi("Perbaiki", "", listOf(true, false).any { permainan.calonPekerja(b, it).isNotEmpty() }, listOf(Lapis(rupaOrang(saya).bangun[0][0]))) {
+            pesan = if (suruh.tempatkan(b, true) || suruh.tempatkan(b, false)) "Seorang warga memperbaiki ${b.jenis.nama.lowercase()}" else "Tidak ada warga yang bisa ke sana"
+        },
+    )
+    if (b.jenis == JenisBangunan.CANDI) return perbaiki
+    val (kayu, batu) = permainan.biayaPindah(b.jenis)
+    val biaya = listOf(Sumber.KAYU to kayu, Sumber.BATU to batu).filter { it.second > 0 }
+    val (kembaliKayu, kembaliBatu) = permainan.hasilBongkar(b)
+    val kembali = listOf(Sumber.KAYU to kembaliKayu, Sumber.BATU to kembaliBatu).filter { it.second > 0 }
+    return perbaiki + listOfNotNull(
+        if (b.selesai && !b.jenis.longgar) Aksi("Pindah", bahan(kayu, batu), permainan.alasanTidakBisaPindah(b) == null, biaya = if (bergambar) biaya else emptyList()) { mulaiPindah(b) } else null,
+        Aksi("Bongkar", "kembali ${bahan(kembaliKayu, kembaliBatu)}", true, biaya = if (bergambar) kembali else emptyList(), untung = true) {
+            yakinBongkar = true
+            pesan = "Bongkar ${b.jenis.nama.lowercase()} ini? Bahannya hanya kembali sebagian"
+        },
+    )
+}
+
+internal fun TampilanWilayah.bongkar(b: Bangunan) {
+    if (suruh.bongkar(b)) pesan = "${b.jenis.nama} dibongkar"
+    gedungPilihan = null
+}
+
+/** Tombol mengirim warga ke [b] tanpa memilihnya dulu: yang menganggur, atau yang sedang bekerja di tempat lain. */
+internal fun TampilanWilayah.aksiPekerja(b: Bangunan): List<Aksi> {
+    if (!permainan.butuhPekerja(b)) return emptyList()
+    fun kirim(judul: String, sebutan: String, menganggur: Boolean): Aksi {
+        val n = permainan.calonPekerja(b, menganggur).size
+        return Aksi(judul, "$n $sebutan", n > 0) {
+            pesan = if (suruh.tempatkan(b, menganggur)) "Seorang warga menuju ${b.jenis.nama.lowercase()}" else "Tidak ada warga yang bisa ke sana"
+        }
+    }
+    return listOf(kirim("Kirim warga", "menganggur", true), kirim("Alihkan warga", "sedang bekerja", false))
+}
+
+/** Jual beli di pasar, berpasangan tiap barang. */
+internal fun TampilanWilayah.aksiPasar(): List<Aksi> {
+    val barang = listOf(Sumber.KAYU to gambar.pohon[0], Sumber.MAKANAN to gambar.semak[0], Sumber.BATU to gambar.batu[0])
+    return barang.flatMap { (s, ikon) ->
+        val nama = namaSumber(s).lowercase()
+        val tidakJual = permainan.alasanTidakBisaJual(s)
+        val tidakBeli = permainan.alasanTidakBisaBeli(s)
+        val jual = permainan.hargaJual(s)
+        val beli = permainan.hargaBeli(s)
+        listOf(
+            Aksi("Jual $nama", "", tidakJual == null, listOf(Lapis(ikon)), listOf(Sumber.EMAS to jual), untung = true) {
+                pesan = if (suruh.jual(s)) "${Dagang.PAKET} $nama terjual seharga $jual emas" else tidakJual ?: pesan
+            },
+            Aksi("Beli $nama", "", tidakBeli == null, listOf(Lapis(ikon)), listOf(Sumber.EMAS to beli)) {
+                pesan = if (suruh.beli(s)) "${Dagang.PAKET} $nama dibeli seharga $beli emas" else tidakBeli ?: pesan
+            },
+        )
+    }
+}
+
+internal fun TampilanWilayah.kelompokDari(j: JenisBangunan) = when {
+    j.ternak != null -> Kelompok.KANDANG
+    j.pertahanan -> Kelompok.PERTAHANAN
+    else -> Kelompok.UTAMA
+}
+
+/** Tombol untuk pagar, gerbang, atau menara yang sedang dipilih. */
+internal fun TampilanWilayah.aksiPertahanan(b: Bangunan) = listOfNotNull(
+    if (b.selesai && b.jenis.dinding && !b.jenis.gerbang) {
+        Aksi("Jadikan gerbang", permainan.alasanTidakBisaGerbang(b) ?: "langsung jadi", permainan.alasanTidakBisaGerbang(b) == null) {
+            pesan = permainan.alasanTidakBisaGerbang(b) ?: "Gerbang terbuka sendiri untuk orang kita"
+            if (suruh.gerbang(b)) gedungPilihan = permainan.bangunanDi(b.x, b.y) ?: b
+        }
+    } else null,
+    if (b.penghuni > 0) Aksi("Keluarkan", "${b.penghuni} orang", true) {
+        val isi = permainan.warga.filter { it.didalam === b }
+        suruh.kosongkanMenara(b)
+        gedungPilihan = null
+        permainan.pilihYang { it in isi }
+        pesanPilihan()
+    } else null,
+    Aksi("Bongkar", if (b.kemajuan <= 0f) "bahan kembali" else "separuh bahan kembali", true) {
+        if (suruh.bongkar(b)) pesan = "${b.jenis.nama} dibongkar"
+    },
+)
+
+/**
+ * Petak sumber yang kena ketuk. Gambarnya berdiri di atas petaknya, jadi petak di bawah
+ * titik ketuk juga diperiksa (pohon lebih tinggi daripada semak dan batu).
+ */
+internal fun TampilanWilayah.sumberKena(x: Float, y: Float): Pair<Int, Int>? {
+    for (turun in floatArrayOf(0f, 0.3f, 0.7f, 1.2f, 1.8f, 2.5f)) {
+        val py = y + turun * kamera.skala
+        val px = floor(kamera.kePetaX(x, py)).toInt()
+        val ppy = floor(kamera.kePetaY(x, py)).toInt()
+        val s = peta.sumberDi(px, ppy) ?: continue
+        val gunung = peta.medan(px, ppy) == Medan.GUNUNG
+        if (turun <= 0.3f || (s == Sumber.KAYU && turun <= 1.8f) || gunung) return px to ppy
+    }
+    return null
+}
+
+internal fun TampilanWilayah.jalan(x: Float, y: Float) {
+    gedungPilihan = null
+    val sumber = sumberKena(x, y)
+    if (sumber == null) gedungKena(x, y)?.let { if (garap(it)) return }
+    if (sumber != null) {
+        val (sx, sy) = sumber
+        val jenis = peta.sumberDi(sx, sy)!!
+        if (peta.ikanDi(sx, sy)) {
+            val n = suruh.kumpulkan(sx, sy)
+            if (n == 0 && permainan.jumlahTerpilih > 0) suruhJalan(x, y)
+            pesan = if (n > 0) "$n perahu menangkap ikan" else "Kawanan ikan: ${peta.sisaDi(sx, sy)} tersisa, ditangkap perahu nelayan"
+            return
+        }
+        if (permainan.warga.none { it.terpilih && !it.prajurit }) {
+            if (permainan.jumlahTerpilih > 0) {
+                suruhJalan(x, y)
+                return
+            }
+            pesan = "${namaSumber(jenis)}: ${peta.sisaDi(sx, sy)} tersisa"
+            return
+        }
+        val n = suruh.kumpulkan(sx, sy)
+        pesan = if (n > 0) "$n warga mengumpulkan ${namaSumber(jenis).lowercase()}" else "Tidak bisa dicapai"
+        return
+    }
+    val muatan = permainan.warga.filter { it.terpilih }.sumOf { it.penumpang.size }
+    val n = suruhJalan(x, y)
+    if (n > 0) {
+        val darat = petakDi(x, y).let { (px, py) -> peta.medan(px, py) != Medan.LAUT }
+        pesan = when {
+            muatan > 0 && darat -> "Berlayar untuk mendaratkan $muatan orang di sana"
+            permainan.warga.all { !it.terpilih || it.jenis.laut } -> "$n kapal berlayar"
+            else -> "$n orang berjalan"
+        }
+    }
+}
+
+internal fun TampilanWilayah.suruhJalan(x: Float, y: Float) = petakDi(x, y).let { (px, py) -> suruh.jalan(px, py) }
+
+internal fun TampilanWilayah.namaSumber(s: Sumber) = when (s) {
+    Sumber.KAYU -> "Kayu"
+    Sumber.MAKANAN -> "Makanan"
+    Sumber.EMAS -> "Emas"
+    Sumber.BATU -> "Batu"
+}
+
+internal fun TampilanWilayah.angka(n: Float) = n.toString().removeSuffix(".0").replace('.', ',')
+
+internal fun TampilanWilayah.pesanPilihan() {
+    val pilihan = permainan.warga.filter { it.terpilih }
+    val siapa = JenisUnit.values().map { j -> j to pilihan.count { it.jenis == j } }.filter { it.second > 0 }
+        .joinToString(", ") { (j, n) -> "$n ${j.nama}" }
+    val satu = pilihan.singleOrNull()
+    if (satu != null && satu.jenis.laut && !satu.tempur) {
+        val isi = if (satu.jenis.muat > 0) ", muatan ${satu.isiKapal}/${satu.jenis.muat}" else ""
+        pesan = "${satu.jenis.nama.replaceFirstChar(Char::uppercase)} ${satu.nyawa}/${satu.nyawaPenuh}$isi: ${satu.jenis.keunggulan}"
+        return
+    }
+    if (satu != null && satu.prajurit) {
+        pesan = "${satu.pangkat.nama} ${satu.jenis.nama}".trim().replaceFirstChar(Char::uppercase) +
+            " ${satu.nyawa}/${satu.nyawaPenuh}, daya ${satu.daya} tiap ${angka(satu.jedaSerang)} detik, " +
+            "laju ${angka(satu.laju)}×: ${satu.jenis.keunggulan}"
+        return
+    }
+    pesan = if (siapa.isEmpty()) "Tidak ada yang terpilih" else "$siapa terpilih"
+}

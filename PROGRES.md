@@ -6,7 +6,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 
 ## Berjalan: gabungkan PR #48 ke `main` (sesi 01LW, pemilik 2026-12-29: kerjakan sampai selesai tanpa konfirmasi; cabang `gabung-pr48`)
 - [x] 1. `Permainan.kt` dipecah (3.726 -> 1.106 baris), 376 uji lulus
-- [ ] 2. Pecah `TampilanWilayah.kt`
+- [x] 2. Pecah `TampilanWilayah.kt`
 - [ ] 3. Gabungkan `main` (situs dan README dari `main`)
 - [ ] 4. Uji, build Alpha
 - [ ] 5. Gabung ke `main`
