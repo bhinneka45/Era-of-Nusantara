@@ -13,6 +13,7 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-24 | Laporan tes: agak lag saat zoom out | PR #23 sudah dicoba: masih lag, terutama saat digeser dalam keadaan zoom out. Ditunda, dibahas nanti |
 | 2026-12-28 | Perbarui README dan website | Di `main` |
 | 2026-12-28 | Lanjutkan sampai tahap 3 tombol Alpha/Beta/Stabil. Seterusnya: setiap build game selalu menyertakan ketiga tombol, dan di website ketiga tombol beserta linknya selalu mutakhir | Berlaku terus; dikerjakan sesi 01LWUWLX |
+| 2026-12-28 | Uji PR #48: bangunan tidak bisa dempet dan petak penanda tidak terlihat. Pulihkan aturan jarak dan penanda `main` (mengganti keputusan sebelumnya "jarak seperti di PR"). PR #48 tidak boleh menimpa kemajuan `main` | Dikerjakan sesi 01LWUWLX di `uji-pr48` |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

@@ -11,6 +11,7 @@ Tahap 2 dan 3 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx` (token sesi 01Hj h
 - [x] 3. Pilihan jalur di Pengaturan game (bawaan Stabil; Beta selama Stabil belum ada)
 
 ## Berjalan: uji PR #48 di cabang `uji-pr48` (pemilik 2026-12-28 09:56)
+Tahap 2 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx`. **Koreksi pemilik 11:20:** jarak dan penanda bangunan ikut `main` (keputusan "seperti di PR" batal); setiap perilaku `main` yang tertimpa dipulihkan.
 `session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan ini. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
 Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (boleh berbeda dari `AGENTS.md`); ketuk dua kali untuk pilih sejenis tidak masalah; kunci rilis dipakai; tombol pembaruan tetap.
 - [ ] 1. Catat, buat cabang `uji-pr48` (`main` + PR #48 `9588a8c`)
