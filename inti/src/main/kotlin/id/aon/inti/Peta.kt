@@ -3,19 +3,22 @@ package id.aon.inti
 enum class Medan { LAUT, PANTAI, DATARAN, HUTAN, GUNUNG, SUNGAI }
 
 /** Sumber daya; [isi] = jumlah awal di satu petak, [tumbuh] = detik untuk tumbuh lagi (0 = tidak). */
-enum class Sumber(val isi: Int, val tumbuh: Float = 0f) { KAYU(60, 420f), MAKANAN(150, 420f), EMAS(400), BATU(300) }
+enum class Sumber(val nama: String, val isi: Int, val tumbuh: Float = 0f) {
+    KAYU("Kayu", 60, 420f), MAKANAN("Makanan", 150, 420f), EMAS("Emas", 400), BATU("Batu", 300)
+}
 
 /** Gunung berurat emas berkelompok; gunung lain berisi batu. */
 fun gunungEmas(x: Int, y: Int) = Peta.acak(x / 3 + 91, y / 3 + 17) % 100 < 25
 
-data class Kerajaan(val nama: String, val x: Float, val y: Float)
+/** Kota sebuah kerajaan di peta. [kode] menunjuk ke [DaftarKerajaan] dan nama gambarnya. */
+data class Kerajaan(val nama: String, val x: Float, val y: Float, val kode: String = nama.lowercase())
 
 /** Bangunan di petak (x, y) yang menutup petak di sekitarnya sejauh setengahX dan setengahY. */
 data class Benda(val gambar: String, val x: Int, val y: Int, val setengahX: Int, val setengahY: Int)
 
-/** Lapangan alun-alun di sebelah candi: tempat warga baru berkumpul, tidak bisa dibangun atau diaspal. */
-data class Alun(val x: Int, val y: Int, val lebar: Int, val tinggi: Int, val pihak: Int) {
-    fun berisi(px: Int, py: Int) = px >= x && px < x + lebar && py >= y && py < y + tinggi
+/** Lapangan di dekat bangunan pusat kerajaan [kode]: tempat warga baru berkumpul, tidak bisa dibangun atau dijadikan jalan. */
+data class Alun(val x: Int, val y: Int, val lebar: Int, val tinggi: Int, val kode: String) {
+    fun berisi(tx: Int, ty: Int) = tx in x until x + lebar && ty in y until y + tinggi
 }
 
 /** Peta petak. Dipakai untuk peta Nusantara maupun peta wilayah. */
@@ -25,22 +28,23 @@ class Peta(
     private val petak: Array<Medan>,
     val kerajaan: List<Kerajaan>,
     benda: List<Benda> = emptyList(),
-    /** Endapan selain kayu (semak, tambang), menurut nomor petak. */
+    /** Endapan selain kayu (semak, tambang, dan ikan di laut), menurut nomor petak. */
     endapan: Map<Int, Sumber> = emptyMap(),
-    val alun: List<Alun> = emptyList(),
+    alun: List<Alun> = emptyList(),
 ) {
     // Larik (bukan HashMap/Set) karena diperiksa ribuan kali tiap bingkai.
     private val endapan = arrayOfNulls<Sumber>(lebar * tinggi).also { for ((p, s) in endapan) it[p] = s }
     /** Petak yang jenis medannya berubah sejak terakhir diambil, untuk menggambar ulang tanah. */
     val berubah = ArrayList<Int>()
     /** Sisa isi petak sumber yang sudah pernah diambil. */
-    private val sisa = HashMap<Int, Int>()
-    /** Pohon dan semak yang habis: petak ke (jenis, sisa detik sampai tumbuh lagi). */
-    private val tunas = HashMap<Int, Pair<Sumber, Float>>()
+    private val sisa = LinkedHashMap<Int, Int>()
+    /** Pohon dan semak yang habis, dan [sisa] detik sampai tumbuh lagi. */
+    private class Tunas(val jenis: Sumber, var sisa: Float)
+    private val tunas = LinkedHashMap<Int, Tunas>()
     val adaTunas get() = tunas.isNotEmpty()
     /** Jenis yang sedang tumbuh di petak itu, atau null. */
     fun tunasDi(x: Int, y: Int): Sumber? =
-        if (x in 0 until lebar && y in 0 until tinggi) tunas[y * lebar + x]?.first else null
+        if (x in 0 until lebar && y in 0 until tinggi) tunas[y * lebar + x]?.jenis else null
     /** Tunggul dan bekas semak yang sudah dibersihkan warga: tidak tumbuh lagi. */
     private val dibersihkan = LinkedHashSet<Int>()
 
@@ -91,18 +95,99 @@ class Peta(
         for (dy in -setengahY..setengahY) for (dx in -setengahX..setengahX) lahan[(y + dy) * lebar + x + dx] = true
     }
 
+    /** Pemilik gerbang yang sudah berdiri di tiap petak, ditambah satu; 0 = tidak ada, -1 = masih dibangun. */
+    private val gerbang = IntArray(lebar * tinggi)
+    private val gerbangBerdiri = LinkedHashSet<Int>()
+    internal val daftarGerbang: Collection<Int> get() = gerbangBerdiri
+    internal val adaGerbangBerdiri get() = gerbangBerdiri.isNotEmpty()
+    /** Pihak pemilik gerbang yang sudah berdiri di petak itu, atau -1. */
+    internal fun pemilikGerbang(p: Int) = if (gerbang[p] > 0) gerbang[p] - 1 else -1
+
+    private fun aturGerbang(p: Int, nilai: Int) {
+        gerbang[p] = nilai
+        if (nilai > 0) gerbangBerdiri.add(p) else gerbangBerdiri.remove(p)
+    }
+    /** Pagar, benteng, gerbang, dan menara, termasuk yang masih dibangun: boleh berdampingan dengan bangunan lain. */
+    private val pertahanan = BooleanArray(lebar * tinggi)
+
+    fun adaGerbang(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && gerbang[y * lebar + x] != 0
+
+    fun adaPertahanan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && pertahanan[y * lebar + x]
+
+    /** Pertahanan satu petak. Fondasinya masih bisa dilewati. [gerbang] seperti isi larik di atas. */
+    internal fun pasangPertahanan(x: Int, y: Int, tertutup: Boolean, gerbang: Int) {
+        val i = y * lebar + x
+        lahan[i] = true
+        pertahanan[i] = true
+        this.tertutup[i] = tertutup
+        aturGerbang(i, gerbang)
+    }
+
+    internal fun depanPintuPagar(x: Int, y: Int) = y * lebar + x in depanPintu
+
     var benda = benda
         private set
 
     /** Buang benda peta (mis. kota kerajaan yang tidak ikut bermain). */
     internal fun singkirkan(b: Benda) { benda = benda - b }
 
-    /** Gambar bangunan awal ikut pindah bersama bangunannya. */
+    /** Rumah yang sudah berdiri sejak awal dipindahkan ke (x, y). */
     internal fun geserBenda(gambar: String, x: Int, y: Int) {
-        benda = benda.map { if (it.gambar == gambar) Benda(gambar, x, y, it.setengahX, it.setengahY) else it }
+        benda = benda.map { if (it.gambar == gambar) it.copy(x = x, y = y) else it }
     }
 
-    init { for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY) }
+    var alun = alun
+        private set
+    private val lapangan = BooleanArray(lebar * tinggi)
+
+    fun diAlun(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && lapangan[y * lebar + x]
+
+    private fun aturAlun(baru: List<Alun>) {
+        alun = baru
+        lapangan.fill(false)
+        for (a in baru) for (y in a.y until a.y + a.tinggi) for (x in a.x until a.x + a.lebar) lapangan[y * lebar + x] = true
+    }
+
+    internal fun singkirkanAlun(kode: String) = aturAlun(alun.filter { it.kode != kode })
+
+    /** Petak bersumur tidak bisa dilewati, tetapi masih boleh ditimpa bangunan. */
+    private val bersumur = BooleanArray(lebar * tinggi)
+
+    fun adaSumur(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi && bersumur[y * lebar + x]
+    internal fun aturSumur(x: Int, y: Int, ada: Boolean) { bersumur[y * lebar + x] = ada }
+    internal fun tanpaSumur() = bersumur.fill(false)
+
+    init {
+        for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY)
+        aturAlun(alun)
+    }
+
+    /** Nomor pulau tiap petak menurut medan saat peta dibuat, tanpa menghitung bangunan; -1 = laut atau gunung. */
+    private val nomorPulau = IntArray(lebar * tinggi) { -1 }.also { nomor ->
+        val antre = IntArray(lebar * tinggi)
+        var berikut = 0
+        fun darat(i: Int) = petak[i] != Medan.LAUT && petak[i] != Medan.GUNUNG
+        for (awal in nomor.indices) {
+            if (nomor[awal] >= 0 || !darat(awal)) continue
+            var depan = 0
+            var belakang = 0
+            antre[belakang++] = awal
+            nomor[awal] = berikut
+            while (depan < belakang) {
+                val p = antre[depan++]
+                val x = p % lebar
+                for (d in intArrayOf(-1, 1, -lebar, lebar)) {
+                    val t = p + d
+                    if (t !in nomor.indices || d == -1 && x == 0 || d == 1 && x == lebar - 1 || nomor[t] >= 0 || !darat(t)) continue
+                    nomor[t] = berikut
+                    antre[belakang++] = t
+                }
+            }
+            berikut++
+        }
+    }
+
+    fun pulau(p: Int) = nomorPulau[p]
 
     /** Tandai petak-petak yang ditempati bangunan. */
     internal fun tutup(x: Int, y: Int, setengahX: Int, setengahY: Int) {
@@ -115,6 +200,8 @@ class Peta(
             tertutup[(y + dy) * lebar + x + dx] = false
             lahan[(y + dy) * lebar + x + dx] = false
             kandang[(y + dy) * lebar + x + dx] = 0
+            aturGerbang((y + dy) * lebar + x + dx, 0)
+            pertahanan[(y + dy) * lebar + x + dx] = false
         }
         depanPintu.remove(y * lebar + x + setengahX + 1)
     }
@@ -122,23 +209,40 @@ class Peta(
     fun adaBangunan(x: Int, y: Int) = x in 0 until lebar && y in 0 until tinggi &&
         (tertutup[y * lebar + x] || lahan[y * lebar + x])
 
-    fun diAlun(x: Int, y: Int) = alun.any { it.berisi(x, y) }
-
     fun medan(x: Int, y: Int): Medan =
         if (x in 0 until lebar && y in 0 until tinggi) petak[y * lebar + x] else Medan.LAUT
-
-    /** Petak bersumur: orang tidak boleh berjalan menembusnya. */
-    val petakSumur = HashSet<Int>()
 
     fun bisaDilalui(x: Int, y: Int): Boolean {
         if (x !in 0 until lebar || y !in 0 until tinggi) return false
         val m = medan(x, y)
         val i = y * lebar + x
-        return m != Medan.LAUT && m != Medan.GUNUNG && !tertutup[i] && endapan[i] == null
+        return m != Medan.LAUT && m != Medan.GUNUNG && !tertutup[i] && endapan[i] == null && !bersumur[i]
     }
+
+    /** Seperti di atas, tetapi gerbang yang sudah berdiri hanya terbuka untuk pemiliknya. */
+    fun bisaDilalui(x: Int, y: Int, pihak: Int): Boolean =
+        bisaDilalui(x, y) && gerbang[y * lebar + x].let { it <= 0 || it == pihak + 1 }
+
+    /** Bisa dilalui siapa pun: gerbang yang sudah berdiri dianggap tertutup. */
+    internal fun bisaDilaluiSemua(x: Int, y: Int) = bisaDilalui(x, y) && gerbang[y * lebar + x] <= 0
+
+    /** Laut yang tidak tertutup dermaga; gerombolan ikan tidak menghalangi kapal. */
+    fun bisaDilayari(x: Int, y: Int) =
+        x in 0 until lebar && y in 0 until tinggi && petak[y * lebar + x] == Medan.LAUT && !tertutup[y * lebar + x]
+
+    /** Gerombolan ikan, hanya bisa diambil perahu nelayan. */
+    fun ikanDi(x: Int, y: Int) = medan(x, y) == Medan.LAUT && sumberDi(x, y) == Sumber.MAKANAN
 
     /** Petak hutan yang benar-benar berpohon (yang lain semak rendah tanpa kayu). */
     fun adaPohon(x: Int, y: Int) = medan(x, y) == Medan.HUTAN && acak(x + 7, y + 13) % 100 < 70
+
+    /** Petak hutan tanpa pohon yang dibangun menjadi dataran. */
+    internal fun bersihkanSemak(x: Int, y: Int) {
+        if (medan(x, y) != Medan.HUTAN || adaPohon(x, y)) return
+        petak[y * lebar + x] = Medan.DATARAN
+        dibersihkan.add(y * lebar + x) // supaya ikut tersimpan
+        berubah.add(y * lebar + x)
+    }
 
     fun sumberDi(x: Int, y: Int): Sumber? {
         if (x !in 0 until lebar || y !in 0 until tinggi) return null
@@ -158,13 +262,6 @@ class Peta(
         return sisa[i] ?: if (petak[i] == Medan.GUNUNG && endapan[i] == null) ISI_GUNUNG else s.isi
     }
 
-    /** Semak rendah di bawah bangunan baru hilang: petak hutan tanpa pohon menjadi dataran. */
-    internal fun bersihkanSemak(x: Int, y: Int) {
-        if (medan(x, y) != Medan.HUTAN || adaPohon(x, y)) return
-        petak[y * lebar + x] = Medan.DATARAN
-        berubah.add(y * lebar + x)
-    }
-
     /** Tebang habis pohon di petak [p], mis. untuk jalan. */
     internal fun tebang(p: Int) = aturSisa(p, 0)
 
@@ -181,7 +278,7 @@ class Peta(
         sisa[p] = n
         if (n > 0) return
         val jenis = endapan[p] ?: if (petak[p] == Medan.HUTAN) Sumber.KAYU else null
-        if (jenis != null && jenis.tumbuh > 0f) tunas[p] = jenis to jenis.tumbuh
+        if (jenis != null && jenis.tumbuh > 0f) tunas[p] = Tunas(jenis, jenis.tumbuh)
         if (endapan[p] != null) endapan[p] = null
         else if (petak[p] == Medan.HUTAN || petak[p] == Medan.GUNUNG) {
             petak[p] = Medan.DATARAN
@@ -191,25 +288,27 @@ class Peta(
 
     /**
      * Majukan tunas. Yang sudah waktunya tumbuh bila [lapang] mengizinkan, selain itu dicoba
-     * lagi nanti. Mengembalikan true bila ada yang tumbuh (jalur perlu dihitung ulang).
+     * lagi nanti. [saatTumbuh] dipanggil untuk tiap petak yang baru tertutup.
      */
-    internal fun tumbuhkan(detik: Float, lapang: (Int, Int) -> Boolean): Boolean {
+    internal fun tumbuhkan(detik: Float, lapang: (Int, Int) -> Boolean, saatTumbuh: (Int, Int) -> Unit = { _, _ -> }): Boolean {
         if (tunas.isEmpty()) return false
         var tumbuh = false
         val iter = tunas.entries.iterator()
         while (iter.hasNext()) {
             val e = iter.next()
-            val (jenis, waktu) = e.value
+            val t = e.value
+            if (t.sisa > detik) { t.sisa -= detik; continue }
+            val jenis = t.jenis
             val p = e.key
             val x = p % lebar
             val y = p / lebar
             when {
-                waktu > detik -> e.setValue(jenis to waktu - detik)
-                adaBangunan(x, y) || p in depanPintu || !lapang(x, y) -> e.setValue(jenis to JEDA_TUNAS)
+                adaBangunan(x, y) || p in depanPintu || !lapang(x, y) -> t.sisa = JEDA_TUNAS
                 else -> {
                     iter.remove()
                     sisa.remove(p)
                     if (jenis == Sumber.KAYU) { petak[p] = Medan.HUTAN; berubah.add(p) } else endapan[p] = jenis
+                    saatTumbuh(x, y)
                     tumbuh = true
                 }
             }
@@ -217,17 +316,68 @@ class Peta(
         return tumbuh
     }
 
-    /** Pasangan (petak, sisa) yang berubah dari keadaan awal, untuk disimpan. */
-    internal fun perubahan(): List<Pair<Int, Int>> = sisa.map { it.key to it.value }
+    /**
+     * Semua yang berubah sejak peta dibuat, untuk simpanan dan sidik jari. Gunung, pohon, dan endapan
+     * mengikuti [sisa] dan [tunas]; tanda bangunan ditulis per petak.
+     */
+    internal fun tulis(k: Penulis) {
+        k.bulat(sisa.size)
+        for ((p, n) in sisa) { k.bulat(p); k.bulat(n) }
+        k.bulat(tunas.size)
+        for ((p, t) in tunas) { k.bulat(p); k.pecahan(t.sisa) }
+        k.bulat(dibersihkan.size)
+        for (p in dibersihkan) k.bulat(p)
+        var tadi = 0
+        for (i in 0 until lebar * tinggi) {
+            val tanda = (if (tertutup[i]) 1 else 0) + (if (lahan[i]) 2 else 0) + (if (pertahanan[i]) 4 else 0) +
+                (if (kandang[i] != 0) 8 else 0) + (if (gerbang[i] != 0) 16 else 0)
+            if (tanda == 0) continue
+            k.bulat(i - tadi + 1)
+            tadi = i
+            k.bulat(tanda)
+            if (kandang[i] != 0) k.bulat(kandang[i])
+            if (gerbang[i] != 0) k.bulat(gerbang[i])
+        }
+        k.bulat(0)
+        val pintu = depanPintu.sorted()
+        k.bulat(pintu.size)
+        for (p in pintu) k.bulat(p)
+        k.bulat(alun.size)
+        for (a in alun) k.teks(a.kode)
+    }
 
-    /** Pasangan (petak, sisa detik) tunas, untuk disimpan. */
-    internal fun waktuTunas(): List<Pair<Int, Float>> =
-        tunas.map { it.key to it.value.second } + dibersihkan.map { it to -1f }  // -1 = sudah dibersihkan
-
-    internal fun aturWaktuTunas(p: Int, detik: Float) {
-        if (detik < 0f) return bersihkan(p)
-        val t = tunas[p] ?: return
-        tunas[p] = t.first to detik
+    /** Hanya untuk peta yang baru dibuat. [adaAlun] = simpanannya mencatat alun-alun. */
+    internal fun baca(k: Pembaca, adaAlun: Boolean) {
+        repeat(k.bulat()) { val p = k.bulat(); aturSisa(p, k.bulat()) }
+        // Yang sudah tumbuh lagi tidak punya sisa; tunas yang tersisa memakai waktu simpanannya.
+        val waktu = LinkedHashMap<Int, Float>()
+        repeat(k.bulat()) { val p = k.bulat(); waktu[p] = k.pecahan() }
+        val lama = LinkedHashMap(tunas)
+        tunas.clear()
+        for ((p, t) in waktu) lama[p]?.let { it.sisa = t; tunas[p] = it }
+        repeat(k.bulat()) { dibersihkan.add(k.bulat()) }
+        for (p in dibersihkan) bersihkanSemak(p % lebar, p / lebar)
+        tertutup.fill(false); lahan.fill(false); pertahanan.fill(false); kandang.fill(0); gerbang.fill(0)
+        gerbangBerdiri.clear()
+        var i = 0
+        while (true) {
+            val d = k.bulat()
+            if (d == 0) break
+            i += d - 1
+            val tanda = k.bulat()
+            tertutup[i] = tanda and 1 != 0
+            lahan[i] = tanda and 2 != 0
+            pertahanan[i] = tanda and 4 != 0
+            if (tanda and 8 != 0) kandang[i] = k.bulat()
+            if (tanda and 16 != 0) aturGerbang(i, k.bulat())
+        }
+        depanPintu.clear()
+        repeat(k.bulat()) { depanPintu.add(k.bulat()) }
+        if (adaAlun) {
+            val kode = List(k.bulat()) { k.teks() }
+            aturAlun(alun.filter { it.kode in kode })
+        }
+        berubah.clear()
     }
 
     companion object {
@@ -297,7 +447,9 @@ class Peta(
             val n = titik.size / 2
             val px = FloatArray(n) { keX(titik[it * 2]) }
             val py = FloatArray(n) { keY(titik[it * 2 + 1]) }
-            for (y in 0 until tinggi) for (x in 0 until lebar) {
+            val baris = maxOf(0, py.min().toInt())..minOf(tinggi - 1, py.max().toInt() + 1)
+            val lajur = maxOf(0, px.min().toInt())..minOf(lebar - 1, px.max().toInt() + 1)
+            for (y in baris) for (x in lajur) {
                 val cx = x + 0.5f
                 val cy = y + 0.5f
                 var dalam = false

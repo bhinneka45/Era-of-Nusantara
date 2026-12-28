@@ -1,61 +1,32 @@
 package id.aon.inti
 
 import id.aon.inti.Permainan.Companion.JARAK_GUNUNG
-import kotlin.math.abs
-import kotlin.math.floor
-
-// Letak bangunan: syarat tapak, pendirian, dan jalur yang terhalang.
 
 /**
- * Benar bila ada gunung dalam [JARAK_GUNUNG] petak dari penanda bangunan. Penanda rumah
- * 1 x 3, bangunan lain minimal 3 x 3.
+ * Ada gunung dalam [JARAK_GUNUNG] petak dari penanda bangunan. Penanda rumah 1 x 3, bangunan
+ * lain minimal 3 x 3.
  */
-internal fun Permainan.dekatGunung(jenis: JenisBangunan, x: Int, y: Int, sx: Int, sy: Int): Boolean {
-    val jx = maxOf(sx, 1) + JARAK_GUNUNG
-    val jy = maxOf(sy, jenis.penandaY) + JARAK_GUNUNG
+internal fun Permainan.dekatGunung(jenis: JenisBangunan, x: Int, y: Int): Boolean {
+    val jx = maxOf(jenis.setengah, 1) + JARAK_GUNUNG
+    val jy = maxOf(jenis.setengah, jenis.penandaY) + JARAK_GUNUNG
     return (-jy..jy).any { dy -> (-jx..jx).any { dx -> peta.medan(x + dx, y + dy) == Medan.GUNUNG } }
 }
 
-/** Apakah tapak selebar (2 [sx] + 1) x (2 [sy] + 1) bisa ditempati; rumah awal tapaknya melebar. */
-internal fun Permainan.muat(
-    jenis: JenisBangunan, x: Int, y: Int, sx: Int, sy: Int, diabaikan: Bangunan? = null,
-): Boolean {
-    val r = jenis.setengah
-    // Tapak bangunan yang sedang dipindahkan dianggap sudah kosong.
-    fun bekas(tx: Int, ty: Int) = diabaikan?.menempati(tx, ty) == true
-    for (dy in -sy..sy) for (dx in -sx..sx) {
-        val tx = x + dx
-        val ty = y + dy
-        if (peta.adaBangunan(tx, ty) && !bekas(tx, ty) || peta.diAlun(tx, ty)) return false
-        val m = peta.medan(tx, ty)
-        // Petak hutan yang tidak berpohon cuma semak rendah: dianggap tanah kosong.
-        val kosong = m == Medan.DATARAN || m == Medan.PANTAI || m == Medan.HUTAN && !peta.adaPohon(tx, ty)
-        if (!kosong || !peta.bisaDilalui(tx, ty) && !bekas(tx, ty)) return false
-    }
-    if (dekatGunung(jenis, x, y, sx, sy)) return false
-    // Jarak sama untuk semua jenis dan semua kerajaan: ujung penanda searah x boleh bersentuhan,
-    // dan antarderet (searah y) disisakan 1 petak sebagai gang.
-    val hx = maxOf(sx, 1)
-    val hy = maxOf(sy, jenis.penandaY)
-    for (p in pihak) for (g in p.gedung) {
-        if (g.runtuh || g === diabaikan) continue
-        if (abs(g.x - x) < hx + maxOf(g.setengahX, 1) + 1 && abs(g.y - y) < hy + maxOf(g.setengahY, g.jenis.penandaY) + 2) return false
-        // Pintu tetangga, dan pintu bangunan yang baru, tidak boleh tertutup.
-        if (abs(g.x + g.setengahX + 1 - x) <= sx && abs(g.y - y) <= sy ||
-            abs(x + sx + 1 - g.x) <= g.setengahX && abs(y - g.y) <= g.setengahY) return false
-        if (g.jenis.berpagar && abs(g.x + g.setengahX + 1 - x) <= r && abs(g.y - y) <= r) return false
-    }
-    // Pintu pagar harus menghadap petak yang bisa dilalui.
-    if (jenis.berpagar && !peta.bisaDilalui(x + r + 1, y) && !bekas(x + r + 1, y)) return false
-    fun menempati(w: Warga) = abs(floor(w.x).toInt() - x) <= r && abs(floor(w.y).toInt() - y) <= r
-    return pihak.all { it.unit.none(::menempati) }
+/** Sumur boleh ditimpa bangunan. */
+internal fun Permainan.bisaDitimpa(x: Int, y: Int) = peta.bisaDilalui(x, y) || peta.adaSumur(x, y)
+
+internal fun Permainan.alasanBiaya(s: Pihak, jenis: JenisBangunan): String? = when {
+    s.zaman < jenis.zaman -> "Perlu Zaman ${jenis.zaman.nama}"
+    jenis == JenisBangunan.ISTANA && s.gedung.any { it.jenis == jenis && !it.runtuh } -> "Istana hanya boleh satu"
+    gratis(s) -> null
+    punya(s, Sumber.KAYU) < jenis.kayu -> "Kayu kurang (perlu ${jenis.kayu})"
+    punya(s, Sumber.BATU) < jenis.batu -> "Batu kurang (perlu ${jenis.batu})"
+    else -> null
 }
 
 internal fun Permainan.suruhBangun(s: Pihak, jenis: JenisBangunan, x: Int, y: Int, regu: List<Warga>): Bangunan? {
-    if (jenis == JenisBangunan.CANDI || alasanBiaya(s, jenis) != null ||
-        !muat(jenis, x, y, jenis.setengah, jenis.setengah)
-    ) return null
-    if (s !== saya || !bangunGratis) {
+    if (jenis == JenisBangunan.CANDI || jenis.dinding || alasanBiaya(s, jenis) != null || !bisaBangun(jenis, x, y, s.nomor)) return null
+    if (!gratis(s)) {
         bayar(s, Sumber.KAYU, jenis.kayu)
         bayar(s, Sumber.BATU, jenis.batu)
     }
@@ -67,43 +38,109 @@ internal fun Permainan.suruhBangun(s: Pihak, jenis: JenisBangunan, x: Int, y: In
 }
 
 internal fun Permainan.dirikan(b: Bangunan) {
-    pihak[b.pihak].gedung.add(b)
+    daftarkan(b)
     tempati(b)
-    pencari.hitungDaratan()
+    // Fondasi pagar dan menara masih bisa dilewati.
+    if (!b.jenis.pertahanan || b.selesai) daratanBerubah(b)
 }
 
-internal fun Permainan.tempati(b: Bangunan) {
-    for (dy in -b.setengahY..b.setengahY) for (dx in -b.setengahX..b.setengahX) peta.bersihkanSemak(b.x + dx, b.y + dy)
-    if (b.jenis.panen > 0f) {
-        peta.tandaiLahan(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
-        if (b.jenis.berpagar) {
-            peta.sisakanPintu(b.x, b.y, b.jenis.setengah)
-            // Selama masih dibangun pagarnya belum ada.
-            if (b.selesai) peta.pagari(b.x, b.y, b.jenis.setengah, b.jenis.setengah)
-        }
-    } else if (b.jenis == JenisBangunan.PASAR) peta.tandaiLahan(b.x, b.y, b.setengahX, b.setengahY) // bisa dimasuki
-    else peta.tutup(b.x, b.y, b.setengahX, b.setengahY)
+/** Petak [b] tertutup, dipagari, atau terbuka lagi. */
+internal fun Permainan.daratanBerubah(b: Bangunan) {
+    daratan.ubah(b.x - b.setengahX, b.y - b.setengahY, b.x + b.setengahX, b.y + b.setengahY)
+    if (b.jenis.pesisir) perairan.ubah(b.x - b.setengahX, b.y - b.setengahY, b.x + b.setengahX, b.y + b.setengahY)
 }
 
-/** Jalur yang kini terhalang bangunan baru dicari ulang. */
-internal fun Permainan.alihkanJalur() {
-    for (w in saya.unit + dia.unit) {
-        var lx = floor(w.x).toInt()
-        var ly = floor(w.y).toInt()
-        val aman = w.jalur.all { (x, y) ->
-            val boleh = peta.bisaDilalui(x.toInt(), y.toInt()) && peta.tembusPagar(lx, ly, x.toInt(), y.toInt())
-            lx = x.toInt(); ly = y.toInt()
-            boleh
-        }
-        if (aman) continue
-        val (x, y) = w.jalur.last()
-        val t = pencari.tujuanSekitar(x.toInt(), y.toInt(), pencari.nomorDaratan(petak(w)), 1).firstOrNull()
-        if (t == null) w.jalur.clear() else tuju(w, t)
+/** Pagar atau benteng pihak [s] dari titik ke titik, dikerjakan [regu]. */
+internal fun Permainan.suruhPagar(s: Pihak, jenis: JenisBangunan, x0: Int, y0: Int, x1: Int, y1: Int, regu: List<Warga>) =
+    jenis.dinding && pertahanan.bangun(s, pertahanan.rencana(s, jenis, x0, y0, x1, y1), regu)
+
+internal fun Permainan.alasanTidakBisaGerbang(s: Pihak, b: Bangunan): String? {
+    val g = b.jenis.versiGerbang
+    return when {
+        b.pihak != s.nomor || b.runtuh || !b.selesai || !b.jenis.dinding || b.jenis.gerbang -> "Bukan ruas pagar"
+        gratis(s) -> null
+        punya(s, Sumber.KAYU) < g.kayu - b.jenis.kayu -> "Kayu kurang (perlu ${g.kayu - b.jenis.kayu})"
+        punya(s, Sumber.BATU) < g.batu - b.jenis.batu -> "Batu kurang (perlu ${g.batu - b.jenis.batu})"
+        else -> null
     }
 }
 
-internal fun Permainan.geser(b: Bangunan, x: Int, y: Int) {
-    b.x = x
-    b.y = y
-    b.gambar?.let { peta.geserBenda(it, x, y) }
+internal fun Permainan.suruhGerbang(s: Pihak, b: Bangunan): Bangunan? {
+    if (alasanTidakBisaGerbang(s, b) != null) return null
+    val g = Bangunan(b.jenis.versiGerbang, b.x, b.y, b.pihak)
+    if (!gratis(s)) {
+        bayar(s, Sumber.KAYU, g.jenis.kayu - b.jenis.kayu)
+        bayar(s, Sumber.BATU, g.jenis.batu - b.jenis.batu)
+    }
+    daftarkan(g)
+    g.nyawa = maxOf(1, g.nyawaPenuh * b.nyawa / b.nyawaPenuh)
+    gantikan(b)
+    jadikan(g)
+    catat(Bunyi.BANGUNAN_SELESAI, g.x.toFloat(), g.y.toFloat(), g.pihak)
+    return g
+}
+
+internal fun Permainan.suruhBongkar(s: Pihak, b: Bangunan): Boolean {
+    if (b.pihak != s.nomor || b.runtuh || b.jenis == JenisBangunan.CANDI) return false
+    // Yang masih menunggu dilatih di sini dikembalikan biayanya.
+    for (l in b.daftarLatih) {
+        bayar(s, Sumber.MAKANAN, -l.makanan)
+        bayar(s, Sumber.KAYU, -l.kayu)
+        bayar(s, Sumber.EMAS, -l.emas)
+    }
+    val (kayu, batu) = hasilBongkar(b)
+    s.stok[Sumber.KAYU.ordinal] += kayu
+    s.stok[Sumber.BATU.ordinal] += batu
+    b.nyawa = 0
+    if (!b.jenis.pertahanan) {
+        runtuhkan(b)
+        return true
+    }
+    catat(Bunyi.BANGUN, b.x.toFloat(), b.y.toFloat(), b.pihak)
+    singkirkan(b)
+    // Tidak meninggalkan puing.
+    s.gedung.remove(b)
+    return true
+}
+
+/** Pagar lama hilang tanpa suara karena penggantinya sudah jadi. */
+internal fun Permainan.gantikan(b: Bangunan) {
+    b.nyawa = 0
+    pertahanan.kosongkan(b)
+    pihak[b.pihak].gedung.remove(b)
+}
+
+/** Pagar, gerbang, atau menara selesai: petaknya tertutup, kecuali gerbang bagi pemiliknya. */
+internal fun Permainan.jadikan(b: Bangunan) {
+    pertahanan.sepetak(b)?.let(::gantikan)
+    // Tidak ada pohon yang tumbuh menembus pagar.
+    val t = b.y * peta.lebar + b.x
+    if (peta.medan(b.x, b.y) == Medan.HUTAN) peta.tebang(t)
+    peta.bersihkan(t)
+    tempati(b)
+    daratanBerubah(b)
+    alihkanJalur()
+}
+
+/** Petak bekas [b] terbuka lagi; fondasi pengganti yang masih ada tetap menempatinya. */
+internal fun Permainan.singkirkan(b: Bangunan) {
+    pertahanan.kosongkan(b)
+    if (b.jenis == JenisBangunan.RUMAH) keluarDariRumah(b)
+    peta.lepas(b.x, b.y, b.setengahX, b.setengahY)
+    if (b.jenis.pertahanan) pertahanan.sepetak(b)?.let(::tempati)
+    daratanBerubah(b)
+}
+
+/** Rumah roboh atau dipindahkan: yang tidur di dalamnya keluar hidup-hidup, lalu mencari tempat lain. */
+internal fun Permainan.keluarDariRumah(b: Bangunan) {
+    val t = kota.pintu(b) ?: return
+    val x = t % peta.lebar + 0.5f
+    val y = t / peta.lebar + 0.5f
+    for (w in pihak[b.pihak].unit) if (w.lelap && !w.pegawai && hypot(w.x - x, w.y - y) < 1.5f) {
+        w.lelap = false
+        w.pulangTidur = false
+        w.meronda = false
+        w.singgahan.clear()
+    }
+    kota.bangunkan(b, x, y)
 }

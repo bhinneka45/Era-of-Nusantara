@@ -1,29 +1,19 @@
 package id.aon.inti
-import kotlin.math.abs
-import kotlin.math.floor
-import kotlin.math.hypot
-import kotlin.math.roundToInt
 
-import id.aon.inti.Permainan.Companion.DETIK_TARUH
-import id.aon.inti.Permainan.Companion.JARAK_BANTU_GIRING
-import id.aon.inti.Permainan.Companion.JARAK_GIRING
-import id.aon.inti.Permainan.Companion.SELANG_PALU
-import id.aon.inti.Permainan.Companion.PULIH_PER_DETIK
-import id.aon.inti.Permainan.Companion.DETIK_SAPU
-import id.aon.inti.Permainan.Companion.DETIK_BERSIH_SUMUR
-import id.aon.inti.Permainan.Companion.DETIK_PEGAWAI
+import kotlin.math.roundToInt
+import id.aon.inti.Permainan.Companion.DETIK_AMAN
+import id.aon.inti.Permainan.Companion.DETIK_BONGKAR
 import id.aon.inti.Permainan.Companion.DETIK_JALAN
 import id.aon.inti.Permainan.Companion.DETIK_JEMBATAN
-import id.aon.inti.Permainan.Companion.DETIK_BONGKAR
+import id.aon.inti.Permainan.Companion.DETIK_PEGAWAI
 import id.aon.inti.Permainan.Companion.DETIK_SUMUR
-import id.aon.inti.Permainan.Companion.DETIK_TUKANG
-import id.aon.inti.Permainan.Companion.DETIK_AMAN
 import id.aon.inti.Permainan.Companion.DETIK_TAGIH
-import id.aon.inti.Permainan.Companion.JARI_WILAYAH
-import id.aon.inti.Permainan.Companion.JARI_JAGA_PEGAWAI
+import id.aon.inti.Permainan.Companion.DETIK_TARUH
+import id.aon.inti.Permainan.Companion.DETIK_TUKANG
 import id.aon.inti.Permainan.Companion.JARAK_PAJAK
-
-// Pegawai dan tukang istana: pajak, obor, sumur, jalan, sapu.
+import id.aon.inti.Permainan.Companion.JARI_JAGA_PEGAWAI
+import id.aon.inti.Permainan.Companion.JARI_WILAYAH
+import id.aon.inti.Permainan.Companion.SELANG_PALU
 
 /** Bangunan di sekitar candi, yang dijaga pegawai istana. */
 internal fun Permainan.wilayah(s: Pihak) = s.gedung.filter {
@@ -34,11 +24,11 @@ internal fun Permainan.wilayah(s: Pihak) = s.gedung.filter {
  * Pegawai dan tukang datang satu per satu, bubar bila istananya roboh. Pegawai menghadang lawan
  * di wilayahnya; tukang bersembunyi di istana selagi ada serangan dan malam hari.
  */
-
 internal fun Permainan.aturPegawai(detik: Float) {
     for (s in pihak) {
         if (s.istana == null) {
             s.unit.removeAll { it.pegawai }
+            s.terancam = maxOf(0f, s.terancam - detik)
             s.jedaPegawai = DETIK_PEGAWAI
             s.jedaTukang = DETIK_TUKANG
             continue
@@ -57,8 +47,10 @@ internal fun Permainan.aturPegawai(detik: Float) {
         awasiSerangan(s, detik)
         if (s.unit.none { it.pegawai }) continue
         val dijaga = wilayah(s)
-        fun diWilayah(o: Warga) = dijaga.any { hypot(it.x + 0.5f - o.x, it.y + 0.5f - o.y) <= JARI_JAGA_PEGAWAI }
-        val lawan = pihak[1 - s.nomor].unit.filter { it.nyawa > 0 && !it.tidur && diWilayah(it) }
+        val lawan = ArrayList<Warga>()
+        lawanSekitar(s.nomor, s.candi.x + 0.5f, s.candi.y + 0.5f, JARI_WILAYAH + JARI_JAGA_PEGAWAI + 1f) { o, _ ->
+            if (dijaga.any { hypot(it.x + 0.5f - o.x, it.y + 0.5f - o.y) <= JARI_JAGA_PEGAWAI }) lawan.add(o)
+        }
         for (w in s.unit) {
             if (!w.pegawai || w.tukang) continue
             val sasaran = w.incaran
@@ -67,8 +59,8 @@ internal fun Permainan.aturPegawai(detik: Float) {
                 w.jalur.clear()
             }
             if (w.incaran != null) continue
-            val dekat = lawan.filter { pencari.nomorDaratan(petak(it)) == pencari.nomorDaratan(petak(w)) }
-                .minByOrNull { hypot(it.x - w.x, it.y - w.y) } ?: continue
+            val dekat = lawan.filter { terjangkau(w, it) }
+                .minWithOrNull(compareBy<Warga> { hypot(it.x - w.x, it.y - w.y) }.thenBy { it.id }) ?: continue
             w.incaran = dekat
             w.meronda = false
             w.jalur.clear()
@@ -79,27 +71,31 @@ internal fun Permainan.aturPegawai(detik: Float) {
 internal fun Permainan.awasiSerangan(s: Pihak, detik: Float) {
     val tadi = s.terancam
     s.terancam = maxOf(0f, tadi - detik)
-    val diserbu = pihak[1 - s.nomor].unit.any { o ->
-        o.nyawa > 0 && !o.tidur && (
-            s.gedung.any { !it.runtuh && hypot(it.x + 0.5f - o.x, it.y + 0.5f - o.y) <= JARI_JAGA_PEGAWAI } ||
-                s.unit.any { it.tukang && !it.tidur && hypot(it.x - o.x, it.y - o.y) <= JARI_JAGA_PEGAWAI })
-    }
-    if (diserbu) s.terancam = DETIK_AMAN
+    val diserbu = adaLawanDekat(s)
+    if (diserbu || s.berlindung) s.terancam = DETIK_AMAN
     for (w in s.unit) {
         if (!w.tukang) continue
         // Serangan baru: tinggalkan tujuan, langsung lari ke istana.
         if (tadi <= 0f && s.terancam > 0f) w.jalur.clear()
-        if (w.tidur && s.terancam <= 0f && !saatObor) w.tidur = false
+        if (w.lelap && s.terancam <= 0f && !saatObor) w.lelap = false
     }
+}
+
+/** Ada lawan di dekat bangunan atau tukang pihak [s]. */
+internal fun Permainan.adaLawanDekat(s: Pihak): Boolean {
+    // Tukang selalu di sekitar bangunan, jadi cukup melihat sejauh bangunan yang paling tepi.
+    lawanSekitar(s.nomor, s.candi.x + 0.5f, s.candi.y + 0.5f, tanah.jangkauan(s) + JARI_JAGA_PEGAWAI + 2f) { o, _ ->
+        if (s.gedung.any { !it.runtuh && hypot(it.x + 0.5f - o.x, it.y + 0.5f - o.y) <= JARI_JAGA_PEGAWAI } ||
+            s.unit.any { it.tukang && !it.tidur && hypot(it.x - o.x, it.y - o.y) <= JARI_JAGA_PEGAWAI }) return true
+    }
+    return false
 }
 
 /** Seorang pegawai atau tukang keluar dari istana, tanpa biaya. */
 internal fun Permainan.datangkanPegawai(s: Pihak, tukang: Boolean = false): Boolean {
     val t = petakKeluar(s.istana ?: return false) ?: return false
     val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, pihak = s.nomor, pegawai = true, tukang = tukang)
-    w.tingkat = s.zaman.ordinal
-    w.nyawa = w.nyawaPenuh
-    s.unit.add(w)
+    daftarkan(w)
     return true
 }
 
@@ -112,68 +108,8 @@ internal fun Permainan.lengkapiPegawai() {
 }
 
 /** Berjalan ke [t] bila bisa dicapai dan belum di sana. */
-/** Berjalan masuk ke lorong pasar. */
-internal fun Permainan.keLorong(w: Warga): Boolean {
-    val (x, y) = kota.titikPasar(pihak[w.pihak]) ?: return false
-    if (!pergiKe(w, floor(y).toInt() * peta.lebar + floor(x).toInt())) return false
-    w.jalur.add(x to y)
-    return true
-}
-
-internal fun Permainan.diPasar(x: Float, y: Float) = pihak.any { s ->
-    s.gedung.any { it.jenis == JenisBangunan.PASAR && it.selesai && !it.runtuh && diLapak(it, x, y) }
-}
-
-private fun diLapak(b: Bangunan, x: Float, y: Float) = abs(x - b.x - 0.5f) < 1.5f && abs(y - b.y - 0.5f) < 1.5f
-
-/** Keluar ke petak kosong di sekitar pasar. */
-internal fun Permainan.keluarPasar(w: Warga) {
-    val x = floor(w.x).toInt()
-    val y = floor(w.y).toInt()
-    for (r in 3..6) {
-        val calon = ArrayList<Int>()
-        for (dy in -r..r) for (dx in -r..r) if (maxOf(abs(dx), abs(dy)) == r && peta.bisaDilalui(x + dx, y + dy) &&
-            !diPasar(x + dx + 0.5f, y + dy + 0.5f)
-        ) calon.add((y + dy) * peta.lebar + x + dx)
-        for (t in calon.shuffled(acakPintu)) if (pergiKe(w, t)) return
-    }
-}
-
-/**
- * Menandai siapa yang sedang bercakap: perempuan dan anak, warga sepulang kerja, pengunjung pasar,
- * serta pegawai yang berdiri di dekat mereka. Pengunjung pasar menghadap orang terdekat.
- */
-internal fun Permainan.tandaiIsyarat() {
-    for (i in kota.insan) i.berisyarat = !i.tidur && i.kegiatan == Kegiatan.NGOBROL
-    for (s in pihak) for (w in s.unit) w.berisyarat = !w.tidur && w.mengobrol && w.jalur.isEmpty() &&
-        s.unit.any { it !== w && !it.tidur && hypot(it.x - w.x, it.y - w.y) < 2f }
-    for (s in pihak) for (b in s.gedung) {
-        if (b.jenis != JenisBangunan.PASAR || b.runtuh || !b.selesai) continue
-        val orang = kota.insan.filter { !it.tidur && diLapak(b, it.x, it.y) }
-        val unit = s.unit.filter { !it.tidur && diLapak(b, it.x, it.y) }
-        val letak = orang.map { it.x to it.y } + unit.map { it.x to it.y }
-        fun arahTeman(x: Float, y: Float) = letak.filter { hypot(it.first - x, it.second - y) in 0.05f..1.2f }
-            .minByOrNull { hypot(it.first - x, it.second - y) }?.let { arahKe(it.first - x, it.second - y) }
-        // Tanpa teman di dekatnya pun ia menawar ke pedagang.
-        for (i in orang) if (!i.berjalan) {
-            i.berisyarat = true
-            arahTeman(i.x, i.y)?.let { i.arah = it }
-        }
-        for (w in unit) if (!w.berjalan && w.tugas == null && w.proyek == null) {
-            w.berisyarat = true
-            arahTeman(w.x, w.y)?.let { w.arah = it }
-        }
-    }
-    for (s in pihak) {
-        val bercakap = s.unit.filter { it.berisyarat }
-        for (w in s.unit) if (w.pegawai && !w.tidur && !w.menyapu && !w.membangun && w.jalur.isEmpty() &&
-            bercakap.any { hypot(it.x - w.x, it.y - w.y) < 2f }
-        ) w.berisyarat = true
-    }
-}
-
 internal fun Permainan.pergiKe(w: Warga, t: Int): Boolean {
-    if (t == petak(w) || pencari.nomorDaratan(t) != pencari.nomorDaratan(petak(w))) return false
+    if (t == petak(w) || pencari[w.pihak].nomorDaratan(t) != daratan(w)) return false
     tuju(w, t)
     return w.jalur.isNotEmpty()
 }
@@ -182,11 +118,10 @@ internal fun Permainan.pergiKe(w: Warga, t: Int): Boolean {
  * Pegawai yang senggang: setor pajak, nyalakan obor, perbaiki bangunan, tarik pajak (siang),
  * atau berpatroli. Malam hari selalu membawa obor.
  */
-
 internal fun Permainan.tugasPegawai(w: Warga, detik: Float) {
     val s = pihak[w.pihak]
     val istana = s.istana ?: return
-    if (petang && s.terancam <= 0f && bantuGiring(s, w)) return
+    if (petang && s.terancam <= 0f && !w.tidur && bantuGiring(s, w)) return
     if (w.tukang) return tugasTukang(s, w, istana, detik)
     w.meronda = saatObor
     w.bekerja = false
@@ -208,84 +143,43 @@ internal fun Permainan.tugasPegawai(w: Warga, detik: Float) {
         w.muatan = 0
         w.jenisMuatan = null
     }
-    if (saatObor && datangiObor(w)) return
+    if (saatObor && datangiObor(s, w)) return
     if (perbaikiSendiri(w, detik)) return
     if (!petang && tarikPajak(s, w)) return
-    if (!petang && acakPintu.nextInt(4) == 0 && keLorong(w)) return
-    val titik = wilayah(s).mapNotNull { kota.pintu(it) }
+    if (!petang && adaPasar(s.nomor) && acakPintu.nextInt(4) == 0 && keLorong(s, w)) return
+    val titik = wilayah(s).filter { !it.jenis.dinding }.mapNotNull { kota.pintu(it) }
     if (titik.isEmpty()) return
     repeat(4) {
         if (pergiKe(w, titik[acakPintu.nextInt(titik.size)])) return
     }
 }
 
-/** Malam hari pegawai dan tukang ikut menghalau ternak yang masih di luar kandang. */
-internal fun Permainan.bantuGiring(s: Pihak, w: Warga): Boolean {
-    for (b in s.gedung) {
-        val k = b.kawanan ?: continue
-        if (b.runtuh || k.pintu != Pintu.PULANG) continue
-        val cx = b.x + 0.5f
-        val cy = b.y + 0.5f
-        val h = k.ekor.filter { it.diLuar && !it.pulang }.minByOrNull { hypot(cx + it.dx - w.x, cy + it.dy - w.y) } ?: continue
-        val hx = cx + h.dx
-        val hy = cy + h.dy
-        if (hypot(hx - w.x, hy - w.y) > JARAK_BANTU_GIRING) continue
-        w.tidur = false
-        w.meronda = saatObor
-        w.bekerja = false
-        w.membangun = false
-        w.arah = arahKe(hx - w.x, hy - w.y)
-        if (hypot(hx - w.x, hy - w.y) <= JARAK_GIRING || !dekati(w, b, hx, hy)) k.giring(h)
-        return true
-    }
-    return false
-}
-
-/** Berjalan ke obor terdekat yang belum menyala dan belum didatangi orang lain. */
-internal fun Permainan.datangiObor(w: Warga): Boolean {
-    val gelap = kota.obor.filter { it.pihak == w.pihak && !it.nyala && !it.dipesan }
-        .sortedBy { hypot(it.x - w.x, it.y - w.y) }
-    for (o in gelap) {
-        o.dipesan = true
-        if (pergiKe(w, o.y.toInt() * peta.lebar + o.x.toInt())) return true
-    }
-    return false
-}
-
-/** Menyapu alun-alun petak demi petak. false bila alun-alunnya tidak ada atau tidak terjangkau. */
-internal fun Permainan.sapuAlun(w: Warga, detik: Float): Boolean {
-    val a = alun.firstOrNull { it.pihak == w.pihak } ?: return false
-    val di = floor(w.x).toInt() in a.x until a.x + a.lebar && floor(w.y).toInt() in a.y until a.y + a.tinggi
-    if (di && w.lamaKerja < DETIK_SAPU) {
-        w.bersihSumur = null
-        w.menyapu = true
-        w.lamaKerja += detik
-        return true
-    }
-    w.lamaKerja = 0f
-    repeat(6) {
-        val x = a.x + acakPintu.nextInt(a.lebar)
-        val y = a.y + acakPintu.nextInt(a.tinggi)
-        if (peta.bisaDilalui(x, y) && pergiKe(w, y * peta.lebar + x)) return true
-    }
-    return false
-}
-
-/** Tukang: gali sumur, lalu buat jalan dan jembatan. Malam atau ada serangan: masuk istana. */
+/**
+ * Tukang: gali sumur, pungut puing, buat jalan dan jembatan, bongkar ruas lama, lalu kuras sumur kotor;
+ * bila senggang menyapu alun-alun. Malam atau ada serangan: masuk istana.
+ */
 internal fun Permainan.tugasTukang(s: Pihak, w: Warga, istana: Bangunan, detik: Float) {
     w.meronda = false
     w.bekerja = false
     w.membangun = false
     w.menyapu = false
     val bersembunyi = saatObor || s.terancam > 0f
-    if (!bersembunyi && (buatSumur(s, w, detik) || pungutPuingSendiri(w, detik) || buatJalan(s, w, detik) ||
-            perbaikiSendiri(w, detik) || bersihkanSumur(w, detik))) return
+    w.jedaTengok -= detik
+    if (!bersembunyi) {
+        if (w.jedaTengok <= 0f) {
+            if (buatSumur(s, w, detik) || pungutPuingSendiri(s, w, detik) || buatJalan(s, w, detik) ||
+                bongkarJalan(s, w, detik) || kurasSumur(s, w, detik)) return
+            // Tidak ada pekerjaan: tidak perlu diperiksa lagi tiap langkah.
+            w.jedaTengok = 1f
+        }
+        if (w.lamaSapu == 0f && adaPasar(s.nomor) && acakPintu.nextInt(8) == 0 && keLorong(s, w)) return
+        if (sapuAlun(s, w, detik)) return
+    }
     w.bersihkan = -1
-    // Sesekali mampir ke pasar, selebihnya menyapu alun-alun.
-    if (!bersembunyi && w.lamaKerja == 0f && acakPintu.nextInt(8) == 0 && keLorong(w)) return
-    if (!bersembunyi && sapuAlun(w, detik)) return
-    // Menjelang malam, sebelum bersembunyi, ikut menyalakan obor.
-    if (saatObor && s.terancam <= 0f && !w.tidur && datangiObor(w)) {
+    w.bersihSumur = null
+    w.lamaSapu = 0f
+    // Sebelum bersembunyi, ikut menyalakan obor.
+    if (saatObor && s.terancam <= 0f && !w.lelap && datangiObor(s, w)) {
         w.meronda = true
         return
     }
@@ -293,73 +187,7 @@ internal fun Permainan.tugasTukang(s: Pihak, w: Warga, istana: Bangunan, detik: 
         val t = kota.pintu(istana)
         if (t != null && pergiKe(w, t)) return
     }
-    if (bersembunyi) w.tidur = true
-}
-
-/** Tukang memungut puing bangunan pihaknya sendiri tanpa disuruh. false bila tidak ada. */
-internal fun Permainan.pungutPuingSendiri(w: Warga, detik: Float): Boolean {
-    val semua = petakPuing()
-    if (semua.isEmpty()) return false
-    // Hanya puing sendiri, supaya tukang tidak menyeberang ke wilayah lawan.
-    val milik = pihak[w.pihak].gedung.flatMap { b ->
-        listOfNotNull(if (b.runtuh) b.y * peta.lebar + b.x else null, b.puingDi.takeIf { it >= 0 })
-    }.toHashSet()
-    val urut = semua.filter { it in milik }
-        .sortedBy { hypot(it % peta.lebar + 0.5f - w.x, it / peta.lebar + 0.5f - w.y) }
-    for (p in urut) {
-        val x = p % peta.lebar
-        val y = p / peta.lebar
-        if (w.bersihkan != p) w.lamaKerja = 0f
-        if (bersebelahan(w, x, y, 0, 0) && !w.berjalan) {
-            w.bersihkan = p
-            w.membangun = true
-            w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
-            w.lamaKerja += detik
-            if (w.lamaKerja >= Permainan.DETIK_BERSIH_PUING) {
-                bersihkanPuing(p)
-                w.bersihkan = -1
-                w.lamaKerja = 0f
-            }
-            return true
-        }
-        for ((dx, dy) in listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)) {
-            if (!peta.bisaDilalui(x + dx, y + dy) || !pergiKe(w, (y + dy) * peta.lebar + x + dx)) continue
-            w.bersihkan = p
-            return true
-        }
-    }
-    return false
-}
-
-/** Membersihkan sumur kotor terdekat dari sisinya. false bila tidak ada yang perlu atau terjangkau. */
-internal fun Permainan.bersihkanSumur(w: Warga, detik: Float): Boolean {
-    var u = w.bersihSumur?.takeIf { it.kotor && it in kota.sumur }
-    if (u == null) {
-        w.bersihSumur = null
-        u = kota.sumur.filter { it.pihak == w.pihak && it.kotor }
-            .minByOrNull { hypot(it.x + 0.5f - w.x, it.y + 0.5f - w.y) } ?: return false
-        w.lamaKerja = 0f
-    }
-    if (hypot(u.x + 0.5f - w.x, u.y + 0.5f - w.y) <= 1.5f) {
-        w.bersihSumur = u
-        w.menyapu = true
-        w.arah = arahKe(u.x + 0.5f - w.x, u.y + 0.5f - w.y)
-        w.lamaKerja += detik
-        if (w.lamaKerja >= DETIK_BERSIH_SUMUR) {
-            u.lamaKotor = 0f
-            w.bersihSumur = null
-            w.lamaKerja = 0f
-        }
-        return true
-    }
-    for ((dx, dy) in listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)) {
-        val x = u.x + dx
-        val y = u.y + dy
-        if (!peta.bisaDilalui(x, y) || !pergiKe(w, y * peta.lebar + x)) continue
-        w.bersihSumur = u
-        return true
-    }
-    return false
+    if (bersembunyi) w.lelap = true
 }
 
 /** Satu sumur digali oleh satu tukang. */
@@ -383,6 +211,7 @@ internal fun Permainan.buatSumur(s: Pihak, w: Warga, detik: Float): Boolean {
     ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
     if (w.lamaKerja >= DETIK_SUMUR) {
         kota.bangunSumur(u)
+        alihkanJalur()
         w.garapSumur = null
     }
     return true
@@ -400,10 +229,10 @@ internal fun Permainan.perbaikiSendiri(w: Warga, detik: Float): Boolean {
     val tadi = w.lamaKerja
     w.lamaKerja += detik
     ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
-    b.sisaPerbaikan += detik * PULIH_PER_DETIK
+    b.sisaPerbaikan += detik * lajuPerbaikan(b)
     val pulih = b.sisaPerbaikan.toInt()
     b.sisaPerbaikan -= pulih
-    b.nyawa = minOf(b.jenis.nyawa, b.nyawa + pulih)
+    b.nyawa = minOf(b.nyawaPenuh, b.nyawa + pulih)
     return true
 }
 
@@ -435,7 +264,7 @@ internal fun Permainan.tarikPajak(s: Pihak, w: Warga): Boolean {
         w.arah = arahKe(ibu.x - w.x, ibu.y - w.y)
         w.pajakDari = null
         w.jenisMuatan = Sumber.EMAS
-        w.muatan = s.zaman.pajak
+        w.muatan = (s.zaman.pajak * s.kelebihan.pajak).roundToInt()
         w.lamaTagih = DETIK_TAGIH
         return true
     }
@@ -447,15 +276,13 @@ internal fun Permainan.tarikPajak(s: Pihak, w: Warga): Boolean {
 /** Datangi petak jalan berikutnya lalu kerjakan. Di sungai jadinya jembatan. */
 internal fun Permainan.buatJalan(s: Pihak, w: Warga, detik: Float): Boolean {
     var p = w.garapJalan
-    // Masih berlaku: ruas lama yang akan dibongkar, atau ruas baru yang belum jadi.
-    if (p < 0 || !(if (p in kota.jalan) kota.usang(p) else !peta.adaBangunan(p % peta.lebar, p / peta.lebar))) {
+    if (p < 0 || p in kota.jalan || !kota.bisaDiaspal(p)) {
         w.garapJalan = -1
         val dipesan = s.unit.filter { it !== w }.mapNotNullTo(HashSet()) { o -> o.garapJalan.takeIf { it >= 0 } }
-        p = kota.petakJalanBerikut(s, dipesan) ?: kota.petakJalanUsang(s, berpenghuni, dipesan) ?: return false
+        p = kota.petakJalanBerikut(s, dipesan) ?: return false
         w.garapJalan = p
         w.lamaKerja = 0f
     }
-    val bongkar = p in kota.jalan
     val x = p % peta.lebar
     val y = p / peta.lebar
     if (hypot(x + 0.5f - w.x, y + 0.5f - w.y) > 1.6f) {
@@ -464,8 +291,8 @@ internal fun Permainan.buatJalan(s: Pihak, w: Warga, detik: Float): Boolean {
             val t = (y + dy) * peta.lebar + x + dx
             if (pergiKe(w, t)) return true
         }
-        // Tak terjangkau: langsung diselesaikan supaya antrean tidak macet.
-        if (bongkar) kota.bongkar(p) else kota.aspal(p)
+        // Tak terjangkau: langsung dibuat supaya antrean tidak macet.
+        kota.aspal(s, p)
         w.garapJalan = -1
         return false
     }
@@ -474,16 +301,49 @@ internal fun Permainan.buatJalan(s: Pihak, w: Warga, detik: Float): Boolean {
     val tadi = w.lamaKerja
     w.lamaKerja += detik
     ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
-    if (w.lamaKerja >= if (bongkar) DETIK_BONGKAR else if (peta.medan(x, y) == Medan.SUNGAI) DETIK_JEMBATAN else DETIK_JALAN) {
-        if (bongkar) kota.bongkar(p) else kota.aspal(p)
+    if (w.lamaKerja >= if (peta.medan(x, y) == Medan.SUNGAI) DETIK_JEMBATAN else DETIK_JALAN) {
+        kota.aspal(s, p)
         w.garapJalan = -1
     }
     return true
 }
 
+/** Sesudah semua jalan baru jadi: bongkar ruas lama yang dobel atau lebih jauh. */
+internal fun Permainan.bongkarJalan(s: Pihak, w: Warga, detik: Float): Boolean {
+    var p = w.bongkarJalan
+    if (p < 0 || p !in kota.jalan) {
+        w.bongkarJalan = -1
+        val dipesan = s.unit.filter { it !== w }.mapNotNullTo(HashSet()) { o -> o.bongkarJalan.takeIf { it >= 0 } }
+        // Ruas milik jalan baru yang masih dikerjakan tukang lain ditunggu dulu.
+        if (s.unit.any { it.garapJalan >= 0 }) return false
+        p = usang(s, dipesan) ?: return false
+        w.bongkarJalan = p
+        w.lamaKerja = 0f
+    }
+    val x = p % peta.lebar
+    val y = p / peta.lebar
+    if (hypot(x + 0.5f - w.x, y + 0.5f - w.y) > 1.6f && pergiKe(w, p)) return true
+    w.membangun = true
+    w.arah = arahKe(x + 0.5f - w.x, y + 0.5f - w.y)
+    val tadi = w.lamaKerja
+    w.lamaKerja += detik
+    ketukan(w, tadi, SELANG_PALU, Bunyi.BANGUN)
+    if (w.lamaKerja >= DETIK_BONGKAR) {
+        // Rencana bisa berubah selama dikerjakan.
+        if (usang(s, emptySet(), p) == p) kota.bongkar(p)
+        w.bongkarJalan = -1
+    }
+    return true
+}
+
+internal fun Permainan.usang(s: Pihak, dipesan: Set<Int>, hanya: Int = -1) =
+    kota.petakUsang(s, dipesan, hanya)
+
 /** Obor di dekat peronda menyala. */
 internal fun Permainan.nyalakanObor() {
-    for (s in pihak) for (w in s.unit) if (w.meronda) {
-        for (o in kota.obor) if (!o.nyala && hypot(o.x - w.x, o.y - w.y) < 1.4f) o.nyala = true
+    for (s in pihak) {
+        val gelap = kota.oborMilik(s).filter { !it.nyala }
+        if (gelap.isEmpty()) continue
+        for (w in s.unit) if (w.meronda) for (o in gelap) if (hypot(o.x - w.x, o.y - w.y) < 1.4f) o.nyala = true
     }
 }

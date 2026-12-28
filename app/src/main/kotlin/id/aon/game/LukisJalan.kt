@@ -29,7 +29,7 @@ internal class LukisJalan(private val gambar: Gambar) {
         /** Rumput tepi jalan sedikit lebih kecil daripada hiasan tanah. */
         const val SKALA_HIASAN = 0.4f
         /** Sejauh ini jalan masuk ke bawah tangga bangunan, dihitung dari tengah petak pintu. */
-        const val MASUK_PINTU = 0.6f
+        const val MASUK_PINTU = 0.95f
         const val MASUK_JEMBATAN = 0.55f
     }
 

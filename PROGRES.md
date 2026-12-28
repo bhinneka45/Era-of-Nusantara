@@ -4,7 +4,28 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## RENCANA (belum dikerjakan, menunggu persetujuan): gabungkan PR #48 ke `main` (pemilik 2026-12-28 23:17)
+## Berjalan: gabungkan PR #48 ke `main` (sesi 01LW, pemilik 2026-12-29: kerjakan sampai selesai tanpa konfirmasi; cabang `gabung-pr48`)
+- [x] 1. `Permainan.kt` dipecah (3.726 -> 1.106 baris), 376 uji lulus
+- [x] 2. Pecah `TampilanWilayah.kt`
+- [x] 3. Gabungkan `main` (situs dan README dari `main`)
+- [x] 4. Uji (385 lulus), Alpha build 201 terbit
+- [x] 5. Gabung ke `main` dengan merge commit (PR #48 ikut tertutup)
+- [ ] 6. Sesuaikan isi website dan README
+- Nanti: alamat server main bersama (`jaringan/SoketWeb.kt`, masih server `tryaltare` milik teman)
+
+## Pengujian ulang `uji-pr48` (sesi 01Hj, pemilik 2026-12-28 18:50)
+- [x] 375 uji lokal lulus pada `005ec37e`; perubahan `app/` sejak kompilasi terakhir yang berhasil dibaca, tidak ditemukan kesalahan (belum dikompilasi)
+- [x] Uji baru `KeadaanJalanTest`: 4 kerajaan komputer di peta Nusantara, ratusan petak jalan; permainan yang dipulihkan di tengah tetap sama persis
+- [x] Daftar centang uji HP: `UJI_HP.md`
+- [x] Build Alpha 199 terbit (run 52291126385, `b5ae2ff4`), diminta pemilik 19:04
+- Belum: uji HP, tahap 4 (alamat server Altare)
+
+## Gabungan fitur main ke uji-pr48 (sesi 01LW, 2026-12-28)
+- [x] Jarak seragam (pemain dan komputer), jalan lurus, warga lewat jalan
+- [x] Uji main disesuaikan ke API cabang ini (berkas `AsalMain*Test.kt`); tidak ada fitur yang ketahuan hilang
+- Belum: build app (Alpha) dan uji HP
+
+## Rencana awal (disetujui 2026-12-29, lihat "Berjalan" di atas): gabungkan PR #48 ke `main` (pemilik 2026-12-28 23:17)
 Keputusan pemilik: susunan berkas terpecah seperti `main`; fitur `main` dan PR #48 tetap jalan; `situs/` dan `README.md` pakai versi `main` (isinya disesuaikan kemudian); server `tryaltare` (milik teman) dibiarkan dulu.
 Dikerjakan di cabang baru `gabung-pr48` dari `uji-pr48`, satu sesi saja.
 - [ ] 1. Pecah `inti/.../Permainan.kt` (3.726 baris) mengikuti nama berkas `main`; hanya memindahkan, uji harus tetap lulus
@@ -46,16 +67,17 @@ Tahap 2 dan 3 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx` (token sesi 01Hj h
 - [x] 2. Tiga tombol di website (daftar arsip jangan mencampur `alpha`)
 - [x] 3. Pilihan jalur di Pengaturan game (bawaan Stabil; Beta selama Stabil belum ada)
 
+
 ## Berjalan: uji PR #48 di cabang `uji-pr48` (pemilik 2026-12-28 09:56)
 Tahap 2 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx`. **Koreksi pemilik 11:20:** jarak dan penanda bangunan ikut `main` (keputusan "seperti di PR" batal); setiap perilaku `main` yang tertimpa dipulihkan.
 Sudah dipulihkan (belum dicoba di HP, app belum dikompilasi CI): tapak 1 petak rumah/lumbung/barak pemain, jarak gunung 1 petak, garis petak penanda, fondasi kecil, semak tanpa pohon bisa dibangun, obor tidak menimpa rumah. Komputer tetap 3 x 3. Sisa: periksa fitur `main` lain satu per satu (uji `main` tidak bisa dikompilasi di cabang karena API-nya berbeda).
 `session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan ini. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
 Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (boleh berbeda dari `AGENTS.md`); ketuk dua kali untuk pilih sejenis tidak masalah; kunci rilis dipakai; tombol pembaruan tetap.
-- [ ] 1. Catat, buat cabang `uji-pr48` (`main` + PR #48 `9588a8c`)
-- [ ] 2. Cek fitur kita (alun-alun, pasar, pindah/bongkar, puing, jalan, jembatan); pulihkan yang hilang atau berubah
-- [ ] 3. Pisahkan uji dari langkah berkunci rilis, lalu rakit APK uji (jalankan manual di cabang, tidak menerbitkan rilis)
-- [ ] 4. Panduan server di akun Altare pemilik (console.altare.gg), ganti alamat di `SoketWeb.kt`
-- [ ] 5. Daftar centang uji HP: peta Nusantara, kapal, satuan khas, kelancaran, main bersama
+- [x] 1. Catat, buat cabang `uji-pr48` (`main` + PR #48 `9588a8c`)
+- [x] 2. Cek fitur kita (alun-alun, pasar, pindah/bongkar, puing, jalan, jembatan): logikanya ada di PR, 351 uji lulus; yang hilang hanya tombol "Semua" dan sudah dipulihkan (belum dikompilasi, dicek di tahap 3). Hanya bisa dicek di HP: penanda, obor, sapu dan animasi, tombol bawah di portrait
+- [x] 3. Uji dipisah dari job berkunci rilis (`apk.yml`); APK uji build 194 dirakit dari `b2f314f` dengan kunci rilis, tidak diterbitkan (run 52214438532, artefak `AgeOfNusantara`)
+- [ ] 4. Panduan server di akun Altare pemilik (console.altare.gg), ganti alamat di `SoketWeb.kt`. Panduan dan `server-nusantara.zip` (templat Node.js, berkas utama `server.js`, lolos `/health` di sandbox) sudah diberikan; menunggu alamat `tuan:port` dari pemilik, lalu ganti `AlamatServer.RESMI` dan rakit ulang APK
+- [x] 5. Daftar centang uji HP ditulis di `UJI_HP.md`; menunggu build Alpha dan hasil uji pemilik
 - Catatan analisis PR: check hijau; 57 berkas `main` terhapus (13 uji, pecahan `Permainan.kt`, gambar); server bawaan milik fork (`ws://`); APK sekitar 63-66 MB.
 
 ## Selesai: perbarui README dan website (pemilik 2026-12-28 02:48)
@@ -194,7 +216,12 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): penggabungan PR #48: `Permainan.kt` dan `TampilanWilayah.kt` dipecah, `main` digabung ke `gabung-pr48` (kode versi cabang karena perubahan `main` sudah dipindahkan ke sana; `situs/` dan `README.md` versi `main`). Belum dicoba di HP.
+
+- **2026-12-28** (Claude Opus 5.6, dari fork `yourbestregard`): Kiriman seluruh pengembangan fork: peta Nusantara dengan 21 kerajaan, satuan khas, kapal, pertahanan kota, panduan, dan main bersama. Isi `inti/` dan `app/` menjadi versi fork; yang ada di sini dan belum ada di fork (alun-alun, pasar, pindah, bongkar, puing, kirim warga, kabar menganggur, jembatan di jalur renang) sudah ditulis ulang di atasnya. Tautan, tempat rilis, nomor build, dan catatan pemilik tetap milik repositori ini. 359 uji `inti` lulus; yang terbaru belum dicoba di HP. Yang berubah bagi pemain: simpanan lama tidak bisa dilanjutkan, dan antar bangunan selalu ada jarak.
+
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01LWUWLX): tiga saluran di website dan Pengaturan (`Saluran`); info tiap saluran diambil dari rilisnya. Uji inti 180 lulus. Belum dicoba di HP.
+
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01LWUWLX): `README.md` dan `situs/` disamakan dengan game sekarang (istana, pasar, tingkat kesulitan, tapak, kontrol baru, gambar `istana.png`/`pasar.png`).
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01LWUWLX): jembatan di sungai yang sering direnangi dan jalur lama sepi dipangkas (`Kota.rencanakanJembatan`, `pangkas`); daftar puing hemat; gambar utama dimuat di awal; `buat_gambar.py` bisa sebagian; riwayat lama diarsipkan. Uji inti 179 lulus. Belum dicoba di HP.
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01Hj): pasar tutup malam; harga jual beli berubah (`hargaPasar`, 0.5-1.7 kali, pulih tiap hari, tersimpan); bingkai tengah 4..6 untuk gerak tangan (`bingkaiHalus`). Belum dicoba di HP.

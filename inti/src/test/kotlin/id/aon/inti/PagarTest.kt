@@ -194,8 +194,8 @@ class PagarTest {
     @Test fun pintuTampakTertutupDiMalamHariWalauDimasuki() {
         val p = Permainan(Sumatera.buat(), modalKayu = 500)
         val b = dirikan(p, JenisBangunan.KANDANG_AYAM)
-        while (b.kawanan == null) p.perbarui(0.05f) // tunggu sampai jadi
-        assertTrue(!p.malam)
+        while (p.waktu < Permainan.DETIK_SIANG - 20f) p.perbarui(0.05f)
+        while (b.kawanan == null) p.perbarui(0.05f) // mungkin sedang diisi ulang
         fun keDepanPintu(w: Warga) { w.x = b.x + 0.5f + Permainan.PINTU_GAMBAR; w.y = b.y + 0.5f }
         val w = p.warga.first()
         for (lain in p.warga) { lain.ladang = null; lain.urusPintu = null }
@@ -206,8 +206,6 @@ class PagarTest {
         assertTrue(!p.pintuTampak(b), "orang lewat biasa tidak membuka pintu")
         w.ladang = b
         assertTrue(p.pintuTampak(b), "siang: terbuka saat penggembala masuk")
-        // Tidak ada yang memanen selama menunggu malam, supaya kandangnya tidak habis.
-        for (lain in p.warga) { lain.ladang = null; lain.tugas = null; lain.urusPintu = null; lain.proyek = null }
         while (!p.malam) p.perbarui(0.05f)
         for (k in b.kawanan!!.ekor) k.diLuar = false
         assertTrue(b.kawanan!!.rapatkan())
@@ -240,18 +238,6 @@ class PagarTest {
         sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM + 5f)
         assertTrue(p.warga.none { it.tidur || it.meronda })
         assertTrue(p.insan.none { it.tidur })
-    }
-
-    @Test fun penghuniKeluarHidupSaatRumahnyaRoboh() {
-        val p = Permainan(Sumatera.buat())
-        sampai(p, Permainan.DETIK_SIANG + Permainan.DETIK_MALAM - 5f)
-        val rumah = p.bangunan.filter { it.jenis == JenisBangunan.RUMAH }
-        val sebelum = p.warga.size
-        val penyerang = p.musuh.first()
-        for (r in rumah) { r.nyawa = 1; p.hantam(r, penyerang) }
-        assertTrue(rumah.all { it.runtuh })
-        assertEquals(sebelum, p.warga.size)
-        assertTrue(p.warga.any { !it.tidur }, "penghuni tidak keluar")
     }
 
     @Test fun perintahMalamHariTidakDibatalkanTidur() {
@@ -431,7 +417,7 @@ class PagarTest {
         while (p.waktu < Permainan.DETIK_SIANG + 30f) {
             p.perbarui(0.05f)
             for (w in p.warga) {
-                val sibuk = w.tidur || w.mengobrol || w.bekerja || w.membangun || w.lamaTaruh > 0f || w.urusPintu != null ||
+                val sibuk = w.tidur || w.bekerja || w.membangun || w.lamaTaruh > 0f || w.urusPintu != null || w.mengobrol ||
                     lalu[w] != w.x to w.y
                 diam[w] = if (sibuk) 0f else (diam[w] ?: 0f) + 0.05f
                 if (p.waktu > Permainan.DETIK_SIANG) assertTrue(diam.getValue(w) < 1.5f, "mematung pada ${p.waktu}")

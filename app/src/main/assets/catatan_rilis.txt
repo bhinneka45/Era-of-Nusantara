@@ -1,11 +1,62 @@
 YANG BARU
 
-28 Desember 2026
-- Lawan komputer menata kotanya dengan aturan jarak yang sama denganmu.
-- Jarak bangunanmu kini seragam: ujung ke ujung boleh bersentuhan, dan antarderet disisakan 1 petak sebagai gang.
-- Jalan buatan tukang kini lurus dengan belokan siku, tidak lagi melengkung.
-- Warga lebih memilih lewat jalan daripada memotong lewat rumput.
+28 Desember 2026, sumbangan yourbestregard
 - Pengaturan kini punya tiga saluran pembaruan: Stabil, Beta, dan Alpha (khusus penguji).
+- Jarak bangunan seragam untukmu dan lawan: ujung ke ujung boleh bersentuhan, antarderet ada gang 1 petak.
+- Jalan buatan tukang kini lurus, dan warga lebih memilih lewat jalan.
+- Rumah, lumbung, dan barak bisa dibangun berdempetan lagi, dengan petak penanda yang terlihat; obor tidak menimpa rumah.
+- Alun-alun dan pasar kini berbeda untuk tiap kerajaan.
+- Main bersama: pesan yang datang selama bermain kini tampil besar dan utuh di kiri atas dengan nama pengirimnya, jadi obrolan tidak perlu dibuka untuk memeriksanya. Pesan panjang tampil lebih lama. Ketuk pesannya untuk membalas.
+- Unit yang baru selesai dibuat sekarang darahnya penuh di semua zaman, termasuk kapal dan satuan khas. Dulu sejak Zaman Kedatuan unit baru muncul dengan darah kurang.
+- Baru: tiap kerajaan punya satu satuan khas yang tidak dimiliki kerajaan lain, dilatih sejak Zaman Kedatuan di barak atau dermaga (tombol bertanda bintang). Contohnya Bhayangkara Majapahit yang melindungi kawan di dekatnya, penunggang jara Bima yang menerjang di atas kuda, penyumpit Tanjungpura yang damaknya beracun, dan kora-kora Ternate, kapal perang yang juga mengangkut orang.
+- Satuan khas dan kemampuannya tampak saat memilih kerajaan, dan semuanya dijelaskan di "Cara bermain", bab Satuan khas. Lawan komputer juga melatih dan memakainya.
+- Baru: menu Main bersama yang lebih rapi. Room kini mirip layar Main sendiri: peta, keterangan tiap kerajaan, serta daftar pemain dan penonton yang hadir.
+- Baru: pemilik room mengatur banyaknya slot pemain, kerajaan yang boleh dipilih, bot, dan tingkatnya. Pemain lain memilih sendiri kerajaannya.
+- Baru: obrolan di room dan di dalam permainan, dengan kalimat siap pakai yang cukup diketuk sekali.
+- Baru: kapal. Dirikan Dermaga di air tepi pantai, latih Jung, lalu seberangkan pasukan ke pulau lain: pilih orang, ketuk jung, lalu ketuk daratan tujuannya. Sekarang semua kerajaan bisa saling mendatangi, termasuk lawan komputer.
+- Baru: perang laut. Lancaran cepat dan memburu kapal lain; jung perang lamban, tetapi cetbangnya merobohkan bangunan dekat pantai. Kapal yang karam menenggelamkan penumpangnya, kecuali di dekat pantai.
+- Baru: perahu nelayan menangkap ikan untuk makanan. Kapal yang rusak pulih di dekat dermaga.
+- Kawasan bangun sekarang meluas bersama kotamu. Selain 20 petak di sekitar candi, tiap bangunan yang sudah jadi membuka 10 petak di sekelilingnya, jadi kamu bisa membangun sampai ke tambang yang jauh. Pagar dan menara tidak meluaskan kota.
+- Tanah kerajaan lain tidak bisa dibangun selama kerajaannya masih berdiri. Bila bangunanmu roboh, tanah yang dibukanya ikut tertutup.
+- Bangunan tidak lagi roboh dalam dua hantaman gajah. Nyawa bangunan dan daya semua pasukan terhadap bangunan diatur ulang: seekor gajah kini perlu sekitar 12 hantaman untuk sebuah rumah dan 22 untuk barak, dan tetap yang tercepat merobohkannya.
+- Bangunan bertambah kokoh 25% tiap naik zaman, seperti pasukan yang bertambah kuat.
+- Memperbaiki bangunan lebih cepat saat kota aman, dan lebih lambat selagi diserang.
+- Baru: peta seluruh Nusantara, dari Aceh sampai Papua, sekitar tujuh kali lebih luas dari peta Sumatera yang lama.
+- Baru: 21 kerajaan menurut sejarahnya, antara lain Majapahit, Mataram Kuno, Pajajaran, Kutai, Gowa, Ternate, dan Onin. Masing-masing berada di pulaunya sendiri, dengan kelebihan, bangunan, dan warna pakaian yang berbeda.
+- Baru: layar sebelum bermain. Pilih kerajaanmu di peta, kerajaan mana saja yang menjadi lawan (sepulau, semua, atau pilih sendiri), dan tingkat tiap lawan. Pilihannya diingat.
+- Baru: tombol "Peta" di dalam permainan membuka peta besar dan daftar kerajaan. Ketuk satu kerajaan untuk melihat kotanya.
+- Lawan bisa lebih dari satu dan mereka juga saling menyerang. Yang terakhir berdiri menang. Bila kalah, kamu bisa terus menonton.
+- Permainan yang tersimpan dari versi sebelumnya tidak bisa dilanjutkan, karena petanya berbeda.
+- Baru: main bersama lewat internet. Buat room atau masuk ke room yang tersedia, ikut bermain atau menonton saja, dan tambahkan bot sesuka hati. Tekan "Main bersama" di layar Permainan baru.
+- Baru: tombol "Cara bermain" di layar awal dan di menu jeda. Isinya kapan menang dan kapan kalah, langkah awal, arti tombol, semua bangunan dan pasukan, cara bertahan dan menyerang, serta jawaban bila bingung.
+- Baru: petunjuk langkah demi langkah di permainan baru. Tempat yang perlu diketuk dilingkari kuning. Tutup dengan tanda silang; nyalakan lagi di "Cara bermain".
+- Layar akhir menjelaskan sebab menang atau kalah.
+- Tiap unit kini punya kecepatan jalan dan kecepatan serang sendiri. Pendekar tercepat dengan tebasan beruntun, pemanah lama membidik, gajah lamban tetapi hantamannya berat. Pilih satu orang untuk melihat angkanya.
+- Bangunan hanya bisa didirikan di kawasan kota, paling jauh 20 petak dari candi (pagar dan menara 22 petak). Batasnya tampak bergaris emas saat memilih letak. Lawan mengikuti aturan yang sama; bangunan yang sudah telanjur berdiri di luar tidak hilang.
+- Panah tidak lagi terbuang ke lawan yang sudah pasti tumbang, dan pasukan langsung meneruskan serangan ke lawan di sebelahnya.
+- Hantaman gajah mengenai semua lawan yang bertumpuk: paling berat di titik hantaman, makin ringan di tepinya.
+- Berganti sasaran atau mundur sebentar tidak lagi mempercepat serangan.
+- Pertahanan kota (pilih warga, lalu tombol Pertahanan): Menara jaga yang memanah, Pagar kayu, dan Benteng bata (sejak Kedatuan).
+- Menara bisa diisi 4 orang: pilih orangnya lalu ketuk menara. Panahnya bertambah dan lebih jauh.
+- Pagar dan benteng ditarik dengan satu jari dari titik ke titik; dua jari menggeser peta. Petak di atas jalan menjadi gerbang, yang terbuka sendiri untuk orang kita. Ketuk satu petak pagar untuk membuat gerbang lain atau membongkarnya.
+- Tombol kentongan di tepi kanan: semua warga, perempuan, dan anak berlindung. Ketuk lagi, semua kembali ke pekerjaannya.
+- Balai tabib (sejak Kedatuan) menyembuhkan orang kita di sekitarnya.
+- Pesan singkat di atas tidak lagi tertutup minimap; yang panjang jadi dua baris.
+- Lawan juga membangun menara dan balai tabib, memukul kentongan, dan menjebol pagar yang menghalangi jalannya.
+- Orang yang berhenti tidak lagi menumpuk di titik yang sama: yang baru datang mencari tempat kosong, dan pasukan menyebar mengepung lawannya.
+- Pasukan baru di barak: Pemanah dan Pendekar (sejak Kedatuan), Gajah perang (sejak Kemaharajaan). Prajurit unggul atas pemanah dan gajah, pemanah unggul atas pendekar, pendekar unggul atas prajurit. Lawan juga memakainya.
+- Bangunan baru: Bengkel (120 kayu, 40 batu, sejak Kedatuan). Menempa bilah, perisai, dan perkakas untuk seluruh kerajaan.
+- Pangkat: satuan yang mengalahkan 3 lawan bersenjata menjadi Hulubalang, 7 lawan menjadi Senapati. Lebih kuat dan bertanda emas.
+- Pasukan yang terluka pulih perlahan di dekat candi atau istana.
+- Tombol Kumpul di candi dan barak: yang baru dilatih langsung ke sana. Warga langsung bekerja bila titiknya di pohon atau tambang.
+- Tombol regu 1, 2, 3 di tepi kanan: tahan untuk menyimpan, ketuk untuk memilih, ketuk dua kali untuk melihat ke sana. Di atasnya tombol warga menganggur.
+- Tombol "Semua" diganti "Warga" dan "Pasukan". Ketuk dua kali satu orang untuk memilih semua yang sejenis di layar.
+- Pasukan yang dikirim ke tanah kosong melawan musuh yang ditemui di jalan. Perintah jalan saat bertempur berarti mundur.
+- Perbaikan: tunggul yang sudah dibersihkan tidak lagi berubah menjadi jalan sesudah permainan dilanjutkan.
+- Jembatan melengkung mulus di belokan, dan persimpangannya terbuka tanpa pagar.
+- Jalan sampai tepat di depan pintu tiap bangunan; tukang membongkar ruas lama yang tidak dipakai lagi.
+
+28 Desember 2026
 - Sungai yang sering direnangi warga kini diberi jembatan, dan jalannya disambungkan.
 - Jalan di jalur yang sudah lama tidak dilewati dibongkar lagi oleh tukang.
 - Pasar tutup di malam hari, harga jual beli naik turun, dan gerakan orang mengobrol serta berdagang lebih halus.

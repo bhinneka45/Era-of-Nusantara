@@ -1,70 +1,71 @@
 package id.aon.game
-import android.content.Context
+
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LightingColorFilter
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RadialGradient
-import android.graphics.Shader
-import android.graphics.Rect
-import android.graphics.RectF
 import android.os.SystemClock
-import android.view.Choreographer
-import android.view.HapticFeedbackConstants
-import android.view.MotionEvent
-import android.view.ScaleGestureDetector
-import android.view.View
-import android.view.ViewConfiguration
-import android.view.WindowInsets
-import id.aon.inti.AlasanDiam
+import id.aon.game.TampilanWilayah.Companion.JARI_KOTAK
+import id.aon.game.TampilanWilayah.Companion.TENGGELAM
+import id.aon.game.TampilanWilayah.Companion.TINGGI_MENARA
+import id.aon.game.TampilanWilayah.Companion.URUTAN_JEMBATAN
 import id.aon.inti.Bangunan
-import id.aon.inti.Bunyi
 import id.aon.inti.Insan
+import id.aon.inti.JenisBangunan
+import id.aon.inti.JenisUnit
 import id.aon.inti.Jiwa
 import id.aon.inti.Kegiatan
-import id.aon.inti.Kejadian
-import id.aon.inti.JenisBangunan
-import id.aon.inti.KameraIso
-import id.aon.inti.Pintu
-import id.aon.inti.Ternak
-import id.aon.inti.Kesulitan
-import id.aon.inti.MUSUH
-import id.aon.inti.jamHari
-import id.aon.inti.lamaMain
-import id.aon.inti.KetukBeruntun
 import id.aon.inti.Medan
-import id.aon.inti.PEMAIN
+import id.aon.inti.Pangkat
 import id.aon.inti.Permainan
 import id.aon.inti.Peta
 import id.aon.inti.PotretJalan
 import id.aon.inti.Sumber
-import id.aon.inti.Sumatera
+import id.aon.inti.Ternak
 import id.aon.inti.Warga
-import kotlin.math.roundToInt
 import kotlin.math.abs
-import kotlin.math.floor
 import kotlin.math.hypot
 
-import id.aon.game.TampilanWilayah.Companion.BAGIAN_PASAR
-import id.aon.game.TampilanWilayah.Companion.PENJUAL
-import id.aon.game.TampilanWilayah.Companion.IRAMA_PENJUAL
-import id.aon.game.TampilanWilayah.Companion.TENGGELAM
-import id.aon.game.TampilanWilayah.Companion.URUTAN_JEMBATAN
+/** Belah ketupat tapak bangunan berpusat di petak (x, y). */
+internal fun TampilanWilayah.tapak(c: Canvas, x: Int, y: Int, r: Int, warna: Int, isi: Boolean, ry: Int = r) {
+    val x0 = (x - r).toFloat(); val x1 = (x + r + 1).toFloat()
+    val y0 = (y - ry).toFloat(); val y1 = (y + ry + 1).toFloat()
+    jalurTapak.rewind()
+    jalurTapak.moveTo(kamera.keLayarX(x0, y0), kamera.keLayarY(x0, y0))
+    jalurTapak.lineTo(kamera.keLayarX(x1, y0), kamera.keLayarY(x1, y0))
+    jalurTapak.lineTo(kamera.keLayarX(x1, y1), kamera.keLayarY(x1, y1))
+    jalurTapak.lineTo(kamera.keLayarX(x0, y1), kamera.keLayarY(x0, y1))
+    jalurTapak.close()
+    lukis.cat.color = warna
+    lukis.cat.style = if (isi) Paint.Style.FILL else Paint.Style.STROKE
+    lukis.cat.strokeWidth = 2 * dp
+    c.drawPath(jalurTapak, lukis.cat)
+    lukis.cat.style = Paint.Style.FILL
+}
 
-// Menggambar dunia: tanah, bangunan, orang, hewan, dan api.
+internal fun TampilanWilayah.bilah(
+    c: Canvas, x: Float, y: Float, bagian: Float,
+    warna: Int = Color.rgb(120, 220, 90), setengah: Float = 24 * dp,
+) {
+    lukis.cat.color = Color.argb(180, 0, 0, 0)
+    c.drawRect(x - setengah, y, x + setengah, y + 6 * dp, lukis.cat)
+    lukis.cat.color = warna
+    val kiri = x - setengah + dp
+    c.drawRect(kiri, y + dp, kiri + 2 * (setengah - dp) * bagian.coerceIn(0f, 1f), y + 5 * dp, lukis.cat)
+}
 
 /** Sprite bangunan yang didirikan selama permainan. */
 internal fun TampilanWilayah.gambarGedung(b: Bangunan) = when {
+    !b.selesai && b.jenis == JenisBangunan.MENARA -> gambar[if (b.kemajuan < b.jenis.lamaBangun / 2) "fondasi_menara_0" else "fondasi_menara_1"]
+    !b.selesai && b.jenis.dinding -> gambar[if (b.jenis.bahanKayu) "fondasi_dinding_0" else "fondasi_dinding_1"]
+    !b.selesai && b.jenis == JenisBangunan.DERMAGA ->
+        gambar.fondasiDermaga[(b.kemajuan / b.jenis.lamaBangun * 3).toInt().coerceIn(0, 2)][permainan.sisiDermaga(b.x, b.y)]
+    b.jenis == JenisBangunan.MENARA -> gambar.gedung(b.jenis, rupa[b.pihak], if (b.penghuni > 0) 1 else 0)
     !b.selesai -> (b.kemajuan / b.jenis.lamaBangun * 3).toInt().coerceIn(0, 2).let {
-        when {
-            b.jenis.panen > 0f -> gambar.lahan[it]
-            b.jenis.setengah == 0 -> gambar.fondasiKecil[it]
-            else -> gambar.fondasi[it]
-        }
+        if (b.jenis.panen > 0f) gambar.lahan[it] else if (b.setengahX == 0) gambar.fondasiKecil[it] else gambar.fondasi[it]
     }
+    b.gambar != null -> gambar[b.gambar!!]
     b.kosong -> gambar["${b.jenis.name.lowercase()}_kosong"]
-    else -> gambarJadi(b.jenis, b.pihak, (b.x + b.y) and 1)
+    else -> gambarJadi(b.jenis, b.pihak, if (b.jenis == JenisBangunan.DERMAGA) permainan.sisiDermaga(b.x, b.y) else (b.x + b.y) and 1)
 }
 
 /** Bangunan kecil di sudut belakang kandang; null = bukan kandang. */
@@ -75,35 +76,74 @@ internal fun TampilanWilayah.teduhan(jenis: JenisBangunan) = when (jenis.ternak)
     null -> null
 }
 
-internal fun TampilanWilayah.gambarPasar(b: Bangunan, bagian: String): Gambar.Sprite {
-    val kerajaan = (if (b.pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
-    val zaman = if (b.pihak == PEMAIN) permainan.zaman else permainan.zamanLawan
-    return gambar["pasar_${bagian}_${kerajaan}_${zaman.ordinal}"]
+internal fun TampilanWilayah.catatDinding(gedung: List<Bangunan>) {
+    petakDinding.clear()
+    for (b in gedung) if (b.jenis.pertahanan && b.selesai) petakDinding[b.y * peta.lebar + b.x] = b
 }
 
-internal fun TampilanWilayah.gambarJadi(jenis: JenisBangunan, pihak: Int, ragam: Int): Gambar.Sprite {
-    val kerajaan = (if (pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
-    return when (jenis) {
-        JenisBangunan.RUMAH -> gambar["rumah_${kerajaan}_$ragam"]
-        JenisBangunan.LUMBUNG, JenisBangunan.BARAK ->
-            gambar[jenis.name.lowercase() + if (kerajaan == "sriwijaya") "" else "_$kerajaan"]
-        JenisBangunan.ISTANA -> {
-            val zaman = if (pihak == PEMAIN) permainan.zaman else permainan.zamanLawan
-            gambar["istana_${kerajaan}_${zaman.ordinal}"]
-        }
-        JenisBangunan.PASAR -> {
-            val zaman = if (pihak == PEMAIN) permainan.zaman else permainan.zamanLawan
-            gambar["pasar_${kerajaan}_${zaman.ordinal}"]
-        }
-        else -> gambar[jenis.name.lowercase()] // kebun, sawah, kandang
-    }
+/** Arah tetangga yang disambung; tetangga serong hanya bila tidak sudah tersambung lewat sisinya. */
+internal fun TampilanWilayah.sambunganDinding(x: Int, y: Int, ada: (Int, Int) -> Boolean) = PotretJalan.ARAH.indices.filter { i ->
+    val (dx, dy) = PotretJalan.ARAH[i]
+    ada(x + dx, y + dy) && (dx == 0 || dy == 0 || !ada(x + dx, y) && !ada(x, y + dy))
 }
+
+/** Satu petak pagar, benteng, atau gerbang: ruas di belakang tiang dulu, lalu yang di depan. */
+internal fun TampilanWilayah.gambarDinding(c: Canvas, jenis: JenisBangunan, pihak: Int, x: Int, y: Int, sambung: List<Int>, terbuka: Boolean, zoom: Float) {
+    val d = gambar.dinding(jenis.bahanKayu, rupa[pihak])
+    // Gerbang mengikuti garis pagarnya; kalau sendirian, melintangi jalan di bawahnya.
+    val garis = when {
+        !jenis.gerbang -> -1
+        else -> (0..3).firstOrNull { it in sambung && it + 4 in sambung } ?: sambung.firstOrNull()?.rem(4)
+            ?: if (jalanDi(x + 1, y) || jalanDi(x - 1, y)) 2 else 0
+    }
+    fun ruas(depan: Boolean) {
+        for (i in sambung) {
+            val (dx, dy) = PotretJalan.ARAH[i]
+            if ((dx + dy > 0) == depan && (garis < 0 || i % 4 != garis)) sprite(c, d.ruas[i], x + 0.5f, y + 0.5f, zoom)
+        }
+    }
+    ruas(false)
+    sprite(c, if (garis < 0) d.tiang else d.gerbang[garis][if (terbuka) 1 else 0], x + 0.5f, y + 0.5f, zoom)
+    ruas(true)
+}
+
+internal fun TampilanWilayah.gedung(c: Canvas, b: Bangunan, zoom: Float) {
+    val s = gambarGedung(b)
+    sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom)
+    penutup.catat(s, b.x + 0.5f, b.y + 0.5f)
+}
+
+/** [lebih] = kelonggaran untuk benda yang lebih lebar daripada bangunan. */
+internal fun TampilanWilayah.terlihat(x: Int, y: Int, lebih: Float = 0f) =
+    kamera.keLayarX(x + 0.5f, y + 0.5f) in -kamera.skala * (2 + lebih)..width + kamera.skala * (2 + lebih) &&
+        kamera.keLayarY(x + 0.5f, y + 0.5f) in -kamera.skala * (2 + lebih)..height + kamera.skala * (3 + lebih)
+
+internal fun TampilanWilayah.jalanDi(x: Int, y: Int) = y * peta.lebar + x in permainan.jalanTanah
+
+/** Lingkaran jangkauan [jari] petak di tanah. */
+internal fun TampilanWilayah.lingkar(c: Canvas, x: Int, y: Int, jari: Float, warna: Int) {
+    val px = kamera.keLayarX(x + 0.5f, y + 0.5f)
+    val py = kamera.keLayarY(x + 0.5f, y + 0.5f)
+    val r = jari * kamera.skala * 1.4142f
+    lukis.cat.style = Paint.Style.STROKE
+    lukis.cat.strokeWidth = 1.5f * dp
+    lukis.cat.color = warna
+    c.drawOval(px - r, py - r / 2, px + r, py + r / 2, lukis.cat)
+    lukis.cat.style = Paint.Style.FILL
+}
+
+internal fun TampilanWilayah.gambarJadi(jenis: JenisBangunan, pihak: Int, ragam: Int) =
+    if (jenis.dinding) gambar.dinding(jenis.bahanKayu, rupa[pihak]).tiang
+    else gambar.gedung(jenis, rupa[pihak], when (jenis) {
+        JenisBangunan.RUMAH, JenisBangunan.DERMAGA -> ragam
+        JenisBangunan.ISTANA, JenisBangunan.PASAR -> permainan.zaman(pihak).ordinal
+        else -> 0
+    })
 
 /**
  * Digambar per diagonal dari belakang ke depan (x + y naik), sehingga benda
  * di depan menutupi yang di belakangnya.
  */
-
 internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     c.drawColor(Color.rgb(38, 104, 142))
     val sk = kamera.skala
@@ -138,19 +178,18 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     }
     riak.gambar(c)
 
-    gambarAlun(c, zoom)
     gambarJembatan(c, zoom)
+    kota.lantaiAlun(c, zoom)
 
-    // Ladang rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
+    // Ladang dan lantai pasar rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
     semuaGedung.clear()
-    for (b in permainan.bangunan) semuaGedung.add(b)
-    for (b in permainan.bangunanMusuh) semuaGedung.add(b)
+    for (n in 0 until permainan.banyakPihak) for (b in permainan.bangunan(n)) if (terlihat(b.x, b.y)) semuaGedung.add(b)
     // Yang didirikan selama permainan; bangunan awal digambar bersama benda peta.
-    didirikan.clear()
-    for (b in semuaGedung) if (b.gambar == null && !b.runtuh) didirikan.add(b)
+    val didirikan = semuaGedung.filter { it.gambar == null && !it.runtuh }
+    catatDinding(didirikan)
     for (b in didirikan) if (b.jenis.panen > 0f) {
         sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom)
-    }
+    } else if (b.jenis == JenisBangunan.PASAR && b.selesai) kota.lantaiPasar(c, b, zoom)
 
     // Lingkaran pilihan dan tapak bangunan digambar di tanah.
     for (w in permainan.warga) if (w.terpilih && !w.tidur) {
@@ -159,10 +198,16 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         lukis.cat.style = Paint.Style.STROKE
         lukis.cat.strokeWidth = 2 * dp
         lukis.cat.color = Color.rgb(255, 230, 120)
-        c.drawOval(px - sk * 0.25f, py - sk * 0.12f, px + sk * 0.25f, py + sk * 0.12f, lukis.cat)
+        val r = lebarTapak(w) * sk
+        c.drawOval(px - r, py - r * 0.48f, px + r, py + r * 0.48f, lukis.cat)
         lukis.cat.style = Paint.Style.FILL
     }
-    gedungPilihan?.let { tapak(c, it.x, it.y, 1, Color.rgb(255, 230, 120), false, it.jenis.penandaY) }
+    gedungPilihan?.let {
+        tapak(c, it.x, it.y, if (it.jenis.pertahanan) 0 else 1, Color.rgb(255, 230, 120), false, it.jenis.penandaY)
+        val jangkau = Color.argb(150, 255, 230, 120)
+        if (it.selesai && it.jenis == JenisBangunan.MENARA) lingkar(c, it.x, it.y, permainan.jangkauanMenara(it), jangkau)
+        if (it.selesai && it.jenis == JenisBangunan.BALAI_TABIB) lingkar(c, it.x, it.y, Permainan.JARI_TABIB + 1.5f, jangkau)
+    }
     // Lingkaran merah pada sasaran unit terpilih.
     for (w in permainan.warga) if (w.terpilih) {
         val merah = Color.rgb(240, 80, 60)
@@ -173,119 +218,94 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             lukis.cat.style = Paint.Style.STROKE
             lukis.cat.strokeWidth = 2 * dp
             lukis.cat.color = merah
-            c.drawOval(px - sk * 0.25f, py - sk * 0.12f, px + sk * 0.25f, py + sk * 0.12f, lukis.cat)
+            val r = lebarTapak(u) * sk
+            c.drawOval(px - r, py - r * 0.48f, px + r, py + r * 0.48f, lukis.cat)
             lukis.cat.style = Paint.Style.FILL
-        } else w.incaranGedung?.let { tapak(c, it.x, it.y, 1, merah, false, it.jenis.penandaY) }
+        } else w.incaranGedung?.let { tapak(c, it.x, it.y, it.setengahX, merah, false) }
     }
 
     // Puing dan jasad rata dengan tanah, jadi digambar sebelum yang berdiri.
     for (b in semuaGedung) if (b.runtuh && !b.puingBersih) {
         // Puing hilang bila petaknya sudah dibangun lagi.
-        if (permainan.bangunanDi(b.x, b.y) != null || permainan.bangunanMusuhDi(b.x, b.y) != null) continue
-        val puing = gambar[if (b.jenis == JenisBangunan.CANDI) "puing" else "puing_rumah"]
+        if (peta.adaBangunan(b.x, b.y)) continue
+        val puing = if (b.jenis == JenisBangunan.DERMAGA) gambar.fondasiDermaga[0][permainan.sisiDermaga(b.x, b.y)]
+        else gambar[if (b.jenis == JenisBangunan.CANDI) "puing" else if (b.jenis.pertahanan) "puing_dinding" else "puing_rumah"]
         sprite(c, puing, b.x + 0.5f, b.y + 0.5f, zoom)
     }
-    for ((px, py) in permainan.puingPindah()) sprite(c, gambar["puing_rumah"], px + 0.5f, py + 0.5f, zoom)
-    for (j in permainan.jenazah) {
-        val r = if (j.pihak == PEMAIN) rupaSaya else rupaLawan
+    // Tempat lama bangunan yang sedang dipindahkan.
+    for (n in 0 until permainan.banyakPihak) for (b in permainan.bangunan(n)) if (b.puingDi >= 0 && !b.selesai && !b.runtuh) {
+        val x = b.puingDi % peta.lebar
+        val y = b.puingDi / peta.lebar
+        if (terlihat(x, y) && !peta.adaBangunan(x, y)) sprite(c, gambar["puing_rumah"], x + 0.5f, y + 0.5f, zoom)
+    }
+    for (j in permainan.jenazah) if (terlihat(j.x.toInt(), j.y.toInt())) {
+        if (j.jenis.laut) { kapal.karam(c, j, zoom); continue }
+        val r = rupaOrang(j.pihak)
         val bingkai = ((Permainan.DETIK_JENAZAH - j.sisa) / 0.12f).toInt()
         // Memudar pada detik terakhir.
         catGambar.alpha = (j.sisa * 255).toInt().coerceIn(0, 255)
-        val rebah = if (j.prajurit) r.rebahPrajurit else r.rebah
-        val jasad = if (j.prajurit) r.jasadPrajurit else r.jasad
+        val pasukan = r.pasukan[j.jenis]
+        val rebah = pasukan?.rebah ?: r.rebah
+        val jasad = pasukan?.jasad ?: r.jasad
         sprite(c, if (bingkai < 3) rebah[bingkai.coerceAtLeast(0)][j.arah] else jasad[j.arah], j.x, j.y, zoom)
     }
     catGambar.alpha = 255
 
     urutanUnit.clear()
-    for (w in permainan.warga) if (!w.tidur) urutanUnit.add(w)
-    for (w in permainan.musuh) if (!w.tidur) urutanUnit.add(w)
+    for (n in 0 until permainan.banyakPihak) for (w in permainan.warga(n)) if (!w.tidur && terlihat(w.x.toInt(), w.y.toInt())) urutanUnit.add(w)
     urutanUnit.sortWith(menurutLetak)
 
     urutanBenda.clear()
-    // Bangunan awal yang sudah runtuh diganti puing.
-    for (b in peta.benda) {
-        var runtuh = false
-        // Yang sedang dibangun ulang sesudah dipindahkan tampak sebagai fondasi.
-        var ulang: Bangunan? = null
-        for (g in semuaGedung) if (g.gambar == b.gambar) {
-            if (g.runtuh) runtuh = true
-            if (!g.selesai && ulang == null) ulang = g
-        }
-        if (runtuh) continue
-        val letak = (b.x + b.y).toFloat()
-        urutanBenda.tambah(letak, ulang?.let { gambarGedung(it) } ?: gambar[b.gambar], b.x + 0.5f, b.y + 0.5f, tutup = letak + 1f)
-    }
+    penutup.kosongkan()
+    // Bangunan awal; yang sudah runtuh diganti puing.
+    for (b in semuaGedung) if (b.gambar != null && !b.runtuh) urutanBenda.add((b.x + b.y) to { gedung(c, b, zoom) })
     for (b in didirikan) {
-        val letak = (b.x + b.y).toFloat()
-        val x = b.x + 0.5f
-        val y = b.y + 0.5f
-        if (b.jenis == JenisBangunan.PASAR && b.selesai) {
-            // Hanya lantainya; lapak diurutkan bersama orang supaya pengunjung tampak di dalam.
-            urutanBenda.tambah(letak - 2, gambarPasar(b, "lantai"), x, y)
+        if (b.jenis.dinding) {
+            // Selagi ditingkatkan, pagar lamanya yang tampak.
+            val lama = petakDinding[b.y * peta.lebar + b.x]
+            if (!b.selesai) { if (lama == null) urutanBenda.add((b.x + b.y) to { sprite(c, gambarGedung(b), b.x + 0.5f, b.y + 0.5f, zoom) }) }
+            else if (terlihat(b.x, b.y)) urutanBenda.add((b.x + b.y) to {
+                val sambung = sambunganDinding(b.x, b.y) { x, y -> petakDinding[y * peta.lebar + x]?.pihak == b.pihak }
+                gambarDinding(c, b.jenis, b.pihak, b.x, b.y, sambung, b.jenis.gerbang && permainan.gerbangTerbuka(b), zoom)
+            })
+        } else if (b.jenis == JenisBangunan.PASAR && b.selesai) {
+            continue // lapaknya digambar satu per satu di antara pengunjungnya
         } else if (b.jenis.panen <= 0f) {
-            urutanBenda.tambah(letak, gambarGedung(b), x, y, tutup = letak + 1f)
-        } else if (b.selesai) teduhan(b.jenis)?.let { urutanBenda.tambah(letak - 2, it, x, y, tutup = letak - 1f) }
+            urutanBenda.add((b.x + b.y) to { gedung(c, b, zoom) })
+        } else if (b.selesai) teduhan(b.jenis)?.let { s ->
+            urutanBenda.add((b.x + b.y - 2) to { sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom) })
+        }
     }
-    urutanBenda.urutkan()
+    urutanBenda.sortBy { it.first }
 
     urutanSela.clear()
-    penutup.clear()
-    jumlahPohon = 0
     for (b in didirikan) if (b.selesai && b.jenis.berpagar) {
-        pagarDepan(b.x, b.y, permainan.pintuTampak(b)) { s, x, y -> urutanSela.tambah(x + y, s, x, y) }
+        pagarDepan(b.x, b.y, permainan.pintuTampak(b)) { s, x, y -> urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) }) }
         if (!b.kosong) b.jenis.ternak?.let { ternak(c, b, it, zoom) }
     }
-    for (b in didirikan) if (b.jenis == JenisBangunan.PASAR && b.selesai) for (k in BAGIAN_PASAR.indices) {
-        val letak = BAGIAN_PASAR[k]
-        val x = b.x + 0.5f + letak.first
-        val y = b.y + 0.5f + letak.second
-        urutanSela.tambah(x + y, gambarPasar(b, "$k"), x, y, tutup = x + y)
-    }
-    // Malam hari pasar tutup: tanpa pedagang.
-    for (b in semuaGedung) if (!permainan.malam && b.jenis == JenisBangunan.PASAR && b.selesai && !b.runtuh) for (n in PENJUAL.indices) {
-        val x = b.x + 0.5f + PENJUAL[n].first
-        val y = b.y + 0.5f + PENJUAL[n].second
-        urutanSela.tambah(x + y, rupaPenjual(b, n, x, y), x, y)
+    kota.berdiri(semuaGedung, { x, y -> terlihat(x, y, 4f) }) { s, x, y ->
+        urutanSela.add((x + y) to {
+            sprite(c, s, x, y, zoom)
+            penutup.catat(s, x, y)
+        })
     }
     // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
-    for (u in permainan.sumur) urutanSela.tambah(u.x + u.y + 1f, gambar[if (u.kotor) "sumur_kotor" else "sumur"], u.x + 0.5f, u.y + 0.5f)
-    for (o in permainan.obor) urutanSela.tambah(o.x + o.y, gambar[if (o.kecil) "obor_alun" else "obor_batu"], o.x, o.y)
-    // Tugu di tengah alun-alun dan hiasan di tepi serta sudutnya, berganti tiap zaman.
-    for (a in permainan.alun) {
-        val kerajaan = (if (a.pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
-        if (a.pihak != PEMAIN && permainan.kesulitan.tanpaMusuh) continue
-        val zaman = permainan.zamanPihak(a.pihak).ordinal
-        // Letak dihitung dari tengah lapangan.
-        fun hias(nama: String, dx: Float, dy: Float) {
-            val s = gambar[nama]
-            val x = a.x + a.lebar / 2f + dx
-            val y = a.y + a.tinggi / 2f + dy
-            urutanSela.tambah(x + y, s, x, y, tutup = x + y)
-        }
-        // Candi di sisi -x (belakang lapangan); gapura di sisi +x.
-        hias("tugu_${kerajaan}_$zaman", 0.5f, 0f)
-        hias("beringin_alun", -1.45f, -2.05f)
-        hias("balai_alun_${kerajaan}_$zaman", 1.45f, -2.0f)
-        hias("tabuh_alun_$zaman", -1.35f, 2.05f)
-        hias("payung_alun_${kerajaan}_$zaman", 1.35f, 2.05f)
-        hias("gapura_alun_$zaman", 1.95f, -0.68f)
-        hias("gapura_alun_$zaman", 1.95f, 0.68f)
-        for (dy in floatArrayOf(-2.4f, 2.4f)) hias("panji_alun_${kerajaan}_$zaman", 0f, dy)
-    }
-    for (n in permainan.insan.indices) {
-        val i = permainan.insan[n]
-        if (!i.tidur) urutanSela.tambah(
-            i.x + i.y, rupaInsan(i, n), i.x, i.y, tenggelam = if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, benih = i.arah,
-        )
-    }
-    urutanSela.urutkan()
+    for (u in permainan.sumur) if (terlihat(u.x, u.y)) urutanSela.add(
+        (u.x + u.y + 1f) to { sprite(c, gambar[if (u.kotor) "sumur_kotor" else "sumur"], u.x + 0.5f, u.y + 0.5f, zoom) },
+    )
+    for (o in permainan.obor) if (terlihat(o.x.toInt(), o.y.toInt())) urutanSela.add(
+        (o.x + o.y) to { sprite(c, gambar[if (o.kecil) "obor_alun" else "obor_batu"], o.x, o.y, zoom) },
+    )
+    for (i in permainan.insan) if (!i.tidur && terlihat(i.x.toInt(), i.y.toInt())) urutanSela.add(
+        (i.x + i.y) to { orang(c, rupaInsan(i), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },
+    )
+    urutanSela.sortBy { it.first }
     var sela = 0
 
     var iu = 0
     var ib = 0
     for (d in 0..peta.lebar + peta.tinggi - 2) {
-        while (ib < urutanBenda.size && urutanBenda[ib].letak <= d) gambarAntre(c, urutanBenda[ib++], zoom)
+        while (ib < urutanBenda.size && urutanBenda[ib].first == d) urutanBenda[ib++].second()
         if (d in dAwal..dAkhir) {
             val xAwal = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
             val xAkhir = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
@@ -293,39 +313,66 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         }
         while (true) {
             val unit = if (iu < urutanUnit.size) urutanUnit[iu].x + urutanUnit[iu].y else Float.MAX_VALUE
-            val lain = if (sela < urutanSela.size) urutanSela[sela].letak else Float.MAX_VALUE
+            val lain = if (sela < urutanSela.size) urutanSela[sela].first else Float.MAX_VALUE
             if (minOf(unit, lain) >= d + 2f) break
             if (lain < unit) {
-                gambarAntre(c, urutanSela[sela++], zoom)
+                urutanSela[sela++].second()
                 continue
             }
             val w = urutanUnit[iu++]
             if (w.kena > 0f) catGambar.colorFilter = kedip
-            orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
+            if (w.jenis.laut) kapal.gambar(c, w, zoom) else orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
             catGambar.colorFilter = null
         }
     }
 
+    for (w in urutanUnit) kapal.asap(c, w)
+    gambarPanah(c)
+
     // Bayangan tembus: unit sendiri tetap terlihat di balik pohon, gunung, atau bangunan.
     catGambar.alpha = 100
-    for (w in permainan.warga) if (!w.tidur) orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
+    for (w in permainan.warga) if (!w.tidur && !w.jenis.laut) orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
     catGambar.alpha = 255
 
     // Malam: dunia diredupkan; tulisan dan bilah di atasnya tetap terang.
     val gelap = permainan.gelap
     if (gelap > 0f) c.drawColor(Color.argb((gelap * 125).toInt(), 8, 16, 58))
-    gambarApi(c)
+    gambarApi(c, zoom)
 
-    // Letak bangunan yang sedang direncanakan atau dipindahkan.
-    jenisRancangan?.let { j ->
-        val pindah = dipindah
-        gambarKotakSah(c, j, pindah)
-        val boleh = permainan.bisaDitaruh(j, rencanaX, rencanaY, pindah)
-        val warnaTapak = if (boleh) Color.rgb(120, 255, 110) else Color.rgb(255, 80, 60)
-        tapak(c, rencanaX, rencanaY, 1, warnaTapak, false, j.penandaY)
+    gedungPilihan?.takeIf { it.kumpul >= 0 }?.let { b ->
+        val x = b.kumpul % peta.lebar + 0.5f
+        val y = b.kumpul / peta.lebar + 0.5f
+        lukis.cat.color = Color.argb(150, 255, 230, 120)
+        lukis.cat.strokeWidth = 1.5f * dp
+        c.drawLine(kamera.keLayarX(b.x + 0.5f, b.y + 0.5f), kamera.keLayarY(b.x + 0.5f, b.y + 0.5f), kamera.keLayarX(x, y), kamera.keLayarY(x, y), lukis.cat)
+        bendera(c, kamera.keLayarX(x, y), kamera.keLayarY(x, y), maxOf(sk * 0.9f, 22 * dp))
+    }
+
+    // Letak bangunan yang sedang direncanakan.
+    rencana?.let { batasKawasan.gambar(c, kamera, it, lukis.cat, 1.5f * dp) }
+    garis?.let { r ->
+        val ada = r.ruas.mapTo(HashSet()) { it.y * peta.lebar + it.x }
+        val hijau = permainan.alasanTidakBisaPagar(r) == null
+        for (u in r.ruas) tapak(c, u.x, u.y, 0, if (hijau) Color.argb(90, 90, 230, 90) else Color.argb(110, 230, 70, 60), true)
+        catGambar.alpha = 170
+        for (u in r.ruas.sortedBy { it.x + it.y }) {
+            val sambung = sambunganDinding(u.x, u.y) { x, y -> val t = y * peta.lebar + x; t in ada || petakDinding[t]?.pihak == saya }
+            gambarDinding(c, u.jenis, saya, u.x, u.y, sambung, false, zoom)
+        }
+        catGambar.alpha = 255
+    }
+    if (rencana?.dinding == true) for (t in listOfNotNull(pangkal, ujung)) {
+        lukis.cat.color = Color.rgb(255, 230, 120)
+        c.drawCircle(kamera.keLayarX(t.first + 0.5f, t.second + 0.5f), kamera.keLayarY(t.first + 0.5f, t.second + 0.5f), 6 * dp, lukis.cat)
+    }
+    rencana?.takeIf { !it.dinding }?.let { j ->
+        gambarKotakSah(c, j)
+        val boleh = permainan.bisaBangun(j, rencanaX, rencanaY, kecuali = pindahan)
+        tapak(c, rencanaX, rencanaY, if (j.pertahanan) 0 else 1, if (boleh) Color.argb(110, 90, 230, 90) else Color.argb(130, 230, 70, 60), true, j.penandaY)
         catGambar.alpha = 150
-        val awal = pindah?.gambar
-        val s = if (awal != null) gambar[awal] else gambarJadi(j, PEMAIN, pindah?.let { (it.x + it.y) and 1 } ?: 0)
+        val s = pindahan?.let(this::gambarGedung)
+            ?: gambarJadi(j, saya, if (j == JenisBangunan.DERMAGA) permainan.sisiDermaga(rencanaX, rencanaY) else 0)
+        if (j == JenisBangunan.MENARA) lingkar(c, rencanaX, rencanaY, permainan.jangkauanMenara(), Color.argb(150, 255, 230, 120))
         sprite(c, s, rencanaX + 0.5f, rencanaY + 0.5f, zoom)
         teduhan(j)?.let { sprite(c, it, rencanaX + 0.5f, rencanaY + 0.5f, zoom) }
         if (j.berpagar) pagarDepan(rencanaX, rencanaY, true) { p, x, y -> sprite(c, p, x, y, zoom) }
@@ -334,16 +381,28 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
 
     // Kemajuan bangun dan latih.
     for (b in permainan.bangunan) {
+        // Pagar banyak ruasnya: bilahnya kecil, dan hanya pada yang sedang dikerjakan.
+        if (b.jenis.dinding) {
+            if (!b.selesai && b.kemajuan > 0f) bilah(c, kamera.keLayarX(b.x + 0.5f, b.y + 0.5f), kamera.keLayarY(b.x + 0.5f, b.y + 0.5f) - sk * 0.7f, b.kemajuan / b.jenis.lamaBangun, setengah = 11 * dp)
+            continue
+        }
         val px = kamera.keLayarX(b.x + 0.5f, b.y + 0.5f)
         val py = kamera.keLayarY(b.x + 0.5f, b.y + 0.5f) - sk * 2f
+        if (b.jenis == JenisBangunan.MENARA && b.penghuni > 0) teks(c, "${b.penghuni}/${b.jenis.tampung}", px, py - sk * 1.4f, Color.WHITE)
         if (!b.selesai) bilah(c, px, py, b.kemajuan / b.jenis.lamaBangun)
         if (b.sedangDiisi) bilah(c, px, py, b.kemajuanIsi / b.jenis.lamaIsiUlang)
         else if (b.selesai && b.kosong) teks(c, "Kosong", px, py, Color.rgb(255, 230, 120))
-        val l = b.latihan
-        if (l != null && b.antrean > 0) {
+        b.dilatih?.let { l ->
             bilah(c, px, py, b.lamaLatih / l.lama)
-            teks(c, "${b.antrean} ${l.nama}", px, py - 4 * dp, Color.WHITE)
+            teks(c, l.nama + if (b.antrean > 1) " +${b.antrean - 1}" else "", px, py - 4 * dp, Color.WHITE)
         }
+    }
+    permainan.tempa?.let { i ->
+        val b = permainan.bangunan.firstOrNull { it.jenis == JenisBangunan.BENGKEL && it.selesai && !it.runtuh } ?: return@let
+        val px = kamera.keLayarX(b.x + 0.5f, b.y + 0.5f)
+        val py = kamera.keLayarY(b.x + 0.5f, b.y + 0.5f) - sk * 2f
+        bilah(c, px, py, permainan.kemajuanTempa, Color.rgb(255, 160, 70))
+        teks(c, i.nama, px, py - 4 * dp, Color.WHITE)
     }
 
     // Penelitian zaman tampak di atas candi.
@@ -356,7 +415,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     }
 
     // Kemajuan bangunan lawan yang sedang didirikan.
-    for (b in permainan.bangunanMusuh) if (!b.selesai && !b.runtuh) {
+    for (b in semuaGedung) if (b.pihak != saya && !b.selesai && !b.runtuh) {
         bilah(c, kamera.keLayarX(b.x + 0.5f, b.y + 0.5f), kamera.keLayarY(b.x + 0.5f, b.y + 0.5f) - sk * 2f,
             b.kemajuan / b.jenis.lamaBangun, Color.rgb(235, 140, 60))
     }
@@ -365,58 +424,200 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     val hijau = Color.rgb(120, 220, 90)
     val merahLawan = Color.rgb(235, 80, 60)
     for (w in urutanUnit) if (!w.tidur && (w.nyawa < w.nyawaPenuh || w.terpilih)) {
-        bilah(c, layarX(w), kamera.keLayarY(w.x, w.y) - sk * 0.68f - 12 * dp,
-            w.nyawa.toFloat() / w.nyawaPenuh, if (w.pihak == PEMAIN) hijau else merahLawan, 11 * dp)
+        bilah(c, layarX(w), kamera.keLayarY(w.x, w.y) - sk * tinggiBadan(w) - 12 * dp,
+            w.nyawa.toFloat() / w.nyawaPenuh, if (w.pihak == saya) hijau else merahLawan, 11 * dp)
     }
-    for (b in semuaGedung) if (!b.runtuh && b.nyawa < b.jenis.nyawa) {
-        val tinggi = when (b.jenis) { JenisBangunan.CANDI -> 3.2f; JenisBangunan.ISTANA -> 2.8f; else -> 1.8f }
+    for (w in urutanUnit) if (!w.tidur) tandaUnit(c, w)
+    for (b in semuaGedung) if (!b.runtuh && b.nyawa < b.nyawaPenuh) {
+        val tinggi = when (b.jenis) { JenisBangunan.CANDI -> 3.2f; JenisBangunan.ISTANA -> 2.8f; JenisBangunan.MENARA -> 3.2f; else -> if (b.jenis.dinding) 1.1f else 1.8f }
         bilah(c, kamera.keLayarX(b.x + 0.5f, b.y + 0.5f), kamera.keLayarY(b.x + 0.5f, b.y + 0.5f) - sk * tinggi,
-            b.nyawa.toFloat() / b.jenis.nyawa, if (b.pihak == PEMAIN) hijau else merahLawan, 24 * dp)
+            b.nyawa.toFloat() / b.nyawaPenuh, if (b.pihak == saya) hijau else merahLawan, (if (b.jenis.dinding) 11 else 24) * dp)
     }
 
     // Tulisan hasil yang naik saat muatan ditaruh.
     for (w in permainan.warga) if (w.lamaTaruh > 0f) {
         val jenis = w.jenisMuatan ?: continue
         val naik = 0.9f + w.lamaTaruh / Permainan.DETIK_TARUH * 0.7f
+        if (w.jenis.laut) {
+            teks(c, "+${w.muatan} Ikan", layarX(w), kamera.keLayarY(w.x, w.y) - sk * naik, Color.rgb(255, 230, 120))
+            continue
+        }
         teks(c, "+${w.muatan} ${when (asal(w)?.ternak) { null -> namaSumber(jenis); Ternak.AYAM -> "Telur"; else -> "Daging" }}", layarX(w), kamera.keLayarY(w.x, w.y) - sk * naik, Color.rgb(255, 230, 120))
+    }
+
+    // Banyak penumpang di atas jung sendiri.
+    for (w in permainan.warga) if (w.penumpang.isNotEmpty() && terlihat(w.x.toInt(), w.y.toInt())) {
+        teks(c, "${w.isiKapal}/${w.jenis.muat}", layarX(w), kamera.keLayarY(w.x, w.y) - sk * tinggiBadan(w) - 17 * dp, Color.WHITE)
     }
 
     // Penanda kecil di atas unit terpilih.
     lukis.cat.color = Color.rgb(255, 230, 120)
     for (w in permainan.warga) if (w.terpilih && !w.tidur) {
         val px = layarX(w)
-        val py = kamera.keLayarY(w.x, w.y) - sk * 0.68f
+        val py = kamera.keLayarY(w.x, w.y) - sk * tinggiBadan(w)
         lukis.segitiga(c, px - 4 * dp, py - 6 * dp, px + 4 * dp, py - 6 * dp, px, py)
     }
-    for (k in peta.kerajaan) {
-        if (permainan.kesulitan.tanpaMusuh && k.nama != permainan.kerajaan.nama) continue
-        teks(c, k.nama, kamera.keLayarX(k.x, k.y), kamera.keLayarY(k.x, k.y) - sk * 3.8f, Color.WHITE)
+    for (n in 0 until permainan.banyakPihak) {
+        val k = permainan.kerajaanDari(n)
+        if (!terlihat(k.x.toInt(), k.y.toInt())) continue
+        val x = kamera.keLayarX(k.x, k.y)
+        val y = kamera.keLayarY(k.x, k.y) - sk * 3.8f
+        // Titik sewarna pakaiannya, sama dengan di peta kecil.
+        lukis.tulisan.textSize = 13 * dp
+        val setengah = lukis.tulisan.measureText(k.nama) / 2
+        lukis.cat.color = Color.BLACK
+        c.drawCircle(x - setengah - 9 * dp, y - 4.5f * dp, 5 * dp, lukis.cat)
+        lukis.cat.color = rupa[n].warna
+        c.drawCircle(x - setengah - 9 * dp, y - 4.5f * dp, 4 * dp, lukis.cat)
+        teks(c, k.nama, x, y, if (permainan.kalah(n)) Gaya.REDUP else if (n == saya) Color.rgb(255, 230, 120) else Color.WHITE)
     }
 }
 
-internal fun TampilanWilayah.rupaInsan(i: Insan, nomor: Int): Gambar.Sprite {
-    val r = if (i.pihak == PEMAIN) rupaSaya else rupaLawan
+/**
+ * Kotak di sekitar rancangan: hijau bisa menjadi tengah bangunan, merah tidak. Dihitung ulang bila
+ * rancangannya bergeser, dan berkala karena orang di petaknya berpindah.
+ */
+internal fun TampilanWilayah.gambarKotakSah(c: Canvas, jenis: JenisBangunan) {
+    val jam = SystemClock.uptimeMillis()
+    val kunci = listOf(jenis, pindahan, rencanaX, rencanaY)
+    if (kunci != kunciKotak || jam - saatKotak > 250) {
+        kunciKotak = kunci
+        saatKotak = jam
+        kotakSah = permainan.petakSah(jenis, rencanaX, rencanaY, JARI_KOTAK, pindahan)
+    }
+    val lebar = 2 * JARI_KOTAK + 1
+    for (i in kotakSah.indices) {
+        val x = rencanaX - JARI_KOTAK + i % lebar
+        val y = rencanaY - JARI_KOTAK + i / lebar
+        tapak(c, x, y, 0, if (kotakSah[i]) Color.argb(75, 90, 230, 90) else Color.argb(75, 230, 70, 60), true)
+        // Garis tepi memisahkan tiap petak; tanpanya petak sewarna menyatu jadi satu bidang.
+        tapak(c, x, y, 0, Color.argb(90, 255, 255, 255), false)
+    }
+}
+
+/** Setengah lebar lingkaran pilihan dan letak puncak kepala, dalam satuan lebar petak di layar. */
+internal fun TampilanWilayah.lebarTapak(w: Warga) = if (w.jenis.laut) LukisKapal.lebarTapak(w.jenis) else Postur.dari(w.jenis).lebar
+
+internal fun TampilanWilayah.tinggiBadan(w: Warga) = if (w.jenis.laut) LukisKapal.tinggi(w.jenis) else Postur.dari(w.jenis).tinggi
+
+/** Pangkat berupa siku emas di atas kepala, dan tanda tambah hijau selagi memulihkan diri. */
+internal fun TampilanWilayah.tandaUnit(c: Canvas, w: Warga) {
+    val x = layarX(w)
+    val y = kamera.keLayarY(w.x, w.y) - kamera.skala * tinggiBadan(w) - 15 * dp
+    val siku = when (w.pangkat) { Pangkat.BIASA -> 0; Pangkat.HULUBALANG -> 1; Pangkat.SENAPATI -> 2 }
+    for (k in 0 until siku) {
+        val dasar = y - k * 5 * dp
+        for ((warna, tebal) in listOf(Color.argb(200, 40, 26, 8) to 4f, Color.rgb(255, 208, 72) to 2.2f)) {
+            lukis.cat.color = warna
+            lukis.cat.strokeWidth = tebal * dp
+            c.drawLine(x - 6 * dp, dasar, x, dasar - 4 * dp, lukis.cat)
+            c.drawLine(x, dasar - 4 * dp, x + 6 * dp, dasar, lukis.cat)
+        }
+    }
+    if (w.racun > 0f) {
+        // Gelembung racun hijau yang naik bergantian.
+        for (k in 0 until 3) {
+            val naik = (SystemClock.uptimeMillis() % 900 / 900f + k / 3f) % 1f
+            lukis.cat.color = Color.argb((235 * (1 - naik)).toInt(), 150, 220, 60)
+            c.drawCircle(x + (k - 1) * 5 * dp, y + (16 - 14 * naik) * dp, (2.6f - naik) * dp, lukis.cat)
+        }
+    }
+    if (w.tertahan > 0f) {
+        // Tali tempuling yang membelit lambungnya.
+        val r = kamera.skala * lebarTapak(w) * 0.62f
+        val ky = kamera.keLayarY(w.x, w.y) - kamera.skala * 0.16f
+        catRiak.strokeWidth = maxOf(kamera.skala * 0.035f, 1.5f * dp)
+        val warna = catRiak.color
+        catRiak.color = Color.rgb(222, 196, 138)
+        for (k in 0 until 2) c.drawArc(x - r, ky - r * 0.5f - k * 4 * dp, x + r, ky + r * 0.5f - k * 4 * dp, 8f, 164f, false, catRiak)
+        catRiak.color = warna
+    }
+    if (w.pulih && w.pihak == saya) {
+        val naik = (SystemClock.uptimeMillis() % 1200) / 1200f
+        lukis.cat.color = Color.argb((255 * (1 - naik)).toInt(), 130, 235, 110)
+        val px = x + 15 * dp
+        val py = y + (6 - 10 * naik) * dp
+        c.drawRect(px - 4 * dp, py - 1.2f * dp, px + 4 * dp, py + 1.2f * dp, lukis.cat)
+        c.drawRect(px - 1.2f * dp, py - 4 * dp, px + 1.2f * dp, py + 4 * dp, lukis.cat)
+    }
+}
+
+/** Anak panah melayang dalam lengkung rendah dari pemanah ke sasarannya. */
+internal fun TampilanWilayah.gambarPanah(c: Canvas) {
+    val sk = kamera.skala
+    for (p in permainan.panah) {
+        if (!p.dilepas) continue
+        if (p.peluru) { kapal.peluru(c, p); continue }
+        if (p.dari == JenisUnit.PELEDANG) { kapal.tempuling(c, p); continue }
+        val lempar = Lemparan.dari(p.dari)
+        val tinggi = if (p.menara == null) 0.4f else TINGGI_MENARA
+        val lengkung = minOf(0.6f, hypot(p.x1 - p.x0, p.y1 - p.y0) * 0.1f)
+        fun x(f: Float) = kamera.keLayarX(p.x0 + (p.x1 - p.x0) * f, p.y0 + (p.y1 - p.y0) * f)
+        fun y(f: Float) = kamera.keLayarY(p.x0 + (p.x1 - p.x0) * f, p.y0 + (p.y1 - p.y0) * f) -
+            sk * (tinggi - (tinggi - 0.28f) * f + lengkung * 4 * f * (1 - f))
+        val f = p.fase
+        val dx = x(f) - x(f - 0.05f)
+        val dy = y(f) - y(f - 0.05f)
+        val n = sk * lempar.panjang / hypot(dx, dy).coerceAtLeast(0.01f)
+        val ux = x(f)
+        val uy = y(f)
+        lukis.cat.strokeWidth = maxOf(1.5f * dp, sk * lempar.tebal)
+        lukis.cat.color = Color.rgb(96, 62, 30)
+        c.drawLine(ux - dx * n, uy - dy * n, ux, uy, lukis.cat)
+        if (lempar == Lemparan.LEMBING) {
+            lukis.cat.color = Color.rgb(222, 226, 234)
+            c.drawLine(ux - dx * n * 0.18f, uy - dy * n * 0.18f, ux, uy, lukis.cat)
+            continue
+        }
+        // Bulu di pangkal anak panah, atau kapas di pangkal damak.
+        lukis.cat.color = Color.rgb(246, 240, 226)
+        c.drawLine(ux - dx * n, uy - dy * n, ux - dx * n * 0.72f, uy - dy * n * 0.72f, lukis.cat)
+    }
+}
+
+/** Bintang emas penanda satuan khas. */
+internal fun TampilanWilayah.bintang(c: Canvas, x: Float, y: Float, jari: Float) {
+    for ((r, warna) in listOf(jari * 1.35f to Color.argb(210, 40, 26, 8), jari to Color.rgb(255, 212, 84))) {
+        jejakBintang.rewind()
+        for (k in 0 until 10) {
+            val a = k * Math.PI.toFloat() / 5 - Math.PI.toFloat() / 2
+            val n = if (k % 2 == 0) r else r * 0.45f
+            val px = x + n * kotlin.math.cos(a)
+            val py = y + n * kotlin.math.sin(a)
+            if (k == 0) jejakBintang.moveTo(px, py) else jejakBintang.lineTo(px, py)
+        }
+        jejakBintang.close()
+        lukis.cat.color = warna
+        c.drawPath(jejakBintang, lukis.cat)
+    }
+}
+
+/** Bendera titik kumpul dengan pangkal tiang di (x, y). */
+internal fun TampilanWilayah.bendera(c: Canvas, x: Float, y: Float, tinggi: Float) {
+    lukis.cat.color = Color.argb(110, 0, 0, 0)
+    c.drawOval(x - tinggi * 0.18f, y - tinggi * 0.07f, x + tinggi * 0.18f, y + tinggi * 0.07f, lukis.cat)
+    lukis.cat.color = Color.rgb(110, 76, 44)
+    c.drawRect(x - tinggi * 0.035f, y - tinggi, x + tinggi * 0.035f, y, lukis.cat)
+    lukis.cat.color = Color.rgb(200, 48, 44)
+    lukis.segitiga(c, x + tinggi * 0.03f, y - tinggi, x + tinggi * 0.62f, y - tinggi * 0.78f, x + tinggi * 0.03f, y - tinggi * 0.55f)
+    lukis.cat.color = Gaya.EMAS
+    c.drawCircle(x, y - tinggi, tinggi * 0.07f, lukis.cat)
+}
+
+internal fun TampilanWilayah.rupaInsan(i: Insan): Gambar.Sprite {
+    val r = rupaOrang(i.pihak)
     val jalan = if (i.berjalan) 1 + (i.tempuh * 14f).toInt() % 8 else 0
     val kerja = (i.lama * 6f).toInt() % 4
     return when {
-        i.jenis == Jiwa.ANAK -> if (nomor % 2 == 1) {
-            if (i.kegiatan == Kegiatan.BERMAIN) r.mainPutri[kerja][i.arah] else r.anakPutri[jalan][i.arah]
-        } else if (i.kegiatan == Kegiatan.BERMAIN) r.main[kerja][i.arah] else r.anak[jalan][i.arah]
+        i.jenis == Jiwa.ANAK ->
+            if (i.kegiatan == Kegiatan.BERMAIN) (if (i.putri) r.mainPutri else r.main)[kerja][i.arah]
+            else (if (i.putri) r.putri else r.anak)[jalan][i.arah]
         i.membawaAir -> r.air[jalan][i.arah]
         i.kegiatan == Kegiatan.MENIMBA -> r.timba[kerja][i.arah]
         i.kegiatan == Kegiatan.MENCUCI -> r.cuci[kerja][i.arah]
         i.kegiatan == Kegiatan.MENYAPU -> r.sapu[kerja][i.arah]
-        i.berisyarat && !i.berjalan -> r.isyarat[bingkaiIsyarat(nomor)][i.arah]
+        i.berisyarat && !i.berjalan -> r.isyarat[LukisKota.isyarat(i.arah, i.y)][i.arah]
         else -> r.perempuan[jalan][i.arah]
-    }
-}
-
-/** Lantai alun-alun menurut zaman, digambar paling bawah. */
-internal fun TampilanWilayah.gambarAlun(c: Canvas, zoom: Float) {
-    for (a in permainan.alun) {
-        if (a.pihak != PEMAIN && permainan.kesulitan.tanpaMusuh) continue
-        val zaman = permainan.zamanPihak(a.pihak).ordinal
-        sprite(c, gambar["lantai_alun_$zaman"], a.x + a.lebar / 2f, a.y + a.tinggi / 2f, zoom)
     }
 }
 
@@ -425,97 +626,31 @@ internal fun TampilanWilayah.gambarAlun(c: Canvas, zoom: Float) {
  * tersambung ke dua arah memakai satu gambar melengkung, selain itu disusun dari separuh ruas.
  * Jalan di darat sudah tergambar di [tanah].
  */
-
-/** Bendera titik kumpul barak yang sedang dipilih. */
-internal fun TampilanWilayah.gambarTitikKumpul(c: Canvas) {
-    val t = gedungPilihan?.titikKumpul ?: return
-    if (t < 0) return
-    val sk = kamera.skala
-    val x = kamera.keLayarX(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f)
-    val y = kamera.keLayarY(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f)
-    lukis.cat.color = Color.rgb(90, 60, 35)
-    c.drawRect(x - sk * 0.03f, y - sk * 1.1f, x + sk * 0.03f, y, lukis.cat)
-    lukis.cat.color = Color.rgb(233, 196, 106)
-    lintasanBendera.rewind()
-    lintasanBendera.moveTo(x, y - sk * 1.1f)
-    lintasanBendera.lineTo(x + sk * 0.55f, y - sk * 0.92f)
-    lintasanBendera.lineTo(x, y - sk * 0.74f)
-    lintasanBendera.close()
-    c.drawPath(lintasanBendera, lukis.cat)
-}
-
-/** Sapu di tangan tukang yang sedang menyapu. */
-internal fun TampilanWilayah.gambarKehidupan(c: Canvas) {
-    val sk = kamera.skala
-    val jam = SystemClock.uptimeMillis()
-    // urutanUnit sudah berisi warga dan musuh yang tidak tidur.
-    for (w in urutanUnit) if (w.menyapu && !w.menguras) {
-        val x = layarX(w)
-        val y = kamera.keLayarY(w.x, w.y)
-        val ayun = kotlin.math.sin(jam / 160f) * sk * 0.14f
-        // Sapu di sisi depan penyapunya: ke kiri layar bila ia menghadap ke kiri.
-        val sudut = w.arah * (Math.PI / 4)
-        val depan = if (kotlin.math.cos(sudut) - kotlin.math.sin(sudut) < -0.1) -1 else 1
-        lukis.cat.strokeWidth = sk * 0.035f
-        lukis.cat.color = Color.rgb(120, 84, 46)
-        c.drawLine(x + depan * sk * 0.05f, y - sk * 0.3f, x + depan * (sk * 0.2f + ayun), y - sk * 0.02f, lukis.cat)
-        lukis.cat.color = Color.rgb(196, 164, 96)
-        for (k in -2..2) c.drawLine(x + depan * (sk * 0.2f + ayun), y - sk * 0.02f, x + depan * (sk * (0.2f + k * 0.045f) + ayun), y + sk * 0.09f, lukis.cat)
-    }
-}
-
-/** Bergantian bicara: sebentar menggerakkan tangan, sebentar diam menyimak. */
-internal fun TampilanWilayah.bingkaiIsyarat(n: Int): Int {
-    val jam = SystemClock.uptimeMillis()
-    if ((jam / 2340 + n) % 2 != 0L) return 0
-    return bingkaiHalus(URUTAN_ISYARAT, jam + n * 260L, 260L)
-}
-
-/** Antara diam dan suatu gerak disisipkan bingkai tengah (4..6) supaya tidak meloncat. */
-private fun bingkaiHalus(urutan: IntArray, jam: Long, lama: Long): Int {
-    val kini = urutan[(jam / lama % urutan.size).toInt()]
-    val tadi = urutan[((jam - 120) / lama % urutan.size).toInt()]
-    return if (kini != tadi && (kini == 0 || tadi == 0)) 3 + maxOf(kini, tadi) else kini
-}
-
-private val URUTAN_ISYARAT = intArrayOf(0, 1, 1, 0, 2, 2, 0, 3, 3)
-
-/** Pedagang menawarkan dagangan; lebih sibuk bila ada pembeli di dekatnya. */
-internal fun TampilanWilayah.rupaPenjual(b: Bangunan, n: Int, x: Float, y: Float): Gambar.Sprite {
-    val kerajaan = (if (b.pihak == PEMAIN) permainan.kerajaan else permainan.kerajaanLawan).nama.lowercase()
-    val jam = SystemClock.uptimeMillis()
-    val dilayani = permainan.insan.any { !it.tidur && kotlin.math.hypot(it.x - x, it.y - y) < 1f } ||
-        permainan.warga.any { !it.tidur && kotlin.math.hypot(it.x - x, it.y - y) < 1f }
-    // Tanpa pembeli: sesekali merapikan dan menawarkan dagangannya.
-    val f = if (dilayani) bingkaiHalus(URUTAN_ISYARAT, jam + n * 260L, 260L)
-    else bingkaiHalus(IRAMA_PENJUAL, jam + n * 2250L, 450L)
-    return gambar["penjual_${n}_${kerajaan}_$f"]
-}
-
 internal fun TampilanWilayah.gambarJembatan(c: Canvas, zoom: Float) {
     val potret = tanah.potret
     for (t in potret.jembatan) {
         val x = t % peta.lebar
         val y = t / peta.lebar
         val arah = potret.arah(x, y)
-        val utuh = if (arah.size == 2) gambar.jembatanLengkung[arah[0]][arah[1]] else null
-        if (utuh != null) {
-            sprite(c, utuh, x + 0.5f, y + 0.5f, zoom)
+        val belok = if (arah.size == 2) gambar.jembatanBelok(arah[0], arah[1]) else null
+        if (belok != null) {
+            sprite(c, belok, x + 0.5f, y + 0.5f, zoom)
             continue
         }
-        for (d in URUTAN_JEMBATAN) if (d in arah) sprite(c, gambar.jembatan[d], x + 0.5f, y + 0.5f, zoom)
+        val ruas = if (arah.size > 2) gambar.jembatanCabang else gambar.jembatan
+        for (d in URUTAN_JEMBATAN) if (d in arah) sprite(c, ruas[d], x + 0.5f, y + 0.5f, zoom)
     }
 }
 
 /** Api obor batu dan obor peronda, digambar sesudah gelap supaya menyala. */
-internal fun TampilanWilayah.gambarApi(c: Canvas) {
+internal fun TampilanWilayah.gambarApi(c: Canvas, zoom: Float) {
     val sk = kamera.skala
     val jam = SystemClock.uptimeMillis()
     fun api(x: Float, y: Float, tinggi: Float, benih: Int, letak: Float = x + y) {
         val px = kamera.keLayarX(x, y)
         val py = kamera.keLayarY(x, y) - sk * 1.22f * tinggi
         if (px < -sk * 2 || px > width + sk * 2 || py < -sk * 2 || py > height + sk * 2) return
-        if (tertutupPohon(px, py, letak) || tertutupBangunan(px, py, letak, sk * 2 / Gambar.PETAK)) return
+        if (penutup.menutupi(px, py, letak, zoom)) return
         val kedipan = 1f + 0.12f * kotlin.math.sin(jam / 90f + benih * 2.3f)
         c.save()
         c.translate(px, py)
@@ -528,14 +663,10 @@ internal fun TampilanWilayah.gambarApi(c: Canvas) {
         lukis.cat.color = Color.rgb(240, 196, 92)
         c.drawOval(px - sk * 0.024f, py - sk * 0.06f * kedipan, px + sk * 0.024f, py + sk * 0.01f, lukis.cat)
     }
-    for ((i, o) in permainan.obor.withIndex()) if (o.nyala) api(o.x, o.y, if (o.kecil) 0.19f else 0.3f, i)
+    for ((i, o) in permainan.obor.withIndex()) if (o.nyala && terlihat(o.x.toInt(), o.y.toInt())) api(o.x, o.y, if (o.kecil) 0.19f else 0.3f, i)
     for ((i, w) in urutanUnit.withIndex()) if (w.meronda) {
-        // Yang sedang berpose tanpa obor (mengobrol, bekerja) tidak diberi api melayang.
-        val r = if (w.pihak == PEMAIN) rupaSaya else rupaLawan
-        val gambarnya = rupa(w)
-        if (!memuat(r.ronda, w.arah, gambarnya) && !memuat(r.pegawaiObor, w.arah, gambarnya) &&
-            !memuat(r.oborTukang, w.arah, gambarnya)
-        ) continue
+        // Yang sedang mengobrol atau bekerja tidak memegang obornya.
+        if (!rupaOrang(w.pihak).memegangObor(rupa(w))) continue
         // Ujung obor di tangan kanan, ikut arah hadap.
         val sudut = w.arah * (Math.PI / 4).toFloat()
         val cs = kotlin.math.cos(sudut)
@@ -543,12 +674,17 @@ internal fun TampilanWilayah.gambarApi(c: Canvas) {
         // Yang berenang lebih rendah, apinya ikut turun.
         val tinggi = if (diSungai(w.x, w.y)) 0.53f - TENGGELAM / 1.22f else 0.53f
         api(w.x + 0.12f * cs + 0.13f * sn, w.y + 0.12f * sn - 0.13f * cs, tinggi, i + 7, w.x + w.y)
+    } else if (w.jenis.laut && permainan.gelap > 0.3f) {
+        // Pelita di ujung kapal yang menghadap pemain, supaya kapal tampak di laut yang gelap dan tidak tertutup layarnya.
+        val sudut = w.arah * (Math.PI / 4).toFloat()
+        val jauh = LukisKapal.setengahPanjang(w.jenis) * if (kotlin.math.cos(sudut) + kotlin.math.sin(sudut) > 0.3f) -0.78f else 0.8f
+        api(w.x - jauh * kotlin.math.cos(sudut), w.y - jauh * kotlin.math.sin(sudut), if (w.jenis == JenisUnit.PERAHU) 0.3f else 0.62f, i + 3)
     }
-}
-
-private fun memuat(deret: Array<Array<Gambar.Sprite>>, arah: Int, s: Gambar.Sprite): Boolean {
-    for (bingkai in deret) if (bingkai[arah] === s) return true
-    return false
+    if (permainan.gelap > 0.3f) for ((i, b) in semuaGedung.withIndex()) if (b.jenis == JenisBangunan.DERMAGA && b.selesai && !b.runtuh) {
+        // Obor di kedua ujung geladak, di sisi laut.
+        val (dx, dy) = when (permainan.sisiDermaga(b.x, b.y)) { 0 -> 1f to 0f; 1 -> 0f to 1f; 2 -> -1f to 0f; else -> 0f to -1f }
+        for (s in intArrayOf(-1, 1)) api(b.x + 0.5f + dx * 1.12f - s * dy * 1.2f, b.y + 0.5f + dy * 1.12f + s * dx * 1.2f, 0.7f, i + s)
+    }
 }
 
 internal fun TampilanWilayah.teks(c: Canvas, isi: String, x: Float, y: Float, warna: Int) {
@@ -562,6 +698,14 @@ internal fun TampilanWilayah.teks(c: Canvas, isi: String, x: Float, y: Float, wa
 /** Asal muatan makanan; muatan dari simpanan lama dikira dari ladang yang digarap. */
 internal fun TampilanWilayah.asal(w: Warga) =
     if (w.jenisMuatan == Sumber.MAKANAN) w.asalMuatan ?: w.ladang?.jenis else null
+
+/** Potongan pagar di sisi depan ladang; pintunya di tengah sisi +x. */
+internal inline fun TampilanWilayah.pagarDepan(bx: Int, by: Int, terbuka: Boolean, aksi: (Gambar.Sprite, Float, Float) -> Unit) {
+    for (i in -1..1) {
+        aksi(gambar[if (i != 0) "pagar_kx" else if (terbuka) "pagar_pintu" else "pagar_pintu_tutup"], bx + 0.5f + 1.45f, by + 0.5f + i * 0.967f)
+        aksi(gambar["pagar_ky"], bx + 0.5f + i * 0.967f, by + 0.5f + 1.45f)
+    }
+}
 
 internal fun TampilanWilayah.ternak(c: Canvas, b: Bangunan, hewan: Ternak, zoom: Float) {
     val (jalan, makan) = when (hewan) {
@@ -577,31 +721,32 @@ internal fun TampilanWilayah.ternak(c: Canvas, b: Bangunan, hewan: Ternak, zoom:
         val y = b.y + 0.5f + k.dy
         val deret = if (k.berjalan) jalan else makan
         val s = deret[(k.lama * if (k.berjalan) langkah else suap).toInt() % deret.size][k.arah]
-        urutanSela.tambah(x + y, s, x, y)
+        urutanSela.add((x + y) to { sprite(c, s, x, y, zoom) })
     }
 }
 
+/** Gambar unit menurut yang sedang dilakukannya. */
 internal fun TampilanWilayah.rupa(w: Warga): Gambar.Sprite {
-    val r = if (w.pihak == PEMAIN) rupaSaya else rupaLawan
-    val jalan = if (w.berjalan) 1 + (w.tempuh * 14f).toInt() % 8 else 0
+    val r = rupaOrang(w.pihak)
+    val pasukan = r.pasukan[w.jenis]
+    val jalan = if (w.berjalan) 1 + (w.tempuh * Postur.dari(w.jenis).langkah).toInt() % 8 else 0
     if (w.menyerang) {
-        // Bingkai 0 = hantaman, tepat saat lamaSerang kembali ke nol dan lawan terluka.
-        val f = (w.lamaSerang / Permainan.JEDA_SERANG * 12).toInt().coerceIn(0, 11)
-        return (if (w.prajurit) r.serang else if (w.pegawai) r.pegawaiPukul else r.pukul)[f][w.arah]
+        // Bingkai 0 = hantaman atau panah dilepas, tepat saat lamaSerang kembali ke nol.
+        val deret = pasukan?.serang ?: if (w.pegawai) r.pegawaiPukul else r.pukul
+        return deret[(w.faseSerang * deret.size).toInt().coerceIn(0, deret.size - 1)][w.arah]
     }
-    if (w.menguras) return r.kuras[(w.lamaKerja * 4f).toInt() % 4][w.arah]
-    if (w.berisyarat && !w.berjalan && !w.tukang && !(w.pegawai && w.meronda)) {
-        val f = bingkaiIsyarat(permainan.warga.indexOf(w) + 1)
-        return (if (w.pegawai) r.pegawaiBicara else r.bicara)[f][w.arah]
-    }
-    if (w.prajurit) return r.prajurit[jalan][w.arah]
+    if (pasukan != null) return pasukan.jalan[jalan][w.arah]
     if (w.tukang) {
+        val ayun = (SystemClock.uptimeMillis() / 170 % 4).toInt()
         return when {
             w.membangun -> r.gali[(w.lamaKerja * 10f).toInt() % 8][w.arah]
-            w.meronda -> r.oborTukang[jalan][w.arah]
+            w.menguras -> r.kuras[ayun][w.arah]
+            w.menyapu -> r.tukangSapu[ayun][w.arah]
+            w.meronda -> r.tukangObor[jalan][w.arah]
             else -> r.tukang[jalan][w.arah]
         }
     }
+    if (w.berisyarat && !w.berjalan) return (if (w.pegawai) r.pegawaiBicara else r.bicara)[LukisKota.isyarat(w.arah, w.y)][w.arah]
     // Buku catatan hanya dibuka saat menagih pajak.
     if (w.pegawai && w.lamaTagih > 0f && !w.siaga && !w.berjalan) return r.tagih[w.arah]
     // Pedang dicabut saat menghadang lawan; selain itu obor di malam hari.
@@ -625,7 +770,9 @@ internal fun TampilanWilayah.rupa(w: Warga): Gambar.Sprite {
         // Mengisi ulang: mencangkul kebun dan sawah, memberi pakan di kandang.
         w.membangun && w.ladang?.kosong == true ->
             (if (w.ladang?.jenis?.ternak != null) r.petik else r.tambang)[kerja][w.arah]
-        w.membangun -> r.bangun[kerja][w.arah]
+        // Memungut puing sama geraknya dengan membangun.
+        w.membangun || w.bekerja && w.bersihkan >= 0 && peta.tunasDi(w.bersihkan % peta.lebar, w.bersihkan / peta.lebar) == null ->
+            r.bangun[kerja][w.arah]
         w.bekerja -> when (
             if (w.bersihkan < 0) w.tugas
             else peta.tunasDi(w.bersihkan % peta.lebar, w.bersihkan / peta.lebar)?.let {
@@ -644,6 +791,10 @@ internal fun TampilanWilayah.rupa(w: Warga): Gambar.Sprite {
 internal fun TampilanWilayah.tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
     val medan = peta.medan(x, y)
     val sumber = peta.sumberDi(x, y)
+    if (medan == Medan.LAUT) {
+        if (sumber != null) kapal.ikan(c, x, y, Peta.acak(x + 7, y + 13), zoom)
+        return
+    }
     if (sumber == null) {
         // Di jalan tidak ada tunggul, semak, atau kelapa.
         if (y * peta.lebar + x in permainan.jalanTanah) return
@@ -654,7 +805,7 @@ internal fun TampilanWilayah.tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
             }
             return
         }
-        if (medan != Medan.PANTAI) return
+        if (medan != Medan.PANTAI || peta.adaBangunan(x, y)) return
     }
     val acak = Peta.acak(x + 7, y + 13)
     val ragam = acak / 100
@@ -677,78 +828,8 @@ internal fun TampilanWilayah.tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
     val gx = if (medan == Medan.GUNUNG) 0f else (acak / 7 % 25 - 12) / 100f
     val gy = if (medan == Medan.GUNUNG) 0f else (acak / 181 % 25 - 12) / 100f
     sprite(c, s, x + 0.5f + gx, y + 0.5f + gy, zoom)
-    if (sumber == Sumber.KAYU || sumber == null) catatPohon(s, x + 0.5f + gx, y + 0.5f + gy, zoom)
+    if (sumber == Sumber.KAYU || sumber == null || medan == Medan.GUNUNG) penutup.catat(s, x + 0.5f + gx, y + 0.5f + gy)
 }
-
-/** Kotak tajuk pohon yang tergambar, supaya api di belakangnya tidak menembus. */
-private fun TampilanWilayah.catatPohon(s: Gambar.Sprite, x: Float, y: Float, zoom: Float) {
-    val kiri = kamera.keLayarX(x, y) - s.jangkarX * zoom
-    val atas = kamera.keLayarY(x, y) - s.jangkarY * zoom
-    val lebar = s.lebar * zoom
-    val tinggi = s.tinggi * zoom
-    if (jumlahPohon * 5 + 5 > kotakPohon.size) kotakPohon = kotakPohon.copyOf(kotakPohon.size * 2)
-    val i = jumlahPohon++ * 5
-    // Hanya bagian tengah gambar: tepinya berupa daun jarang dan ruang kosong.
-    kotakPohon[i] = kiri + lebar * 0.3f
-    kotakPohon[i + 1] = atas + tinggi * 0.12f
-    kotakPohon[i + 2] = kiri + lebar * 0.7f
-    kotakPohon[i + 3] = atas + tinggi * 0.8f
-    kotakPohon[i + 4] = x + y
-}
-
-private fun TampilanWilayah.tertutupPohon(px: Float, py: Float, letak: Float): Boolean {
-    for (n in 0 until jumlahPohon) {
-        val i = n * 5
-        if (kotakPohon[i + 4] > letak && px >= kotakPohon[i] && px <= kotakPohon[i + 2] &&
-            py >= kotakPohon[i + 1] && py <= kotakPohon[i + 3]
-        ) return true
-    }
-    return false
-}
-
-private fun TampilanWilayah.gambarAntre(c: Canvas, l: Antre, zoom: Float) {
-    if (l.tenggelam >= 0f) orang(c, l.s, l.x, l.y, zoom, l.tenggelam, l.benih) else sprite(c, l.s, l.x, l.y, zoom)
-    if (l.tutup >= 0f) penutup.add(l)
-}
-
-/** Benar bila titik layar ini tertimpa piksel bangunan yang berdiri di depan [letak]. */
-private fun TampilanWilayah.tertutupBangunan(px: Float, py: Float, letak: Float, zoom: Float): Boolean {
-    for (n in penutup.indices) {
-        val l = penutup[n]
-        if (l.tutup <= letak) continue
-        val s = l.s
-        val gx = (px - kamera.keLayarX(l.x, l.y)) / zoom + s.jangkarX
-        val gy = (py - kamera.keLayarY(l.x, l.y)) / zoom + s.jangkarY
-        if (gx < 0f || gy < 0f || gx >= s.lebar || gy >= s.tinggi) continue
-        val b = s.bitmap
-        // Bayangan yang tembus pandang tidak dihitung menutupi.
-        if (b.getPixel((gx * b.width / s.lebar).toInt(), (gy * b.height / s.tinggi).toInt()) ushr 24 > 200) return true
-    }
-    return false
-}
-
-/**
- * Kotak kecil di sekitar rancangan: hijau bisa menjadi tengah bangunan, merah tidak. Dihitung ulang
- * saat rancangan bergeser, dan berkala karena orang di petaknya berpindah.
- */
-private fun TampilanWilayah.gambarKotakSah(c: Canvas, jenis: JenisBangunan, pindah: Bangunan?) {
-    val jam = SystemClock.uptimeMillis()
-    val kunci = listOf(jenis, pindah, rencanaX, rencanaY)
-    if (kunci != kunciKotak || jam - jamKotak > 250) {
-        kunciKotak = kunci
-        jamKotak = jam
-        kotakSah = permainan.petakSah(jenis, rencanaX, rencanaY, JARI_KOTAK, pindah)
-    }
-    val lebar = 2 * JARI_KOTAK + 1
-    for (i in kotakSah.indices) {
-        val x = rencanaX - JARI_KOTAK + i % lebar
-        val y = rencanaY - JARI_KOTAK + i / lebar
-        tapak(c, x, y, 0, if (kotakSah[i]) Color.argb(75, 90, 230, 90) else Color.argb(75, 230, 70, 60), true)
-        tapak(c, x, y, 0, Color.argb(90, 255, 255, 255), false)
-    }
-}
-
-private const val JARI_KOTAK = 7
 
 internal fun TampilanWilayah.diSungai(x: Float, y: Float) = peta.medan(x.toInt(), y.toInt()) == Medan.SUNGAI &&
     y.toInt() * peta.lebar + x.toInt() !in permainan.jalanTanah

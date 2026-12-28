@@ -70,53 +70,10 @@ class JalanTest {
         }
     }
 
-    @Test fun jalanSampaiDepanPintuDanSisaJalanLamaDibongkar() {
-        val p = kota(7)
-        val w = p.peta.lebar
-        fun periksaPintu() {
-            for (b in p.bangunan) {
-                val x = b.x + b.setengahX + 1
-                if (b.selesai && !b.runtuh && p.peta.bisaDilalui(x, b.y)) {
-                    assertTrue(b.y * w + x in p.jalanTanah, "${b.jenis.nama} tanpa jalan di depan pintu")
-                }
-            }
-        }
-        periksaPintu()
-        val sebelum = p.jalanTanah.toSet()
-        dirikan(p, JenisBangunan.RUMAH, 6)
-        maju(p, 60f)
-        p.selesaikanJalan()
-        periksaPintu()
-        periksa(p)
-        // Jaringan boleh tetap bila depan pintu rumah baru sudah berada di jalan lama.
-        val baru = p.bangunan.last { it.jenis == JenisBangunan.RUMAH }
-        assertTrue(p.jalanTanah != sebelum || baru.y * w + baru.x + baru.setengahX + 1 in sebelum)
-    }
-
     @Test fun jalanTersambungDanTidakDobel() {
         val p = kota()
         assertTrue(p.jalanTanah.size > 5)
         periksa(p)
-    }
-
-    @Test fun wargaMemilihLewatJalan() {
-        val p = Permainan(Sumatera.buat())
-        val peta = p.peta
-        val w = peta.lebar
-        // Jalan berbentuk U di tanah lapang: memutar lewat jalan lebih jauh daripada memotong lurus.
-        val y0 = p.candi.y
-        val x0 = (3 until w - 12).first { x ->
-            (0..6).all { dx -> (0..3).all { dy -> peta.bisaDilalui(x + dx, y0 + dy) } }
-        }
-        val jalan = (0..3).map { (y0 + it) * w + x0 } + (1..6).map { (y0 + 3) * w + x0 + it } + (0..2).map { (y0 + it) * w + x0 + 6 }
-        for (t in jalan) peta.jalanTanah[t] = true
-        peta.adaJalanTanah = true
-        val awal = y0 * w + x0
-        val akhir = y0 * w + x0 + 6
-        val prajurit = p.pencari.cari(awal, akhir)
-        val warga = p.pencari.cari(awal, akhir, luar = Jalur.ENGGAN_LUAR_JALAN)
-        assertEquals(6, prajurit.size)
-        assertTrue(warga.count { peta.jalanTanah[it] } == warga.size, "warga memotong lewat rumput")
     }
 
     @Test fun jalanYangTertimpaBangunanDisambungLagi() {
@@ -147,6 +104,50 @@ class JalanTest {
             periksa(p)
         }
         assertTrue(menimpa > 0, "tidak ada bangunan yang bisa menimpa jalan")
+    }
+
+    @Test fun jalanBerakhirDiDepanPintu() {
+        val p = kota()
+        val w = p.peta.lebar
+        for (b in p.bangunan) if (b.selesai && !b.runtuh) {
+            assertTrue(b.y * w + b.x + b.setengahX + 1 in p.jalanTanah, "${b.jenis.nama} di ${b.x},${b.y} tanpa jalan di depan pintu")
+        }
+        val potret = p.potretJalan()
+        for (b in p.bangunan) assertTrue(
+            potret.ujung.any { it.x == b.x + b.setengahX + 1 && it.y == b.y && it.dx == -1 && it.dy == 0 },
+            "ujung jalan ${b.jenis.nama} tidak tergambar",
+        )
+    }
+
+    @Test fun ruasLamaDibongkarSesudahBangunannyaRuntuh() {
+        val p = kota(9)
+        val panjang = p.jalanTanah.size
+        for (b in p.bangunan.filter { it.jenis != JenisBangunan.CANDI && it.gambar == null }) b.nyawa = 0
+        p.perbarui(0.05f)
+        assertEquals(panjang, p.jalanTanah.size, "jalan lama hilang sendiri tanpa tukang")
+        p.selesaikanJalan()
+        assertTrue(p.jalanTanah.size < panjang, "ruas lama tidak dibongkar")
+        periksa(p)
+        // Semua petak yang tersisa masih dipakai: tidak ada lagi yang usang.
+        assertEquals(null, p.kota.petakUsang(p.pihak[PEMAIN]))
+    }
+
+    @Test fun potretJalanMembedakanJembatanDanArahnya() {
+        val peta = Sumatera.buat()
+        val w = peta.lebar
+        val sungai = (0 until w * peta.tinggi).first { t ->
+            t % w in 2 until w - 2 && t / w in 2 until peta.tinggi - 2 &&
+                peta.medan(t % w, t / w) == Medan.SUNGAI && peta.medan(t % w + 1, t / w) != Medan.SUNGAI
+        }
+        // Lurus ke timur, lalu petak serong dan siku yang saling menutupi.
+        val potret = PotretJalan(peta, setOf(sungai, sungai + 1, sungai + 1 + w, sungai - 1 + w), emptyList())
+        val x = sungai % w
+        val y = sungai / w
+        assertTrue(potret.jembatanDi(x, y) && !potret.jembatanDi(x + 1, y))
+        assertTrue(sungai + 1 in potret.darat && sungai in potret.jembatan)
+        // (1, 1) tidak dihitung karena sudah tersambung siku lewat (1, 0); (-1, 1) tetap serong.
+        assertEquals(listOf(0, 3), potret.arah(x, y))
+        assertTrue(!potret.ada(-1, 0) && !potret.ada(w, 0))
     }
 
     @Test fun jalanSamaSesudahDimuat() {
@@ -187,7 +188,6 @@ class JalanTest {
             abs(x - (b.x + 0.5f)) - (b.setengahX + 0.5f), abs(y - (b.y + 0.5f)) - (b.setengahY + 0.5f),
         )
         for (o in p.obor) {
-            if (o.kecil) continue
             // Tidak di tengah jalan: paling tidak 0,62 petak dari pusat petak jalan mana pun menurut layar.
             for (t in p.jalanTanah) {
                 val dx = o.x - (t % w + 0.5f)
@@ -200,54 +200,9 @@ class JalanTest {
                 "obor jauh dari bangunan dan jalan",
             )
         }
-        // Rumah yang berhimpitan boleh tanpa obor: tidak ada tempat yang tidak menimpa gambarnya.
-        fun berhimpit(b: Bangunan) = gedung.any { it !== b && it.jenis.setengah == 0 && abs(it.x - b.x) <= 2 && abs(it.y - b.y) <= 2 }
-        for (b in p.bangunan) if (b.selesai && !berhimpit(b)) {
+        for (b in p.bangunan) if (b.selesai) {
             assertTrue(p.obor.any { jarakGedung(it.x, it.y, b) <= 1f }, "${b.jenis.nama} tanpa obor di depannya")
         }
-    }
-
-    @Test fun oborTidakMenimpaRumahBerdempetan() {
-        val p = Permainan(Sumatera.buat())
-        p.bangunGratis = true
-        p.pilihSemua()
-        val rumah = JenisBangunan.RUMAH
-        var deret = emptyList<Bangunan>()
-        for (r in 4..16) for (dy in -r..r) for (dx in -r..r) if (deret.isEmpty()) {
-            val x = p.candi.x + dx
-            val y = p.candi.y + dy
-            val letak = listOf(x to y, x to y + 2, x + 3 to y, x + 3 to y + 2)
-            if (letak.all { p.bisaBangun(rumah, it.first, it.second) })
-                deret = letak.mapNotNull { p.bangun(rumah, it.first, it.second) }
-        }
-        assertEquals(4, deret.size)
-        for (b in deret) b.kemajuan = rumah.lamaBangun
-        repeat(100) { p.perbarui(0.05f) }
-        assertTrue(p.obor.isNotEmpty())
-        for (o in p.obor) for (b in p.bangunan + p.bangunanMusuh) {
-            if (b.jenis.setengah != 0 || b.runtuh) continue
-            val dx = o.x - (b.x + 0.5f)
-            val dy = o.y - (b.y + 0.5f)
-            assertTrue(!(dx in -1f..1.25f && abs(dy) <= 0.6f), "obor di tangga rumah ${b.x},${b.y}: ${o.x},${o.y}")
-        }
-    }
-
-    @Test fun menyapuHanyaDiHalamanRumahAtauTanahKosong() {
-        val p = kota()
-        var menyapu = 0
-        val sampai = p.waktu + 400f
-        while (p.waktu < sampai) {
-            val sebelum = p.insan.filter { it.kegiatan == Kegiatan.MENYAPU }.toSet()
-            p.perbarui(0.05f)
-            for (i in p.insan) if (i.kegiatan == Kegiatan.MENYAPU && i !in sebelum) {
-                val x = i.x.toInt()
-                val y = i.y.toInt()
-                menyapu++
-                assertTrue((-1..1).all { dy -> (-1..1).all { dx -> p.peta.medan(x + dx, y + dy) != Medan.GUNUNG } }, "menyapu di lereng $x,$y")
-                assertTrue(!p.peta.diAlun(x, y) && !p.peta.adaBangunan(x, y), "menyapu di $x,$y")
-            }
-        }
-        assertTrue(menyapu > 0, "tidak ada yang menyapu")
     }
 
     @Test fun sumurSedikitDanDipakaiPerempuan() {
