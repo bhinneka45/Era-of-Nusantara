@@ -14,4 +14,9 @@ class PembaruanTest {
         assertTrue(Pembaruan.adaBaru(11L, 12))
         assertTrue(!Pembaruan.adaBaru(12L, 12) && !Pembaruan.adaBaru(13L, 12))
     }
+
+    @Test
+    fun `tiga saluran dengan tag rilis yang tetap`() {
+        assertEquals(listOf("stabil", "uji", "alpha"), Saluran.values().map { it.tag })
+    }
 }
