@@ -196,21 +196,46 @@
       if (t.classList.contains("is-segera")) e.preventDefault();
     })
   );
-  async function loadStable() {
+  // Keterangan tiap saluran diambil dari rilisnya, jadi selalu mengikuti terbitan terbaru.
+  // Linknya sendiri tetap (releases/download/<tag>/...). Saluran tanpa rilis: "segera hadir".
+  async function loadChannel(tag, info, tombol, teks) {
     try {
-      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/stabil`);
+      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${tag}`);
+      if (res.status === 404) {
+        tombol.forEach((t) => {
+          t.classList.add("is-segera");
+          t.setAttribute("aria-disabled", "true");
+        });
+        setText(info, "Belum tersedia.");
+        return;
+      }
       if (!res.ok) return;
-      tombolStabil.forEach((t) => {
-        t.classList.remove("is-segera");
-        t.removeAttribute("aria-disabled");
-        t.textContent = "Unduh Stabil";
-      });
+      const rel = await res.json();
+      const apk = (rel.assets || []).find((a) => a.name.toLowerCase().endsWith(".apk"));
+      if (!apk) return;
+      setText(info, `Terbit ${formatDateID(apk.updated_at)}, ${formatMB(apk.size)}.`);
+      if (teks) {
+        tombol.forEach((t) => {
+          t.classList.remove("is-segera");
+          t.removeAttribute("aria-disabled");
+          t.textContent = teks;
+        });
+      }
     } catch {
-      // Tombol tetap "segera hadir"
+      // Tampilan bawaan HTML tetap dipakai
     }
   }
 
-  loadStable();
+  const tombolAlpha = document.querySelectorAll(".js-alpha");
+  tombolAlpha.forEach((t) =>
+    t.addEventListener("click", (e) => {
+      if (t.classList.contains("is-segera")) e.preventDefault();
+    })
+  );
+
+  loadChannel("stabil", "infoStabil", tombolStabil, "Unduh Stabil");
+  loadChannel("uji", "infoBeta", [], null);
+  loadChannel("alpha", "infoAlpha", tombolAlpha, null);
   loadReleaseInfo();
   loadReleaseNotes();
 })();

@@ -60,6 +60,8 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 
 **Wajib seterusnya (pemilik 2026-12-28):** setiap build game selalu menyertakan tiga pilihan Stabil, Beta, dan Alpha, dan website selalu menampilkan ketiga tombol beserta linknya yang mutakhir. Jangan dihapus saat mengubah tampilan atau menggabungkan PR.
 
+Berkas rilis per saluran: `AgeOfNusantara.apk`, `versi.txt` (nomor build), dan `catatan.txt`. Saat menerbitkan `stabil`, sertakan ketiganya dari build yang dipilih. Kode saluran ada di `Saluran` (`Pembaruan.kt`), `Pengaturan.kt`, dan `situs/`.
+
 ## Aturan jarak bangunan (final, 2026-12-27)
 Sudah berubah beberapa kali dan sudah disetujui pemilik lewat uji HP. Jangan diubah tanpa permintaan baru. Kodenya: `muat` di `Permainan.kt`.
 - Rumah dan lumbung milik pemain boleh berdempetan rapat: hanya bentrok bila |dx| < 2 pada baris yang sama.

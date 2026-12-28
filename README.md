@@ -94,6 +94,8 @@ Diteliti di **Candi** untuk meningkatkan efisiensi kerja dan kekuatan seluruh un
 
 **Syarat minimum:** Android 8.0 (API 26) atau lebih baru.
 
+**Tiga saluran:** [Stabil](https://github.com/bhinneka45/Era-of-Nusantara/releases/download/stabil/AgeOfNusantara.apk) (rilis matang, belum tersedia), [Beta](https://github.com/bhinneka45/Era-of-Nusantara/releases/download/uji/AgeOfNusantara.apk) (build terbaru), dan [Alpha](https://github.com/bhinneka45/Era-of-Nusantara/releases/download/alpha/AgeOfNusantara.apk) (khusus penguji). Di dalam gim, saluran dipilih di **Pengaturan** pada layar awal.
+
 1. Buka [Website Resmi](https://bhinneka45.github.io/Era-of-Nusantara/) atau halaman [Rilis `uji`](https://github.com/bhinneka45/Era-of-Nusantara/releases/tag/uji).
 2. Unduh berkas `AgeOfNusantara.apk`.
 3. Buka berkas APK yang telah diunduh; jika diminta, izinkan pemasangan dari sumber tidak dikenal.

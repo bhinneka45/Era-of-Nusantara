@@ -4,11 +4,11 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: tiga jalur unduhan, Stabil, Beta, Alpha (pemilik 2026-12-28 10:41)
+## Selesai, menunggu dicoba: tiga jalur unduhan, Stabil, Beta, Alpha (pemilik 2026-12-28 10:41)
 Tahap 2 dan 3 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx` (token sesi 01Hj habis). Stabil = rilis `stabil`; Beta = build `main` (rilis `uji`); Alpha = jalankan manual di cabang selain `main` (rilis `alpha`, khusus penguji).
 - [x] 1. Workflow menerbitkan rilis `alpha` (di `main` dan `uji-pr48`; commit `main` memakai `[skip ci]` supaya tidak membuat build beta)
-- [ ] 2. Tiga tombol di website (daftar arsip jangan mencampur `alpha`)
-- [ ] 3. Pilihan jalur di Pengaturan game (bawaan Stabil; Beta selama Stabil belum ada)
+- [x] 2. Tiga tombol di website (daftar arsip jangan mencampur `alpha`)
+- [x] 3. Pilihan jalur di Pengaturan game (bawaan Stabil; Beta selama Stabil belum ada)
 
 ## Berjalan: uji PR #48 di cabang `uji-pr48` (pemilik 2026-12-28 09:56)
 `session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan ini. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
@@ -156,6 +156,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-28** (Claude Sonnet 5.6, sesi 01LWUWLX): tiga saluran di website dan Pengaturan (`Saluran`); info tiap saluran diambil dari rilisnya. Uji inti 180 lulus. Belum dicoba di HP.
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01LWUWLX): `README.md` dan `situs/` disamakan dengan game sekarang (istana, pasar, tingkat kesulitan, tapak, kontrol baru, gambar `istana.png`/`pasar.png`).
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01LWUWLX): jembatan di sungai yang sering direnangi dan jalur lama sepi dipangkas (`Kota.rencanakanJembatan`, `pangkas`); daftar puing hemat; gambar utama dimuat di awal; `buat_gambar.py` bisa sebagian; riwayat lama diarsipkan. Uji inti 179 lulus. Belum dicoba di HP.
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01Hj): pasar tutup malam; harga jual beli berubah (`hargaPasar`, 0.5-1.7 kali, pulih tiap hari, tersimpan); bingkai tengah 4..6 untuk gerak tangan (`bingkaiHalus`). Belum dicoba di HP.
