@@ -8,7 +8,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 - [x] 1. `Permainan.kt` dipecah (3.726 -> 1.106 baris), 376 uji lulus
 - [x] 2. Pecah `TampilanWilayah.kt`
 - [x] 3. Gabungkan `main` (situs dan README dari `main`)
-- [ ] 4. Uji, build Alpha
+- [ ] 4. Uji (385 lulus), build Alpha
 - [ ] 5. Gabung ke `main`
 
 ## Pengujian ulang `uji-pr48` (sesi 01Hj, pemilik 2026-12-28 18:50)
