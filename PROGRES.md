@@ -6,8 +6,8 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 
 ## Berjalan: aturan komputer dan penggabungan ke `uji-pr48` (sesi 01LW, 2026-12-28)
 - [x] `main`: komputer menata dengan aturan jarak yang sama dengan pemain
-- [ ] `uji-pr48`: jarak bangunan, jalan lurus, warga lewat jalan, aturan komputer
-- [ ] `uji-pr48`: cocokkan dengan uji `main`, pulihkan yang hilang
+- [x] `uji-pr48`: jarak bangunan, jalan lurus, warga lewat jalan, aturan komputer
+- [x] `uji-pr48`: cocokkan dengan uji `main`, pulihkan yang hilang
 
 ## Berjalan: jarak bangunan dan jalan lurus (sesi 01LW, cabang `main`, 2026-12-28)
 - [x] Jarak semua bangunan: ujung penanda (arah x) boleh bersentuhan, antarderet (arah y) sela 1 petak
