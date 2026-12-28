@@ -232,16 +232,23 @@ code {
   box-shadow: 0 10px 26px rgba(52, 122, 87, 0.36);
 }
 
+/* Alpha: khusus penguji */
+.btn-alpha {
+  background: transparent;
+  border-color: rgba(214, 110, 80, 0.7);
+  color: #f0b39c;
+}
+
+.btn-alpha:hover {
+  color: #ffd9cc;
+  background: rgba(214, 110, 80, 0.16);
+}
+
 .btn.is-segera {
   opacity: 0.55;
   cursor: default;
 }
 
-@media (max-width: 640px) {
-  #navStableBtn {
-    display: none;
-  }
-}
 
 .badge-beta-btn {
   display: inline-flex;
@@ -504,7 +511,167 @@ code {
   margin-top: 4px;
 }
 
-/* Kingdoms */
+/* Kingdom Switcher */
+.tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  margin-bottom: 32px;
+}
+
+.tab-btn {
+  padding: 10px 22px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+}
+
+.tab-btn.active {
+  background: var(--surface-raised);
+  color: var(--gold-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.tab-btn[data-kingdom="sriwijaya"].active {
+  box-shadow: inset 0 -2px 0 var(--sriwijaya);
+}
+
+.tab-btn[data-kingdom="melayu"].active {
+  box-shadow: inset 0 -2px 0 var(--melayu);
+}
+
+.kingdom-panel {
+  display: none;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 40px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  padding: 36px;
+}
+
+.kingdom-panel.active {
+  display: grid;
+}
+
+.kingdom-info h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  color: var(--text);
+}
+
+.kingdom-capital {
+  font-size: 0.9rem;
+  color: var(--gold);
+  margin-bottom: 18px;
+  font-weight: 600;
+}
+
+.kingdom-info p {
+  margin: 0 0 22px;
+  color: var(--text-muted);
+  font-size: 0.98rem;
+}
+
+.spec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spec-list li {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.92rem;
+}
+
+.spec-list .spec-key {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.spec-list .spec-val {
+  color: var(--text);
+}
+
+.kingdom-showcase {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.sprite-tile {
+  background:
+    radial-gradient(circle at 50% 62%, rgba(216, 177, 94, 0.08), transparent 68%),
+    var(--bg);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  padding: 18px 14px 14px;
+  text-align: center;
+}
+
+.sprite-tile img {
+  height: 112px;
+  width: auto;
+  margin: 0 auto 10px;
+  object-fit: contain;
+}
+
+.sprite-tile.unit-pair {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.unit-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 20px;
+  height: 118px;
+  margin-bottom: 10px;
+}
+
+.unit-row img {
+  width: auto;
+  margin: 0;
+  object-fit: contain;
+}
+
+/* Rasio sesuai piksel sprite asli setelah dipotong rapat: warga 72x103, prajurit 72x140 (lebih tinggi karena tombak) */
+.unit-row img.unit-warga {
+  height: 78px;
+}
+
+.unit-row img.unit-prajurit {
+  height: 106px;
+}
+
+.sprite-tile figcaption {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
 .history-note {
   margin-top: 20px;
   font-size: 0.86rem;
@@ -625,45 +792,6 @@ code {
   font-size: 0.9rem;
   color: var(--text-muted);
   line-height: 1.6;
-}
-
-.kingdom-card .building-body p {
-  margin-bottom: 12px;
-}
-
-.kingdom-perks {
-  margin: auto 0 0;
-  padding-left: 18px;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: var(--text);
-}
-
-.kingdom-unit {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-
-.kingdom-unit img {
-  width: 64px;
-  height: 64px;
-  flex: none;
-  object-fit: contain;
-}
-
-.kingdom-card .kingdom-unit p {
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.45;
-}
-
-.kingdom-unit strong {
-  display: block;
-  color: var(--gold);
 }
 
 /* Ages & AI Difficulty */
@@ -1055,6 +1183,7 @@ td strong {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .kingdom-panel,
   .download-layout {
     grid-template-columns: 1fr;
   }
@@ -1114,11 +1243,13 @@ td strong {
     grid-template-columns: 1fr;
   }
 
-  .control-row {
+  .control-row,
+  .spec-list li {
     grid-template-columns: 1fr;
     gap: 4px;
   }
 
+  .kingdom-panel,
   .download-box,
   .release-notes-box {
     padding: 24px 20px;

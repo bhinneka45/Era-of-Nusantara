@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Age of Nusantara — Game Strategi Kerajaan Nusantara untuk Android</title>
-  <meta name="description" content="Age of Nusantara adalah game strategi real-time (RTS) bertema 21 kerajaan Nusantara untuk Android, dimainkan offline atau bersama lewat internet. Unduh versi Beta terbaru dari GitHub Releases dan pelajari seluruh fitur gim." />
+  <meta name="description" content="Age of Nusantara adalah game strategi real-time (RTS) offline bertema kerajaan Sriwijaya dan Melayu untuk Android. Unduh versi Beta terbaru dari GitHub Releases dan pelajari seluruh fitur gim." />
   <link rel="icon" type="image/png" href="aset/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,6 +36,7 @@
           <span>Unduh</span>
           <span class="badge-beta-btn">Beta</span>
         </a>
+        <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/download/alpha/AgeOfNusantara.apk" class="btn btn-alpha btn-sm js-alpha" id="navAlphaBtn">Alpha</a>
         <button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi" aria-expanded="false">&#9776;</button>
       </div>
     </div>
@@ -52,7 +53,7 @@
           <img src="aset/logo.png" alt="Lambang Age of Nusantara" class="hero-logo" />
           <h1>Age of Nusantara</h1>
           <p class="hero-subtitle">
-            Game strategi real-time (RTS) bertema kerajaan Nusantara untuk Android. Pilih satu dari 21 kerajaan di peta seluruh Nusantara, bangun kotanya, kelola ladang, jalan, dan siklus siang–malam, teliti zaman baru, lalu pimpin pasukan melawan satu sampai dua puluh kerajaan komputer secara offline, atau bermain bersama orang lain lewat internet.
+            Game strategi real-time (RTS) bertema kerajaan Nusantara untuk Android. Bangun pemukiman Sriwijaya atau Melayu, kelola ladang, pasar, istana, dan siklus siang–malam, teliti zaman baru, lalu pimpin pasukan secara offline melawan komputer—atau bermain bebas di mode Sandbox.
           </p>
           <div class="hero-cta">
             <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/download/stabil/AgeOfNusantara.apk" class="btn btn-stable btn-lg js-stabil is-segera" id="heroStableBtn" aria-disabled="true">Stabil · segera hadir</a>
@@ -65,14 +66,15 @@
               <span id="heroDownloadText">Unduh Versi Beta</span>
               <span class="badge-beta-btn">Beta</span>
             </a>
+            <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/download/alpha/AgeOfNusantara.apk" class="btn btn-alpha btn-lg js-alpha" id="heroAlphaBtn">Unduh Alpha · penguji</a>
             <a href="#fitur" class="btn btn-secondary btn-lg">Pelajari Gim</a>
           </div>
           <div class="release-meta" id="heroReleaseMeta">
             <span>Status: <strong class="meta-beta">Beta (Uji)</strong></span>
             <span>Build: <strong id="metaBuild">Beta terbaru</strong></span>
-            <span>Ukuran: <strong id="metaSize">±36 MB</strong></span>
-            <span>Platform: <strong>Android 8.0+ (main sendiri offline)</strong></span>
-            <span>Diperbarui: <strong id="metaDate">25 Des 2026</strong></span>
+            <span>Ukuran: <strong id="metaSize">±43,3 MB</strong></span>
+            <span>Platform: <strong>Android 8.0+ (Offline)</strong></span>
+            <span>Diperbarui: <strong id="metaDate">28 Des 2026</strong></span>
           </div>
         </div>
       </div>
@@ -92,14 +94,14 @@
         <div class="features-grid">
           <article class="feature-item">
             <div class="feature-num">01</div>
-            <h3>Peta Seluruh Nusantara</h3>
-            <p>Dari Aceh sampai Papua dalam 756 × 320 petak, dengan gunung, danau, dan sungai besar tiap pulau. Peta kecil menampilkan sekitar Anda; tombol <em>Peta</em> membuka seluruh kepulauan beserta daftar kerajaannya. Kerajaan di pulau lain diseberangi dengan jung, dan mereka pun bisa datang lewat laut.</p>
+            <h3>Peta Isometrik Sumatera</h3>
+            <p>Bermain di wilayah 180 × 180 petak yang memuat Bukit Barisan, Danau Toba, Sungai Musi, Batanghari, dan Kampar dengan animasi air bergerak, minimap interaktif, serta unit yang berenang saat melintasi sungai.</p>
           </article>
 
           <article class="feature-item">
             <div class="feature-num">02</div>
-            <h3>Atur Lawan Sendiri</h3>
-            <p>Pilih kerajaan Anda, kerajaan mana saja yang ikut (sepulau, semua, atau satu per satu), dan tingkat tiap lawan: <em>Mudah</em>, <em>Sedang</em>, <em>Sulit</em>, atau <em>Sangat Sulit</em>. Tanpa lawan juga boleh. Ingin melawan teman? Buat room di <em>Main bersama</em>, tentukan kerajaan yang boleh dipilih dan yang dimainkan bot, lalu mengobrol sebelum dan selama bermain.</p>
+            <h3>Lima Mode Lawan &amp; Sandbox</h3>
+            <p>Pilih <em>Sandbox</em> (tanpa lawan, bebas membangun) atau lawan komputer di tingkat <em>Mudah</em>, <em>Sedang</em>, <em>Sulit</em>, dan <em>Sangat Sulit</em>. Modal dan kecepatan kerja setara pemain—bedanya murni pada kecerdasan strategi AI.</p>
           </article>
 
           <article class="feature-item">
@@ -111,37 +113,37 @@
           <article class="feature-item">
             <div class="feature-num">04</div>
             <h3>Kehidupan Kota &amp; Istana</h3>
-            <p>Perempuan dan anak-anak beraktivitas di sekitar rumah—mencuci di rumput dan menimba air di sumur kayu beratap rumbia atau tepi sungai. Anak tumbuh menjadi warga tiap 10 menit. Pegawai istana menarik pajak, meronda, serta membuat jalan berkerikil dan jembatan kayu. Tiap kota punya alun-alun khas kerajaannya yang berganti tiap zaman, dan pasar yang ramai di siang hari.</p>
+            <p>Perempuan dan anak-anak beraktivitas di sekitar rumah—mencuci di rumput dan menimba air di sumur kayu beratap rumbia atau tepi sungai. Anak tumbuh menjadi warga tiap 10 menit. Pegawai istana menarik pajak dan meronda; jalan serta jembatan dibuat di jalur yang sering dilewati warga, dan pasar melayani jual beli dengan emas.</p>
           </article>
 
           <article class="feature-item">
             <div class="feature-num">05</div>
             <h3>Alam, Bangunan &amp; Tempur</h3>
-            <p>Pohon dan semak tumbuh kembali setelah 7 menit—atau dapat dibersihkan warga agar tidak tumbuh lagi. Bangunan berdiri dalam 3 tahap dan bisa diperbaiki, dipindahkan, atau dibongkar. Panggung pertempuran responsif lengkap dengan animasi muatan telur, daging, dan peringatan serangan.</p>
+            <p>Pohon dan semak tumbuh kembali setelah 7 menit—atau dapat dibersihkan warga agar tidak tumbuh lagi. Bangunan berdiri dalam 3 tahap dan bisa diperbaiki, dipindah, atau dibongkar; puing bisa dibersihkan. Panggung pertempuran responsif lengkap dengan animasi muatan telur, daging, dan peringatan serangan.</p>
           </article>
 
           <article class="feature-item">
             <div class="feature-num">06</div>
             <h3>Musik Daerah &amp; Simpan Otomatis</h3>
-            <p>Efek suara dan musik latar dirakit dari rekaman instrumen berlisensi CC0—dengan dua ragam irama yang berbeda antarkerajaan serta slider volume terpisah. Tersimpan otomatis tiap 60 detik; main sendiri offline penuh (internet hanya untuk main bersama dan cek pembaruan di Pengaturan).</p>
+            <p>Efek suara dan musik latar dirakit dari rekaman instrumen berlisensi CC0—dengan nuansa irama Melayu berbeda bagi Sriwijaya dan Melayu serta slider volume terpisah. Tersimpan otomatis tiap 60 detik; offline penuh (internet hanya untuk cek pembaruan ringkas di Pengaturan).</p>
           </article>
         </div>
 
         <div class="stats-strip">
           <div>
-            <div class="stat-value">756 × 320</div>
-            <div class="stat-label">Petak, dari Aceh sampai Papua</div>
+            <div class="stat-value">180 × 180</div>
+            <div class="stat-label">Petak wilayah Sumatera</div>
           </div>
           <div>
-            <div class="stat-value">21 Kerajaan</div>
-            <div class="stat-label">Masing-masing dengan kelebihannya</div>
+            <div class="stat-value">11 Bangunan</div>
+            <div class="stat-label">Termasuk istana, pasar &amp; 5 ladang</div>
           </div>
           <div>
-            <div class="stat-value">4 Tingkat</div>
-            <div class="stat-label">Diatur untuk tiap lawan</div>
+            <div class="stat-value">5 Mode Main</div>
+            <div class="stat-label">Sandbox hingga Sangat Sulit</div>
           </div>
           <div>
-            <div class="stat-value">Offline + Online</div>
+            <div class="stat-value">100% Offline</div>
             <div class="stat-label">Tanpa iklan &amp; tanpa akun</div>
           </div>
         </div>
@@ -152,415 +154,98 @@
     <section class="section section-alt" id="kerajaan">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">21 Kerajaan</span>
+          <span class="eyebrow">Dua Kerajaan</span>
           <h2>Pilih Panji Anda</h2>
           <p>
-            Setiap kerajaan berada di pulau tempat ia dulu berdiri, dengan kelebihan, satuan khas, bangunan, dan warna pakaian sendiri. Pilihan kerajaan menentukan letak kota, tetangga, dan cara bermain. Gambar di bawah adalah bangunan pusat dari dalam gim; bila roboh, kerajaan itu kalah.
+            Setiap kerajaan memiliki arsitektur, pakaian adat unit, tanda bunyi, serta iringan musik yang berbeda. Bandingkan keduanya secara langsung dari sprite asli di dalam gim.
           </p>
         </div>
 
-        <div class="filter-row" role="group" aria-label="Saring kerajaan">
-          <button class="filter-btn active" data-region="all">Semua (21)</button>
-          <button class="filter-btn" data-region="barat">Sumatera (3)</button>
-          <button class="filter-btn" data-region="jawa">Jawa (3)</button>
-          <button class="filter-btn" data-region="tenggara">Bali &amp; Nusa Tenggara (6)</button>
-          <button class="filter-btn" data-region="tengah">Kalimantan &amp; Sulawesi (5)</button>
-          <button class="filter-btn" data-region="timur">Maluku &amp; Papua (4)</button>
+        <div class="tabs" role="tablist" aria-label="Pilih kerajaan">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-kingdom="sriwijaya" id="tabSriwijaya">Sriwijaya</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-kingdom="melayu" id="tabMelayu">Melayu</button>
         </div>
 
-        <div class="buildings-grid" id="kingdomsGrid">
-          <article class="building-card kingdom-card" data-region="barat">
-            <div class="building-art"><img src="aset/pusat_pasai.webp" alt="Balairung Samudera Pasai" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Samudera Pasai</h3>
-                <span class="building-hp">Sumatera</span>
+        <!-- Sriwijaya -->
+        <div class="kingdom-panel active" id="panel-sriwijaya" role="tabpanel" aria-labelledby="tabSriwijaya">
+          <div class="kingdom-info">
+            <h3>Kemaharajaan Sriwijaya</h3>
+            <div class="kingdom-capital">Ibu kota: Palembang (hilir Sungai Musi)</div>
+            <p>
+              Berpusat di aliran Sungai Musi, Sriwijaya tampil dengan stupa bata ramping yang terinspirasi Stupa Mahligai (Muara Takus) serta rumah panggung beratap limas.
+            </p>
+            <ul class="spec-list">
+              <li><span class="spec-key">Candi</span><span class="spec-val">Stupa bata ramping berelief dan berarca</span></li>
+              <li><span class="spec-key">Rumah</span><span class="spec-val">Rumah panggung kayu gaya limas dengan umpak batu</span></li>
+              <li><span class="spec-key">Warga Sipil</span><span class="spec-val">Kain polos merah dililit, sanggul, ikat kepala kerajaan</span></li>
+              <li><span class="spec-key">Prajurit</span><span class="spec-val">Kain songket merah berbenang emas, gelang, tombak berumbai</span></li>
+              <li><span class="spec-key">Musik Latar</span><span class="spec-val">Irama inang Melayu: suling, gambus, harpa, rebab, genta, rebana</span></li>
+            </ul>
+          </div>
+          <div class="kingdom-showcase">
+            <figure class="sprite-tile">
+              <img src="aset/candi_sriwijaya.png" alt="Candi Sriwijaya" />
+              <figcaption>Candi Sriwijaya</figcaption>
+            </figure>
+            <figure class="sprite-tile">
+              <img src="aset/rumah_sriwijaya.png" alt="Rumah Sriwijaya" />
+              <figcaption>Rumah Panggung</figcaption>
+            </figure>
+            <figure class="sprite-tile">
+              <img src="aset/barak.png" alt="Barak Sriwijaya" />
+              <figcaption>Barak Pasukan</figcaption>
+            </figure>
+            <figure class="sprite-tile unit-pair">
+              <div class="unit-row">
+                <img src="aset/warga_sriwijaya.png" alt="Warga Sriwijaya" class="unit-warga" />
+                <img src="aset/prajurit_sriwijaya.png" alt="Prajurit Sriwijaya" class="unit-prajurit" />
               </div>
-              <div class="building-cost">Abad ke-13 sampai ke-16 · Balairung</div>
-              <p>Bandar lada di pesisir utara Aceh dan salah satu kesultanan Islam tertua di Nusantara. Didirikan Sultan Malik as-Saleh dan punya uang emas sendiri, dirham.</p>
-              <ul class="kingdom-perks">
-                <li>Dirham emas: pajak pegawai istana 60% lebih banyak</li>
-                <li>Menambang emas 10% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_pasai.webp" alt="Pengawal bandar" loading="lazy" />
-                <p><strong>Pengawal bandar</strong> Tiap lawan bersenjata yang dikalahkannya memberi 12 emas.</p>
+              <figcaption>Warga &amp; Prajurit</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Melayu -->
+        <div class="kingdom-panel" id="panel-melayu" role="tabpanel" aria-labelledby="tabMelayu">
+          <div class="kingdom-info">
+            <h3>Kerajaan Melayu</h3>
+            <div class="kingdom-capital">Ibu kota: Dharmasraya (hulu Batanghari)</div>
+            <p>
+              Berdiri di pedalaman hulu Sungai Batanghari, Melayu mengusung candi bata berteras yang terinspirasi Muaro Jambi dan rumah beratap lengkung bergaya Kajang Lako.
+            </p>
+            <ul class="spec-list">
+              <li><span class="spec-key">Candi</span><span class="spec-val">Candi bata berteras dengan atap ijuk rekaan</span></li>
+              <li><span class="spec-key">Rumah</span><span class="spec-val">Rumah panggung beratap lengkung gaya Kajang Lako</span></li>
+              <li><span class="spec-key">Warga Sipil</span><span class="spec-val">Kain lilit hijau polos, bersanggul dan berikat kepala</span></li>
+              <li><span class="spec-key">Prajurit</span><span class="spec-val">Kain panjang hijau berornamen dengan destar putih</span></li>
+              <li><span class="spec-key">Musik Latar</span><span class="spec-val">Irama zapin Melayu: petik, suling, marwas, dan gong</span></li>
+            </ul>
+          </div>
+          <div class="kingdom-showcase">
+            <figure class="sprite-tile">
+              <img src="aset/candi_melayu.png" alt="Candi Melayu" />
+              <figcaption>Candi Melayu</figcaption>
+            </figure>
+            <figure class="sprite-tile">
+              <img src="aset/rumah_melayu.png" alt="Rumah Melayu" />
+              <figcaption>Rumah Kajang Lako</figcaption>
+            </figure>
+            <figure class="sprite-tile">
+              <img src="aset/barak_melayu.png" alt="Barak Melayu" />
+              <figcaption>Barak Pasukan</figcaption>
+            </figure>
+            <figure class="sprite-tile unit-pair">
+              <div class="unit-row">
+                <img src="aset/warga_melayu.png" alt="Warga Melayu" />
+                <img src="aset/prajurit_melayu.png" alt="Prajurit Melayu" />
               </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="barat">
-            <div class="building-art"><img src="aset/pusat_melayu.webp" alt="Candi Melayu" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Melayu</h3>
-                <span class="building-hp">Sumatera</span>
-              </div>
-              <div class="building-cost">Abad ke-7 sampai ke-14 · Candi</div>
-              <p>Kerajaan di sepanjang Batanghari yang kaya emas dari hulu sungainya. Pada abad ke-13 berpusat di Dharmasraya, dan patung Amoghapasa dikirim ke sana tahun 1286.</p>
-              <ul class="kingdom-perks">
-                <li>Tanah emas: menambang emas 25% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_melayu.webp" alt="Pengawal Batanghari" loading="lazy" />
-                <p><strong>Pengawal Batanghari</strong> Di dekat bangunan sendiri menahan 35% kerusakan.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="barat">
-            <div class="building-art"><img src="aset/pusat_sriwijaya.webp" alt="Candi Sriwijaya" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Sriwijaya</h3>
-                <span class="building-hp">Sumatera</span>
-              </div>
-              <div class="building-cost">Abad ke-7 sampai ke-13 · Candi</div>
-              <p>Penguasa jalur dagang Selat Malaka yang berpusat di Palembang, di tepi Sungai Musi. Prasasti Kedukan Bukit mencatat perjalanan pendirinya pada tahun 682.</p>
-              <ul class="kingdom-perks">
-                <li>Orang sungai: berenang 80% lebih cepat</li>
-                <li>Menebang kayu 15% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_sriwijaya.webp" alt="Puhawang" loading="lazy" />
-                <p><strong>Puhawang</strong> Berenang secepat berjalan, dan lembingnya menembus lambung kapal.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="jawa">
-            <div class="building-art"><img src="aset/pusat_pajajaran.webp" alt="Keraton Pajajaran" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Pajajaran</h3>
-                <span class="building-hp">Jawa</span>
-              </div>
-              <div class="building-cost">Abad ke-15 sampai ke-16 · Keraton</div>
-              <p>Kerajaan Sunda yang berpusat di Pakuan, Bogor sekarang. Sri Baduga Maharaja dikenang lewat Prasasti Batutulis, dan ladanya dikirim dari Sunda Kelapa.</p>
-              <ul class="kingdom-perks">
-                <li>Orang gunung: tidak melambat di dalam hutan</li>
-                <li>Pemanah menyerang 12% lebih kuat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_pajajaran.webp" alt="Prajurit kujang" loading="lazy" />
-                <p><strong>Prajurit kujang</strong> Tebasannya dua kali lebih kuat pada lawan yang belum terluka.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="jawa">
-            <div class="building-art"><img src="aset/pusat_mataram.webp" alt="Candi Mataram Kuno" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Mataram Kuno</h3>
-                <span class="building-hp">Jawa</span>
-              </div>
-              <div class="building-cost">Abad ke-8 sampai ke-11 · Candi</div>
-              <p>Disebut juga Medang. Dari dataran subur di kaki Merapi inilah berdiri Borobudur dan Prambanan.</p>
-              <ul class="kingdom-perks">
-                <li>Pembangun candi: mendirikan bangunan 30% lebih cepat</li>
-                <li>Panen sawah 10% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_mataram.webp" alt="Penggada" loading="lazy" />
-                <p><strong>Penggada</strong> Ayunan gadanya ikut mengenai lawan di sebelah sasarannya.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="jawa">
-            <div class="building-art"><img src="aset/pusat_majapahit.webp" alt="Candi Majapahit" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Majapahit</h3>
-                <span class="building-hp">Jawa</span>
-              </div>
-              <div class="building-cost">1293 sampai sekitar 1527 · Candi</div>
-              <p>Kerajaan besar yang berpusat di Trowulan. Didirikan Raden Wijaya, lalu mencapai puncaknya pada masa Hayam Wuruk dan Mahapatih Gajah Mada.</p>
-              <ul class="kingdom-perks">
-                <li>Prajurit bernyawa 12% lebih banyak</li>
-                <li>Barak melatih 15% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_majapahit.webp" alt="Bhayangkara" loading="lazy" />
-                <p><strong>Bhayangkara</strong> Kawan di dekatnya menerima kerusakan 15% lebih sedikit.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tenggara">
-            <div class="building-art"><img src="aset/pusat_bali.webp" alt="Puri Bali" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Bali</h3>
-                <span class="building-hp">Bali</span>
-              </div>
-              <div class="building-cost">Abad ke-10 sampai ke-19 · Puri</div>
-              <p>Kerajaan di selatan Bali, dari wangsa Warmadewa sampai Gelgel. Sawahnya diairi bersama lewat subak, yang sudah disebut dalam prasasti abad ke-11.</p>
-              <ul class="kingdom-perks">
-                <li>Subak: panen sawah 30% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_bali.webp" alt="Dulang Mangap" loading="lazy" />
-                <p><strong>Dulang Mangap</strong> Makin terluka, serangannya makin kuat, sampai 50%.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tenggara">
-            <div class="building-art"><img src="aset/pusat_selaparang.webp" alt="Balairung Selaparang" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Selaparang</h3>
-                <span class="building-hp">Lombok</span>
-              </div>
-              <div class="building-cost">Sekitar abad ke-14 sampai ke-17 · Balairung</div>
-              <p>Kerajaan orang Sasak di timur Lombok. Lombok Mirah dan Sasak sudah disebut dalam Nagarakretagama (1365).</p>
-              <ul class="kingdom-perks">
-                <li>Lumbung padi: menampung 5 penduduk lebih banyak sejak awal</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_selaparang.webp" alt="Pepadu" loading="lazy" />
-                <p><strong>Pepadu</strong> Menangkis setiap pukulan ketiga dari lawan di depannya.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tenggara">
-            <div class="building-art"><img src="aset/pusat_bima.webp" alt="Istana Asi Bima" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Bima</h3>
-                <span class="building-hp">Sumbawa</span>
-              </div>
-              <div class="building-cost">Sekitar abad ke-14 sampai ke-20 · Istana Asi</div>
-              <p>Kerajaan orang Mbojo di timur Sumbawa, pelabuhan persinggahan kapal rempah. Menjadi kesultanan pada abad ke-17 dan terkenal akan kudanya.</p>
-              <ul class="kingdom-perks">
-                <li>Kaki kuda: semua pasukan berjalan 12% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_bima.webp" alt="Penunggang jara" loading="lazy" />
-                <p><strong>Penunggang jara</strong> Sesudah berlari 4 petak, terjangan pertamanya dua kali lebih kuat.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tenggara">
-            <div class="building-art"><img src="aset/pusat_umalulu.webp" alt="Rumah Menara Umalulu" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Umalulu</h3>
-                <span class="building-hp">Sumba</span>
-              </div>
-              <div class="building-cost">Kerajaan adat Sumba Timur · Rumah Menara</div>
-              <p>Salah satu kerajaan adat di Sumba Timur yang dipimpin bangsawan maramba. Rumahnya beratap menara, dan kuda serta kerbau menjadi lambang kehormatan.</p>
-              <ul class="kingdom-perks">
-                <li>Padang ternak: hasil semua kandang 25% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_umalulu.webp" alt="Penunggang lembing" loading="lazy" />
-                <p><strong>Penunggang lembing</strong> Melempar lembing dari atas kuda, paling lincah di antara penyerang jarak jauh.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tenggara">
-            <div class="building-art"><img src="aset/pusat_larantuka.webp" alt="Balai Raja Larantuka" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Larantuka</h3>
-                <span class="building-hp">Flores</span>
-              </div>
-              <div class="building-cost">Sekitar abad ke-14 sampai ke-20 · Balai Raja</div>
-              <p>Kerajaan orang Lamaholot di ujung timur Flores, di tepi selat yang dilalui kapal pencari kayu cendana.</p>
-              <ul class="kingdom-perks">
-                <li>Pemburu Lamaholot: pemanah bernyawa 15% lebih banyak dan 8% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_larantuka.webp" alt="Peledang" loading="lazy" />
-                <p><strong>Peledang</strong> Tempulingnya bertali: yang kena melambat separuh.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tenggara">
-            <div class="building-art"><img src="aset/pusat_wehali.webp" alt="Rumah Agung Wehali" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Wehali</h3>
-                <span class="building-hp">Timor</span>
-              </div>
-              <div class="building-cost">Sekitar abad ke-14 sampai ke-20 · Rumah Agung</div>
-              <p>Pusat adat yang dihormati kerajaan-kerajaan kecil di Timor, dipimpin Maromak Oan. Cendana Timor dicari pedagang dari jauh.</p>
-              <ul class="kingdom-perks">
-                <li>Hutan cendana: menebang kayu 25% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_wehali.webp" alt="Meo" loading="lazy" />
-                <p><strong>Meo</strong> Lawan di dekatnya menyerang 15% lebih lemah.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tengah">
-            <div class="building-art"><img src="aset/pusat_tanjungpura.webp" alt="Keraton Tanjungpura" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Tanjungpura</h3>
-                <span class="building-hp">Kalimantan</span>
-              </div>
-              <div class="building-cost">Sekitar abad ke-13 sampai ke-17 · Keraton</div>
-              <p>Kerajaan di barat daya Kalimantan, sekitar Ketapang dan Sukadana. Namanya disebut dalam Nagarakretagama sebagai salah satu daerah utama di pulau itu.</p>
-              <ul class="kingdom-perks">
-                <li>Hasil hutan: memetik makanan 20% dan mengambil batu 20% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_tanjungpura.webp" alt="Penyumpit" loading="lazy" />
-                <p><strong>Penyumpit</strong> Damaknya beracun: yang kena terus terluka selama 5 detik.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tengah">
-            <div class="building-art"><img src="aset/pusat_dipa.webp" alt="Candi Agung Negara Dipa" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Negara Dipa</h3>
-                <span class="building-hp">Kalimantan</span>
-              </div>
-              <div class="building-cost">Sekitar abad ke-14 · Candi Agung</div>
-              <p>Pendahulu Banjar, berpusat di Amuntai. Hikayat Banjar menyebut Empu Jatmika mendirikan Candi Agung di sana.</p>
-              <ul class="kingdom-perks">
-                <li>Kayu ulin: semua bangunan 20% lebih kuat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_dipa.webp" alt="Pendobrak ulin" loading="lazy" />
-                <p><strong>Pendobrak ulin</strong> Cepat merobohkan bangunan dan tahan panah, tetapi lemah melawan orang.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tengah">
-            <div class="building-art"><img src="aset/pusat_kutai.webp" alt="Candi Kutai" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Kutai</h3>
-                <span class="building-hp">Kalimantan</span>
-              </div>
-              <div class="building-cost">Abad ke-4 sampai ke-17 · Candi</div>
-              <p>Kerajaan tertua di Nusantara yang meninggalkan tulisan. Tujuh yupa di Muara Kaman memuji Raja Mulawarman yang menyedekahkan dua puluh ribu ekor sapi.</p>
-              <ul class="kingdom-perks">
-                <li>Sedekah Mulawarman: hasil kandang kerbau 25% lebih cepat</li>
-                <li>Pasukan pulih 50% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_kutai.webp" alt="Prajurit mandau" loading="lazy" />
-                <p><strong>Prajurit mandau</strong> Mengalahkan lawan bersenjata memulihkan seperempat nyawanya.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tengah">
-            <div class="building-art"><img src="aset/pusat_gowa.webp" alt="Balla Lompoa Gowa" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Gowa</h3>
-                <span class="building-hp">Sulawesi</span>
-              </div>
-              <div class="building-cost">Abad ke-14 sampai ke-20 · Balla Lompoa</div>
-              <p>Kerajaan orang Makassar yang menjadi bandar bebas rempah pada abad ke-16 dan ke-17, dijaga deretan benteng seperti Somba Opu.</p>
-              <ul class="kingdom-perks">
-                <li>Somba Opu: pagar, benteng, dan menara 25% lebih kuat</li>
-                <li>Menara menjangkau 1 petak lebih jauh</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_gowa.webp" alt="Tubarani" loading="lazy" />
-                <p><strong>Tubarani</strong> Baju rantainya menahan 45% luka dari panah dan menara.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="tengah">
-            <div class="building-art"><img src="aset/pusat_luwu.webp" alt="Langkanae Luwu" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Luwu</h3>
-                <span class="building-hp">Sulawesi</span>
-              </div>
-              <div class="building-cost">Sekitar abad ke-14 sampai ke-20 · Langkanae</div>
-              <p>Kerajaan Bugis tertua, latar kisah La Galigo. Besi berpamor dari daerahnya dicari sampai ke Jawa.</p>
-              <ul class="kingdom-perks">
-                <li>Pamor Luwu: menempa di bengkel 35% lebih murah dan cepat</li>
-                <li>Prajurit menyerang 8% lebih kuat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_luwu.webp" alt="Panre bessi" loading="lazy" />
-                <p><strong>Panre bessi</strong> Kawan di dekatnya menyerang 12% lebih kuat.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="timur">
-            <div class="building-art"><img src="aset/pusat_ternate.webp" alt="Kedaton Ternate" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Ternate</h3>
-                <span class="building-hp">Maluku</span>
-              </div>
-              <div class="building-cost">Abad ke-13 sampai sekarang · Kedaton</div>
-              <p>Kesultanan pulau cengkih di kaki Gunung Gamalama. Pada masa Sultan Baabullah pengaruhnya menjangkau banyak pulau di timur.</p>
-              <ul class="kingdom-perks">
-                <li>Kebun cengkih: tiap 10 makanan dari kebun juga menghasilkan 4 emas</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_ternate.webp" alt="Kora-kora" loading="lazy" />
-                <p><strong>Kora-kora</strong> Kapal perang cepat yang juga mengangkut 6 orang.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="timur">
-            <div class="building-art"><img src="aset/pusat_jailolo.webp" alt="Sasadu Jailolo" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Jailolo</h3>
-                <span class="building-hp">Halmahera</span>
-              </div>
-              <div class="building-cost">Abad ke-13 sampai ke-16 · Sasadu</div>
-              <p>Satu dari empat kerajaan Moloku Kie Raha, berpusat di barat Halmahera, pulau yang kaya sagu.</p>
-              <ul class="kingdom-perks">
-                <li>Hutan sagu: memetik makanan di alam 40% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_jailolo.webp" alt="Kapita" loading="lazy" />
-                <p><strong>Kapita</strong> Selama terus bertarung serangannya makin cepat, sampai 50%.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="timur">
-            <div class="building-art"><img src="aset/pusat_sahulau.webp" alt="Baileo Sahulau" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Sahulau</h3>
-                <span class="building-hp">Seram</span>
-              </div>
-              <div class="building-cost">Sebelum abad ke-17 · Baileo</div>
-              <p>Kerajaan orang Alifuru di Seram, di sekitar Teluk Elpaputih, yang dikenang lewat tuturan negeri-negeri di Maluku Tengah.</p>
-              <ul class="kingdom-perks">
-                <li>Pendekar Alifuru: pendekar bernyawa 15% lebih banyak</li>
-                <li>Tidak melambat di dalam hutan</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_sahulau.webp" alt="Pemburu Alifuru" loading="lazy" />
-                <p><strong>Pemburu Alifuru</strong> Di dalam hutan menahan 40% kerusakan dan pulih sendiri.</p>
-              </div>
-            </div>
-          </article>
-          <article class="building-card kingdom-card" data-region="timur">
-            <div class="building-art"><img src="aset/pusat_onin.webp" alt="Balai Raja Onin" loading="lazy" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Onin</h3>
-                <span class="building-hp">Papua</span>
-              </div>
-              <div class="building-cost">Sejak sekitar abad ke-14 · Balai Raja</div>
-              <p>Negeri di Semenanjung Onin, Fakfak, yang berdagang pala dan kulit kayu masoi. Diduga inilah Wwanin yang disebut dalam Nagarakretagama (1365).</p>
-              <ul class="kingdom-perks">
-                <li>Pemburu Papua: pemanah menyerang 12% lebih kuat</li>
-                <li>Menebang kayu 15% lebih cepat</li>
-              </ul>
-              <div class="kingdom-unit">
-                <img src="aset/khas_onin.webp" alt="Pemburu kasuari" loading="lazy" />
-                <p><strong>Pemburu kasuari</strong> Panahnya 60% lebih kuat pada lawan yang nyawanya tinggal separuh.</p>
-              </div>
-            </div>
-          </article>
+              <figcaption>Warga &amp; Prajurit</figcaption>
+            </figure>
+          </div>
         </div>
 
         <p class="history-note">
-          Catatan sejarah: bukti pakaian dan bangunan dari masa itu sangat terbatas, dan masa berdirinya kerajaan-kerajaan ini tidak semuanya bersamaan. Letak kota mengikuti sejarah, sedangkan bentuk bangunan, warna, dan musik di gim ini rekaan yang terinspirasi sumber sejarah dan rumah adat setempat.
+          Catatan sejarah: bukti arkeologis pakaian dan rumah abad ke-7 hingga ke-13 sangat terbatas; desain bangunan dan musik di gim ini adalah rekaan artistik yang terinspirasi sumber sejarah Nusantara.
         </p>
       </div>
     </section>
@@ -572,14 +257,13 @@
           <span class="eyebrow">Ensiklopedia Bangunan</span>
           <h2>Bangunan, Ladang &amp; Peternakan</h2>
           <p>
-            Bangunan didirikan di tanah kota: 20 petak dari candi, ditambah 10 petak di sekitar tiap bangunan yang sudah jadi, jadi kota meluas bersama bangunannya. Dermaga berdiri di air tepi pantainya. Tiap bangunan menempati lahan 3 × 3 petak (menara dan pagar satu petak), dibangun dalam tiga tahap, dan dapat diperbaiki warga bila rusak diserang. Nyawanya di bawah berlaku di zaman Wanua dan bertambah 25% tiap naik zaman. Ketuk bangunan di dalam gim untuk melihat kartu keterangan biaya, lama bangun, serta hasilnya.
+            Rumah, lumbung, dan barak memakai satu petak tapak sehingga kota bisa ditata rapat; bangunan lain memakai 3 × 3 petak. Semua dibangun dalam tiga tahap dan dapat diperbaiki warga bila rusak. Ketuk bangunan di dalam gim untuk melihat kartu keterangan biaya, lama bangun, serta hasilnya.
           </p>
         </div>
 
         <div class="filter-row" role="group" aria-label="Saring bangunan">
-          <button class="filter-btn active" data-filter="all" id="filterAll">Semua (17)</button>
-          <button class="filter-btn" data-filter="umum" id="filterUmum">Umum &amp; Militer (9)</button>
-          <button class="filter-btn" data-filter="pertahanan" id="filterPertahanan">Pertahanan (3)</button>
+          <button class="filter-btn active" data-filter="all" id="filterAll">Semua (11)</button>
+          <button class="filter-btn" data-filter="umum" id="filterUmum">Umum &amp; Militer (6)</button>
           <button class="filter-btn" data-filter="pangan" id="filterPangan">Ladang &amp; Peternakan (5)</button>
         </div>
 
@@ -589,22 +273,10 @@
             <div class="building-body">
               <div class="building-head">
                 <h3>Candi (Ibu Kota)</h3>
-                <span class="building-hp">3.500 Nyawa</span>
+                <span class="building-hp">1.500 Nyawa</span>
               </div>
               <div class="building-cost">Sudah ada sejak awal</div>
               <p>Melatih warga (50 makanan), meneliti zaman, menampung 10 penduduk, dan menerima hasil. Robohnya Candi menentukan menang atau kalah.</p>
-            </div>
-          </article>
-
-          <article class="building-card" data-category="umum">
-            <div class="building-art"><img src="aset/istana_sriwijaya.png" alt="Istana" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Istana</h3>
-                <span class="building-hp">1.800 Nyawa</span>
-              </div>
-              <div class="building-cost">200 kayu · 100 batu · 60 detik</div>
-              <p>Mempercepat kerja (+5/10/15%) dan menambah penduduk (+3/6/9) menurut zaman. Pegawainya menarik pajak, berpatroli, dan memperbaiki bangunan; tukangnya membuat jalan, jembatan, dan sumur.</p>
             </div>
           </article>
 
@@ -613,7 +285,7 @@
             <div class="building-body">
               <div class="building-head">
                 <h3>Rumah</h3>
-                <span class="building-hp">400 Nyawa</span>
+                <span class="building-hp">150 Nyawa</span>
               </div>
               <div class="building-cost">30 kayu · 20 detik</div>
               <p>Menambah kapasitas +5 penduduk (hingga batas maksimum 50 unit) untuk memperluas ekonomi dan pasukan.</p>
@@ -625,7 +297,7 @@
             <div class="building-body">
               <div class="building-head">
                 <h3>Lumbung</h3>
-                <span class="building-hp">400 Nyawa</span>
+                <span class="building-hp">150 Nyawa</span>
               </div>
               <div class="building-cost">60 kayu · 25 detik</div>
               <p>Tempat tambahan mengantar kayu, makanan, emas, dan batu agar jarak tempuh warga dekat tambang atau ladang lebih singkat.</p>
@@ -637,94 +309,34 @@
             <div class="building-body">
               <div class="building-head">
                 <h3>Barak</h3>
-                <span class="building-hp">750 Nyawa</span>
+                <span class="building-hp">250 Nyawa</span>
               </div>
               <div class="building-cost">100 kayu, 50 batu · 40 detik</div>
-              <p>Melatih Prajurit, lalu Pemanah dan Pendekar sejak Kedatuan, dan Gajah perang di Kemaharajaan. Tiap satuan punya kecepatan jalan dan irama serangan sendiri serta unggul atas satuan lain, dan yang berpengalaman naik pangkat menjadi Hulubalang lalu Senapati. Sejak Kedatuan juga melatih satuan khas kerajaanmu.</p>
+              <p>Melatih prajurit bertombak (60 makanan, 20 emas, 15 detik). Prajurit siaga otomatis menghadapi musuh yang mendekat.</p>
             </div>
           </article>
 
           <article class="building-card" data-category="umum">
-            <div class="building-art"><img src="aset/dermaga.png" alt="Dermaga" /></div>
+            <div class="building-art"><img src="aset/istana.png" alt="Istana" /></div>
             <div class="building-body">
               <div class="building-head">
-                <h3>Dermaga</h3>
-                <span class="building-hp">550 Nyawa</span>
+                <h3>Istana</h3>
+                <span class="building-hp">800 Nyawa</span>
               </div>
-              <div class="building-cost">120 kayu · 30 detik</div>
-              <p>Berdiri di air tepi pantai. Membuat perahu nelayan dan jung pengangkut 12 orang, lalu lancaran sejak Kedatuan dan jung perang bercetbang di Kemaharajaan. Kapal yang berlabuh di dekatnya pulih sendiri.</p>
+              <div class="building-cost">200 kayu, 100 batu · 60 detik</div>
+              <p>Membuat kerja lebih cepat dan penduduk bertambah. Mendatangkan 2, 4, atau 6 pegawai menurut zaman untuk pajak, obor, patroli, perbaikan, jalan, dan jembatan.</p>
             </div>
           </article>
 
           <article class="building-card" data-category="umum">
-            <div class="building-art"><img src="aset/bengkel.png" alt="Bengkel" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Bengkel</h3>
-                <span class="building-hp">650 Nyawa</span>
-              </div>
-              <div class="building-cost">120 kayu, 40 batu · 35 detik · sejak Kedatuan</div>
-              <p>Menempa untuk seluruh kerajaan, masing-masing dua tingkat: bilah (serangan +15%), perisai (kerusakan −12%), dan perkakas (kerja warga +10%).</p>
-            </div>
-          </article>
-
-          <article class="building-card" data-category="umum">
-            <div class="building-art"><img src="aset/balai_tabib.png" alt="Balai tabib" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Balai tabib</h3>
-                <span class="building-hp">550 Nyawa</span>
-              </div>
-              <div class="building-cost">100 kayu, 30 batu · 35 detik · sejak Kedatuan</div>
-              <p>Menyembuhkan orang sendiri yang mendekat, jauh lebih cepat daripada di dekat candi atau istana.</p>
-            </div>
-          </article>
-
-          <article class="building-card" data-category="umum">
-            <div class="building-art"><img src="aset/pasar.webp" alt="Pasar" loading="lazy" /></div>
+            <div class="building-art"><img src="aset/pasar.png" alt="Pasar" /></div>
             <div class="building-body">
               <div class="building-head">
                 <h3>Pasar</h3>
-                <span class="building-hp">400 Nyawa</span>
-              </div>
-              <div class="building-cost">80 kayu, 20 batu · 30 detik</div>
-              <p>Menukar kayu, makanan, dan batu dengan emas. Harganya naik turun mengikuti jual beli. Buka di siang hari, saat penduduk datang berbelanja.</p>
-            </div>
-          </article>
-
-          <article class="building-card" data-category="pertahanan">
-            <div class="building-art"><img src="aset/menara.png" alt="Menara jaga" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Menara jaga</h3>
-                <span class="building-hp">300 Nyawa</span>
-              </div>
-              <div class="building-cost">80 kayu, 20 batu · 25 detik</div>
-              <p>Memanah lawan yang mendekat. Muat 4 orang: tiap orang menambah satu anak panah, dan jangkauannya lebih jauh.</p>
-            </div>
-          </article>
-
-          <article class="building-card" data-category="pertahanan">
-            <div class="building-art"><img src="aset/pagar.png" alt="Pagar kayu" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Pagar kayu</h3>
                 <span class="building-hp">200 Nyawa</span>
               </div>
-              <div class="building-cost">4 kayu tiap petak · 2,5 detik</div>
-              <p>Ditarik dengan jari dari titik ke titik. Petak yang memotong jalan menjadi gerbang, yang terbuka sendiri untuk kawan dan tertutup bagi lawan.</p>
-            </div>
-          </article>
-
-          <article class="building-card" data-category="pertahanan">
-            <div class="building-art"><img src="aset/benteng.png" alt="Benteng bata" /></div>
-            <div class="building-body">
-              <div class="building-head">
-                <h3>Benteng bata</h3>
-                <span class="building-hp">500 Nyawa</span>
-              </div>
-              <div class="building-cost">5 batu tiap petak · 5 detik · sejak Kedatuan</div>
-              <p>Hanya gajah perang yang cepat merobohkannya. Tarik di atas pagar kayu untuk menggantinya. Saat genting, pukul kentongan supaya semua warga berlindung.</p>
+              <div class="building-cost">80 kayu, 20 batu · 30 detik</div>
+              <p>Jual beli kayu, makanan, dan batu dengan emas. Harga berubah mengikuti jual beli, dan pasar tutup di malam hari.</p>
             </div>
           </article>
 
@@ -733,7 +345,7 @@
             <div class="building-body">
               <div class="building-head">
                 <h3>Kebun</h3>
-                <span class="building-hp">180 Nyawa</span>
+                <span class="building-hp">100 Nyawa</span>
               </div>
               <div class="building-cost">40 kayu · 15 detik</div>
               <p>200 makanan/isi (panen 1×). Berpagar dengan pintu masuk; isi ulang otomatis oleh warga secara gratis selama 20 detik.</p>
@@ -745,7 +357,7 @@
             <div class="building-body">
               <div class="building-head">
                 <h3>Sawah</h3>
-                <span class="building-hp">220 Nyawa</span>
+                <span class="building-hp">100 Nyawa</span>
               </div>
               <div class="building-cost">70 kayu · 25 detik</div>
               <p>350 makanan/isi (panen 1,4×). Petak tak seragam berpematang dengan rumpun padi berbagai umur; isi ulang gratis 25 detik.</p>
@@ -759,7 +371,7 @@
             <div class="building-body">
               <div class="building-head">
                 <h3>Kandang Kerbau</h3>
-                <span class="building-hp">350 Nyawa</span>
+                <span class="building-hp">150 Nyawa</span>
               </div>
               <div class="building-cost">100 kayu, 20 batu · 30 detik</div>
               <p>750 makanan/isi (panen 1,8×, bonus +50%). Hasil berupa daging; kerbau merumput dan digiring gembala saat malam. Isi ulang gratis 30 detik.</p>
@@ -773,7 +385,7 @@
             <div class="building-body">
               <div class="building-head">
                 <h3>Kandang Ayam</h3>
-                <span class="building-hp">250 Nyawa</span>
+                <span class="building-hp">100 Nyawa</span>
               </div>
               <div class="building-cost">50 kayu · 20 detik</div>
               <p>300 makanan/isi (panen 1,2×, bonus +20%). Hasil berupa telur; ayam berkokok di pagi hari dan pintu diatur warga. Isi ulang gratis 20 detik.</p>
@@ -787,7 +399,7 @@
             <div class="building-body">
               <div class="building-head">
                 <h3>Kandang Domba</h3>
-                <span class="building-hp">300 Nyawa</span>
+                <span class="building-hp">120 Nyawa</span>
               </div>
               <div class="building-cost">80 kayu, 10 batu · 25 detik</div>
               <p>540 makanan/isi (panen 1,5×, bonus +35%). Hasil berupa daging; domba merumput dan digiring masuk saat malam. Isi ulang gratis 25 detik.</p>
@@ -816,7 +428,7 @@
             <ul class="age-stats">
               <li>Laju kerja: <strong>1,0×</strong></li>
               <li>Warga: <strong>25 nyawa · 2 daya</strong></li>
-              <li>Prajurit: <strong>60 nyawa · 9 daya</strong></li>
+              <li>Prajurit: <strong>60 nyawa · 8 daya</strong></li>
             </ul>
           </article>
 
@@ -827,8 +439,7 @@
             <ul class="age-stats">
               <li>Laju kerja: <strong>1,2× (+20%)</strong></li>
               <li>Warga: <strong>30 nyawa · 3 daya</strong></li>
-              <li>Prajurit: <strong>80 nyawa · 12 daya</strong></li>
-              <li>Terbuka: <strong>Pemanah, Pendekar, Bengkel, Benteng bata, Balai tabib</strong></li>
+              <li>Prajurit: <strong>80 nyawa · 11 daya</strong></li>
             </ul>
           </article>
 
@@ -839,15 +450,14 @@
             <ul class="age-stats">
               <li>Laju kerja: <strong>1,4× (+40%)</strong></li>
               <li>Warga: <strong>35 nyawa · 4 daya</strong></li>
-              <li>Prajurit: <strong>100 nyawa · 15 daya</strong></li>
-              <li>Terbuka: <strong>Gajah perang, tempaan tingkat 2</strong></li>
+              <li>Prajurit: <strong>100 nyawa · 14 daya</strong></li>
             </ul>
           </article>
         </div>
 
-        <h3 class="table-title">Tingkat Kesulitan Lawan AI</h3>
+        <h3 class="table-title">Mode Sandbox &amp; Tingkat Kesulitan Lawan AI</h3>
         <p class="table-note">
-          Modal awal dan kecepatan kerja semua tingkat sama dengan pemain—perbedaannya murni terletak pada kecerdasan strategi komputer. Bila lawannya lebih dari satu, tiap lawan boleh berbeda tingkat.
+          Modal awal dan kecepatan kerja semua tingkat sama dengan pemain—perbedaannya murni terletak pada kecerdasan strategi komputer.
         </p>
         <div class="table-wrap">
           <table>
@@ -863,6 +473,14 @@
             </thead>
             <tbody>
               <tr>
+                <td><strong>Sandbox</strong></td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>Tanpa kerajaan lawan (unit maupun bangunan); bebas membangun.</td>
+              </tr>
+              <tr>
                 <td><strong>Mudah</strong></td>
                 <td>Menit ke-12</td>
                 <td>3 → 6 prajurit (+2)</td>
@@ -876,7 +494,7 @@
                 <td>5 → 12 prajurit (+2)</td>
                 <td>12 warga</td>
                 <td>1,5 detik</td>
-                <td>Membela kota saat diserang, membangun menara, memukul kentongan; bangunan terdekat lalu candi.</td>
+                <td>Membela kota saat diserang; bangunan terdekat lalu candi.</td>
               </tr>
               <tr>
                 <td><strong>Sulit</strong></td>
@@ -884,7 +502,7 @@
                 <td>5 → 18 prajurit (+2)</td>
                 <td>18 warga</td>
                 <td>0,5 detik</td>
-                <td>Membela kota &amp; mengimbangi pasukan/barak pemain, dua menara dan balai tabib; bangunan terdekat lalu candi.</td>
+                <td>Membela kota &amp; mengimbangi pasukan/barak pemain; bangunan terdekat lalu candi.</td>
               </tr>
               <tr>
                 <td><strong>Sangat Sulit</strong></td>
@@ -892,7 +510,7 @@
                 <td>6 → 24 prajurit (+4)</td>
                 <td>20 warga</td>
                 <td>0,25 detik</td>
-                <td>Membela dengan tiga menara, mengimbangi, langsung incar candi, serang saat lengah, &amp; mundur saat kalah jumlah.</td>
+                <td>Membela, mengimbangi, langsung incar candi, serang saat lengah, &amp; mundur saat kalah jumlah.</td>
               </tr>
             </tbody>
           </table>
@@ -905,7 +523,7 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Panduan Singkat</span>
-          <h2>Cara Menang &amp; Kontrol Sentuh</h2>
+          <h2>Kontrol Sentuh Intuitif</h2>
           <p>
             Dirancang khusus agar nyaman dimainkan dengan layar sentuh ponsel maupun tablet, baik secara vertikal (portrait) maupun mendatar (landscape).
           </p>
@@ -913,24 +531,8 @@
 
         <div class="controls-grid">
           <div class="control-row">
-            <div class="control-gesture">Menang</div>
-            <div class="control-desc">Robohkan bangunan pusat (<strong>Candi</strong>, keraton, puri, atau rumah adat) semua lawan. Kerajaan terakhir yang berdiri menang; bangunan dan pasukan yang lain tidak perlu dihabiskan.</div>
-          </div>
-          <div class="control-row">
-            <div class="control-gesture">Kalah</div>
-            <div class="control-desc">Bangunan pusat Anda sendiri roboh. Selama masih berdiri, permainan berlanjut tanpa batas waktu. Sesudah kalah, Anda boleh terus menonton.</div>
-          </div>
-          <div class="control-row">
-            <div class="control-gesture">Baru pertama bermain</div>
-            <div class="control-desc">Ikuti petunjuk langkah demi langkah di dalam gim, atau buka <em>Cara bermain</em> di layar awal dan menu jeda.</div>
-          </div>
-          <div class="control-row">
             <div class="control-gesture">Ketuk unit</div>
-            <div class="control-desc">Memilih satu warga atau prajurit; menu aksi bangun muncul bila warga terpilih. Ketuk dua kali untuk memilih semua yang sejenis di layar.</div>
-          </div>
-          <div class="control-row">
-            <div class="control-gesture">Ketuk bangunan sendiri</div>
-            <div class="control-desc">Melatih orang, berdagang di pasar, mengirim warga ke sana, atau memindahkan dan membongkar bangunannya.</div>
+            <div class="control-desc">Memilih satu warga atau prajurit; menu aksi bangun muncul bila warga terpilih.</div>
           </div>
           <div class="control-row">
             <div class="control-gesture">Tahan &amp; seret / Blok</div>
@@ -938,27 +540,7 @@
           </div>
           <div class="control-row">
             <div class="control-gesture">Ketuk tanah</div>
-            <div class="control-desc">Memerintahkan unit yang sedang dipilih untuk berjalan menuju titik tersebut. Pasukan melawan musuh yang ditemui di jalan.</div>
-          </div>
-          <div class="control-row">
-            <div class="control-gesture">Tombol 1, 2, 3</div>
-            <div class="control-desc">Regu pasukan: tahan untuk menyimpan pilihan, ketuk untuk memilihnya lagi, ketuk dua kali untuk melihat ke sana.</div>
-          </div>
-          <div class="control-row">
-            <div class="control-gesture">Tarik pagar</div>
-            <div class="control-desc">Pilih warga, buka <em>Pertahanan</em>, pilih pagarnya, lalu tarik satu jari dari titik ke titik dan tekan <em>Letakkan</em>. Ketuk satu petak pagar untuk menjadikannya gerbang.</div>
-          </div>
-          <div class="control-row">
-            <div class="control-gesture">Tombol kentongan</div>
-            <div class="control-desc">Semua warga, perempuan, dan anak berlindung; ketuk lagi untuk kembali bekerja. Tombolnya memerah saat kota diserang.</div>
-          </div>
-          <div class="control-row">
-            <div class="control-gesture">Ketuk menara</div>
-            <div class="control-desc">Saat ada orang terpilih, memasukkan mereka ke menara (muat 4). Ketuk lagi menaranya untuk mengeluarkan mereka.</div>
-          </div>
-          <div class="control-row">
-            <div class="control-gesture">Kumpul</div>
-            <div class="control-desc">Di kartu candi atau barak, menentukan tempat berkumpul bagi yang baru dilatih.</div>
+            <div class="control-desc">Memerintahkan unit yang sedang dipilih untuk berjalan menuju titik tersebut.</div>
           </div>
           <div class="control-row">
             <div class="control-gesture">Ketuk sumber / ladang</div>
@@ -974,7 +556,7 @@
           </div>
           <div class="control-row">
             <div class="control-gesture">Ketuk minimap</div>
-            <div class="control-desc">Berpindah cepat ke tempat di sekitar Anda; lingkaran merah menandakan serangan. Tombol <em>Peta</em> di bawahnya membuka seluruh Nusantara dan daftar kerajaan.</div>
+            <div class="control-desc">Berpindah cepat ke lokasi mana pun di Sumatera; titik merah menandakan serangan.</div>
           </div>
           <div class="control-row">
             <div class="control-gesture">Ketuk bangunan</div>
@@ -983,6 +565,18 @@
           <div class="control-row">
             <div class="control-gesture">Ketuk tunggul / semak</div>
             <div class="control-desc">Saat warga terpilih, memunculkan pilihan <em>Bersihkan</em> agar tidak tumbuh lagi dan lahan dapat dipakai membangun.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Ketuk tiga kali</div>
+            <div class="control-desc">Memilih semua orang sejenis yang tampak di layar; tombol Warga dan Prajurit memilih semuanya.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Ketuk puing</div>
+            <div class="control-desc">Saat warga terpilih, memunculkan pilihan <em>Bersihkan</em>.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-gesture">Seret rancangan</div>
+            <div class="control-desc">Mengatur letak bangunan saat membangun atau memindahkan; kotak hijau dan merah menandai letak yang bisa dipakai.</div>
           </div>
           <div class="control-row">
             <div class="control-gesture">Tombol kecepatan</div>
@@ -1012,7 +606,9 @@
             <p class="dl-sub" id="dlSubtitle">Rilis saat ini masih tahap <strong>Beta (Uji)</strong> dan terus dikembangkan. Tombol di bawah langsung mengunduh APK terbaru.</p>
 
             <div class="beta-notice">
-              <strong>Beta</strong> adalah build uji terbaru. <strong>Stabil</strong> adalah rilis yang sudah dinyatakan matang; tombolnya aktif sendiri begitu rilis stabil pertama terbit.
+              <strong>Stabil</strong>: rilis yang sudah matang; tombolnya aktif sendiri begitu terbit. <span id="infoStabil"></span><br />
+              <strong>Beta</strong>: build uji terbaru. <span id="infoBeta"></span><br />
+              <strong>Alpha</strong>: percobaan khusus penguji, bisa rusak, dan bisa menghapus simpanan lama. <span id="infoAlpha"></span>
             </div>
 
             <div class="dl-specs">
@@ -1022,11 +618,11 @@
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Ukuran Berkas</div>
-                <div class="dl-spec-value" id="dlSize">±36 MB (APK)</div>
+                <div class="dl-spec-value" id="dlSize">±43,3 MB (APK)</div>
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Tanggal Rilis</div>
-                <div class="dl-spec-value" id="dlDate">25 Des 2026</div>
+                <div class="dl-spec-value" id="dlDate">28 Des 2026</div>
               </div>
               <div class="dl-spec">
                 <div class="dl-spec-label">Kebutuhan Sistem</div>
@@ -1045,6 +641,7 @@
                 <span>Unduh APK</span>
                 <span class="badge-beta-btn">Beta</span>
               </a>
+              <a href="https://github.com/bhinneka45/Era-of-Nusantara/releases/download/alpha/AgeOfNusantara.apk" class="btn btn-alpha btn-lg js-alpha" id="mainAlphaBtn">Unduh Alpha · penguji</a>
             </div>
 
             <ol class="install-steps">
@@ -1057,16 +654,17 @@
           <aside class="release-notes-box">
             <div class="notes-head">
               <h3>Catatan Rilis Terbaru</h3>
-              <span class="notes-date" id="releaseNotesDate">27 Des 2026</span>
+              <span class="notes-date" id="releaseNotesDate">28 Des 2026</span>
             </div>
             <ul class="notes-list" id="releaseNotesList">
-              <li>Satuan khas: satu satuan untuk tiap kerajaan yang tidak dimiliki kerajaan lain, dengan kemampuan sendiri.</li>
-              <li>Kapal: seberangkan pasukan dengan jung, tangkap ikan, dan berperang di laut dengan lancaran dan jung perang.</li>
-              <li>Peta seluruh Nusantara, dari Aceh sampai Papua, dengan 21 kerajaan menurut sejarahnya.</li>
-              <li>Layar sebelum bermain: pilih kerajaan sendiri, siapa saja lawannya, dan tingkat tiap lawan.</li>
-              <li>Peta besar di dalam permainan, dan menonton kerajaan lain sesudah kalah.</li>
-              <li>Panduan cara bermain dan petunjuk langkah demi langkah untuk pemain baru.</li>
-              <li>Pertahanan kota: menara, pagar, benteng, gerbang, kentongan, dan balai tabib.</li>
+              <li>Sungai yang sering direnangi warga kini diberi jembatan, dan jalannya disambungkan.</li>
+              <li>Jalan di jalur yang sudah lama tidak dilewati dibongkar lagi oleh tukang.</li>
+              <li>Pasar tutup di malam hari, harga jual beli naik turun, dan gerakan orang mengobrol serta berdagang lebih halus.</li>
+              <li>Tukang kini membuat jalan (dan jembatan) di jalur yang sering dilewati wargamu.</li>
+              <li>Puing bisa dibersihkan: pilih warga, ketuk puing, lalu "Bersihkan". Tukang kerajaan juga memungutnya sendiri.</li>
+              <li>Bangunan cukup berselang 1 kotak dari gunung, dan petak bersemak tanpa pohon kini bisa dibangun.</li>
+              <li>Perempuan menyapu di halaman rumah dan tanah kosong saja, tidak lagi di lereng, pasar, atau bangunan lain.</li>
+              <li>Peringatan, pesan, dan minimap tidak lagi saling menimpa.</li>
             </ul>
 
             <div class="archive-list">

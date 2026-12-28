@@ -7,7 +7,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 ## Berjalan: gabungkan PR #48 ke `main` (sesi 01LW, pemilik 2026-12-29: kerjakan sampai selesai tanpa konfirmasi; cabang `gabung-pr48`)
 - [x] 1. `Permainan.kt` dipecah (3.726 -> 1.106 baris), 376 uji lulus
 - [x] 2. Pecah `TampilanWilayah.kt`
-- [ ] 3. Gabungkan `main` (situs dan README dari `main`)
+- [x] 3. Gabungkan `main` (situs dan README dari `main`)
 - [ ] 4. Uji, build Alpha
 - [ ] 5. Gabung ke `main`
 
@@ -23,7 +23,52 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 - [x] Uji main disesuaikan ke API cabang ini (berkas `AsalMain*Test.kt`); tidak ada fitur yang ketahuan hilang
 - Belum: build app (Alpha) dan uji HP
 
+## Rencana awal (disetujui 2026-12-29, lihat "Berjalan" di atas): gabungkan PR #48 ke `main` (pemilik 2026-12-28 23:17)
+Keputusan pemilik: susunan berkas terpecah seperti `main`; fitur `main` dan PR #48 tetap jalan; `situs/` dan `README.md` pakai versi `main` (isinya disesuaikan kemudian); server `tryaltare` (milik teman) dibiarkan dulu.
+Dikerjakan di cabang baru `gabung-pr48` dari `uji-pr48`, satu sesi saja.
+- [ ] 1. Pecah `inti/.../Permainan.kt` (3.726 baris) mengikuti nama berkas `main`; hanya memindahkan, uji harus tetap lulus
+- [ ] 2. Pecah `app/.../TampilanWilayah.kt` (2.638 baris) menjadi `GambarDunia`, `AksiTombol`, dan seterusnya; kompilasi lewat build Alpha
+- [ ] 3. Gabungkan `main` ke cabang: 11 konflik; `situs/` dan `README.md` diambil EKSPLISIT dari `main` (gabung otomatis menimpanya); rapikan `AGENTS.md` (struktur, aturan offline) dan `PROGRES.md`
+- [ ] 4. Uji lokal, periksa dua uji Sumatera yang gagal (rumah awal dekat gunung, pindah rumah), build Alpha, uji HP (`UJI_HP.md`)
+- [ ] 5. Atas izin pemilik: gabung ke `main` dengan merge commit (bukan squash), PR #48 otomatis "Merged"
+- [ ] 6. Sesuaikan isi website dan README
+
+## Laporan uji HP (pemilik 2026-12-28 23:16)
+- Alpha build 199: masalah rumah dan bangunan sudah aman. Butir lain di `UJI_HP.md` belum dilaporkan.
+
+## Diambil: pengujian dan lanjutan `uji-pr48` (pemilik 2026-12-28 18:50)
+`session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan `uji-pr48`. Build ditunda atas permintaan pemilik; `main` tidak digabung.
+- [x] Uji ulang logika (376 lulus), periksa `app/` (dibaca, belum dikompilasi), uji kecocokan sesudah dimuat di tengah
+- [x] Daftar centang uji HP: `UJI_HP.md` di cabang `uji-pr48`
+
+## SERAH TERIMA: build `uji-pr48` diambil sesi AI lain (pemilik, 2026-12-28 18:45)
+Sudah dikerjakan sesi 01Hj: Alpha build 199 terbit (2026-12-28). Langkah build di bawah tidak perlu diulang.
+- Sudah di-push ke `uji-pr48`: jarak seragam, jalan lurus, warga lewat jalan, uji `AsalMain*` (375 uji lokal lulus). `app/` belum pernah dikompilasi.
+- Langkah: jalankan workflow "APK" (`workflow_dispatch`) pada `uji-pr48` (mengganti rilis `alpha`), perbaiki bila gagal kompilasi, lalu minta pemilik menguji di HP. Jangan gabungkan ke `main` sebelum pemilik setuju.
+- `main`: Beta build 198 sudah berisi perubahan yang sama.
+
+## Berjalan: aturan komputer dan penggabungan ke `uji-pr48` (sesi 01LW, 2026-12-28)
+- [x] `main`: komputer menata dengan aturan jarak yang sama dengan pemain
+- [x] `uji-pr48`: jarak bangunan, jalan lurus, warga lewat jalan, aturan komputer
+- [x] `uji-pr48`: cocokkan dengan uji `main`, pulihkan yang hilang
+
+## Berjalan: jarak bangunan dan jalan lurus (sesi 01LW, cabang `main`, 2026-12-28)
+- [x] Jarak semua bangunan: ujung penanda (arah x) boleh bersentuhan, antarderet (arah y) sela 1 petak
+- [x] Jalan tukang lurus, tidak melengkung
+- [x] Warga lewat jalan yang sudah dibuat
+- 180+ uji lokal lulus; belum dicoba di HP.
+- Sesudahnya: bawa perubahan yang sama ke `uji-pr48` (belum)
+
+## Selesai, menunggu dicoba: tiga jalur unduhan, Stabil, Beta, Alpha (pemilik 2026-12-28 10:41)
+Tahap 2 dan 3 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx` (token sesi 01Hj habis). Stabil = rilis `stabil`; Beta = build `main` (rilis `uji`); Alpha = jalankan manual di cabang selain `main` (rilis `alpha`, khusus penguji).
+- [x] 1. Workflow menerbitkan rilis `alpha` (di `main` dan `uji-pr48`; commit `main` memakai `[skip ci]` supaya tidak membuat build beta)
+- [x] 2. Tiga tombol di website (daftar arsip jangan mencampur `alpha`)
+- [x] 3. Pilihan jalur di Pengaturan game (bawaan Stabil; Beta selama Stabil belum ada)
+
+
 ## Berjalan: uji PR #48 di cabang `uji-pr48` (pemilik 2026-12-28 09:56)
+Tahap 2 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx`. **Koreksi pemilik 11:20:** jarak dan penanda bangunan ikut `main` (keputusan "seperti di PR" batal); setiap perilaku `main` yang tertimpa dipulihkan.
+Sudah dipulihkan (belum dicoba di HP, app belum dikompilasi CI): tapak 1 petak rumah/lumbung/barak pemain, jarak gunung 1 petak, garis petak penanda, fondasi kecil, semak tanpa pohon bisa dibangun, obor tidak menimpa rumah. Komputer tetap 3 x 3. Sisa: periksa fitur `main` lain satu per satu (uji `main` tidak bisa dikompilasi di cabang karena API-nya berbeda).
 `session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan ini. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
 Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (boleh berbeda dari `AGENTS.md`); ketuk dua kali untuk pilih sejenis tidak masalah; kunci rilis dipakai; tombol pembaruan tetap.
 - [x] 1. Catat, buat cabang `uji-pr48` (`main` + PR #48 `9588a8c`)
@@ -169,7 +214,12 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): penggabungan PR #48: `Permainan.kt` dan `TampilanWilayah.kt` dipecah, `main` digabung ke `gabung-pr48` (kode versi cabang karena perubahan `main` sudah dipindahkan ke sana; `situs/` dan `README.md` versi `main`). Belum dicoba di HP.
+
 - **2026-12-28** (Claude Opus 5.6, dari fork `yourbestregard`): Kiriman seluruh pengembangan fork: peta Nusantara dengan 21 kerajaan, satuan khas, kapal, pertahanan kota, panduan, dan main bersama. Isi `inti/` dan `app/` menjadi versi fork; yang ada di sini dan belum ada di fork (alun-alun, pasar, pindah, bongkar, puing, kirim warga, kabar menganggur, jembatan di jalur renang) sudah ditulis ulang di atasnya. Tautan, tempat rilis, nomor build, dan catatan pemilik tetap milik repositori ini. 359 uji `inti` lulus; yang terbaru belum dicoba di HP. Yang berubah bagi pemain: simpanan lama tidak bisa dilanjutkan, dan antar bangunan selalu ada jarak.
+
+- **2026-12-28** (Claude Sonnet 5.6, sesi 01LWUWLX): tiga saluran di website dan Pengaturan (`Saluran`); info tiap saluran diambil dari rilisnya. Uji inti 180 lulus. Belum dicoba di HP.
+
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01LWUWLX): `README.md` dan `situs/` disamakan dengan game sekarang (istana, pasar, tingkat kesulitan, tapak, kontrol baru, gambar `istana.png`/`pasar.png`).
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01LWUWLX): jembatan di sungai yang sering direnangi dan jalur lama sepi dipangkas (`Kota.rencanakanJembatan`, `pangkas`); daftar puing hemat; gambar utama dimuat di awal; `buat_gambar.py` bisa sebagian; riwayat lama diarsipkan. Uji inti 179 lulus. Belum dicoba di HP.
 - **2026-12-28** (Claude Sonnet 5.6, sesi 01Hj): pasar tutup malam; harga jual beli berubah (`hargaPasar`, 0.5-1.7 kali, pulih tiap hari, tersimpan); bingkai tengah 4..6 untuk gerak tangan (`bingkaiHalus`). Belum dicoba di HP.

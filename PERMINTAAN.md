@@ -12,6 +12,11 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-24 | Rencana: menambahkan fitur kapal | Direncanakan, belum dijadwalkan |
 | 2026-12-24 | Laporan tes: agak lag saat zoom out | PR #23 sudah dicoba: masih lag, terutama saat digeser dalam keadaan zoom out. Ditunda, dibahas nanti |
 | 2026-12-28 | Perbarui README dan website | Di `main` |
+| 2026-12-28 | Lanjutkan sampai tahap 3 tombol Alpha/Beta/Stabil. Seterusnya: setiap build game selalu menyertakan ketiga tombol, dan di website ketiga tombol beserta linknya selalu mutakhir | Berlaku terus; dikerjakan sesi 01LWUWLX |
+| 2026-12-28 | Uji PR #48: bangunan tidak bisa dempet dan petak penanda tidak terlihat. Pulihkan aturan jarak dan penanda `main` (mengganti keputusan sebelumnya "jarak seperti di PR"). PR #48 tidak boleh menimpa kemajuan `main` | Jarak dan penanda dipulihkan di `uji-pr48`, menunggu build dan uji HP |
+| 2026-12-28 | Komputer punya opsi menata bangunan lebih rapat | Dicatat, menunggu keputusan pemilik |
+| 2026-12-28 | Periksa fitur `main` yang tertimpa atau hilang di port PR #48 dan cara mengintegrasikannya | Kode sudah diperiksa, perilaku belum diuji; menunggu keputusan pemilik |
+| 2026-12-28 | Sketsa rancangan bangunan dempet: seberapa rapat tanpa mengurangi estetika, beserta saran. Penanda petak dan jarak gunung tetap dipulihkan | Sketsa sudah dikirim, menunggu pilihan pemilik |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
@@ -54,3 +59,10 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-28 | Kerjakan semua sisa (jembatan dan temuan optimasi) bertahap, hemat token, tanpa menunggu konfirmasi | Di `main`, menunggu dicoba |
 | 2026-12-28 | Cek dan analisis PR #48 (fork `yourbestregard`) beserta check-nya | Sudah dianalisis (lihat `PROGRES.md`), menunggu keputusan pemilik; belum digabung |
 | 2026-12-28 | PR #48 diuji di satu cabang `uji-pr48`, bertahap: fitur kita dipertahankan, fitur baru fork diadopsi dan diuji (termasuk main bersama di server Altare milik pemilik, perlu dipandu), APK uji pakai kunci rilis, tombol pembaruan tetap. Simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR; pilih sejenis ketuk dua kali tidak masalah | Berjalan (tahap 1 dari 5) |
+| 2026-12-28 | Ke depan: tombol unduh di website dan tombol pembaruan di game jangan terhubung ke "pull release" karena membingungkan pemain biasa (diduga maksudnya pre-release; saat ini keduanya mengambil dari rilis `uji`) | Ditegaskan di baris berikut |
+| 2026-12-28 | Tiga tombol: Stabil (rilis bertanda stabil), Beta (build dari `main`), Alpha (semua build dari workflow, termasuk cabang lain) | Disetujui; tahap 1 dari 3 (workflow) dikerjakan |
+| 2026-12-28 18:13 | Dengan tangkapan layar rumah berderet: "dibuat berjarak seperti ini saja untuk setiap tipe bangunan, walaupun tidak terlalu rapat, tetap estetik". Bacaan: sela 1 petak kosong antar penanda untuk semua jenis bangunan, tidak lebih rapat | Selesai di `main` oleh sesi 01LW, menunggu uji HP; belum dibawa ke `uji-pr48`. Ditambah: jalan tukang lurus (tidak melengkung) dan warga lewat jalan yang sudah dibuat |
+| 2026-12-28 18:28 | Aturan penataan komputer disamakan dengan pemain; fitur `main` digabungkan ke cabang `uji-pr48` | Selesai; `uji-pr48` belum di-build dan belum diuji di HP |
+| 2026-12-28 18:50 | Uji dan lanjutkan `uji-pr48` sesuai catatan, lalu laporkan; build nanti saja | Selesai diuji; Alpha build 199 terbit; uji HP menunggu pemilik |
+| 2026-12-28 23:12 | Analisa: bisakah `uji-pr48` digabung ke `main` dan PR #48 ditutup, apa kendalanya | Dianalisa sesi 01LW, belum ada yang digabung; menunggu keputusan pemilik |
+| 2026-12-28 23:17 | Rencana gabung: kode terpecah seperti `main`, fitur keduanya tetap jalan, website dan README versi `main` | Rencana ditulis di `PROGRES.md`, menunggu persetujuan |

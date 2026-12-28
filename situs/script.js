@@ -29,26 +29,40 @@
     });
   });
 
-  // Filters: buildings by category, kingdoms by region
-  function saring(gridId, key) {
-    const grid = document.getElementById(gridId);
-    const btns = document.querySelectorAll(`.filter-btn[data-${key[0]}]`);
-    btns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const pilih = btn.dataset[key[0]];
-        btns.forEach((b) => b.classList.toggle("active", b === btn));
-        grid.querySelectorAll(".building-card").forEach((card) => {
-          card.classList.toggle("hidden", pilih !== "all" && card.dataset[key[1]] !== pilih);
-        });
+  // Kingdom tabs
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".kingdom-panel");
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.kingdom;
+      tabBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      panels.forEach((p) => {
+        p.classList.toggle("active", p.id === `panel-${target}`);
       });
     });
-  }
-  saring("buildingsGrid", ["filter", "category"]);
-  saring("kingdomsGrid", ["region", "region"]);
+  });
+
+  // Buildings filter
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const cards = document.querySelectorAll(".building-card");
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter;
+      filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      cards.forEach((card) => {
+        const show = filter === "all" || card.dataset.category === filter;
+        card.classList.toggle("hidden", !show);
+      });
+    });
+  });
 
   // Formatting helpers
   function formatMB(bytes) {
-    if (!bytes || isNaN(bytes)) return "±36 MB";
+    if (!bytes || isNaN(bytes)) return "±43,0 MB";
     return (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
   }
 
@@ -182,21 +196,46 @@
       if (t.classList.contains("is-segera")) e.preventDefault();
     })
   );
-  async function loadStable() {
+  // Keterangan tiap saluran diambil dari rilisnya, jadi selalu mengikuti terbitan terbaru.
+  // Linknya sendiri tetap (releases/download/<tag>/...). Saluran tanpa rilis: "segera hadir".
+  async function loadChannel(tag, info, tombol, teks) {
     try {
-      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/stabil`);
+      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${tag}`);
+      if (res.status === 404) {
+        tombol.forEach((t) => {
+          t.classList.add("is-segera");
+          t.setAttribute("aria-disabled", "true");
+        });
+        setText(info, "Belum tersedia.");
+        return;
+      }
       if (!res.ok) return;
-      tombolStabil.forEach((t) => {
-        t.classList.remove("is-segera");
-        t.removeAttribute("aria-disabled");
-        t.textContent = "Unduh Stabil";
-      });
+      const rel = await res.json();
+      const apk = (rel.assets || []).find((a) => a.name.toLowerCase().endsWith(".apk"));
+      if (!apk) return;
+      setText(info, `Terbit ${formatDateID(apk.updated_at)}, ${formatMB(apk.size)}.`);
+      if (teks) {
+        tombol.forEach((t) => {
+          t.classList.remove("is-segera");
+          t.removeAttribute("aria-disabled");
+          t.textContent = teks;
+        });
+      }
     } catch {
-      // Tombol tetap "segera hadir"
+      // Tampilan bawaan HTML tetap dipakai
     }
   }
 
-  loadStable();
+  const tombolAlpha = document.querySelectorAll(".js-alpha");
+  tombolAlpha.forEach((t) =>
+    t.addEventListener("click", (e) => {
+      if (t.classList.contains("is-segera")) e.preventDefault();
+    })
+  );
+
+  loadChannel("stabil", "infoStabil", tombolStabil, "Unduh Stabil");
+  loadChannel("uji", "infoBeta", [], null);
+  loadChannel("alpha", "infoAlpha", tombolAlpha, null);
   loadReleaseInfo();
   loadReleaseNotes();
 })();
