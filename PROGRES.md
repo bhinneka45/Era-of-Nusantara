@@ -4,16 +4,15 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Menunggu keputusan pemilik: PR #48 dari fork (dianalisis 2026-12-28 09:11)
-`session_01HjhGdTpkzErcG5YYHCnT59`. **Jangan digabung sebelum butir di bawah diputuskan.** Kode belum diubah. Diperiksa pada commit PR `9588a8c`.
-- Check `apk` hijau (uji server 32 lulus, uji `inti`, rakit APK), tetapi APK-nya berkunci uji sehingga tidak bisa dipasang di atas game rilis. Secara git bersih; hasil gabung sama persis dengan isi PR.
-- 57 berkas `main` terhapus: 13 berkas uji, pecahan `Permainan.kt`, 19 gambar, 9 gambar situs.
-- [ ] Jarak bangunan: rumah/lumbung tidak bisa berdempetan, dan aturan final dihapus dari `AGENTS.md`.
-- [ ] Simpanan lama (AON1) tidak terbaca (AON2) dan tertimpa karena nama berkas sama. Usul: simpan versi baru ke `simpanan2.aon`.
-- [ ] Main bersama memakai server pihak lain (`azmunaasgameserver.go.tryaltare.ai`); aturan "offline" diubah.
-- [ ] Ketuk tiga kali (pilih sejenis) diganti ketuk dua kali.
-- [ ] CI: uji dari kode kiriman berjalan sesudah kunci rilis dibongkar. Pisahkan uji dari langkah berrahasia sebelum gabung.
-- Gabung ke `main` langsung terbit ke pemain. APK naik dari 43 MB ke sekitar 63-66 MB.
+## Berjalan: uji PR #48 di cabang `uji-pr48` (pemilik 2026-12-28 09:56)
+`session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan ini. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
+Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (boleh berbeda dari `AGENTS.md`); ketuk dua kali untuk pilih sejenis tidak masalah; kunci rilis dipakai; tombol pembaruan tetap.
+- [ ] 1. Catat, buat cabang `uji-pr48` (`main` + PR #48 `9588a8c`)
+- [ ] 2. Cek fitur kita (alun-alun, pasar, pindah/bongkar, puing, jalan, jembatan); pulihkan yang hilang atau berubah
+- [ ] 3. Pisahkan uji dari langkah berkunci rilis, lalu rakit APK uji (jalankan manual di cabang, tidak menerbitkan rilis)
+- [ ] 4. Panduan server di akun Altare pemilik (console.altare.gg), ganti alamat di `SoketWeb.kt`
+- [ ] 5. Daftar centang uji HP: peta Nusantara, kapal, satuan khas, kelancaran, main bersama
+- Catatan analisis PR: check hijau; 57 berkas `main` terhapus (13 uji, pecahan `Permainan.kt`, gambar); server bawaan milik fork (`ws://`); APK sekitar 63-66 MB.
 
 ## Selesai: perbarui README dan website (pemilik 2026-12-28 02:48)
 `session_01LWUWLXXxdm8vrYx6pmjfnx`, langsung ke `main`.
