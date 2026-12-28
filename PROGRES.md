@@ -4,6 +4,11 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## SERAH TERIMA: build `uji-pr48` diambil sesi AI lain (pemilik, 2026-12-28 18:45)
+- Sudah di-push ke `uji-pr48`: jarak seragam, jalan lurus, warga lewat jalan, uji `AsalMain*` (375 uji lokal lulus). `app/` belum pernah dikompilasi.
+- Langkah: jalankan workflow "APK" (`workflow_dispatch`) pada `uji-pr48` (mengganti rilis `alpha`), perbaiki bila gagal kompilasi, lalu minta pemilik menguji di HP. Jangan gabungkan ke `main` sebelum pemilik setuju.
+- `main`: Beta build 198 sudah berisi perubahan yang sama.
+
 ## Berjalan: aturan komputer dan penggabungan ke `uji-pr48` (sesi 01LW, 2026-12-28)
 - [x] `main`: komputer menata dengan aturan jarak yang sama dengan pemain
 - [x] `uji-pr48`: jarak bangunan, jalan lurus, warga lewat jalan, aturan komputer
