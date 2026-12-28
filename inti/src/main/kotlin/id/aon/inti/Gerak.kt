@@ -14,7 +14,7 @@ internal fun Permainan.tuju(w: Warga, t: Int) {
     val awal = petak(w)
     w.jalur.clear()
     // Lewati pusat petak sendiri dulu agar tidak memotong sudut.
-    for (p in listOf(awal) + pencari.cari(awal, t))
+    for (p in listOf(awal) + pencari.cari(awal, t, luar = if (w.prajurit) 1f else Jalur.ENGGAN_LUAR_JALAN))
         w.jalur.add(p % peta.lebar + 0.5f to p / peta.lebar + 0.5f)
     // Kecuali itu berarti mundur padahal jalan lurus ke titik berikutnya aman: tanpa ini unit
     // yang sering mencari jalur ulang (mengejar lawan) tampak tersentak-sentak.

@@ -99,6 +99,26 @@ class JalanTest {
         periksa(p)
     }
 
+    @Test fun wargaMemilihLewatJalan() {
+        val p = Permainan(Sumatera.buat())
+        val peta = p.peta
+        val w = peta.lebar
+        // Jalan berbentuk U di tanah lapang: memutar lewat jalan lebih jauh daripada memotong lurus.
+        val y0 = p.candi.y
+        val x0 = (3 until w - 12).first { x ->
+            (0..6).all { dx -> (0..3).all { dy -> peta.bisaDilalui(x + dx, y0 + dy) } }
+        }
+        val jalan = (0..3).map { (y0 + it) * w + x0 } + (1..6).map { (y0 + 3) * w + x0 + it } + (0..2).map { (y0 + it) * w + x0 + 6 }
+        for (t in jalan) peta.jalanTanah[t] = true
+        peta.adaJalanTanah = true
+        val awal = y0 * w + x0
+        val akhir = y0 * w + x0 + 6
+        val prajurit = p.pencari.cari(awal, akhir)
+        val warga = p.pencari.cari(awal, akhir, luar = Jalur.ENGGAN_LUAR_JALAN)
+        assertEquals(6, prajurit.size)
+        assertTrue(warga.count { peta.jalanTanah[it] } == warga.size, "warga memotong lewat rumput")
+    }
+
     @Test fun jalanYangTertimpaBangunanDisambungLagi() {
         // Bangunan berjauhan supaya jalannya panjang dan ada ruang untuk menimpanya.
         val p = kota(9)
@@ -196,7 +216,7 @@ class JalanTest {
         for (r in 4..16) for (dy in -r..r) for (dx in -r..r) if (deret.isEmpty()) {
             val x = p.candi.x + dx
             val y = p.candi.y + dy
-            val letak = listOf(x to y, x to y + 1, x + 2 to y, x + 2 to y + 1)
+            val letak = listOf(x to y, x to y + 2, x + 3 to y, x + 3 to y + 2)
             if (letak.all { p.bisaBangun(rumah, it.first, it.second) })
                 deret = letak.mapNotNull { p.bangun(rumah, it.first, it.second) }
         }

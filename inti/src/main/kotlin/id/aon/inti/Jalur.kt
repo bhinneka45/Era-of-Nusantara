@@ -129,7 +129,7 @@ class Jalur(private val peta: Peta) {
      * Daftar petak dari [awal] (tidak termasuk) sampai [tujuan]; kosong bila tidak ada jalan.
      * [tanpaSungai] = tidak boleh masuk sungai, dan tidak memutar lebih jauh dari [batas].
      */
-    fun cari(awal: Int, tujuan: Int, tanpaSungai: Boolean = false, batas: Float = Float.MAX_VALUE): List<Int> {
+    fun cari(awal: Int, tujuan: Int, tanpaSungai: Boolean = false, batas: Float = Float.MAX_VALUE, luar: Float = 1f): List<Int> {
         if (awal == tujuan || nomorDaratan(awal) < 0 || nomorDaratan(awal) != daratan[tujuan]) return emptyList()
         pencarian++
         isi = 0
@@ -144,7 +144,7 @@ class Jalur(private val peta: Peta) {
                 val sungai = peta.medan(t % peta.lebar, t / peta.lebar) == Medan.SUNGAI
                 // Lewat jalan lebih murah, sebanding dengan lebih cepatnya berjalan di sana.
                 // Berenang dihitung jauh lebih mahal: jalan dan jembatan lebih dipilih.
-                val baru = biaya[p] + if (peta.jalanTanah[t]) jarak / LAJU_JALAN else if (sungai) jarak * BIAYA_RENANG else jarak
+                val baru = biaya[p] + if (peta.jalanTanah[t]) jarak / LAJU_JALAN else if (sungai) jarak * maxOf(BIAYA_RENANG, luar) else jarak * luar
                 // Tanpa berenang, langkah serong juga tidak boleh memotong sudut petak sungai.
                 fun basah(q: Int) = !peta.jalanTanah[q] && peta.medan(q % peta.lebar, q / peta.lebar) == Medan.SUNGAI
                 val dilarang = tanpaSungai && (sungai && !peta.jalanTanah[t] ||
@@ -168,6 +168,8 @@ class Jalur(private val peta: Peta) {
     companion object {
         /** Berjalan di jalan tanah sekian kali lebih cepat daripada di tanah biasa. */
         const val LAJU_JALAN = 1.5f
+        /** Warga (bukan prajurit) enggan meninggalkan jalan: tanah biasa terasa sekian kali lebih jauh. */
+        const val ENGGAN_LUAR_JALAN = 2.5f
         /** Seberapa enggan orang berenang: memutar lewat jembatan sejauh sekian kali masih dipilih. */
         const val BIAYA_RENANG = 4f
         private val ARAH = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)

@@ -62,14 +62,15 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 
 Berkas rilis per saluran: `AgeOfNusantara.apk`, `versi.txt` (nomor build), dan `catatan.txt`. Saat menerbitkan `stabil`, sertakan ketiganya dari build yang dipilih. Kode saluran ada di `Saluran` (`Pembaruan.kt`), `Pengaturan.kt`, dan `situs/`.
 
-## Aturan jarak bangunan (final, 2026-12-27)
-Sudah berubah beberapa kali dan sudah disetujui pemilik lewat uji HP. Jangan diubah tanpa permintaan baru. Kodenya: `muat` di `Permainan.kt`.
-- Rumah dan lumbung milik pemain boleh berdempetan rapat: hanya bentrok bila |dx| < 2 pada baris yang sama.
-- Bangunan lain dijaga jaraknya; komputer selalu menata longgar (`bisaBangunLonggar`).
+## Aturan jarak bangunan (diganti pemilik 2026-12-28, contoh tangkapan layar rumah berderet)
+Jangan diubah tanpa permintaan baru. Kodenya: `muat` di `Letak.kt`.
+- Milik pemain, semua jenis: ujung penanda searah x boleh bersentuhan; antarderet (searah y) sela 1 petak. Rumah: |dx| >= 3 atau |dy| >= 2.
+- Komputer selalu menata longgar (`bisaBangunLonggar`).
 - Pintu bangunan baru dan pintu tetangga tidak boleh tertutup.
 - Jarak dari gunung `JARAK_GUNUNG` = 1 petak dari penanda. Penanda rumah 1x3, lainnya minimal 3x3.
 - Petak hutan tanpa pohon (semak rendah) boleh dibangun.
 - Yang tidak boleh menindih tetangga adalah gambar tahap pembangunan, bukan jarak antar bangunan.
+- Jalan tukang searah petak dan minim belokan (`dijkstra` di `Kota.kt`); warga selain prajurit enggan keluar jalan (`ENGGAN_LUAR_JALAN`).
 
 ## Gaya kode
 - Nama kelas, fungsi, dan variabel berbahasa Indonesia, mengikuti kode yang ada.

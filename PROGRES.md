@@ -5,10 +5,11 @@ Terakhir diperbarui: 2026-12-28
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
 ## Berjalan: jarak bangunan dan jalan lurus (sesi 01LW, cabang `main`, 2026-12-28)
-- [ ] Jarak semua bangunan: ujung penanda (arah x) boleh bersentuhan, antarderet (arah y) sela 1 petak
-- [ ] Jalan tukang lurus, tidak melengkung
-- [ ] Warga lewat jalan yang sudah dibuat
-- Sesudahnya: bawa perubahan yang sama ke `uji-pr48`
+- [x] Jarak semua bangunan: ujung penanda (arah x) boleh bersentuhan, antarderet (arah y) sela 1 petak
+- [x] Jalan tukang lurus, tidak melengkung
+- [x] Warga lewat jalan yang sudah dibuat
+- 180+ uji lokal lulus; belum dicoba di HP.
+- Sesudahnya: bawa perubahan yang sama ke `uji-pr48` (belum)
 
 ## Selesai, menunggu dicoba: tiga jalur unduhan, Stabil, Beta, Alpha (pemilik 2026-12-28 10:41)
 Tahap 2 dan 3 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx` (token sesi 01Hj habis). Stabil = rilis `stabil`; Beta = build `main` (rilis `uji`); Alpha = jalankan manual di cabang selain `main` (rilis `alpha`, khusus penguji).

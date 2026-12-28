@@ -14,14 +14,14 @@ class PindahTest {
         for (r in 4..16) for (dy in -r..r) for (dx in -r..r) if (b == null) {
             val x = p.candi.x + dx
             val y = p.candi.y + dy
-            if (p.bisaBangun(JenisBangunan.RUMAH, x, y) && p.bisaBangun(JenisBangunan.RUMAH, x + 2, y) &&
+            if (p.bisaBangun(JenisBangunan.RUMAH, x, y) && p.bisaBangun(JenisBangunan.RUMAH, x + 3, y) &&
                 p.bisaBangun(JenisBangunan.RUMAH, x, y + 2)) {
                 a = p.bangun(JenisBangunan.RUMAH, x, y)
-                b = p.bangun(JenisBangunan.RUMAH, x + 2, y)
+                b = p.bangun(JenisBangunan.RUMAH, x + 3, y)
             }
         }
         val rumah = b!!
-        assertEquals(2, rumah.x - a!!.x)
+        assertEquals(3, rumah.x - a!!.x)
         rumah.kemajuan = rumah.jenis.lamaBangun
         val x = a!!.x
         val y = a!!.y + 2
@@ -29,9 +29,9 @@ class PindahTest {
         assertTrue(p.pindahkan(rumah, x, y))
         assertEquals(x to y, rumah.x to rumah.y)
         assertTrue(!rumah.selesai, "dibangun ulang di tempat baru")
-        assertEquals(listOf((a!!.x + 2) to a!!.y), p.puingPindah())
+        assertEquals(listOf((a!!.x + 3) to a!!.y), p.puingPindah())
         assertTrue(!p.peta.bisaDilalui(x, y))
-        assertTrue(p.peta.bisaDilalui(x + 2, y - 2), "petak lama bebas lagi")
+        assertTrue(p.peta.bisaDilalui(x + 3, y - 2), "petak lama bebas lagi")
     }
 
     @Test fun rumahDanLumbungBisaBerderetRapat() {
@@ -42,12 +42,13 @@ class PindahTest {
         for (r in 4..16) for (dy in -r..r) for (dx in -r..r) if (!rapat) {
             val x = p.candi.x + dx
             val y = p.candi.y + dy
-            if ((0..1).all { p.bisaBangun(JenisBangunan.RUMAH, x, y + it) && p.bisaBangun(JenisBangunan.RUMAH, x + 2, y + it) }) {
+            if (listOf(0, 2).all { p.bisaBangun(JenisBangunan.RUMAH, x, y + it) && p.bisaBangun(JenisBangunan.RUMAH, x + 3, y + it) }) {
                 p.bangun(JenisBangunan.RUMAH, x, y)!!
-                assertTrue(p.bisaBangun(JenisBangunan.RUMAH, x, y + 1), "berdampingan tanpa jarak")
-                assertTrue(p.bisaBangun(JenisBangunan.LUMBUNG, x, y + 1))
-                assertTrue(!p.bisaBangun(JenisBangunan.RUMAH, x + 1, y), "atapnya akan saling menimpa")
-                assertTrue(!p.bisaBangun(JenisBangunan.BARAK, x, y + 1), "barak lebih besar")
+                assertTrue(p.bisaBangun(JenisBangunan.RUMAH, x + 3, y), "ujung ke ujung boleh bersentuhan")
+                assertTrue(p.bisaBangun(JenisBangunan.RUMAH, x, y + 2), "antarderet sela satu petak")
+                assertTrue(!p.bisaBangun(JenisBangunan.RUMAH, x, y + 1), "tanpa gang")
+                assertTrue(!p.bisaBangun(JenisBangunan.RUMAH, x + 2, y), "atapnya akan saling menimpa")
+                assertTrue(!p.bisaBangun(JenisBangunan.BARAK, x, y + 2), "penanda barak lebih lebar")
                 rapat = true
             }
         }

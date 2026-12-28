@@ -1,6 +1,9 @@
 YANG BARU
 
 28 Desember 2026
+- Jarak bangunanmu kini seragam: ujung ke ujung boleh bersentuhan, dan antarderet disisakan 1 petak sebagai gang.
+- Jalan buatan tukang kini lurus dengan belokan siku, tidak lagi melengkung.
+- Warga lebih memilih lewat jalan daripada memotong lewat rumput.
 - Pengaturan kini punya tiga saluran pembaruan: Stabil, Beta, dan Alpha (khusus penguji).
 - Sungai yang sering direnangi warga kini diberi jembatan, dan jalannya disambungkan.
 - Jalan di jalur yang sudah lama tidak dilewati dibongkar lagi oleh tukang.

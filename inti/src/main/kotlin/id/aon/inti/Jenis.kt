@@ -26,7 +26,6 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     val setengah get() = if (this == RUMAH || this == LUMBUNG || this == BARAK) 0 else 1
     /** Setengah lebar penanda searah y. Rumah memanjang searah x, penandanya 1 x 3 petak. */
     val penandaY get() = if (this == RUMAH) 0 else 1
-    internal val bisaRapat get() = this == RUMAH || this == LUMBUNG
     /** Hewan yang dipelihara di sini; null = bukan kandang. */
     val ternak get() = when (this) {
         PETERNAKAN -> Ternak.KERBAU

@@ -37,12 +37,15 @@ internal fun Permainan.muat(
         if (!kosong || !peta.bisaDilalui(tx, ty) && !bekas(tx, ty)) return false
     }
     if (dekatGunung(jenis, x, y, sx, sy)) return false
-    // Rumah dan lumbung boleh berderet rapat; bangunan lain dijaga jaraknya supaya gambarnya
-    // tidak saling menimpa, dan pintu pagar tetangga tidak tertutup.
+    // Jarak milik pemain sama untuk semua jenis: ujung penanda searah x boleh bersentuhan, dan
+    // antarderet (searah y) disisakan 1 petak sebagai gang.
+    val hx = maxOf(sx, 1)
+    val hy = maxOf(sy, jenis.penandaY)
     for (p in pihak) for (g in p.gedung) {
         if (g.runtuh || g === diabaikan) continue
-        // Hanya pemain yang boleh merapatkan; komputer menata kotanya longgar.
-        val dekat = if (rapat && r == 0 && jenis.bisaRapat && g.jenis.bisaRapat) abs(g.x - x) < 2 && abs(g.y - y) < 1
+        // Komputer menata kotanya lebih longgar.
+        val dekat = if (rapat) abs(g.x - x) < hx + maxOf(g.setengahX, 1) + 1 &&
+            abs(g.y - y) < hy + maxOf(g.setengahY, g.jenis.penandaY) + 2
         else maxOf(abs(g.x - x), abs(g.y - y)) < if (r == 0 && g.setengahX == 0) 2 else 3
         if (dekat) return false
         // Pintu tetangga, dan pintu bangunan yang baru, tidak boleh tertutup.

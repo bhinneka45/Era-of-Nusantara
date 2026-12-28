@@ -468,7 +468,11 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     private fun pergi(i: Insan, t: Int, tanpaSungai: Boolean = false): Boolean {
         val awal = floor(i.y).toInt() * peta.lebar + floor(i.x).toInt()
         if (pencari.nomorDaratan(awal) != pencari.nomorDaratan(t)) return false
-        val jalur = pencari.cari(awal, t, tanpaSungai, if (tanpaSungai) BATAS_AMBIL_AIR else Float.MAX_VALUE)
+        val jalur = pencari.cari(
+            awal, t, tanpaSungai, if (tanpaSungai) BATAS_AMBIL_AIR else Float.MAX_VALUE,
+            // Batas jarak ambil air dihitung dengan jarak biasa.
+            if (tanpaSungai) 1f else Jalur.ENGGAN_LUAR_JALAN,
+        )
         if (jalur.isEmpty()) return false
         for (p in jalur) i.jalur.add(p % peta.lebar + 0.5f to p / peta.lebar + 0.5f)
         i.kegiatan = Kegiatan.DIAM
@@ -551,7 +555,13 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         val awal = if (depan != null) listOf(depan) else
             listOf(0 to b.setengahY + 1, -b.setengahX - 1 to 0, 0 to -b.setengahY - 1)
                 .filter { (dx, dy) -> bisaJalan(b.x + dx, b.y + dy) }.map { (dx, dy) -> (b.y + dy) * w + b.x + dx }
-        return dijkstra(awal, { it == asal }, ::bisaJalan) { x, y -> harga(x, y, jaringan) }
+        // Menyusuri jalan yang sudah ada tepat di sebelahnya membuat jalan dobel.
+        fun sejajar(p: Int, t: Int): Float {
+            if (p in jaringan && t in jaringan) return 0f
+            val sisi = if (abs(t - p) == 1) w else 1
+            return if (listOf(sisi, -sisi).any { p + it in jaringan && t + it in jaringan }) 6f else 0f
+        }
+        return dijkstra(awal, { it == asal }, ::bisaJalan, { x, y -> harga(x, y, jaringan) }, ::sejajar)
     }
 
     private fun harga(x: Int, y: Int, jaringan: Set<Int>): Float {
@@ -572,35 +582,42 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
         return h
     }
 
-    /** Rute termurah dari [awal] sampai petak pertama yang memenuhi [tiba]; hasilnya dari tujuan ke asal. */
+    /**
+     * Rute termurah dari [awal] sampai petak pertama yang memenuhi [tiba]; hasilnya dari tujuan ke asal.
+     * Hanya melangkah searah petak dan setiap belokan dikenai biaya, supaya jalannya lurus.
+     */
     private fun dijkstra(
         awal: List<Int>, tiba: (Int) -> Boolean, boleh: (Int, Int) -> Boolean, harga: (Int, Int) -> Float,
+        tambahan: (Int, Int) -> Float = { _, _ -> 0f },
     ): List<Int>? {
         val w = peta.lebar
+        // Keadaan = petak * 5 + arah datang (4 = titik awal).
         val biaya = HashMap<Int, Float>()
         val dari = HashMap<Int, Int>()
         val antre = PriorityQueue<Pair<Float, Int>>(compareBy<Pair<Float, Int>> { it.first }.thenBy { it.second })
         for (p in awal) {
-            biaya[p] = harga(p % w, p / w)
-            antre.add(biaya.getValue(p) to p)
+            val k = p * 5 + 4
+            biaya[k] = harga(p % w, p / w)
+            antre.add(biaya.getValue(k) to k)
         }
         while (antre.isNotEmpty()) {
-            val (k, p) = antre.poll()
-            if (k > biaya.getValue(p)) continue
-            if (tiba(p)) return generateSequence(p) { dari[it] }.toList()
-            if (k > BATAS_RUTE) break
+            val (nilai, k) = antre.poll()
+            if (nilai > biaya.getValue(k)) continue
+            val p = k / 5
+            val datang = k % 5
+            if (tiba(p)) return generateSequence(k) { dari[it] }.map { it / 5 }.toList()
+            if (nilai > BATAS_RUTE) break
             val x = p % w
             val y = p / w
-            for (dy in -1..1) for (dx in -1..1) {
-                if (dx == 0 && dy == 0 || !boleh(x + dx, y + dy)) continue
-                val serong = dx != 0 && dy != 0
-                // Serong tidak memotong sudut.
-                if (serong && (!peta.bisaDilalui(x + dx, y) || !peta.bisaDilalui(x, y + dy))) continue
-                val t = (y + dy) * w + x + dx
-                val baru = k + harga(x + dx, y + dy) * if (serong) 1.414f else 1f
+            for ((arah, d) in LURUS.withIndex()) {
+                val (dx, dy) = d
+                if (!boleh(x + dx, y + dy)) continue
+                val t = ((y + dy) * w + x + dx) * 5 + arah
+                val baru = nilai + harga(x + dx, y + dy) + (if (datang == 4 || datang == arah) 0f else HARGA_BELOK) +
+                    tambahan(p, t / 5)
                 if (baru < (biaya[t] ?: Float.MAX_VALUE)) {
                     biaya[t] = baru
-                    dari[t] = p
+                    dari[t] = k
                     antre.add(baru to t)
                 }
             }
@@ -855,7 +872,9 @@ internal class Kota(private val peta: Peta, private val pencari: Jalur) {
     companion object {
         /** Harga menembus petak berpohon, dibanding 1 untuk tanah biasa. */
         const val HARGA_POHON = 2.5f
-        private const val BATAS_RUTE = 150f
+        private const val BATAS_RUTE = 250f
+        private const val HARGA_BELOK = 1.5f
+        private val LURUS = listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)
         /** Dilewati sebanyak ini baru dianggap layak dijadikan jalan. */
         const val AMBANG_JEJAK = 5f
         /** Lama tidak dilewati sampai jalur ramai mulai dipangkas. */
