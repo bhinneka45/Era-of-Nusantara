@@ -1,5 +1,9 @@
 package id.aon.inti.jaringan
 
+import id.aon.inti.alasanTidakBisaGerbang
+import id.aon.inti.bisaDiserbu
+import id.aon.inti.bisaMelawan
+import id.aon.inti.panen
 import id.aon.inti.Bangunan
 import id.aon.inti.Ilmu
 import id.aon.inti.JenisBangunan

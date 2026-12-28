@@ -4,6 +4,13 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: gabungkan PR #48 ke `main` (sesi 01LW, pemilik 2026-12-29: kerjakan sampai selesai tanpa konfirmasi; cabang `gabung-pr48`)
+- [x] 1. `Permainan.kt` dipecah (3.726 -> 1.106 baris), 376 uji lulus
+- [ ] 2. Pecah `TampilanWilayah.kt`
+- [ ] 3. Gabungkan `main` (situs dan README dari `main`)
+- [ ] 4. Uji, build Alpha
+- [ ] 5. Gabung ke `main`
+
 ## Pengujian ulang `uji-pr48` (sesi 01Hj, pemilik 2026-12-28 18:50)
 - [x] 375 uji lokal lulus pada `005ec37e`; perubahan `app/` sejak kompilasi terakhir yang berhasil dibaca, tidak ditemukan kesalahan (belum dikompilasi)
 - [x] Uji baru `KeadaanJalanTest`: 4 kerajaan komputer di peta Nusantara, ratusan petak jalan; permainan yang dipulihkan di tengah tetap sama persis

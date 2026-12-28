@@ -1,4 +1,5 @@
 package id.aon.inti.jaringan
+import id.aon.inti.maju
 
 /** Permainan yang dijalankan bersama: keadaannya hanya berubah lewat fungsi-fungsi ini. */
 interface Dunia {

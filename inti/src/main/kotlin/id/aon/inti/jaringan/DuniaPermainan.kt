@@ -1,5 +1,18 @@
 package id.aon.inti.jaringan
 
+import id.aon.inti.berangkatkan
+import id.aon.inti.kentongan
+import id.aon.inti.suruhBangun
+import id.aon.inti.suruhBersihkan
+import id.aon.inti.suruhBongkar
+import id.aon.inti.suruhGarap
+import id.aon.inti.suruhGerbang
+import id.aon.inti.suruhIsi
+import id.aon.inti.suruhKumpul
+import id.aon.inti.suruhLanjutkan
+import id.aon.inti.suruhPagar
+import id.aon.inti.suruhSerang
+import id.aon.inti.suruhTurun
 import id.aon.inti.JenisBangunan
 import id.aon.inti.Ilmu
 import id.aon.inti.Kendali
