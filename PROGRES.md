@@ -4,6 +4,9 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Laporan uji HP (pemilik 2026-12-28 23:16)
+- Alpha build 199: masalah rumah dan bangunan sudah aman. Butir lain di `UJI_HP.md` belum dilaporkan.
+
 ## Diambil: pengujian dan lanjutan `uji-pr48` (pemilik 2026-12-28 18:50)
 `session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan `uji-pr48`. Build ditunda atas permintaan pemilik; `main` tidak digabung.
 - [x] Uji ulang logika (376 lulus), periksa `app/` (dibaca, belum dikompilasi), uji kecocokan sesudah dimuat di tengah
