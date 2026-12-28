@@ -8,8 +8,10 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 - [x] 1. `Permainan.kt` dipecah (3.726 -> 1.106 baris), 376 uji lulus
 - [x] 2. Pecah `TampilanWilayah.kt`
 - [x] 3. Gabungkan `main` (situs dan README dari `main`)
-- [ ] 4. Uji (385 lulus), build Alpha
-- [ ] 5. Gabung ke `main`
+- [x] 4. Uji (385 lulus), Alpha build 201 terbit
+- [x] 5. Gabung ke `main` dengan merge commit (PR #48 ikut tertutup)
+- [ ] 6. Sesuaikan isi website dan README
+- Nanti: alamat server main bersama (`jaringan/SoketWeb.kt`, masih server `tryaltare` milik teman)
 
 ## Pengujian ulang `uji-pr48` (sesi 01Hj, pemilik 2026-12-28 18:50)
 - [x] 375 uji lokal lulus pada `005ec37e`; perubahan `app/` sejak kompilasi terakhir yang berhasil dibaca, tidak ditemukan kesalahan (belum dikompilasi)
