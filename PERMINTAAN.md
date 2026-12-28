@@ -16,6 +16,7 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-28 | Uji PR #48: bangunan tidak bisa dempet dan petak penanda tidak terlihat. Pulihkan aturan jarak dan penanda `main` (mengganti keputusan sebelumnya "jarak seperti di PR"). PR #48 tidak boleh menimpa kemajuan `main` | Jarak dan penanda dipulihkan di `uji-pr48`, menunggu build dan uji HP |
 | 2026-12-28 | Komputer punya opsi menata bangunan lebih rapat | Dicatat, menunggu keputusan pemilik |
 | 2026-12-28 | Periksa fitur `main` yang tertimpa atau hilang di port PR #48 dan cara mengintegrasikannya | Kode sudah diperiksa, perilaku belum diuji; menunggu keputusan pemilik |
+| 2026-12-28 | Sketsa rancangan bangunan dempet: seberapa rapat tanpa mengurangi estetika, beserta saran. Penanda petak dan jarak gunung tetap dipulihkan | Sketsa sudah dikirim, menunggu pilihan pemilik |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).
