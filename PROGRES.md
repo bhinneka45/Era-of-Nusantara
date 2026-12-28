@@ -10,6 +10,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 - [x] Daftar centang uji HP: `UJI_HP.md` di cabang `uji-pr48`
 
 ## SERAH TERIMA: build `uji-pr48` diambil sesi AI lain (pemilik, 2026-12-28 18:45)
+Sudah dikerjakan sesi 01Hj: Alpha build 199 terbit (2026-12-28). Langkah build di bawah tidak perlu diulang.
 - Sudah di-push ke `uji-pr48`: jarak seragam, jalan lurus, warga lewat jalan, uji `AsalMain*` (375 uji lokal lulus). `app/` belum pernah dikompilasi.
 - Langkah: jalankan workflow "APK" (`workflow_dispatch`) pada `uji-pr48` (mengganti rilis `alpha`), perbaiki bila gagal kompilasi, lalu minta pemilik menguji di HP. Jangan gabungkan ke `main` sebelum pemilik setuju.
 - `main`: Beta build 198 sudah berisi perubahan yang sama.
