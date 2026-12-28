@@ -4,6 +4,11 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Gabungan fitur main ke uji-pr48 (sesi 01LW, 2026-12-28)
+- [x] Jarak seragam (pemain dan komputer), jalan lurus, warga lewat jalan
+- [x] Uji main disesuaikan ke API cabang ini (berkas `AsalMain*Test.kt`); tidak ada fitur yang ketahuan hilang
+- Belum: build app (Alpha) dan uji HP
+
 ## Berjalan: uji PR #48 di cabang `uji-pr48` (pemilik 2026-12-28 09:56)
 `session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan ini. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
 Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (boleh berbeda dari `AGENTS.md`); ketuk dua kali untuk pilih sejenis tidak masalah; kunci rilis dipakai; tombol pembaruan tetap.
