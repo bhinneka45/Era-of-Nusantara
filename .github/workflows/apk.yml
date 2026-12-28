@@ -16,7 +16,39 @@ permissions:
   contents: write
 
 jobs:
+  # Uji dijalankan di job sendiri, tanpa rahasia: kode uji tidak pernah melihat kunci tanda tangan.
+  uji:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # Repositori ini memakai SHA-256, yang belum didukung actions/checkout@v4.
+      - name: Ambil kode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git fetch -q --depth 1 \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Uji server multiplayer
+        working-directory: server
+        run: node --test
+      - name: Uji logika game
+        run: gradle :inti:test --no-daemon
+
   apk:
+    needs: uji
     runs-on: ubuntu-latest
     steps:
       # Repositori ini memakai SHA-256, yang belum didukung actions/checkout@v4.
@@ -35,6 +67,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+          # Tidak memakai cache dari job atau build lain di job yang memegang kunci.
+          cache-disabled: true
       # Semua build (main, PR, manual) memakai kunci rilis supaya bisa saling menimpa di HP.
       # PR dari fork tidak menerima rahasia, jadi memakai kunci uji.
       - name: Siapkan kunci rilis
@@ -45,16 +79,10 @@ jobs:
           if [ -z "$KUNCI_RILIS" ]; then echo "::warning::KUNCI_RILIS kosong, memakai kunci uji"; exit 0; fi
           echo "$KUNCI_RILIS" | base64 -d > "$RUNNER_TEMP/rilis.jks"
           echo "BERKAS_KUNCI=$RUNNER_TEMP/rilis.jks" >> "$GITHUB_ENV"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Uji server multiplayer
-        working-directory: server
-        run: node --test
-      - name: Uji dan rakit
+      - name: Rakit
         env:
           SANDI_KUNCI: ${{ secrets.SANDI_KUNCI }}
-        run: gradle :inti:test :app:assembleRelease --no-daemon
+        run: gradle :app:assembleRelease --no-daemon
       - name: Siapkan APK
         run: |
           cp app/build/outputs/apk/release/app-release.apk AgeOfNusantara.apk
