@@ -4,6 +4,12 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Pengujian ulang `uji-pr48` (sesi 01Hj, pemilik 2026-12-28 18:50)
+- [x] 375 uji lokal lulus pada `005ec37e`; perubahan `app/` sejak kompilasi terakhir yang berhasil dibaca, tidak ditemukan kesalahan (belum dikompilasi)
+- [x] Uji baru `KeadaanJalanTest`: 4 kerajaan komputer di peta Nusantara, ratusan petak jalan; permainan yang dipulihkan di tengah tetap sama persis
+- [x] Daftar centang uji HP: `UJI_HP.md`
+- Belum: build Alpha (ditunda pemilik), uji HP, tahap 4 (alamat server Altare)
+
 ## Gabungan fitur main ke uji-pr48 (sesi 01LW, 2026-12-28)
 - [x] Jarak seragam (pemain dan komputer), jalan lurus, warga lewat jalan
 - [x] Uji main disesuaikan ke API cabang ini (berkas `AsalMain*Test.kt`); tidak ada fitur yang ketahuan hilang
@@ -16,7 +22,7 @@ Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (b
 - [x] 2. Cek fitur kita (alun-alun, pasar, pindah/bongkar, puing, jalan, jembatan): logikanya ada di PR, 351 uji lulus; yang hilang hanya tombol "Semua" dan sudah dipulihkan (belum dikompilasi, dicek di tahap 3). Hanya bisa dicek di HP: penanda, obor, sapu dan animasi, tombol bawah di portrait
 - [x] 3. Uji dipisah dari job berkunci rilis (`apk.yml`); APK uji build 194 dirakit dari `b2f314f` dengan kunci rilis, tidak diterbitkan (run 52214438532, artefak `AgeOfNusantara`)
 - [ ] 4. Panduan server di akun Altare pemilik (console.altare.gg), ganti alamat di `SoketWeb.kt`. Panduan dan `server-nusantara.zip` (templat Node.js, berkas utama `server.js`, lolos `/health` di sandbox) sudah diberikan; menunggu alamat `tuan:port` dari pemilik, lalu ganti `AlamatServer.RESMI` dan rakit ulang APK
-- [ ] 5. Daftar centang uji HP: peta Nusantara, kapal, satuan khas, kelancaran, main bersama
+- [x] 5. Daftar centang uji HP ditulis di `UJI_HP.md`; menunggu build Alpha dan hasil uji pemilik
 - Catatan analisis PR: check hijau; 57 berkas `main` terhapus (13 uji, pecahan `Permainan.kt`, gambar); server bawaan milik fork (`ws://`); APK sekitar 63-66 MB.
 
 ## Selesai: perbarui README dan website (pemilik 2026-12-28 02:48)
