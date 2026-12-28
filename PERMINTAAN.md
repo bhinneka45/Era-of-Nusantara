@@ -65,3 +65,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-28 18:28 | Aturan penataan komputer disamakan dengan pemain; fitur `main` digabungkan ke cabang `uji-pr48` | Selesai; `uji-pr48` belum di-build dan belum diuji di HP |
 | 2026-12-28 18:50 | Uji dan lanjutkan `uji-pr48` sesuai catatan, lalu laporkan; build nanti saja | Selesai diuji; Alpha build 199 terbit; uji HP menunggu pemilik |
 | 2026-12-28 23:12 | Analisa: bisakah `uji-pr48` digabung ke `main` dan PR #48 ditutup, apa kendalanya | Dianalisa sesi 01LW, belum ada yang digabung; menunggu keputusan pemilik |
+| 2026-12-28 23:17 | Rencana gabung: kode terpecah seperti `main`, fitur keduanya tetap jalan, website dan README versi `main` | Rencana ditulis di `PROGRES.md`, menunggu persetujuan |

@@ -4,6 +4,16 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## RENCANA (belum dikerjakan, menunggu persetujuan): gabungkan PR #48 ke `main` (pemilik 2026-12-28 23:17)
+Keputusan pemilik: susunan berkas terpecah seperti `main`; fitur `main` dan PR #48 tetap jalan; `situs/` dan `README.md` pakai versi `main` (isinya disesuaikan kemudian); server `tryaltare` (milik teman) dibiarkan dulu.
+Dikerjakan di cabang baru `gabung-pr48` dari `uji-pr48`, satu sesi saja.
+- [ ] 1. Pecah `inti/.../Permainan.kt` (3.726 baris) mengikuti nama berkas `main`; hanya memindahkan, uji harus tetap lulus
+- [ ] 2. Pecah `app/.../TampilanWilayah.kt` (2.638 baris) menjadi `GambarDunia`, `AksiTombol`, dan seterusnya; kompilasi lewat build Alpha
+- [ ] 3. Gabungkan `main` ke cabang: 11 konflik; `situs/` dan `README.md` diambil EKSPLISIT dari `main` (gabung otomatis menimpanya); rapikan `AGENTS.md` (struktur, aturan offline) dan `PROGRES.md`
+- [ ] 4. Uji lokal, periksa dua uji Sumatera yang gagal (rumah awal dekat gunung, pindah rumah), build Alpha, uji HP (`UJI_HP.md`)
+- [ ] 5. Atas izin pemilik: gabung ke `main` dengan merge commit (bukan squash), PR #48 otomatis "Merged"
+- [ ] 6. Sesuaikan isi website dan README
+
 ## Laporan uji HP (pemilik 2026-12-28 23:16)
 - Alpha build 199: masalah rumah dan bangunan sudah aman. Butir lain di `UJI_HP.md` belum dilaporkan.
 
