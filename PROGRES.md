@@ -6,8 +6,8 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 
 ## Diambil: pengujian dan lanjutan `uji-pr48` (pemilik 2026-12-28 18:50)
 `session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan `uji-pr48`. Build ditunda atas permintaan pemilik; `main` tidak digabung.
-- [ ] Uji ulang logika, periksa perubahan `app/` yang belum pernah dikompilasi, uji kecocokan lockstep
-- [ ] Daftar centang uji HP (tahap 5)
+- [x] Uji ulang logika (376 lulus), periksa `app/` (dibaca, belum dikompilasi), uji kecocokan sesudah dimuat di tengah
+- [x] Daftar centang uji HP: `UJI_HP.md` di cabang `uji-pr48`
 
 ## SERAH TERIMA: build `uji-pr48` diambil sesi AI lain (pemilik, 2026-12-28 18:45)
 - Sudah di-push ke `uji-pr48`: jarak seragam, jalan lurus, warga lewat jalan, uji `AsalMain*` (375 uji lokal lulus). `app/` belum pernah dikompilasi.
