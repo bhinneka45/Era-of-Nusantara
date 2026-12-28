@@ -18,8 +18,9 @@ class TapakKecilTest {
         p.pilihSemua()
         val c = p.candi
         val (x, y) = (-12..12).flatMap { dy -> (-12..12).map { dx -> c.x + dx to c.y + dy } }
-            .first { (x, y) -> (0..1).all { p.bisaBangun(JenisBangunan.RUMAH, x + it * 2, y) } }
+            .first { (x, y) -> (0..1).all { p.bisaBangun(JenisBangunan.RUMAH, x + it * 3, y) } }
         p.bangun(JenisBangunan.RUMAH, x, y)!!
-        assertEquals(true, p.bisaBangun(JenisBangunan.RUMAH, x + 2, y))
+        assertEquals(true, p.bisaBangun(JenisBangunan.RUMAH, x + 3, y))
+        assertEquals(false, p.bisaBangun(JenisBangunan.RUMAH, x, y + 1))
     }
 }

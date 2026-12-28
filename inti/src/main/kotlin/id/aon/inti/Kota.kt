@@ -491,7 +491,11 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         val awal = floor(i.y).toInt() * peta.lebar + floor(i.x).toInt()
         val pencari = pencari[i.pihak]
         if (pencari.nomorDaratan(awal) != pencari.nomorDaratan(t)) return false
-        val jalur = pencari.cari(awal, t, tanpaSungai, if (tanpaSungai) BATAS_AMBIL_AIR else Float.MAX_VALUE)
+        val jalur = pencari.cari(
+            awal, t, tanpaSungai, if (tanpaSungai) BATAS_AMBIL_AIR else Float.MAX_VALUE,
+            // Batas jarak ambil air dihitung dengan jarak biasa.
+            if (tanpaSungai) 1f else Jalur.ENGGAN_LUAR_JALAN,
+        )
         if (jalur.isEmpty()) return false
         for (p in jalur) i.jalur.add(p % peta.lebar + 0.5f to p / peta.lebar + 0.5f)
         i.kegiatan = Kegiatan.DIAM
@@ -612,9 +616,9 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         (peta.bisaDilalui(x, y) || pohon(x, y))
 
     // Ruang kerja [cariRute], dipakai ulang supaya tidak tersendat saat jaringan disusun.
-    private val biaya = FloatArray(peta.lebar * peta.tinggi)
-    private val dari = IntArray(peta.lebar * peta.tinggi)
-    private val cap = IntArray(peta.lebar * peta.tinggi)
+    private val biaya = FloatArray(peta.lebar * peta.tinggi * 5)
+    private val dari = IntArray(peta.lebar * peta.tinggi * 5)
+    private val cap = IntArray(peta.lebar * peta.tinggi * 5)
     private var pencarian = 0
 
     /**
@@ -651,21 +655,28 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             dari[p] = asal
             antre.add(nilai to p)
         }
-        for (p in awal) catat(p, harga(p % w, p / w), -1)
+        // Keadaan = petak * 5 + arah datang (4 = titik awal). Hanya melangkah searah petak dan tiap
+        // belokan dikenai biaya, supaya jalannya lurus.
+        for (p in awal) catat(p * 5 + 4, harga(p % w, p / w), -1)
         while (antre.isNotEmpty()) {
-            val (k, p) = antre.poll()
-            if (k > biaya[p]) continue
-            if (p in jaringan) return generateSequence(p) { q -> dari[q].takeIf { it >= 0 } }.toList()
+            val (k, keadaan) = antre.poll()
+            if (k > biaya[keadaan]) continue
+            val p = keadaan / 5
+            val datang = keadaan % 5
+            if (p in jaringan) return generateSequence(keadaan) { q -> dari[q].takeIf { it >= 0 } }.map { it / 5 }.toList()
             if (k > BATAS_RUTE) break
             val x = p % w
             val y = p / w
-            for (dy in -1..1) for (dx in -1..1) {
-                if (dx == 0 && dy == 0 || !bisaJalan(x + dx, y + dy) || jejak != null && pohon(x + dx, y + dy)) continue
+            for ((arah, d) in LURUS.withIndex()) {
+                val (dx, dy) = d
+                if (!bisaJalan(x + dx, y + dy) || jejak != null && pohon(x + dx, y + dy)) continue
                 if (!lewatSungai && peta.medan(x + dx, y + dy) == Medan.SUNGAI) continue
-                val serong = dx != 0 && dy != 0
-                // Serong tidak memotong sudut.
-                if (serong && (!peta.bisaDilalui(x + dx, y) || !peta.bisaDilalui(x, y + dy))) continue
-                catat((y + dy) * w + x + dx, k + harga(x + dx, y + dy) * if (serong) 1.414f else 1f, p)
+                val t = (y + dy) * w + x + dx
+                // Menyusuri jalan yang sudah ada tepat di sebelahnya membuat jalan dobel.
+                val sisi = if (dx != 0) w else 1
+                val sejajar = !(p in jaringan && t in jaringan) && (ada(p + sisi) && ada(t + sisi) || ada(p - sisi) && ada(t - sisi))
+                val belok = if (datang == 4 || datang == arah) 0f else HARGA_BELOK
+                catat(t * 5 + arah, k + harga(x + dx, y + dy) + belok + if (sejajar) 6f else 0f, keadaan)
             }
         }
         return null
@@ -972,7 +983,9 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         private const val HEMAT_JALAN_LAMA = 0.8f
         /** Potongan harga petak yang sering diinjak, saat mencari jalan ramai. */
         private const val HEMAT_JEJAK = 0.6f
-        private const val BATAS_RUTE = 90f
+        private const val BATAS_RUTE = 150f
+        private const val HARGA_BELOK = 1.5f
+        private val LURUS = listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)
         /** Diinjak sebanyak ini baru dianggap layak dijadikan jalan; jejaknya luntur separuh tiap [DETIK_LUNTUR]. */
         const val AMBANG_JEJAK = 5f
         const val DETIK_TELAAH = 6f

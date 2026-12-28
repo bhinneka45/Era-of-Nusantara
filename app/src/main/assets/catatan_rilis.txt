@@ -1,6 +1,8 @@
 YANG BARU
 
 28 Desember 2026, sumbangan yourbestregard
+- Jarak bangunan seragam untukmu dan lawan: ujung ke ujung boleh bersentuhan, antarderet ada gang 1 petak.
+- Jalan buatan tukang kini lurus, dan warga lebih memilih lewat jalan.
 - Rumah, lumbung, dan barak bisa dibangun berdempetan lagi, dengan petak penanda yang terlihat; obor tidak menimpa rumah.
 - Alun-alun dan pasar kini berbeda untuk tiap kerajaan.
 - Main bersama: pesan yang datang selama bermain kini tampil besar dan utuh di kiri atas dengan nama pengirimnya, jadi obrolan tidak perlu dibuka untuk memeriksanya. Pesan panjang tampil lebih lama. Ketuk pesannya untuk membalas.

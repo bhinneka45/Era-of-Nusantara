@@ -95,16 +95,21 @@ class PertahananTest {
         p.selesaikanJalan()
         // Potong jalan mendatar atau tegak yang tidak menempel bangunan.
         val l = p.peta.lebar
-        val t = p.jalanTanah.first { t ->
-            (-2..2).all {
-                val x = t % l + it
-                p.diKawasan(JenisBangunan.PAGAR, x, t / l) && p.peta.bisaDilalui(x, t / l) && !p.peta.depanPintuPagar(x, t / l)
-            } &&
-                p.jalanTanah.none { it / l == t / l && it != t && abs(it % l - t % l) <= 2 }
+        // Jalannya lurus, jadi pagarnya melintang: mendatar memotong jalan tegak, atau sebaliknya.
+        val (t, arah) = p.jalanTanah.firstNotNullOf { t ->
+            listOf(1 to l, l to 1).firstOrNull { (a, _) ->
+                (-2..2).all {
+                    val q = t + it * a
+                    p.diKawasan(JenisBangunan.PAGAR, q % l, q / l) && p.peta.bisaDilalui(q % l, q / l) &&
+                        !p.peta.depanPintuPagar(q % l, q / l) && (it == 0 || q !in p.jalanTanah)
+                }
+            }?.let { t to it.first }
         }
-        val r = p.rencanaPagar(JenisBangunan.PAGAR, t % l - 2, t / l, t % l + 2, t / l)
+        val awal = t - 2 * arah
+        val akhir = t + 2 * arah
+        val r = p.rencanaPagar(JenisBangunan.PAGAR, awal % l, awal / l, akhir % l, akhir / l)
         assertEquals(5, r.ruas.size)
-        assertEquals(listOf(t % l), r.ruas.filter { it.jenis == JenisBangunan.GERBANG_KAYU }.map { it.x })
+        assertEquals(listOf(t), r.ruas.filter { it.jenis == JenisBangunan.GERBANG_KAYU }.map { it.y * l + it.x })
         for (u in r.ruas) jadi(p, u.jenis, u.x, u.y)
         p.selesaikanJalan()
         assertTrue(t in p.jalanTanah, "jalan tetap tersambung lewat gerbang")

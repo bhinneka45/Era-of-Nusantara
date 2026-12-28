@@ -39,7 +39,7 @@ class Jalur internal constructor(
      * Daftar petak dari [awal] (tidak termasuk) sampai [tujuan]; kosong bila tidak ada jalan.
      * [tanpaSungai] = tidak boleh masuk sungai, dan tidak memutar lebih jauh dari [batas].
      */
-    fun cari(awal: Int, tujuan: Int, tanpaSungai: Boolean = false, batas: Float = Float.MAX_VALUE): List<Int> {
+    fun cari(awal: Int, tujuan: Int, tanpaSungai: Boolean = false, batas: Float = Float.MAX_VALUE, luar: Float = 1f): List<Int> {
         val nomor = nomorDaratan(awal)
         if (awal == tujuan || nomor < 0 || nomor != nomorDaratan(tujuan)) return emptyList()
         val pencarian = ++ruang.pencarian
@@ -55,7 +55,7 @@ class Jalur internal constructor(
                 val sungai = peta.medan(t % peta.lebar, t / peta.lebar) == Medan.SUNGAI
                 // Lewat jalan lebih murah, sebanding dengan lebih cepatnya berjalan di sana.
                 // Berenang dihitung jauh lebih mahal: jalan dan jembatan lebih dipilih.
-                val baru = biaya[p] + if (peta.jalanTanah[t]) jarak / LAJU_JALAN else if (sungai) jarak * BIAYA_RENANG else jarak
+                val baru = biaya[p] + if (peta.jalanTanah[t]) jarak / LAJU_JALAN else if (sungai) jarak * maxOf(BIAYA_RENANG, luar) else jarak * luar
                 // Tanpa berenang, langkah serong juga tidak boleh memotong sudut petak sungai.
                 fun basah(q: Int) = !peta.jalanTanah[q] && peta.medan(q % peta.lebar, q / peta.lebar) == Medan.SUNGAI
                 val dilarang = tanpaSungai && (sungai && !peta.jalanTanah[t] ||
@@ -79,6 +79,8 @@ class Jalur internal constructor(
     companion object {
         /** Berjalan di jalan tanah sekian kali lebih cepat daripada di tanah biasa. */
         const val LAJU_JALAN = 1.5f
+        /** Warga enggan meninggalkan jalan: tanah biasa terasa sekian kali lebih jauh. */
+        const val ENGGAN_LUAR_JALAN = 2.5f
         /** Seberapa enggan orang berenang: memutar lewat jembatan sejauh sekian kali masih dipilih. */
         const val BIAYA_RENANG = 4f
     }

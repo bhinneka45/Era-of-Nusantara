@@ -93,8 +93,8 @@ class IstanaTest {
         val p = berIstana()
         p.selesaikanJalan()
         val awal = p.jalanTanah.size
-        // Rumah yang dirikan pemain roboh; ruas menuju ke sana tidak dipakai lagi.
-        p.bangunan.first { it.jenis == JenisBangunan.RUMAH && it.gambar == null }.nyawa = 0
+        // Semua rumah roboh; ruas menuju ke sana tidak dipakai lagi.
+        for (b in p.bangunan) if (b.jenis == JenisBangunan.RUMAH) b.nyawa = 0
         p.perbarui(0.05f)
         val target = p.kota.run {
             generateSequence(emptySet<Int>()) { s -> petakUsang(p.pihak[PEMAIN], s)?.let { s + it } }.last()

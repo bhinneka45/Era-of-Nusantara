@@ -57,16 +57,15 @@ internal class LukisJalan(private val gambar: Gambar) {
             px > kiri - 200 && px < kiri + sisi + 200 && py > atas - 130 && py < atas + sisi + 130
         }
         if (dekat.isEmpty()) return
-        // Titik tengah tiap petak digeser sedikit (tetap untuk petak yang sama) supaya jalannya
-        // berkelok alami; di depan pintu tidak digeser supaya lurus ke tangganya.
-        fun gx(x: Int, y: Int) = x + 0.5f + if (jalan.diDepanPintu(x, y)) 0f else (Peta.acak(x, y) % 21 - 10) / 100f
-        fun gy(x: Int, y: Int) = y + 0.5f + if (jalan.diDepanPintu(x, y)) 0f else (Peta.acak(y, x + 5) % 21 - 10) / 100f
+        // Lewat tengah petak tanpa digeser, supaya jalannya lurus.
+        fun gx(x: Int) = x + 0.5f
+        fun gy(y: Int) = y + 0.5f
         lintasan.rewind()
         for (t in dekat) {
             val x = t % lebarPeta
             val y = t / lebarPeta
-            val ax = gx(x, y)
-            val ay = gy(x, y)
+            val ax = gx(x)
+            val ay = gy(y)
             fun garis(bx: Float, by: Float) {
                 lintasan.moveTo(sx(ax, ay), sy(ax, ay))
                 lintasan.lineTo(sx(bx, by), sy(bx, by))
@@ -76,7 +75,7 @@ internal class LukisJalan(private val gambar: Gambar) {
                 val (dx, dy) = PotretJalan.ARAH[d]
                 // Jalan diteruskan sampai ke ujung jembatan.
                 if (jalan.jembatanDi(x + dx, y + dy)) garis(x + 0.5f + dx * MASUK_JEMBATAN, y + 0.5f + dy * MASUK_JEMBATAN)
-                else garis(gx(x + dx, y + dy), gy(x + dx, y + dy))
+                else garis(gx(x + dx), gy(y + dy))
             }
             for (u in jalan.ujung) if (u.x == x && u.y == y) garis(ax + u.dx * MASUK_PINTU, ay + u.dy * MASUK_PINTU)
         }
@@ -102,8 +101,8 @@ internal class LukisJalan(private val gambar: Gambar) {
                 val geser = (acak / 3 % 41 - 20) / 100f
                 val jauh = 0.36f + (acak / 128 % 10) / 100f
                 val s = if (acak % 7 == 1) gambar.kerikil[acak / 7 % 3] else gambar.rumput[acak / 7 % 6]
-                val hx = gx(x, y) + dx * jauh - dy * geser
-                val hy = gy(x, y) + dy * jauh + dx * geser
+                val hx = gx(x) + dx * jauh - dy * geser
+                val hy = gy(y) + dy * jauh + dx * geser
                 val kx = sx(hx, hy) - s.jangkarX * SKALA_HIASAN
                 val ky = sy(hx, hy) - s.jangkarY * SKALA_HIASAN
                 kotak.set(kx, ky, kx + s.lebar * SKALA_HIASAN, ky + s.tinggi * SKALA_HIASAN)
