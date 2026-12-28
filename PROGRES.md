@@ -9,7 +9,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (boleh berbeda dari `AGENTS.md`); ketuk dua kali untuk pilih sejenis tidak masalah; kunci rilis dipakai; tombol pembaruan tetap.
 - [x] 1. Catat, buat cabang `uji-pr48` (`main` + PR #48 `9588a8c`)
 - [x] 2. Cek fitur kita (alun-alun, pasar, pindah/bongkar, puing, jalan, jembatan): logikanya ada di PR, 351 uji lulus; yang hilang hanya tombol "Semua" dan sudah dipulihkan (belum dikompilasi, dicek di tahap 3). Hanya bisa dicek di HP: penanda, obor, sapu dan animasi, tombol bawah di portrait
-- [ ] 3. Pisahkan uji dari langkah berkunci rilis, lalu rakit APK uji (jalankan manual di cabang, tidak menerbitkan rilis)
+- [x] 3. Uji dipisah dari job berkunci rilis (`apk.yml`); APK uji build 194 dirakit dari `b2f314f` dengan kunci rilis, tidak diterbitkan (run 52214438532, artefak `AgeOfNusantara`)
 - [ ] 4. Panduan server di akun Altare pemilik (console.altare.gg), ganti alamat di `SoketWeb.kt`
 - [ ] 5. Daftar centang uji HP: peta Nusantara, kapal, satuan khas, kelancaran, main bersama
 - Catatan analisis PR: check hijau; 57 berkas `main` terhapus (13 uji, pecahan `Permainan.kt`, gambar); server bawaan milik fork (`ws://`); APK sekitar 63-66 MB.
