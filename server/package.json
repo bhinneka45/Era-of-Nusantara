@@ -1,0 +1,12 @@
+{
+  "name": "server-age-of-nusantara",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server room multiplayer Age of Nusantara: daftar room dan penerus perintah",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -30,13 +30,13 @@ class KomputerTest {
     @Test fun komputerTidakMenimbunKayuSaatMakananKurang() {
         val p = baru()
         // Bertahan cukup lama: pemain dijaga pasukan supaya permainan tidak keburu selesai.
-        p.tambahPasukan(true, 50)
+        p.tambahPasukan(JenisUnit.PRAJURIT, 50)
         val s = p.pihak[MUSUH]
         while (p.waktu < 900f && p.hasil == null) p.perbarui(0.1f)
         assertTrue(s.stok[Sumber.KAYU.ordinal] < 700, "kayu menumpuk ${s.stok.toList()}")
         // Makanan belum tentu kurang sepanjang permainan di atas, jadi keadaannya dibuat di sini.
-        var detik = 0
-        while (detik++ < 600 && s.gedung.none { it.jenis == JenisBangunan.SAWAH }) {
+        var langkah = 0
+        while (langkah++ < 1500 && s.gedung.none { it.jenis == JenisBangunan.SAWAH }) {
             s.stok[Sumber.KAYU.ordinal] = 600
             s.stok[Sumber.MAKANAN.ordinal] = 0
             p.perbarui(0.1f)
@@ -47,7 +47,7 @@ class KomputerTest {
 
     @Test fun komputerMudahPunNaikZaman() {
         val p = Permainan(Sumatera.buat(), cerdas = true, kesulitan = Kesulitan.MUDAH)
-        p.tambahPasukan(true, 50)
+        p.tambahPasukan(JenisUnit.PRAJURIT, 50)
         while (p.waktu < 1500f && p.zamanLawan == Zaman.WANUA && p.hasil == null) p.perbarui(0.1f)
         assertTrue(p.zamanLawan != Zaman.WANUA, "lawan Mudah tidak pernah naik zaman")
     }
@@ -56,7 +56,7 @@ class KomputerTest {
         val p = baru(1)
         assertEquals("Melayu", p.kerajaan.nama)
         assertEquals("candi_melayu", p.candi.gambar)
-        assertEquals("Sriwijaya", p.kerajaanLawan.nama)
+        assertEquals("Sriwijaya", p.kerajaanDari(MUSUH).nama)
         assertEquals(6, p.musuh.size)
     }
 
@@ -101,22 +101,42 @@ class KomputerTest {
             waktu.zipWithNext().all { (a, b) -> a.second < b.second + 45f }, "$waktu")
     }
 
-    @Test fun sandboxTanpaMusuh() {
-        val p = tingkat(Kesulitan.SANDBOX)
+    @Test fun bermainSendiriTanpaLawan() {
+        val p = Permainan(Sumatera.buat(), Susunan(listOf(Peserta("sriwijaya", Kendali.MANUSIA))))
         maju(p, 900)
         assertTrue(p.musuh.isEmpty() && p.diserang <= 0f && p.hasil == null)
         assertTrue(p.insan.all { it.pihak == PEMAIN })
         assertTrue(p.bangunanMusuh.isEmpty() && p.peta.benda.none { "melayu" in it.gambar })
     }
 
+    @Test fun komputerMembangunHanyaDiKawasannya() {
+        val p = tingkat(Kesulitan.SULIT)
+        while (p.waktu < 900f && p.hasil == null) p.perbarui(0.1f)
+        assertTrue(p.bangunanMusuh.size >= 12, "hanya ${p.bangunanMusuh.size} bangunan")
+        for (b in p.bangunanMusuh.drop(3)) assertTrue(p.diKawasan(b.jenis, b.x, b.y, MUSUH), "${b.jenis} di ${b.x},${b.y}")
+    }
+
+    @Test fun komputerMeluaskanKotaSaatTanahIntinyaPenuh() {
+        val p = tingkat(Kesulitan.SULIT)
+        val c = p.bangunanMusuh.first()
+        // Tanah inti dipadati lumbung; yang di tepi membuka tanah baru.
+        for (r in 4..19) for (dy in -r..r) for (dx in -r..r) if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dy)) == r &&
+            p.bisaBangun(JenisBangunan.LUMBUNG, c.x + dx, c.y + dy, MUSUH) && hypot(dx + 0f, dy + 0f) <= Permainan.JARI_KAWASAN
+        ) p.dirikan(Bangunan(JenisBangunan.LUMBUNG, c.x + dx, c.y + dy, MUSUH))
+        val lama = p.bangunanMusuh.size
+        while (p.waktu < 240f) p.perbarui(0.1f)
+        val baru = p.bangunanMusuh.drop(lama)
+        assertTrue(baru.any { hypot(it.x - c.x + 0f, it.y - c.y + 0f) > Permainan.JARI_KAWASAN }, "tidak ada bangunan di luar tanah inti")
+    }
+
     @Test fun modalSemuaTingkatSama() {
-        val modal = Kesulitan.values().filter { !it.tanpaMusuh }
+        val modal = Kesulitan.values()
             .map { k -> Sumber.values().map { tingkat(k).pihak[MUSUH].stok[it.ordinal] } }
         assertEquals(1, modal.toSet().size, "$modal")
     }
 
     @Test fun semuaTingkatAkhirnyaMerobohkanCandi() {
-        for (k in Kesulitan.values().filter { !it.tanpaMusuh }) {
+        for (k in Kesulitan.values()) {
             val p = tingkat(k)
             var n = 0
             while (p.hasil == null && n++ < 3600 * 10) p.perbarui(0.1f)
@@ -135,6 +155,28 @@ class KomputerTest {
             while (b.rusak && n++ < 3000) p.perbarui(0.1f)
             assertEquals(b.jenis.nyawa, b.nyawa, b.jenis.nama)
         }
+    }
+
+    @Test fun perbaikanLebihLambatSaatDiserang() {
+        fun pulih(terancam: Boolean): Int {
+            val p = Permainan(Sumatera.buat())
+            p.candi.nyawa = 1000
+            p.warga.forEach { p.pilih(it) }
+            p.lanjutkanBangun(p.candi)
+            maju(p, 10)
+            val awal = p.candi.nyawa
+            repeat(200) { if (terancam) p.pihak[PEMAIN].terancam = 5f; p.perbarui(0.1f) }
+            return p.candi.nyawa - awal
+        }
+        val aman = pulih(false)
+        val diserang = pulih(true)
+        assertTrue(diserang > 0 && aman > 2 * diserang, "aman $aman, diserang $diserang")
+        // Tandanya reda sendiri, juga sebelum ada istana.
+        val p = Permainan(Sumatera.buat())
+        p.gempur(p.candi, Warga(3f, 3f, JenisUnit.PRAJURIT, MUSUH).also { p.tambah(it) })
+        assertTrue(p.pihak[PEMAIN].terancam > 0f)
+        maju(p, 12)
+        assertEquals(0f, p.pihak[PEMAIN].terancam)
     }
 
     @Test fun kebunBerpagarBisaDiperbaiki() {
@@ -157,11 +199,10 @@ class KomputerTest {
         for (k in Kesulitan.values()) {
             val p = tingkat(k)
             maju(p, 5)
-            val data = p.simpan()
             val q = tingkat(Kesulitan.SEDANG)
-            q.pulihkan(data)
+            q.pulihkan(p.simpan())
             assertEquals(k, q.kesulitan)
-            assertEquals(k, Simpanan.baca(Simpanan.tulis(FloatArray(3), data))!!.kesulitan)
+            assertEquals(k, Simpanan.baca(Simpanan.tulis(FloatArray(3), q))!!.susunan.peserta[MUSUH].kesulitan)
         }
     }
 

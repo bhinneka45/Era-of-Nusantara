@@ -12,17 +12,24 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.WindowInsets
+import id.aon.inti.DaftarKerajaan
 import id.aon.inti.Kamera
+import id.aon.inti.Kerajaan
 import id.aon.inti.Medan
 import id.aon.inti.Peta
+import kotlin.math.hypot
 
 class TampilanPeta(
     context: Context,
     private val lanjutkan: () -> Unit,
     private val baru: () -> Unit,
+    private val panduan: () -> Unit,
     private val pengaturan: () -> Unit,
 ) : View(context) {
     private val peta = Peta.nusantara()
+    /** Semua kerajaan yang bisa dimainkan, di letak sebenarnya. */
+    private val kota = DaftarKerajaan.semua.map { Kerajaan(it.nama, Peta.keX(it.bujur), Peta.keY(it.lintang), it.kode) }
+    private var dipilih: String? = null
     private val kamera = Kamera(peta.lebar, peta.tinggi)
     private val dp = resources.displayMetrics.density
     private val lukis = Lukis(dp)
@@ -35,6 +42,7 @@ class TampilanPeta(
     private val tombol = RectF()
     private val tombolLanjut = RectF()
     private val tombolAtur = RectF()
+    private val tombolPanduan = RectF()
     /** Keterangan permainan yang bisa dilanjutkan; null bila tidak ada. */
     var lanjutan: String? = null
         set(nilai) {
@@ -73,16 +81,20 @@ class TampilanPeta(
                 baru()
                 return true
             }
+            if (tombolPanduan.contains(e.x, e.y)) {
+                panduan()
+                return true
+            }
             if (tombolAtur.contains(e.x, e.y)) {
                 pengaturan()
                 return true
             }
             val x = kamera.kePetaX(e.x)
             val y = kamera.kePetaY(e.y)
-            val kota = peta.kerajaan.firstOrNull {
-                kotlin.math.hypot(kamera.keLayarX(it.x) - e.x, kamera.keLayarY(it.y) - e.y) < 28 * dp
-            }
-            pesan = kota?.let { "Kerajaan ${it.nama}" } ?: namaMedan(peta.medan(x.toInt(), y.toInt()))
+            fun jarak(k: Kerajaan) = hypot(kamera.keLayarX(k.x) - e.x, kamera.keLayarY(k.y) - e.y)
+            val kena = kota.minByOrNull(::jarak)?.takeIf { jarak(it) < 28 * dp }
+            dipilih = kena?.kode
+            pesan = kena?.let { k -> DaftarKerajaan.dari(k.kode)?.let { "${it.nama}, ${it.masa}" } } ?: namaMedan(peta.medan(x.toInt(), y.toInt()))
             invalidate()
             return true
         }
@@ -105,7 +117,7 @@ class TampilanPeta(
         if (!sudahDiatur && w > 0 && h > 0) {
             val a = awal
             if (a != null) kamera.atur(a[0], a[1], a[2])
-            else Peta.KERAJAAN.first { it.nama == "Majapahit" }.let { kamera.atur(it.x, it.y, 14 * dp) }
+            else kota.first { it.kode == "majapahit" }.let { kamera.atur(it.x, it.y, 14 * dp) }
             sudahDiatur = true
         }
     }
@@ -147,8 +159,7 @@ class TampilanPeta(
         c.drawBitmap(lukisanPeta, null, bidang, catPeta)
         val jam = SystemClock.uptimeMillis()
         gambarRiak(c, jam)
-        // Sriwijaya menandai wilayah yang sudah bisa dimainkan.
-        for (k in peta.kerajaan) lukis.kota(c, kamera, k.x, k.y, k.nama, k.nama == "Sriwijaya", jam)
+        for (k in kota) lukis.kota(c, kamera, k.x, k.y, k.nama, k.kode == dipilih, jam)
         lukis.kepala(c, atasAman, "Age of Nusantara", pesan)
         // Lambang di kiri judul, setinggi pita kepala.
         kotakLambang.set(8 * dp, atasAman + 12 * dp, 52 * dp, atasAman + 56 * dp)
@@ -159,11 +170,16 @@ class TampilanPeta(
         Gaya.panel(c, lukis.cat, tombol, 12 * dp, dp, Gaya.UTAMA, Gaya.EMAS)
         lukis.tulisan.textSize = 16 * dp
         lukis.tulisan.color = Color.WHITE
-        c.drawText(if (lanjutan == null) "Mainkan wilayah Sumatera" else "Permainan baru", tombol.centerX(), tombol.centerY() + 6 * dp, lukis.tulisan)
+        c.drawText(if (lanjutan == null) "Main" else "Permainan baru", tombol.centerX(), tombol.centerY() + 6 * dp, lukis.tulisan)
 
-        tombolAtur.set((width - l) / 2, height - 136 * dp, (width + l) / 2, height - 92 * dp)
-        Gaya.panel(c, lukis.cat, tombolAtur, 12 * dp, dp)
-        c.drawText("Pengaturan", tombolAtur.centerX(), tombolAtur.centerY() + 6 * dp, lukis.tulisan)
+        // Panduan dan pengaturan sebaris; panduan ditonjolkan selama belum pernah bermain.
+        tombolPanduan.set((width - l) / 2, height - 136 * dp, width / 2f - 4 * dp, height - 92 * dp)
+        tombolAtur.set(width / 2f + 4 * dp, height - 136 * dp, (width + l) / 2, height - 92 * dp)
+        lukis.tulisan.textSize = 15 * dp
+        for ((t, judul) in listOf(tombolPanduan to "Cara bermain", tombolAtur to "Pengaturan")) {
+            Gaya.panel(c, lukis.cat, t, 12 * dp, dp, bingkai = if (t === tombolPanduan && lanjutan == null) Gaya.EMAS else Gaya.BINGKAI)
+            c.drawText(judul, t.centerX(), t.centerY() + 5.5f * dp, lukis.tulisan)
+        }
 
         // Air dan penanda terus bergerak selama layar ini tampak.
         postInvalidateDelayed(80L)

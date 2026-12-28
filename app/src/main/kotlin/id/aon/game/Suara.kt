@@ -85,14 +85,24 @@ class Suara(private val konteks: Context) {
         terakhir[b.ordinal] = kini
         val keras = when (b) {
             Bunyi.TEBANG, Bunyi.TAMBANG, Bunyi.PETIK, Bunyi.TERNAK, Bunyi.TERNAK_AYAM, Bunyi.TERNAK_DOMBA, Bunyi.BANGUN -> 0.5f
-            Bunyi.PUKUL, Bunyi.GUGUR, Bunyi.UNIT_JADI, Bunyi.DEWASA -> 0.7f
+            Bunyi.PUKUL, Bunyi.GUGUR, Bunyi.UNIT_JADI, Bunyi.DEWASA, Bunyi.PANGKAT -> 0.7f
+            Bunyi.PANAH -> 0.6f
+            Bunyi.JARING -> 0.45f
+            Bunyi.CETBANG -> 0.9f
+            Bunyi.KENTONGAN, Bunyi.KENTONGAN_AMAN -> 0.9f
             else -> 1f
         }
         // Nada sedikit diacak agar ulangan tidak terdengar sama persis.
-        val nada = if (b <= Bunyi.PUKUL) 0.94f + Math.random().toFloat() * 0.12f else 1f
+        val nada = if (b <= Bunyi.PUKUL || b == Bunyi.PANAH || b == Bunyi.CETBANG || b == Bunyi.JARING) 0.94f + Math.random().toFloat() * 0.12f else 1f
         val khas = tanda.getValue(kerajaanPemain).getValue(b)
-        // Anak yang menjadi dewasa memakai tanda bunyi unit jadi.
-        if (b == Bunyi.DEWASA) return mainkan(tanda.getValue(kerajaanPemain).getValue(Bunyi.UNIT_JADI), keras, 1f, utama = 2)
+        // Kabar yang tidak punya rekaman sendiri memakai tanda bunyi yang serupa.
+        val pengganti = when (b) {
+            Bunyi.DEWASA, Bunyi.PANGKAT -> Bunyi.UNIT_JADI
+            Bunyi.KERAJAAN_RUNTUH -> Bunyi.ZAMAN
+            Bunyi.TEMPA -> Bunyi.BANGUNAN_SELESAI
+            else -> null
+        }
+        if (pengganti != null) return mainkan(tanda.getValue(kerajaanPemain).getValue(pengganti), keras, 1f, utama = 2)
         if (khas.isNotEmpty()) mainkan(khas, keras, nada, utama = 2) else mainkan(efek.getValue(b), keras, nada)
     }
 
@@ -104,14 +114,15 @@ class Suara(private val konteks: Context) {
         Bunyi.TEBANG, Bunyi.TAMBANG, Bunyi.PETIK, Bunyi.BANGUN -> 300L
         // Suara hewan panjang: sesekali saja.
         Bunyi.TERNAK, Bunyi.TERNAK_AYAM, Bunyi.TERNAK_DOMBA -> 4000L
-        Bunyi.PUKUL -> 140L
-        Bunyi.GUGUR, Bunyi.ROBOH -> 250L
+        Bunyi.PUKUL, Bunyi.PANAH -> 140L
+        Bunyi.GUGUR, Bunyi.ROBOH, Bunyi.KARAM, Bunyi.CETBANG -> 250L
+        Bunyi.JARING -> 1500L
         else -> 0L
     }
 
-    /** Musik menurut kerajaan pemain selama layar permainan tampak; null = berhenti. */
+    /** Musik menurut rumpun kerajaan pemain ([RupaKerajaan.rumpun]) selama layar permainan tampak; null = berhenti. */
     fun putarMusik(kerajaan: String?) {
-        diinginkan = kerajaan?.lowercase()
+        diinginkan = kerajaan
         diinginkan?.let { if (it in tanda) kerajaanPemain = it }
         aturMusik()
     }

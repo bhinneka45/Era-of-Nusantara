@@ -110,10 +110,10 @@ class TempurTest {
         val p = Permainan(Sumatera.buat())
         val lawan = p.musuh.first()
         p.pilihSemua()
-        lawan.tidur = true
+        lawan.lelap = true
         assertEquals(0, p.serang(lawan))
         assertTrue(p.warga.none { it.incaran != null })
-        lawan.tidur = false
+        lawan.lelap = false
         assertTrue(p.serang(lawan) > 0)
     }
 }
