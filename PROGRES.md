@@ -8,7 +8,8 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 - [x] 375 uji lokal lulus pada `005ec37e`; perubahan `app/` sejak kompilasi terakhir yang berhasil dibaca, tidak ditemukan kesalahan (belum dikompilasi)
 - [x] Uji baru `KeadaanJalanTest`: 4 kerajaan komputer di peta Nusantara, ratusan petak jalan; permainan yang dipulihkan di tengah tetap sama persis
 - [x] Daftar centang uji HP: `UJI_HP.md`
-- Belum: build Alpha (ditunda pemilik), uji HP, tahap 4 (alamat server Altare)
+- [x] Build Alpha 199 terbit (run 52291126385, `b5ae2ff4`), diminta pemilik 19:04
+- Belum: uji HP, tahap 4 (alamat server Altare)
 
 ## Gabungan fitur main ke uji-pr48 (sesi 01LW, 2026-12-28)
 - [x] Jarak seragam (pemain dan komputer), jalan lurus, warga lewat jalan

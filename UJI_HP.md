@@ -1,6 +1,6 @@
 # Daftar uji HP cabang `uji-pr48` (tahap 5)
 
-Untuk build Alpha **berikutnya** (belum dibuat). Alpha yang ada sekarang (build 195) belum berisi jarak seragam dan jalan lurus.
+Untuk build Alpha **199** (2026-12-28, commit `b5ae2ff4`).
 Centang yang beres; yang gagal, catat apa yang terlihat dan kirim tangkapan layar.
 
 ## Pasang
