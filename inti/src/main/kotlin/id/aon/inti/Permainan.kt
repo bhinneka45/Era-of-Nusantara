@@ -307,7 +307,7 @@ class Permainan(
 
     /** Petak tempat bangunan harus lapang: tanah datar, tanpa sumber, unit, atau menempel bangunan lain. */
     fun bisaBangun(jenis: JenisBangunan, x: Int, y: Int): Boolean =
-        muat(jenis, x, y, jenis.setengah, jenis.setengah, rapat = true)
+        muat(jenis, x, y, jenis.setengah, jenis.setengah)
 
     /**
      * Petak mana saja di sekitar ([pusatX], [pusatY]) yang bisa menjadi tengah bangunan [jenis], baris
@@ -323,7 +323,7 @@ class Permainan(
     /** Sama dengan [bisaBangun], atau dengan syarat [pindahkan] bila [pindah] diisi. */
     fun bisaDitaruh(jenis: JenisBangunan, x: Int, y: Int, pindah: Bangunan? = null) =
         if (pindah == null) bisaBangun(jenis, x, y)
-        else muat(jenis, x, y, pindah.setengahX, pindah.setengahY, rapat = true, diabaikan = pindah)
+        else muat(jenis, x, y, pindah.setengahX, pindah.setengahY, diabaikan = pindah)
 
     internal fun alasanBiaya(s: Pihak, jenis: JenisBangunan): String? = when {
         jenis == JenisBangunan.ISTANA && s.gedung.any { it.jenis == jenis && !it.runtuh } -> "Istana hanya boleh satu"
@@ -627,7 +627,7 @@ class Permainan(
         if (urut < 0) return false
         saya.gedung.removeAt(urut)
         peta.lepas(lamaX, lamaY, b.setengahX, b.setengahY)
-        val bisa = muat(b.jenis, x, y, b.setengahX, b.setengahY, rapat = true)
+        val bisa = muat(b.jenis, x, y, b.setengahX, b.setengahY)
         if (bisa) {
             for (w in saya.unit) if (w.ladang === b || w.proyek === b || w.urusPintu === b) w.berhenti()
             if (b.jenis == JenisBangunan.RUMAH) keluarDariRumah(b)

@@ -114,7 +114,7 @@ internal class Komputer(private val permainan: Permainan) {
     private fun lahan(jenis: JenisBangunan): Pair<Int, Int>? {
         for (r in 4..16) for (dy in -r..r) for (dx in -r..r) {
             if (maxOf(abs(dx), abs(dy)) != r) continue
-            if (permainan.bisaBangunLonggar(jenis, s.candi.x + dx, s.candi.y + dy)) return s.candi.x + dx to s.candi.y + dy
+            if (permainan.bisaBangun(jenis, s.candi.x + dx, s.candi.y + dy)) return s.candi.x + dx to s.candi.y + dy
         }
         return null
     }

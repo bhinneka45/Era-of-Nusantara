@@ -6,10 +6,6 @@ import kotlin.math.floor
 
 // Letak bangunan: syarat tapak, pendirian, dan jalur yang terhalang.
 
-/** Tempat untuk komputer, yang menata kotanya longgar. */
-internal fun Permainan.bisaBangunLonggar(jenis: JenisBangunan, x: Int, y: Int): Boolean =
-    muat(jenis, x, y, jenis.setengah, jenis.setengah, rapat = false)
-
 /**
  * Benar bila ada gunung dalam [JARAK_GUNUNG] petak dari penanda bangunan. Penanda rumah
  * 1 x 3, bangunan lain minimal 3 x 3.
@@ -22,7 +18,7 @@ internal fun Permainan.dekatGunung(jenis: JenisBangunan, x: Int, y: Int, sx: Int
 
 /** Apakah tapak selebar (2 [sx] + 1) x (2 [sy] + 1) bisa ditempati; rumah awal tapaknya melebar. */
 internal fun Permainan.muat(
-    jenis: JenisBangunan, x: Int, y: Int, sx: Int, sy: Int, rapat: Boolean, diabaikan: Bangunan? = null,
+    jenis: JenisBangunan, x: Int, y: Int, sx: Int, sy: Int, diabaikan: Bangunan? = null,
 ): Boolean {
     val r = jenis.setengah
     // Tapak bangunan yang sedang dipindahkan dianggap sudah kosong.
@@ -37,20 +33,16 @@ internal fun Permainan.muat(
         if (!kosong || !peta.bisaDilalui(tx, ty) && !bekas(tx, ty)) return false
     }
     if (dekatGunung(jenis, x, y, sx, sy)) return false
-    // Jarak milik pemain sama untuk semua jenis: ujung penanda searah x boleh bersentuhan, dan
-    // antarderet (searah y) disisakan 1 petak sebagai gang.
+    // Jarak sama untuk semua jenis dan semua kerajaan: ujung penanda searah x boleh bersentuhan,
+    // dan antarderet (searah y) disisakan 1 petak sebagai gang.
     val hx = maxOf(sx, 1)
     val hy = maxOf(sy, jenis.penandaY)
     for (p in pihak) for (g in p.gedung) {
         if (g.runtuh || g === diabaikan) continue
-        // Komputer menata kotanya lebih longgar.
-        val dekat = if (rapat) abs(g.x - x) < hx + maxOf(g.setengahX, 1) + 1 &&
-            abs(g.y - y) < hy + maxOf(g.setengahY, g.jenis.penandaY) + 2
-        else maxOf(abs(g.x - x), abs(g.y - y)) < if (r == 0 && g.setengahX == 0) 2 else 3
-        if (dekat) return false
+        if (abs(g.x - x) < hx + maxOf(g.setengahX, 1) + 1 && abs(g.y - y) < hy + maxOf(g.setengahY, g.jenis.penandaY) + 2) return false
         // Pintu tetangga, dan pintu bangunan yang baru, tidak boleh tertutup.
-        if (rapat && (abs(g.x + g.setengahX + 1 - x) <= sx && abs(g.y - y) <= sy ||
-                abs(x + sx + 1 - g.x) <= g.setengahX && abs(y - g.y) <= g.setengahY)) return false
+        if (abs(g.x + g.setengahX + 1 - x) <= sx && abs(g.y - y) <= sy ||
+            abs(x + sx + 1 - g.x) <= g.setengahX && abs(y - g.y) <= g.setengahY) return false
         if (g.jenis.berpagar && abs(g.x + g.setengahX + 1 - x) <= r && abs(g.y - y) <= r) return false
     }
     // Pintu pagar harus menghadap petak yang bisa dilalui.
@@ -61,7 +53,7 @@ internal fun Permainan.muat(
 
 internal fun Permainan.suruhBangun(s: Pihak, jenis: JenisBangunan, x: Int, y: Int, regu: List<Warga>): Bangunan? {
     if (jenis == JenisBangunan.CANDI || alasanBiaya(s, jenis) != null ||
-        !muat(jenis, x, y, jenis.setengah, jenis.setengah, rapat = s === saya)
+        !muat(jenis, x, y, jenis.setengah, jenis.setengah)
     ) return null
     if (s !== saya || !bangunGratis) {
         bayar(s, Sumber.KAYU, jenis.kayu)

@@ -5,7 +5,7 @@ Terakhir diperbarui: 2026-12-28
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
 ## Berjalan: aturan komputer dan penggabungan ke `uji-pr48` (sesi 01LW, 2026-12-28)
-- [ ] `main`: komputer menata dengan aturan jarak yang sama dengan pemain
+- [x] `main`: komputer menata dengan aturan jarak yang sama dengan pemain
 - [ ] `uji-pr48`: jarak bangunan, jalan lurus, warga lewat jalan, aturan komputer
 - [ ] `uji-pr48`: cocokkan dengan uji `main`, pulihkan yang hilang
 

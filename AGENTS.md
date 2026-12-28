@@ -64,8 +64,7 @@ Berkas rilis per saluran: `AgeOfNusantara.apk`, `versi.txt` (nomor build), dan `
 
 ## Aturan jarak bangunan (diganti pemilik 2026-12-28, contoh tangkapan layar rumah berderet)
 Jangan diubah tanpa permintaan baru. Kodenya: `muat` di `Letak.kt`.
-- Milik pemain, semua jenis: ujung penanda searah x boleh bersentuhan; antarderet (searah y) sela 1 petak. Rumah: |dx| >= 3 atau |dy| >= 2.
-- Komputer selalu menata longgar (`bisaBangunLonggar`).
+- Semua kerajaan (pemain dan komputer), semua jenis: ujung penanda searah x boleh bersentuhan; antarderet (searah y) sela 1 petak. Rumah: |dx| >= 3 atau |dy| >= 2.
 - Pintu bangunan baru dan pintu tetangga tidak boleh tertutup.
 - Jarak dari gunung `JARAK_GUNUNG` = 1 petak dari penanda. Penanda rumah 1x3, lainnya minimal 3x3.
 - Petak hutan tanpa pohon (semak rendah) boleh dibangun.
