@@ -12,6 +12,7 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-24 | Rencana: menambahkan fitur kapal | Direncanakan, belum dijadwalkan |
 | 2026-12-24 | Laporan tes: agak lag saat zoom out | PR #23 sudah dicoba: masih lag, terutama saat digeser dalam keadaan zoom out. Ditunda, dibahas nanti |
 | 2026-12-28 | Perbarui README dan website | Di `main` |
+| 2026-12-28 | Lanjutkan sampai tahap 3 tombol Alpha/Beta/Stabil. Seterusnya: setiap build game selalu menyertakan ketiga tombol, dan di website ketiga tombol beserta linknya selalu mutakhir | Berlaku terus; dikerjakan sesi 01LWUWLX |
 
 ## Cara kerja yang diminta
 - Kerjakan bertahap; di akhir tiap tahap berhenti dan minta konfirmasi (hemat token).

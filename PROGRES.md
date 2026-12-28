@@ -5,7 +5,7 @@ Terakhir diperbarui: 2026-12-28
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
 ## Berjalan: tiga jalur unduhan, Stabil, Beta, Alpha (pemilik 2026-12-28 10:41)
-`session_01HjhGdTpkzErcG5YYHCnT59`. Stabil = rilis `stabil`; Beta = build `main` (rilis `uji`); Alpha = jalankan manual di cabang selain `main` (rilis `alpha`, khusus penguji).
+Tahap 2 dan 3 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx` (token sesi 01Hj habis). Stabil = rilis `stabil`; Beta = build `main` (rilis `uji`); Alpha = jalankan manual di cabang selain `main` (rilis `alpha`, khusus penguji).
 - [x] 1. Workflow menerbitkan rilis `alpha` (di `main` dan `uji-pr48`; commit `main` memakai `[skip ci]` supaya tidak membuat build beta)
 - [ ] 2. Tiga tombol di website (daftar arsip jangan mencampur `alpha`)
 - [ ] 3. Pilihan jalur di Pengaturan game (bawaan Stabil; Beta selama Stabil belum ada)

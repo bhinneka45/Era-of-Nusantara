@@ -58,6 +58,8 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
   Rilis stabil berikutnya: ganti APK dan judul di rilis `stabil` yang sama (`gh release upload stabil AgeOfNusantara.apk --clobber`), supaya linknya tetap.
 - Build `main` (dan build manual `workflow_dispatch`) ditandatangani kunci rilis pemilik dari GitHub Secrets (`KUNCI_RILIS` = keystore base64, `SANDI_KUNCI`, alias `rilis`). Kunci itu tidak boleh masuk repositori.
 
+**Wajib seterusnya (pemilik 2026-12-28):** setiap build game selalu menyertakan tiga pilihan Stabil, Beta, dan Alpha, dan website selalu menampilkan ketiga tombol beserta linknya yang mutakhir. Jangan dihapus saat mengubah tampilan atau menggabungkan PR.
+
 ## Aturan jarak bangunan (final, 2026-12-27)
 Sudah berubah beberapa kali dan sudah disetujui pemilik lewat uji HP. Jangan diubah tanpa permintaan baru. Kodenya: `muat` di `Permainan.kt`.
 - Rumah dan lumbung milik pemain boleh berdempetan rapat: hanya bentrok bila |dx| < 2 pada baris yang sama.
