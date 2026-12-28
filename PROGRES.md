@@ -4,6 +4,12 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tiga jalur unduhan, Stabil, Beta, Alpha (pemilik 2026-12-28 10:41)
+`session_01HjhGdTpkzErcG5YYHCnT59`. Stabil = rilis `stabil`; Beta = build `main` (rilis `uji`); Alpha = jalankan manual di cabang selain `main` (rilis `alpha`, khusus penguji).
+- [x] 1. Workflow menerbitkan rilis `alpha` (di `main` dan `uji-pr48`; commit `main` memakai `[skip ci]` supaya tidak membuat build beta)
+- [ ] 2. Tiga tombol di website (daftar arsip jangan mencampur `alpha`)
+- [ ] 3. Pilihan jalur di Pengaturan game (bawaan Stabil; Beta selama Stabil belum ada)
+
 ## Berjalan: uji PR #48 di cabang `uji-pr48` (pemilik 2026-12-28 09:56)
 `session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan ini. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
 Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (boleh berbeda dari `AGENTS.md`); ketuk dua kali untuk pilih sejenis tidak masalah; kunci rilis dipakai; tombol pembaruan tetap.
