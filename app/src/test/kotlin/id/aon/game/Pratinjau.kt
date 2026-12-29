@@ -58,7 +58,7 @@ class Pratinjau {
     }
 
     private fun cari(v: View, tulisan: String): View? {
-        if (v is TextView && v.text.toString().startsWith(tulisan)) return v
+        if (v is TextView && v.text.toString() == tulisan) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) cari(v.getChildAt(i), tulisan)?.let { return it }
         return null
     }
@@ -71,11 +71,27 @@ class Pratinjau {
         return v != null
     }
 
+    private fun gulir(v: View): android.widget.ScrollView? {
+        if (v is android.widget.ScrollView) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) gulir(v.getChildAt(i))?.let { return it }
+        return null
+    }
+
+    private fun jeda(akhiran: String) {
+        val panel = Panel(layar(), "Permainan dijeda")
+        panel.tombol("Lanjutkan", utama = true) {}
+        for (t in listOf("Simpan permainan", "Cara bermain", "Pengaturan", "Simpan dan keluar ke peta")) panel.tombol(t) {}
+        panel.tampil()
+        potretDialog("jeda-$akhiran")
+    }
+
     private fun layar(): Activity = Robolectric.buildActivity(Activity::class.java).also {
         it.get().setTheme(android.R.style.Theme_Material_NoActionBar_Fullscreen)
     }.setup().get()
 
     private fun awal(akhiran: String) {
+        // Pemutar musik tidak bisa ditiru Robolectric.
+        org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("suara", 0).edit().putBoolean("musik", false).commit()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         diam()
         potret(a.window.decorView, "awal-$akhiran")
@@ -84,7 +100,9 @@ class Pratinjau {
     private fun panduan(akhiran: String) {
         PanelPanduan(layar(), "sriwijaya").tampilkan()
         potretDialog("panduan-daftar-$akhiran")
-        for ((i, bab) in listOf("Menang dan kalah", "Langkah awal", "Kerajaan dan", "Membaca layar", "Bangunan", "Pasukan", "Tingkat lawan").withIndex()) {
+        gulir(dialog().window!!.decorView)?.fullScroll(View.FOCUS_DOWN)
+        potretDialog("panduan-daftar-bawah-$akhiran")
+        for ((i, bab) in listOf("Menang dan kalah", "Langkah awal", "Bangunan", "Pasukan", "Tingkat lawan").withIndex()) {
             if (!tekan(bab)) continue
             potretDialog("panduan-$i-$akhiran")
             tekan("Daftar isi")
@@ -121,4 +139,5 @@ class Pratinjau {
     @Test @Config(sdk = [34], qualifiers = TEGAK) fun mainTegak() = permainan("tegak")
     @Test @Config(sdk = [34], qualifiers = DATAR) fun mainDatar() = permainan("datar")
     @Test @Config(sdk = [34], qualifiers = TEGAK) fun aturTegak() = dialogLain("tegak")
+    @Test @Config(sdk = [34], qualifiers = TEGAK) fun jedaTegak() = jeda("tegak")
 }
