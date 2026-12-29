@@ -1,5 +1,8 @@
 YANG BARU
 
+29 Desember 2026
+- Baru: menu utama, layar pilih kerajaan dan room, serta obrolan di room kini punya lagunya masing-masing.
+
 28 Desember 2026, sumbangan yourbestregard
 - Baru: tiap kerajaan kini punya musik latar sendiri, mengikuti alat dan irama daerahnya (rekaan).
 - Pengaturan kini punya tiga saluran pembaruan: Stabil, Beta, dan Alpha (khusus penguji).

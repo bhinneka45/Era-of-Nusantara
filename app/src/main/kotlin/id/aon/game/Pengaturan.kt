@@ -38,7 +38,7 @@ class Pengaturan(
     private companion object {
         const val RILIS = "https://github.com/bhinneka45/Era-of-Nusantara/releases/download"
         const val KUNCI_SALURAN = "saluran"
-        const val KREDIT = "Alat musik dan efek suara: rekaman CC0 (VCSL, Kenney, dan kawan-kawan)."
+        const val KREDIT = "Alat musik dan efek suara: rekaman CC0 (VCSL, Kenney, dan kawan-kawan). Lagu menu, persiapan, dan obrolan dari pemilik proyek."
         // Kode cheat permintaan pemilik; bukan rahasia keamanan.
         const val SANDI_CHEAT = "1234"
     }

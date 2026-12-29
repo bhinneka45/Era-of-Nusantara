@@ -57,7 +57,11 @@ class MainActivity : Activity() {
         // Permainan yang sudah tamat tidak memutar musik lagi.
         val layar = if (tampak == Tampak.BERSAMA) wilayahBersama else wilayah.takeIf { diWilayah }
         val jalan = layar?.takeIf { !it.tamat }
-        if (jalan == null) suara.putarMusik(null) else putarMusik(jalan)
+        when {
+            jalan != null -> putarMusik(jalan)
+            layar != null -> suara.putarMusik(null)
+            else -> suara.putarMusik(musikLayar())
+        }
         berkala.postDelayed(simpanBerkala, SELANG_SIMPAN)
     }
 
@@ -77,6 +81,13 @@ class MainActivity : Activity() {
             .filter { it.physicalWidth == kini.physicalWidth && it.physicalHeight == kini.physicalHeight }
             .maxByOrNull { it.refreshRate } ?: return
         window.attributes = window.attributes.apply { preferredDisplayModeId = terbaik.modeId }
+    }
+
+    /** Lagu layar di luar permainan. */
+    private fun musikLayar() = when {
+        tampak == Tampak.NUSANTARA -> MUSIK_MENU
+        panelObrolan != null -> MUSIK_OBROLAN
+        else -> MUSIK_BERSIAP
     }
 
     private fun putarMusik(layar: TampilanWilayah) {
@@ -164,8 +175,8 @@ class MainActivity : Activity() {
     private fun siapkan() {
         val dariWilayah = diWilayah && wilayah?.tamat == false
         simpanGame()
-        suara.putarMusik(null)
         tampak = Tampak.PERSIAPAN
+        suara.putarMusik(MUSIK_BERSIAP)
         persiapan = LayarPersiapan(
             this, adaLama = judulLanjutan() != null,
             mulai = { susunan ->
@@ -216,8 +227,11 @@ class MainActivity : Activity() {
         if (panelObrolan != null) return
         panelObrolan = PanelObrolan(this, b) {
             panelObrolan = null
+            if (tampak == Tampak.ROOM) suara.putarMusik(musikLayar())
             if (tampak == Tampak.ROOM) layarRoom?.obrolanBerubah() else wilayahBersama?.invalidate()
         }.also { it.tampilkan() }
+        // Selama permainan, musik kerajaan tidak diganti.
+        if (tampak == Tampak.ROOM) suara.putarMusik(MUSIK_OBROLAN)
     }
 
     private fun bukaRoom() {
@@ -225,7 +239,7 @@ class MainActivity : Activity() {
         tampak = Tampak.ROOM
         persiapan = null
         wilayahBersama = null
-        suara.putarMusik(null)
+        suara.putarMusik(musikLayar())
         setContentView(layar)
         layar.susun()
     }
@@ -315,7 +329,7 @@ class MainActivity : Activity() {
     private fun bukaNusantara() {
         tampak = Tampak.NUSANTARA
         persiapan = null
-        suara.putarMusik(null)
+        suara.putarMusik(MUSIK_MENU)
         nusantara.lanjutan = judulLanjutan()
         setContentView(nusantara)
     }
@@ -349,6 +363,9 @@ class MainActivity : Activity() {
     }
 
     private companion object {
+        const val MUSIK_MENU = "menu"
+        const val MUSIK_BERSIAP = "room"
+        const val MUSIK_OBROLAN = "chat"
         const val SELANG_SIMPAN = 60_000L
     }
 }

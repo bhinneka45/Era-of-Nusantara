@@ -28,9 +28,10 @@ class Suara(private val konteks: Context) {
     private val pilih = ragam("pilih")
     private val terakhir = LongArray(Bunyi.values().size)
     private var musik: MediaPlayer? = null
-    /** Kerajaan yang musiknya diminta; null = hening. */
+    /** Lagu yang diminta (kode kerajaan, "menu", "room", atau "chat"); null = hening. */
     private var diinginkan: String? = null
     private var diputar: String? = null
+    private val posisi = HashMap<String, Int>()
 
     private fun ragam(nama: String): IntArray {
         val pola = Regex("${nama}_\\d+\\.ogg")
@@ -121,7 +122,7 @@ class Suara(private val konteks: Context) {
     }
 
     /**
-     * Musik tiap kerajaan (menurut kodenya) selama layar permainan tampak; null = berhenti.
+     * Lagu menurut nama: kode kerajaan selama permainan, lagu layar di luarnya; null = berhenti.
      * Tanda bunyi kabar tetap dua ragam, menurut [rumpun] ([RupaKerajaan.rumpun]).
      */
     fun putarMusik(kerajaan: String?, rumpun: String? = null) {
@@ -133,6 +134,7 @@ class Suara(private val konteks: Context) {
     /** Berhenti sama sekali; permainan berikutnya memulai lagu dari awal. */
     private fun hentikanMusik() {
         diinginkan = null
+        diputar?.let(posisi::remove)
         musik?.release()
         musik = null
         diputar = null
@@ -145,8 +147,10 @@ class Suara(private val konteks: Context) {
             return
         }
         if (mau != diputar) {
+            // Lagu yang ditinggalkan nanti disambung dari tempatnya, mis. sesudah obrolan ditutup.
+            diputar?.let { lama -> musik?.let { posisi[lama] = it.currentPosition } }
             musik?.release()
-            musik = buatMusik(mau)
+            musik = buatMusik(mau)?.also { m -> posisi[mau]?.let(m::seekTo) }
             diputar = mau.takeIf { musik != null }
         }
         musik?.takeIf { !it.isPlaying }?.start()
