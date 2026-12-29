@@ -4,10 +4,10 @@ Terakhir diperbarui: 2026-12-29
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: tanda serangan dan musik perang (sesi 01Hj, pemilik 2026-12-29 15:35, langsung di `main`)
-- [ ] 1. Aset 21 tanda dan 21 musik perang (`tools/buat_perang.py`)
-- [ ] 2. Game: tanda saat mulai diserang; musik perang selama diserang atau menyerang
-- [ ] 3. Uji, catatan, push, periksa build
+## Selesai: tanda serangan dan musik perang (sesi 01Hj, pemilik 2026-12-29 15:35, langsung di `main`)
+- [x] 1. Aset 21 tanda dan 21 musik perang (`tools/buat_perang.py`)
+- [x] 2. Game: tanda saat mulai diserang; musik perang selama diserang atau menyerang
+- [x] 3. Uji, catatan, push, periksa build
 
 ## Berjalan: lagu menu kiriman pemilik (sesi 01Hj, pemilik 2026-12-29 13:07, langsung di `main`)
 Menggantikan lagu menu buatan sesi 01LW di PR #51 (belum digabung): `musik_menu` yang dipakai adalah kiriman pemilik.
@@ -232,6 +232,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-29** (Claude Sonnet 5.6, sesi 01Hj): tanda serangan (trompet tanduk) dan musik perang 21 kerajaan (`tools/buat_perang.py`, `Permainan.perang`, `Suara.perang`). 386 uji lokal lulus. Tanda dan musiknya sudah didengar pemilik; di dalam game belum dicoba di HP. Ukuran APK naik sekitar 11 MB.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01Hj): lagu menu kiriman pemilik dipasang (menu utama, persiapan/room, obrolan di room; saat permainan tetap musik kerajaan). Belum dicoba di HP. PR #51 (lagu menu buatan sendiri) jangan digabung tanpa persetujuan pemilik.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): PR #48 sudah di `main`, Beta terbit. Website dan README diperbarui untuk game versi 21 kerajaan. Belum dicoba di HP. Sisa: alamat server main bersama (nanti).
 

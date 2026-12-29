@@ -1,6 +1,7 @@
 YANG BARU
 
 29 Desember 2026
+- Baru: trompet tanduk menandai serangan, dan tiap kerajaan punya musik perang yang berputar selama kamu diserang atau menyerang.
 - Baru: menu utama, layar pilih kerajaan dan room, serta obrolan di room kini punya lagunya masing-masing.
 
 28 Desember 2026, sumbangan yourbestregard

@@ -50,6 +50,25 @@ class TempurTest {
         assertTrue(regu[0].nyawa < regu[0].nyawaPenuh, "tidak dibalas")
     }
 
+    @Test fun musikPerangSaatMenyerangLaluRedaSesudahTenang() {
+        val p = baru()
+        val regu = pasukan(p, 1, 12)
+        assertEquals(0f, p.perang)
+        val sasaran = p.musuh.first { !it.prajurit }
+        p.lukaiUntukUji(sasaran, regu[0])
+        assertEquals(Permainan.DETIK_PERANG, p.perang)
+        assertTrue(p.diserang <= 0f, "menyerang bukan berarti diserang")
+        val tenang = baru()
+        tenang.lukaiUntukUji(tenang.warga[0], tenang.musuh.first { it.prajurit })
+        assertTrue(tenang.perang > 0f && tenang.diserang > 0f)
+        val reda = baru()
+        val penyerang = pasukan(reda, 1, 12)[0]
+        reda.lukaiUntukUji(reda.musuh.first { !it.prajurit }, penyerang)
+        penyerang.nyawa = 0 // supaya tidak meneruskan pertempuran
+        repeat((Permainan.DETIK_PERANG * 20).toInt() + 40) { reda.perbarui(0.05f) }
+        assertEquals(0f, reda.perang)
+    }
+
     @Test fun pasukanBesarMenghabisiLawanDanJenazahHilang() {
         val p = baru()
         p.pilihSemua()

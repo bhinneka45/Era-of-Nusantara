@@ -32,6 +32,10 @@ class Suara(private val konteks: Context) {
     private var diinginkan: String? = null
     private var diputar: String? = null
     private val posisi = HashMap<String, Int>()
+    /** Tanda serangan (trompet tanduk) tiap kerajaan, dimuat saat kerajaannya dimainkan. */
+    private val tandaSerang = HashMap<String, Int>()
+    private var kodePemain: String? = null
+    private var sedangPerang = false
 
     private fun ragam(nama: String): IntArray {
         val pola = Regex("${nama}_\\d+\\.ogg")
@@ -84,6 +88,7 @@ class Suara(private val konteks: Context) {
         val kini = SystemClock.uptimeMillis()
         if (kini - terakhir[b.ordinal] < jeda(b)) return
         terakhir[b.ordinal] = kini
+        if (b == Bunyi.DISERANG) tandaSerang[kodePemain]?.let { return mainkan(intArrayOf(it), 1f, 1f, utama = 2) }
         val keras = when (b) {
             Bunyi.TEBANG, Bunyi.TAMBANG, Bunyi.PETIK, Bunyi.TERNAK, Bunyi.TERNAK_AYAM, Bunyi.TERNAK_DOMBA, Bunyi.BANGUN -> 0.5f
             Bunyi.PUKUL, Bunyi.GUGUR, Bunyi.UNIT_JADI, Bunyi.DEWASA, Bunyi.PANGKAT -> 0.7f
@@ -127,21 +132,47 @@ class Suara(private val konteks: Context) {
      */
     fun putarMusik(kerajaan: String?, rumpun: String? = null) {
         diinginkan = kerajaan
+        sedangPerang = false
         rumpun?.let { if (it in tanda) kerajaanPemain = it }
+        if (kerajaan != null && rumpun != null) siapkanTanda(kerajaan)
         aturMusik()
+        lupakanPerang()
+    }
+
+    /** Selagi [ya], musik kerajaan diganti musik perangnya; sesudahnya disambung lagi. */
+    fun perang(ya: Boolean) {
+        if (ya == sedangPerang) return
+        sedangPerang = ya
+        aturMusik()
+        if (!ya) lupakanPerang()
+    }
+
+    /** Pertempuran berikutnya memulai musik perang dari awal. */
+    private fun lupakanPerang() {
+        posisi.keys.removeAll { it.startsWith("perang_") }
+    }
+
+    private fun siapkanTanda(kode: String) {
+        kodePemain = kode
+        if (kode in tandaSerang) return
+        try {
+            tandaSerang[kode] = konteks.assets.openFd("suara/tanda_$kode.ogg").use { kolam.load(it, 1) }
+        } catch (e: IOException) {
+            // Tanpa berkasnya, tanda lama yang dipakai.
+        }
     }
 
     /** Berhenti sama sekali; permainan berikutnya memulai lagu dari awal. */
     private fun hentikanMusik() {
         diinginkan = null
-        diputar?.let(posisi::remove)
+        posisi.clear()
         musik?.release()
         musik = null
         diputar = null
     }
 
     private fun aturMusik() {
-        val mau = diinginkan?.takeIf { musikHidup }
+        val mau = diinginkan?.takeIf { musikHidup }?.let { if (sedangPerang && it == kodePemain) "perang_$it" else it }
         if (mau == null) {
             musik?.takeIf { it.isPlaying }?.pause()
             return

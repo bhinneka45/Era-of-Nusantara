@@ -2,7 +2,9 @@
 
 Semua lagu komposisi sendiri. **Ini rekaan artistik, bukan rekonstruksi**: tidak ada notasi musik yang tersisa dari masa-masa itu, dan banyak alat di bawah baru tercatat jauh sesudahnya. Yang dipakai sebagai pegangan adalah alat dan corak bunyi daerahnya.
 
-Dirakit oleh `tools/buat_musik.py` (Sriwijaya dan Melayu oleh `tools/buat_suara.py`). Tanda bunyi kabar (bangunan selesai, diserang, dan seterusnya) masih dua ragam, Sriwijaya dan Melayu.
+Dirakit oleh `tools/buat_musik.py` (Sriwijaya dan Melayu oleh `tools/buat_suara.py`). Tanda bunyi kabar (bangunan selesai dan seterusnya) masih dua ragam, Sriwijaya dan Melayu.
+
+Tanda serangan (seruan trompet tanduk) dan musik perang berbeda tiap kerajaan, dirakit `tools/buat_perang.py`. Tanpa serunai, puik-puik, dan rebab gesek.
 
 | Kerajaan (kode) | Alat utama | Corak |
 |---|---|---|

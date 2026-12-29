@@ -413,6 +413,11 @@ object Panduan {
                 "Sesudah aman, ketuk kentongan lagi supaya warga kembali bekerja.",
             ),
             Butir(
+                "Tanda dan musik perang",
+                "Trompet tanduk berbunyi saat bangunan, warga, atau prajuritmu mulai diserang.",
+                "Selagi kamu diserang atau menyerang, musik berganti menjadi musik perang kerajaanmu, lalu kembali sesudah keadaan tenang.",
+            ),
+            Butir(
                 "Menara jaga",
                 "Memanah lawan yang mendekat. Pilih orang lalu ketuk menara untuk mengisinya: panahnya bertambah dan lebih jauh.",
                 "Untuk mengeluarkan mereka, ketuk menaranya, lalu Keluarkan.",

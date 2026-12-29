@@ -396,6 +396,7 @@ internal fun Permainan.lukaMenara(b: Bangunan, korban: Warga) = (pertahanan.daya
     (1f - Ilmu.PERISAI_PER_TINGKAT * tingkatIlmu(korban, Ilmu.PERISAI))).roundToInt()
 
 internal fun Permainan.lukaiOlehMenara(korban: Warga, b: Bangunan) {
+    menyerbu(b.pihak, korban.pihak)
     kurangi(korban, lukaMenara(b, korban))
     if (korban.nyawa <= 0 || b.runtuh || !korban.tempur) return
     // Pasukan yang sedang tidak disuruh apa-apa mendatangi menaranya.
@@ -405,6 +406,7 @@ internal fun Permainan.lukaiOlehMenara(korban: Warga, b: Bangunan) {
 
 internal fun Permainan.lukai(korban: Warga, penyerang: Warga, bagian: Float = 1f) {
     if (korban.nyawa <= 0 || korban.tidur) return
+    menyerbu(penyerang.pihak, korban.pihak)
     if (tertangkis(korban, penyerang)) catat(Bunyi.PUKUL, korban.x, korban.y, korban.pihak)
     else {
         kurangi(korban, (kerusakan(penyerang, korban) * bagian).roundToInt())
@@ -510,6 +512,7 @@ internal fun Permainan.sergap(w: Warga, detik: Float) {
 
 internal fun Permainan.gempur(b: Bangunan, penyerang: Warga) {
     if (b.runtuh) return
+    menyerbu(penyerang.pihak, b.pihak)
     if (b.pihak == sudut) peringatkan(b.x.toFloat(), b.y.toFloat())
     catat(Bunyi.PUKUL, b.x.toFloat(), b.y.toFloat(), b.pihak)
     pihak[b.pihak].terancam = DETIK_AMAN

@@ -204,6 +204,9 @@ class Permainan(
     /** Lebih dari nol sesaat setelah unit atau bangunan pemain diserang. */
     var diserang = 0f
         internal set
+    /** Lebih dari nol selagi pemain diserang atau sedang menyerang (untuk musik perang). Hanya untuk layar ini. */
+    var perang = 0f
+        internal set
 
     internal val gugur = ArrayList<Jenazah>()
     val jenazah: List<Jenazah> get() = gugur
@@ -293,6 +296,12 @@ class Permainan(
     internal fun peringatkan(x: Float, y: Float) {
         if (diserang <= 0f) catat(Bunyi.DISERANG, x, y, sudut)
         diserang = DETIK_PERINGATAN
+        perang = DETIK_PERANG
+    }
+
+    /** [pihakPenyerang] melukai lawannya: bila itu pemain, pertempuran sedang berlangsung. */
+    internal fun menyerbu(pihakPenyerang: Int, pihakKorban: Int) {
+        if (pihakPenyerang == sudut && pihakKorban != sudut) perang = DETIK_PERANG
     }
 
     /** Cheat: semua biaya tidak memotong stok. */
@@ -813,6 +822,7 @@ class Permainan(
             w.jalur.clear()
         }
         diserang = maxOf(0f, diserang - detik)
+        perang = maxOf(0f, perang - detik)
         for (g in gugur) g.sisa -= detik
         gugur.removeAll { it.sisa <= 0f }
         aturPegawai(detik)
@@ -1012,6 +1022,8 @@ class Permainan(
         internal const val SELANG_PALU = 0.7f
         internal const val JARI_KOMPUTER = 60
         const val DETIK_PERINGATAN = 5f
+        /** Lama musik perang bertahan sesudah pukulan terakhir. */
+        const val DETIK_PERANG = 8f
         const val DETIK_KEDIP = 0.2f
         internal const val AWAL_SERANG = 0.35f
         internal const val JEDA_KEJAR = 0.35f

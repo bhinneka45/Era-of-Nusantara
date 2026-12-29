@@ -225,6 +225,7 @@ class TampilanWilayah(
                 // Tanpa kegiatan, jam siang-malam tetap berjalan dengan bingkai jarang.
                 santai = !permainan.adaKegiatan && permainan.insan.all { it.tidur }
             }
+            suara.perang(permainan.perang > 0f && permainan.hasil == null)
             kabariMenganggur()
             invalidate()
             if (berhenti) berputar = false
