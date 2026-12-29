@@ -8,7 +8,7 @@ import android.os.SystemClock
 import id.aon.inti.Bunyi
 import java.io.IOException
 
-/** Efek suara dan musik latar dari assets/suara (rekaman asli, dirakit oleh tools/buat_suara.py). */
+/** Efek suara dan musik latar dari assets/suara (dirakit oleh tools/buat_suara.py, musik kerajaan lain oleh tools/buat_musik.py). */
 class Suara(private val konteks: Context) {
     private val pilihan = konteks.getSharedPreferences("suara", Context.MODE_PRIVATE)
     private val atribut = AudioAttributes.Builder()
@@ -120,10 +120,13 @@ class Suara(private val konteks: Context) {
         else -> 0L
     }
 
-    /** Musik menurut rumpun kerajaan pemain ([RupaKerajaan.rumpun]) selama layar permainan tampak; null = berhenti. */
-    fun putarMusik(kerajaan: String?) {
+    /**
+     * Musik tiap kerajaan (menurut kodenya) selama layar permainan tampak; null = berhenti.
+     * Tanda bunyi kabar tetap dua ragam, menurut [rumpun] ([RupaKerajaan.rumpun]).
+     */
+    fun putarMusik(kerajaan: String?, rumpun: String? = null) {
         diinginkan = kerajaan
-        diinginkan?.let { if (it in tanda) kerajaanPemain = it }
+        rumpun?.let { if (it in tanda) kerajaanPemain = it }
         aturMusik()
     }
 

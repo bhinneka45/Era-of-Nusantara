@@ -4,11 +4,13 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: musik latar tiap kerajaan (sesi 01LW, pemilik 2026-12-29, cabang `musik-kerajaan`)
-- [ ] 1. Rancangan alat, tangga nada, dan irama 19 kerajaan menurut daerah dan masanya (`MUSIK.md`)
-- [ ] 2. Perakit musik (`tools/buat_musik.py`); Sriwijaya dan Melayu yang lama dipertahankan
-- [ ] 3. Game memutar musik menurut kode kerajaan; `ASET.md`, `Panduan.kt`, catatan rilis
-- [ ] 4. Uji, build Alpha, contoh suara dikirim ke pemilik untuk didengar
+## Menunggu didengar pemilik: musik latar tiap kerajaan (sesi 01LW, pemilik 2026-12-29, cabang `musik-kerajaan`)
+- [x] 1. Rancangan alat, tangga nada, dan irama 19 kerajaan menurut daerah dan masanya (`MUSIK.md`)
+- [x] 2. Perakit musik (`tools/buat_musik.py`); Sriwijaya dan Melayu yang lama dipertahankan
+- [x] 3. Game memutar musik menurut kode kerajaan; `ASET.md`, `Panduan.kt`, catatan rilis
+- [x] 4. Uji, build Alpha, contoh suara dikirim ke pemilik untuk didengar
+
+Alpha sudah terbit dari cabang ini. Belum digabung ke `main`: tunggu pemilik mendengar contohnya. Tidak ada bab suara di `Panduan.kt`, jadi tidak ditambah.
 
 ## Selesai, menunggu dicoba: gabungkan PR #48 ke `main` (sesi 01LW, pemilik 2026-12-29: kerjakan sampai selesai tanpa konfirmasi; cabang `gabung-pr48`)
 - [x] 1. `Permainan.kt` dipecah (3.726 -> 1.106 baris), 376 uji lulus
@@ -214,6 +216,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 ## Catatan kerja (terbaru di atas)
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): PR #48 sudah di `main`, Beta terbit. Website dan README diperbarui untuk game versi 21 kerajaan. Belum dicoba di HP. Sisa: alamat server main bersama (nanti).
 
+- 2026-12-29 (sesi 01LW): musik latar sendiri untuk 19 kerajaan (`tools/buat_musik.py`, rancangan di `MUSIK.md`). 385 uji lulus, build Alpha berhasil. Belum didengar pemilik.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): penggabungan PR #48: `Permainan.kt` dan `TampilanWilayah.kt` dipecah, `main` digabung ke `gabung-pr48` (kode versi cabang karena perubahan `main` sudah dipindahkan ke sana; `situs/` dan `README.md` versi `main`). Belum dicoba di HP.
 
 - **2026-12-28** (Claude Opus 5.6, dari fork `yourbestregard`): Kiriman seluruh pengembangan fork: peta Nusantara dengan 21 kerajaan, satuan khas, kapal, pertahanan kota, panduan, dan main bersama. Isi `inti/` dan `app/` menjadi versi fork; yang ada di sini dan belum ada di fork (alun-alun, pasar, pindah, bongkar, puing, kirim warga, kabar menganggur, jembatan di jalur renang) sudah ditulis ulang di atasnya. Tautan, tempat rilis, nomor build, dan catatan pemilik tetap milik repositori ini. 359 uji `inti` lulus; yang terbaru belum dicoba di HP. Yang berubah bagi pemain: simpanan lama tidak bisa dilanjutkan, dan antar bangunan selalu ada jarak.

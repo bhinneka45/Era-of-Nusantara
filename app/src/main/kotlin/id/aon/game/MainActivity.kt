@@ -56,7 +56,8 @@ class MainActivity : Activity() {
         super.onResume()
         // Permainan yang sudah tamat tidak memutar musik lagi.
         val layar = if (tampak == Tampak.BERSAMA) wilayahBersama else wilayah.takeIf { diWilayah }
-        suara.putarMusik(layar?.takeIf { !it.tamat }?.let(::musik))
+        val jalan = layar?.takeIf { !it.tamat }
+        if (jalan == null) suara.putarMusik(null) else putarMusik(jalan)
         berkala.postDelayed(simpanBerkala, SELANG_SIMPAN)
     }
 
@@ -78,7 +79,10 @@ class MainActivity : Activity() {
         window.attributes = window.attributes.apply { preferredDisplayModeId = terbaik.modeId }
     }
 
-    private fun musik(layar: TampilanWilayah) = RupaKerajaan.dari(layar.permainan.kerajaan.kode).rumpun
+    private fun putarMusik(layar: TampilanWilayah) {
+        val kode = layar.permainan.kerajaan.kode
+        suara.putarMusik(kode, RupaKerajaan.dari(kode).rumpun)
+    }
 
     private fun buatWilayah(susunan: Susunan) = TampilanWilayah(
         this, gambar, suara, Permainan(Nusantara.buat(), susunan),
@@ -121,7 +125,7 @@ class MainActivity : Activity() {
         persiapan = null
         layar.dijeda = false
         setContentView(layar)
-        suara.putarMusik(musik(layar))
+        putarMusik(layar)
     }
 
     /** Menu jeda: permainan berhenti selama menu terbuka. */
@@ -252,7 +256,7 @@ class MainActivity : Activity() {
         wilayahBersama = layar
         tampak = Tampak.BERSAMA
         setContentView(layar)
-        suara.putarMusik(musik(layar))
+        putarMusik(layar)
     }
 
     /** Menu saat bermain bersama; permainannya tetap berjalan. */
