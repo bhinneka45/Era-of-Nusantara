@@ -4,6 +4,12 @@ Terakhir diperbarui: 2026-12-29
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tata ulang tampilan bertema Nusantara (sesi 01LW, pemilik 2026-12-29 18:13, cabang `ui-tema`)
+Berdasar `server-sendiri` supaya Alpha tetap memakai server baru. Satu tahap, lalu tunjukkan dan minta konfirmasi.
+- [ ] Tahap 1. Hiasan bersama (bingkai kayu berukir dan emas, motif, huruf judul) dan layar "Cara bermain"
+- [ ] Tahap 2. Halaman awal (portrait dan landscape)
+- [ ] Tahap 3. Tampilan saat bermain: bar atas, kartu, tombol (portrait dan landscape)
+
 ## Berjalan: ganti server main bersama ke akun pemilik (sesi 01LW, pemilik 2026-12-29, cabang `server-sendiri`)
 - [ ] 1. `AlamatServer.RESMI` -> `sg-sgp06.altare.global:28400`
 - [ ] 2. Uji, build Alpha
