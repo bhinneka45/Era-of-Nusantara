@@ -71,3 +71,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-29 04:55 | Sebagai spesialis video dan pemasaran: buat ulang menjadi video promosi publik/komersial | Videonya belum diterima; menunggu jawaban pemilik soal bahan (sesi 01Hj) |
 | 2026-12-29 11:42 | Diulang: lanjutkan bertahap sampai selesai tanpa menunggu konfirmasi; server diatur nanti | Diperiksa sesi 01LW: tahap 1–6 sudah selesai, sisa hanya server. Video promosi dipegang sesi 01Hj |
 | 2026-12-29 11:46 | Musik yang berbeda untuk setiap kerajaan (Sriwijaya dan Melayu sudah punya), sesuai latar tempat dan waktu menurut sejarah | Dikerjakan sesi 01LW, cabang `musik-kerajaan` |
+| 2026-12-29 12:15 | Musik utama di menu utama game, sesuai tema dan latar zamannya | Dikerjakan sesi 01LW, cabang `musik-menu` |
