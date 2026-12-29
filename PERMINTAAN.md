@@ -77,3 +77,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-29 15:35 | Tanda serangan (trompet tanduk, tanpa bunyi penutup) dan musik perang (versi 2, tanpa bunyi mirip harmonika) tiap kerajaan: pasang dan push ke `main` | Dikerjakan sesi 01Hj |
 | 2026-12-29 17:37 | Cek seluruh repo untuk ganti server main bersama ke akun pemilik sendiri (platform sama, Altare). Bagian audio sudah diselesaikan AI lain | Sesi 01LW: alamat `age-of-nusantara.go.tryaltare.ai:28400`, cabang `server-sendiri` |
 | 2026-12-29 17:52 | Menu main bersama menampilkan keterangan server online atau offline | Sesi 01LW, cabang `server-sendiri` |
+| 2026-12-29 | Sebagai spesialis UI/UX game: tata ulang dan rapikan tampilan supaya lebih menarik dan bertema Nusantara, tidak polos. Yang disebut: "Cara bermain" (masih mentah), halaman awal, dan tampilan saat bermain (portrait dan landscape) | Rencana di `PROGRES.md`, cabang `ui-tema`; tahap 1 sedang dikerjakan |

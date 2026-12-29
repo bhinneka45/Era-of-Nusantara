@@ -4,6 +4,12 @@ Terakhir diperbarui: 2026-12-29
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tata ulang tampilan bertema Nusantara (sesi 01LW, pemilik 2026-12-29 18:13, cabang `ui-tema`)
+Berdasar `server-sendiri` supaya Alpha tetap memakai server baru. Satu tahap, lalu tunjukkan dan minta konfirmasi.
+- [ ] Tahap 1. Hiasan bersama (bingkai kayu berukir dan emas, motif, huruf judul) dan layar "Cara bermain"
+- [ ] Tahap 2. Halaman awal (portrait dan landscape)
+- [ ] Tahap 3. Tampilan saat bermain: bar atas, kartu, tombol (portrait dan landscape)
+
 ## Berjalan: ganti server main bersama ke akun pemilik (sesi 01LW, pemilik 2026-12-29, cabang `server-sendiri`)
 - [x] 1. `AlamatServer.RESMI` -> `age-of-nusantara.go.tryaltare.ai:28400`
 - [x] 2. Uji (387 lulus), Alpha build 212 terbit, dengan status server online atau offline di menu
