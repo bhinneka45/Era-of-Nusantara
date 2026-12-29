@@ -39,3 +39,10 @@ android {
 }
 
 dependencies { implementation(project(":inti")) }
+
+// Hanya di cabang pratinjau: menggambar layar game di JVM (Robolectric) untuk dilihat tanpa HP.
+android { testOptions { unitTests { isIncludeAndroidResources = true } } }
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+}

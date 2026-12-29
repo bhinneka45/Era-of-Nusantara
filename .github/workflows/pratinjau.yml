@@ -1,0 +1,47 @@
+name: Pratinjau tampilan
+
+on:
+  push:
+    branches: [pratinjau-ui]
+
+permissions:
+  contents: write
+
+jobs:
+  gambar:
+    runs-on: ubuntu-latest
+    steps:
+      # Repositori ini memakai SHA-256, yang belum didukung actions/checkout@v4.
+      - name: Ambil kode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git fetch -q --depth 1 \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Gambar layar
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest --no-daemon 2>&1 | tee catatan-gradle.txt
+      - name: Kirim hasil
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p hasil
+          cp app/build/pratinjau/*.png hasil/ || true
+          grep -E -B2 -A25 '^e: |FAILED|FAILURE|Exception' catatan-gradle.txt | head -300 > hasil/galat.txt || true
+          for f in app/build/test-results/testDebugUnitTest/*.xml; do grep -A20 '<failure' "$f" | head -40 >> hasil/galat.txt || true; done
+          cd hasil
+          git init -q -b pratinjau-hasil --object-format=sha256
+          git add -A
+          git -c user.name=pratinjau -c user.email=pratinjau@users.noreply.github.com commit -qm "Pratinjau dari $GITHUB_SHA"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pratinjau-hasil

@@ -1,0 +1,124 @@
+package id.aon.game
+
+import android.app.Activity
+import android.app.Dialog
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import id.aon.inti.JenisBangunan
+import id.aon.inti.Kendali
+import id.aon.inti.Kesulitan
+import id.aon.inti.Nusantara
+import id.aon.inti.Permainan
+import id.aon.inti.Peserta
+import id.aon.inti.Susunan
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
+import java.io.File
+
+private const val TEGAK = "w420dp-h920dp-port-xhdpi"
+private const val DATAR = "w920dp-h420dp-land-xhdpi"
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
+class Pratinjau {
+    private val folder = File("build/pratinjau").apply { mkdirs() }
+
+    private fun diam() {
+        repeat(3) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(300)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun potret(v: View, nama: String, l: Int = v.resources.displayMetrics.widthPixels, t: Int = v.resources.displayMetrics.heightPixels) {
+        v.measure(View.MeasureSpec.makeMeasureSpec(l, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(t, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, l, t)
+        diam()
+        val b = Bitmap.createBitmap(l, t, Bitmap.Config.ARGB_8888)
+        v.draw(Canvas(b))
+        File(folder, "$nama.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun dialog(): Dialog = ShadowDialog.getLatestDialog()
+    private fun potretDialog(nama: String) {
+        diam()
+        potret(dialog().window!!.decorView, nama)
+    }
+
+    private fun cari(v: View, tulisan: String): View? {
+        if (v is TextView && v.text.toString().startsWith(tulisan)) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) cari(v.getChildAt(i), tulisan)?.let { return it }
+        return null
+    }
+
+    private fun tekan(tulisan: String): Boolean {
+        var v: View? = cari(dialog().window!!.decorView, tulisan) ?: return false
+        while (v != null && !v.hasOnClickListeners()) v = v.parent as? View
+        v?.performClick()
+        diam()
+        return v != null
+    }
+
+    private fun layar(): Activity = Robolectric.buildActivity(Activity::class.java).also {
+        it.get().setTheme(android.R.style.Theme_Material_NoActionBar_Fullscreen)
+    }.setup().get()
+
+    private fun awal(akhiran: String) {
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        diam()
+        potret(a.window.decorView, "awal-$akhiran")
+    }
+
+    private fun panduan(akhiran: String) {
+        PanelPanduan(layar(), "sriwijaya").tampilkan()
+        potretDialog("panduan-daftar-$akhiran")
+        for ((i, bab) in listOf("Menang dan kalah", "Langkah awal", "Kerajaan dan", "Membaca layar", "Bangunan", "Pasukan", "Tingkat lawan").withIndex()) {
+            if (!tekan(bab)) continue
+            potretDialog("panduan-$i-$akhiran")
+            tekan("Daftar isi")
+        }
+    }
+
+    private fun permainan(akhiran: String) {
+        val a = layar()
+        val p = Permainan(
+            Nusantara.buat(),
+            Susunan(listOf(Peserta("majapahit", Kendali.MANUSIA), Peserta("pajajaran", Kendali.KOMPUTER, Kesulitan.MUDAH))),
+        )
+        val v = TampilanWilayah(a, Gambar(a.assets), Suara(a), p, menu = {}, keluar = {}, mainLagi = {})
+        a.setContentView(v)
+        potret(v, "main-biasa-$akhiran")
+        potret(v, "main-biasa-$akhiran")
+        p.pilihYang { !it.prajurit }
+        potret(v, "main-warga-$akhiran")
+        p.batalPilih()
+        v.gedungPilihan = p.bangunan.first { it.jenis == JenisBangunan.CANDI }
+        potret(v, "main-candi-$akhiran")
+    }
+
+    private fun dialogLain(akhiran: String) {
+        val a = layar()
+        Pengaturan(a, Suara(a), diAwal = true, { null }).tampilkan()
+        potretDialog("pengaturan-$akhiran")
+    }
+
+    @Test @Config(sdk = [34], qualifiers = TEGAK) fun awalTegak() = awal("tegak")
+    @Test @Config(sdk = [34], qualifiers = DATAR) fun awalDatar() = awal("datar")
+    @Test @Config(sdk = [34], qualifiers = TEGAK) fun panduanTegak() = panduan("tegak")
+    @Test @Config(sdk = [34], qualifiers = DATAR) fun panduanDatar() = panduan("datar")
+    @Test @Config(sdk = [34], qualifiers = TEGAK) fun mainTegak() = permainan("tegak")
+    @Test @Config(sdk = [34], qualifiers = DATAR) fun mainDatar() = permainan("datar")
+    @Test @Config(sdk = [34], qualifiers = TEGAK) fun aturTegak() = dialogLain("tegak")
+}
