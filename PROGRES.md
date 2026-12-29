@@ -4,6 +4,11 @@ Terakhir diperbarui: 2026-12-29
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: ganti server main bersama ke akun pemilik (sesi 01LW, pemilik 2026-12-29, cabang `server-sendiri`)
+- [ ] 1. `AlamatServer.RESMI` -> `sg-sgp06.altare.global:28400`
+- [ ] 2. Uji, build Alpha
+- [ ] 3. Pemilik mencoba main bersama dengan dua HP, baru digabung ke `main`
+
 ## Selesai: tanda serangan dan musik perang (sesi 01Hj, pemilik 2026-12-29 15:35, langsung di `main`)
 - [x] 1. Aset 21 tanda dan 21 musik perang (`tools/buat_perang.py`)
 - [x] 2. Game: tanda saat mulai diserang; musik perang selama diserang atau menyerang
