@@ -4,6 +4,9 @@ Terakhir diperbarui: 2026-12-29
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: lagu menu yang lebih epik (sesi 01LW, pemilik 2026-12-29 12:28, cabang `musik-menu`)
+- [ ] Susun ulang `musik_menu` lebih megah, Alpha, kirim ke pemilik
+
 ## Berjalan: musik utama menu (sesi 01LW, pemilik 2026-12-29 12:15, cabang `musik-menu`)
 - [ ] 1. Lagu tema bernuansa Nusantara (`musik_menu`, lewat `tools/buat_musik.py`)
 - [ ] 2. Diputar di layar di luar permainan (peta utama, persiapan, room)
