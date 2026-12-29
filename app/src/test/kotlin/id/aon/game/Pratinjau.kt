@@ -77,6 +77,13 @@ class Pratinjau {
         return null
     }
 
+    private fun persiapan(akhiran: String) {
+        val a = layar()
+        val v = LayarPersiapan(a, adaLama = false, mulai = {}, bersama = {}, kembali = {})
+        a.setContentView(v)
+        potret(v, "persiapan-$akhiran")
+    }
+
     private fun jeda(akhiran: String) {
         val panel = Panel(layar(), "Permainan dijeda")
         panel.tombol("Lanjutkan", utama = true) {}
@@ -140,4 +147,5 @@ class Pratinjau {
     @Test @Config(sdk = [34], qualifiers = DATAR) fun mainDatar() = permainan("datar")
     @Test @Config(sdk = [34], qualifiers = TEGAK) fun aturTegak() = dialogLain("tegak")
     @Test @Config(sdk = [34], qualifiers = TEGAK) fun jedaTegak() = jeda("tegak")
+    @Test @Config(sdk = [34], qualifiers = TEGAK) fun persiapanTegak() = persiapan("tegak")
 }
