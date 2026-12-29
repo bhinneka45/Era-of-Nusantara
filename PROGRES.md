@@ -6,7 +6,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 
 ## Berjalan: ganti server main bersama ke akun pemilik (sesi 01LW, pemilik 2026-12-29, cabang `server-sendiri`)
 - [x] 1. `AlamatServer.RESMI` -> `age-of-nusantara.go.tryaltare.ai:28400`
-- [ ] 2. Uji, build Alpha
+- [x] 2. Uji (387 lulus), Alpha build 212 terbit, dengan status server online atau offline di menu
 - [ ] 3. Pemilik mencoba main bersama dengan dua HP, baru digabung ke `main`
 
 ## Selesai: tanda serangan dan musik perang (sesi 01Hj, pemilik 2026-12-29 15:35, langsung di `main`)
