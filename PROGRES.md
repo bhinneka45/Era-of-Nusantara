@@ -26,11 +26,11 @@ Menggantikan lagu menu buatan sesi 01LW di PR #51 (belum digabung): `musik_menu`
 - [x] 1. Tiga lagu dijadikan OGG dan dipasang: menu utama, pilih kerajaan/room, obrolan
 - [ ] 2. Catatan, push, periksa build
 
-## Dibatalkan: lagu menu buatan sesi 01LW (cabang `musik-menu`, dihapus pemilik 2026-12-29 23:42)
+## Dibatalkan: lagu menu buatan sesi 01LW (cabang `musik-menu`, diminta dihapus pemilik 2026-12-29 23:42)
 Digantikan lagu kiriman pemilik.
 
 ## Gabung server baru dan bersihkan cabang (sesi 01Hj, pemilik 2026-12-29 23:42)
-`server-sendiri` digabung ke `main` atas permintaan pemilik ("anggap saja sudah berfungsi"); sambungan dari HP belum dilaporkan teruji. Commit terakhir cabang yang dihapus, bila perlu dipulihkan:
+`server-sendiri` digabung ke `main` atas permintaan pemilik ("anggap saja sudah berfungsi"); sambungan dari HP belum dilaporkan teruji. Cabang yang diminta dihapus (penghapusan ditolak untuk sesi web) dan commit terakhirnya, bila perlu dipulihkan:
 `gabung-pr37` 4e04aa1196, `gabung-pr48` 4d284585fc, `uji-pr48` 4003010037 (ketiganya sudah ada di `main`); `arsip-anak-duplikat` 5a85b87cf7, `arsip-jalan-tidak-dipakai` 6beef998dd, `musik-menu` 58e9e2ff0c (tidak ada di `main`).
 
 ## Selesai, sudah digabung (PR #50): musik latar tiap kerajaan (sesi 01LW, pemilik 2026-12-29, cabang `musik-kerajaan`)
