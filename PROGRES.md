@@ -4,6 +4,12 @@ Terakhir diperbarui: 2026-12-28
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: musik latar tiap kerajaan (sesi 01LW, pemilik 2026-12-29, cabang `musik-kerajaan`)
+- [ ] 1. Rancangan alat, tangga nada, dan irama 19 kerajaan menurut daerah dan masanya (`MUSIK.md`)
+- [ ] 2. Perakit musik (`tools/buat_musik.py`); Sriwijaya dan Melayu yang lama dipertahankan
+- [ ] 3. Game memutar musik menurut kode kerajaan; `ASET.md`, `Panduan.kt`, catatan rilis
+- [ ] 4. Uji, build Alpha, contoh suara dikirim ke pemilik untuk didengar
+
 ## Selesai, menunggu dicoba: gabungkan PR #48 ke `main` (sesi 01LW, pemilik 2026-12-29: kerjakan sampai selesai tanpa konfirmasi; cabang `gabung-pr48`)
 - [x] 1. `Permainan.kt` dipecah (3.726 -> 1.106 baris), 376 uji lulus
 - [x] 2. Pecah `TampilanWilayah.kt`
