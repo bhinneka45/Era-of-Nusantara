@@ -494,6 +494,7 @@ object Panduan {
             Butir(
                 "Masuk ke room",
                 "Tekan \"Main bersama\" di layar Permainan baru, lalu isi namamu. Pilih room yang tersedia, atau buat room baru dan beri nama.",
+                "Di bawah namamu tertulis keadaan server: online (hijau) atau offline (merah). Saat offline, game mencoba menyambung lagi sendiri.",
                 "Pilih \"Ikut bermain\" atau \"Menonton\". Room yang sudah berjalan hanya bisa ditonton.",
                 "Semua pemain harus memakai versi game yang sama.",
             ),

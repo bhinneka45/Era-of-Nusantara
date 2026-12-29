@@ -8,6 +8,20 @@ import java.util.zip.Deflater
 import java.util.zip.DeflaterOutputStream
 import java.util.zip.InflaterInputStream
 
+/** Keadaan server di mata HP ini, untuk ditampilkan di menu main bersama. */
+enum class StatusServer {
+    MEMERIKSA, ONLINE, OFFLINE;
+
+    companion object {
+        /** [keterangan] = sebab kegagalan terakhir; tetap terbawa selama mencoba lagi. */
+        fun dari(keadaan: Keadaan, keterangan: String) = when {
+            keadaan == Keadaan.TERSAMBUNG -> ONLINE
+            keterangan == Sambungan.TIDAK_BISA_DIHUBUNGI -> OFFLINE
+            else -> MEMERIKSA
+        }
+    }
+}
+
 /** Yang dibutuhkan permainan bersama dari sambungannya. */
 interface Pengirim {
     fun perintah(isi: String)
@@ -114,7 +128,7 @@ class Sambungan(
                     if (olah(isi)) { berhenti = true; break }
                 }
             } catch (e: IOException) {
-                if (saluran == null) sebab = "Server tidak bisa dihubungi"
+                if (saluran == null) sebab = TIDAK_BISA_DIHUBUNGI
             } catch (e: RuntimeException) {
                 sebab = "Jawaban server tidak dimengerti"
             }
@@ -157,6 +171,7 @@ class Sambungan(
 
     companion object {
         const val PROTOKOL = 2
+        const val TIDAK_BISA_DIHUBUNGI = "Server tidak bisa dihubungi"
         private val JEDA = longArrayOf(500, 1000, 2000, 4000, 8000)
         /** Awal pesan giliran; bila sesudahnya diam selama DIAM_BERMAIN (milidetik), sambungannya dianggap putus. */
         private const val GILIRAN = "{\"t\":\"g\""

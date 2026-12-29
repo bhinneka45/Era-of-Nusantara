@@ -5,7 +5,7 @@ Terakhir diperbarui: 2026-12-29
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
 ## Berjalan: ganti server main bersama ke akun pemilik (sesi 01LW, pemilik 2026-12-29, cabang `server-sendiri`)
-- [ ] 1. `AlamatServer.RESMI` -> `sg-sgp06.altare.global:28400`
+- [x] 1. `AlamatServer.RESMI` -> `age-of-nusantara.go.tryaltare.ai:28400`
 - [ ] 2. Uji, build Alpha
 - [ ] 3. Pemilik mencoba main bersama dengan dua HP, baru digabung ke `main`
 
@@ -42,7 +42,7 @@ Pemilik menggabungkannya ke `main` lewat PR #50. Tidak ada bab suara di `Panduan
 - [x] 4. Uji (385 lulus), Alpha build 201 terbit
 - [x] 5. Gabung ke `main` dengan merge commit (PR #48 ikut tertutup)
 - [x] 6. Website dan README: isi versi 21 kerajaan di atas tampilan `main`, tiga tombol tetap (Beta build dari `main` sesudah gabung)
-- Nanti: alamat server main bersama (`jaringan/SoketWeb.kt`, masih server `tryaltare` milik teman)
+- Alamat server main bersama: diganti di cabang `server-sendiri` (lihat di atas)
 
 ## Pengujian ulang `uji-pr48` (sesi 01Hj, pemilik 2026-12-28 18:50)
 - [x] 375 uji lokal lulus pada `005ec37e`; perubahan `app/` sejak kompilasi terakhir yang berhasil dibaca, tidak ditemukan kesalahan (belum dikompilasi)
@@ -241,6 +241,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01Hj): lagu menu kiriman pemilik dipasang (menu utama, persiapan/room, obrolan di room; saat permainan tetap musik kerajaan). Belum dicoba di HP. PR #51 (lagu menu buatan sendiri) jangan digabung tanpa persetujuan pemilik.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): PR #48 sudah di `main`, Beta terbit. Website dan README diperbarui untuk game versi 21 kerajaan. Belum dicoba di HP. Sisa: alamat server main bersama (nanti).
 
+- 2026-12-29 (sesi 01LW): server main bersama diganti ke `age-of-nusantara.go.tryaltare.ai:28400` di cabang `server-sendiri`. Belum dicoba dengan HP.
 - 2026-12-29 (sesi 01LW): musik latar sendiri untuk 19 kerajaan (`tools/buat_musik.py`, rancangan di `MUSIK.md`). 385 uji lulus, build Alpha berhasil. Belum didengar pemilik.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): penggabungan PR #48: `Permainan.kt` dan `TampilanWilayah.kt` dipecah, `main` digabung ke `gabung-pr48` (kode versi cabang karena perubahan `main` sudah dipindahkan ke sana; `situs/` dan `README.md` versi `main`). Belum dicoba di HP.
 

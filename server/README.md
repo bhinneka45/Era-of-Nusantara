@@ -13,6 +13,8 @@ Uji: `cd server && node --test` (Node 22). Uji bersama kode Kotlin: `ServerTest`
 
 ## Memasang di server sendiri (Altare)
 
+Server yang dipakai game: `age-of-nusantara.go.tryaltare.ai:28400` (akun pemilik proyek). Versi lama masih menyambung ke server Altare milik yourbestregard.
+
 Pakai **server** dengan templat Node.js, **bukan App Hosting**: App Hosting memberi alamat HTTPS, sedangkan game menyambung dengan `ws://` langsung ke alamat dan port.
 
 1. Di console.altare.gg buat server Node.js (memori 256 MB cukup), lokasi terdekat.
@@ -21,7 +23,7 @@ Pakai **server** dengan templat Node.js, **bukan App Hosting**: App Hosting memb
 4. Salin alamat utama di bagian Network (`IP:port`), lalu buka `http://IP:port/health`: harus memuat `"ok":true`.
 5. Ganti `AlamatServer.RESMI` di `inti/src/main/kotlin/id/aon/inti/jaringan/SoketWeb.kt`, rakit ulang game.
 
-Versi game lama tetap menyambung ke alamat lama (server Altare milik yourbestregard). Room hanya bisa dimasuki game dengan nomor build yang sama.
+Room hanya bisa dimasuki game dengan nomor build yang sama.
 
 ### Berdampingan dengan game lain
 

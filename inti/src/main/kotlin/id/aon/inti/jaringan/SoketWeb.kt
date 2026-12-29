@@ -141,7 +141,7 @@ class SoketWeb private constructor(private val soket: Socket, private val masuk:
 /** Letak server multiplayer. */
 data class AlamatServer(val tuan: String, val port: Int, val jalan: String = "/ws-nusantara") {
     companion object {
-        /** Server milik pemilik proyek; dipakai bersama game lain, jadi alamatnya punya jalan sendiri. */
-        val RESMI = AlamatServer("azmunaasgameserver.go.tryaltare.ai", 38886)
+        /** Server milik pemilik proyek (Altare, Singapore). Jalannya sendiri, supaya bisa berdampingan dengan game lain. */
+        val RESMI = AlamatServer("age-of-nusantara.go.tryaltare.ai", 28400)
     }
 }
