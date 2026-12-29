@@ -1,6 +1,7 @@
 YANG BARU
 
 28 Desember 2026, sumbangan yourbestregard
+- Baru: lagu utama di menu, bernuansa gamelan dan suling Nusantara.
 - Baru: tiap kerajaan kini punya musik latar sendiri, mengikuti alat dan irama daerahnya (rekaan).
 - Pengaturan kini punya tiga saluran pembaruan: Stabil, Beta, dan Alpha (khusus penguji).
 - Jarak bangunan seragam untukmu dan lawan: ujung ke ujung boleh bersentuhan, antarderet ada gang 1 petak.

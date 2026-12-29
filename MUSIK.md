@@ -4,6 +4,12 @@ Semua lagu komposisi sendiri. **Ini rekaan artistik, bukan rekonstruksi**: tidak
 
 Dirakit oleh `tools/buat_musik.py` (Sriwijaya dan Melayu oleh `tools/buat_suara.py`). Tanda bunyi kabar (bangunan selesai, diserang, dan seterusnya) masih dua ragam, Sriwijaya dan Melayu.
 
+## Lagu menu utama (`menu`)
+
+Mewakili seluruh Nusantara, sekitar satu setengah menit: gong dan suling membuka, gamelan berlaras pelog masuk, rebab membawa lagu, memuncak dengan serunai, bedug, dan bonang, lalu kembali tenang. Diputar di peta utama, layar persiapan, dan room.
+
+## Lagu tiap kerajaan
+
 | Kerajaan (kode) | Alat utama | Corak |
 |---|---|---|
 | Sriwijaya (`sriwijaya`) | harpa, rebab, suling, rebana | irama inang (lagu lama) |

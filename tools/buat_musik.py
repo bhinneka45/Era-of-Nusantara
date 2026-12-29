@@ -314,7 +314,7 @@ def rakit(kode, s):
                 cara, nm, kuat, letak = alat[:4]
                 o = alat[4] if len(alat) > 4 else 0
                 mulai = alat[5] if len(alat) > 5 else 0
-                if bagian < mulai:
+                if bagian < mulai or (len(alat) > 6 and bagian >= alat[6]):
                     continue
                 if cara == 'lagu':
                     bunyikan(l, awal, nada, nm, kuat, letak, o)
@@ -343,7 +343,7 @@ def rakit(kode, s):
                     baris = o[i % len(o)]
                     bunyikan(l, awal, baca_lagu(baris, tangga, akar), nm, kuat, letak)
             for nm, langkah, kuat, letak, *m in s['gendang']:
-                if bagian < (m[0] if m else 0):
+                if bagian < (m[0] if m else 0) or (len(m) > 1 and bagian >= m[1]):
                     continue
                 for j in langkah:
                     l.tambah(awal + j, pukul(nm), kuat, letak)
@@ -381,6 +381,32 @@ MINOR = (0, 2, 3, 5, 7, 8, 10)
 DORIA = (0, 2, 3, 5, 7, 9, 10)
 
 LAGU = {
+    # Menu utama: seluruh Nusantara. Gong dan suling membuka, gamelan pelog, rebab, gendang dan serunai masuk
+    # bertahap sampai megah, lalu kembali tenang supaya ulangannya mulus. Angka di belakang tiap lapis: mulai, sampai.
+    'menu': dict(ketuk=80, akar='D4', tangga=(0, 1.2, 2.7, 5.4, 7, 8.2, 9.7), bentuk='PAABCCAP', frasa={
+            'P': ["1 . . . 5 . . .", "4 . 5 . 3 . . .", "1 . . . 6 . 5 .", "3 . 2 . 1 . . ."],
+            'A': ["1 . . 3 5 . . .", "6 . 5 . 1' . . .", "5 . 6 5 3 . 2 3", "1 . . . . . - -"],
+            'B': ["5 . . . 1' . 2' .", "3' . 2' 1' 6 . . .", "7 . 1' 7 5 . 6 .", "5 . . . 3 . 2 ."],
+            'C': ["1' . . 1' 2' . 3' .", "5' . . 3' 2' . 1' .", "6 . 1' 2' 1' . 6 5", "3 . 5 . 1' . . ."],
+        }, lapis=[
+            ('dengung', 'rebab', 0.09, -0.3, -1),
+            ('pokok', 'harpa', 0.28, -0.35, -1),
+            ('lagu', 'suling', 0.32, 0.2, 0, 0, 3),
+            ('lagu', 'suling_rendah', 0.2, -0.1, -1, 0, 1),
+            ('hias', 'harpa', 0.11, 0.4, 0, 1, 3),
+            ('lagu', 'saron', 0.28, -0.1, 0, 2, 7),
+            ('lagu', 'gender', 0.18, 0.1, -1, 2),
+            ('lagu', 'rebab', 0.3, -0.25, 0, 3, 7),
+            ('hias', 'bonang', 0.13, 0.45, 0, 3, 7),
+            ('lagu', 'serunai', 0.2, 0.15, 0, 4, 6),
+            ('lagu', 'suling', 0.14, 0.35, 1, 4, 6),
+            ('lagu', 'suling', 0.3, 0.2, 0, 6),
+        ], gendang=[
+            ('rendah', (0, 3, 4), 0.38, -0.2, 2, 7), ('tepak', (2, 6, 7), 0.2, 0.2, 2, 7),
+            ('bongo', (1.5, 3.5, 5, 5.5), 0.13, 0.35, 3, 6), ('bedug', (0, 4), 0.42, 0.0, 4, 6),
+            ('simbal', (2, 6), 0.08, 0.45, 4, 6),
+        ], isian=(), tanda=[('gong_besar', 4, 0, 0.7, 'D2'), ('genta', 8, 0, 0.14)]),
+
     # Samudera Pasai, Aceh abad 13-16: bandar Islam; serunai kalee, rapa'i yang rapat, tangga bercorak Arab.
     'pasai': lagu(112, 'D4', HIJAZ,
         ["1 . 2 3 4 . 3 2", "3 . . 2 1 . . .", "5 . 6 5 4 3 4 .", "3 2 3 2 1 . . ."],

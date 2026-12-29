@@ -28,7 +28,7 @@ class Suara(private val konteks: Context) {
     private val pilih = ragam("pilih")
     private val terakhir = LongArray(Bunyi.values().size)
     private var musik: MediaPlayer? = null
-    /** Kerajaan yang musiknya diminta; null = hening. */
+    /** Lagu yang diminta (kode kerajaan atau menu); null = hening. */
     private var diinginkan: String? = null
     private var diputar: String? = null
 
@@ -121,7 +121,7 @@ class Suara(private val konteks: Context) {
     }
 
     /**
-     * Musik tiap kerajaan (menurut kodenya) selama layar permainan tampak; null = berhenti.
+     * Musik menurut nama: kode kerajaan selama permainan, "menu" di layar lain; null = berhenti.
      * Tanda bunyi kabar tetap dua ragam, menurut [rumpun] ([RupaKerajaan.rumpun]).
      */
     fun putarMusik(kerajaan: String?, rumpun: String? = null) {

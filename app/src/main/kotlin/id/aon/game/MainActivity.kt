@@ -56,8 +56,8 @@ class MainActivity : Activity() {
         super.onResume()
         // Permainan yang sudah tamat tidak memutar musik lagi.
         val layar = if (tampak == Tampak.BERSAMA) wilayahBersama else wilayah.takeIf { diWilayah }
-        val jalan = layar?.takeIf { !it.tamat }
-        if (jalan == null) suara.putarMusik(null) else putarMusik(jalan)
+        if (layar == null) suara.putarMusik(MUSIK_MENU)
+        else if (layar.tamat) suara.putarMusik(null) else putarMusik(layar)
         berkala.postDelayed(simpanBerkala, SELANG_SIMPAN)
     }
 
@@ -164,7 +164,7 @@ class MainActivity : Activity() {
     private fun siapkan() {
         val dariWilayah = diWilayah && wilayah?.tamat == false
         simpanGame()
-        suara.putarMusik(null)
+        suara.putarMusik(MUSIK_MENU)
         tampak = Tampak.PERSIAPAN
         persiapan = LayarPersiapan(
             this, adaLama = judulLanjutan() != null,
@@ -225,7 +225,7 @@ class MainActivity : Activity() {
         tampak = Tampak.ROOM
         persiapan = null
         wilayahBersama = null
-        suara.putarMusik(null)
+        suara.putarMusik(MUSIK_MENU)
         setContentView(layar)
         layar.susun()
     }
@@ -315,7 +315,7 @@ class MainActivity : Activity() {
     private fun bukaNusantara() {
         tampak = Tampak.NUSANTARA
         persiapan = null
-        suara.putarMusik(null)
+        suara.putarMusik(MUSIK_MENU)
         nusantara.lanjutan = judulLanjutan()
         setContentView(nusantara)
     }
@@ -349,6 +349,8 @@ class MainActivity : Activity() {
     }
 
     private companion object {
+        /** Lagu di layar di luar permainan (assets/suara/musik_menu.ogg). */
+        const val MUSIK_MENU = "menu"
         const val SELANG_SIMPAN = 60_000L
     }
 }

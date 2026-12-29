@@ -52,7 +52,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 | `tools/gambar_kapal.py` | Kapal delapan arah, dermaga, dan ikan. `python3 tools/gambar_kapal.py [awal nama ...]`, sekitar semenit untuk semuanya |
 | `tools/gambar_khas.py` | Satuan khas tiap kerajaan (pejalan kaki, berkuda, pendobrak, dan dua kapal), langsung berwarna kerajaannya. `python3 tools/gambar_khas.py [kode ...]`, sekitar lima menit untuk semuanya |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |
-| `tools/buat_musik.py` | Perakit musik latar 19 kerajaan (rancangannya di `MUSIK.md`): `python3 tools/buat_musik.py FOLDER_SUMBER [kode ...]`; Sriwijaya dan Melayu tetap dari `buat_suara.py` |
+| `tools/buat_musik.py` | Perakit lagu menu dan musik latar 19 kerajaan (rancangannya di `MUSIK.md`): `python3 tools/buat_musik.py FOLDER_SUMBER [kode ...]`; Sriwijaya dan Melayu tetap dari `buat_suara.py` |
 | `tools/buat_suara.py` | Perakit semua suara dari rekaman berlisensi bebas (cara mengambil sumbernya ada di kepala berkas; perlu numpy dan ffmpeg); `panah`, `kentongan`, atau `laut` di belakangnya hanya membuat bunyi yang dibuat sendiri, hasilnya di `app/src/main/assets/suara/` |
 | `app/src/main/assets/gambar/` | WebP hasil skrip dan `jangkar.txt` (titik kaki sprite) |
 | `situs/` | Website statis resmi (`index.html`, `style.css`, `script.js`), terbit lewat `pages.yml`. Dua tombol berlink tetap, lihat "Rilis Beta dan Stabil" |
