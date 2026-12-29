@@ -6,7 +6,7 @@ Dirakit oleh `tools/buat_musik.py` (Sriwijaya dan Melayu oleh `tools/buat_suara.
 
 ## Lagu menu utama (`menu`)
 
-Mewakili seluruh Nusantara, sekitar satu setengah menit: gong dan suling membuka, gamelan berlaras pelog masuk, rebab membawa lagu, memuncak dengan serunai, bedug, dan bonang, lalu kembali tenang. Diputar di peta utama, layar persiapan, dan room.
+Versi epik (permintaan pemilik), dirakit oleh `tools/musik_menu.py`: seruan terompet dan dentum gendang di awal, tema dengan derap gesek dan taiko, paduan suara, lalu dua puncak dengan bedug, gamelan, dan serunai. Terompet, gesek, paduan suara, dan gendang besarnya bunyi buatan komputer, bukan alat dari zaman kerajaan; nuansa Nusantaranya dari gamelan, serunai, rebab, gendang, dan gong. Diputar di peta utama, layar persiapan, dan room.
 
 ## Lagu tiap kerajaan
 

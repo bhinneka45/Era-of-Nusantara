@@ -4,6 +4,9 @@ Terakhir diperbarui: 2026-12-29
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Menunggu didengar pemilik: lagu menu yang lebih epik (sesi 01LW, pemilik 2026-12-29 12:28, cabang `musik-menu`)
+- [x] Susun ulang `musik_menu` lebih megah (`tools/musik_menu.py`), Alpha, kirim ke pemilik
+
 ## Menunggu didengar pemilik: musik utama menu (sesi 01LW, pemilik 2026-12-29 12:15, cabang `musik-menu`)
 - [x] 1. Lagu tema bernuansa Nusantara (`musik_menu`, lewat `tools/buat_musik.py`)
 - [x] 2. Diputar di layar di luar permainan (peta utama, persiapan, room)
@@ -221,6 +224,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 ## Catatan kerja (terbaru di atas)
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): PR #48 sudah di `main`, Beta terbit. Website dan README diperbarui untuk game versi 21 kerajaan. Belum dicoba di HP. Sisa: alamat server main bersama (nanti).
 
+- 2026-12-29 (sesi 01LW): lagu menu diganti versi epik (`tools/musik_menu.py`: gendang perang, terompet, gesek, paduan suara, gamelan). Belum didengar pemilik.
 - 2026-12-29 (sesi 01LW): lagu menu utama `musik_menu` (96 detik), diputar di layar di luar permainan. Cabang `musik-menu`, Alpha; belum didengar pemilik.
 - 2026-12-29 (sesi 01LW): musik latar sendiri untuk 19 kerajaan (`tools/buat_musik.py`, rancangan di `MUSIK.md`). 385 uji lulus, build Alpha berhasil. Belum didengar pemilik.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): penggabungan PR #48: `Permainan.kt` dan `TampilanWilayah.kt` dipecah, `main` digabung ke `gabung-pr48` (kode versi cabang karena perubahan `main` sudah dipindahkan ke sana; `situs/` dan `README.md` versi `main`). Belum dicoba di HP.
