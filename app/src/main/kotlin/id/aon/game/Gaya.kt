@@ -18,6 +18,10 @@ object Gaya {
     val MATI = Color.argb(210, 62, 56, 50)
     val KITA = Color.rgb(86, 180, 240)
     val LAWAN = Color.rgb(232, 84, 66)
+    /** Tulisan di atas lembar lontar. */
+    val TINTA = Color.rgb(56, 36, 18)
+    val TINTA_REDUP = Color.rgb(116, 88, 54)
+    val TINTA_BATA = Color.rgb(134, 46, 26)
 
     fun panel(c: Canvas, cat: Paint, r: RectF, sudut: Float, dp: Float, isi: Int = PANEL, bingkai: Int = BINGKAI) {
         cat.style = Paint.Style.FILL
