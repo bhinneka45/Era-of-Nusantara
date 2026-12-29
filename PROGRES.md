@@ -6,6 +6,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 
 ## Berjalan: tata ulang tampilan bertema Nusantara (sesi 01LW, pemilik 2026-12-29 18:13, cabang `ui-tema`)
 Berdasar `server-sendiri` supaya Alpha tetap memakai server baru. Satu tahap, lalu tunjukkan dan minta konfirmasi.
+Diambil alih sesi 01Hj (pemilik 2026-12-29 18:21, token 01LW habis). Potret layar dibuat di cabang `pratinjau-ui` (jangan digabung).
 - [ ] Tahap 1. Hiasan bersama (bingkai kayu berukir dan emas, motif, huruf judul) dan layar "Cara bermain"
 - [ ] Tahap 2. Halaman awal (portrait dan landscape)
 - [ ] Tahap 3. Tampilan saat bermain: bar atas, kartu, tombol (portrait dan landscape)
