@@ -4,6 +4,11 @@ Terakhir diperbarui: 2026-12-29
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: lagu menu kiriman pemilik (sesi 01Hj, pemilik 2026-12-29 13:07, langsung di `main`)
+Menggantikan lagu menu buatan sesi 01LW di PR #51 (belum digabung): `musik_menu` yang dipakai adalah kiriman pemilik.
+- [ ] 1. Tiga lagu dijadikan OGG dan dipasang: menu utama, pilih kerajaan/room, obrolan
+- [ ] 2. Catatan, push, periksa build
+
 ## Berjalan: lagu menu yang lebih epik (sesi 01LW, pemilik 2026-12-29 12:28, cabang `musik-menu`)
 - [ ] Susun ulang `musik_menu` lebih megah, Alpha, kirim ke pemilik
 
