@@ -54,12 +54,12 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
     /** Lebar jendela panduan dalam dp. */
     private val lebarJendela get() = (layar.resources.displayMetrics.widthPixels / dp).toInt() - 2 * TEPI
     private val lebar get() = lebarJendela >= LEBAR_DUA_SISI
+    /** Layar pendek (HP mendatar): judul dan gambar diperkecil supaya bacaannya lega. */
+    private val pendek get() = layar.resources.displayMetrics.heightPixels / dp < 500
 
     fun tampilkan() {
         akar.orientation = LinearLayout.VERTICAL
-        akar.background = Hiasan.papan(layar, sudut = 14f, ukir = 34f)
-        akar.setPadding(px(6), px(6), px(6), px(6))
-        akar.addView(kepala(), penuh())
+        akar.background = Hiasan.papan(layar, sudut = 14f, ukir = 28f)
         akar.addView(badan, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(akar)
@@ -77,6 +77,9 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
 
     private fun aturUkuran() {
         val ukuran = layar.resources.displayMetrics
+        akar.setPadding(px(7), px(if (pendek) 3 else 6), px(7), px(if (pendek) 8 else 12))
+        if (akar.childCount > 1) akar.removeViewAt(0)
+        akar.addView(kepala(), 0, penuh())
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(ukuran.widthPixels - px(2 * TEPI), ukuran.heightPixels - px(2 * TEPI))
@@ -91,6 +94,14 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
     private fun penuh() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     private fun tegak() = LinearLayout(layar).apply { orientation = LinearLayout.VERTICAL }
     private fun datar() = LinearLayout(layar).apply { orientation = LinearLayout.HORIZONTAL }
+
+    /**
+     * Tempat kosong di ujung deret. Tingginya harus MATCH_PARENT seperti kartunya: bila tidak,
+     * LinearLayout mengukur tinggi deret hanya dari tempat kosong itu dan kartunya hilang.
+     */
+    private fun isiKosong(deret: LinearLayout, n: Int, tepi: Int) = repeat(n) {
+        deret.addView(Space(layar), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(px(tepi), 0, px(tepi), 0) })
+    }
 
     private fun judulHias(tulisan: String, ukuran: Float, warna: Int = Gaya.EMAS) = teks(tulisan, ukuran, warna).apply { typeface = huruf }
 
@@ -112,15 +123,15 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
         }
         return FrameLayout(layar).apply {
             background = garis
-            setPadding(px(10), px(8), px(10), px(18))
-            addView(tengah, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(40)))
+            setPadding(px(10), px(if (pendek) 3 else 8), px(10), px(if (pendek) 15 else 18))
+            addView(tengah, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(if (pendek) 34 else 40)))
             addView(judulHias("✕", 17f, Gaya.TEKS).apply {
                 typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER
                 contentDescription = "Tutup"
                 background = Hiasan.tombol(layar, Gaya.UTAMA, Gaya.EMAS, sudut = 19f)
                 setOnClickListener { tutup() }
-            }, FrameLayout.LayoutParams(px(38), px(38), Gravity.END or Gravity.CENTER_VERTICAL))
+            }, FrameLayout.LayoutParams(px(if (pendek) 32 else 38), px(if (pendek) 32 else 38), Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = px(8) })
         }
     }
 
@@ -136,7 +147,7 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
             for (baris in anggota.chunked(kolom)) {
                 val deret = datar()
                 for ((i, b) in baris) deret.addView(kartuBab(i, b), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(px(5), px(5), px(5), px(5)) })
-                repeat(kolom - baris.size) { deret.addView(Space(layar), LinearLayout.LayoutParams(0, 1, 1f).apply { setMargins(px(5), 0, px(5), 0) }) }
+                isiKosong(deret, kolom - baris.size, 5)
                 isi.addView(deret, penuh())
             }
         }
@@ -171,11 +182,12 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
 
     private fun kartuBab(i: Int, b: Bab) = tegak().apply {
         gravity = Gravity.CENTER_HORIZONTAL
-        setPadding(px(8), px(10), px(8), px(10))
+        setPadding(px(8), px(if (pendek) 6 else 10), px(8), px(if (pendek) 6 else 10))
         background = Hiasan.tombol(layar, KARTU, if (i == 0) Gaya.EMAS else Gaya.BINGKAI, sudut = 12f)
         isClickable = true
         setOnClickListener { buka(i) }
-        addView(gambar(b.sampul, 11), LinearLayout.LayoutParams(px(66), px(66)))
+        val sisi = px(if (pendek) 52 else 66)
+        addView(gambar(b.sampul, if (pendek) 8 else 11), LinearLayout.LayoutParams(sisi, sisi))
         addView(judulHias(b.judul, 13.5f).apply {
             gravity = Gravity.CENTER
             setPadding(0, px(7), 0, px(3))
@@ -216,9 +228,14 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
             if (i == kini) dipilih = baris
             daftar.addView(baris, penuh().apply { topMargin = px(3) })
         }
-        return ScrollView(layar).apply {
+        val gulir = ScrollView(layar).apply {
             addView(daftar)
             post { dipilih?.let { scrollTo(0, maxOf(0, it.top - height / 3)) } }
+        }
+        // Menjauh dari ukiran di sudut kiri bawah.
+        return FrameLayout(layar).apply {
+            setPadding(px(2), 0, 0, px(8))
+            addView(gulir)
         }
     }
 
@@ -226,8 +243,9 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
         val isi = tegak().apply { setPadding(px(10), px(10), px(10), px(12)) }
         val kepalaBab = datar().apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(px(2), px(4), px(2), 0)
-            addView(gambar(b.sampul, 11), LinearLayout.LayoutParams(px(70), px(70)).apply { marginEnd = px(12) })
+            setPadding(px(2), px(if (pendek) 0 else 4), px(2), 0)
+            val sisi = px(if (pendek) 52 else 70)
+            addView(gambar(b.sampul, if (pendek) 8 else 11), LinearLayout.LayoutParams(sisi, sisi).apply { marginEnd = px(12) })
             addView(tegak().apply {
                 addView(teks("${b.kelompok.nama} · bab ${i + 1} dari ${Panduan.bab.size}", 11f, Gaya.TINTA_REDUP))
                 addView(judulHias(b.judul, 19f, Gaya.TINTA_BATA))
@@ -235,7 +253,7 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
         isi.addView(kepalaBab, penuh())
-        isi.addView(pemisah(Gaya.BINGKAI), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(16)).apply { setMargins(0, px(6), 0, px(2)) })
+        isi.addView(pemisah(Gaya.BINGKAI), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(if (pendek) 10 else 16)).apply { setMargins(0, px(if (pendek) 3 else 6), 0, px(2)) })
 
         val lebarHalaman = lebarJendela - if (lebar) LEBAR_SAMPING else 0
         val kolom = if (lebarHalaman >= LEBAR_DUA_KOLOM) 2 else 1
@@ -245,7 +263,7 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
         for (baris in b.butir.drop(pembuka).chunked(kolom)) {
             val deret = datar()
             for (butir in baris) deret.addView(kartu(butir), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(px(3), px(4), px(3), px(4)) })
-            repeat(kolom - baris.size) { deret.addView(Space(layar), LinearLayout.LayoutParams(0, 1, 1f).apply { setMargins(px(3), 0, px(3), 0) }) }
+            isiKosong(deret, kolom - baris.size, 3)
             isi.addView(deret, penuh())
         }
         return FrameLayout(layar).apply {
@@ -295,7 +313,7 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
 
     /** Deret tombol di bawah halaman; yang terakhir ditonjolkan. */
     private fun kaki(i: Int) = datar().apply {
-        setPadding(px(5), 0, px(5), px(4))
+        setPadding(px(6), 0, px(6), 0)
         val tombol = listOf<Pair<String, () -> Unit>>(
             "‹ Sebelumnya" to { if (i > 0) buka(i - 1) else daftarIsi() },
             "Daftar isi" to { daftarIsi() },
@@ -304,7 +322,11 @@ class PanelPanduan(private val layar: Activity, kerajaan: String, private val di
         for ((n, t) in tombol.withIndex()) tombol(t.first, utama = n == tombol.lastIndex, wadah = this, aksi = t.second).apply {
             setPadding(px(4), 0, px(4), 0)
             textSize = 13f
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(if (n > 0) px(7) else 0, px(8), 0, 0) }
+            if (pendek) {
+                minHeight = px(36)
+                minimumHeight = px(36)
+            }
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(if (n > 0) px(7) else 0, px(if (pendek) 5 else 8), 0, 0) }
         }
     }
 
