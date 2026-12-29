@@ -4,6 +4,11 @@ Terakhir diperbarui: 2026-12-29
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tanda serangan dan musik perang (sesi 01Hj, pemilik 2026-12-29 15:35, langsung di `main`)
+- [ ] 1. Aset 21 tanda dan 21 musik perang (`tools/buat_perang.py`)
+- [ ] 2. Game: tanda saat mulai diserang; musik perang selama diserang atau menyerang
+- [ ] 3. Uji, catatan, push, periksa build
+
 ## Berjalan: lagu menu kiriman pemilik (sesi 01Hj, pemilik 2026-12-29 13:07, langsung di `main`)
 Menggantikan lagu menu buatan sesi 01LW di PR #51 (belum digabung): `musik_menu` yang dipakai adalah kiriman pemilik.
 - [x] 1. Tiga lagu dijadikan OGG dan dipasang: menu utama, pilih kerajaan/room, obrolan

@@ -74,3 +74,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-29 12:15 | Musik utama di menu utama game, sesuai tema dan latar zamannya | Dikerjakan sesi 01LW, cabang `musik-menu` |
 | 2026-12-29 12:28 | Lagu menu diganti yang lebih epik dan megah, supaya pemain semangat | Dikerjakan sesi 01LW, cabang `musik-menu` |
 | 2026-12-29 13:07 | Pakai tiga lagu kiriman pemilik (utama: menu utama; room: memilih kerajaan; chat: teduh untuk membaca) dan push ke `main`. Video promosi dibatalkan | Dikerjakan sesi 01Hj |
+| 2026-12-29 15:35 | Tanda serangan (trompet tanduk, tanpa bunyi penutup) dan musik perang (versi 2, tanpa bunyi mirip harmonika) tiap kerajaan: pasang dan push ke `main` | Dikerjakan sesi 01Hj |
