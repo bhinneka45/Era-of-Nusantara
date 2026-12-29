@@ -11,18 +11,26 @@ Mengurus daftar room dan meneruskan perintah pemain. Permainannya sendiri dihitu
 
 Uji: `cd server && node --test` (Node 22). Uji bersama kode Kotlin: `ServerTest` di `inti/`, menjalankan `server.js` sungguhan.
 
-## Memasang di server yang sudah ada
+## Memasang di server sendiri (Altare)
 
-Server Altare milik yourbestregard (`azmunaasgameserver.go.tryaltare.ai:38886`) sudah menjalankan game lain (Garis Depan, Karam, Skak, Galasin) dalam satu proses Node. Program ini hanya memakai alamat `/ws-nusantara`, jadi bisa berdampingan:
+Pakai **server** dengan templat Node.js, **bukan App Hosting**: App Hosting memberi alamat HTTPS, sedangkan game menyambung dengan `ws://` langsung ke alamat dan port.
 
-1. Salin folder `nusantara/` ke samping berkas server yang sudah ada.
-2. Di berkas server itu tambahkan `const nusantara = require('./nusantara').buat();`
-   (bila memakai modul ES: `import nusantaraModul from './nusantara/index.js'; const nusantara = nusantaraModul.buat();`, dan beri folder `nusantara/` sebuah `package.json` berisi `{"type":"commonjs"}`).
-3. Di awal penanganan `server.on('upgrade', (req, socket, head) => { ... })` tambahkan `if (nusantara.naik(req, socket, head)) return;`
-4. Di jawaban `/health` tambahkan `nusantara: nusantara.kesehatan()`.
-5. Nyalakan ulang server. Room game lain yang sedang berjalan ikut terputus, jadi pilih saat sepi.
+1. Di console.altare.gg buat server Node.js (memori 256 MB cukup), lokasi terdekat.
+2. Unggah `server.js`, `package.json`, dan folder `nusantara/` ke folder utama.
+3. Di Startup isi berkas utama `server.js`, lalu Start. Port diambil dari `SERVER_PORT` atau `PORT`.
+4. Salin alamat utama di bagian Network (`IP:port`), lalu buka `http://IP:port/health`: harus memuat `"ok":true`.
+5. Ganti `AlamatServer.RESMI` di `inti/src/main/kotlin/id/aon/inti/jaringan/SoketWeb.kt`, rakit ulang game.
 
-Sudah terpasang bila `/health` memuat `"nusantara":{"versi":2,"kursi":32,...}`. `versi` = protokol: 2 menambah slot pemain dan obrolan. Game lama yang memakai protokol 1 (build 234) tetap dilayani, dengan roomnya sendiri.
+Versi game lama tetap menyambung ke alamat lama (server Altare milik yourbestregard). Room hanya bisa dimasuki game dengan nomor build yang sama.
+
+### Berdampingan dengan game lain
+
+Program ini hanya memakai alamat `/ws-nusantara`, jadi bisa dipasang di server Node yang sudah ada:
+
+1. Salin folder `nusantara/` ke samping berkas server itu.
+2. Tambahkan `const nusantara = require('./nusantara').buat();` (modul ES: `import nusantaraModul from './nusantara/index.js'; const nusantara = nusantaraModul.buat();`, dengan `package.json` berisi `{"type":"commonjs"}` di folder `nusantara/`).
+3. Di awal `server.on('upgrade', ...)` tambahkan `if (nusantara.naik(req, socket, head)) return;`
+4. Di jawaban `/health` tambahkan `nusantara: nusantara.kesehatan()`, lalu nyalakan ulang.
 
 ## Cara kerja singkat
 
