@@ -1,7 +1,9 @@
 package id.aon.game
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
@@ -46,7 +48,8 @@ open class Perabot(private val konteks: Context) {
             isAllCaps = false
             textSize = 14f
             setTextColor(Gaya.TEKS)
-            background = latar(if (utama) Gaya.UTAMA else Gaya.TOMBOL, 9)
+            background = Hiasan.tombol(konteks, if (utama) Gaya.UTAMA else Gaya.TOMBOL, if (utama) Gaya.EMAS else Gaya.BINGKAI)
+            setShadowLayer(2 * dp, 0f, dp, Color.argb(160, 0, 0, 0))
             stateListAnimator = null
             minHeight = px(42)
             minimumHeight = px(42)
@@ -58,6 +61,12 @@ open class Perabot(private val konteks: Context) {
                 .apply { topMargin = px(7) },
         )
         return t
+    }
+
+    /** Garis pemisah berhias belah ketupat. */
+    fun pemisah(warna: Int = Gaya.EMAS): View = object : View(konteks) {
+        private val cat = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(c: Canvas) = Hiasan.garisHias(c, cat, 0f, width.toFloat(), height / 2f, dp, warna)
     }
 
     /** Beberapa tombol selebar sama dalam satu deret; [nyala] = nomor yang ditonjolkan, -1 = tidak ada. */

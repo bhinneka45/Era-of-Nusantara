@@ -3,7 +3,6 @@ package id.aon.game
 import android.app.Activity
 import android.app.Dialog
 import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.view.Gravity
@@ -23,8 +22,9 @@ class Panel(private val layar: Activity, judul: String) : Perabot(layar) {
     }
     val judul = teks(judul, 19f, Gaya.EMAS).apply {
         gravity = Gravity.CENTER
-        typeface = Typeface.DEFAULT_BOLD
-        setPadding(px(18), px(14), px(18), px(6))
+        typeface = Hiasan.huruf(layar)
+        setShadowLayer(3 * dp, 0f, 2 * dp, Color.BLACK)
+        setPadding(px(18), px(17), px(18), px(2))
     }
     val gulir = ScrollView(layar).apply { addView(isi) }
     /** Deret mendatar yang tetap tampak di bawah isi yang digulir; kosong bila tidak dipakai. */
@@ -34,9 +34,10 @@ class Panel(private val layar: Activity, judul: String) : Perabot(layar) {
     }
     private val kotak = LinearLayout(layar).apply {
         orientation = LinearLayout.VERTICAL
-        background = latar(Gaya.DASAR, 14)
+        background = Hiasan.papan(layar, sudut = 14f, ukir = 28f)
         val lebar = ViewGroup.LayoutParams.MATCH_PARENT
         addView(this@Panel.judul, LinearLayout.LayoutParams(lebar, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(pemisah(), LinearLayout.LayoutParams(lebar, px(16)).apply { setMargins(px(36), 0, px(36), px(2)) })
         // Hanya isinya yang menyusut dan digulir bila layarnya pendek.
         addView(gulir, LinearLayout.LayoutParams(lebar, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         addView(kaki, LinearLayout.LayoutParams(lebar, ViewGroup.LayoutParams.WRAP_CONTENT))

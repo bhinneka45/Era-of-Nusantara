@@ -8,7 +8,11 @@ class Butir(val judul: String, val isi: List<String>, val contoh: Contoh? = null
     constructor(judul: String, vararg isi: String, contoh: Contoh? = null) : this(judul, isi.toList(), contoh)
 }
 
-class Bab(val judul: String, val ringkas: String, val butir: List<Butir>)
+/** Kelompok bab di daftar isi, urut seperti tampil. */
+enum class Kelompok(val nama: String) { DASAR("Dasar"), KOTA("Membangun kota"), PERANG("Pasukan dan perang"), LAINNYA("Lainnya") }
+
+/** [sampul] = gambar yang mewakili bab itu di daftar isi. */
+class Bab(val judul: String, val ringkas: String, val kelompok: Kelompok, val sampul: Contoh, val butir: List<Butir>)
 
 /**
  * Isi layar "Cara bermain".
@@ -24,13 +28,15 @@ object Panduan {
     /** Bab pertama sengaja tentang menang dan kalah: itu yang paling dulu ditanyakan pemain baru. */
     val bab: List<Bab> by lazy {
         listOf(
-            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(), kapal(), satuanKhas(),
-            zaman(), kehidupanKota(), bertahan(), menyerang(), tingkatLawan(), mainBersama(), kalauBingung(), istilah(),
+            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(),
+            sumberDaya(), bangunan(), zaman(), kehidupanKota(),
+            pasukan(), satuanKhas(), kapal(), bertahan(), menyerang(), tingkatLawan(),
+            mainBersama(), kalauBingung(), istilah(),
         )
     }
 
     private fun menangKalah() = Bab(
-        "Menang dan kalah", "Robohkan candi lawan, lindungi candimu",
+        "Menang dan kalah", "Robohkan candi lawan, lindungi candimu", Kelompok.DASAR, Contoh.Gedung(JenisBangunan.CANDI),
         listOf(
             Butir(
                 "Kamu MENANG bila candi lawan roboh",
@@ -68,7 +74,7 @@ object Panduan {
     )
 
     private fun kerajaan() = Bab(
-        "Kerajaan dan kelebihannya", "${DaftarKerajaan.semua.size} kerajaan di seluruh Nusantara",
+        "Kerajaan dan kelebihannya", "${DaftarKerajaan.semua.size} kerajaan di seluruh Nusantara", Kelompok.DASAR, Contoh.Gedung(JenisBangunan.ISTANA),
         listOf(
             Butir(
                 "Kerajaan menentukan letak dan cara bermain",
@@ -81,7 +87,7 @@ object Panduan {
     )
 
     private fun langkahAwal() = Bab(
-        "Langkah awal", "Urutan yang aman untuk permainan pertama",
+        "Langkah awal", "Urutan yang aman untuk permainan pertama", Kelompok.DASAR, Contoh.Orang(JenisUnit.WARGA),
         listOf(
             Butir(
                 "Sebelum mulai",
@@ -95,7 +101,7 @@ object Panduan {
     )
 
     private fun kendali() = Bab(
-        "Tombol dan gerakan jari", "Memilih, memerintah, membangun, melatih",
+        "Tombol dan gerakan jari", "Memilih, memerintah, membangun, melatih", Kelompok.DASAR, Contoh.Orang(JenisUnit.PRAJURIT),
         listOf(
             Butir(
                 "Memilih orang",
@@ -154,7 +160,7 @@ object Panduan {
     )
 
     private fun layar() = Bab(
-        "Membaca layar", "Arti angka, warna, dan tombol di tepi layar",
+        "Membaca layar", "Arti angka, warna, dan tombol di tepi layar", Kelompok.DASAR, Contoh.Gedung(JenisBangunan.MENARA),
         listOf(
             Butir(
                 "Baris paling atas",
@@ -192,7 +198,7 @@ object Panduan {
     )
 
     private fun sumberDaya() = Bab(
-        "Sumber daya dan makanan", "Kayu, makanan, emas, batu",
+        "Sumber daya dan makanan", "Kayu, makanan, emas, batu", Kelompok.KOTA, Contoh.Hasil(Sumber.EMAS),
         listOf(
             Butir(
                 "Kayu", "Dari pohon. Dipakai untuk hampir semua bangunan dan untuk melatih pemanah.",
@@ -239,7 +245,7 @@ object Panduan {
     private fun bangunan(): Bab {
         fun kelompok(j: JenisBangunan) = if (j.pertahanan) 3 else if (j.pesisir) 2 else if (j.panen > 0f) 1 else 0
         return Bab(
-            "Bangunan", "Biaya dan kegunaan tiap bangunan",
+            "Bangunan", "Biaya dan kegunaan tiap bangunan", Kelompok.KOTA, Contoh.Gedung(JenisBangunan.RUMAH),
             listOf(
                 Butir(
                     "Aturan membangun",
@@ -256,7 +262,7 @@ object Panduan {
     }
 
     private fun pasukan() = Bab(
-        "Pasukan", "Siapa kuat melawan siapa",
+        "Pasukan", "Siapa kuat melawan siapa", Kelompok.PERANG, Contoh.Orang(JenisUnit.PEMANAH),
         listOf(
             Butir(
                 "Saling mengalahkan",
@@ -282,7 +288,7 @@ object Panduan {
     )
 
     private fun satuanKhas() = Bab(
-        "Satuan khas", "Yang hanya dimiliki satu kerajaan",
+        "Satuan khas", "Yang hanya dimiliki satu kerajaan", Kelompok.PERANG, Contoh.Orang(JenisUnit.PENDEKAR),
         listOf(
             Butir(
                 "Satu untuk tiap kerajaan",
@@ -313,7 +319,7 @@ object Panduan {
     }
 
     private fun kapal() = Bab(
-        "Laut dan kapal", "Menyeberang, menangkap ikan, dan perang laut",
+        "Laut dan kapal", "Menyeberang, menangkap ikan, dan perang laut", Kelompok.PERANG, Contoh.Orang(JenisUnit.JUNG),
         listOf(
             Butir(
                 "Dermaga",
@@ -348,7 +354,7 @@ object Panduan {
     )
 
     private fun zaman() = Bab(
-        "Zaman dan bengkel", "Cara menjadi lebih kuat",
+        "Zaman dan bengkel", "Cara menjadi lebih kuat", Kelompok.KOTA, Contoh.Gedung(JenisBangunan.BENGKEL),
         listOf(
             Butir(
                 "Naik zaman",
@@ -373,7 +379,7 @@ object Panduan {
     )
 
     private fun kehidupanKota() = Bab(
-        "Kota, siang, dan malam", "Istana, pegawai, dan kehidupan warga",
+        "Kota, siang, dan malam", "Istana, pegawai, dan kehidupan warga", Kelompok.KOTA, Contoh.Gedung(JenisBangunan.PASAR),
         listOf(
             Butir(
                 "Siang dan malam",
@@ -404,7 +410,7 @@ object Panduan {
     )
 
     private fun bertahan() = Bab(
-        "Bertahan dari serangan", "Supaya candimu tidak roboh",
+        "Bertahan dari serangan", "Supaya candimu tidak roboh", Kelompok.PERANG, Contoh.Gedung(JenisBangunan.BENTENG),
         listOf(
             Butir(
                 "Saat muncul \"Kita diserang!\"",
@@ -443,7 +449,7 @@ object Panduan {
     )
 
     private fun menyerang() = Bab(
-        "Menyerang lawan", "Dari kota sendiri sampai candi lawan",
+        "Menyerang lawan", "Dari kota sendiri sampai candi lawan", Kelompok.PERANG, Contoh.Orang(JenisUnit.GAJAH),
         listOf(
             Butir(
                 "Berangkat",
@@ -471,7 +477,7 @@ object Panduan {
     )
 
     private fun tingkatLawan() = Bab(
-        "Tingkat lawan", "Dari Mudah sampai Sangat Sulit",
+        "Tingkat lawan", "Dari Mudah sampai Sangat Sulit", Kelompok.PERANG, Contoh.Gedung(JenisBangunan.BARAK),
         listOf(
             Butir("Adil di semua tingkat", "Modal dan kecepatan kerja lawan selalu sama denganmu. Yang berbeda hanya kecerdasannya."),
         ) + Kesulitan.values().sortedBy { -it.seranganPertama }.map { k ->
@@ -489,7 +495,7 @@ object Panduan {
     )
 
     private fun mainBersama() = Bab(
-        "Main bersama", "Bermain dengan orang lain lewat internet",
+        "Main bersama", "Bermain dengan orang lain lewat internet", Kelompok.LAINNYA, Contoh.Gedung(JenisBangunan.DERMAGA),
         listOf(
             Butir(
                 "Masuk ke room",
@@ -536,7 +542,7 @@ object Panduan {
     )
 
     private fun kalauBingung() = Bab(
-        "Kalau bingung", "Jawaban untuk masalah yang sering muncul",
+        "Kalau bingung", "Jawaban untuk masalah yang sering muncul", Kelompok.LAINNYA, Contoh.Gedung(JenisBangunan.BALAI_TABIB),
         listOf(
             Butir(
                 "Tidak bisa melatih orang",
@@ -565,7 +571,7 @@ object Panduan {
     )
 
     private fun istilah() = Bab(
-        "Arti istilah", "Kata-kata yang dipakai di game ini",
+        "Arti istilah", "Kata-kata yang dipakai di game ini", Kelompok.LAINNYA, Contoh.Hasil(Sumber.KAYU),
         listOf(
             Butir("Candi", "Bangunan utama kerajaan. Menang dan kalah ditentukan olehnya."),
             Butir(

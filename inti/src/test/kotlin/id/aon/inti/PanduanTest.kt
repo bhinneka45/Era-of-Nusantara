@@ -14,6 +14,12 @@ class PanduanTest {
         assertTrue(isi.any { "KALAH" in it.judul && "candimu roboh" in it.judul })
     }
 
+    @Test fun babTersusunMenurutKelompoknya() {
+        val urutan = Panduan.bab.map { it.kelompok.ordinal }
+        assertEquals(urutan.sorted(), urutan, "bab satu kelompok harus berurutan")
+        assertEquals(Kelompok.values().toSet(), Panduan.bab.map { it.kelompok }.toSet())
+    }
+
     /** Yang baru ditambahkan ke enum tidak boleh terlewat dari panduan. */
     @Test fun semuaIsiPermainanDijelaskan() {
         val nama = JenisBangunan.values().map { it.nama } + Latihan.values().map { it.nama } + Zaman.values().map { it.nama } +
