@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import id.aon.inti.jaringan.AturanRoom
 import id.aon.inti.jaringan.Keadaan
 import id.aon.inti.jaringan.RingkasRuang
+import id.aon.inti.jaringan.StatusServer
 
 /** Mengisi nama bila belum pernah, lalu memilih room yang tersedia atau membuat room baru. */
 class HalamanDaftar(
@@ -91,8 +92,11 @@ class HalamanDaftar(
         val nama = wadah()
         nama.addView(alat.teks(bersama.nama, 17f).apply { typeface = Typeface.DEFAULT_BOLD })
         nama.addView(
-            if (bersama.tersambung) alat.teks("● Tersambung" + if (bersama.online > 1) " · ${bersama.online} orang online" else "", 12f, Perabot.HIJAU)
-            else alat.teks(if (bersama.keadaan == Keadaan.BERHENTI) "● Tidak tersambung" else "● Menyambung…", 12f, Perabot.JINGGA),
+            when (StatusServer.dari(bersama.keadaan, bersama.keterangan)) {
+                StatusServer.ONLINE -> alat.teks("● Server online" + if (bersama.online > 1) " · ${bersama.online} orang tersambung" else "", 12f, Perabot.HIJAU)
+                StatusServer.OFFLINE -> alat.teks("● Server offline", 12f, MERAH)
+                StatusServer.MEMERIKSA -> alat.teks("● Memeriksa server…", 12f, Perabot.JINGGA)
+            },
         )
         baris.addView(nama, LayoutParams(0, WRAP_CONTENT, 1f))
         alat.kecil(baris, "Ubah nama", 92) { ubahNama() }
@@ -115,7 +119,7 @@ class HalamanDaftar(
             val sebab = bersama.keterangan
             kosong(when (bersama.keadaan) {
                 Keadaan.BERHENTI -> sebab.ifEmpty { "Tidak tersambung ke server." }
-                else -> if (sebab.isEmpty()) "Menyambung ke server…" else "$sebab.\nMencoba lagi…"
+                else -> if (sebab.isEmpty()) "Menyambung ke server…" else "$sebab.\nPastikan internet HP menyala. Mencoba lagi…"
             })
             return
         }
@@ -177,5 +181,6 @@ class HalamanDaftar(
 
     private companion object {
         val BERMAIN = Color.rgb(128, 74, 30)
+        val MERAH = Color.rgb(235, 110, 95)
     }
 }

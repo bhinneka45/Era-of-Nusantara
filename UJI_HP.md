@@ -31,7 +31,7 @@ Centang yang beres; yang gagal, catat apa yang terlihat dan kirim tangkapan laya
 - [ ] Zoom out di kota ramai: masih patah-patah atau tidak
 - [ ] Main 20-30 menit: HP tidak sangat panas, game tidak keluar sendiri
 
-## Main bersama (setelah server Altare hidup dan alamatnya dipasang)
+## Main bersama (server `age-of-nusantara.go.tryaltare.ai:28400`; kedua HP pakai Alpha yang sama)
 - [ ] Buat room di HP pertama, masuk dari HP kedua
 - [ ] Obrolan tampil di room dan saat bermain
 - [ ] 10 menit bermain: keadaan di kedua HP sama, tidak ada pesan putus atau beda

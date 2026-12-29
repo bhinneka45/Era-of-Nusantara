@@ -12,8 +12,8 @@ Diambil alih sesi 01Hj (pemilik 2026-12-29 18:21, token 01LW habis). Potret laya
 - [ ] Tahap 3. Tampilan saat bermain: bar atas, kartu, tombol (portrait dan landscape)
 
 ## Berjalan: ganti server main bersama ke akun pemilik (sesi 01LW, pemilik 2026-12-29, cabang `server-sendiri`)
-- [ ] 1. `AlamatServer.RESMI` -> `sg-sgp06.altare.global:28400`
-- [ ] 2. Uji, build Alpha
+- [x] 1. `AlamatServer.RESMI` -> `age-of-nusantara.go.tryaltare.ai:28400`
+- [x] 2. Uji (387 lulus), Alpha build 212 terbit, dengan status server online atau offline di menu
 - [ ] 3. Pemilik mencoba main bersama dengan dua HP, baru digabung ke `main`
 
 ## Selesai: tanda serangan dan musik perang (sesi 01Hj, pemilik 2026-12-29 15:35, langsung di `main`)
@@ -26,13 +26,12 @@ Menggantikan lagu menu buatan sesi 01LW di PR #51 (belum digabung): `musik_menu`
 - [x] 1. Tiga lagu dijadikan OGG dan dipasang: menu utama, pilih kerajaan/room, obrolan
 - [ ] 2. Catatan, push, periksa build
 
-## Berjalan: lagu menu yang lebih epik (sesi 01LW, pemilik 2026-12-29 12:28, cabang `musik-menu`)
-- [ ] Susun ulang `musik_menu` lebih megah, Alpha, kirim ke pemilik
+## Dibatalkan: lagu menu buatan sesi 01LW (cabang `musik-menu`, dihapus pemilik 2026-12-29 23:42)
+Digantikan lagu kiriman pemilik.
 
-## Berjalan: musik utama menu (sesi 01LW, pemilik 2026-12-29 12:15, cabang `musik-menu`)
-- [ ] 1. Lagu tema bernuansa Nusantara (`musik_menu`, lewat `tools/buat_musik.py`)
-- [ ] 2. Diputar di layar di luar permainan (peta utama, persiapan, room)
-- [ ] 3. Uji, build Alpha, lagunya dikirim ke pemilik untuk didengar
+## Gabung server baru dan bersihkan cabang (sesi 01Hj, pemilik 2026-12-29 23:42)
+`server-sendiri` digabung ke `main` atas permintaan pemilik ("anggap saja sudah berfungsi"); sambungan dari HP belum dilaporkan teruji. Commit terakhir cabang yang dihapus, bila perlu dipulihkan:
+`gabung-pr37` 4e04aa1196, `gabung-pr48` 4d284585fc, `uji-pr48` 4003010037 (ketiganya sudah ada di `main`); `arsip-anak-duplikat` 5a85b87cf7, `arsip-jalan-tidak-dipakai` 6beef998dd, `musik-menu` 58e9e2ff0c (tidak ada di `main`).
 
 ## Selesai, sudah digabung (PR #50): musik latar tiap kerajaan (sesi 01LW, pemilik 2026-12-29, cabang `musik-kerajaan`)
 - [x] 1. Rancangan alat, tangga nada, dan irama 19 kerajaan menurut daerah dan masanya (`MUSIK.md`)
@@ -49,7 +48,7 @@ Pemilik menggabungkannya ke `main` lewat PR #50. Tidak ada bab suara di `Panduan
 - [x] 4. Uji (385 lulus), Alpha build 201 terbit
 - [x] 5. Gabung ke `main` dengan merge commit (PR #48 ikut tertutup)
 - [x] 6. Website dan README: isi versi 21 kerajaan di atas tampilan `main`, tiga tombol tetap (Beta build dari `main` sesudah gabung)
-- Nanti: alamat server main bersama (`jaringan/SoketWeb.kt`, masih server `tryaltare` milik teman)
+- Alamat server main bersama: diganti di cabang `server-sendiri` (lihat di atas)
 
 ## Pengujian ulang `uji-pr48` (sesi 01Hj, pemilik 2026-12-28 18:50)
 - [x] 375 uji lokal lulus pada `005ec37e`; perubahan `app/` sejak kompilasi terakhir yang berhasil dibaca, tidak ditemukan kesalahan (belum dikompilasi)
@@ -248,6 +247,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01Hj): lagu menu kiriman pemilik dipasang (menu utama, persiapan/room, obrolan di room; saat permainan tetap musik kerajaan). Belum dicoba di HP. PR #51 (lagu menu buatan sendiri) jangan digabung tanpa persetujuan pemilik.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): PR #48 sudah di `main`, Beta terbit. Website dan README diperbarui untuk game versi 21 kerajaan. Belum dicoba di HP. Sisa: alamat server main bersama (nanti).
 
+- 2026-12-29 (sesi 01LW): server main bersama diganti ke `age-of-nusantara.go.tryaltare.ai:28400` di cabang `server-sendiri`. Belum dicoba dengan HP.
 - 2026-12-29 (sesi 01LW): musik latar sendiri untuk 19 kerajaan (`tools/buat_musik.py`, rancangan di `MUSIK.md`). 385 uji lulus, build Alpha berhasil. Belum didengar pemilik.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01LW): penggabungan PR #48: `Permainan.kt` dan `TampilanWilayah.kt` dipecah, `main` digabung ke `gabung-pr48` (kode versi cabang karena perubahan `main` sudah dipindahkan ke sana; `situs/` dan `README.md` versi `main`). Belum dicoba di HP.
 
