@@ -34,7 +34,7 @@ jobs:
           sed -i 's#mavenCentral()#maven("https://maven-central.storage-download.googleapis.com/maven2/"); mavenCentral()#g' settings.gradle.kts
           for i in 1 2 3; do
             if gradle :app:testDebugUnitTest --no-daemon 2>&1 | tee catatan-gradle.txt; then exit 0; fi
-            grep -qE 'Too Many Requests|Could not (GET|download)' catatan-gradle.txt || exit 1
+            grep -qE 'Too Many Requests|Could not (GET|download)|Failed to fetch maven artifact' catatan-gradle.txt app/build/test-results/testDebugUnitTest/*.xml || exit 1
             sleep 90
           done
           exit 1

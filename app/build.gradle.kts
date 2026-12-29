@@ -41,7 +41,18 @@ android {
 dependencies { implementation(project(":inti")) }
 
 // Hanya di cabang pratinjau: menggambar layar game di JVM (Robolectric) untuk dilihat tanpa HP.
-android { testOptions { unitTests { isIncludeAndroidResources = true } } }
+android {
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            // Robolectric mengunduh android-all sendiri; Maven Central kadang membalas 429.
+            all {
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+                it.systemProperty("robolectric.dependency.repo.id", "cermin")
+            }
+        }
+    }
+}
 dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
