@@ -600,6 +600,7 @@ class TampilanWilayah(
         val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 40 * dp
         minimap.atur(width - 6 * dp, atasMini)
         minimap.gambar(c, kamera, width, height)
+        hud.gambarLamaDiPeta(c, lamaMain(permainan.waktu), minimap.tombolPeta)
         val atasTombol = aksi.minOfOrNull { it.kotak.top } ?: tombol[0].top.takeIf { !hanyaLihat } ?: height.toFloat()
         if (petunjuk.gambar(c, kamera, atasAman, minimap.kotak.left, atasTombol)) postInvalidateOnAnimation()
         var atasKabar = maxOf(bawahPesan, petunjuk.bawah) + 6 * dp
