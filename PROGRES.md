@@ -27,7 +27,7 @@ Diambil alih sesi 01Hj (pemilik 2026-12-29 18:21, token 01LW habis). Potret laya
 - [x] Tahap 1. Hiasan bersama (bingkai kayu berukir dan emas, motif, huruf judul) dan layar "Cara bermain" (potretnya menunggu disetujui pemilik; Alpha belum dibuat)
 - [x] Tahap 2. Halaman awal (portrait dan landscape) dan peta Nusantara yang lebih nyata dan hidup (desain disetujui pemilik 2026-12-30)
 - [x] Peta permainan bergaya citra satelit (pemilik 2026-12-30 11:11, sesi 01LW): peta kecil, peta besar, peta pilih kerajaan, warna petak; langsung Alpha tanpa menunggu konfirmasi
-- [ ] Tahap 3. Tampilan saat bermain: bar atas, kartu, tombol (portrait dan landscape)
+- [x] Tahap 3. Tampilan saat bermain: bar atas, kartu, tombol (portrait dan landscape). Sisa (sesi 01LW, 2026-12-31, cabang `alpha`): kartu bangunan, peta besar, panel menang/kalah, kotak pesan
 
 ## Berjalan: ganti server main bersama ke akun pemilik (sesi 01LW, pemilik 2026-12-29, cabang `server-sendiri`)
 - [x] 1. `AlamatServer.RESMI` -> `age-of-nusantara.go.tryaltare.ai:28400`
@@ -42,7 +42,7 @@ Diambil alih sesi 01Hj (pemilik 2026-12-29 18:21, token 01LW habis). Potret laya
 ## Berjalan: lagu menu kiriman pemilik (sesi 01Hj, pemilik 2026-12-29 13:07, langsung di `main`)
 Menggantikan lagu menu buatan sesi 01LW di PR #51 (belum digabung): `musik_menu` yang dipakai adalah kiriman pemilik.
 - [x] 1. Tiga lagu dijadikan OGG dan dipasang: menu utama, pilih kerajaan/room, obrolan
-- [ ] 2. Catatan, push, periksa build
+- [x] 2. Catatan, push, periksa build (selesai menurut pemilik 2026-12-30 23:10)
 
 ## Dibatalkan: lagu menu buatan sesi 01LW (cabang `musik-menu`, diminta dihapus pemilik 2026-12-29 23:42)
 Digantikan lagu kiriman pemilik.
@@ -262,6 +262,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2026-12-31 (01LW, cabang `alpha`): sisa tahap 3: `Hud.judul` (huruf Cinzel dan garis hias) untuk kartu bangunan, peta besar, dan panel menang/kalah; latar peta besar pekat; kotak pesan berbingkai. Belum dicoba di HP.
 - 2026-12-30 (cabang `alpha`): perbaiki kapal maju mundur saat mengejar. `tuju` dipanggil ulang tiap sasaran pindah petak dan kapal mundur ke tengah petaknya karena `lurusAman` menolak garis lebih dari 3 petak; kini garis kapal diperiksa sepanjangnya, dan jalur dipertahankan bila ujungnya masih dalam jarak tembak. Uji `kapalYangMengejarTidakMajuMundur`. Belum dicoba di HP.
 - 2026-12-30 (01Hj): tata letak bar atas mode mendatar satu baris (`Hud.mendatar`); mode tegak tidak berubah.
 
