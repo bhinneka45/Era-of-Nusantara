@@ -196,6 +196,7 @@ internal fun TampilanWilayah.gambarAtas(c: Canvas) {
     val lawan = lawanDipilih.takeIf { it in hidup } ?: lawanUtama(hidup)
     hud.gambarAtas(
         c, width.toFloat(), height.toFloat(), atasAman,
+        width - minimap.lebarnya - 6 * dp,
         Hud.Isi(
             stok, jamHari(permainan.waktu), paruh,
             permainan.kerajaan.nama + if (permainan.penonton && permainan.banyakPihak > 1) " ›" else "", permainan.zaman.nama, permainan.kekuatan(saya),
@@ -209,7 +210,10 @@ internal fun TampilanWilayah.gambarAtas(c: Canvas) {
     val umur = SystemClock.uptimeMillis() - pesanSejak
     val pekat = if (rencana != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)
     val batas = if (minimap.kotak.right > 0f) minimap.kotak.left else width.toFloat()
-    bawahPesan = hud.gambarPesan(c, width.toFloat(), batas - 6 * dp, pesan, pekat)
+    // Di layar mendatar pesannya di bawah: di atas deret tombol, atau di atas kartu bila sedang tampil.
+    val atasTombol = aksi.minOfOrNull { it.kotak.top } ?: tombol[0].top.takeIf { it > 0f && !hanyaLihat } ?: (height - 8 * dp)
+    val dasar = (if (kartu.isEmpty) atasTombol else kartu.top) - 6 * dp
+    bawahPesan = hud.gambarPesan(c, width.toFloat(), batas - 6 * dp, dasar, pesan, pekat)
 }
 
 /** Warga menganggur dan regu, di tepi kanan di bawah minimap; hanya yang sedang berguna. */

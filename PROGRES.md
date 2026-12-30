@@ -6,7 +6,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 
 ## Berjalan: tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
 Satu tahap, lalu berhenti dan minta konfirmasi.
-- [x] 1. Mode mendatar saat bermain: bar atas, kartu waktu, dan tombol kecepatan dirapatkan ke kiri atas (menunggu dilihat pemilik)
+- [x] 1. Mode mendatar saat bermain: satu baris tipis di atas (sumber daya, waktu, kecepatan), pesan di bawah, sesuai tanda pemilik 19:33 (menunggu dilihat pemilik)
 - [ ] 2. Bug kapal perang maju mundur saat beberapa menyerang satu kapal
 - [ ] 3. Api obor: cahaya diredupkan, nyala lebih realistis
 
@@ -261,7 +261,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
-- 2026-12-30 (01Hj): tata letak bar atas mode mendatar (`Hud.mendatar`); mode tegak tidak berubah.
+- 2026-12-30 (01Hj): tata letak bar atas mode mendatar satu baris (`Hud.mendatar`); mode tegak tidak berubah.
 
 - 2026-12-30 (cabang `alpha`): revisi pencahayaan (permintaan 18:23). `SuasanaHari` kini punya titik fajar, terbit, pagi, siang, sore, petang, senja, dan malam dengan beda kuat (pengali warna, cahaya langit, sorot matahari, kabut, kadar malam), berubah terus menurut jam. Lapisan gelap lama (muncul mendadak 8 detik) dibuang. Obor, jendela, dan peronda menerangi tanah; api dan tulisan digambar di atas lapisan warna. Belum dicoba di HP.
 - **2026-12-30** (Claude Sonnet 5.6, sesi 01LW, cabang `alpha`): kelima tahap tampilan saat bermain selesai, Alpha build 219. Ikon (`buat_ikon.py`), bidang kayu-emas (`Gaya.panel`), laut bergerak (`LukisLaut`), warna menurut jam (`LukisSuasana`, `SuasanaHari`), burung (`LukisBurung`). 394 uji lulus, potret layar siang pagi diperiksa. Belum dicoba di HP; tampilan sore/malam belum dipotret; kelancaran (seluruh dunia kini digambar lewat satu lapisan berwarna) perlu dicek di HP. `alpha` belum digabung ke `main`.
