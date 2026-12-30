@@ -659,12 +659,12 @@ internal fun TampilanWilayah.gambarCahaya(c: Canvas) {
     }
     // Lampu dari dalam bangunan; ladang, pagar, dan reruntuhan gelap.
     for ((i, b) in semuaGedung.withIndex()) if (b.selesai && !b.runtuh && !b.jenis.dinding && b.jenis.panen <= 0f) {
-        sinar(b.x + 0.8f, b.y + 0.8f, 2.2f, 0.55f, i)
+        sinar(b.x + 0.8f, b.y + 0.8f, 1.8f, 0.30f, i)
     }
     for ((i, o) in permainan.obor.withIndex()) if (o.nyala && terlihat(o.x.toInt(), o.y.toInt())) {
-        sinar(o.x, o.y, if (o.kecil) 1.8f else 3f, 0.8f, i)
+        sinar(o.x, o.y, if (o.kecil) 1.4f else 2.3f, 0.40f, i)
     }
-    for ((i, w) in urutanUnit.withIndex()) if (w.meronda) sinar(w.x, w.y, 2f, 0.65f, i)
+    for ((i, w) in urutanUnit.withIndex()) if (w.meronda) sinar(w.x, w.y, 1.6f, 0.34f, i)
 }
 
 /** Api obor batu dan obor peronda, digambar sesudah gelap supaya menyala. */
@@ -676,17 +676,16 @@ internal fun TampilanWilayah.gambarApi(c: Canvas, zoom: Float) {
         val py = kamera.keLayarY(x, y) - sk * 1.22f * tinggi
         if (px < -sk * 2 || px > width + sk * 2 || py < -sk * 2 || py > height + sk * 2) return
         if (penutup.menutupi(px, py, letak, zoom)) return
-        val kedipan = 1f + 0.12f * kotlin.math.sin(jam / 90f + benih * 2.3f)
+        val malam = suasana.suasana.malam
+        // Pijar di sekitar sumbunya kecil dan lembut; penerangan tanahnya di [gambarCahaya].
+        val kedipan = 1f + 0.07f * kotlin.math.sin(jam / 90f + benih * 2.3f) + 0.04f * kotlin.math.sin(jam / 41f + benih)
         c.save()
         c.translate(px, py)
-        c.scale(sk * 0.6f * kedipan, sk * 0.6f * kedipan)
-        catCahaya.alpha = (20 + 70 * suasana.suasana.malam).toInt()
+        c.scale(sk * 0.34f * kedipan, sk * 0.34f * kedipan)
+        catCahaya.alpha = (8 + 46 * malam).toInt()
         c.drawCircle(0f, 0f, 1f, catCahaya)
         c.restore()
-        lukis.cat.color = Color.rgb(222, 118, 40)
-        c.drawOval(px - sk * 0.05f, py - sk * 0.12f * kedipan, px + sk * 0.05f, py + sk * 0.02f, lukis.cat)
-        lukis.cat.color = Color.rgb(240, 196, 92)
-        c.drawOval(px - sk * 0.024f, py - sk * 0.06f * kedipan, px + sk * 0.024f, py + sk * 0.01f, lukis.cat)
+        lukisApi.gambar(c, px, py, sk, jam, benih, malam)
     }
     for ((i, o) in permainan.obor.withIndex()) if (o.nyala && terlihat(o.x.toInt(), o.y.toInt())) api(o.x, o.y, if (o.kecil) 0.19f else 0.3f, i)
     for ((i, w) in urutanUnit.withIndex()) if (w.meronda) {

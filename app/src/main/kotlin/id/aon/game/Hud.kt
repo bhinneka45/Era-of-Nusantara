@@ -44,10 +44,14 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     private val kotakIkon = RectF()
     private val catIkon = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
-    /** Layar mendatar: semua bar jadi satu baris tipis di atas (di layar sempit dua) dan pesan di bawah. */
+    /**
+     * Layar mendatar: sumber daya dan kartu jam berpasangan di tengah atas, kecepatan dan menu di kanan
+     * bawah, pesan di bawah, lama bermain di bawah tombol peta.
+     */
     var mendatar = false
         private set
     private var atasBar = 0f
+    private var tinggiLayar = 0f
     /** Tempat deret kecepatan (atau obrolan) dan lama bermain. */
     private val deret = RectF()
     /** Batas atas bagian peta yang bebas di tengah layar. */
@@ -56,8 +60,10 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     /** Tepi bawah kedua bar. */
     val bawah get() = adu.bottom
     /** Tepi bawah deret tombol kecepatan dan jam lama bermain. */
-    val bawahKecepatan get() = pilLama.bottom
-    val kiriKecepatan get() = deret.left
+    val bawahKecepatan get() = if (mendatar) bar.bottom else pilLama.bottom
+    /** Di deret kecepatan atau obrolan, termasuk celahnya. */
+    fun diDeret(x: Float, y: Float) =
+        if (mendatar) deret.contains(x, y) else y < pilLama.bottom && x >= deret.left && x <= kananKecepatan
     var kananKecepatan = 0f
         private set
     fun diJam(x: Float, y: Float) = pilLama.contains(x, y)
@@ -67,22 +73,23 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     fun diKita(x: Float, y: Float) = adu.contains(x, y) && x < adu.centerX() - 30 * dp
     /** Tepi kiri dan kanan bar. */
     val kiri get() = bar.left
-    val kanan get() = if (mendatar) maxOf(adu.right, deret.right) else bar.right
+    val kanan get() = if (mendatar) adu.right else bar.right
 
     /** [batasKanan] = tepi kiri ruang yang dipakai peta kecil. */
     fun gambarAtas(c: Canvas, lebarLayar: Float, tinggiLayar: Float, atasAman: Float, batasKanan: Float, isi: Isi) {
-        val ruang = batasKanan - 12 * dp
-        mendatar = lebarLayar > tinggiLayar && ruang >= (LEBAR_BAR + CELAH + LEBAR_ADU) * dp
+        // Dua kartu sama lebar, sambungannya tepat di tengah layar, dan tidak menabrak peta kecil.
+        val tengahLayar = lebarLayar / 2
+        val separuh = minOf(LEBAR_KARTU * dp, batasKanan - tengahLayar - (CELAH / 2 + 6) * dp)
+        mendatar = lebarLayar > tinggiLayar && separuh >= LEBAR_KARTU_MIN * dp
+        this.tinggiLayar = tinggiLayar
         val atas = atasAman + 6 * dp
         atasBar = atas
         if (mendatar) {
-            bar.set(6 * dp, atas, (6 + LEBAR_BAR) * dp, atas + TINGGI_BARIS * dp)
-            val x = bar.right + CELAH * dp
-            adu.set(x, atas, x + LEBAR_ADU * dp, bar.bottom)
-            if (ruang >= (LEBAR_BAR + LEBAR_ADU + LEBAR_DERET + 2 * CELAH) * dp) {
-                val d = adu.right + CELAH * dp
-                deret.set(d, atas, d + LEBAR_DERET * dp, bar.bottom)
-            } else deret.set(bar.left, bar.bottom + 4 * dp, bar.left + LEBAR_DERET * dp, bar.bottom + (4 + TINGGI_BARIS) * dp)
+            bar.set(tengahLayar - CELAH / 2 * dp - separuh, atas, tengahLayar - CELAH / 2 * dp, atas + TINGGI_BARIS * dp)
+            adu.set(tengahLayar + CELAH / 2 * dp, atas, tengahLayar + CELAH / 2 * dp + separuh, bar.bottom)
+            // Sejajar dengan tombol pilihan di kiri bawah.
+            val dasar = tinggiLayar - 14 * dp
+            deret.set(lebarLayar - (8 + LEBAR_DERET) * dp, dasar - TINGGI_DERET * dp, lebarLayar - 8 * dp, dasar)
         } else {
             val lebar = minOf(lebarLayar - 12 * dp, 440 * dp)
             val x = (lebarLayar - lebar) / 2
@@ -93,19 +100,20 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         val x = bar.left
         val lebar = bar.width()
         Gaya.panel(c, lukis.cat, bar, 9 * dp, dp)
-        tombolMenu.set(bar.right - 40 * dp, bar.top, bar.right, bar.bottom)
-        val kolom = (lebar - 40 * dp) / 5
+        // Di layar mendatar menu pindah ke pojok kanan bawah.
+        val ruangMenu = if (mendatar) 0f else 40 * dp
+        if (mendatar) tombolMenu.set(deret.right - 40 * dp, deret.top, deret.right, deret.bottom)
+        else tombolMenu.set(bar.right - 40 * dp, bar.top, bar.right, bar.bottom)
+        val kolom = (lebar - ruangMenu) / 5
         for ((i, nilai) in isi.stok.withIndex()) {
             val kx = x + kolom * i + 6 * dp
             ikon(c, i, kx + 8 * dp, bar.centerY(), 23 * dp)
             tulis(c, nilai, kx + 21 * dp, bar.centerY() + 4.5f * dp, 13f, Gaya.TEKS, Paint.Align.LEFT, kolom - 27 * dp, true)
         }
-        lukis.cat.color = Gaya.BINGKAI
-        c.drawRect(tombolMenu.left, bar.top + 6 * dp, tombolMenu.left + dp, bar.bottom - 6 * dp, lukis.cat)
-        lukis.cat.color = Gaya.EMAS
-        for (i in -1..1) {
-            val y = tombolMenu.centerY() + i * 6 * dp
-            c.drawRect(tombolMenu.centerX() - 8 * dp, y - dp, tombolMenu.centerX() + 8 * dp, y + dp, lukis.cat)
+        if (!mendatar) {
+            lukis.cat.color = Gaya.BINGKAI
+            c.drawRect(tombolMenu.left, bar.top + 6 * dp, tombolMenu.left + dp, bar.bottom - 6 * dp, lukis.cat)
+            gambarGarisMenu(c)
         }
 
         Gaya.panel(c, lukis.cat, adu, 9 * dp, dp)
@@ -127,6 +135,27 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         c.drawRect(a, y, tengah, y + 3 * dp, lukis.cat)
         lukis.cat.color = Gaya.LAWAN
         c.drawRect(tengah, y, b, y + 3 * dp, lukis.cat)
+    }
+
+    private fun gambarGarisMenu(c: Canvas) {
+        lukis.cat.color = Gaya.EMAS
+        for (i in -1..1) {
+            val y = tombolMenu.centerY() + i * 6 * dp
+            c.drawRect(tombolMenu.centerX() - 8 * dp, y - dp, tombolMenu.centerX() + 8 * dp, y + dp, lukis.cat)
+        }
+    }
+
+    private fun gambarMenuBawah(c: Canvas) {
+        if (!mendatar) return
+        Gaya.panel(c, lukis.cat, tombolMenu, 9 * dp, dp)
+        gambarGarisMenu(c)
+    }
+
+    /** Lama bermain di bawah tombol [peta]; hanya di layar mendatar. */
+    fun gambarLamaDiPeta(c: Canvas, lama: String, peta: RectF) {
+        if (!mendatar) return
+        pilLama.set(peta.left, peta.bottom + 4 * dp, peta.right, peta.bottom + 32 * dp)
+        isiLama(c, lama)
     }
 
     /** Deret tombol kecepatan (jeda, 1x, 2x, 3x) di kiri, lama bermain di kanan pada baris yang sama. */
@@ -156,8 +185,9 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
                 else -> tulis(c, "${i}×", r.centerX(), r.centerY() + 4.5f * dp, 12f, warna, Paint.Align.CENTER, lebar - 6 * dp, true)
             }
         }
-        kananKecepatan = if (mendatar) deret.right else tombolKecepatan.last().right
+        kananKecepatan = tombolKecepatan.last().right
         gambarLama(c, lama)
+        gambarMenuBawah(c)
     }
 
     /**
@@ -171,12 +201,14 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         tombolObrolan.set(deret.left, atas, deret.left + 44 * dp, deret.bottom)
         lukis.tulisan.textSize = 12 * dp
         val kiri = tombolObrolan.right + 4 * dp
-        val lebar = minOf(lukis.tulisan.measureText(status) + 22 * dp, pilLama.left - kiri - 6 * dp)
+        val ujung = if (mendatar) tombolMenu.left else pilLama.left
+        val lebar = minOf(lukis.tulisan.measureText(status) + 22 * dp, ujung - kiri - 6 * dp)
         pil.set(kiri, atas, kiri + lebar, deret.bottom)
-        kananKecepatan = if (mendatar) deret.right else pil.right
+        kananKecepatan = pil.right
         Gaya.panel(c, lukis.cat, pil, 7 * dp, dp)
         tulis(c, status, pil.centerX(), pil.centerY() + 4.5f * dp, 12f, Gaya.EMAS, Paint.Align.CENTER, lebar - 14 * dp)
         gambarTombolObrolan(c, belumDibaca)
+        gambarMenuBawah(c)
     }
 
     fun gambarTombolObrolan(c: Canvas, belumDibaca: Int) {
@@ -251,7 +283,12 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     }
 
     private fun gambarLama(c: Canvas, lama: String) {
-        pilLama.set(deret.right - (if (mendatar) 50 else 74) * dp, deret.top, deret.right, deret.bottom)
+        if (mendatar) return
+        pilLama.set(deret.right - 74 * dp, deret.top, deret.right, deret.bottom)
+        isiLama(c, lama)
+    }
+
+    private fun isiLama(c: Canvas, lama: String) {
         Gaya.panel(c, lukis.cat, pilLama, 7 * dp, dp)
         tulis(c, lama, pilLama.centerX(), pilLama.centerY() + 4.5f * dp, 13f, Gaya.TEKS, Paint.Align.CENTER, pilLama.width() - 10 * dp, true)
     }
@@ -310,7 +347,8 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         val penuh = (if (bergambar) 54 else 116) * dp
         fun muat(ruang: Float, n: Int) = if (n == 0) 0f else minOf((ruang - celah * (n - 1)) / n, penuh)
         // Tombol bergambar boleh sedikit mengecil supaya tetap sebaris di layar lebar.
-        val sisa = muat(lebar - lebarPilihan - 36 * dp, aksi.size)
+        val kanan = if (mendatar) (LEBAR_DERET + 16) * dp else 0f
+        val sisa = muat(lebar - lebarPilihan - 36 * dp - kanan, aksi.size)
         val sebaris = aksi.isEmpty() || sisa >= (if (bergambar) penuh * 0.8f else penuh)
         // Di layar sempit tombol yang banyak dibagi dua deret supaya tetap mudah diketuk.
         val deret = if (!sebaris && muat(lebar - 12 * dp, aksi.size) < (if (bergambar) penuh * 0.8f else 84 * dp)) 2 else 1
@@ -324,7 +362,7 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
             x += lp + celah
         }
         x = (lebar - lebarAksi) / 2
-        if (sebaris) x = maxOf(x, 8 * dp + lebarPilihan + 16 * dp)
+        if (sebaris) x = maxOf(minOf(x, lebar - kanan - lebarAksi), 8 * dp + lebarPilihan + 16 * dp)
         val bawahAksi = if (sebaris) dasar else dasar - 48 * dp
         for ((i, r) in aksi.withIndex()) {
             val kiri = x + i % kolom * (la + celah)
@@ -398,12 +436,13 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     }
 
     private companion object {
-        /** Ukuran baris atas di layar mendatar, dalam dp. */
-        const val LEBAR_BAR = 300
-        const val LEBAR_ADU = 236
-        const val LEBAR_DERET = 199
+        /** Ukuran bar di layar mendatar, dalam dp. */
+        const val LEBAR_KARTU = 300
+        const val LEBAR_KARTU_MIN = 220
+        const val LEBAR_DERET = 190
         const val TINGGI_BARIS = 42
-        const val CELAH = 5
+        const val TINGGI_DERET = 40
+        const val CELAH = 6
         val IKON_SUMBER = arrayOf("kayu", "makanan", "emas", "batu", "orang")
         /** Lebih besar dan lebih pekat daripada pesan permainan, supaya terbaca sekilas di tengah pertempuran. */
         const val UKURAN_UCAPAN = 15f

@@ -335,7 +335,7 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     if (permainan.penonton && hud.diKita(x, y)) return gantiTontonan()
     // Ketukan di bar atas atau deret tombol kecepatan tidak diteruskan ke peta.
     if (y < hud.bawah && x >= hud.kiri && x <= hud.kanan) return
-    if (y < hud.bawahKecepatan && x >= hud.kiriKecepatan && x <= hud.kananKecepatan) return
+    if (hud.diDeret(x, y)) return
     if (hud.diJam(x, y)) return
     if (hanyaLihat) {
         serangDi(x, y)
