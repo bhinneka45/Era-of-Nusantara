@@ -162,6 +162,10 @@ class Pratinjau {
             potret(v, "main-pantaijauh-$akhiran")
         }
         v.kamera.atur(k.x, k.y + 1f, v.kamera.skala * 2f)
+        // Majukan jam sampai rombongan kuntul ada di tengah lintasannya.
+        val kini = android.os.SystemClock.uptimeMillis()
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(17_000L - kini % 17_000L + 8_600L))
+        potret(v, "main-burung-$akhiran")
         v.petaBesar.terbuka = true
         potret(v, "main-petabesar-$akhiran")
         v.petaBesar.terbuka = false
