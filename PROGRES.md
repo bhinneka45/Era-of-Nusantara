@@ -11,8 +11,8 @@ Potret layar: gabungkan `alpha` ke cabang `pratinjau-ui` (jangan digabung balik)
 - [x] 1. Tombol bawah (Semua, Warga, Pasukan, Blok, Batal) jadi ikon; ikon sumber daya digambar ulang (makanan = padi/nasi)
 - [x] 2. Bar atas, kartu, dan tombol bertekstur kayu dan emas, bercorak Nusantara (pakai `Hiasan`/`Perabot`; portrait dan landscape)
 - [x] 3. Laut realistis: warna bergradasi, ombak bergerak alami, buih di pantai (ganti garis-garis lurus)
-- [ ] 4. Warna lebih natural dan realistis (gradasi warna seluruh layar, cahaya pagi/siang/sore/malam, bayangan awan)
-- [ ] 5. Burung terbang beserta bayangannya
+- [x] 4. Warna lebih natural dan realistis (gradasi warna seluruh layar, cahaya pagi/siang/sore/malam, bayangan awan)
+- [x] 5. Burung terbang beserta bayangannya
 
 ## Berjalan: tata ulang tampilan bertema Nusantara (sesi 01LW, pemilik 2026-12-29 18:13, cabang `ui-tema`)
 Berdasar `server-sendiri` supaya Alpha tetap memakai server baru. Satu tahap, lalu tunjukkan dan minta konfirmasi.

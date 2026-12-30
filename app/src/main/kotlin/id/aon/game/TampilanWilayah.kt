@@ -94,6 +94,8 @@ class TampilanWilayah(
     internal val lukis = Lukis(dp)
     internal val minimap = Minimap(permainan, rupa, dp, lukis)
     internal val laut = LukisLaut(context)
+    internal val suasana = LukisSuasana(context)
+    internal val burung = LukisBurung()
     internal val kapal by lazy { LukisKapal(kamera, gambar, ::rupaOrang, this::sprite) { catGambar.alpha = it } }
     internal val kota = LukisKota(permainan, gambar, rupa, this::sprite)
     internal val penutup = Penutup(kamera)
@@ -567,7 +569,10 @@ class TampilanWilayah(
         gedungPilihan?.let { if (it.runtuh) gedungPilihan = null }
         pindahan?.let { if (it.runtuh || !it.selesai) urungRencana() }
         if (hanyaLihat) lepasPerintah()
+        val lapisan = suasana.awali(c, permainan.waktu)
         gambarDunia(c)
+        burung.gambar(c, kamera, SystemClock.uptimeMillis(), permainan.gelap)
+        suasana.akhiri(c, lapisan, kamera, SystemClock.uptimeMillis(), permainan.gelap)
         if (rencana == null) petunjuk.gambarPenanda(c, kamera)
 
         if (sentuhan == Sentuhan.KOTAK) {

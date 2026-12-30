@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Tekstur laut buatan sendiri, bisa disambung tanpa jahitan: warna dasar berombak dan kilau puncak riak.
+"""Tekstur buatan sendiri, bisa disambung tanpa jahitan: warna dasar laut, kilau puncak riak, dan bayangan awan.
 
 Dari akar repositori (perlu numpy dan Pillow):
   python3 tools/buat_laut.py
-Geraknya diatur di app/.../LukisLaut.kt.
+Geraknya diatur di app/.../LukisLaut.kt dan LukisSuasana.kt.
 """
 import numpy as np
 from PIL import Image
@@ -40,6 +40,15 @@ def kilau():
     Image.fromarray(a).save(f'{KELUAR}/kilau.webp', lossless=True, method=6)
 
 
+def awan():
+    gumpal = derau(21, 46, 34) + derau(22, 18, 14) * 0.45 + derau(23, 7, 6) * 0.15
+    a = np.zeros((N, N, 4), np.uint8)
+    a[..., :3] = (6, 18, 34)
+    a[..., 3] = (np.clip((gumpal - 0.35) / 1.1, 0, 1) * 70).astype(np.uint8)
+    Image.fromarray(a).save(f'{KELUAR}/awan.webp', quality=80, method=6)
+
+
 if __name__ == '__main__':
+    awan()
     dasar()
     kilau()

@@ -1,6 +1,8 @@
 YANG BARU
 
 30 Desember 2026
+- Ada rombongan burung kuntul dan elang yang terbang melintas beserta bayangannya.
+- Warna pemandangan lebih natural dan berubah mengikuti jam, dengan bayangan awan yang lewat.
 - Laut kini bergerak: riak melengkung (juga di sungai), air dangkal kehijauan, dan buih ombak di pantai.
 - Tombol di bawah layar diperkecil supaya proporsional.
 - Bar atas, kartu, dan tombol kini bertekstur kayu dengan bingkai emas berukir.
