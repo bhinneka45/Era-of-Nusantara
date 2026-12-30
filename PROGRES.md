@@ -7,6 +7,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 ## Berjalan: tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
 Satu tahap, lalu berhenti dan minta konfirmasi.
 - [x] 1. Mode mendatar saat bermain: satu baris tipis di atas (sumber daya, waktu, kecepatan), pesan di bawah, sesuai tanda pemilik 19:33 (menunggu dilihat pemilik)
+- [x] 1b. Revisi 19:59: atas berpasangan di tengah, kecepatan dan menu kanan bawah, lama bermain di bawah Peta (menunggu dilihat pemilik; push Alpha tanpa konfirmasi, lanjut 2 dan 3)
 - [ ] 2. Bug kapal perang maju mundur saat beberapa menyerang satu kapal
 - [ ] 3. Api obor: cahaya diredupkan, nyala lebih realistis
 

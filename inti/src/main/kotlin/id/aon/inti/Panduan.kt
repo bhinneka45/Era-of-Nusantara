@@ -149,7 +149,7 @@ object Panduan {
             ),
             Butir(
                 "Jeda dan kecepatan",
-                "Tombol di kiri atas: jeda, normal, 2×, dan 3×. Selagi dijeda kamu tetap bisa memilih orang dan memberi perintah.",
+                "Tombol jeda, normal, 2×, dan 3× ada di kiri atas, atau di kanan bawah bila layar mendatar. Selagi dijeda kamu tetap bisa memilih orang dan memberi perintah.",
             ),
             Butir(
                 "Menyimpan dan keluar",
@@ -518,7 +518,7 @@ object Panduan {
             ),
             Butir(
                 "Obrolan",
-                "Ketuk baris obrolan di room, atau tombol balon percakapan di kiri atas saat bermain. Permainan tetap berjalan selama kamu menulis, dan kalimat siap pakai cukup diketuk sekali.",
+                "Ketuk baris obrolan di room, atau tombol balon percakapan saat bermain (kiri atas, atau kanan bawah bila layar mendatar). Permainan tetap berjalan selama kamu menulis, dan kalimat siap pakai cukup diketuk sekali.",
                 "Pesan yang datang selama bermain tampil utuh di kiri atas untuk beberapa saat, jadi obrolannya tidak perlu dibuka. Ketuk pesannya untuk membalas.",
                 "Semua orang di room membacanya, termasuk lawan dan penonton. Jangan menulis kata sandi atau data pribadi.",
             ),
@@ -536,7 +536,7 @@ object Panduan {
             ),
             Butir(
                 "Menonton",
-                "Penonton melihat seluruh peta tanpa bisa memerintah. Ketuk nama kerajaan di kiri atas untuk melihat kerajaan lain.",
+                "Penonton melihat seluruh peta tanpa bisa memerintah. Ketuk nama kerajaan di bar atas untuk melihat kerajaan lain.",
                 "Pemain yang sudah kalah boleh terus menonton sampai ada pemenang.",
             ),
         ),
