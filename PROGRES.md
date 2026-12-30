@@ -243,6 +243,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+- **2026-12-30** (Claude Sonnet 5.6, sesi 01Hj): peta halaman awal disusun ulang dari data Natural Earth bergaya citra satelit (permintaan pemilik 10:36); jalur kapal dan asap gunung dicocokkan dengan geografi asli. Peta layar pilih kerajaan dan peta permainan belum diubah. Belum dicoba di HP.
 - **2026-12-30** (Claude Sonnet 5.6, sesi 01Hj): tahap 2 di `ui-tema`: halaman awal baru (`TampilanPeta.kt`), peta dilukis ulang (`tools/gambar_nusantara.py`), jung, asap gunung api, awan, burung, dan bangunan pusat di peta (`BerandaHidup.kt`), `Kamera.aturRuang`. 390 uji lokal lulus. Belum dicoba di HP.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01Hj): tata ulang tahap 1 di `ui-tema`: `Hiasan.kt`, tekstur kayu dan lontar (`tools/buat_antarmuka.py`), huruf Cinzel, tombol dan dialog baru, "Cara bermain" layar penuh berkelompok. 388 uji lokal lulus; terkompilasi dan dipotret lewat `pratinjau-ui`. Belum dicoba di HP.
 - **2026-12-29** (Claude Sonnet 5.6, sesi 01Hj): tanda serangan (trompet tanduk) dan musik perang 21 kerajaan (`tools/buat_perang.py`, `Permainan.perang`, `Suara.perang`). 386 uji lokal lulus. Tanda dan musiknya sudah didengar pemilik; di dalam game belum dicoba di HP. Ukuran APK naik sekitar 11 MB.
