@@ -212,10 +212,18 @@ class TampilanPeta(
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(Color.rgb(13, 58, 96))
+        c.drawColor(LAUT_DALAM)
         val jam = SystemClock.uptimeMillis()
         bidang.set(kamera.keLayarX(0f), kamera.keLayarY(0f), kamera.keLayarX(peta.lebar.toFloat()), kamera.keLayarY(peta.tinggi.toFloat()))
         c.drawBitmap(lukisanPeta, null, bidang, catPeta)
+        // Di layar tegak peta bisa berhenti di atas tepi bawah layar: ujungnya dilebur ke warna laut.
+        if (bidang.bottom < height) {
+            val y = bidang.bottom
+            cat.color = Color.BLACK
+            cat.shader = LinearGradient(0f, y - 110 * dp, 0f, y - dp, LAUT_DALAM and 0x00ffffff, LAUT_DALAM, Shader.TileMode.CLAMP)
+            c.drawRect(0f, y - 110 * dp, width.toFloat(), y, cat)
+            cat.shader = null
+        }
         hidup.bawah(c, kamera, peta, lukisanPeta, jam)
         for (k in kota) hidup.kota(c, kamera.keLayarX(k.x), kamera.keLayarY(k.y), k.kode, kamera, k.kode == dipilih, jam)
         if (kamera.skala >= 8 * dp) for (k in kota) namaKota(c, k)
@@ -429,6 +437,8 @@ class TampilanPeta(
     }
 
     private companion object {
+        /** Warna laut di tepi selatan lukisan peta. */
+        val LAUT_DALAM = Color.rgb(19, 57, 90)
         const val AJAKAN = "Ketuk kerajaan di peta untuk mengenalnya"
     }
 }
