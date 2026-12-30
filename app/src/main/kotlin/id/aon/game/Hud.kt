@@ -1,5 +1,6 @@
 package id.aon.game
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -12,7 +13,7 @@ import kotlin.math.abs
  * Antarmuka di atas permainan: bar sumber daya, waktu, kekuatan kerajaan kita dan satu lawan, pesan,
  * serta letak tombol di bawah layar. Hanya menggambar; tidak menyimpan keadaan permainan.
  */
-class Hud(private val dp: Float, private val lukis: Lukis) {
+class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIkon: (String) -> Bitmap) {
     class Isi(
         /** Kayu, makanan, emas, batu (urutan [id.aon.inti.Sumber]), lalu penduduk. */
         val stok: List<String>,
@@ -40,6 +41,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
     private val pil = RectF()
     private val pilLama = RectF()
     private val bentuk = Path()
+    private val kotakIkon = RectF()
+    private val catIkon = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
     /** Tepi bawah kedua bar. */
     val bawah get() = adu.bottom
@@ -66,8 +69,8 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         val kolom = (lebar - 40 * dp) / 5
         for ((i, nilai) in isi.stok.withIndex()) {
             val kx = x + kolom * i + 6 * dp
-            ikon(c, i, kx + 8 * dp, bar.centerY())
-            tulis(c, nilai, kx + 19 * dp, bar.centerY() + 4.5f * dp, 13f, Gaya.TEKS, Paint.Align.LEFT, kolom - 26 * dp, true)
+            ikon(c, i, kx + 8 * dp, bar.centerY(), 23 * dp)
+            tulis(c, nilai, kx + 21 * dp, bar.centerY() + 4.5f * dp, 13f, Gaya.TEKS, Paint.Align.LEFT, kolom - 27 * dp, true)
         }
         lukis.cat.color = Gaya.BINGKAI
         c.drawRect(tombolMenu.left, bar.top + 6 * dp, tombolMenu.left + dp, bar.bottom - 6 * dp, lukis.cat)
@@ -290,12 +293,12 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         val lebarAksi = if (kolom == 0) 0f else kolom * (la + celah) - celah
         var x = if (sebaris) 8 * dp else (lebar - lebarPilihan) / 2
         for (r in pilihan) {
-            r.set(x, dasar - 40 * dp, x + lp, dasar)
+            r.set(x, dasar - 48 * dp, x + lp, dasar)
             x += lp + celah
         }
         x = (lebar - lebarAksi) / 2
         if (sebaris) x = maxOf(x, 8 * dp + lebarPilihan + 16 * dp)
-        val bawahAksi = if (sebaris) dasar else dasar - 48 * dp
+        val bawahAksi = if (sebaris) dasar else dasar - 56 * dp
         for ((i, r) in aksi.withIndex()) {
             val kiri = x + i % kolom * (la + celah)
             val bawah = bawahAksi - (deret - 1 - i / kolom) * (ta + celah)
@@ -334,11 +337,7 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         c.scale(skala, skala, x, y)
         var kiri = x - jumlah / 2
         for ((i, b) in biaya.withIndex()) {
-            c.save()
-            c.translate(kiri + 5 * dp, y)
-            c.scale(0.6f, 0.6f)
-            ikon(c, b.first.ordinal, 0f, 0f)
-            c.restore()
+            ikon(c, b.first.ordinal, kiri + 5 * dp, y, 13 * dp)
             tulis(c, angka(b.second), kiri + 11 * dp, y + 3.4f * dp, 9.5f, warna, Paint.Align.LEFT)
             kiri += ruas[i] + 5 * dp
         }
@@ -354,43 +353,14 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
         c.drawPath(bentuk, lukis.cat)
     }
 
-    /** Ikon 16 dp berpusat di (x, y): 0 kayu, 1 makanan, 2 emas, 3 batu, 4 penduduk. */
-    private fun ikon(c: Canvas, i: Int, x: Float, y: Float) {
-        val cat = lukis.cat
-        val u = dp
-        when (i) {
-            0 -> {
-                bidang(c, Color.rgb(140, 90, 48), x - 8 * u, y + u, x + 3 * u, y - 6 * u, x + 7 * u, y, x - 4 * u, y + 7 * u)
-                cat.color = Color.rgb(218, 170, 112)
-                c.drawCircle(x + 4.5f * u, y - 3 * u, 3.6f * u, cat)
-                cat.color = Color.rgb(140, 90, 48)
-                c.drawCircle(x + 4.5f * u, y - 3 * u, 1.4f * u, cat)
-            }
-            1 -> {
-                bidang(c, Color.rgb(228, 190, 80), x - u, y + 8 * u, x - 7 * u, y - 4 * u, x, y + u, x, y - 8 * u,
-                    x + u, y + u, x + 7 * u, y - 4 * u, x + u, y + 8 * u)
-                cat.color = Color.rgb(150, 62, 40)
-                c.drawRect(x - 3 * u, y + 3 * u, x + 3 * u, y + 5 * u, cat)
-            }
-            2 -> {
-                cat.color = Color.rgb(240, 186, 56)
-                c.drawCircle(x, y, 7.5f * u, cat)
-                cat.color = Color.rgb(255, 224, 130)
-                c.drawCircle(x, y, 4.5f * u, cat)
-                cat.color = Color.rgb(184, 130, 30)
-                c.drawRect(x - 1.5f * u, y - 1.5f * u, x + 1.5f * u, y + 1.5f * u, cat)
-            }
-            3 -> {
-                bidang(c, Color.rgb(140, 142, 148), x - 8 * u, y + 6 * u, x - 5 * u, y - 3 * u, x + u, y - 7 * u,
-                    x + 7 * u, y - u, x + 8 * u, y + 6 * u)
-                bidang(c, Color.rgb(190, 192, 198), x - 5 * u, y - 3 * u, x + u, y - 7 * u, x + 2 * u, y + u)
-            }
-            else -> {
-                cat.color = Gaya.TEKS
-                c.drawCircle(x, y - 3.5f * u, 3.6f * u, cat)
-                bidang(c, Gaya.TEKS, x - 7 * u, y + 7 * u, x - 4 * u, y + u, x + 4 * u, y + u, x + 7 * u, y + 7 * u)
-            }
-        }
+    /** Ikon sisi [sisi] berpusat di (x, y): 0 kayu, 1 makanan, 2 emas, 3 batu, 4 penduduk. */
+    private fun ikon(c: Canvas, i: Int, x: Float, y: Float, sisi: Float) =
+        gambarSumber(c, IKON_SUMBER[i], x, y, sisi)
+
+    /** Ikon bernama [nama] bersisi [sisi] piksel, berpusat di (x, y). */
+    fun gambarSumber(c: Canvas, nama: String, x: Float, y: Float, sisi: Float) {
+        kotakIkon.set(x - sisi / 2, y - sisi / 2, x + sisi / 2, y + sisi / 2)
+        c.drawBitmap(gambarIkon(nama), null, kotakIkon, catIkon)
     }
 
     private fun pedang(c: Canvas, x: Float, y: Float) {
@@ -401,6 +371,7 @@ class Hud(private val dp: Float, private val lukis: Lukis) {
     }
 
     private companion object {
+        val IKON_SUMBER = arrayOf("kayu", "makanan", "emas", "batu", "orang")
         /** Lebih besar dan lebih pekat daripada pesan permainan, supaya terbaca sekilas di tengah pertempuran. */
         const val UKURAN_UCAPAN = 15f
         val LATAR_UCAPAN = Color.argb(240, 44, 30, 20)

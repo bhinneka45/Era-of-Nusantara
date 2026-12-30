@@ -52,6 +52,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 | `tools/gambar_nusantara.py` | Peta halaman awal dari data Natural Earth (cara mengambil datanya di kepala berkas; perlu scipy) |
 | `tools/gambar_kapal.py` | Kapal delapan arah, dermaga, dan ikan. `python3 tools/gambar_kapal.py [awal nama ...]`, sekitar semenit untuk semuanya |
 | `tools/gambar_khas.py` | Satuan khas tiap kerajaan (pejalan kaki, berkuda, pendobrak, dan dua kapal), langsung berwarna kerajaannya. `python3 tools/gambar_khas.py [kode ...]`, sekitar lima menit untuk semuanya |
+| `tools/buat_ikon.py` | Ikon sumber daya dan tombol pilih saat bermain (perlu numpy, Pillow, scipy), hasilnya di `app/src/main/assets/antarmuka/` |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |
 | `tools/buat_musik.py` | Perakit musik latar 19 kerajaan (rancangannya di `MUSIK.md`): `python3 tools/buat_musik.py FOLDER_SUMBER [kode ...]`; Sriwijaya dan Melayu tetap dari `buat_suara.py` |
 | `tools/buat_perang.py` | Tanda serangan (trompet tanduk) dan musik perang 21 kerajaan: `python3 tools/buat_perang.py FOLDER_SUMBER` |
@@ -64,6 +65,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 
 - **Beta:** `releases/download/uji/AgeOfNusantara.apk` (unduhan langsung), dibuat ulang otomatis tiap build. `uji` dan arsip `build-N` selalu **pre-release**; jangan diubah.
 - **Stabil:** `releases/download/stabil/AgeOfNusantara.apk` (nama berkas harus persis itu). Tombol di website aktif sendiri begitu rilis itu ada, tanpa mengubah kode.
+- **Alpha:** tiap push ke cabang `alpha` (atau `workflow_dispatch` di cabang selain `main`) menimpa rilis `alpha`, khusus penguji.
 - Menerbitkan rilis stabil (hanya atas permintaan pemilik): pilih build yang sudah dicoba, lalu buat rilis bertag tepat `stabil`, **bukan** pre-release, berisi APK-nya. Sesi Claude di web tidak diizinkan membuat atau mengubah rilis, jadi dilakukan pemilik di halaman Releases atau lewat alat yang berizin:
   `gh release create stabil AgeOfNusantara.apk --target <commit> --title "Age of Nusantara (stabil)" --latest`
   Rilis stabil berikutnya: ganti APK dan judul di rilis `stabil` yang sama (`gh release upload stabil AgeOfNusantara.apk --clobber`), supaya linknya tetap.

@@ -37,6 +37,12 @@ object Hiasan {
     private fun muat(aset: AssetManager, nama: String) =
         aset.open("antarmuka/$nama.webp").use { BitmapFactory.decodeStream(it)!! }
 
+    private val ikonSimpanan = HashMap<String, Bitmap>()
+
+    /** Ikon tampilan saat bermain, buatan tools/buat_ikon.py. */
+    fun ikon(konteks: Context, nama: String): Bitmap =
+        ikonSimpanan.getOrPut(nama) { muat(konteks.assets, "ikon_$nama") }
+
     private fun ubin(b: Bitmap, dp: Float) = BitmapShader(b, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT).apply {
         // Satu ubin 384 piksel tampil selebar 192 dp.
         setLocalMatrix(Matrix().apply { setScale(dp / 2f, dp / 2f) })

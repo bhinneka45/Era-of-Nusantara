@@ -118,7 +118,7 @@ class TampilanWilayah(
             pesanSejak = SystemClock.uptimeMillis()
         }
 
-    internal val hud = Hud(dp, lukis)
+    internal val hud = Hud(dp, lukis) { Hiasan.ikon(context, it) }
     internal val petaBesar = PetaBesar(permainan, rupa, dp, lukis, hud)
     internal val petunjuk = KartuPemandu(context, permainan, dp, lukis, hud, aktif = bersama == null)
     internal val namaTombol = listOf("Semua", "Warga", "Pasukan", "Blok", "Batal")

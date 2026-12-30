@@ -8,7 +8,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 Bekerja langsung di cabang `alpha` (lanjutan `ui-tema`); tiap push ke `alpha` membangun dan menerbitkan rilis Alpha.
 Tiap tahap: kode, centang di sini, satu baris di `catatan_rilis.txt`, lalu push. Berurutan tanpa menunggu konfirmasi.
 Potret layar: gabungkan `alpha` ke cabang `pratinjau-ui` (jangan digabung balik), hasilnya di cabang `pratinjau-hasil`.
-- [ ] 1. Tombol bawah (Semua, Warga, Pasukan, Blok, Batal) jadi ikon; ikon sumber daya digambar ulang (makanan = padi/nasi)
+- [x] 1. Tombol bawah (Semua, Warga, Pasukan, Blok, Batal) jadi ikon; ikon sumber daya digambar ulang (makanan = padi/nasi)
 - [ ] 2. Bar atas, kartu, dan tombol bertekstur kayu dan emas, bercorak Nusantara (pakai `Hiasan`/`Perabot`; portrait dan landscape)
 - [ ] 3. Laut realistis: warna bergradasi, ombak bergerak alami, buih di pantai (ganti garis-garis lurus)
 - [ ] 4. Warna lebih natural dan realistis (gradasi warna seluruh layar, cahaya pagi/siang/sore/malam, bayangan awan)
