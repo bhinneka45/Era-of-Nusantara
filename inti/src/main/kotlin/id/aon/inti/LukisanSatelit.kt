@@ -161,15 +161,17 @@ class LukisanSatelit(private val peta: Peta, val skala: Int = 2) {
     }
 
     /**
-     * Lapisan tipis tembus pandang, satu piksel tiap petak, untuk ditaruh di atas tanah isometrik: laut
-     * jauh digelapkan, lereng gunung berbayang, dan daratan berbelang halus seperti dilihat dari atas.
+     * Lapisan tipis tembus pandang, satu piksel tiap petak, untuk ditaruh di atas tanah isometrik: air
+     * dangkal kehijauan, laut jauh digelapkan, lereng gunung berbayang, dan daratan berbelang halus seperti dilihat dari atas.
      */
     fun rona(): IntArray = IntArray(peta.lebar * peta.tinggi) { i ->
         val u = i % peta.lebar + 0.5f
         val v = i / peta.lebar + 0.5f
         if (jarak[i] > 0f) {
+            val dangkal = ((4.5f - jarak[i]) / 3.5f).coerceIn(0f, 1f)
             val dalam = ((jarak[i] - 2f) / (JAUH - 8f) + derau(u, v, 30f, 9) * 0.45f).coerceIn(0f, 1f)
-            argb((dalam * 150).toInt(), 6f, 24f, 52f)
+            // Di tepi pulau airnya kehijauan; makin jauh makin gelap.
+            if (dangkal > 0f) argb((dangkal * 64).toInt(), 78f, 176f, 164f) else argb((dalam * 150).toInt(), 6f, 24f, 52f)
         } else {
             val n = lereng(u, v) * 1.3f + derau(u, v, 9f, 13) * 0.5f + derau(u, v, 3.5f, 14) * 0.25f
             if (n < 0f) argb((-n * 170).toInt().coerceAtMost(95), 8f, 26f, 12f) else argb((n * 130).toInt().coerceAtMost(70), 224f, 214f, 160f)

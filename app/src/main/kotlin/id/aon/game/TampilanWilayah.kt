@@ -94,6 +94,7 @@ class TampilanWilayah(
     internal val lukis = Lukis(dp)
     internal val minimap = Minimap(permainan, rupa, dp, lukis)
     internal val riak = Riak(dp)
+    internal val laut = LukisLaut(context)
     internal val kapal by lazy { LukisKapal(kamera, gambar, ::rupaOrang, this::sprite) { catGambar.alpha = it } }
     internal val kota = LukisKota(permainan, gambar, rupa, this::sprite)
     internal val penutup = Penutup(kamera)

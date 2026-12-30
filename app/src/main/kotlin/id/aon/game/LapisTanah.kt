@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.util.LruCache
@@ -64,7 +65,8 @@ class LapisTanah(
                 Medan.GUNUNG -> 5
             }
         }.toIntArray()
-        private val LAUT = Color.rgb(20, 56, 88)
+        /** Gelap di luar tepi peta, senada dengan laut dalam di dalamnya. */
+        private val LUAR = Color.argb(140, 6, 24, 52)
     }
 
     private val simpanan = object : LruCache<Long, Bitmap>(128 * 1024 * 1024) {
@@ -231,16 +233,45 @@ class LapisTanah(
         private val lukisJalan by lazy { LukisJalan(gambar) }
 
         fun buat(rapat: Int, i: Int, j: Int, jalan: PotretJalan, rona: Bitmap): Bitmap {
-            val hasil = Bitmap.createBitmap(SISI, SISI, Bitmap.Config.RGB_565)
-            val c = Canvas(hasil)
-            c.drawColor(LAUT)
             val sisi = SISI / rapat
+            // Potongan yang berair harus tembus pandang (lautnya bergerak di bawahnya); daratan penuh cukup RGB_565.
+            val berair = adaAir(i * sisi, j * sisi, sisi)
+            val hasil = Bitmap.createBitmap(SISI, SISI, if (berair) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565)
+            val c = Canvas(hasil)
             c.scale(rapat.toFloat(), rapat.toFloat())
             c.translate(-i * sisi.toFloat(), -j * sisi.toFloat())
             petakDalam(c, i * sisi, j * sisi, sisi)
             lukisRona(c, rona)
+            if (berair) c.drawPath(luarPeta, catLuar)
             lukisJalan.gambar(c, jalan, peta.lebar, i * sisi, j * sisi, sisi)
             return hasil
+        }
+
+        private val catLuar = Paint().apply { color = LUAR }
+        /** Semua yang di luar belah ketupat peta. */
+        private val luarPeta = Path().apply {
+            val l = peta.lebar.toFloat()
+            val t = peta.tinggi.toFloat()
+            fillType = Path.FillType.EVEN_ODD
+            addRect(-t * 64f - 4096f, -4096f, l * 64f + 4096f, (l + t) * 32f + 4096f, Path.Direction.CW)
+            moveTo(0f, 0f)
+            lineTo(l * 64f, l * 32f)
+            lineTo((l - t) * 64f, (l + t) * 32f)
+            lineTo(-t * 64f, t * 32f)
+            close()
+        }
+
+        /** Persegi dunia mulai (kiri, atas) menyentuh laut atau luar peta. */
+        private fun adaAir(kiri: Int, atas: Int, sisi: Int): Boolean {
+            for (d in floor((atas - 65) / 32f).toInt()..ceil((atas + sisi + 1) / 32f).toInt()) {
+                for (s in floor((kiri - 65) / 64f).toInt()..ceil((kiri + sisi + 65) / 64f).toInt()) {
+                    if ((d + s) and 1 != 0) continue
+                    val x = (d + s) / 2
+                    val y = (d - s) / 2
+                    if (x !in 0 until peta.lebar || y !in 0 until peta.tinggi || peta.medan(x, y) == Medan.LAUT) return true
+                }
+            }
+            return false
         }
 
         /** Satu piksel rona = satu petak, diputar menjadi isometrik; penyaringan membuatnya halus. */
@@ -296,7 +327,8 @@ class LapisTanah(
             kotak.set(px - 65, py - 1, px + 65, py + 65)
             val ragam = gambar.petak[m.ordinal]
             val pilih = if (ragam.size == 16) x % 4 + 4 * (y % 4) else Peta.acak(x, y) % ragam.size
-            c.drawBitmap(ragam[pilih], null, kotak, cat)
+            // Petak laut dibiarkan tembus pandang: airnya digambar [LukisLaut] di bawah potongan ini.
+            if (m != Medan.LAUT) c.drawBitmap(ragam[pilih], null, kotak, cat)
             // Tepian halus: medan yang lebih "tinggi" meluber ke petak ini.
             for (i in 0 until 4) {
                 val nx = x + SISI_X[i]
