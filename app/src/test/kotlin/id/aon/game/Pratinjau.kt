@@ -139,6 +139,29 @@ class Pratinjau {
             Thread.sleep(700)
             potret(v, "main-biasa-$akhiran")
         }
+        // Pesisir terdekat dari ibu kota, untuk melihat laut.
+        val k = p.kerajaan
+        val peta = v.peta
+        var pantai = k.x.toInt() to k.y.toInt()
+        cari@ for (r in 1..120) for (dy in -r..r) for (dx in -r..r) {
+            val x = k.x.toInt() + dx
+            val y = k.y.toInt() + dy
+            if (x in 1 until peta.lebar - 1 && y in 1 until peta.tinggi - 1 && peta.medan(x, y) == id.aon.inti.Medan.LAUT && peta.medan(x - 1, y) != id.aon.inti.Medan.LAUT) {
+                pantai = x to y
+                break@cari
+            }
+        }
+        v.kamera.atur(pantai.first.toFloat(), pantai.second.toFloat(), v.kamera.skala)
+        repeat(12) {
+            Thread.sleep(700)
+            potret(v, "main-pantai-$akhiran")
+        }
+        v.kamera.atur(pantai.first.toFloat(), pantai.second.toFloat(), v.kamera.skala * 0.5f)
+        repeat(12) {
+            Thread.sleep(700)
+            potret(v, "main-pantaijauh-$akhiran")
+        }
+        v.kamera.atur(k.x, k.y + 1f, v.kamera.skala * 2f)
         v.petaBesar.terbuka = true
         potret(v, "main-petabesar-$akhiran")
         v.petaBesar.terbuka = false
