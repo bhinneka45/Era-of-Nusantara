@@ -78,15 +78,15 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     /** [batasKanan] = tepi kiri ruang yang dipakai peta kecil. */
     fun gambarAtas(c: Canvas, lebarLayar: Float, tinggiLayar: Float, atasAman: Float, batasKanan: Float, isi: Isi) {
         // Dua kartu sama lebar, sambungannya tepat di tengah layar, dan tidak menabrak peta kecil.
-        val tengah = lebarLayar / 2
-        val separuh = minOf(LEBAR_KARTU * dp, batasKanan - tengah - (CELAH / 2 + 6) * dp)
+        val tengahLayar = lebarLayar / 2
+        val separuh = minOf(LEBAR_KARTU * dp, batasKanan - tengahLayar - (CELAH / 2 + 6) * dp)
         mendatar = lebarLayar > tinggiLayar && separuh >= LEBAR_KARTU_MIN * dp
         this.tinggiLayar = tinggiLayar
         val atas = atasAman + 6 * dp
         atasBar = atas
         if (mendatar) {
-            bar.set(tengah - CELAH / 2 * dp - separuh, atas, tengah - CELAH / 2 * dp, atas + TINGGI_BARIS * dp)
-            adu.set(tengah + CELAH / 2 * dp, atas, tengah + CELAH / 2 * dp + separuh, bar.bottom)
+            bar.set(tengahLayar - CELAH / 2 * dp - separuh, atas, tengahLayar - CELAH / 2 * dp, atas + TINGGI_BARIS * dp)
+            adu.set(tengahLayar + CELAH / 2 * dp, atas, tengahLayar + CELAH / 2 * dp + separuh, bar.bottom)
             // Sejajar dengan tombol pilihan di kiri bawah.
             val dasar = tinggiLayar - 14 * dp
             deret.set(lebarLayar - (8 + LEBAR_DERET) * dp, dasar - TINGGI_DERET * dp, lebarLayar - 8 * dp, dasar)
