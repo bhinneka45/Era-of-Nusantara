@@ -85,3 +85,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-30 | Bug: beberapa kapal perang (mis. 4) menyerang satu kapal musuh, geraknya maju mundur (pemilik mengirim video) | Antre sesudah bar atas |
 | 2026-12-30 | Api obor terlalu terang; kurangi kecerahan, nyala harus realistis sesuai fisika | Antre sesudah bug kapal |
 | 2026-12-30 19:59 | Mode mendatar: kecepatan dan tombol menu di kanan bawah; sumber daya (kiri) dan kartu jam (kanan) berpasangan tepat di tengah atas; lama bermain di bawah tombol Peta; rapikan. Langsung push ke Alpha, lalu lanjut bug kapal dan api obor tanpa konfirmasi | Dikerjakan sesi 01Hj, cabang `alpha` |
+| 2026-12-31 04:16 | Lanjutkan sisa pekerjaan (tahap 3 tampilan saat bermain) dan push ke `alpha`. Lagu menu sudah selesai (2026-12-30 23:10) | Dikerjakan sesi 01LW, cabang `alpha` |
