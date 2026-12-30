@@ -231,8 +231,9 @@ class TampilanPeta(
         if (kamera.skala >= 8 * dp) for (k in kota) namaKota(c, k)
         hidup.atas(c, kamera, peta, jam)
 
+        cat.color = Color.BLACK
         cat.shader = tepiAtas
-        c.drawRect(0f, 0f, width.toFloat(), 240 * dp, cat)
+        if (tegak) c.drawRect(0f, 0f, width.toFloat(), 240 * dp, cat)
         cat.shader = tepiBawah
         if (tegak) c.drawRect(0f, height - 320 * dp, width.toFloat(), height.toFloat(), cat)
         cat.shader = null

@@ -26,6 +26,8 @@ import kotlin.math.sin
  */
 class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
     private val cat = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
+    /** Khusus gambar: tidak ikut pudar oleh warna tembus pandang yang dipakai [cat]. */
+    private val catGambar = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
     private val catAwan = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
     private val kotak = RectF()
     private val garis = Path()
@@ -38,6 +40,8 @@ class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
     private val jung = listOf("sriwijaya", "melayu").map { rupa -> Array(8) { muat("jung_${rupa}_1_$it", 4) } }
     private val awan = muat("awan")
     private val bayangan = PorterDuffColorFilter(Color.rgb(6, 24, 40), PorterDuff.Mode.SRC_IN)
+
+    private val abu = PorterDuffColorFilter(Color.rgb(214, 208, 200), PorterDuff.Mode.SRC_IN)
 
     /** Jalur pelayaran (bujur, lintang), dilayari bolak-balik. */
     private class Jalur(vararg t: Float) {
@@ -138,7 +142,7 @@ class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
         val ayun = sin(jam / 420.0 + nomor).toFloat() * 1.2f * dp
         // Titik kaki gambar jung ada di (290, 372) dari 580 x 540.
         kotak.set(x - l * 0.5f, y - tinggi * 0.689f + ayun, x + l * 0.5f, y + tinggi * 0.311f + ayun)
-        c.drawBitmap(gambar, null, kotak, cat)
+        c.drawBitmap(gambar, null, kotak, catGambar)
     }
 
     private fun asapGunung(c: Canvas, kamera: Kamera, jam: Long) {
@@ -149,8 +153,14 @@ class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
             if (!tampak(c, x, y, 90 * dp)) continue
             for (k in 0 until 7) {
                 val umur = ((jam + k * 640 + g * 310) % 4480) / 4480f
-                cat.color = Color.argb((150 * (1 - umur) * (umur * 5).coerceAtMost(1f)).toInt(), 218, 214, 208)
-                c.drawCircle(x + umur * umur * 34 * dp * s, y - umur * 42 * dp * s, (2.5f + umur * 9) * dp * s, cat)
+                // Gumpalan lembut dari gambar awan, makin besar dan makin tipis.
+                catAwan.colorFilter = abu
+                catAwan.alpha = (210 * (1 - umur) * (umur * 5).coerceAtMost(1f)).toInt()
+                val px = x + umur * umur * 34 * dp * s
+                val py = y - umur * 42 * dp * s
+                val r = (5 + umur * 15) * dp * s
+                kotak.set(px - r, py - r * 0.8f, px + r, py + r * 0.8f)
+                c.drawBitmap(awan, null, kotak, catAwan)
             }
         }
     }
@@ -173,7 +183,7 @@ class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
             cat.style = Paint.Style.FILL
         }
         kotak.set(x - l * 0.5f, y - tinggi * 0.762f, x + l * 0.5f, y + tinggi * 0.238f)
-        c.drawBitmap(gambar, null, kotak, cat)
+        c.drawBitmap(gambar, null, kotak, catGambar)
     }
 
     /** Bayangan awan, awannya, dan burung: semua di atas peta. */

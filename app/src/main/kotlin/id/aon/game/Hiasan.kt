@@ -117,6 +117,7 @@ object Hiasan {
     fun garisHias(c: Canvas, cat: Paint, kiri: Float, kanan: Float, y: Float, dp: Float, warna: Int) {
         val tengah = (kiri + kanan) / 2
         cat.style = Paint.Style.FILL
+        cat.color = Color.BLACK
         for (sisi in intArrayOf(-1, 1)) {
             val ujung = if (sisi < 0) kiri else kanan
             cat.shader = LinearGradient(ujung, y, tengah, y, warna and 0x00ffffff, warna, Shader.TileMode.CLAMP)
@@ -370,12 +371,19 @@ object Hiasan {
 
         abstract fun gambar(c: Canvas, r: RectF)
 
+        private var alfa = 255
+
         override fun draw(c: Canvas) {
+            // Alpha warna dari gambaran sebelumnya ikut memudarkan isian bertekstur; kembalikan dulu.
+            cat.color = Color.BLACK
+            cat.alpha = alfa
+            cat.shader = null
+            cat.style = Paint.Style.FILL
             kotak.set(bounds)
             gambar(c, kotak)
         }
 
-        override fun setAlpha(alpha: Int) { cat.alpha = alpha }
+        override fun setAlpha(alpha: Int) { alfa = alpha }
         override fun setColorFilter(filter: ColorFilter?) { cat.colorFilter = filter }
         @Deprecated("Deprecated in Java")
         override fun getOpacity() = PixelFormat.TRANSLUCENT
