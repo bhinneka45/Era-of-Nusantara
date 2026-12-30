@@ -53,6 +53,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 | `tools/gambar_kapal.py` | Kapal delapan arah, dermaga, dan ikan. `python3 tools/gambar_kapal.py [awal nama ...]`, sekitar semenit untuk semuanya |
 | `tools/gambar_khas.py` | Satuan khas tiap kerajaan (pejalan kaki, berkuda, pendobrak, dan dua kapal), langsung berwarna kerajaannya. `python3 tools/gambar_khas.py [kode ...]`, sekitar lima menit untuk semuanya |
 | `tools/buat_ikon.py` | Ikon sumber daya dan tombol pilih saat bermain (perlu numpy, Pillow, scipy), hasilnya di `app/src/main/assets/antarmuka/` |
+| `tools/buat_laut.py` | Tekstur laut yang digerakkan `LukisLaut.kt`, hasilnya di `app/src/main/assets/laut/` |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |
 | `tools/buat_musik.py` | Perakit musik latar 19 kerajaan (rancangannya di `MUSIK.md`): `python3 tools/buat_musik.py FOLDER_SUMBER [kode ...]`; Sriwijaya dan Melayu tetap dari `buat_suara.py` |
 | `tools/buat_perang.py` | Tanda serangan (trompet tanduk) dan musik perang 21 kerajaan: `python3 tools/buat_perang.py FOLDER_SUMBER` |
