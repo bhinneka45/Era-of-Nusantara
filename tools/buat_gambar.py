@@ -2228,14 +2228,6 @@ def hiasan():
         daftar_gambar(f'kerikil_{i}', kanvas_hiasan(32, 20, lukis), 16, 10)
 
 
-# ---------------------------------------------------------------- peta Nusantara
-
-def nusantara():
-    """Lukisan peta layar Nusantara; pelukisnya di tools/gambar_nusantara.py."""
-    import gambar_nusantara
-    gambar_nusantara.utama()
-
-
 def _satu(t):
     """Satu gambar di proses lain: (nama, pembuat, argumen, arah, ukuran)."""
     nama, buat, argumen, arah, ukuran = t
@@ -2778,7 +2770,6 @@ def main():
     simpan_jembatan()
     petak()
     hiasan()
-    nusantara()
     buat_jalan()
     open(f'{KELUAR}/jangkar.txt', 'w').write('\n'.join(jangkar) + '\n')
 

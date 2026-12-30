@@ -49,6 +49,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 | `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow); `satuan` di belakangnya hanya membuat pasukan dan bengkel, `pertahanan` hanya menara, pagar, benteng, gerbang, dan balai tabib. Ubah skrip lalu jalankan; jangan sunting gambarnya dengan tangan |
 | `tools/gambar_kerajaan.py` | Bangunan pusat, rumah, istana, lumbung, dan barak khas 19 kerajaan (Sriwijaya dan Melayu ada di `buat_gambar.py`). `python3 tools/gambar_kerajaan.py [kode ...]` |
 | `tools/gambar_kota.py` | Alun-alun 21 kerajaan tiap zaman, pasar beserta pedagangnya, sumur kotor, serta gerak orang yang bercakap, menyapu, dan menguras. `python3 tools/gambar_kota.py [awal nama ...]`, sekitar semenit untuk semuanya |
+| `tools/gambar_nusantara.py` | Peta halaman awal dari data Natural Earth (cara mengambil datanya di kepala berkas; perlu scipy) |
 | `tools/gambar_kapal.py` | Kapal delapan arah, dermaga, dan ikan. `python3 tools/gambar_kapal.py [awal nama ...]`, sekitar semenit untuk semuanya |
 | `tools/gambar_khas.py` | Satuan khas tiap kerajaan (pejalan kaki, berkuda, pendobrak, dan dua kapal), langsung berwarna kerajaannya. `python3 tools/gambar_khas.py [kode ...]`, sekitar lima menit untuk semuanya |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |

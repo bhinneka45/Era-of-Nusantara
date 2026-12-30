@@ -19,7 +19,6 @@ import android.view.WindowInsets
 import id.aon.inti.DaftarKerajaan
 import id.aon.inti.Kamera
 import id.aon.inti.Kerajaan
-import id.aon.inti.Medan
 import id.aon.inti.Peta
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -76,7 +75,7 @@ class TampilanPeta(
     private var atasAman = 0f
     private var bawahAman = 0f
     private var kananAman = 0f
-    private var judulPesan = "Ketuk kerajaan di peta untuk mengenalnya"
+    private var judulPesan = AJAKAN
     private var isiPesan: String? = null
 
     private val tegak get() = height >= width
@@ -121,18 +120,9 @@ class TampilanPeta(
         val kena = kota.minByOrNull(::jarak)?.takeIf { jarak(it) < 32 * dp }
         val profil = kena?.let { DaftarKerajaan.dari(it.kode) }
         dipilih = kena?.kode
-        judulPesan = profil?.nama ?: namaMedan(peta.medan(kamera.kePetaX(px).toInt(), kamera.kePetaY(py).toInt()))
+        judulPesan = profil?.nama ?: AJAKAN
         isiPesan = profil?.masa
         invalidate()
-    }
-
-    private fun namaMedan(m: Medan) = when (m) {
-        Medan.LAUT -> "Laut"
-        Medan.PANTAI -> "Pantai"
-        Medan.DATARAN -> "Dataran"
-        Medan.HUTAN -> "Hutan"
-        Medan.GUNUNG -> "Gunung"
-        Medan.SUNGAI -> "Sungai"
     }
 
     fun simpan() = floatArrayOf(kamera.pusatX, kamera.pusatY, kamera.skala)
@@ -226,7 +216,7 @@ class TampilanPeta(
         val jam = SystemClock.uptimeMillis()
         bidang.set(kamera.keLayarX(0f), kamera.keLayarY(0f), kamera.keLayarX(peta.lebar.toFloat()), kamera.keLayarY(peta.tinggi.toFloat()))
         c.drawBitmap(lukisanPeta, null, bidang, catPeta)
-        hidup.bawah(c, kamera, peta, jam)
+        hidup.bawah(c, kamera, peta, lukisanPeta, jam)
         for (k in kota) hidup.kota(c, kamera.keLayarX(k.x), kamera.keLayarY(k.y), k.kode, kamera, k.kode == dipilih, jam)
         if (kamera.skala >= 8 * dp) for (k in kota) namaKota(c, k)
         hidup.atas(c, kamera, peta, jam)
@@ -436,5 +426,9 @@ class TampilanPeta(
         c.drawPath(p, cat)
         cat.style = Paint.Style.FILL
         c.restore()
+    }
+
+    private companion object {
+        const val AJAKAN = "Ketuk kerajaan di peta untuk mengenalnya"
     }
 }

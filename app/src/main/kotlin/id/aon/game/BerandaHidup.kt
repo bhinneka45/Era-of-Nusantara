@@ -51,29 +51,32 @@ class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
     }
 
     private val jalur = listOf(
-        Jalur(96.3f, 6.4f, 98.8f, 4.9f, 100.4f, 3.4f, 101.9f, 2.0f),
-        Jalur(107.4f, -4.6f, 110.0f, -5.2f, 113.0f, -5.7f, 116.0f, -5.5f, 118.4f, -6.6f),
+        Jalur(96.3f, 6.4f, 98.8f, 4.9f, 100.4f, 3.4f, 101.2f, 2.6f),
+        Jalur(107.4f, -4.6f, 110.0f, -5.2f, 113.0f, -6.2f, 116.0f, -6.1f, 118.4f, -6.6f),
         Jalur(117.6f, -5.0f, 117.9f, -3.2f, 118.4f, -1.4f, 119.3f, 0.6f, 119.6f, 2.4f, 123.6f, 3.0f),
-        Jalur(123.8f, -6.2f, 126.4f, -5.7f, 129.2f, -5.0f, 131.6f, -6.0f),
+        Jalur(124.6f, -6.7f, 126.4f, -6.0f, 129.2f, -5.0f, 131.6f, -6.0f),
         Jalur(103.0f, -7.0f, 106.6f, -8.8f, 110.8f, -9.6f, 115.0f, -10.0f),
-        Jalur(106.0f, 0.4f, 107.2f, 2.2f, 108.6f, 3.8f, 110.6f, 5.4f),
+        Jalur(106.2f, 0.7f, 107.4f, 2.2f, 108.4f, 3.2f, 110.8f, 4.6f),
     )
 
-    /** Gunung berasap, dalam petak; sama dengan yang dilukis tools/gambar_nusantara.py. */
-    private val asap = floatArrayOf(29.04f, 34.8f, 45.68f, 52.4f, 65.8f, 57.8f, 75.68f, 60.32f, 115.08f, 62.12f, 123.2f, 22.6f, 133.32f, 24.8f)
+    /** Gunung api yang berasap (bujur, lintang): Sinabung, Kerinci, Krakatau, Merapi, Semeru, Lewotobi, Lokon, Gamalama. */
+    private val asap = floatArrayOf(
+        98.39f, 3.17f, 101.26f, -1.70f, 105.42f, -6.10f, 110.45f, -7.54f,
+        112.92f, -8.11f, 122.77f, -8.54f, 124.79f, 1.36f, 127.33f, 0.81f,
+    )
 
     private fun besar(kamera: Kamera) = (kamera.skala / (18 * dp)).coerceIn(0.45f, 1.35f)
 
     private fun tampak(c: Canvas, x: Float, y: Float, tepi: Float) = x > -tepi && x < c.width + tepi && y > -tepi && y < c.height + tepi
 
     /** Segala yang menempel di permukaan: kilau air, jung, dan asap. */
-    fun bawah(c: Canvas, kamera: Kamera, peta: Peta, jam: Long) {
-        kilau(c, kamera, peta, jam)
+    fun bawah(c: Canvas, kamera: Kamera, peta: Peta, lukisan: Bitmap, jam: Long) {
+        kilau(c, kamera, peta, lukisan, jam)
         for ((i, j) in jalur.withIndex()) kapal(c, kamera, j, i, jam)
         asapGunung(c, kamera, jam)
     }
 
-    private fun kilau(c: Canvas, kamera: Kamera, peta: Peta, jam: Long) {
+    private fun kilau(c: Canvas, kamera: Kamera, peta: Peta, lukisan: Bitmap, jam: Long) {
         val x0 = kamera.kePetaX(0f).toInt().coerceAtLeast(1)
         val x1 = kamera.kePetaX(c.width.toFloat()).toInt().coerceAtMost(peta.lebar - 2)
         val y0 = kamera.kePetaY(0f).toInt().coerceAtLeast(0)
@@ -83,7 +86,7 @@ class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
         cat.strokeWidth = 1.2f * dp
         for (y in y0..y1) for (x in x0..x1) {
             val acak = Peta.acak(x + 3, y + 5)
-            if (acak % 11 != 0 || peta.medan(x, y) != id.aon.inti.Medan.LAUT) continue
+            if (acak % 11 != 0 || !laut(lukisan, peta, x + (acak % 90) / 100f, y + 0.5f)) continue
             val denyut = ((jam / 12 + acak % 997) % 260) / 260f
             val terang = sin(denyut * PI).toFloat()
             cat.color = Color.argb((110 * terang * terang * terang).toInt(), 220, 246, 250)
@@ -93,6 +96,14 @@ class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
             c.drawLine(px - l, py, px + l, py, cat)
         }
         cat.style = Paint.Style.FILL
+    }
+
+    private fun laut(lukisan: Bitmap, peta: Peta, x: Float, y: Float): Boolean {
+        val w = lukisan.getPixel(
+            (x / peta.lebar * lukisan.width).toInt().coerceIn(0, lukisan.width - 1),
+            (y / peta.tinggi * lukisan.height).toInt().coerceIn(0, lukisan.height - 1),
+        )
+        return Color.blue(w) > Color.green(w) && Color.blue(w) > Color.red(w) + 30
     }
 
     private fun kapal(c: Canvas, kamera: Kamera, j: Jalur, nomor: Int, jam: Long) {
@@ -148,8 +159,8 @@ class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
     private fun asapGunung(c: Canvas, kamera: Kamera, jam: Long) {
         val s = besar(kamera)
         for (g in asap.indices step 2) {
-            val x = kamera.keLayarX(asap[g])
-            val y = kamera.keLayarY(asap[g + 1])
+            val x = kamera.keLayarX(Peta.keX(asap[g]))
+            val y = kamera.keLayarY(Peta.keY(asap[g + 1]))
             if (!tampak(c, x, y, 90 * dp)) continue
             for (k in 0 until 7) {
                 val umur = ((jam + k * 640 + g * 310) % 4480) / 4480f
@@ -199,11 +210,11 @@ class BerandaHidup(private val aset: AssetManager, private val dp: Float) {
             val py = kamera.keLayarY(y)
             if (!tampak(c, px, py, l * 1.5f)) continue
             catAwan.colorFilter = bayangan
-            catAwan.alpha = 62
+            catAwan.alpha = 52
             kotak.set(px - l / 2 + 3 * kamera.skala, py - t / 2 + 3 * kamera.skala, px + l / 2 + 3 * kamera.skala, py + t / 2 + 3 * kamera.skala)
             c.drawBitmap(awan, null, kotak, catAwan)
             catAwan.colorFilter = null
-            catAwan.alpha = 74
+            catAwan.alpha = 60
             kotak.set(px - l / 2, py - t / 2, px + l / 2, py + t / 2)
             c.drawBitmap(awan, null, kotak, catAwan)
         }
