@@ -4,6 +4,16 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tampilan saat bermain dan suasana (sesi 01LW, pemilik 2026-12-30 11:41, cabang `alpha`)
+Bekerja langsung di cabang `alpha` (lanjutan `ui-tema`); tiap push ke `alpha` membangun dan menerbitkan rilis Alpha.
+Tiap tahap: kode, centang di sini, satu baris di `catatan_rilis.txt`, lalu push. Berurutan tanpa menunggu konfirmasi.
+Potret layar: gabungkan `alpha` ke cabang `pratinjau-ui` (jangan digabung balik), hasilnya di cabang `pratinjau-hasil`.
+- [x] 1. Tombol bawah (Semua, Warga, Pasukan, Blok, Batal) jadi ikon; ikon sumber daya digambar ulang (makanan = padi/nasi)
+- [ ] 2. Bar atas, kartu, dan tombol bertekstur kayu dan emas, bercorak Nusantara (pakai `Hiasan`/`Perabot`; portrait dan landscape)
+- [ ] 3. Laut realistis: warna bergradasi, ombak bergerak alami, buih di pantai (ganti garis-garis lurus)
+- [ ] 4. Warna lebih natural dan realistis (gradasi warna seluruh layar, cahaya pagi/siang/sore/malam, bayangan awan)
+- [ ] 5. Burung terbang beserta bayangannya
+
 ## Berjalan: tata ulang tampilan bertema Nusantara (sesi 01LW, pemilik 2026-12-29 18:13, cabang `ui-tema`)
 Berdasar `server-sendiri` supaya Alpha tetap memakai server baru. Satu tahap, lalu tunjukkan dan minta konfirmasi.
 Diambil alih sesi 01Hj (pemilik 2026-12-29 18:21, token 01LW habis). Potret layar dibuat di cabang `pratinjau-ui` (jangan digabung).

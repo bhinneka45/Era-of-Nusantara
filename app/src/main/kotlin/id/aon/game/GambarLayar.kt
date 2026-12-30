@@ -19,6 +19,9 @@ import id.aon.inti.jaringan.Obrolan
 import id.aon.inti.lamaMain
 import id.aon.inti.pekerjaDi
 
+/** Ikon tombol pilih, urut dengan [TampilanWilayah.namaTombol]. */
+private val IKON_PILIH = arrayOf("semua", "orang", "pasukan", "blok", "batal")
+
 /** Ucapan pemain lain tampil sebentar di kiri atas; selengkapnya di tombol obrolan. */
 internal fun TampilanWilayah.ucapanBaru(c: Canvas, batasnya: Float, dariBawah: Boolean = false) {
     val baru = bersama?.ucapanBaru().orEmpty()
@@ -254,7 +257,7 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
     for (i in namaTombol.indices) {
         val t = tombol[i]
         hud.gambarTombol(c, t, if (i == 3 && modeBlok) Gaya.UTAMA else Gaya.PANEL)
-        hud.tulis(c, namaTombol[i], t.centerX(), t.centerY() + 4.5f * dp, 13f, Gaya.TEKS)
+        hud.gambarSumber(c, IKON_PILIH[i], t.centerX(), t.centerY(), 40 * dp)
     }
     for (a in aksi) {
         val r = a.kotak

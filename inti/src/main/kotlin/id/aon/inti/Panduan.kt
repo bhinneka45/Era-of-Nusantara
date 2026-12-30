@@ -106,8 +106,8 @@ object Panduan {
             Butir(
                 "Memilih orang",
                 "Ketuk satu orang untuk memilihnya. Ketuk dua kali untuk memilih semua yang sejenis di layar.",
-                "Tahan jari sebentar lalu seret untuk memilih banyak orang. Bisa juga dengan tombol Blok, lalu seret.",
-                "Tombol Semua, Warga, dan Pasukan memilih sekaligus. Tombol Batal melepas pilihan.",
+                "Tahan jari sebentar lalu seret untuk memilih banyak orang. Bisa juga dengan tombol Blok (gambar kotak putus-putus), lalu seret.",
+                "Tombol bergambar di bawah layar memilih sekaligus: tiga orang = semua, satu orang = warga, perisai dan tombak = pasukan. Tanda silang melepas pilihan.",
                 contoh = Contoh.Orang(JenisUnit.WARGA),
             ),
             Butir(
@@ -415,7 +415,7 @@ object Panduan {
             Butir(
                 "Saat muncul \"Kita diserang!\"",
                 "Ketuk kentongan di tepi kanan. Warga berlindung di candi, istana, rumah, atau menara.",
-                "Ketuk tombol Pasukan, lalu ketuk lawan yang datang.",
+                "Ketuk tombol Pasukan (perisai dan tombak), lalu ketuk lawan yang datang.",
                 "Sesudah aman, ketuk kentongan lagi supaya warga kembali bekerja.",
             ),
             Butir(

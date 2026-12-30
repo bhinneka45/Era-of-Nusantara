@@ -2,7 +2,8 @@ name: APK
 
 on:
   push:
-    branches: [main]
+    # `alpha`: cabang kerja yang tiap push-nya menerbitkan rilis Alpha.
+    branches: [main, alpha]
     # Perubahan catatan atau situs saja tidak membangun ulang dan tidak menimpa rilis.
     paths-ignore:
       - '**.md'
@@ -14,6 +15,11 @@ on:
 
 permissions:
   contents: write
+
+# Build di cabang yang sama mengantre, supaya dua build tidak menimpa rilis bersamaan.
+concurrency:
+  group: apk-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
 
 jobs:
   # Uji dijalankan di job sendiri, tanpa rahasia: kode uji tidak pernah melihat kunci tanda tangan.
@@ -92,10 +98,10 @@ jobs:
         with:
           name: AgeOfNusantara
           path: AgeOfNusantara.apk
-      # Alpha: hanya jalankan manual di cabang selain main (kode PR orang lain masuk sesudah pemilik
-      # mengambilnya ke cabang uji). PR tidak pernah terbit sendiri.
+      # Alpha: tiap push ke `alpha`, atau dijalankan manual di cabang selain main (kode PR orang lain
+      # masuk sesudah pemilik mengambilnya ke cabang uji). PR tidak pernah terbit sendiri.
       - name: Terbitkan Alpha
-        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        if: (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/alpha')
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
