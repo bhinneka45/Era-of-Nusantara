@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Typeface
 import id.aon.inti.Sumber
 import kotlin.math.abs
 
@@ -328,6 +329,12 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         pil.set(kanan - lebar, atas, kanan, atas + tinggi)
         lukis.cat.color = Color.argb((190 * pekat).toInt(), 20, 14, 10)
         c.drawRoundRect(pil, 11 * dp, 11 * dp, lukis.cat)
+        // Bingkai emas tipis, memudar bersama pesannya.
+        lukis.cat.style = Paint.Style.STROKE
+        lukis.cat.strokeWidth = dp
+        lukis.cat.color = Color.argb((210 * pekat).toInt(), 140, 108, 56)
+        c.drawRoundRect(pil, 11 * dp, 11 * dp, lukis.cat)
+        lukis.cat.style = Paint.Style.FILL
         val warna = Color.argb((255 * pekat).toInt(), 246, 238, 220)
         for ((i, isi) in baris.withIndex()) {
             tulis(c, isi, pil.centerX(), pil.top + (15.5f + 16 * i) * dp, 12f, warna, Paint.Align.CENTER, lebar - 16 * dp)
@@ -372,6 +379,19 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     }
 
     fun gambarTombol(c: Canvas, r: RectF, isi: Int) = Gaya.panel(c, lukis.cat, r, 9 * dp, dp, isi)
+
+    /** Huruf judul; dipasang oleh [TampilanWilayah]. */
+    var hurufJudul: Typeface? = null
+
+    /** Judul berhuruf ukir emas dengan garis hias di bawahnya, berpusat di [x]; [y] = garis dasar tulisannya. */
+    fun judul(c: Canvas, isi: String, x: Float, y: Float, ukuran: Float, lebar: Float, warna: Int = Gaya.EMAS) {
+        val biasa = lukis.tulisan.typeface
+        lukis.tulisan.typeface = hurufJudul ?: biasa
+        tulis(c, isi, x, y, ukuran, warna, Paint.Align.CENTER, lebar)
+        lukis.tulisan.typeface = biasa
+        val setengah = lebar / 2 * 0.7f
+        Hiasan.garisHias(c, lukis.cat, x - setengah, x + setengah, y + 7 * dp, dp, Gaya.EMAS)
+    }
 
     /** Tulisan yang dikecilkan bila melebihi [lebar]. */
     fun tulis(

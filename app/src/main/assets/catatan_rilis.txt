@@ -1,5 +1,8 @@
 YANG BARU
 
+31 Desember 2026
+- Kartu info bangunan, peta besar, panel menang atau kalah, dan kotak petunjuk dirapikan dengan huruf ukir dan garis hias.
+
 30 Desember 2026
 - Nyala obor lebih wajar: lidah api meliuk dengan asap dan bunga api, dan cahayanya tidak lagi terlalu terang.
 - Kapal yang disuruh menyerang kapal lawan tidak lagi maju mundur saat mengejar.

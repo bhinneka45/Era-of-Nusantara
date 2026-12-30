@@ -85,13 +85,13 @@ internal fun TampilanWilayah.gambarKartu(c: Canvas) {
         baris.add(if (b.kosong) "Sekarang kosong: pilih warga, ketuk untuk mengisi" else "Sisa ${b.isi} makanan$pintu")
     }
     val lebar = minOf(width - 16 * dp, 360 * dp)
-    val tinggi = (30 + baris.size * 16) * dp
+    val tinggi = (42 + baris.size * 16) * dp
     val bawah = (aksi.minOfOrNull { it.kotak.top } ?: tombol[0].top) - 8 * dp
     kartu.set((width - lebar) / 2, bawah - tinggi, (width + lebar) / 2, bawah)
     Gaya.panel(c, lukis.cat, kartu, 10 * dp, dp)
-    hud.tulis(c, permainan.namaBangunan(jenis), kartu.centerX(), kartu.top + 19 * dp, 14f, Gaya.EMAS, tebal = true)
+    hud.judul(c, permainan.namaBangunan(jenis), kartu.centerX(), kartu.top + 20 * dp, 15f, lebar - 24 * dp)
     for ((i, isi) in baris.withIndex()) {
-        hud.tulis(c, isi, kartu.centerX(), kartu.top + (36 + i * 16) * dp, 11f, Gaya.TEKS, lebar = lebar - 16 * dp)
+        hud.tulis(c, isi, kartu.centerX(), kartu.top + (48 + i * 16) * dp, 11f, Gaya.TEKS, lebar = lebar - 24 * dp)
     }
 }
 
@@ -110,10 +110,8 @@ internal fun TampilanWilayah.gambarHasil(c: Canvas, menang: Boolean) {
     val setengah = minOf(width / 2f - 16 * dp, 160 * dp)
     catHasil.set(x - setengah, y - 90 * dp, x + setengah, y + 90 * dp)
     Gaya.panel(c, lukis.cat, catHasil, 14 * dp, dp, Gaya.DASAR)
-    lukis.tulisan.textSize = 28 * dp
-    lukis.tulisan.color = if (menang) Color.rgb(233, 196, 106) else Color.rgb(235, 80, 60)
     val judul = if (permainan.penonton) "SELESAI" else if (menang) "MENANG!" else "KALAH"
-    c.drawText(judul, x, y - 42 * dp, lukis.tulisan)
+    hud.judul(c, judul, x, y - 46 * dp, 28f, 2 * setengah - 32 * dp, if (menang) Gaya.EMAS else Color.rgb(235, 80, 60))
     lukis.tulisan.textSize = 13 * dp
     lukis.tulisan.color = Color.WHITE
     fun roboh(n: Int) = "${permainan.namaBangunan(JenisBangunan.CANDI, n)} ${permainan.kerajaanDari(n).nama} telah roboh"

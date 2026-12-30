@@ -47,10 +47,11 @@ class PetaBesar(
         if (!terbuka) return
         val lebar = c.width.toFloat()
         val tinggi = c.height.toFloat()
-        lukis.cat.color = Color.argb(225, 18, 13, 9)
+        // Latar pekat supaya bar permainan di belakangnya tidak ikut terbaca.
+        lukis.cat.color = Color.rgb(26, 18, 12)
         c.drawRect(0f, 0f, lebar, tinggi, lukis.cat)
         val atas = atasAman + 10 * dp
-        hud.tulis(c, "Peta Nusantara", 14 * dp, atas + 24 * dp, 18f, Gaya.EMAS, Paint.Align.LEFT, tebal = true)
+        hud.judul(c, "Peta Nusantara", lebar / 2, atas + 24 * dp, 19f, lebar - 200 * dp)
         tutup.set(lebar - 88 * dp, atas, lebar - 10 * dp, atas + 36 * dp)
         hud.gambarTombol(c, tutup, Gaya.UTAMA)
         hud.tulis(c, "Tutup", tutup.centerX(), tutup.centerY() + 5 * dp, 14f, Color.WHITE)
