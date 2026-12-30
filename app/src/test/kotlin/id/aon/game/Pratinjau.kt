@@ -129,6 +129,7 @@ class Pratinjau {
             Susunan(listOf(Peserta("majapahit", Kendali.MANUSIA), Peserta("pajajaran", Kendali.KOMPUTER, Kesulitan.MUDAH))),
         )
         val v = TampilanWilayah(a, Gambar(a.assets), Suara(a), p, menu = {}, keluar = {}, mainLagi = {})
+        v.dijeda = true
         a.setContentView(v)
         potret(v, "main-biasa-$akhiran")
         potret(v, "main-biasa-$akhiran")
