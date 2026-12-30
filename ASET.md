@@ -13,6 +13,8 @@ Tekstur kayu dan lontar (`assets/antarmuka/`) dibuat sendiri oleh `tools/buat_an
 |---|---|---|---|---|
 | `assets/huruf/Cinzel-Bold.ttf` | huruf judul | https://github.com/NDISCOVER/Cinzel | Natanael Gama dan penyumbang | SIL Open Font License 1.1 (`assets/huruf/Cinzel-OFL.txt`) |
 
+- Peta halaman awal dan awan (`nusantara.webp`, `awan.webp`): buatan sendiri, `tools/gambar_nusantara.py`.
+
 ## Suara
 Dirakit oleh `tools/buat_suara.py`, dan musik 19 kerajaan lain oleh `tools/buat_musik.py` (rancangannya di `MUSIK.md`; dipotong, dicampur, diubah tinggi nada, disusun menjadi lagu; komposisinya sendiri). Rekaman mentah tidak disimpan di repositori. Bunyi panah (`panah_N.ogg`), kentongan (`kentongan_0.ogg`, `kentongan_aman_0.ogg`), dan laut (`cetbang_N.ogg`, `jaring_N.ogg`, `karam_N.ogg`) dibuat sendiri tanpa rekaman (lisensi mengikuti proyek).
 
