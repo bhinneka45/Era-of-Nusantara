@@ -129,7 +129,8 @@ class KartuPemandu(
         val samping = hud.kiri - 12 * dp
         val diSamping = samping >= 150 * dp
         val lebar = if (diSamping) minOf(samping, 230 * dp) else minOf(kananMaks - 12 * dp, 270 * dp)
-        val atas = if (diSamping) atasAman + 6 * dp else hud.bawah + 80 * dp
+        // Di layar mendatar kartunya tepat di bawah bar kiri; pesan tidak lewat situ.
+        val atas = if (diSamping) atasAman + 6 * dp else if (hud.mendatar) hud.bawahKecepatan + 6 * dp else hud.bawah + 80 * dp
         val tulisan = lebar - 20 * dp
         susunBaris(l, tulisan)
         kotak.set(6 * dp, atas, 6 * dp + lebar, atas + (58 + baris.size * 16) * dp)

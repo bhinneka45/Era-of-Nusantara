@@ -2,6 +2,7 @@ YANG BARU
 
 30 Desember 2026
 - Kapal yang disuruh menyerang kapal lawan tidak lagi maju mundur saat mengejar.
+- Layar mendatar: sumber daya, waktu, dan tombol kecepatan jadi satu baris tipis di atas; pesan petunjuk pindah ke bawah.
 - Cahaya kini berubah jelas dan bertahap: fajar, pagi, siang, sore, petang, dan malam. Malam hari obor dan jendela menerangi sekitarnya.
 - Ada rombongan burung kuntul dan elang yang terbang melintas beserta bayangannya.
 - Warna pemandangan lebih natural dan berubah mengikuti jam, dengan bayangan awan yang lewat.

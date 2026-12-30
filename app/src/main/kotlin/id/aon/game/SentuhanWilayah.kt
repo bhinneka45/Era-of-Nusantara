@@ -178,7 +178,7 @@ internal fun TampilanWilayah.geserTepi() {
     val tepi = 36 * dp
     val laju = 5 * dp
     val dx = if (kiniX < tepi) laju else if (kiniX > width - tepi) -laju else 0f
-    val dy = if (kiniY < hud.bawah + tepi) laju else if (kiniY > height - tepi) -laju else 0f
+    val dy = if (kiniY < hud.batasAtas + tepi) laju else if (kiniY > height - tepi) -laju else 0f
     if (dx == 0f && dy == 0f) return
     kamera.geser(dx, dy)
     if (sentuhan == Sentuhan.PAGAR) tarikGaris(kiniX, kiniY) else seretRancangan(kiniX, kiniY)
@@ -335,7 +335,7 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     if (permainan.penonton && hud.diKita(x, y)) return gantiTontonan()
     // Ketukan di bar atas atau deret tombol kecepatan tidak diteruskan ke peta.
     if (y < hud.bawah && x >= hud.kiri && x <= hud.kanan) return
-    if (y < hud.bawahKecepatan && x >= hud.kiri && x <= hud.kananKecepatan) return
+    if (y < hud.bawahKecepatan && x >= hud.kiriKecepatan && x <= hud.kananKecepatan) return
     if (hud.diJam(x, y)) return
     if (hanyaLihat) {
         serangDi(x, y)
@@ -412,7 +412,7 @@ internal fun TampilanWilayah.pilihRencana(jenis: JenisBangunan) {
     val (tx, ty) = permainan.letakTerdekat(jenis, tengah.first, tengah.second) ?: tengah
     rencanaX = tx; rencanaY = ty
     val tampak = kamera.keLayarX(tx + 0.5f, ty + 0.5f) in 0f..width.toFloat() &&
-        kamera.keLayarY(tx + 0.5f, ty + 0.5f) in hud.bawah..tombol[0].top
+        kamera.keLayarY(tx + 0.5f, ty + 0.5f) in hud.batasAtas..tombol[0].top
     if (!tampak) kamera.atur(tx + 0.5f, ty + 0.5f, kamera.skala)
     if (jenis.dinding) {
         pesan = if (permainan.zaman < jenis.zaman) permainan.alasanTidakBisaBangun(jenis)!!
