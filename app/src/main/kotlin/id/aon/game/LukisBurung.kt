@@ -54,7 +54,7 @@ class LukisBurung {
                 val bx = nolX + (x - ax * baris * 58f - ay * sisi * baris * 40f + goyang) * zoom
                 val by = nolY + (y - ay * baris * 58f + ax * sisi * baris * 40f) * zoom
                 val kepak = sin(milidetik / (if (l.elang) 420f else 150f) + n * 0.9f)
-                val rentang = (if (l.elang) 62f else 36f) * zoom
+                val rentang = (if (l.elang) 46f else 28f) * zoom
                 burung(c, bx + 46f * zoom, by + 150f * zoom, ax, ay, rentang * 0.8f, kepak, Color.argb(52, 0, 0, 0), 0)
                 val badan = if (l.elang) Color.rgb(84, 52, 30) else Color.rgb(246, 244, 232)
                 burung(c, bx, by, ax, ay, rentang, kepak, badan, if (l.elang) Color.rgb(40, 24, 14) else Color.rgb(150, 156, 160))
@@ -81,29 +81,37 @@ class LukisBurung {
     }
 
     private fun burung(c: Canvas, x: Float, y: Float, ax: Float, ay: Float, r: Float, kepak: Float, warna: Int, ujung: Int) {
-        // Sumbu badan searah terbang; sayap melintang, naik turun mengikuti kepakan.
+        // Badan searah terbang; sayap melintang (dipipihkan karena dilihat miring), naik turun bersama.
         val sx = -ay
-        val sy = ax
-        val angkat = kepak * r * 0.55f
+        val sy = ax * 0.5f
+        val angkat = kepak * r * 0.6f
         fun px(depan: Float, samping: Float) = x + ax * depan * r + sx * samping * r
         fun py(depan: Float, samping: Float) = y + ay * depan * r + sy * samping * r
         cat.color = warna
         for (s in intArrayOf(-1, 1)) {
             bentuk.rewind()
-            bentuk.moveTo(px(0.18f, 0f), py(0.18f, 0f))
-            bentuk.quadTo(px(0.3f, 0.55f * s), py(0.3f, 0.55f * s) - angkat * 0.8f, px(-0.12f, 1f * s), py(-0.12f, 1f * s) - angkat)
-            bentuk.quadTo(px(-0.12f, 0.45f * s), py(-0.12f, 0.45f * s) - angkat * 0.4f, px(-0.2f, 0f), py(-0.2f, 0f))
+            bentuk.moveTo(px(0.28f, 0f), py(0.28f, 0f))
+            // Tepi depan melengkung sampai ujung sayap, tepi belakang kembali ke badan.
+            bentuk.quadTo(px(0.38f, 0.6f * s), py(0.38f, 0.6f * s) - angkat * 0.9f, px(-0.2f, 1.25f * s), py(-0.2f, 1.25f * s) - angkat)
+            bentuk.quadTo(px(-0.42f, 0.5f * s), py(-0.42f, 0.5f * s) - angkat * 0.3f, px(-0.24f, 0f), py(-0.24f, 0f))
             bentuk.close()
             c.drawPath(bentuk, cat)
         }
         cat.style = Paint.Style.STROKE
         cat.strokeCap = Paint.Cap.ROUND
-        cat.strokeWidth = r * 0.17f
-        c.drawLine(px(-0.45f, 0f), py(-0.45f, 0f), px(0.4f, 0f), py(0.4f, 0f), cat)
+        // Badan, leher, dan kepala.
+        cat.strokeWidth = r * 0.26f
+        c.drawLine(px(-0.36f, 0f), py(-0.36f, 0f), px(0.25f, 0f), py(0.25f, 0f), cat)
+        cat.strokeWidth = r * 0.11f
+        c.drawLine(px(0.25f, 0f), py(0.25f, 0f), px(0.68f, 0f), py(0.68f, 0f), cat)
+        cat.strokeWidth = r * 0.18f
+        c.drawPoint(px(0.7f, 0f), py(0.7f, 0f), cat)
         if (ujung != 0) {
+            // Paruh di depan dan kaki yang terjulur di belakang.
             cat.color = ujung
-            cat.strokeWidth = r * 0.09f
-            c.drawLine(px(0.4f, 0f), py(0.4f, 0f), px(0.55f, 0f), py(0.55f, 0f), cat)
+            cat.strokeWidth = r * 0.07f
+            c.drawLine(px(0.74f, 0f), py(0.74f, 0f), px(0.94f, 0f), py(0.94f, 0f), cat)
+            c.drawLine(px(-0.42f, 0f), py(-0.42f, 0f), px(-0.86f, 0f), py(-0.86f, 0f), cat)
         }
         cat.style = Paint.Style.FILL
     }
