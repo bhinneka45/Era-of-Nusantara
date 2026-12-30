@@ -8,8 +8,8 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 Satu tahap, lalu berhenti dan minta konfirmasi.
 - [x] 1. Mode mendatar saat bermain: satu baris tipis di atas (sumber daya, waktu, kecepatan), pesan di bawah, sesuai tanda pemilik 19:33 (menunggu dilihat pemilik)
 - [x] 1b. Revisi 19:59: atas berpasangan di tengah, kecepatan dan menu kanan bawah, lama bermain di bawah Peta (menunggu dilihat pemilik; push Alpha tanpa konfirmasi, lanjut 2 dan 3)
-- [ ] 2. Bug kapal perang maju mundur saat beberapa menyerang satu kapal
-- [ ] 3. Api obor: cahaya diredupkan, nyala lebih realistis
+- [x] 2. Bug kapal perang maju mundur saat beberapa menyerang satu kapal (dikerjakan sesi 01LW; jangan dikerjakan ulang)
+- [x] 3. Api obor: cahaya diredupkan, nyala lebih realistis (sesi 01LW, pemilik 2026-12-31 03:36; `LukisApi.kt`)
 
 ## Berjalan: tampilan saat bermain dan suasana (sesi 01LW, pemilik 2026-12-30 11:41, cabang `alpha`)
 Bekerja langsung di cabang `alpha` (lanjutan `ui-tema`); tiap push ke `alpha` membangun dan menerbitkan rilis Alpha.
@@ -262,6 +262,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2026-12-30 (cabang `alpha`): perbaiki kapal maju mundur saat mengejar. `tuju` dipanggil ulang tiap sasaran pindah petak dan kapal mundur ke tengah petaknya karena `lurusAman` menolak garis lebih dari 3 petak; kini garis kapal diperiksa sepanjangnya, dan jalur dipertahankan bila ujungnya masih dalam jarak tembak. Uji `kapalYangMengejarTidakMajuMundur`. Belum dicoba di HP.
 - 2026-12-30 (01Hj): tata letak bar atas mode mendatar satu baris (`Hud.mendatar`); mode tegak tidak berubah.
 
 - 2026-12-30 (cabang `alpha`): revisi pencahayaan (permintaan 18:23). `SuasanaHari` kini punya titik fajar, terbit, pagi, siang, sore, petang, senja, dan malam dengan beda kuat (pengali warna, cahaya langit, sorot matahari, kabut, kadar malam), berubah terus menurut jam. Lapisan gelap lama (muncul mendadak 8 detik) dibuang. Obor, jendela, dan peronda menerangi tanah; api dan tulisan digambar di atas lapisan warna. Belum dicoba di HP.

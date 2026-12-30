@@ -1,6 +1,8 @@
 YANG BARU
 
 30 Desember 2026
+- Nyala obor lebih wajar: lidah api meliuk dengan asap dan bunga api, dan cahayanya tidak lagi terlalu terang.
+- Kapal yang disuruh menyerang kapal lawan tidak lagi maju mundur saat mengejar.
 - Layar mendatar ditata ulang: sumber daya dan jam di tengah atas, kecepatan dan menu di kanan bawah, lama bermain di bawah tombol Peta, pesan di bawah.
 - Cahaya kini berubah jelas dan bertahap: fajar, pagi, siang, sore, petang, dan malam. Malam hari obor dan jendela menerangi sekitarnya.
 - Ada rombongan burung kuntul dan elang yang terbang melintas beserta bayangannya.

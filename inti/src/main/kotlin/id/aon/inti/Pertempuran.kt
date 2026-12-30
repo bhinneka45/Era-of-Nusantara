@@ -101,7 +101,11 @@ internal fun Permainan.bertarung(w: Warga, detik: Float): Boolean {
     val y = if (u != null) floor(u.y).toInt() else g!!.y
     val sasaran = y * peta.lebar + x
     // Yang barusan tidak kebagian tempat menunggu sebentar sebelum mencari lagi.
-    if (w.jalur.isEmpty() && w.petakKejar != TANPA_TEMPAT || sasaran != w.petakKejar && w.tunda <= 0f) {
+    // Kapal yang tujuannya masih dalam jarak tembak meneruskan jalurnya, tidak berganti haluan tiap sasarannya bergeser.
+    if (w.jenis.laut && w.jalur.isNotEmpty() && sasaran != w.petakKejar && w.tunda <= 0f && masihTerbidik(w, x, y, g)) {
+        w.petakKejar = sasaran
+        w.tunda = JEDA_KEJAR
+    } else if (w.jalur.isEmpty() && w.petakKejar != TANPA_TEMPAT || sasaran != w.petakKejar && w.tunda <= 0f) {
         // Kapal, dan pemanah yang membidik kapal, cukup mendekat sampai jarak tembaknya.
         val t = if (w.jenis.laut || u?.jenis?.laut == true && w.jenis.jarakJauh) tempatBidik(w, x, y, g?.setengahX ?: 0, g?.setengahY ?: 0)
             else tempatBerdiri(w, x, y, g?.setengahX ?: 0, g?.setengahY ?: 0)
@@ -247,6 +251,14 @@ internal fun Permainan.tempatBidik(w: Warga, x: Int, y: Int, rx: Int, ry: Int): 
         if (jarak < nilai) { nilai = jarak; terbaik = t }
     }
     return terbaik
+}
+
+/** Ujung jalur [w] masih membuat sasaran di (x, y), atau bangunan [g], masuk jarak tembaknya. */
+internal fun Permainan.masihTerbidik(w: Warga, x: Int, y: Int, g: Bangunan?): Boolean {
+    val (tx, ty) = w.jalur.lastOrNull() ?: return false
+    val dx = maxOf(0, abs(tx.toInt() - x) - (g?.setengahX ?: 0))
+    val dy = maxOf(0, abs(ty.toInt() - y) - (g?.setengahY ?: 0))
+    return hypot(dx + 0f, dy + 0f) <= w.jenis.jangkau - SISA_BIDIK
 }
 
 /** Dari darat ke laut atau sebaliknya: ada tempat yang bisa dicapai [w] untuk menembak [o]. */

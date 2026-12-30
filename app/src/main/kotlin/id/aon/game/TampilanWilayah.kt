@@ -199,6 +199,7 @@ class TampilanWilayah(
         style = Paint.Style.STROKE
         color = Color.rgb(214, 238, 242)
     }
+    internal val lukisApi = LukisApi()
     internal val catCahaya = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = RadialGradient(0f, 0f, 1f, Color.argb(255, 255, 170, 60), Color.argb(0, 255, 140, 40), Shader.TileMode.CLAMP)
     }
