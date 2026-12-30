@@ -28,11 +28,11 @@ class SuasanaHari private constructor(private val n: FloatArray) {
             floatArrayOf(0f, .34f, .46f, .80f, .50f, 2f, 6f, 16f, 0f, 150f, 110f, 220f, 0f, 1f),
             floatArrayOf(4f, .34f, .46f, .80f, .50f, 2f, 6f, 16f, 0f, 150f, 110f, 220f, 0f, 1f),
             // Fajar: ungu, berkabut.
-            floatArrayOf(5f, .56f, .50f, .78f, .66f, 14f, 6f, 24f, 100f, 170f, 110f, 210f, .55f, .75f),
+            floatArrayOf(5f, .56f, .50f, .78f, .66f, 14f, 6f, 24f, 100f, 170f, 110f, 210f, .42f, .75f),
             // Matahari terbit: jingga kemerahan.
-            floatArrayOf(6f, 1.00f, .75f, .70f, .90f, 22f, 6f, 10f, 125f, 255f, 146f, 112f, .80f, .20f),
+            floatArrayOf(6f, 1.00f, .75f, .70f, .90f, 22f, 6f, 10f, 125f, 255f, 146f, 112f, .60f, .20f),
             // Pagi keemasan.
-            floatArrayOf(7.5f, 1.13f, .96f, .74f, 1.00f, 8f, 2f, 0f, 88f, 255f, 198f, 108f, .35f, 0f),
+            floatArrayOf(7.5f, 1.13f, .96f, .74f, 1.00f, 8f, 2f, 0f, 88f, 255f, 198f, 108f, .28f, 0f),
             floatArrayOf(9.5f, 1.05f, 1.03f, .94f, .96f, 0f, 0f, 2f, 40f, 255f, 236f, 180f, 0f, 0f),
             // Tengah hari: putih terik.
             floatArrayOf(12f, 1.10f, 1.11f, 1.09f, .88f, 6f, 6f, 6f, 24f, 255f, 250f, 232f, 0f, 0f),
