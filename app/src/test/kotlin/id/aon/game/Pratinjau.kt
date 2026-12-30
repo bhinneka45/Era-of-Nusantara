@@ -102,6 +102,12 @@ class Pratinjau {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         diam()
         potret(a.window.decorView, "awal-$akhiran")
+        fun cari(v: View): TampilanPeta? = v as? TampilanPeta
+            ?: (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { cari(g.getChildAt(it)) } }
+        cari(a.window.decorView)?.let {
+            it.lanjutan = "Majapahit, Zaman Kerajaan, 12 menit"
+            potret(a.window.decorView, "awal-lanjut-$akhiran")
+        }
     }
 
     private fun panduan(akhiran: String) {
