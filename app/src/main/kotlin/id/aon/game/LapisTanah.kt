@@ -84,9 +84,10 @@ class LapisTanah(
     private val usang = HashSet<Long>()
     private val jadi = ConcurrentLinkedQueue<Pair<Long, Bitmap?>>()
     /** Gelap laut dalam dan bayangan lereng, senada dengan peta satelit; disusun sekali di utas latar. */
-    private val rona by lazy {
+    private val ronaMalas = lazy {
         Bitmap.createBitmap(LukisanSatelit(peta, 1).rona(), peta.lebar, peta.tinggi, Bitmap.Config.ARGB_8888)
     }
+    private val rona by ronaMalas
     private val pelukisLatar = object : ThreadLocal<Pelukis>() {
         override fun initialValue() = Pelukis(peta, gambar)
     }
@@ -168,6 +169,8 @@ class LapisTanah(
                     c.scale(zoom, zoom)
                     // Gambar sementara: tanpa hiasan, karena digantikan potongan dalam beberapa bingkai.
                     pelukis.petakDalam(c, i * sisi, j * sisi, sisi, hias = false)
+                    // Supaya terangnya sama dengan potongan jadi; dilewati selama belum tersusun.
+                    if (ronaMalas.isInitialized()) pelukis.lukisRona(c, rona)
                     c.restore()
                 }
             }
@@ -235,11 +238,13 @@ class LapisTanah(
             c.scale(rapat.toFloat(), rapat.toFloat())
             c.translate(-i * sisi.toFloat(), -j * sisi.toFloat())
             petakDalam(c, i * sisi, j * sisi, sisi)
-            // Satu piksel rona = satu petak, diputar menjadi isometrik; penyaringan membuatnya halus.
-            c.drawBitmap(rona, miring, cat)
+            lukisRona(c, rona)
             lukisJalan.gambar(c, jalan, peta.lebar, i * sisi, j * sisi, sisi)
             return hasil
         }
+
+        /** Satu piksel rona = satu petak, diputar menjadi isometrik; penyaringan membuatnya halus. */
+        fun lukisRona(c: Canvas, rona: Bitmap) = c.drawBitmap(rona, miring, cat)
 
         /** Gambar semua petak yang menyentuh persegi dunia mulai (kiri, atas), dari belakang ke depan. */
         fun petakDalam(c: Canvas, kiri: Int, atas: Int, sisi: Int, hias: Boolean = true) {
