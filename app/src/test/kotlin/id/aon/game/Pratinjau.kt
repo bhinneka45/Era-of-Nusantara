@@ -135,8 +135,10 @@ class Pratinjau {
         potret(v, "main-biasa-$akhiran")
         p.pilihYang { !it.prajurit }
         // Peta kecil dilukis di utas latar; tunggu sebentar lalu potret ulang.
-        Thread.sleep(4000)
-        potret(v, "main-biasa-$akhiran")
+        repeat(12) {
+            Thread.sleep(700)
+            potret(v, "main-biasa-$akhiran")
+        }
         v.petaBesar.terbuka = true
         potret(v, "main-petabesar-$akhiran")
         v.petaBesar.terbuka = false
