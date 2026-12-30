@@ -14,12 +14,12 @@ class Lukis(private val dp: Float) {
     private val bentuk = Path()
 
     fun warna(m: Medan) = when (m) {
-        Medan.LAUT -> Color.rgb(30, 78, 110)
-        Medan.PANTAI -> Color.rgb(214, 196, 140)
-        Medan.DATARAN -> Color.rgb(112, 160, 76)
-        Medan.HUTAN -> Color.rgb(66, 122, 62)
-        Medan.GUNUNG -> Color.rgb(122, 112, 92)
-        Medan.SUNGAI -> Color.rgb(64, 132, 168)
+        Medan.LAUT -> Color.rgb(14, 44, 76)
+        Medan.PANTAI -> Color.rgb(174, 164, 122)
+        Medan.DATARAN -> Color.rgb(90, 122, 56)
+        Medan.HUTAN -> Color.rgb(42, 76, 42)
+        Medan.GUNUNG -> Color.rgb(130, 118, 90)
+        Medan.SUNGAI -> Color.rgb(70, 122, 134)
     }
 
     fun segitiga(c: Canvas, ax: Float, ay: Float, bx: Float, by: Float, cx: Float, cy: Float) {
