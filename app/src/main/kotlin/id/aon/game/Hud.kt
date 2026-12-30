@@ -68,7 +68,7 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
 
     fun gambarAtas(c: Canvas, lebarLayar: Float, tinggiLayar: Float, atasAman: Float, isi: Isi) {
         mendatar = lebarLayar > tinggiLayar && lebarLayar >= 560 * dp
-        val lebar = minOf(lebarLayar - 12 * dp, if (mendatar) 300 * dp else 440 * dp)
+        val lebar = minOf(lebarLayar - 12 * dp, if (mendatar) 316 * dp else 440 * dp)
         val x = if (mendatar) 6 * dp else (lebarLayar - lebar) / 2
         val atas = atasAman + 6 * dp
         atasBar = atas
