@@ -1,7 +1,7 @@
 YANG BARU
 
 30 Desember 2026
-- Laut kini bergerak: riak melengkung, air dangkal kehijauan, dan buih ombak di pantai.
+- Laut kini bergerak: riak melengkung (juga di sungai), air dangkal kehijauan, dan buih ombak di pantai.
 - Tombol di bawah layar diperkecil supaya proporsional.
 - Bar atas, kartu, dan tombol kini bertekstur kayu dengan bingkai emas berukir.
 - Tombol pilih di bawah layar kini bergambar, dan ikon sumber daya digambar ulang: makanan berupa bakul nasi.

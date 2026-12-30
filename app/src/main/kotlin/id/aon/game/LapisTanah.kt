@@ -261,14 +261,16 @@ class LapisTanah(
             close()
         }
 
-        /** Persegi dunia mulai (kiri, atas) menyentuh laut atau luar peta. */
+        private fun air(m: Medan) = m == Medan.LAUT || m == Medan.SUNGAI
+
+        /** Persegi dunia mulai (kiri, atas) menyentuh air atau luar peta. */
         private fun adaAir(kiri: Int, atas: Int, sisi: Int): Boolean {
             for (d in floor((atas - 65) / 32f).toInt()..ceil((atas + sisi + 1) / 32f).toInt()) {
                 for (s in floor((kiri - 65) / 64f).toInt()..ceil((kiri + sisi + 65) / 64f).toInt()) {
                     if ((d + s) and 1 != 0) continue
                     val x = (d + s) / 2
                     val y = (d - s) / 2
-                    if (x !in 0 until peta.lebar || y !in 0 until peta.tinggi || peta.medan(x, y) == Medan.LAUT) return true
+                    if (x !in 0 until peta.lebar || y !in 0 until peta.tinggi || air(peta.medan(x, y))) return true
                 }
             }
             return false
@@ -327,15 +329,15 @@ class LapisTanah(
             kotak.set(px - 65, py - 1, px + 65, py + 65)
             val ragam = gambar.petak[m.ordinal]
             val pilih = if (ragam.size == 16) x % 4 + 4 * (y % 4) else Peta.acak(x, y) % ragam.size
-            // Petak laut dibiarkan tembus pandang: airnya digambar [LukisLaut] di bawah potongan ini.
-            if (m != Medan.LAUT) c.drawBitmap(ragam[pilih], null, kotak, cat)
+            // Petak air dibiarkan tembus pandang: airnya digambar [LukisLaut] di bawah potongan ini.
+            if (!air(m)) c.drawBitmap(ragam[pilih], null, kotak, cat)
             // Tepian halus: medan yang lebih "tinggi" meluber ke petak ini.
             for (i in 0 until 4) {
                 val nx = x + SISI_X[i]
                 val ny = y + SISI_Y[i]
                 if (nx !in 0 until peta.lebar || ny !in 0 until peta.tinggi) continue
                 val n = peta.medan(nx, ny)
-                if (URUTAN[n.ordinal] > URUTAN[m.ordinal]) c.drawBitmap(gambar.tepi[n.ordinal][i], null, kotak, cat)
+                if (URUTAN[n.ordinal] > URUTAN[m.ordinal] && !air(n)) c.drawBitmap(gambar.tepi[n.ordinal][i], null, kotak, cat)
             }
         }
     }

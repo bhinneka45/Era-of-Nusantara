@@ -159,31 +159,27 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     val sAwal = tengahS - width / 2f / sk - 5
     val sAkhir = tengahS + width / 2f / sk + 5
 
-    // Buih ombak di pantai dan riak di sungai.
-    val berbuih = sk > 9 * dp
-    for (d in dAwal..dAkhir) {
-        val xAwal = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
-        val xAkhir = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
-        for (x in xAwal..xAkhir) {
-            val y = d - x
-            val m = peta.medan(x, y)
-            if (m == Medan.LAUT) {
-                if (!berbuih) continue
-                if (x > 0 && peta.medan(x - 1, y).let { it != Medan.LAUT && it != Medan.SUNGAI }) laut.buih(c, kamera, x, y, 0, jam)
-                if (x < peta.lebar - 1 && peta.medan(x + 1, y).let { it != Medan.LAUT && it != Medan.SUNGAI }) laut.buih(c, kamera, x, y, 1, jam)
-                if (y > 0 && peta.medan(x, y - 1).let { it != Medan.LAUT && it != Medan.SUNGAI }) laut.buih(c, kamera, x, y, 2, jam)
-                if (y < peta.tinggi - 1 && peta.medan(x, y + 1).let { it != Medan.LAUT && it != Medan.SUNGAI }) laut.buih(c, kamera, x, y, 3, jam)
-            } else if (m == Medan.SUNGAI) {
-                val acak = Peta.acak(x + 3, y + 5)
-                val dx = 0.3f + (acak / 100 % 5) * 0.1f
-                riak.tambah(
-                    kamera.keLayarX(x + dx, y + 0.5f), kamera.keLayarY(x + dx, y + 0.5f),
-                    acak, jam, sk * 0.22f, sk * 0.35f,
-                )
+    // Buih ombak di pantai. Di layar yang sangat jauh tidak terlihat, jadi dilewati.
+    if (sk > 9 * dp) {
+        fun darat(x: Int, y: Int) = x in 0 until peta.lebar && y in 0 until peta.tinggi &&
+            peta.medan(x, y).let { it != Medan.LAUT && it != Medan.SUNGAI }
+        for (d in dAwal..dAkhir) {
+            val xAwal = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
+            val xAkhir = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
+            for (x in xAwal..xAkhir) {
+                val y = d - x
+                if (peta.medan(x, y) != Medan.LAUT) continue
+                val xm = darat(x - 1, y)
+                val xp = darat(x + 1, y)
+                val ym = darat(x, y - 1)
+                val yp = darat(x, y + 1)
+                if (xm) laut.buih(c, kamera, x, y, 0, ym, yp, jam)
+                if (xp) laut.buih(c, kamera, x, y, 1, ym, yp, jam)
+                if (ym) laut.buih(c, kamera, x, y, 2, xm, xp, jam)
+                if (yp) laut.buih(c, kamera, x, y, 3, xm, xp, jam)
             }
         }
     }
-    riak.gambar(c)
 
     gambarJembatan(c, zoom)
     kota.lantaiAlun(c, zoom)
