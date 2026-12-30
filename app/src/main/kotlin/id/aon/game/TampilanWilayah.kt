@@ -569,10 +569,7 @@ class TampilanWilayah(
         gedungPilihan?.let { if (it.runtuh) gedungPilihan = null }
         pindahan?.let { if (it.runtuh || !it.selesai) urungRencana() }
         if (hanyaLihat) lepasPerintah()
-        val lapisan = suasana.awali(c, permainan.waktu)
         gambarDunia(c)
-        burung.gambar(c, kamera, SystemClock.uptimeMillis(), permainan.gelap)
-        suasana.akhiri(c, lapisan, kamera, SystemClock.uptimeMillis(), permainan.gelap)
         if (rencana == null) petunjuk.gambarPenanda(c, kamera)
 
         if (sentuhan == Sentuhan.KOTAK) {

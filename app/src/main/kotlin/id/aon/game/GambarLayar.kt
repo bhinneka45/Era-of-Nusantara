@@ -12,6 +12,7 @@ import id.aon.inti.DaftarKerajaan
 import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
 import id.aon.inti.Pintu
+import id.aon.inti.SuasanaHari
 import id.aon.inti.Sumber
 import id.aon.inti.biayaPindah
 import id.aon.inti.jamHari
@@ -190,7 +191,7 @@ internal fun TampilanWilayah.gantiLawan() {
 internal fun TampilanWilayah.gambarAtas(c: Canvas) {
     val stok = Sumber.values().map { if (permainan.sumberTakTerbatas) "∞" else permainan.stok(it).toString() } +
         "${permainan.penduduknya}/${permainan.kapasitas}"
-    val paruh = if (permainan.malam) "malam" else "siang"
+    val paruh = SuasanaHari.nama(SuasanaHari.jam(permainan.waktu))
     val hidup = lawanHidup()
     val lawan = lawanDipilih.takeIf { it in hidup } ?: lawanUtama(hidup)
     hud.gambarAtas(
