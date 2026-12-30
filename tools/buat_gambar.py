@@ -2086,10 +2086,10 @@ def derau_halus(acak, n, sel):
     k = acak.random((sel, sel))
     return np.array(Image.fromarray((k * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC), np.float32) / 255 - 0.5
 
-MEDAN = {  # nama: (warna dasar, warna bintik, jumlah bintik)
-    'laut': ((38, 104, 142), (92, 164, 192), 22), 'sungai': ((62, 140, 168), (140, 202, 208), 30),
-    'pantai': ((218, 196, 138), (176, 150, 100), 160), 'dataran': ((106, 150, 62), (150, 186, 82), 260),
-    'hutan': ((74, 116, 50), (108, 144, 58), 220), 'gunung': ((120, 112, 84), (150, 140, 112), 200),
+MEDAN = {  # nama: (warna dasar, warna bintik, jumlah bintik); warnanya senada dengan peta satelit
+    'laut': ((29, 80, 112), (62, 122, 150), 22), 'sungai': ((52, 108, 126), (112, 168, 176), 30),
+    'pantai': ((184, 170, 124), (146, 128, 90), 160), 'dataran': ((88, 122, 56), (124, 152, 74), 260),
+    'hutan': ((50, 84, 44), (78, 112, 52), 220), 'gunung': ((112, 104, 82), (146, 136, 110), 200),
 }
 
 def tekstur(nama, benih):
@@ -2108,7 +2108,7 @@ def tekstur(nama, benih):
 
 # Dataran dan hutan memakai tekstur rumput yang menyambung sepanjang ULANG x ULANG petak.
 ULANG = 4
-RUMPUT = {'dataran': (1.0, 1.0, 1.0), 'hutan': (0.72, 0.79, 0.8)}   # pengali warna
+RUMPUT = {'dataran': (0.84, 0.86, 0.84), 'hutan': (0.56, 0.66, 0.64)}   # pengali warna
 
 def rumput(nama, x, y):
     """Potongan tekstur rumput untuk petak (x, y) dalam pola ULANG x ULANG."""

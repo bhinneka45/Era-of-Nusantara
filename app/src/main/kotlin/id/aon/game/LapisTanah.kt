@@ -3,11 +3,13 @@ package id.aon.game
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.util.LruCache
 import id.aon.inti.KameraIso
+import id.aon.inti.LukisanSatelit
 import id.aon.inti.Medan
 import id.aon.inti.Peta
 import id.aon.inti.PotretJalan
@@ -62,7 +64,7 @@ class LapisTanah(
                 Medan.GUNUNG -> 5
             }
         }.toIntArray()
-        private val LAUT = Color.rgb(38, 104, 142)
+        private val LAUT = Color.rgb(20, 56, 88)
     }
 
     private val simpanan = object : LruCache<Long, Bitmap>(128 * 1024 * 1024) {
@@ -81,6 +83,10 @@ class LapisTanah(
     private val dikerjakan = HashSet<Long>()
     private val usang = HashSet<Long>()
     private val jadi = ConcurrentLinkedQueue<Pair<Long, Bitmap?>>()
+    /** Gelap laut dalam dan bayangan lereng, senada dengan peta satelit; disusun sekali di utas latar. */
+    private val rona by lazy {
+        Bitmap.createBitmap(LukisanSatelit(peta, 1).rona(), peta.lebar, peta.tinggi, Bitmap.Config.ARGB_8888)
+    }
     private val pelukisLatar = object : ThreadLocal<Pelukis>() {
         override fun initialValue() = Pelukis(peta, gambar)
     }
@@ -100,7 +106,7 @@ class LapisTanah(
         pekerja.execute {
             // Kehabisan memori: tanpa hasil, supaya diminta lagi pada bingkai berikutnya.
             val hasil = try {
-                pelukisLatar.get()!!.buat(rapat, i, j, jalan).apply { prepareToDraw() }
+                pelukisLatar.get()!!.buat(rapat, i, j, jalan, rona).apply { prepareToDraw() }
             } catch (e: OutOfMemoryError) {
                 null
             }
@@ -218,9 +224,10 @@ class LapisTanah(
     private class Pelukis(private val peta: Peta, private val gambar: Gambar) {
         private val cat = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
         private val kotak = RectF()
+        private val miring = Matrix().apply { setValues(floatArrayOf(64f, -64f, 0f, 32f, 32f, 0f, 0f, 0f, 1f)) }
         private val lukisJalan by lazy { LukisJalan(gambar) }
 
-        fun buat(rapat: Int, i: Int, j: Int, jalan: PotretJalan): Bitmap {
+        fun buat(rapat: Int, i: Int, j: Int, jalan: PotretJalan, rona: Bitmap): Bitmap {
             val hasil = Bitmap.createBitmap(SISI, SISI, Bitmap.Config.RGB_565)
             val c = Canvas(hasil)
             c.drawColor(LAUT)
@@ -228,6 +235,8 @@ class LapisTanah(
             c.scale(rapat.toFloat(), rapat.toFloat())
             c.translate(-i * sisi.toFloat(), -j * sisi.toFloat())
             petakDalam(c, i * sisi, j * sisi, sisi)
+            // Satu piksel rona = satu petak, diputar menjadi isometrik; penyaringan membuatnya halus.
+            c.drawBitmap(rona, miring, cat)
             lukisJalan.gambar(c, jalan, peta.lebar, i * sisi, j * sisi, sisi)
             return hasil
         }
