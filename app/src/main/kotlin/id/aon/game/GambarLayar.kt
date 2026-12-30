@@ -257,7 +257,7 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
     for (i in namaTombol.indices) {
         val t = tombol[i]
         hud.gambarTombol(c, t, if (i == 3 && modeBlok) Gaya.UTAMA else Gaya.PANEL)
-        hud.gambarSumber(c, IKON_PILIH[i], t.centerX(), t.centerY(), 40 * dp)
+        hud.gambarSumber(c, IKON_PILIH[i], t.centerX(), t.centerY(), 30 * dp)
     }
     for (a in aksi) {
         val r = a.kotak
