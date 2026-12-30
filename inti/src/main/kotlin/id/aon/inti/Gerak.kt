@@ -193,13 +193,16 @@ internal fun Permainan.tuju(w: Warga, t: Int) {
 }
 
 internal fun Permainan.lurusAman(x0: Float, y0: Float, x1: Float, y1: Float, cari: Pencari): Boolean {
-    // Titik jalur kapal bisa berjauhan; di sana [Perairan.rute] sudah memastikan jalannya.
-    if (hypot(x1 - x0, y1 - y0) > 3f) return false
+    // Titik jalur di darat selalu berdekatan. Titik jalur kapal bisa berjauhan, jadi garisnya diperiksa sepanjang itu:
+    // kalau tidak, kapal yang mencari jalur ulang mundur dulu ke tengah petaknya.
+    val jarak = hypot(x1 - x0, y1 - y0)
+    if (cari !is Perairan && jarak > 3f) return false
+    val cuplik = maxOf(8, (jarak * 3f).toInt() + 1)
     var lx = floor(x0).toInt()
     var ly = floor(y0).toInt()
-    for (i in 1..8) {
-        val x = x0 + (x1 - x0) * i / 8f
-        val y = y0 + (y1 - y0) * i / 8f
+    for (i in 1..cuplik) {
+        val x = x0 + (x1 - x0) * i / cuplik
+        val y = y0 + (y1 - y0) * i / cuplik
         val px = floor(x).toInt()
         val py = floor(y).toInt()
         if (!peta.tembusPagar(lx, ly, px, py)) return false

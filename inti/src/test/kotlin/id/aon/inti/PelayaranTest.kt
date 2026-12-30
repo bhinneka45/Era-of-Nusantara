@@ -183,6 +183,32 @@ class PelayaranTest {
         assertTrue(a.any { it.nyawa > 0 } && b.none { it.nyawa > 0 }, "sisa ${a.map { it.nyawa }} lawan ${b.map { it.nyawa }}")
     }
 
+    @Test fun kapalYangMengejarTidakMajuMundur() {
+        val p = baru("majapahit", saya = "bali")
+        val a = List(5) { kapal(p, JenisUnit.LANCARAN, 320 + it * 2, 170 + it % 2) }
+        val sasaran = kapal(p, JenisUnit.JUNG, 342, 171, pihak = 1)
+        sasaran.nyawa = 100_000
+        p.pilihYang { it in a }
+        p.serang(sasaran)
+        var balik = 0
+        // Letak dan langkah terakhir tiap kapal.
+        val lalu = a.map { floatArrayOf(it.x, it.y, 0f, 0f) }
+        repeat(20 * 15) { n ->
+            if (n % 100 == 0) p.tuju(sasaran, p.perairan.tujuanSekitar(354, 171, p.perairan.utama, 1).first())
+            p.perbarui(0.05f)
+            for ((w, l) in a.zip(lalu)) {
+                val dx = w.x - l[0]
+                val dy = w.y - l[1]
+                if (dx * l[2] + dy * l[3] < -0.0005f) balik++
+                if (dx * dx + dy * dy > 1e-6f) { l[2] = dx; l[3] = dy }
+                l[0] = w.x
+                l[1] = w.y
+            }
+        }
+        assertTrue(balik < 20, "berbalik arah $balik kali")
+        assertTrue(sasaran.nyawa < 100_000, "sasaran tidak tertembak")
+    }
+
     @Test fun kapalDiperbaikiDiDermaga() {
         val p = baru()
         val b = dermaga(p)
