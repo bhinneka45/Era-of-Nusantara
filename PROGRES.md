@@ -4,6 +4,12 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
+Satu tahap, lalu berhenti dan minta konfirmasi.
+- [ ] 1. Mode mendatar saat bermain: bar atas dan kartu waktu ditata ulang ke kiri/kanan agar tengah layar lega
+- [ ] 2. Bug kapal perang maju mundur saat beberapa menyerang satu kapal
+- [ ] 3. Api obor: cahaya diredupkan, nyala lebih realistis
+
 ## Berjalan: tampilan saat bermain dan suasana (sesi 01LW, pemilik 2026-12-30 11:41, cabang `alpha`)
 Bekerja langsung di cabang `alpha` (lanjutan `ui-tema`); tiap push ke `alpha` membangun dan menerbitkan rilis Alpha.
 Tiap tahap: kode, centang di sini, satu baris di `catatan_rilis.txt`, lalu push. Berurutan tanpa menunggu konfirmasi.
