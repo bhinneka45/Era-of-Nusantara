@@ -189,7 +189,7 @@ class Pratinjau {
         v.kamera.atur(p.kerajaan.x, p.kerajaan.y + 1f, v.kamera.skala)
         for ((nama, detik) in listOf("0730" to 18.75f, "1200" to 75f, "1630" to 131f, "1745" to 147f, "1845" to 155.6f, "2200" to 180f, "0500" to 232.5f, "0600" to 240f)) {
             while (p.waktu < detik) p.perbarui(0.1f)
-            v.kamera.atur(p.saya.candi.x + 1f, p.saya.candi.y + 2f, v.kamera.skala)
+            v.kamera.atur(p.candi.x + 1f, p.candi.y + 2f, v.kamera.skala)
             repeat(6) {
                 Thread.sleep(700)
                 potret(v, "jam-$nama-$akhiran")
