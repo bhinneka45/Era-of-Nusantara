@@ -195,7 +195,7 @@ internal fun TampilanWilayah.gambarAtas(c: Canvas) {
     val hidup = lawanHidup()
     val lawan = lawanDipilih.takeIf { it in hidup } ?: lawanUtama(hidup)
     hud.gambarAtas(
-        c, width.toFloat(), atasAman,
+        c, width.toFloat(), height.toFloat(), atasAman,
         Hud.Isi(
             stok, jamHari(permainan.waktu), paruh,
             permainan.kerajaan.nama + if (permainan.penonton && permainan.banyakPihak > 1) " ›" else "", permainan.zaman.nama, permainan.kekuatan(saya),
