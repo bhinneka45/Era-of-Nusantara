@@ -384,6 +384,7 @@ object Panduan {
             Butir(
                 "Siang dan malam",
                 "Siang berlangsung ${menit(Permainan.DETIK_SIANG)} menit, malam ${menit(Permainan.DETIK_MALAM)} menit.",
+                "Cahayanya berganti sedikit demi sedikit: fajar, pagi, siang, sore, petang, lalu malam. Nama bagian harinya tertulis di bawah jam.",
                 "Malam hari warga pulang dan tidur, lalu bekerja lagi saat pagi. Warga yang kamu perintah di malam hari tetap bekerja malam itu.",
                 "Pasukan tidak tidur dan tetap berjaga.",
             ),

@@ -146,6 +146,8 @@ internal fun TampilanWilayah.gambarJadi(jenis: JenisBangunan, pihak: Int, ragam:
  */
 internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     val jam = SystemClock.uptimeMillis()
+    // Seluruh pemandangan digambar ke satu lapisan supaya bisa diwarnai menurut jam.
+    val lapisan = suasana.awali(c, permainan.waktu)
     laut.gambar(c, kamera, jam)
     val sk = kamera.skala
     val zoom = sk * 2 / Gambar.PETAK // dari piksel gambar ke layar
@@ -337,9 +339,10 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     for (w in permainan.warga) if (!w.tidur && !w.jenis.laut) orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
     catGambar.alpha = 255
 
-    // Malam: dunia diredupkan; tulisan dan bilah di atasnya tetap terang.
-    val gelap = permainan.gelap
-    if (gelap > 0f) c.drawColor(Color.argb((gelap * 125).toInt(), 8, 16, 58))
+    burung.gambar(c, kamera, jam, suasana.suasana.malam)
+    // Cahaya menurut jam; obor, tulisan, dan bilah di atasnya tetap terang.
+    suasana.akhiri(c, lapisan, kamera, jam)
+    gambarCahaya(c)
     gambarApi(c, zoom)
 
     gedungPilihan?.takeIf { it.kumpul >= 0 }?.let { b ->
@@ -645,6 +648,25 @@ internal fun TampilanWilayah.gambarJembatan(c: Canvas, zoom: Float) {
     }
 }
 
+/** Malam hari: obor, jendela rumah, dan peronda menerangi tanah di sekitarnya. */
+internal fun TampilanWilayah.gambarCahaya(c: Canvas) {
+    if (suasana.suasana.malam < 0.02f) return
+    val sk = kamera.skala
+    val jam = SystemClock.uptimeMillis()
+    fun sinar(x: Float, y: Float, jari: Float, kuat: Float, benih: Int) {
+        val kedip = 1f + 0.05f * kotlin.math.sin(jam / 130f + benih * 1.9f)
+        suasana.cahaya(c, kamera.keLayarX(x, y), kamera.keLayarY(x, y), sk * jari * kedip, kuat)
+    }
+    // Lampu dari dalam bangunan; ladang, pagar, dan reruntuhan gelap.
+    for ((i, b) in semuaGedung.withIndex()) if (b.selesai && !b.runtuh && !b.jenis.dinding && b.jenis.panen <= 0f) {
+        sinar(b.x + 0.8f, b.y + 0.8f, 2.2f, 0.55f, i)
+    }
+    for ((i, o) in permainan.obor.withIndex()) if (o.nyala && terlihat(o.x.toInt(), o.y.toInt())) {
+        sinar(o.x, o.y, if (o.kecil) 1.8f else 3f, 0.8f, i)
+    }
+    for ((i, w) in urutanUnit.withIndex()) if (w.meronda) sinar(w.x, w.y, 2f, 0.65f, i)
+}
+
 /** Api obor batu dan obor peronda, digambar sesudah gelap supaya menyala. */
 internal fun TampilanWilayah.gambarApi(c: Canvas, zoom: Float) {
     val sk = kamera.skala
@@ -658,7 +680,7 @@ internal fun TampilanWilayah.gambarApi(c: Canvas, zoom: Float) {
         c.save()
         c.translate(px, py)
         c.scale(sk * 0.6f * kedipan, sk * 0.6f * kedipan)
-        catCahaya.alpha = (20 + 35 * permainan.gelap).toInt()
+        catCahaya.alpha = (20 + 70 * suasana.suasana.malam).toInt()
         c.drawCircle(0f, 0f, 1f, catCahaya)
         c.restore()
         lukis.cat.color = Color.rgb(222, 118, 40)
@@ -677,13 +699,13 @@ internal fun TampilanWilayah.gambarApi(c: Canvas, zoom: Float) {
         // Yang berenang lebih rendah, apinya ikut turun.
         val tinggi = if (diSungai(w.x, w.y)) 0.53f - TENGGELAM / 1.22f else 0.53f
         api(w.x + 0.12f * cs + 0.13f * sn, w.y + 0.12f * sn - 0.13f * cs, tinggi, i + 7, w.x + w.y)
-    } else if (w.jenis.laut && permainan.gelap > 0.3f) {
+    } else if (w.jenis.laut && suasana.suasana.malam > 0.3f) {
         // Pelita di ujung kapal yang menghadap pemain, supaya kapal tampak di laut yang gelap dan tidak tertutup layarnya.
         val sudut = w.arah * (Math.PI / 4).toFloat()
         val jauh = LukisKapal.setengahPanjang(w.jenis) * if (kotlin.math.cos(sudut) + kotlin.math.sin(sudut) > 0.3f) -0.78f else 0.8f
         api(w.x - jauh * kotlin.math.cos(sudut), w.y - jauh * kotlin.math.sin(sudut), if (w.jenis == JenisUnit.PERAHU) 0.3f else 0.62f, i + 3)
     }
-    if (permainan.gelap > 0.3f) for ((i, b) in semuaGedung.withIndex()) if (b.jenis == JenisBangunan.DERMAGA && b.selesai && !b.runtuh) {
+    if (suasana.suasana.malam > 0.3f) for ((i, b) in semuaGedung.withIndex()) if (b.jenis == JenisBangunan.DERMAGA && b.selesai && !b.runtuh) {
         // Obor di kedua ujung geladak, di sisi laut.
         val (dx, dy) = when (permainan.sisiDermaga(b.x, b.y)) { 0 -> 1f to 0f; 1 -> 0f to 1f; 2 -> -1f to 0f; else -> 0f to -1f }
         for (s in intArrayOf(-1, 1)) api(b.x + 0.5f + dx * 1.12f - s * dy * 1.2f, b.y + 0.5f + dy * 1.12f + s * dx * 1.2f, 0.7f, i + s)

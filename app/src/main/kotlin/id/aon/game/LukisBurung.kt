@@ -30,9 +30,9 @@ class LukisBurung {
     private val cat = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bentuk = Path()
 
-    fun gambar(c: Canvas, kamera: KameraIso, milidetik: Long, gelap: Float) {
+    fun gambar(c: Canvas, kamera: KameraIso, milidetik: Long, malam: Float) {
         // Malam hari burungnya pulang ke sarang.
-        if (gelap > 0.5f) return
+        if (malam > 0.5f) return
         val zoom = kamera.skala / 64f
         val nolX = kamera.keLayarX(0f, 0f)
         val nolY = kamera.keLayarY(0f, 0f)
