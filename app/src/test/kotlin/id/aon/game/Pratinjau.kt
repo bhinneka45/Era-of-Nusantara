@@ -133,6 +133,12 @@ class Pratinjau {
         potret(v, "main-biasa-$akhiran")
         potret(v, "main-biasa-$akhiran")
         p.pilihYang { !it.prajurit }
+        // Peta kecil dilukis di utas latar; tunggu sebentar lalu potret ulang.
+        Thread.sleep(4000)
+        potret(v, "main-biasa-$akhiran")
+        v.petaBesar.terbuka = true
+        potret(v, "main-petabesar-$akhiran")
+        v.petaBesar.terbuka = false
         potret(v, "main-warga-$akhiran")
         p.batalPilih()
         v.gedungPilihan = p.bangunan.first { it.jenis == JenisBangunan.CANDI }
