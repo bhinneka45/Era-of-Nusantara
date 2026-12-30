@@ -175,6 +175,30 @@ class Pratinjau {
         potret(v, "main-candi-$akhiran")
     }
 
+    /** Kota yang sama pada beberapa jam, untuk melihat cahayanya. */
+    private fun cahaya(akhiran: String) {
+        val a = layar()
+        val p = Permainan(
+            Nusantara.buat(),
+            Susunan(listOf(Peserta("majapahit", Kendali.MANUSIA), Peserta("pajajaran", Kendali.KOMPUTER, Kesulitan.MUDAH))),
+        )
+        val v = TampilanWilayah(a, Gambar(a.assets), Suara(a), p, menu = {}, keluar = {}, mainLagi = {})
+        v.dijeda = true
+        a.setContentView(v)
+        potret(v, "jam-awal-$akhiran")
+        v.kamera.atur(p.kerajaan.x, p.kerajaan.y + 1f, v.kamera.skala)
+        for ((nama, detik) in listOf("0730" to 18.75f, "1200" to 75f, "1630" to 131f, "1745" to 147f, "1845" to 155.6f, "2200" to 180f, "0500" to 232.5f, "0600" to 240f)) {
+            while (p.waktu < detik) p.perbarui(0.1f)
+            repeat(6) {
+                Thread.sleep(700)
+                potret(v, "jam-$nama-$akhiran")
+            }
+        }
+    }
+
+    @Test @Config(sdk = [34], qualifiers = TEGAK) fun cahayaTegak() = cahaya("tegak")
+    @Test @Config(sdk = [34], qualifiers = DATAR) fun cahayaDatar() = cahaya("datar")
+
     private fun dialogLain(akhiran: String) {
         val a = layar()
         Pengaturan(a, Suara(a), diAwal = true, { null }).tampilkan()
