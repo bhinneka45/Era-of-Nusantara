@@ -40,7 +40,7 @@ class SuasanaHari private constructor(private val n: FloatArray) {
             // Sore keemasan.
             floatArrayOf(16.5f, 1.19f, .94f, .68f, 1.06f, 8f, 0f, 0f, 90f, 255f, 176f, 80f, 0f, 0f),
             // Petang: langit merah.
-            floatArrayOf(17.75f, 1.14f, .70f, .50f, 1.08f, 20f, 0f, 8f, 135f, 255f, 104f, 52f, 0f, .10f),
+            floatArrayOf(17.75f, 1.13f, .73f, .54f, 1.02f, 18f, 0f, 8f, 115f, 255f, 104f, 52f, 0f, .10f),
             // Senja: ungu.
             floatArrayOf(18.75f, .76f, .52f, .70f, .85f, 16f, 4f, 22f, 96f, 208f, 88f, 148f, .10f, .65f),
             floatArrayOf(20f, .40f, .49f, .82f, .56f, 4f, 6f, 18f, 0f, 150f, 110f, 220f, .12f, 1f),

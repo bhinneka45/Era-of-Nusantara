@@ -4,6 +4,12 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
+Satu tahap, lalu berhenti dan minta konfirmasi.
+- [x] 1. Mode mendatar saat bermain: bar atas, kartu waktu, dan tombol kecepatan dirapatkan ke kiri atas (menunggu dilihat pemilik)
+- [ ] 2. Bug kapal perang maju mundur saat beberapa menyerang satu kapal
+- [ ] 3. Api obor: cahaya diredupkan, nyala lebih realistis
+
 ## Berjalan: tampilan saat bermain dan suasana (sesi 01LW, pemilik 2026-12-30 11:41, cabang `alpha`)
 Bekerja langsung di cabang `alpha` (lanjutan `ui-tema`); tiap push ke `alpha` membangun dan menerbitkan rilis Alpha.
 Tiap tahap: kode, centang di sini, satu baris di `catatan_rilis.txt`, lalu push. Berurutan tanpa menunggu konfirmasi.
@@ -18,7 +24,7 @@ Potret layar: gabungkan `alpha` ke cabang `pratinjau-ui` (jangan digabung balik)
 Berdasar `server-sendiri` supaya Alpha tetap memakai server baru. Satu tahap, lalu tunjukkan dan minta konfirmasi.
 Diambil alih sesi 01Hj (pemilik 2026-12-29 18:21, token 01LW habis). Potret layar dibuat di cabang `pratinjau-ui` (jangan digabung).
 - [x] Tahap 1. Hiasan bersama (bingkai kayu berukir dan emas, motif, huruf judul) dan layar "Cara bermain" (potretnya menunggu disetujui pemilik; Alpha belum dibuat)
-- [ ] Tahap 2. Halaman awal (portrait dan landscape) dan peta Nusantara yang lebih nyata dan hidup (dipasang di kode; menunggu dilihat pemilik lewat `pratinjau-ui`)
+- [x] Tahap 2. Halaman awal (portrait dan landscape) dan peta Nusantara yang lebih nyata dan hidup (desain disetujui pemilik 2026-12-30)
 - [x] Peta permainan bergaya citra satelit (pemilik 2026-12-30 11:11, sesi 01LW): peta kecil, peta besar, peta pilih kerajaan, warna petak; langsung Alpha tanpa menunggu konfirmasi
 - [ ] Tahap 3. Tampilan saat bermain: bar atas, kartu, tombol (portrait dan landscape)
 
@@ -254,6 +260,8 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+
+- 2026-12-30 (01Hj): tata letak bar atas mode mendatar (`Hud.mendatar`); mode tegak tidak berubah.
 
 - 2026-12-30 (cabang `alpha`): revisi pencahayaan (permintaan 18:23). `SuasanaHari` kini punya titik fajar, terbit, pagi, siang, sore, petang, senja, dan malam dengan beda kuat (pengali warna, cahaya langit, sorot matahari, kabut, kadar malam), berubah terus menurut jam. Lapisan gelap lama (muncul mendadak 8 detik) dibuang. Obor, jendela, dan peronda menerangi tanah; api dan tulisan digambar di atas lapisan warna. Belum dicoba di HP.
 - **2026-12-30** (Claude Sonnet 5.6, sesi 01LW, cabang `alpha`): kelima tahap tampilan saat bermain selesai, Alpha build 219. Ikon (`buat_ikon.py`), bidang kayu-emas (`Gaya.panel`), laut bergerak (`LukisLaut`), warna menurut jam (`LukisSuasana`, `SuasanaHari`), burung (`LukisBurung`). 394 uji lulus, potret layar siang pagi diperiksa. Belum dicoba di HP; tampilan sore/malam belum dipotret; kelancaran (seluruh dunia kini digambar lewat satu lapisan berwarna) perlu dicek di HP. `alpha` belum digabung ke `main`.

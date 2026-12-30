@@ -44,6 +44,13 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     private val kotakIkon = RectF()
     private val catIkon = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
+    /** Layar mendatar: bar dirapatkan ke kiri atas supaya bagian tengah layar lega. */
+    var mendatar = false
+        private set
+    private var atasBar = 0f
+    /** Batas atas bagian peta yang bebas di tengah layar. */
+    val batasAtas get() = if (mendatar) atasBar else adu.bottom
+
     /** Tepi bawah kedua bar. */
     val bawah get() = adu.bottom
     /** Tepi bawah deret tombol kecepatan dan jam lama bermain. */
@@ -59,10 +66,12 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     val kiri get() = bar.left
     val kanan get() = bar.right
 
-    fun gambarAtas(c: Canvas, lebarLayar: Float, atasAman: Float, isi: Isi) {
-        val lebar = minOf(lebarLayar - 12 * dp, 440 * dp)
-        val x = (lebarLayar - lebar) / 2
+    fun gambarAtas(c: Canvas, lebarLayar: Float, tinggiLayar: Float, atasAman: Float, isi: Isi) {
+        mendatar = lebarLayar > tinggiLayar && lebarLayar >= 560 * dp
+        val lebar = minOf(lebarLayar - 12 * dp, if (mendatar) 300 * dp else 440 * dp)
+        val x = if (mendatar) 6 * dp else (lebarLayar - lebar) / 2
         val atas = atasAman + 6 * dp
+        atasBar = atas
         bar.set(x, atas, x + lebar, atas + 34 * dp)
         Gaya.panel(c, lukis.cat, bar, 9 * dp, dp)
         tombolMenu.set(bar.right - 40 * dp, bar.top, bar.right, bar.bottom)
@@ -252,7 +261,9 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     fun gambarPesan(c: Canvas, lebarLayar: Float, batas: Float, pesan: String, pekat: Float): Float {
         if (pekat <= 0f || pesan.isEmpty()) return bawahKecepatan
         lukis.tulisan.textSize = 12 * dp
-        val ruang = batas - 6 * dp
+        // Di layar mendatar pesannya di tengah atas, di sebelah kanan bar.
+        val kiriMin = if (mendatar) adu.right + 6 * dp else 6 * dp
+        val ruang = batas - kiriMin
         var baris = listOf(pesan)
         if (lukis.tulisan.measureText(pesan) + 22 * dp > ruang) {
             // Dipotong di spasi yang paling dekat ke tengah.
@@ -260,15 +271,16 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
             if (potong != null) baris = listOf(pesan.take(potong), pesan.drop(potong + 1))
         }
         val lebar = minOf(baris.maxOf { lukis.tulisan.measureText(it) } + 22 * dp, ruang)
-        val kanan = minOf((lebarLayar + lebar) / 2, batas)
-        pil.set(kanan - lebar, adu.bottom + 36 * dp, kanan, adu.bottom + (43 + 16 * baris.size) * dp)
+        val kanan = minOf(maxOf((lebarLayar + lebar) / 2, kiriMin + lebar), batas)
+        val atas = if (mendatar) atasBar else adu.bottom + 36 * dp
+        pil.set(kanan - lebar, atas, kanan, atas + (7 + 16 * baris.size) * dp)
         lukis.cat.color = Color.argb((190 * pekat).toInt(), 20, 14, 10)
         c.drawRoundRect(pil, 11 * dp, 11 * dp, lukis.cat)
         val warna = Color.argb((255 * pekat).toInt(), 246, 238, 220)
         for ((i, isi) in baris.withIndex()) {
             tulis(c, isi, pil.centerX(), pil.top + (15.5f + 16 * i) * dp, 12f, warna, Paint.Align.CENTER, lebar - 16 * dp)
         }
-        return pil.bottom
+        return if (mendatar) bawahKecepatan else pil.bottom
     }
 
     /**
