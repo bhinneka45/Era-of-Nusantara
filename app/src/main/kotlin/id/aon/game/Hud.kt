@@ -278,9 +278,9 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     fun tataTombol(lebar: Float, tinggi: Float, pilihan: List<RectF>, aksi: List<RectF>, bergambar: Boolean, berbiaya: Boolean) {
         val celah = 6 * dp
         val dasar = tinggi - 14 * dp
-        val lp = 62 * dp
+        val lp = 50 * dp
         val lebarPilihan = pilihan.size * (lp + celah) - celah
-        val penuh = (if (bergambar) 62 else 132) * dp
+        val penuh = (if (bergambar) 54 else 116) * dp
         fun muat(ruang: Float, n: Int) = if (n == 0) 0f else minOf((ruang - celah * (n - 1)) / n, penuh)
         // Tombol bergambar boleh sedikit mengecil supaya tetap sebaris di layar lebar.
         val sisa = muat(lebar - lebarPilihan - 36 * dp, aksi.size)
@@ -289,16 +289,16 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         val deret = if (!sebaris && muat(lebar - 12 * dp, aksi.size) < (if (bergambar) penuh * 0.8f else 84 * dp)) 2 else 1
         val kolom = (aksi.size + deret - 1) / deret
         val la = if (sebaris) sisa else muat(lebar - 12 * dp, kolom)
-        val ta = if (bergambar) la + (if (berbiaya) 24 else 12) * dp else 46 * dp
+        val ta = if (bergambar) la + (if (berbiaya) 22 else 10) * dp else 40 * dp
         val lebarAksi = if (kolom == 0) 0f else kolom * (la + celah) - celah
         var x = if (sebaris) 8 * dp else (lebar - lebarPilihan) / 2
         for (r in pilihan) {
-            r.set(x, dasar - 48 * dp, x + lp, dasar)
+            r.set(x, dasar - 40 * dp, x + lp, dasar)
             x += lp + celah
         }
         x = (lebar - lebarAksi) / 2
         if (sebaris) x = maxOf(x, 8 * dp + lebarPilihan + 16 * dp)
-        val bawahAksi = if (sebaris) dasar else dasar - 56 * dp
+        val bawahAksi = if (sebaris) dasar else dasar - 48 * dp
         for ((i, r) in aksi.withIndex()) {
             val kiri = x + i % kolom * (la + celah)
             val bawah = bawahAksi - (deret - 1 - i / kolom) * (ta + celah)
