@@ -5,6 +5,7 @@ Terakhir diperbarui: 2026-12-30
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
 ## Berjalan: tingkat lawan, warga, dan sikap pasukan (sesi 01Hj, pemilik 2026-12-31 11:10, cabang `alpha`)
+**Diambil alih sesi 01LW (pemilik 2026-12-31 11:30, token 01Hj habis). Sesi lain jangan mengerjakan daftar ini.**
 Urut dari yang termudah, tanpa menunggu konfirmasi. Tiap butir: kode + uji, centang, baris di `catatan_rilis.txt`, `Panduan.kt`, commit, push ke `alpha`.
 Kalau token habis: ambil butir pertama yang belum dicentang; `git log origin/alpha` menunjukkan yang sudah masuk.
 - [ ] 1. Mendatar: tombol pilihan di kiri bawah, tombol aksi tetap di atas (`Hud.tataTombol`; mode tegak tetap di tengah)
