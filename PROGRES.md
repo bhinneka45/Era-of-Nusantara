@@ -4,6 +4,12 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: deret tombol bangunan bisa digulir (sesi 01Hj, pemilik 2026-12-31 17:13, cabang `alpha`)
+Sesi lain jangan mengerjakan ini.
+- [ ] 1. Mendatar: tombol bangunan sebaris dan seukuran dengan tombol pilih dan kecepatan (`Hud.tataTombol`, `GambarLayar`)
+- [ ] 2. Geser (swipe) dan tombol gulir di ujung kiri serta kanan; hitungan gulir di `inti/` dengan uji
+- [ ] 3. `catatan_rilis.txt`, `Panduan.kt`, potret layar, push `alpha`
+
 ## Berjalan: sikap "Siaga bersama" (sesi 01LW, pemilik 2026-12-31 15:58, cabang `alpha`)
 Kawan bersikap sama di sekitarnya ikut menyerang, lalu pulang ke tempat semula. Sesi lain jangan mengerjakan ini.
 
