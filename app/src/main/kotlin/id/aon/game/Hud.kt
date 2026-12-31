@@ -343,8 +343,8 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     }
 
     /**
-     * Letakkan tombol pilihan di kiri bawah dan tombol aksi di atasnya; di layar lebar
-     * keduanya sebaris. Semua ukuran mengikuti lebar layar.
+     * Letakkan tombol pilihan di tengah bawah, selalu di tempat yang sama, dan tombol aksi di atasnya.
+     * Semua ukuran mengikuti lebar layar.
      */
     fun tataTombol(lebar: Float, tinggi: Float, pilihan: List<RectF>, aksi: List<RectF>, bergambar: Boolean, berbiaya: Boolean) {
         val celah = 6 * dp
@@ -353,24 +353,19 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         val lebarPilihan = pilihan.size * (lp + celah) - celah
         val penuh = (if (bergambar) 54 else 116) * dp
         fun muat(ruang: Float, n: Int) = if (n == 0) 0f else minOf((ruang - celah * (n - 1)) / n, penuh)
-        // Tombol bergambar boleh sedikit mengecil supaya tetap sebaris di layar lebar.
-        val kanan = if (mendatar) (LEBAR_DERET + 16) * dp else 0f
-        val sisa = muat(lebar - lebarPilihan - 36 * dp - kanan, aksi.size)
-        val sebaris = aksi.isEmpty() || sisa >= (if (bergambar) penuh * 0.8f else penuh)
         // Di layar sempit tombol yang banyak dibagi dua deret supaya tetap mudah diketuk.
-        val deret = if (!sebaris && muat(lebar - 12 * dp, aksi.size) < (if (bergambar) penuh * 0.8f else 84 * dp)) 2 else 1
+        val deret = if (muat(lebar - 12 * dp, aksi.size) < (if (bergambar) penuh * 0.8f else 84 * dp) && aksi.isNotEmpty()) 2 else 1
         val kolom = (aksi.size + deret - 1) / deret
-        val la = if (sebaris) sisa else muat(lebar - 12 * dp, kolom)
+        val la = muat(lebar - 12 * dp, kolom)
         val ta = if (bergambar) la + (if (berbiaya) 22 else 10) * dp else 40 * dp
         val lebarAksi = if (kolom == 0) 0f else kolom * (la + celah) - celah
-        var x = if (sebaris) 8 * dp else (lebar - lebarPilihan) / 2
+        var x = (lebar - lebarPilihan) / 2
         for (r in pilihan) {
             r.set(x, dasar - 40 * dp, x + lp, dasar)
             x += lp + celah
         }
         x = (lebar - lebarAksi) / 2
-        if (sebaris) x = maxOf(minOf(x, lebar - kanan - lebarAksi), 8 * dp + lebarPilihan + 16 * dp)
-        val bawahAksi = if (sebaris) dasar else dasar - 48 * dp
+        val bawahAksi = dasar - 48 * dp
         for ((i, r) in aksi.withIndex()) {
             val kiri = x + i % kolom * (la + celah)
             val bawah = bawahAksi - (deret - 1 - i / kolom) * (ta + celah)
