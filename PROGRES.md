@@ -4,11 +4,17 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: deret bawah mode tegak dan kabut wilayah (sesi 01Hj, pemilik 2026-12-31 21:00, cabang `alpha`)
+Bertahap, tiap butir langsung push ke `alpha`. Sesi lain jangan mengerjakan ini.
+- [x] 1. Tegak: tombol warga menganggur di deret bawah di sebelah Batal, seluruh deret di tengah (`Hud.tataTombol`, `gambarSamping`)
+- [x] 2. Tegak: tombol bangunan satu baris, digeser dan berpanah (`Gulir`, seperti mendatar)
+- [ ] 3. Kabut wilayah: belum dijelajahi hitam (tepinya tipis), sudah dijelajahi tapi tak terpantau berkabut tipis; musuh tersembunyi di peta, peta kecil, dan saat diketuk; ikut tersimpan; logika di `inti/` dengan uji
+
 ## Berjalan: deret tombol bangunan bisa digulir (sesi 01Hj, pemilik 2026-12-31 17:13, cabang `alpha`)
-Sesi lain jangan mengerjakan ini.
-- [ ] 1. Mendatar: tombol bangunan sebaris dan seukuran dengan tombol pilih dan kecepatan (`Hud.tataTombol`, `GambarLayar`)
-- [ ] 2. Geser (swipe) dan tombol gulir di ujung kiri serta kanan; hitungan gulir di `inti/` dengan uji
-- [ ] 3. `catatan_rilis.txt`, `Panduan.kt`, potret layar, push `alpha`
+Selesai, menunggu dicoba pemilik di HP. Hitungan gulir di `inti/Gulir.kt`; tampilan di `Hud.tataTombol`; mode tegak tidak berubah.
+- [x] 1. Mendatar: tombol bangunan sebaris dan seukuran dengan tombol pilih dan kecepatan (`Hud.tataTombol`, `GambarLayar`)
+- [x] 2. Geser (swipe) dan tombol gulir di ujung kiri serta kanan; hitungan gulir di `inti/` dengan uji
+- [x] 3. `catatan_rilis.txt`, `Panduan.kt`, potret layar, push `alpha`
 
 ## Selesai (menunggu dicoba pemilik): tingkat lawan, warga, dan sikap pasukan (sesi 01Hj, pemilik 2026-12-31 11:10, cabang `alpha`)
 **Diambil alih sesi 01LW (pemilik 2026-12-31 11:30, token 01Hj habis). Sesi lain jangan mengerjakan daftar ini.**

@@ -379,6 +379,30 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
             r.set(x, dasar - 40 * dp, x + lp, dasar)
             x += lp + celah
         }
+        // Tegak: pilihan bangunan satu deret saja di atas tombol pilihan; selebihnya digulir.
+        if (gulir != null && !mendatar && aksi.isNotEmpty()) {
+            val sisi = penuh
+            val tinggiAksi = sisi + (if (berbiaya) 22 else 10) * dp
+            val bawah = dasar - 48 * dp
+            val isi = aksi.size * (sisi + celah) - celah
+            var kiri: Float
+            if (isi <= lebar - 12 * dp) {
+                gulir.keAwal()
+                kiri = (lebar - isi) / 2
+            } else {
+                val lebarPanah = LEBAR_PANAH * dp
+                panahKiri.set(6 * dp, bawah - tinggiAksi, 6 * dp + lebarPanah, bawah)
+                panahKanan.set(lebar - 6 * dp - lebarPanah, bawah - tinggiAksi, lebar - 6 * dp, bawah)
+                jendelaGulir.set(panahKiri.right + celah, bawah - tinggiAksi, panahKanan.left - celah, bawah)
+                gulir.atur(isi, jendelaGulir.width())
+                kiri = jendelaGulir.left - gulir.posisi
+            }
+            for (r in aksi) {
+                r.set(kiri, bawah - tinggiAksi, kiri + sisi, bawah)
+                kiri += sisi + celah
+            }
+            return false
+        }
         // Daftar yang terus bertambah (bangunan) tetap seukuran dan sebaris; sisanya digulir.
         if (gulir != null && mendatar && aksi.isNotEmpty()) {
             val awal = x

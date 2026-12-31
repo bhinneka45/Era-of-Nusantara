@@ -203,7 +203,10 @@ internal fun TampilanWilayah.lihatKe(w: Warga) = kamera.atur(w.x, w.y, kamera.sk
 /** Pilih warga menganggur berikutnya dan lihat ke sana. */
 internal fun TampilanWilayah.wargaMenganggur() {
     val semua = permainan.menganggur
-    if (semua.isEmpty()) return
+    if (semua.isEmpty()) {
+        pesan = "Tidak ada warga yang menganggur"
+        return
+    }
     val w = semua[(semua.indexOfFirst { it.terpilih } + 1) % semua.size]
     bersihkan()
     permainan.pilih(w)
