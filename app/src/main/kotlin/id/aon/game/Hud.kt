@@ -378,7 +378,7 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         if (sebaris && mendatar && aksi.isNotEmpty()) {
             // Seukuran tombol pilihan; baru dikecilkan bila ruang di antara keduanya tidak cukup.
             val awal = x
-            val ruang = deret.left - celah - awal
+            val ruang = this.deret.left - celah - awal
             val ls = minOf(lp, (ruang - celah * (aksi.size - 1)) / aksi.size)
             if (ls >= LEBAR_SEBARIS_MIN * dp) {
                 var kiri = awal + (ruang - aksi.size * (ls + celah) + celah) / 2
