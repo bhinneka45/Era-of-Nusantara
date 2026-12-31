@@ -4,6 +4,16 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tingkat lawan, warga, dan sikap pasukan (sesi 01Hj, pemilik 2026-12-31 11:10, cabang `alpha`)
+Urut dari yang termudah, tanpa menunggu konfirmasi. Tiap butir: kode + uji, centang, baris di `catatan_rilis.txt`, `Panduan.kt`, commit, push ke `alpha`.
+Kalau token habis: ambil butir pertama yang belum dicentang; `git log origin/alpha` menunjukkan yang sudah masuk.
+- [ ] 1. Mendatar: tombol pilihan di kiri bawah, tombol aksi tetap di atas (`Hud.tataTombol`; mode tegak tetap di tengah)
+- [ ] 2. `Kesulitan.SANGAT_MUDAH` (kode 4, serangan pertama 1500 detik) di `Komputer.kt`; muat di `LayarPersiapan` dan `HalamanRoom`
+- [ ] 3. Pembangun kembali bekerja: simpan pekerjaan semula (`Warga`), di `usaiMembangun` cari bangunan belum jadi dulu, lalu kembali; ikut `Keadaan`/`Berkas`
+- [ ] 4. Panel penempatan warga: ketuk ikon sumber di bar atas atau sumber di peta (tanpa warga terpilih): "Menganggur" dan "Sedang bekerja"; lewat `Penyuruh`
+- [ ] 5. `Kesulitan.BRUTAL` (kode 5): ekonomi dan gelombang lebih besar, keroyok sasaran terlemah, bela kota dari jarak lebih jauh; tanpa bonus sumber daya
+- [ ] 6. Sikap pasukan (6 pilihan) pada `Warga` dan bawaan barak; dipakai `jaga`/`lawanDekat`/kejar; tombol saat pasukan atau barak dipilih; `Penyuruh`, pesan main bersama, `Keadaan`
+
 ## Berjalan: tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
 Satu tahap, lalu berhenti dan minta konfirmasi.
 - [ ] 1. Mode mendatar saat bermain: bar atas dan kartu waktu ditata ulang ke kiri/kanan agar tengah layar lega
