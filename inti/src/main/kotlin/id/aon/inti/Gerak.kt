@@ -436,7 +436,8 @@ internal fun Permainan.jaga(w: Warga) {
         if (w.incaranGedung != null) return
     }
     w.incaran = lawanDekat(w, pandang(w))
-    if (w.incaran != null) tandaiTempat(w)
+    val lawan = w.incaran
+    if (lawan != null) { tandaiTempat(w); bunyikanSiaga(w, lawan) }
     else if (w.sikap == Sikap.SANGAT_AGRESIF) w.incaranGedung = gedungDekat(w)
 }
 

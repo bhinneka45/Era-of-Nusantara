@@ -78,4 +78,20 @@ class SikapTest {
         assertEquals(Sikap.DEFENSIF, q.warga.first { it.prajurit }.sikap)
         assertEquals(Sikap.DEFENSIF, q.bangunan.first { it.jenis == JenisBangunan.BARAK }.sikap)
     }
+
+    @Test fun siagaBersamaMengajakKawanLaluSemuaPulang() {
+        val p = baru()
+        val (kita, lawan) = hadapkan(p, 4, Sikap.SIAGA_BERSAMA)
+        // Kawan 6 petak di belakang: lawannya di luar pandangannya sendiri.
+        val kawan = Warga(kita.x, kita.y, true).also { p.tambah(it) }
+        kawan.x -= 6f
+        assertTrue(p.peta.bisaDilalui(kawan.x.toInt(), kawan.y.toInt()), "tanah di belakang tidak lapang")
+        p.aturSikap(listOf(kawan), Sikap.SIAGA_BERSAMA)
+        val asal = listOf(kita.x to kita.y, kawan.x to kawan.y)
+        maju(p, 0.1f)
+        assertTrue(kita.incaran === lawan && kawan.incaran === lawan, "${kita.incaran} ${kawan.incaran}")
+        lawan.nyawa = 0
+        maju(p, 10f)
+        for ((w, a) in listOf(kita, kawan).zip(asal)) assertTrue(w.incaran == null && hypot(w.x - a.first, w.y - a.second) < 1f, "${w.x},${w.y} dari $a")
+    }
 }

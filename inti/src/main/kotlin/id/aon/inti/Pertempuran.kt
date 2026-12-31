@@ -450,7 +450,10 @@ internal fun Permainan.lukai(korban: Warga, penyerang: Warga, bagian: Float = 1f
         (!manusia(korban) || korban.pegawai || bebas) && bisaMelawan(korban, penyerang)
     ) {
         korban.incaran = penyerang
-        if (manusia(korban)) tandaiTempat(korban)
+        if (manusia(korban)) {
+            tandaiTempat(korban)
+            bunyikanSiaga(korban, penyerang)
+        }
     }
     if (!manusia(korban)) panggil(pihak[korban.pihak], korban.x, korban.y, penyerang)
 }
@@ -532,6 +535,7 @@ internal fun Permainan.sergap(w: Warga, detik: Float) {
     w.sergapX = w.x
     w.sergapY = w.y
     w.jalur.clear()
+    bunyikanSiaga(w, lawan)
 }
 
 internal fun Permainan.gempur(b: Bangunan, penyerang: Warga) {
