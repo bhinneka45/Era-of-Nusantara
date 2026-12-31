@@ -9,7 +9,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 Urut dari yang termudah, tanpa menunggu konfirmasi. Tiap butir: kode + uji, centang, baris di `catatan_rilis.txt`, `Panduan.kt`, commit, push ke `alpha`.
 Kalau token habis: ambil butir pertama yang belum dicentang; `git log origin/alpha` menunjukkan yang sudah masuk.
 - [x] 1. Mendatar: tombol pilihan di kiri bawah, tombol aksi tetap di atas (`Hud.tataTombol`; mode tegak tetap di tengah)
-- [ ] 2. `Kesulitan.SANGAT_MUDAH` (kode 4, serangan pertama 1500 detik) di `Komputer.kt`; muat di `LayarPersiapan` dan `HalamanRoom`
+- [x] 2. `Kesulitan.SANGAT_MUDAH` (kode 4, serangan pertama 1500 detik) di `Komputer.kt`; muat di `LayarPersiapan` dan `HalamanRoom`
 - [ ] 3. Pembangun kembali bekerja: simpan pekerjaan semula (`Warga`), di `usaiMembangun` cari bangunan belum jadi dulu, lalu kembali; ikut `Keadaan`/`Berkas`
 - [ ] 4. Panel penempatan warga: ketuk ikon sumber di bar atas atau sumber di peta (tanpa warga terpilih): "Menganggur" dan "Sedang bekerja"; lewat `Penyuruh`
 - [ ] 5. `Kesulitan.BRUTAL` (kode 5): ekonomi dan gelombang lebih besar, keroyok sasaran terlemah, bela kota dari jarak lebih jauh; tanpa bonus sumber daya
@@ -275,6 +275,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2026-12-31 (01LW, cabang `alpha`): butir 2: `Kesulitan.SANGAT_MUDAH` (kode 4); pilihan tingkat jadi tiga per baris. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 1: tombol pilihan di kiri bawah saat mendatar. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): sisa tahap 3: `Hud.judul` (huruf Cinzel dan garis hias) untuk kartu bangunan, peta besar, dan panel menang/kalah; latar peta besar pekat; kotak pesan berbingkai. Belum dicoba di HP.
 - 2026-12-30 (cabang `alpha`): perbaiki kapal maju mundur saat mengejar. `tuju` dipanggil ulang tiap sasaran pindah petak dan kapal mundur ke tengah petaknya karena `lurusAman` menolak garis lebih dari 3 petak; kini garis kapal diperiksa sepanjangnya, dan jalur dipertahankan bila ujungnya masih dalam jarak tembak. Uji `kapalYangMengejarTidakMajuMundur`. Belum dicoba di HP.

@@ -37,6 +37,7 @@ enum class Kesulitan(
     val kapalPerang: Int = 0,
 ) {
     // Modal dan kecepatan kerja semua tingkat sama dengan pemain; bedanya hanya kecerdasan.
+    SANGAT_MUDAH(4, "Sangat Mudah", 1500f, 2, 4, 7, 2, 1, 1, 3f, 1500f, 2400f, tambahGelombang = 1),
     MUDAH(1, "Mudah", 720f, 3, 6, 9, 2, 1, 1, 2f, 780f, 1500f),
     SEDANG(0, "Sedang", 420f, 5, 12, 12, 3, 1, 2, 1.5f, 480f, 900f, membela = true, menara = 1, perahu = 1, kapalPerang = 1),
     SULIT(2, "Sulit", 330f, 5, 18, 18, 4, 2, 3, 0.5f, 360f, 720f, membela = true, imbangi = true, menara = 2, perahu = 2, kapalPerang = 3),

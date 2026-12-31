@@ -23,6 +23,14 @@ class KomputerTest {
         assertTrue(p.candi.runtuh && !p.adaKegiatan)
     }
 
+    @Test
+    fun sangatMudahBaruMenyerangSesudahDuaPuluhLimaMenit() {
+        assertEquals(25 * 60f, Kesulitan.SANGAT_MUDAH.seranganPertama)
+        assertEquals(Kesulitan.SANGAT_MUDAH, Kesulitan.values().minBy { it.gelombangTerbesar })
+        // Kode dipakai simpanan dan main bersama: tidak boleh ada yang kembar.
+        assertEquals(Kesulitan.values().size, Kesulitan.values().map { it.kode }.toSet().size)
+    }
+
     @Test fun komputerMelayuMembangunLaluMenang() = komputerMenang(0)
 
     @Test fun komputerSriwijayaMembangunLaluMenang() = komputerMenang(1)

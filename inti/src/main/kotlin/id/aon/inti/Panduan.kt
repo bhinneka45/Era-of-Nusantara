@@ -478,7 +478,7 @@ object Panduan {
     )
 
     private fun tingkatLawan() = Bab(
-        "Tingkat lawan", "Dari Mudah sampai Sangat Sulit", Kelompok.PERANG, Contoh.Gedung(JenisBangunan.BARAK),
+        "Tingkat lawan", "Dari ${Kesulitan.values().first().nama} sampai ${Kesulitan.values().last().nama}", Kelompok.PERANG, Contoh.Gedung(JenisBangunan.BARAK),
         listOf(
             Butir("Adil di semua tingkat", "Modal dan kecepatan kerja lawan selalu sama denganmu. Yang berbeda hanya kecerdasannya."),
         ) + Kesulitan.values().sortedBy { -it.seranganPertama }.map { k ->
