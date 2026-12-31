@@ -275,7 +275,7 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
         hud.gambarPanah(c, hud.panahKiri, -1, gulirBangun.bisaKiri)
         hud.gambarPanah(c, hud.panahKanan, 1, gulirBangun.bisaKanan)
         c.save()
-        c.clipRect(jendela)
+        c.clipRect(jendela.left, jendela.top - 4 * dp, jendela.right, jendela.bottom + 4 * dp)
     }
     for (a in aksi) {
         val r = a.kotak
