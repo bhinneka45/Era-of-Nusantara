@@ -5,7 +5,8 @@ Terakhir diperbarui: 2026-12-30
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
 ## Berjalan: deret bawah mode tegak dan kabut wilayah (sesi 01Hj, pemilik 2026-12-31 21:00, cabang `alpha`)
-Bertahap, tiap butir langsung push ke `alpha`. Sesi lain jangan mengerjakan ini.
+Bertahap, tiap butir langsung push ke `alpha`.
+**Diambil alih sesi 01LW (pemilik 2026-12-31 21:04). Sesi lain jangan mengerjakan daftar ini.**
 - [ ] 1. Tegak: tombol warga menganggur di deret bawah di sebelah Batal, seluruh deret di tengah (`Hud.tataTombol`, `gambarSamping`)
 - [ ] 2. Tegak: tombol bangunan satu baris, digeser dan berpanah (`Gulir`, seperti mendatar)
 - [ ] 3. Kabut wilayah: belum dijelajahi hitam (tepinya tipis), sudah dijelajahi tapi tak terpantau berkabut tipis; musuh tersembunyi di peta, peta kecil, dan saat diketuk; ikut tersimpan; logika di `inti/` dengan uji
