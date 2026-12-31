@@ -54,7 +54,7 @@ class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
         if (dasar != null) c.drawBitmap(dasar, null, kotak, catPeta)
         // Kabut wilayah: sedikit tembus supaya bentuk pulau dan letak ibu kota tetap terbaca.
         if (tirai != null) {
-            catPeta.alpha = 215
+            catPeta.alpha = 185
             c.drawBitmap(tirai, null, kotak, catPeta)
             catPeta.alpha = 255
         }

@@ -131,7 +131,8 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
             tengahY = kamera.pusatY
         }
         cat.style = Paint.Style.FILL
-        cat.color = lukis.warna(Medan.LAUT)
+        // Di luar tepi peta ikut gelap selagi berkabut.
+        cat.color = if (kabut.bitmap() != null) Color.rgb(9, 8, 10) else lukis.warna(Medan.LAUT)
         c.drawRoundRect(kotak, 8 * dp, 8 * dp, cat)
         c.save()
         c.clipRect(kotak.left + dp, kotak.top + dp, kotak.right - dp, kotak.bottom - dp)
