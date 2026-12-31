@@ -1,5 +1,8 @@
 YANG BARU
 
+1 Januari 2027
+- Kabut wilayah: tanah yang belum dijelajahi gelap, yang tidak terpantau berkabut tipis, dan lawan di sana tidak tampak.
+
 31 Desember 2026
 - Mode tegak: tombol warga menganggur pindah ke deret bawah di sebelah tombol Batal, dan pilihan bangunan jadi satu baris yang bisa digeser.
 - Mode mendatar: tombol bangunan kini sebaris dengan tombol pilih dan kecepatan; geser deretnya atau ketuk panah di ujungnya.

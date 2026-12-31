@@ -1,5 +1,6 @@
 package id.aon.game
 
+import android.graphics.Matrix
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -164,6 +165,8 @@ class TampilanWilayah(
     }
     internal var aksi = emptyList<Aksi>()
     internal var aksiDitekan: Aksi? = null
+    internal val matriksKabut = Matrix()
+    internal val catKabut = Paint(Paint.FILTER_BITMAP_FLAG)
     /** Daftar yang tampil adalah pilihan bangunan; di layar mendatar deretnya bisa digulir. */
     internal var menuBangun = false
     internal val gulirBangun = Gulir()

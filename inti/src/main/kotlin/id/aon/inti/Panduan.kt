@@ -163,6 +163,12 @@ object Panduan {
         "Membaca layar", "Arti angka, warna, dan tombol di tepi layar", Kelompok.DASAR, Contoh.Gedung(JenisBangunan.MENARA),
         listOf(
             Butir(
+                "Kabut wilayah",
+                "Tanah yang belum pernah didatangi orangmu gelap. Yang sudah pernah dilihat tetapi sekarang tidak terpantau berkabut tipis.",
+                "Orang lawan hanya tampak di tanah yang terpantau oleh orang atau bangunanmu. Bangunan lawan tetap tampak sesudah pernah dilihat.",
+                "Menara dan candi melihat paling jauh. Saat kamu kalah atau permainan usai, semua kabut hilang.",
+            ),
+            Butir(
                 "Baris paling atas",
                 "Persediaanmu, dari kiri: kayu, makanan, emas, batu, lalu penduduk.",
                 "Penduduk 6/${Permainan.KAPASITAS_AWAL} berarti ada 6 orang dan tempat tinggal untuk ${Permainan.KAPASITAS_AWAL} orang.",

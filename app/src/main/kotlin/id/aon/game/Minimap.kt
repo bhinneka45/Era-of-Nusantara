@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.tampak
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -34,6 +35,8 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
     private val cat = Paint(Paint.ANTI_ALIAS_FLAG)
     private val matriks = Matrix()
     val kotak = RectF()
+    /** Tirai kabut wilayah, dipakai juga oleh peta utama dan [PetaBesar]. */
+    val kabut = LukisKabut(permainan)
     /** Pembuka [PetaBesar], di kiri bawah peta kecil. */
     val tombolPeta = RectF()
     /** Piksel layar per petak pada salah satu sumbu miring. */
@@ -135,9 +138,13 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
         matriks.setValues(floatArrayOf(k, -k, x(0f, 0f), k / 2, k / 2, y(0f, 0f), 0f, 0f, 1f))
         matriks.preScale(1f / RAPAT, 1f / RAPAT)
         c.drawBitmap(medan, matriks, catMedan)
+        kabut.bitmap()?.let {
+            matriks.setValues(floatArrayOf(k, -k, x(0f, 0f), k / 2, k / 2, y(0f, 0f), 0f, 0f, 1f))
+            c.drawBitmap(it, matriks, catMedan)
+        }
 
         for (n in 0 until permainan.banyakPihak) for (b in permainan.bangunan(n)) {
-            if (b.runtuh) continue
+            if (b.runtuh || !permainan.tampak(b)) continue
             val px = x(b.x + 0.5f, b.y + 0.5f)
             val py = y(b.x + 0.5f, b.y + 0.5f)
             if (!kotak.contains(px, py)) continue
@@ -152,7 +159,7 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
         for (n in 0 until permainan.banyakPihak) {
             cat.color = if (n == permainan.sudut) Color.WHITE else Color.rgb(255, 90, 70)
             for (w in permainan.warga(n)) {
-                if (w.tidur) continue
+                if (w.tidur || !permainan.tampak(w)) continue
                 val px = x(w.x, w.y)
                 val py = y(w.x, w.y)
                 if (kotak.contains(px, py)) c.drawCircle(px, py, (if (w.jenis.laut && w.jenis != JenisUnit.PERAHU) 2.4f else 1.5f) * dp, cat)

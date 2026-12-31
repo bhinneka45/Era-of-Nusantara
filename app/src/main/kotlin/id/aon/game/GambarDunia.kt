@@ -1,5 +1,8 @@
 package id.aon.game
 
+import id.aon.inti.dijelajahi
+import id.aon.inti.terpantau
+import id.aon.inti.tampak
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -144,6 +147,21 @@ internal fun TampilanWilayah.gambarJadi(jenis: JenisBangunan, pihak: Int, ragam:
  * Digambar per diagonal dari belakang ke depan (x + y naik), sehingga benda
  * di depan menutupi yang di belakangnya.
  */
+/** Tirai kabut di atas pemandangan, mengikuti kemiringan peta. */
+internal fun TampilanWilayah.gambarKabut(c: Canvas) {
+    val tirai = minimap.kabut.bitmap() ?: return
+    val x0 = kamera.keLayarX(0f, 0f)
+    val y0 = kamera.keLayarY(0f, 0f)
+    matriksKabut.setValues(
+        floatArrayOf(
+            kamera.keLayarX(1f, 0f) - x0, kamera.keLayarX(0f, 1f) - x0, x0,
+            kamera.keLayarY(1f, 0f) - y0, kamera.keLayarY(0f, 1f) - y0, y0,
+            0f, 0f, 1f,
+        ),
+    )
+    c.drawBitmap(tirai, matriksKabut, catKabut)
+}
+
 internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     val jam = SystemClock.uptimeMillis()
     // Seluruh pemandangan digambar ke satu lapisan supaya bisa diwarnai menurut jam.
@@ -188,7 +206,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
 
     // Ladang dan lantai pasar rata dengan tanah: digambar paling dulu agar warga tampak di dalamnya.
     semuaGedung.clear()
-    for (n in 0 until permainan.banyakPihak) for (b in permainan.bangunan(n)) if (terlihat(b.x, b.y)) semuaGedung.add(b)
+    for (n in 0 until permainan.banyakPihak) for (b in permainan.bangunan(n)) if (terlihat(b.x, b.y) && permainan.tampak(b)) semuaGedung.add(b)
     // Yang didirikan selama permainan; bangunan awal digambar bersama benda peta.
     val didirikan = semuaGedung.filter { it.gambar == null && !it.runtuh }
     catatDinding(didirikan)
@@ -216,7 +234,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     // Lingkaran merah pada sasaran unit terpilih.
     for (w in permainan.warga) if (w.terpilih) {
         val merah = Color.rgb(240, 80, 60)
-        val u = w.incaran
+        val u = w.incaran?.takeIf { permainan.tampak(it) }
         if (u != null) {
             val px = layarX(u)
             val py = kamera.keLayarY(u.x, u.y)
@@ -243,7 +261,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         val y = b.puingDi / peta.lebar
         if (terlihat(x, y) && !peta.adaBangunan(x, y)) sprite(c, gambar["puing_rumah"], x + 0.5f, y + 0.5f, zoom)
     }
-    for (j in permainan.jenazah) if (terlihat(j.x.toInt(), j.y.toInt())) {
+    for (j in permainan.jenazah) if (terlihat(j.x.toInt(), j.y.toInt()) && permainan.terpantau(j.x.toInt(), j.y.toInt())) {
         if (j.jenis.laut) { kapal.karam(c, j, zoom); continue }
         val r = rupaOrang(j.pihak)
         val bingkai = ((Permainan.DETIK_JENAZAH - j.sisa) / 0.12f).toInt()
@@ -257,7 +275,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     catGambar.alpha = 255
 
     urutanUnit.clear()
-    for (n in 0 until permainan.banyakPihak) for (w in permainan.warga(n)) if (!w.tidur && terlihat(w.x.toInt(), w.y.toInt())) urutanUnit.add(w)
+    for (n in 0 until permainan.banyakPihak) for (w in permainan.warga(n)) if (!w.tidur && terlihat(w.x.toInt(), w.y.toInt()) && permainan.tampak(w)) urutanUnit.add(w)
     urutanUnit.sortWith(menurutLetak)
 
     urutanBenda.clear()
@@ -301,7 +319,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     for (o in permainan.obor) if (terlihat(o.x.toInt(), o.y.toInt())) urutanSela.add(
         (o.x + o.y) to { sprite(c, gambar[if (o.kecil) "obor_alun" else "obor_batu"], o.x, o.y, zoom) },
     )
-    for (i in permainan.insan) if (!i.tidur && terlihat(i.x.toInt(), i.y.toInt())) urutanSela.add(
+    for (i in permainan.insan) if (!i.tidur && terlihat(i.x.toInt(), i.y.toInt()) && permainan.terpantau(i.x.toInt(), i.y.toInt())) urutanSela.add(
         (i.x + i.y) to { orang(c, rupaInsan(i), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },
     )
     urutanSela.sortBy { it.first }
@@ -344,6 +362,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     suasana.akhiri(c, lapisan, kamera, jam)
     gambarCahaya(c)
     gambarApi(c, zoom)
+    gambarKabut(c)
 
     gedungPilihan?.takeIf { it.kumpul >= 0 }?.let { b ->
         val x = b.kumpul % peta.lebar + 0.5f
@@ -465,7 +484,7 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     }
     for (n in 0 until permainan.banyakPihak) {
         val k = permainan.kerajaanDari(n)
-        if (!terlihat(k.x.toInt(), k.y.toInt())) continue
+        if (!terlihat(k.x.toInt(), k.y.toInt()) || n != saya && !permainan.dijelajahi(k.x.toInt(), k.y.toInt())) continue
         val x = kamera.keLayarX(k.x, k.y)
         val y = kamera.keLayarY(k.x, k.y) - sk * 3.8f
         // Titik sewarna pakaiannya, sama dengan di peta kecil.
@@ -552,7 +571,7 @@ internal fun TampilanWilayah.tandaUnit(c: Canvas, w: Warga) {
 internal fun TampilanWilayah.gambarPanah(c: Canvas) {
     val sk = kamera.skala
     for (p in permainan.panah) {
-        if (!p.dilepas) continue
+        if (!p.dilepas || !permainan.terpantau(p.x1.toInt(), p.y1.toInt())) continue
         if (p.peluru) { kapal.peluru(c, p); continue }
         if (p.dari == JenisUnit.PELEDANG) { kapal.tempuling(c, p); continue }
         val lempar = Lemparan.dari(p.dari)
