@@ -170,6 +170,9 @@ class Pratinjau {
         potret(v, "main-petabesar-$akhiran")
         v.petaBesar.terbuka = false
         potret(v, "main-warga-$akhiran")
+        v.gulirBangun.geser(9999f)
+        potret(v, "main-wargagulir-$akhiran")
+        v.gulirBangun.keAwal()
         p.batalPilih()
         v.gedungPilihan = p.bangunan.first { it.jenis == JenisBangunan.CANDI }
         potret(v, "main-candi-$akhiran")
