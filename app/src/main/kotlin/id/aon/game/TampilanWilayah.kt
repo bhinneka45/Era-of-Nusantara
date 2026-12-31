@@ -18,6 +18,7 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
+import id.aon.inti.Gulir
 import id.aon.inti.lamaMain
 import id.aon.inti.AlasanDiam
 import id.aon.inti.Bangunan
@@ -34,6 +35,7 @@ import id.aon.inti.Simpanan
 import id.aon.inti.Sumber
 import id.aon.inti.Warga
 import id.aon.inti.jaringan.Penyuruh
+import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
@@ -60,7 +62,7 @@ class TampilanWilayah(
     internal val bersama: Bersama? = null,
     internal val obrolan: () -> Unit = {},
 ) : View(context) {
-    internal enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, PAGAR, RANCANGAN, DUA, TOMBOL, SAMPING, MINIMAP }
+    internal enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, PAGAR, RANCANGAN, DUA, TOMBOL, SAMPING, MINIMAP, GULIR }
 
     /** Semua perintah pemain lewat sini, supaya sama saat bermain sendiri dan bersama. */
     internal val suruh = Penyuruh(permainan, bersama?.let { b -> { isi -> b.perintah(isi) } })
@@ -162,6 +164,10 @@ class TampilanWilayah(
     }
     internal var aksi = emptyList<Aksi>()
     internal var aksiDitekan: Aksi? = null
+    /** Daftar yang tampil adalah pilihan bangunan; di layar mendatar deretnya bisa digulir. */
+    internal var menuBangun = false
+    internal val gulirBangun = Gulir()
+    internal var kelompokDigulir: Kelompok? = null
 
     internal var rencana: JenisBangunan? = null
     /** Kelompok bangunan yang sedang ditampilkan. */
@@ -499,11 +505,16 @@ class TampilanWilayah(
                 awalX = e.x; awalY = e.y; kiniX = e.x; kiniY = e.y
                 val t = if (hud.tombolMenu.contains(e.x, e.y) || hud.tombolObrolan.contains(e.x, e.y) || hud.tombolKecepatan.any { it.contains(e.x, e.y) }) namaTombol.size
                 else tombol.indexOfFirst { it.contains(e.x, e.y) }
-                aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) }
-                sampingDitekan = if (t >= 0 || aksiDitekan != null) -1 else tombolSamping.indexOfFirst { it.contains(e.x, e.y) }
+                val jendela = hud.jendelaGulir
+                // Tombol yang tergulir keluar jendela tidak boleh kena ketuk.
+                aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) && (jendela.isEmpty || jendela.contains(e.x, e.y)) }
+                val diGulir = jendela.contains(e.x, e.y) || hud.panahKiri.contains(e.x, e.y) || hud.panahKanan.contains(e.x, e.y)
+                sampingDitekan = if (t >= 0 || aksiDitekan != null || diGulir) -1 else tombolSamping.indexOfFirst { it.contains(e.x, e.y) }
                 if (sampingDitekan >= 0) {
                     sentuhan = Sentuhan.SAMPING
                     postDelayed(tahanRegu, 450L)
+                } else if (diGulir) {
+                    sentuhan = Sentuhan.TOMBOL
                 } else if (t < 0 && aksiDitekan == null && minimap.tombolPeta.contains(e.x, e.y)) {
                     sentuhan = Sentuhan.TIDAK
                     petaBesar.terbuka = true
@@ -542,6 +553,11 @@ class TampilanWilayah(
                         else -> Sentuhan.GESER
                     }
                 }
+                if (sentuhan == Sentuhan.TOMBOL && hud.jendelaGulir.contains(awalX, awalY) && abs(x - awalX) > geserMin) {
+                    aksiDitekan = null
+                    sentuhan = Sentuhan.GULIR
+                }
+                if (sentuhan == Sentuhan.GULIR) gulirBangun.geser(kiniX - x)
                 if (sentuhan == Sentuhan.GESER || sentuhan == Sentuhan.DUA) kamera.geser(x - kiniX, y - kiniY)
                 if (sentuhan == Sentuhan.MINIMAP) minimap.pindah(x, y, kamera)
                 if (sentuhan == Sentuhan.PAGAR) tarikGaris(x, y)

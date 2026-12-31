@@ -260,17 +260,35 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
     val berbiaya = aksi.any { it.biaya.isNotEmpty() || it.lencana != null }
     // Deretan tujuh sikap tidak diberi baris sendiri di layar mendatar: sebaris dengan tombol lain.
     val sikap = aksi.count { it.lencana != null } >= Sikap.URUTAN.size
-    val sebaris = hud.tataTombol(width.toFloat(), height.toFloat(), tombol, aksi.map { it.kotak }, bergambar, berbiaya, sikap)
+    // Ganti kelompok atau menu ditutup: gulirnya mulai dari awal.
+    val kini = if (menuBangun) kelompok else null
+    if (kini != kelompokDigulir) gulirBangun.keAwal()
+    kelompokDigulir = kini
+    val sebaris = hud.tataTombol(width.toFloat(), height.toFloat(), tombol, aksi.map { it.kotak }, bergambar, berbiaya, sikap, gulirBangun.takeIf { menuBangun })
     for (i in namaTombol.indices) {
         val t = tombol[i]
         hud.gambarTombol(c, t, if (i == 3 && modeBlok) Gaya.UTAMA else Gaya.PANEL)
         hud.gambarSumber(c, IKON_PILIH[i], t.centerX(), t.centerY(), 30 * dp)
     }
+    val jendela = hud.jendelaGulir
+    if (!jendela.isEmpty) {
+        hud.gambarPanah(c, hud.panahKiri, -1, gulirBangun.bisaKiri)
+        hud.gambarPanah(c, hud.panahKanan, 1, gulirBangun.bisaKanan)
+        c.save()
+        c.clipRect(jendela)
+    }
     for (a in aksi) {
         val r = a.kotak
         val lebar = r.width() - 6 * dp
         hud.gambarTombol(c, r, if (a.aktif) (if (bergambar && !a.nyala) Gaya.TOMBOL else Gaya.UTAMA) else Gaya.MATI)
-        if (a.lencana != null && sebaris) {
+        if (menuBangun && sebaris) {
+            // Seukuran tombol pilihan: gambar di atas, nama kecil di bawahnya.
+            catGambar.alpha = if (a.aktif) 255 else 110
+            if (a.ikon.isNotEmpty()) gambarIkon(c, a.ikon, RectF(r.left + 3 * dp, r.top + 2 * dp, r.right - 3 * dp, r.bottom - 11 * dp))
+            catGambar.alpha = 255
+            val y = if (a.ikon.isEmpty()) r.centerY() + 3 * dp else r.bottom - 3 * dp
+            hud.tulis(c, a.judul, r.centerX(), y, 8.5f, if (a.aktif) Gaya.TEKS else Gaya.REDUP, lebar = r.width() - 4 * dp)
+        } else if (a.lencana != null && sebaris) {
             // Gambarnya saja; nama sikapnya muncul di pesan saat diketuk.
             hud.gambarSumber(c, a.lencana, r.centerX(), r.centerY(), minOf(r.width(), r.height()) - 4 * dp)
         } else if (a.lencana != null) {
@@ -299,4 +317,5 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
             hud.tulis(c, a.rincian, r.centerX(), r.centerY() + 14 * dp, 10f, Gaya.TEKS, lebar = lebar)
         }
     }
+    if (!jendela.isEmpty) c.restore()
 }

@@ -126,7 +126,7 @@ object Panduan {
             ),
             Butir(
                 "Membangun",
-                "Pilih warga, lalu ketuk gambar bangunan di bawah layar. Seret rancangannya atau ketuk tanah untuk memindah letaknya, lalu tekan Letakkan.",
+                "Pilih warga, lalu ketuk gambar bangunan di bawah layar. Di layar mendatar deretnya bisa digeser. Seret rancangannya atau ketuk tanah untuk memindah letaknya, lalu tekan Letakkan.",
                 "Kotak hijau di sekelilingnya boleh menjadi tengah bangunan, yang merah tidak.",
                 "Gambar yang pudar berarti bahannya belum cukup atau zamannya belum tiba. Ketuk saja untuk membaca syaratnya.",
                 "Makin banyak warga yang membangun, makin cepat jadinya.",

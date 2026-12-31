@@ -1,6 +1,7 @@
 YANG BARU
 
 31 Desember 2026
+- Mode mendatar: tombol bangunan kini sebaris dengan tombol pilih dan kecepatan; geser deretnya atau ketuk panah di ujungnya.
 - Mode mendatar: ikon sikap pasukan kini sebaris dan seukuran dengan tombol pilih dan tombol kecepatan.
 - Tombol sikap pasukan kini berikon dan langsung tampil saat prajurit dipilih.
 - Sikap pasukan baru: Siaga bersama. Satu melihat lawan, kawan sesikap di sekitarnya ikut menyerang, lalu semuanya pulang ke tempat semula.
