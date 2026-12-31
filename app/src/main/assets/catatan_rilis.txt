@@ -1,6 +1,7 @@
 YANG BARU
 
 31 Desember 2026
+- Tombol sikap pasukan kini berikon dan langsung tampil saat prajurit dipilih.
 - Sikap pasukan baru: Siaga bersama. Satu melihat lawan, kawan sesikap di sekitarnya ikut menyerang, lalu semuanya pulang ke tempat semula.
 - Sikap pasukan: Netral, Sangat agresif, Agresif orang, Agresif bangunan, Defensif, Sangat defensif; untuk pasukan terpilih (tombol Sikap) dan bawaan barak atau dermaga.
 - Tingkat lawan baru: Brutal. Menyerang lebih awal dan lebih besar, mengeroyok prajuritmu yang paling lemah, dan menjaga kotanya dari jarak lebih jauh, tanpa bonus sumber daya.

@@ -473,8 +473,8 @@ object Panduan {
             ),
             Butir(
                 "Sikap pasukan",
-                "Pilih pasukan lalu ketuk Sikap untuk menentukan caranya menanggapi lawan. Sikap pada barak atau dermaga berlaku bagi pasukan yang baru dilatih di sana.",
-                *Sikap.values().map { "${it.nama}: ${it.keterangan}." }.toTypedArray(),
+                "Pilih pasukan, lalu ketuk salah satu ikon sikap di bawah layar. Lewat tombol Sikap pada barak atau dermaga, pilihannya berlaku bagi pasukan yang baru dilatih di sana.",
+                *Sikap.URUTAN.map { "${it.nama}: ${it.keterangan}." }.toTypedArray(),
                 "Perintah serang darimu selalu dituruti, apa pun sikapnya.",
             ),
             Butir(

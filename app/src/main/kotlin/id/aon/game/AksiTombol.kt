@@ -209,10 +209,11 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
         }
         // Sikap bawaan hanya berarti bagi yang melatih pasukan.
         if (latihan.any { it.tempat != JenisBangunan.CANDI }) {
-            if (pilihSikap) return aksiSikap(b.sikap) { s ->
+            if (pilihSikap) return aksiSikap(b.sikap, { s ->
                 if (suruh.sikapBarak(b, s)) pesan = "Pasukan baru dari sini: ${s.nama.lowercase()}, ${s.keterangan}"
-            }
-            daftar.add(Aksi("Sikap", b.sikap.nama.lowercase(), true) { pilihSikap = true; pesan = "Pilih sikap bawaan pasukan baru" })
+                pilihSikap = false
+            }) + Aksi("Urung", "tidak jadi", true) { pilihSikap = false }
+            daftar.add(Aksi("Sikap", b.sikap.nama.lowercase(), true, lencana = ikonSikap(b.sikap)) { pilihSikap = true; pesan = "Pilih sikap bawaan pasukan baru" })
         }
         daftar.add(Aksi("Kumpul", "", true, bendera = true) {
             aturKumpul = true
@@ -227,12 +228,10 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
         kelompok = Kelompok.UTAMA
         val regu = permainan.warga.filter { it.terpilih && it.tempur }
         val sikap = regu.map { it.sikap }.distinct().singleOrNull()
-        if (pilihSikap && regu.isNotEmpty()) return aksiSikap(sikap) { s ->
+        // Prajurit terpilih: ketujuh sikap langsung tampil.
+        val sikapnya = if (regu.isEmpty()) emptyList() else aksiSikap(sikap) { s ->
             if (suruh.sikap(s) > 0) pesan = "${s.nama}: ${s.keterangan}"
         }
-        val sikapnya = if (regu.isEmpty()) emptyList() else listOf(
-            Aksi("Sikap", sikap?.nama?.lowercase() ?: "campuran", true) { pilihSikap = true; pesan = "Pilih sikap pasukan terpilih" },
-        )
         val isi = permainan.warga.filter { it.terpilih }.flatMap { it.penumpang }
         if (isi.isEmpty()) return sikapnya
         return sikapnya + Aksi("Turunkan", "${isi.size} orang di pantai terdekat", true) {
@@ -309,10 +308,12 @@ internal fun TampilanWilayah.aksiSumber(p: TampilanWilayah.PilihanSumber): List<
     )
 }
 
-/** Pilihan keenam sikap; [dipakai] ditandai. */
-internal fun TampilanWilayah.aksiSikap(dipakai: Sikap?, pilih: (Sikap) -> Unit): List<Aksi> = Sikap.values().map { s ->
-    Aksi(s.nama, if (s == dipakai) "dipakai" else "", true) { pilih(s); pilihSikap = false }
-} + Aksi("Urung", "tidak jadi", true) { pilihSikap = false }
+private fun ikonSikap(s: Sikap) = "sikap_" + s.name.lowercase()
+
+/** Tombol bergambar tiap sikap; [dipakai] menyala. */
+internal fun TampilanWilayah.aksiSikap(dipakai: Sikap?, pilih: (Sikap) -> Unit): List<Aksi> = Sikap.URUTAN.map { s ->
+    Aksi(s.nama, "", true, lencana = ikonSikap(s), nyala = s == dipakai) { pilih(s) }
+}
 
 /** Jual beli di pasar, berpasangan tiap barang. */
 internal fun TampilanWilayah.aksiPasar(): List<Aksi> {

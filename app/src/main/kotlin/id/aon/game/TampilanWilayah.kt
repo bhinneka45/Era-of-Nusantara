@@ -153,6 +153,9 @@ class TampilanWilayah(
         val bintang: Boolean = false,
         /** [biaya] adalah yang didapat, bukan yang dibayar. */
         val untung: Boolean = false,
+        /** Nama ikon di `antarmuka/` (tanpa "ikon_"), dan apakah sedang dipakai. */
+        val lencana: String? = null,
+        val nyala: Boolean = false,
         val jalankan: () -> Unit,
     ) {
         val kotak = RectF()
@@ -188,7 +191,7 @@ class TampilanWilayah(
         }
     /** Tombol Bongkar sudah ditekan sekali: menunggu kepastian. */
     internal var yakinBongkar = false
-    /** Tombol Sikap sudah ditekan: menampilkan pilihan sikap pasukan. */
+    /** Tombol Sikap pada barak sudah ditekan: menampilkan pilihan sikap bawaannya. */
     internal var pilihSikap = false
     /** Ketukan berikutnya di peta menjadi titik kumpul [gedungPilihan]. */
     internal var aturKumpul = false

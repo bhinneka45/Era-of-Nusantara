@@ -16,6 +16,12 @@ enum class Sikap(val nama: String, val keterangan: String) {
     DEFENSIF("Defensif", "mengejar sebentar, lalu kembali ke tempatnya"),
     SANGAT_DEFENSIF("Sangat defensif", "tidak beranjak; hanya yang terjangkau senjata"),
     SIAGA_BERSAMA("Siaga bersama", "satu melihat lawan, kawan sesikap ikut menyerang, lalu pulang ke tempatnya"),
+    ;
+
+    companion object {
+        /** Urutan tombol dari kiri (pilihan pemilik). Nomor tersimpannya tetap urutan di atas. */
+        val URUTAN = listOf(SANGAT_AGRESIF, AGRESIF_UNIT, AGRESIF_BANGUNAN, SIAGA_BERSAMA, NETRAL, DEFENSIF, SANGAT_DEFENSIF)
+    }
 }
 
 private const val PANDANG_AGRESIF = 12f

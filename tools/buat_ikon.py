@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ikon tampilan saat bermain, buatan sendiri: sumber daya dan tombol pilih di bawah layar.
+"""Ikon tampilan saat bermain, buatan sendiri: sumber daya, tombol pilih di bawah layar, dan sikap pasukan.
 
 Dari akar repositori (perlu numpy, Pillow, dan scipy):
   python3 tools/buat_ikon.py
@@ -193,6 +193,107 @@ def batal():
     k.simpan('batal')
 
 
+# ---------- sikap pasukan ----------
+
+BESI=(196,202,212); GAGANG=(128,78,40); EMAS=(236,184,60); MERAH=(188,58,40); HITAM=(52,40,34); PUTIH=(244,236,214)
+
+def lencana(k, warna):
+    k.bulat((5,5,123,123), (150,100,48), garis=2.5, butir=9)
+    k.bulat((13,13,115,115), EMAS, garis=1.2)
+    k.bulat((18,18,110,110), warna, garis=1.5, butir=5)
+
+def putar(p, sudut, cx=64, cy=64):
+    a=np.radians(sudut); c,s=np.cos(a),np.sin(a); h=[]
+    for i in range(0,len(p),2):
+        x,y=p[i]-cx,p[i+1]-cy; h += [cx+x*c-y*s, cy+x*s+y*c]
+    return h
+
+def keris(k, sudut, cx=64, cy=64):
+    bil=[64,14, 69,26, 64,36, 70,46, 64,56, 71,68, 71,78, 57,80, 59,68, 64,57, 57,47, 63,37, 58,26]
+    k.poli(putar(bil,sudut,cx,cy), BESI)
+    k.poli(putar([49,78, 80,75, 78,85, 52,87],sudut,cx,cy), EMAS, garis=2)
+    k.poli(putar([59,87, 70,87, 70,99, 77,104, 72,110, 60,103],sudut,cx,cy), GAGANG)
+
+def tombak(k, x0,y0,x1,y1):
+    k.tongkat(x0,y0,x1,y1,6,GAGANG)
+    d=np.array((x1-x0,y1-y0),float); d/=np.linalg.norm(d); n=np.array((-d[1],d[0]))
+    u=np.array((x1,y1),float)
+    k.poli([*(u+d*20), *(u+d*5+n*8), *u, *(u+d*5-n*8)], BESI, garis=2)
+    k.bulat((x1-6,y1-6,x1+6,y1+6), MERAH, garis=1.5)
+
+def api(k, x, y, s):
+    def t(p): return [x+v*s if i%2==0 else y+v*s for i,v in enumerate(p)]
+    k.poli(t([0,-30, 9,-14, 17,-20, 20,2, 11,16, -11,16, -20,2, -15,-16, -7,-8]), (232,92,30), garis=1.8)
+    k.poli(t([1,-12, 9,2, 6,12, -7,12, -9,0, -3,-3]), (255,212,78), garis=0)
+
+def talawang(k, x, y, s):
+    def t(p): return [x+v*s if i%2==0 else y+v*s for i,v in enumerate(p)]
+    k.poli(t([0,-46, 24,-26, 24,26, 0,46, -24,26, -24,-26]), (166,104,50), butir=10)
+    k.poli(t([0,-36, 16,-20, 16,20, 0,36, -16,20, -16,-20]), MERAH, garis=1.2)
+    k.poli(t([0,-22, 11,0, 0,22, -11,0]), PUTIH, garis=1.2)
+    k.bulat(t([-6,-6,6,6]), HITAM, garis=1)
+
+def sikap_netral():
+    k=Kanvas(11); lencana(k,(150,122,82))
+    # keris tersarung
+    k.poli((56,44, 72,44, 70,100, 64,110, 58,100), (112,66,34), butir=10)
+    for y in (58,78): k.poli((56,y, 72,y, 72,y+7, 56,y+7), EMAS, garis=1.2)
+    k.poli((38,38, 92,32, 88,46, 42,50), (170,110,54))
+    k.poli((58,38, 70,37, 70,24, 80,18, 74,11, 60,20), GAGANG)
+    k.simpan('sikap_netral')
+
+def sikap_sangat_agresif():
+    k=Kanvas(12); lencana(k,(150,36,30))
+    api(k,64,38,0.95)
+    keris(k,43,64,66); keris(k,-43,64,66)
+    k.simpan('sikap_sangat_agresif')
+
+def sikap_agresif_unit():
+    k=Kanvas(13); lencana(k,(190,86,38))
+    orang(k,82,70,0.74,(62,72,104),ikat=HITAM)
+    k.tongkat(20,42,46,66,7,GAGANG)
+    k.poli((68,86, 46,79, 43,63, 59,66), BESI, garis=2.5)
+    k.bulat((38,59,50,71), MERAH, garis=1.5)
+    for x0,y0,x1,y1 in ((22,66,36,70),(30,88,42,82),(46,32,52,48)): k.tongkat(x0,y0,x1,y1,4,PUTIH,garis=1.5)
+    k.simpan('sikap_agresif_unit')
+
+def sikap_agresif_bangunan():
+    k=Kanvas(14); lencana(k,(172,70,44))
+    for x in (42,62,82): k.tongkat(x,86,x,102,6,GAGANG)
+    k.poli((34,66, 94,66, 94,90, 34,90), (214,170,108), butir=9)
+    k.poli((56,72, 72,72, 72,90, 56,90), HITAM, garis=1)
+    k.poli((22,70, 46,42, 82,42, 106,70), (108,68,38), butir=14)
+    api(k,82,42,0.95); api(k,48,52,0.55)
+    k.simpan('sikap_agresif_bangunan')
+
+def sikap_defensif():
+    k=Kanvas(15); lencana(k,(46,104,120))
+    tombak(k,30,106,88,34)
+    talawang(k,60,68,0.98)
+    k.simpan('sikap_defensif')
+
+def sikap_sangat_defensif():
+    k=Kanvas(16); lencana(k,(38,66,104))
+    talawang(k,64,54,0.9)
+    for i,x in enumerate(range(26,104,13)):
+        atas=72+(i%2)*3
+        k.poli((x-6,atas+10, x,atas, x+6,atas+10, x+6,106, x-6,106), (152,104,58), garis=2, butir=10)
+    k.poli((22,88, 106,88, 106,95, 22,95), (104,68,38), garis=1.5)
+    k.simpan('sikap_sangat_defensif')
+
+def sikap_siaga_bersama():
+    k=Kanvas(17); lencana(k,(62,112,62))
+    tombak(k,44,108,34,44); tombak(k,64,108,64,38); tombak(k,84,108,94,44)
+    # trompet tanduk
+    k.poli((24,72, 34,68, 52,82, 76,84, 98,66, 110,92, 88,104, 60,106, 40,94), (222,196,142), butir=9)
+    k.bulat((94,64,114,94), (120,78,44))
+    for x in (48,72): k.poli((x,81, x+7,82, x+5,105, x-2,103), EMAS, garis=1.2)
+    k.simpan('sikap_siaga_bersama')
+
+
 if __name__ == '__main__':
+    for f in (sikap_sangat_agresif, sikap_agresif_unit, sikap_agresif_bangunan, sikap_siaga_bersama,
+              sikap_netral, sikap_defensif, sikap_sangat_defensif):
+        f()
     for f in (kayu, makanan, emas, batu, warga, semua, pasukan, blok, batal):
         f()

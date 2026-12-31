@@ -254,8 +254,9 @@ internal fun TampilanWilayah.gambarSamping(c: Canvas) {
 internal fun TampilanWilayah.gambarTombol(c: Canvas) {
     // Saat tombol sedang ditekan, daftar lama dipertahankan supaya lepasnya kena tombol yang sama.
     if (sentuhan != Sentuhan.TOMBOL) aksi = susunAksi()
-    val bergambar = aksi.any { it.ikon.isNotEmpty() }
-    val berbiaya = aksi.any { it.biaya.isNotEmpty() }
+    val bergambar = aksi.any { it.ikon.isNotEmpty() || it.lencana != null }
+    // Lencana bernama dua kata perlu ruang dua baris, sama tingginya dengan tombol berbiaya.
+    val berbiaya = aksi.any { it.biaya.isNotEmpty() || it.lencana != null }
     hud.tataTombol(width.toFloat(), height.toFloat(), tombol, aksi.map { it.kotak }, bergambar, berbiaya)
     for (i in namaTombol.indices) {
         val t = tombol[i]
@@ -265,8 +266,15 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
     for (a in aksi) {
         val r = a.kotak
         val lebar = r.width() - 6 * dp
-        hud.gambarTombol(c, r, if (a.aktif) (if (bergambar) Gaya.TOMBOL else Gaya.UTAMA) else Gaya.MATI)
-        if (bergambar) {
+        hud.gambarTombol(c, r, if (a.aktif) (if (bergambar && !a.nyala) Gaya.TOMBOL else Gaya.UTAMA) else Gaya.MATI)
+        if (a.lencana != null) {
+            val kata = a.judul.split(' ')
+            val sisi = minOf(r.width() - 4 * dp, r.height() - 27 * dp)
+            hud.gambarSumber(c, a.lencana, r.centerX(), r.top + 2 * dp + sisi / 2, sisi)
+            for ((i, t) in kata.withIndex()) {
+                hud.tulis(c, t, r.centerX(), r.bottom - (if (kata.size > 1) 15 - 10 * i else 9) * dp, 9f, Gaya.TEKS, lebar = lebar + 2 * dp)
+            }
+        } else if (bergambar) {
             // Pudar = bahannya belum cukup.
             catGambar.alpha = if (a.aktif) 255 else 110
             val dasar = r.bottom - if (berbiaya) 13 * dp else 0f
