@@ -228,7 +228,7 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
         val regu = permainan.warga.filter { it.terpilih && it.tempur }
         val sikap = regu.map { it.sikap }.distinct().singleOrNull()
         if (pilihSikap && regu.isNotEmpty()) return aksiSikap(sikap) { s ->
-            if (suruh.sikap(s)) pesan = "${s.nama}: ${s.keterangan}"
+            if (suruh.sikap(s) > 0) pesan = "${s.nama}: ${s.keterangan}"
         }
         val sikapnya = if (regu.isEmpty()) emptyList() else listOf(
             Aksi("Sikap", sikap?.nama?.lowercase() ?: "campuran", true) { pilihSikap = true; pesan = "Pilih sikap pasukan terpilih" },
