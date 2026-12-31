@@ -359,7 +359,8 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         val la = muat(lebar - 12 * dp, kolom)
         val ta = if (bergambar) la + (if (berbiaya) 22 else 10) * dp else 40 * dp
         val lebarAksi = if (kolom == 0) 0f else kolom * (la + celah) - celah
-        var x = (lebar - lebarPilihan) / 2
+        // Mendatar: tombol pilihan di kiri bawah, dekat jempol; tombol aksi tetap di tengah, di atasnya.
+        var x = if (lebar > tinggi) 10 * dp else (lebar - lebarPilihan) / 2
         for (r in pilihan) {
             r.set(x, dasar - 40 * dp, x + lp, dasar)
             x += lp + celah
