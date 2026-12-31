@@ -173,6 +173,12 @@ class Pratinjau {
         p.batalPilih()
         v.gedungPilihan = p.bangunan.first { it.jenis == JenisBangunan.CANDI }
         potret(v, "main-candi-$akhiran")
+        v.gedungPilihan = null
+        p.tambahPasukan(id.aon.inti.JenisUnit.PRAJURIT, 4)
+        p.batalPilih()
+        p.pilihYang { it.prajurit }
+        potret(v, "main-sikap-$akhiran")
+        potret(v, "main-sikap-$akhiran")
     }
 
     /** Kota yang sama pada beberapa jam, untuk melihat cahayanya. */
