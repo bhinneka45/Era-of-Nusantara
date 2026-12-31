@@ -204,6 +204,9 @@ class Warga(
     var ladang: Bangunan? = null
         internal set
     var terpilih = false
+    /** Cara pasukan ini menanggapi lawan. */
+    var sikap = Sikap.NETRAL
+        internal set
     /** Arah hadap 0..7: 0 = +x peta, berputar 45 derajat ke arah +y. */
     var arah = 1
         internal set

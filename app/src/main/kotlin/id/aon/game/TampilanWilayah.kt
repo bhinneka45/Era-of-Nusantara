@@ -184,9 +184,12 @@ class TampilanWilayah(
             if (nilai != null) sumberPilihan = null
             aturKumpul = false
             yakinBongkar = false
+            pilihSikap = false
         }
     /** Tombol Bongkar sudah ditekan sekali: menunggu kepastian. */
     internal var yakinBongkar = false
+    /** Tombol Sikap sudah ditekan: menampilkan pilihan sikap pasukan. */
+    internal var pilihSikap = false
     /** Ketukan berikutnya di peta menjadi titik kumpul [gedungPilihan]. */
     internal var aturKumpul = false
     internal val kartu = RectF()

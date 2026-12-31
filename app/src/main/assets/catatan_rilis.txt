@@ -1,6 +1,7 @@
 YANG BARU
 
 31 Desember 2026
+- Sikap pasukan: Netral, Sangat agresif, Agresif orang, Agresif bangunan, Defensif, Sangat defensif; untuk pasukan terpilih (tombol Sikap) dan bawaan barak atau dermaga.
 - Tingkat lawan baru: Brutal. Menyerang lebih awal dan lebih besar, mengeroyok prajuritmu yang paling lemah, dan menjaga kotanya dari jarak lebih jauh, tanpa bonus sumber daya.
 - Ketuk ikon sumber daya di bar atas, atau sumbernya di peta tanpa memilih warga, untuk mengirim warga menganggur atau mengalihkan yang sedang bekerja.
 - Warga pengumpul yang disuruh membangun kini lanjut ke bangunan lain yang belum jadi, lalu kembali mengumpulkan.

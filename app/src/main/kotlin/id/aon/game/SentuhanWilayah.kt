@@ -228,6 +228,7 @@ internal fun TampilanWilayah.bersihkan() {
     gedungPilihan = null
     tunggulPilihan = null
     sumberPilihan = null
+    pilihSikap = false
 }
 
 internal fun TampilanWilayah.urungRencana() {
@@ -319,6 +320,7 @@ internal fun TampilanWilayah.namaGedung(b: Bangunan) = permainan.namaBangunan(b.
 internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     tunggulPilihan = null
     sumberPilihan = null
+    pilihSikap = false
     if (petunjuk.kena(x, y)) {
         petunjuk.ketuk(x, y)?.let { pesan = it }
         return

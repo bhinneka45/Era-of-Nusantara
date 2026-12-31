@@ -13,7 +13,7 @@ Kalau token habis: ambil butir pertama yang belum dicentang; `git log origin/alp
 - [x] 3. Pembangun kembali bekerja: simpan pekerjaan semula (`Warga`), di `usaiMembangun` cari bangunan belum jadi dulu, lalu kembali; ikut `Keadaan`/`Berkas`
 - [x] 4. Panel penempatan warga: ketuk ikon sumber di bar atas atau sumber di peta (tanpa warga terpilih): "Menganggur" dan "Sedang bekerja"; lewat `Penyuruh`
 - [x] 5. `Kesulitan.BRUTAL` (kode 5): ekonomi dan gelombang lebih besar, keroyok sasaran terlemah, bela kota dari jarak lebih jauh; tanpa bonus sumber daya
-- [ ] 6. Sikap pasukan (6 pilihan) pada `Warga` dan bawaan barak; dipakai `jaga`/`lawanDekat`/kejar; tombol saat pasukan atau barak dipilih; `Penyuruh`, pesan main bersama, `Keadaan`
+- [x] 6. Sikap pasukan (6 pilihan) pada `Warga` dan bawaan barak; dipakai `jaga`/`lawanDekat`/kejar; tombol saat pasukan atau barak dipilih; `Penyuruh`, pesan main bersama, `Keadaan`
 
 ## Berjalan: tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
 Satu tahap, lalu berhenti dan minta konfirmasi.
@@ -275,6 +275,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2026-12-31 (01LW, cabang `alpha`): butir 6: Sikap.kt, perintah SIKAP/SIKAP_BARAK, simpanan versi 14, tombol Sikap; uji inti 406 lulus, tampilan menunggu build CI. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 5: Kesulitan.BRUTAL (kode 5), keroyok sasaran lemah, jarak bela 18; uji inti 401 lulus. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 4: panel penempatan warga (perintah baru KERAHKAN); uji inti 401 lulus, tampilan menunggu build CI. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 3: pembangun ingat pekerjaan semula (hanya pihak manusia), ikut simpanan versi 13; uji lokal 400 lulus. Belum dicoba di HP.

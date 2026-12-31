@@ -472,6 +472,12 @@ object Panduan {
                 "Pilih pasukan yang sedang bertempur, lalu ketuk tanah yang aman. Pulihkan di dekat candi, lalu serang lagi.",
             ),
             Butir(
+                "Sikap pasukan",
+                "Pilih pasukan lalu ketuk Sikap untuk menentukan caranya menanggapi lawan. Sikap pada barak atau dermaga berlaku bagi pasukan yang baru dilatih di sana.",
+                *Sikap.values().map { "${it.nama}: ${it.keterangan}." }.toTypedArray(),
+                "Perintah serang darimu selalu dituruti, apa pun sikapnya.",
+            ),
+            Butir(
                 "Penentu kemenangan",
                 "Arahkan pasukan ke candi lawan. Begitu candi itu roboh, kamu menang.",
                 contoh = Contoh.Gedung(JenisBangunan.CANDI),

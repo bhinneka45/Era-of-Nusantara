@@ -1,5 +1,6 @@
 package id.aon.inti.jaringan
 
+import id.aon.inti.Sikap
 import id.aon.inti.alasanTidakBisaGerbang
 import id.aon.inti.bisaDiserbu
 import id.aon.inti.bisaMelawan
@@ -96,6 +97,9 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
         p.calonPekerja(b, menganggur).isNotEmpty() && suruh(Perintah.Jenis.TEMPATKAN, b.id, if (menganggur) 1 else 0)
     /** Kirim satu warga lagi ke sumber atau ladang di (x, y). */
     fun kerahkan(x: Int, y: Int, menganggur: Boolean) = suruh(Perintah.Jenis.KERAHKAN, x, y, if (menganggur) 1 else 0)
+    /** Sikap pasukan terpilih. */
+    fun sikap(s: Sikap) = suruh(Perintah.Jenis.SIKAP, terpilih.filter { it.tempur }, s.ordinal)
+    fun sikapBarak(b: Bangunan, s: Sikap) = milikku(b) && suruh(Perintah.Jenis.SIKAP_BARAK, b.id, s.ordinal)
     fun jual(jenis: Sumber) = p.alasanTidakBisaJual(jenis) == null && suruh(Perintah.Jenis.JUAL, jenis.ordinal)
     fun beli(jenis: Sumber) = p.alasanTidakBisaBeli(jenis) == null && suruh(Perintah.Jenis.BELI, jenis.ordinal)
     fun pintu(b: Bangunan) = milikku(b) && b.kawanan != null && suruh(Perintah.Jenis.PINTU, b.id)

@@ -13,6 +13,7 @@ import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
 import id.aon.inti.Medan
 import id.aon.inti.Pintu
+import id.aon.inti.Sikap
 import id.aon.inti.Sumber
 import id.aon.inti.Ternak
 import id.aon.inti.Warga
@@ -206,6 +207,13 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
                 },
             )
         }
+        // Sikap bawaan hanya berarti bagi yang melatih pasukan.
+        if (latihan.any { it.tempat != JenisBangunan.CANDI }) {
+            if (pilihSikap) return aksiSikap(b.sikap) { s ->
+                if (suruh.sikapBarak(b, s)) pesan = "Pasukan baru dari sini: ${s.nama.lowercase()}, ${s.keterangan}"
+            }
+            daftar.add(Aksi("Sikap", b.sikap.nama.lowercase(), true) { pilihSikap = true; pesan = "Pilih sikap bawaan pasukan baru" })
+        }
         daftar.add(Aksi("Kumpul", "", true, bendera = true) {
             aturKumpul = true
             pesan = if (b.jenis == JenisBangunan.CANDI) "Ketuk pohon, tambang, ladang, atau tanah tujuan warga baru"
@@ -217,13 +225,19 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
     if (b != null) return aksiPekerja(b) + aksiTata(b)
     if (permainan.warga.none { it.terpilih && !it.prajurit }) {
         kelompok = Kelompok.UTAMA
-        val isi = permainan.warga.filter { it.terpilih }.flatMap { it.penumpang }
-        if (isi.isEmpty()) return emptyList()
-        return listOf(
-            Aksi("Turunkan", "${isi.size} orang di pantai terdekat", true) {
-                pesan = if (suruh.turunkanPenumpang() > 0) "Jung merapat untuk menurunkan penumpangnya" else "Tidak ada pantai untuk merapat"
-            },
+        val regu = permainan.warga.filter { it.terpilih && it.tempur }
+        val sikap = regu.map { it.sikap }.distinct().singleOrNull()
+        if (pilihSikap && regu.isNotEmpty()) return aksiSikap(sikap) { s ->
+            if (suruh.sikap(s)) pesan = "${s.nama}: ${s.keterangan}"
+        }
+        val sikapnya = if (regu.isEmpty()) emptyList() else listOf(
+            Aksi("Sikap", sikap?.nama?.lowercase() ?: "campuran", true) { pilihSikap = true; pesan = "Pilih sikap pasukan terpilih" },
         )
+        val isi = permainan.warga.filter { it.terpilih }.flatMap { it.penumpang }
+        if (isi.isEmpty()) return sikapnya
+        return sikapnya + Aksi("Turunkan", "${isi.size} orang di pantai terdekat", true) {
+            pesan = if (suruh.turunkanPenumpang() > 0) "Jung merapat untuk menurunkan penumpangnya" else "Tidak ada pantai untuk merapat"
+        }
     }
     val daftar = JenisBangunan.values().filter { it != JenisBangunan.CANDI && !it.gerbang && kelompokDari(it) == kelompok }.map { j ->
         Aksi(j.nama.removePrefix("Kandang "), "", permainan.alasanTidakBisaBangun(j) == null, ikon(j)) { pilihRencana(j) }
@@ -294,6 +308,11 @@ internal fun TampilanWilayah.aksiSumber(p: TampilanWilayah.PilihanSumber): List<
         Aksi("Tutup", "selesai", true) { sumberPilihan = null },
     )
 }
+
+/** Pilihan keenam sikap; [dipakai] ditandai. */
+internal fun TampilanWilayah.aksiSikap(dipakai: Sikap?, pilih: (Sikap) -> Unit): List<Aksi> = Sikap.values().map { s ->
+    Aksi(s.nama, if (s == dipakai) "dipakai" else "", true) { pilih(s); pilihSikap = false }
+} + Aksi("Urung", "tidak jadi", true) { pilihSikap = false }
 
 /** Jual beli di pasar, berpasangan tiap barang. */
 internal fun TampilanWilayah.aksiPasar(): List<Aksi> {
