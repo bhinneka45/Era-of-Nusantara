@@ -17,6 +17,7 @@ import id.aon.inti.Warga
 import id.aon.inti.alasanTidakBisaPindah
 import id.aon.inti.pasarBuka
 import id.aon.inti.puingDekat
+import id.aon.inti.sumberKota
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -226,6 +227,8 @@ internal fun TampilanWilayah.bersihkan() {
     kelompok = Kelompok.UTAMA
     gedungPilihan = null
     tunggulPilihan = null
+    sumberPilihan = null
+    pilihSikap = false
 }
 
 internal fun TampilanWilayah.urungRencana() {
@@ -316,6 +319,8 @@ internal fun TampilanWilayah.namaGedung(b: Bangunan) = permainan.namaBangunan(b.
 
 internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     tunggulPilihan = null
+    sumberPilihan = null
+    pilihSikap = false
     if (petunjuk.kena(x, y)) {
         petunjuk.ketuk(x, y)?.let { pesan = it }
         return
@@ -333,6 +338,9 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     if (!aturKumpul && kartu.contains(x, y)) return
     if (hud.diLawan(x, y)) return gantiLawan()
     if (permainan.penonton && hud.diKita(x, y)) return gantiTontonan()
+    // Ikon sumber daya di bar atas: tempatkan warga tanpa memilihnya dulu.
+    val diBar = hud.sumberKena(x, y)
+    if (diBar != null && !hanyaLihat) return pilihSumber(Sumber.values()[diBar])
     // Ketukan di bar atas atau deret tombol kecepatan tidak diteruskan ke peta.
     if (y < hud.bawah && x >= hud.kiri && x <= hud.kanan) return
     if (hud.diDeret(x, y)) return
@@ -365,7 +373,7 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     if (serangDi(x, y)) return
     val b = gedungKena(x, y)
     if (b == null) {
-        if (!pilihTunggul(x, y)) jalan(x, y)
+        if (!pilihSumberDi(x, y) && !pilihTunggul(x, y)) jalan(x, y)
     } else if ((!b.selesai || b.rusak) && suruh.lanjutkanBangun(b) > 0) {
         pesan = "${if (b.selesai) "Memperbaiki" else "Melanjutkan"} ${b.jenis.nama.lowercase()}"
     } else if (b.jenis == JenisBangunan.MENARA && b.selesai && permainan.jumlahTerpilih > 0) {
@@ -392,6 +400,34 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
             else -> namaGedung(b)
         }
     }
+}
+
+/** Sumber daya [jenis] dipilih dari bar atas: warga dikirim ke ladang atau sumber terdekat kotanya. */
+internal fun TampilanWilayah.pilihSumber(jenis: Sumber) {
+    val petak = permainan.sumberKota(saya, jenis)
+    if (petak == null) {
+        pesan = "Tidak ada sumber ${namaSumber(jenis).lowercase()} di dekat kota"
+        return
+    }
+    bukaSumber(jenis, petak.first, petak.second)
+}
+
+/** Sumber di peta diketuk tanpa ada yang terpilih. false bila di situ tidak ada. */
+internal fun TampilanWilayah.pilihSumberDi(x: Float, y: Float): Boolean {
+    if (permainan.jumlahTerpilih > 0) return false
+    val (px, py) = petakDi(x, y)
+    val jenis = peta.sumberDi(px, py) ?: return false
+    if (peta.ikanDi(px, py)) return false
+    bukaSumber(jenis, px, py)
+    pesan = "${namaSumber(jenis)}: ${peta.sisaDi(px, py)} tersisa. Kirim atau alihkan warga ke sini"
+    return true
+}
+
+private fun TampilanWilayah.bukaSumber(jenis: Sumber, x: Int, y: Int) {
+    permainan.batalPilih()
+    bersihkan()
+    sumberPilihan = TampilanWilayah.PilihanSumber(jenis, x, y)
+    pesan = "${namaSumber(jenis)}: kirim warga yang menganggur atau alihkan yang sedang bekerja"
 }
 
 /** Suruh warga terpilih menggarap [b]. false bila perintahnya bukan untuk ladang itu. */

@@ -213,6 +213,7 @@ object Panduan {
             Butir(
                 "Mengantar hasil",
                 "Seorang warga membawa ${Permainan.MUATAN_MAKS} sekali jalan ke candi atau lumbung terdekat, lalu kembali bekerja sendiri.",
+                "Tanpa memilih warga, ketuk ikon sumber daya di bar atas atau sumbernya di peta, lalu kirim warga yang menganggur atau alihkan yang sedang bekerja.",
                 "Dirikan lumbung di dekat tempat kerja supaya jalannya pendek dan hasilnya lebih cepat terkumpul.",
                 contoh = Contoh.Gedung(JenisBangunan.LUMBUNG),
             ),
@@ -238,6 +239,7 @@ object Panduan {
                 "Warga menganggur",
                 "Bila seorang warga berhenti bekerja, sebabnya muncul sebagai pesan singkat, misalnya karena sumbernya habis.",
                 "Warga yang diam sekitar ${menit(Permainan.DETIK_DIAM)} menit di siang hari akan membantu sendiri: membangun, atau mengumpulkan yang terdekat.",
+                "Warga pengumpul atau penggarap yang kamu suruh membangun melanjutkan ke bangunan lain yang belum jadi, lalu kembali ke pekerjaan semulanya. Yang membangun ladang langsung menggarapnya.",
             ),
         ),
     )
@@ -470,6 +472,12 @@ object Panduan {
                 "Pilih pasukan yang sedang bertempur, lalu ketuk tanah yang aman. Pulihkan di dekat candi, lalu serang lagi.",
             ),
             Butir(
+                "Sikap pasukan",
+                "Pilih pasukan, lalu ketuk salah satu ikon sikap di bawah layar. Lewat tombol Sikap pada barak atau dermaga, pilihannya berlaku bagi pasukan yang baru dilatih di sana.",
+                *Sikap.URUTAN.map { "${it.nama}: ${it.keterangan}." }.toTypedArray(),
+                "Perintah serang darimu selalu dituruti, apa pun sikapnya.",
+            ),
+            Butir(
                 "Penentu kemenangan",
                 "Arahkan pasukan ke candi lawan. Begitu candi itu roboh, kamu menang.",
                 contoh = Contoh.Gedung(JenisBangunan.CANDI),
@@ -478,7 +486,7 @@ object Panduan {
     )
 
     private fun tingkatLawan() = Bab(
-        "Tingkat lawan", "Dari Mudah sampai Sangat Sulit", Kelompok.PERANG, Contoh.Gedung(JenisBangunan.BARAK),
+        "Tingkat lawan", "Dari ${Kesulitan.values().first().nama} sampai ${Kesulitan.values().last().nama}", Kelompok.PERANG, Contoh.Gedung(JenisBangunan.BARAK),
         listOf(
             Butir("Adil di semua tingkat", "Modal dan kecepatan kerja lawan selalu sama denganmu. Yang berbeda hanya kecerdasannya."),
         ) + Kesulitan.values().sortedBy { -it.seranganPertama }.map { k ->
@@ -490,6 +498,7 @@ object Panduan {
                     "Pasukannya pulang membela kotanya bila diserang.".takeIf { k.membela },
                     "Menyesuaikan jumlah dan jenis pasukannya dengan pasukanmu.".takeIf { k.imbangi },
                     "Langsung mengincar candimu, menyerang saat kamu lengah, dan mundur bila kalah jumlah.".takeIf { k.cerdik },
+                    "Mengeroyok prajuritmu yang paling lemah satu per satu, dan menyambut serangan dari jarak lebih jauh.".takeIf { k.brutal },
                 ),
             )
         },

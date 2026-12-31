@@ -204,6 +204,9 @@ class Warga(
     var ladang: Bangunan? = null
         internal set
     var terpilih = false
+    /** Cara pasukan ini menanggapi lawan. */
+    var sikap = Sikap.NETRAL
+        internal set
     /** Arah hadap 0..7: 0 = +x peta, berputar 45 derajat ke arah +y. */
     var arah = 1
         internal set
@@ -231,6 +234,11 @@ class Warga(
         internal set
     internal var sasaran = 0
     internal var mengantar = false
+
+    /** Pekerjaan yang ditinggalkan untuk membangun; ia kembali ke sana sesudah semua selesai. */
+    internal var semulaTugas: Sumber? = null
+    internal var semulaSasaran = 0
+    internal var semulaLadang: Bangunan? = null
 
     private companion object {
         /** Pegawai istana berpedang: sigap berpatroli, sedikit lebih lemah daripada prajurit. */

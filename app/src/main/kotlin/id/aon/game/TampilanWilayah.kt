@@ -153,6 +153,9 @@ class TampilanWilayah(
         val bintang: Boolean = false,
         /** [biaya] adalah yang didapat, bukan yang dibayar. */
         val untung: Boolean = false,
+        /** Nama ikon di `antarmuka/` (tanpa "ikon_"), dan apakah sedang dipakai. */
+        val lencana: String? = null,
+        val nyala: Boolean = false,
         val jalankan: () -> Unit,
     ) {
         val kotak = RectF()
@@ -175,14 +178,21 @@ class TampilanWilayah(
     internal var pangkal: Pair<Int, Int>? = null
     internal var ujung: Pair<Int, Int>? = null
     internal var garis: RencanaPagar? = null
+    /** Sumber daya yang sedang hendak diberi warga: jenis dan petaknya. */
+    internal class PilihanSumber(val jenis: Sumber, val x: Int, val y: Int)
+    internal var sumberPilihan: PilihanSumber? = null
     internal var gedungPilihan: Bangunan? = null
         set(nilai) {
             field = nilai
+            if (nilai != null) sumberPilihan = null
             aturKumpul = false
             yakinBongkar = false
+            pilihSikap = false
         }
     /** Tombol Bongkar sudah ditekan sekali: menunggu kepastian. */
     internal var yakinBongkar = false
+    /** Tombol Sikap pada barak sudah ditekan: menampilkan pilihan sikap bawaannya. */
+    internal var pilihSikap = false
     /** Ketukan berikutnya di peta menjadi titik kumpul [gedungPilihan]. */
     internal var aturKumpul = false
     internal val kartu = RectF()

@@ -44,6 +44,9 @@ class Bangunan(
     /** Petak tujuan yang baru dilatih; -1 = menunggu di dekat bangunan. */
     var kumpul = -1
         internal set
+    /** Sikap bawaan pasukan yang dilatih di sini. */
+    var sikap = Sikap.NETRAL
+        internal set
     /** Sisa makanan di ladang. */
     var isi = jenis.isi
         internal set

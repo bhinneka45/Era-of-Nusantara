@@ -13,6 +13,7 @@ import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
 import id.aon.inti.Medan
 import id.aon.inti.Pintu
+import id.aon.inti.Sikap
 import id.aon.inti.Sumber
 import id.aon.inti.Ternak
 import id.aon.inti.Warga
@@ -22,6 +23,7 @@ import id.aon.inti.alasanTidakBisaPindah
 import id.aon.inti.biayaPindah
 import id.aon.inti.butuhPekerja
 import id.aon.inti.calonPekerja
+import id.aon.inti.calonPengumpul
 import id.aon.inti.hargaBeli
 import id.aon.inti.hargaJual
 import id.aon.inti.hasilBongkar
@@ -150,6 +152,10 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
         )
         tunggulPilihan = null
     }
+    sumberPilihan?.let { pilihan ->
+        if (permainan.jumlahTerpilih == 0 && gedungPilihan == null && rencana == null) return aksiSumber(pilihan)
+        sumberPilihan = null
+    }
     val b = gedungPilihan
     if (aturKumpul) return listOf(
         Aksi("Urung", "titik kumpul tetap", true) { aturKumpul = false; pesan = "Titik kumpul tidak diubah" },
@@ -201,6 +207,14 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
                 },
             )
         }
+        // Sikap bawaan hanya berarti bagi yang melatih pasukan.
+        if (latihan.any { it.tempat != JenisBangunan.CANDI }) {
+            if (pilihSikap) return aksiSikap(b.sikap, { s ->
+                if (suruh.sikapBarak(b, s)) pesan = "Pasukan baru dari sini: ${s.nama.lowercase()}, ${s.keterangan}"
+                pilihSikap = false
+            }) + Aksi("Urung", "tidak jadi", true) { pilihSikap = false }
+            daftar.add(Aksi("Sikap", b.sikap.nama.lowercase(), true, lencana = ikonSikap(b.sikap)) { pilihSikap = true; pesan = "Pilih sikap bawaan pasukan baru" })
+        }
         daftar.add(Aksi("Kumpul", "", true, bendera = true) {
             aturKumpul = true
             pesan = if (b.jenis == JenisBangunan.CANDI) "Ketuk pohon, tambang, ladang, atau tanah tujuan warga baru"
@@ -212,13 +226,17 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
     if (b != null) return aksiPekerja(b) + aksiTata(b)
     if (permainan.warga.none { it.terpilih && !it.prajurit }) {
         kelompok = Kelompok.UTAMA
+        val regu = permainan.warga.filter { it.terpilih && it.tempur }
+        val sikap = regu.map { it.sikap }.distinct().singleOrNull()
+        // Prajurit terpilih: ketujuh sikap langsung tampil.
+        val sikapnya = if (regu.isEmpty()) emptyList() else aksiSikap(sikap) { s ->
+            if (suruh.sikap(s) > 0) pesan = "${s.nama}: ${s.keterangan}"
+        }
         val isi = permainan.warga.filter { it.terpilih }.flatMap { it.penumpang }
-        if (isi.isEmpty()) return emptyList()
-        return listOf(
-            Aksi("Turunkan", "${isi.size} orang di pantai terdekat", true) {
-                pesan = if (suruh.turunkanPenumpang() > 0) "Jung merapat untuk menurunkan penumpangnya" else "Tidak ada pantai untuk merapat"
-            },
-        )
+        if (isi.isEmpty()) return sikapnya
+        return sikapnya + Aksi("Turunkan", "${isi.size} orang di pantai terdekat", true) {
+            pesan = if (suruh.turunkanPenumpang() > 0) "Jung merapat untuk menurunkan penumpangnya" else "Tidak ada pantai untuk merapat"
+        }
     }
     val daftar = JenisBangunan.values().filter { it != JenisBangunan.CANDI && !it.gerbang && kelompokDari(it) == kelompok }.map { j ->
         Aksi(j.nama.removePrefix("Kandang "), "", permainan.alasanTidakBisaBangun(j) == null, ikon(j)) { pilihRencana(j) }
@@ -272,6 +290,29 @@ internal fun TampilanWilayah.aksiPekerja(b: Bangunan): List<Aksi> {
         }
     }
     return listOf(kirim("Kirim warga", "menganggur", true), kirim("Alihkan warga", "sedang bekerja", false))
+}
+
+/** Tombol mengerahkan warga ke sumber daya yang dipilih, satu tiap ketukan. */
+internal fun TampilanWilayah.aksiSumber(p: TampilanWilayah.PilihanSumber): List<Aksi> {
+    val nama = namaSumber(p.jenis).lowercase()
+    fun kirim(judul: String, sebutan: String, menganggur: Boolean): Aksi {
+        val n = permainan.calonPengumpul(saya, p.jenis, menganggur).size
+        return Aksi(judul, "$n $sebutan", n > 0) {
+            pesan = if (suruh.kerahkan(p.x, p.y, menganggur)) "Seorang warga menuju $nama" else "Tidak ada warga yang bisa ke sana"
+        }
+    }
+    return listOf(
+        kirim("Kirim warga", "menganggur", true),
+        kirim("Alihkan warga", "sedang bekerja", false),
+        Aksi("Tutup", "selesai", true) { sumberPilihan = null },
+    )
+}
+
+private fun ikonSikap(s: Sikap) = "sikap_" + s.name.lowercase()
+
+/** Tombol bergambar tiap sikap; [dipakai] menyala. */
+internal fun TampilanWilayah.aksiSikap(dipakai: Sikap?, pilih: (Sikap) -> Unit): List<Aksi> = Sikap.URUTAN.map { s ->
+    Aksi(s.nama, "", true, lencana = ikonSikap(s), nyala = s == dipakai) { pilih(s) }
 }
 
 /** Jual beli di pasar, berpasangan tiap barang. */

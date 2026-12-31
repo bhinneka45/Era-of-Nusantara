@@ -567,6 +567,8 @@ class Permainan(
         if (malam) begadang = hari
     }
 
+    internal fun Warga.lepasSasaran() = lepasIncaran()
+
     internal fun Warga.berhenti() {
         baru = false
         alasanDiam = AlasanDiam.SUDAH_SAMPAI
@@ -577,6 +579,8 @@ class Permainan(
         tugas = null
         proyek = null
         ladang = null
+        semulaTugas = null
+        semulaLadang = null
         bersihkan = -1
         bekerja = false
         membangun = false
@@ -699,6 +703,7 @@ class Permainan(
             val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l.unit, s.nomor)
             w.baru = s.manusia && !w.prajurit
             w.lindung = s.berlindung && !w.prajurit
+            if (w.tempur) w.sikap = b.sikap
             daftarkan(w)
             b.daftarLatih.removeFirst()
             b.lamaLatih = 0f

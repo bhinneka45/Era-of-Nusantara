@@ -167,7 +167,9 @@ class HalamanRoom(
         alat.deret(kotak, semua.map { it.nama }, nyala = izin.ordinal) { if (semua[it] != izin) atur(dilihat, semua[it]) }
         if (izin != Izin.BOT) return
         val t = Kesulitan.values()
-        alat.deret(kotak, t.map { it.nama }, nyala = AturanRoom.tingkat(k!!.tingkat).ordinal, ukuran = 12f) { atur(dilihat, Izin.BOT, t[it]) }
+        t.toList().chunked(3).forEachIndexed { n, baris ->
+            alat.deret(kotak, baris.map { it.nama }, nyala = baris.indexOf(AturanRoom.tingkat(k!!.tingkat)), ukuran = 12f) { atur(dilihat, Izin.BOT, t[n * 3 + it]) }
+        }
     }
 
     // ---- Pemain dan penonton ----
@@ -272,9 +274,11 @@ class HalamanRoom(
         if (bot.isNotEmpty()) {
             val t = Kesulitan.values()
             val sama = bot.map { AturanRoom.tingkat(it.tingkat) }.toSet().singleOrNull()
-            alat.deret(cepat, t.map { it.nama }, nyala = sama?.ordinal ?: -1, ukuran = 12f) {
-                tingkat = t[it]
-                server?.ubah(AturanRoom.tingkatSemuaBot(r.kursi, t[it]))
+            t.toList().chunked(3).forEachIndexed { n, baris ->
+                alat.deret(cepat, baris.map { it.nama }, nyala = baris.indexOf(sama), ukuran = 12f) {
+                    tingkat = t[n * 3 + it]
+                    server?.ubah(AturanRoom.tingkatSemuaBot(r.kursi, t[n * 3 + it]))
+                }
             }
         }
         cepat.addView(alat.teks("Ketuk satu kerajaan di peta untuk mengaturnya sendiri.", 12f, Gaya.REDUP).apply { setPadding(0, px(6), 0, 0) })

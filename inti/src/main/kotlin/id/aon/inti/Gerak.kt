@@ -431,14 +431,20 @@ internal fun Permainan.geserkan(w: Warga, dx: Float, dy: Float): Boolean {
 /** Prajurit yang menganggur menyerang lawan terdekat. */
 internal fun Permainan.jaga(w: Warga) {
     if (!w.tempur || w.mundur || w.bertempur || w.tujuanSergap >= 0 || w.masukKe != null) return
-    w.incaran = lawanDekat(w)
+    if (w.sikap == Sikap.AGRESIF_BANGUNAN) {
+        w.incaranGedung = gedungDekat(w)
+        if (w.incaranGedung != null) return
+    }
+    w.incaran = lawanDekat(w, pandang(w))
+    val lawan = w.incaran
+    if (lawan != null) { tandaiTempat(w); bunyikanSiaga(w, lawan) }
+    else if (w.sikap == Sikap.SANGAT_AGRESIF) w.incaranGedung = gedungDekat(w)
 }
 
 /** Lawan terdekat yang terlihat [w]; yang bersenjata didahulukan. */
-internal fun Permainan.lawanDekat(w: Warga): Warga? {
+internal fun Permainan.lawanDekat(w: Warga, pandang: Float = maxOf(JARAK_JAGA, w.jenis.jangkau + 1f)): Warga? {
     var pilihan: Warga? = null
     var nilai = Float.MAX_VALUE
-    val pandang = maxOf(JARAK_JAGA, w.jenis.jangkau + 1f)
     lawanSekitar(w.pihak, w.x, w.y, pandang) { o, jarak ->
         val n = if (o.tempur) jarak else jarak + pandang
         if ((n < nilai || n == nilai && o.id < pilihan!!.id) && bisaMelawan(w, o)) { nilai = n; pilihan = o }

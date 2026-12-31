@@ -4,6 +4,19 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Selesai (menunggu dicoba pemilik): tingkat lawan, warga, dan sikap pasukan (sesi 01Hj, pemilik 2026-12-31 11:10, cabang `alpha`)
+**Diambil alih sesi 01LW (pemilik 2026-12-31 11:30, token 01Hj habis). Sesi lain jangan mengerjakan daftar ini.**
+Urut dari yang termudah, tanpa menunggu konfirmasi. Tiap butir: kode + uji, centang, baris di `catatan_rilis.txt`, `Panduan.kt`, commit, push ke `alpha`.
+Kalau token habis: ambil butir pertama yang belum dicentang; `git log origin/alpha` menunjukkan yang sudah masuk.
+- [x] 1. Mendatar: tombol pilihan di kiri bawah, tombol aksi tetap di atas (`Hud.tataTombol`; mode tegak tetap di tengah)
+- [x] 2. `Kesulitan.SANGAT_MUDAH` (kode 4, serangan pertama 1500 detik) di `Komputer.kt`; muat di `LayarPersiapan` dan `HalamanRoom`
+- [x] 3. Pembangun kembali bekerja: simpan pekerjaan semula (`Warga`), di `usaiMembangun` cari bangunan belum jadi dulu, lalu kembali; ikut `Keadaan`/`Berkas`
+- [x] 4. Panel penempatan warga: ketuk ikon sumber di bar atas atau sumber di peta (tanpa warga terpilih): "Menganggur" dan "Sedang bekerja"; lewat `Penyuruh`
+- [x] 5. `Kesulitan.BRUTAL` (kode 5): ekonomi dan gelombang lebih besar, keroyok sasaran terlemah, bela kota dari jarak lebih jauh; tanpa bonus sumber daya
+- [x] 6. Sikap pasukan (6 pilihan) pada `Warga` dan bawaan barak; dipakai `jaga`/`lawanDekat`/kejar; tombol saat pasukan atau barak dipilih; `Penyuruh`, pesan main bersama, `Keadaan`
+- [x] 7. Sikap "Siaga bersama" (sesi 01LW, pemilik 15:58): kawan bersikap sama di sekitarnya ikut menyerang, lalu pulang ke tempat semula
+- [x] 8. Ikon sikap (dibuat `tools/buat_ikon.py`), tujuh tombol bergambar langsung tampil saat prajurit dipilih
+
 ## Berjalan: tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
 Satu tahap, lalu berhenti dan minta konfirmasi.
 - [x] 1. Mode mendatar saat bermain: satu baris tipis di atas (sumber daya, waktu, kecepatan), pesan di bawah, sesuai tanda pemilik 19:33 (menunggu dilihat pemilik)
@@ -264,6 +277,14 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2026-12-31 (01LW, cabang `alpha`): butir 8: tujuh ikon sikap dan urutan tombol dari pemilik; uji inti 407 lulus, tampilan diperiksa lewat build CI. Belum dicoba di HP.
+- 2026-12-31 (01LW, cabang `alpha`): butir 7: Sikap.SIAGA_BERSAMA (pandang 8, panggil 10, kejar 14 petak); uji inti 407 lulus. Belum dicoba di HP.
+- 2026-12-31 (01LW, cabang `alpha`): butir 6: Sikap.kt, perintah SIKAP/SIKAP_BARAK, simpanan versi 14, tombol Sikap; uji inti 406 lulus, tampilan menunggu build CI. Belum dicoba di HP.
+- 2026-12-31 (01LW, cabang `alpha`): butir 5: Kesulitan.BRUTAL (kode 5), keroyok sasaran lemah, jarak bela 18; uji inti 401 lulus. Belum dicoba di HP.
+- 2026-12-31 (01LW, cabang `alpha`): butir 4: panel penempatan warga (perintah baru KERAHKAN); uji inti 401 lulus, tampilan menunggu build CI. Belum dicoba di HP.
+- 2026-12-31 (01LW, cabang `alpha`): butir 3: pembangun ingat pekerjaan semula (hanya pihak manusia), ikut simpanan versi 13; uji lokal 400 lulus. Belum dicoba di HP.
+- 2026-12-31 (01LW, cabang `alpha`): butir 2: `Kesulitan.SANGAT_MUDAH` (kode 4); pilihan tingkat jadi tiga per baris. Belum dicoba di HP.
+- 2026-12-31 (01LW, cabang `alpha`): butir 1: tombol pilihan di kiri bawah saat mendatar. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): sisa tahap 3: `Hud.judul` (huruf Cinzel dan garis hias) untuk kartu bangunan, peta besar, dan panel menang/kalah; latar peta besar pekat; kotak pesan berbingkai. Belum dicoba di HP.
 - 2026-12-30 (cabang `alpha`): perbaiki kapal maju mundur saat mengejar. `tuju` dipanggil ulang tiap sasaran pindah petak dan kapal mundur ke tengah petaknya karena `lurusAman` menolak garis lebih dari 3 petak; kini garis kapal diperiksa sepanjangnya, dan jalur dipertahankan bila ujungnya masih dalam jarak tembak. Uji `kapalYangMengejarTidakMajuMundur`. Belum dicoba di HP.
 - 2026-12-30 (01Hj): tata letak bar atas mode mendatar satu baris (`Hud.mendatar`); mode tegak tidak berubah.

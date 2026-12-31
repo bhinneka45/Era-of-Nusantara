@@ -35,7 +35,17 @@ internal fun Permainan.suruhLanjutkan(regu: List<Warga>, b: Bangunan): Int {
     for (w in regu) if (!w.prajurit) {
         // Perbaikan dibatasi supaya gempuran beberapa prajurit tetap bisa merobohkan.
         if (b.rusak && w.proyek !== b && tukang++ >= TUKANG_PERBAIKAN) break
+        // Disuruh membangun: pekerjaannya diingat. Yang sedang membangun membawa ingatan lamanya.
+        val tugas = w.tugas ?: w.semulaTugas
+        val sasaran = if (w.tugas != null) w.sasaran else w.semulaSasaran
+        val ladang = if (w.tugas != null) w.ladang else w.semulaLadang
         w.berhenti()
+        // Komputer membagi ulang sendiri warganya yang menganggur, jadi tidak diingatkan.
+        if (pihak[b.pihak].manusia) {
+            w.semulaTugas = tugas
+            w.semulaSasaran = sasaran
+            w.semulaLadang = ladang
+        }
         w.proyek = b
         w.jalur.clear()
         val t = tempatBerdiri(w, b.x, b.y, b.setengahX, b.setengahY)

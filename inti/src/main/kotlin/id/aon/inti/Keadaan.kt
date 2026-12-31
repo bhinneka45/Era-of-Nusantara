@@ -71,7 +71,7 @@ internal class Keadaan(private val p: Permainan) {
         k.daftar(b.daftarLatih.map { it.ordinal }); k.pecahan(b.lamaLatih); k.bulat(b.kumpul)
         k.bulat(b.isi); k.benar(b.sedangDiisi); k.pecahan(b.kemajuanIsi); k.benar(b.diurus); k.pecahan(b.lamaTembak)
         k.daftar(b.orangDalam.map { it.id })
-        k.bulat(b.puingDi); k.benar(b.puingBersih)
+        k.bulat(b.puingDi); k.benar(b.puingBersih); k.bulat(b.sikap.ordinal)
         val c = b.kawanan
         k.benar(c != null)
         if (c == null) return
@@ -97,6 +97,7 @@ internal class Keadaan(private val p: Permainan) {
         b.isi = k.bulat(); b.sedangDiisi = k.benar(); b.kemajuanIsi = k.pecahan(); b.diurus = k.benar(); b.lamaTembak = k.pecahan()
         val dalam = k.daftar()
         if (versi >= ALUN) { b.puingDi = k.bulat(); b.puingBersih = k.benar() }
+        if (versi >= SIKAP) b.sikap = Sikap.values()[k.bulat()]
         b.gambar?.let { p.peta.geserBenda(it, b.x, b.y) }
         if (k.benar()) {
             val c = Kawanan(jenis.ternak!!, 0)
@@ -134,6 +135,7 @@ internal class Keadaan(private val p: Permainan) {
         k.pecahan(w.lamaKerja); k.pecahan(w.lamaTaruh); k.bulat(w.sasaran); k.benar(w.mengantar)
         if (w.jenis.laut) { k.bulat(w.mendarat); k.bulat(w.titikDarat); k.pecahan(w.lamaTurun) }
         k.pecahan(w.racun); k.bulat(w.dayaRacun); k.pecahan(w.tertahan); k.pecahan(w.lari); k.bulat(w.tabuh); k.bulat(w.tangkisan)
+        k.bulat(w.semulaTugas?.ordinal ?: -1); k.bulat(w.semulaSasaran); k.bulat(w.sikap.ordinal)
     }
 
     private fun unit(k: Pembaca): Warga {
@@ -165,6 +167,8 @@ internal class Keadaan(private val p: Permainan) {
         w.lamaKerja = k.pecahan(); w.lamaTaruh = k.pecahan(); w.sasaran = k.bulat(); w.mengantar = k.benar()
         if (jenis.laut) { w.mendarat = k.bulat(); w.titikDarat = k.bulat(); w.lamaTurun = k.pecahan() }
         if (versi >= KHAS) { w.racun = k.pecahan(); w.dayaRacun = k.bulat(); w.tertahan = k.pecahan(); w.lari = k.pecahan(); w.tabuh = k.bulat(); w.tangkisan = k.bulat() }
+        if (versi >= SEMULA) { w.semulaTugas = Sumber.values().getOrNull(k.bulat()); w.semulaSasaran = k.bulat() }
+        if (versi >= SIKAP) w.sikap = Sikap.values()[k.bulat()]
         return w
     }
 
@@ -172,7 +176,7 @@ internal class Keadaan(private val p: Permainan) {
     private fun rujukan(k: Penulis, w: Warga) {
         k.bulat(w.incaran?.id ?: 0); k.bulat(w.naikKe?.id ?: 0); k.bulat(w.racunDari?.id ?: 0)
         if (w.jenis.muat > 0) k.daftar(w.dalamKapal.map { it.id })
-        for (b in arrayOf(w.incaranGedung, w.incaranAsal, w.proyek, w.depot, w.ladang, w.pajakDari, w.urusPintu, w.masukKe, w.didalam)) k.bulat(b?.id ?: 0)
+        for (b in arrayOf(w.incaranGedung, w.incaranAsal, w.proyek, w.depot, w.ladang, w.pajakDari, w.urusPintu, w.masukKe, w.didalam, w.semulaLadang)) k.bulat(b?.id ?: 0)
     }
 
     /** false bila isinya untuk versi, peta, atau kerajaan lain; permainannya belum diubah. */
@@ -224,6 +228,7 @@ internal class Keadaan(private val p: Permainan) {
             if (w.jenis.muat > 0) for (n in k.daftar()) unit[n]?.let { w.dalamKapal.add(it); it.diKapal = w }
             w.incaranGedung = gedung[k.bulat()]; w.incaranAsal = gedung[k.bulat()]; w.proyek = gedung[k.bulat()]; w.depot = gedung[k.bulat()]
             w.ladang = gedung[k.bulat()]; w.pajakDari = gedung[k.bulat()]; w.urusPintu = gedung[k.bulat()]; w.masukKe = gedung[k.bulat()]; w.didalam = gedung[k.bulat()]
+            if (versi >= SEMULA) w.semulaLadang = gedung[k.bulat()]
         }
         p.terbang.clear()
         repeat(k.bulat()) {
@@ -247,7 +252,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 12
+        const val VERSI = 14
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -255,6 +260,10 @@ internal class Keadaan(private val p: Permainan) {
         private const val KHAS = 11
         /** Sejak versi ini ada alun-alun, pasar, dan bangunan yang bisa dipindahkan. */
         private const val ALUN = 12
+        /** Sejak versi ini pembangun ingat pekerjaan semulanya. */
+        private const val SEMULA = 13
+        /** Sejak versi ini pasukan dan barak punya sikap. */
+        private const val SIKAP = 14
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

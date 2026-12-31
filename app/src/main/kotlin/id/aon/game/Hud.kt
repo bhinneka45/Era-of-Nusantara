@@ -68,6 +68,12 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     var kananKecepatan = 0f
         private set
     fun diJam(x: Float, y: Float) = pilLama.contains(x, y)
+    /** Ikon sumber daya (urutan [id.aon.inti.Sumber]) yang kena di bar atas; null bila bukan. */
+    fun sumberKena(x: Float, y: Float): Int? {
+        if (!bar.contains(x, y)) return null
+        val kolom = (bar.width() - if (mendatar) 0f else 40 * dp) / 5
+        return ((x - bar.left) / kolom).toInt().takeIf { it in 0..3 }
+    }
     /** Di nama lawan, bagian kanan bar kedua. */
     fun diLawan(x: Float, y: Float) = adu.contains(x, y) && x > adu.centerX() + 30 * dp
     /** Di nama kerajaan kita, bagian kiri bar kedua. */
@@ -359,7 +365,8 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         val la = muat(lebar - 12 * dp, kolom)
         val ta = if (bergambar) la + (if (berbiaya) 22 else 10) * dp else 40 * dp
         val lebarAksi = if (kolom == 0) 0f else kolom * (la + celah) - celah
-        var x = (lebar - lebarPilihan) / 2
+        // Mendatar: tombol pilihan di kiri bawah, dekat jempol; tombol aksi tetap di tengah, di atasnya.
+        var x = if (lebar > tinggi) 10 * dp else (lebar - lebarPilihan) / 2
         for (r in pilihan) {
             r.set(x, dasar - 40 * dp, x + lp, dasar)
             x += lp + celah

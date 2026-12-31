@@ -105,7 +105,10 @@ class LayarPersiapan(
         alat.bagian("Tingkat semua lawan", cepat)
         val tingkat = Kesulitan.values()
         val sama = pilihan.lawan.values.toSet().singleOrNull()
-        alat.deret(cepat, tingkat.map { it.nama }, nyala = tingkat.indexOf(sama), ukuran = 12f) { ubah { pilihan.aturSemuaTingkat(tingkat[it]) } }
+        // Tiga per baris supaya namanya tidak terhimpit.
+        tingkat.toList().chunked(3).forEachIndexed { n, baris ->
+            alat.deret(cepat, baris.map { it.nama }, nyala = baris.indexOf(sama), ukuran = 12f) { ubah { pilihan.aturSemuaTingkat(tingkat[n * 3 + it]) } }
+        }
         cepat.addView(alat.teks(
             if (sama == null) "Tingkat tiap lawan berbeda, lihat di daftar."
             else "Serangan pertama paling cepat setelah ${(sama.seranganPertama / 60).toInt()} menit.", 12f, Gaya.REDUP,
