@@ -102,7 +102,7 @@ class KomputerTest {
     }
 
     @Test fun makinSulitMakinCepatMenyerang() {
-        val waktu = listOf(Kesulitan.SANGAT_SULIT, Kesulitan.SULIT, Kesulitan.SEDANG, Kesulitan.MUDAH).map { it to saatDiserang(it) }
+        val waktu = listOf(Kesulitan.BRUTAL, Kesulitan.SANGAT_SULIT, Kesulitan.SULIT, Kesulitan.SEDANG, Kesulitan.MUDAH).map { it to saatDiserang(it) }
         for ((k, w) in waktu) assertTrue(w >= k.seranganPertama && w < 1500f, "${k.nama} menyerang pada $w")
         assertTrue(// Sulit dan Sangat Sulit berekonomi sama, jadi waktunya boleh berdekatan; selisihnya
             // juga bergeser oleh acak kota (letak anak saat tumbuh menjadi warga).

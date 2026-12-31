@@ -35,6 +35,8 @@ enum class Kesulitan(
     /** Perahu nelayan, dan kapal perang yang mengawal penyeberangan. */
     val perahu: Int = 0,
     val kapalPerang: Int = 0,
+    /** Mengeroyok lawan yang paling lemah, dan membela kotanya dari jarak lebih jauh. */
+    val brutal: Boolean = false,
 ) {
     // Modal dan kecepatan kerja semua tingkat sama dengan pemain; bedanya hanya kecerdasan.
     SANGAT_MUDAH(4, "Sangat Mudah", 1500f, 2, 4, 7, 2, 1, 1, 3f, 1500f, 2400f, tambahGelombang = 1),
@@ -44,6 +46,10 @@ enum class Kesulitan(
     SANGAT_SULIT(
         3, "Sangat Sulit", 240f, 6, 24, 20, 5, 3, 4, 0.25f, 300f, 600f, tambahGelombang = 4,
         membela = true, imbangi = true, cerdik = true, menara = 3, perahu = 3, kapalPerang = 5,
+    ),
+    BRUTAL(
+        5, "Brutal", 210f, 6, 30, 22, 6, 4, 5, 0.2f, 270f, 540f, tambahGelombang = 6,
+        membela = true, imbangi = true, cerdik = true, menara = 4, perahu = 3, kapalPerang = 6, brutal = true,
     ),
 }
 
@@ -374,11 +380,13 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
         val prajurit = pasukan().filter { armada.diRumah(it) && it.naikKe == null }
         if (tingkat.membela) belaLaut()
         val terkepung = tingkat.membela && bela(prajurit)
+        if (terkepung && tingkat.brutal) keroyok(prajurit.filter { !it.menyerbu })
         lanjutkanSerbuan()
         if (terkepung) return
         val lawan = lawan ?: return
         val musuh = prajuritLawan()
         if (tingkat.cerdik) mundur(prajurit)
+        if (tingkat.brutal) keroyok(prajurit.filter { it.menyerbu })
         val siaga = prajurit.filter { !it.menyerbu && !it.mundur }
         var perlu = besarGelombang
         if (tingkat.imbangi) perlu = maxOf(perlu, minOf(tingkat.gelombangTerbesar, musuh.size + 2))
@@ -419,7 +427,7 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
     private fun belaLaut() {
         val kapal = s.unit.filter { it.jenis.laut && it.tempur && it.incaran == null && !it.menyerbu }
         if (kapal.isEmpty()) return
-        val ancaman = prajuritDekat(JARI_BELA)
+        val ancaman = prajuritDekat(jariBela)
         for (w in kapal) {
             val sasaran = ancaman.filter { permainan.bisaMelawan(w, it) }.minWithOrNull(compareBy<Warga> { hypot(it.x - w.x, it.y - w.y) }.thenBy { it.id }) ?: continue
             permainan.suruhSerang(listOf(w), sasaran, null)
@@ -428,7 +436,7 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
 
     /** Prajurit lawan di dekat kota dilawan; penyerbu ditarik pulang bila penjaga kurang. true = sedang bertahan. */
     private fun bela(prajurit: List<Warga>): Boolean {
-        val ancaman = prajuritDekat(JARI_BELA)
+        val ancaman = prajuritDekat(jariBela)
         if (ancaman.isEmpty()) return false
         val tarik = prajurit.count { !it.menyerbu } < ancaman.size
         for (w in prajurit) {
@@ -439,11 +447,33 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
             val sasaran = ancaman.filter { !it.jenis.laut || permainan.bisaMelawan(w, it) }
                 .minWithOrNull(compareBy<Warga> { hypot(it.x - w.x, it.y - w.y) }.thenBy { it.id }) ?: continue
             // Yang masih jauh dari posnya pulang dulu.
-            if (hypot(sasaran.x - w.posX, sasaran.y - w.posY) <= JARI_BELA &&
-                hypot(w.x - w.posX, w.y - w.posY) <= JARI_BELA
+            if (hypot(sasaran.x - w.posX, sasaran.y - w.posY) <= jariBela &&
+                hypot(w.x - w.posX, w.y - w.posY) <= jariBela
             ) permainan.suruhSerang(listOf(w), sasaran, null)
         }
         return true
+    }
+
+    private val jariBela get() = if (tingkat.brutal) JARI_BELA_BRUTAL else JARI_BELA
+
+    /** Tiap prajurit beralih ke lawan bersenjata di dekatnya yang nyawanya paling sedikit, supaya cepat tumbang. */
+    private fun keroyok(regu: List<Warga>) {
+        for (w in regu) {
+            if (w.mundur) continue
+            var lemah: Warga? = null
+            permainan.lawanSekitar(s.nomor, w.x, w.y, JARI_HITUNG) { o, _ ->
+                if (o.tempur && !o.tidur && o.nyawa > 0 && (!o.jenis.laut || permainan.bisaMelawan(w, o))) {
+                    val kini = lemah
+                    if (kini == null || o.nyawa < kini.nyawa || o.nyawa == kini.nyawa && o.id < kini.id) lemah = o
+                }
+            }
+            val sasaran = lemah ?: continue
+            // Hanya berganti bila yang baru memang lebih lemah, supaya tidak bolak-balik.
+            if (sasaran === w.incaran || sasaran.nyawa >= (w.incaran?.nyawa ?: Int.MAX_VALUE)) continue
+            val menyerbu = w.menyerbu
+            permainan.suruhSerang(listOf(w), sasaran, null)
+            w.menyerbu = menyerbu
+        }
     }
 
     /** Penyerbu yang jauh kalah jumlah kembali ke kotanya. */
@@ -490,6 +520,7 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
         /** Sejauh ini dari candi lahan bangunan dicari. */
         const val JARI_LAHAN = 32
         const val JARI_BELA = 12f
+        const val JARI_BELA_BRUTAL = 18f
         const val JARI_HITUNG = 6f
         const val JARAK_MENARA = 7f
         const val JARI_KENTONGAN = 6f

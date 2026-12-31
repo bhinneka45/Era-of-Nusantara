@@ -492,6 +492,7 @@ object Panduan {
                     "Pasukannya pulang membela kotanya bila diserang.".takeIf { k.membela },
                     "Menyesuaikan jumlah dan jenis pasukannya dengan pasukanmu.".takeIf { k.imbangi },
                     "Langsung mengincar candimu, menyerang saat kamu lengah, dan mundur bila kalah jumlah.".takeIf { k.cerdik },
+                    "Mengeroyok prajuritmu yang paling lemah satu per satu, dan menyambut serangan dari jarak lebih jauh.".takeIf { k.brutal },
                 ),
             )
         },
