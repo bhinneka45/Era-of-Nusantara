@@ -149,3 +149,28 @@ Dikerjakan sesudah lag zoom out dipastikan beres di HP, karena kabut dan hujan m
 - Sejarah: [Kedukan Bukit](https://en.wikipedia.org/wiki/Kedukan_Bukit_inscription), [Telaga Batu](https://en.wikipedia.org/wiki/Telaga_Batu_inscription) (memuat *senāpati*, *puhāvam* atau nakhoda, pembuat senjata, dan pedagang), [Sriwijaya](https://en.wikipedia.org/wiki/Srivijaya) (kapur barus, gaharu, gading, timah, emas; cukai kapal; tambang emas Melayu; serbuan Chola 1025), [Pamalayu](https://en.wikipedia.org/wiki/Pamalayu).
 - Satuan khas: [peledang Lamalera](https://en.wikipedia.org/wiki/Paledang) (layar anyaman pandan, tempuling bambu bertali), [kora-kora](https://en.wikipedia.org/wiki/Kora_kora) (cadik berpendayung, panggung prajurit), [pasola](https://en.wikipedia.org/wiki/Pasola) (lembing berkuda, Sumba Barat), [sejarah militer Indonesia](https://en.wikipedia.org/wiki/Military_history_of_Indonesia), Dulang Mangap di [jurnal IPS Mahadewa](https://ojs.mahadewa.ac.id/index.php/socialstudies/article/view/452). Rupa dan warnanya rekaan yang diilhami pakaian dan senjata daerahnya.
 - Rekaan, bukan catatan sejarah: Hulubalang sebagai pangkat, gajah perang Sriwijaya, Pengawal Batanghari, amuk gajah, dan pembagian hasil tiap kampung.
+
+## Vasal dan dagang (diminta pemilik 2027-01-01)
+Angka di bawah usulan awal, boleh diubah saat diuji. Semua logika di `inti/` (deterministik), perintah lewat `Penyuruh`, keadaan baru ikut `Keadaan` (naikkan `VERSI`), dan tunduk pada kabut wilayah.
+
+**Kampung merdeka** (tidak tumbuh, bukan kerajaan): Pasemah (makanan), Bengkulu (makanan), Muaro Jambi (emas), Kerinci (emas), Lampung (emas), Muara Takus (batu), Barus (emas), ditambah beberapa di Jawa, Kalimantan, Sulawesi, Bali-Nusa Tenggara, dan Maluku supaya tiap kerajaan punya 1-2 di dekatnya. Isi: balai, 3-4 rumah, lumbung, pos jaga; dermaga kecil bila di pantai. Penjaga 4-6 orang, pulih pelan, tidak pernah menyerbu.
+
+**Menjadi vasal:** dirangkul dengan upeti (sekitar 150 emas) tanpa perang, atau ditaklukkan (penjaga habis, lalu pasukan berada di balai). Pihak lain merebutnya dengan cara menaklukkan; penjaga dan menara membela pemiliknya.
+
+**Peti:** tiap pagi satu peti sesuai hasil kampung (sekitar 40 emas, atau 60 kayu/makanan/batu). Hanya 3 vasal pertama memberi penuh, selebihnya separuh, supaya perang tetap penting.
+
+**Jalan:** setelah jadi vasal, jalan dari kota ke kampung bisa dibangun. Lepas vasal: jalannya rusak sedikit demi sedikit.
+
+**Pedagang:** dilatih di pasar, pulang pergi ke vasal, emas menurut jarak (20-60), lebih cepat lewat jalan, bisa dicegat lawan. Kampung di seberang laut: kapal dagang dari dermaga.
+
+**Kapal dagang asing** (netral, tidak bisa diserang pada tahap awal), datang tiap beberapa hari:
+| Asal | Kapal | Bawaan |
+|---|---|---|
+| Arab dan Persia | dhow layar lateen | emas |
+| India (Gujarat, Tamil) | kotia | emas, membeli rempah atau makanan |
+| Tiongkok | jung bertingkat, layar bilah | emas paling banyak |
+| Siam dan Champa | kapal niaga Asia Tenggara | membeli beras, singgah |
+| Ryukyu | kapal niaga kecil | emas sedikit |
+| Portugis (hanya Zaman Kemaharajaan) | karavel | emas |
+
+Tanpa dermaga kapal merapat di pantai dan memberi sedikit; dengan dermaga bersandar di sana, pedagang berjalan ke pasar (tanpa pasar: ke pusat kota) lalu kembali. Kadang hanya membeli pasokan (makanan/kayu ditukar emas) atau beristirahat.
