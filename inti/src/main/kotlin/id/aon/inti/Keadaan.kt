@@ -63,6 +63,10 @@ internal class Keadaan(private val p: Permainan) {
             k.bulat(a.penyerang?.id ?: 0); k.bulat(a.sasaran?.id ?: 0); k.bulat(a.gedung?.id ?: 0); k.bulat(a.menara?.id ?: 0)
         }
         p.kota.tulis(k)
+        for (s in p.pihak) {
+            k.benar(s.kabut != null)
+            s.kabut?.tulis(k)
+        }
     }
 
     private fun gedung(k: Penulis, b: Bangunan, layar: Boolean) {
@@ -237,7 +241,10 @@ internal class Keadaan(private val p: Permainan) {
         }
         p.kota.baca(k, versi < ALUN) { gedung[it] }
         for ((w, t) in sumurKotor) w.bersihSumur = p.kota.sumur.firstOrNull { it.y * p.peta.lebar + it.x == t }
+        if (versi >= KABUT) for (s in p.pihak) if (k.benar()) (s.kabut ?: Kabut(p.peta.lebar, p.peta.tinggi).also { s.kabut = it }).baca(k)
         if (versi < ALUN) sesuaikanAlun()
+        // Simpanan lama belum punya jelajah: dimulai dari yang sekarang terlihat.
+        p.segarkanKabut(tandai = versi < KABUT)
         return true
     }
 
@@ -252,7 +259,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 14
+        const val VERSI = 15
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -264,6 +271,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val SEMULA = 13
         /** Sejak versi ini pasukan dan barak punya sikap. */
         private const val SIKAP = 14
+        /** Versi 15: kabut wilayah. */
+        private const val KABUT = 15
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

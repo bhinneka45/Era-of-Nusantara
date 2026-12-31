@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.tampak
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -281,12 +282,12 @@ internal fun TampilanWilayah.gedungKena(x: Float, y: Float, cari: (Int, Int) -> 
 }
 
 internal fun TampilanWilayah.musuhDi(x: Float, y: Float): Warga? =
-    terdekat(permainan.musuh.filter { !it.tidur }, x, y) // yang tidur di rumah tidak tampak
+    terdekat(permainan.musuh.filter { !it.tidur && permainan.tampak(it) }, x, y) // yang tidur atau tertutup kabut tidak tampak
 
 /** Perintah serang bila (x, y) kena lawan. false bila di situ tidak ada lawan. */
 internal fun TampilanWilayah.serangDi(x: Float, y: Float): Boolean {
     val w = musuhDi(x, y)
-    val b = if (w == null) gedungKena(x, y, permainan::bangunanMusuhDi) else null
+    val b = if (w == null) gedungKena(x, y, { px, py -> permainan.bangunanMusuhDi(px, py)?.takeIf { permainan.tampak(it) } }) else null
     val nama = permainan.kerajaanDari(w?.pihak ?: b?.pihak ?: return false).nama
     gedungPilihan = null
     val n = if (hanyaLihat) 0 else if (w != null) suruh.serang(w) else suruh.serang(b!!)

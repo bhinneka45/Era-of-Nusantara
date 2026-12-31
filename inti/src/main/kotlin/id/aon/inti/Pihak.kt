@@ -9,6 +9,8 @@ internal class Pihak(val nomor: Int, val kerajaan: Kerajaan, var kendali: Kendal
     val manusia get() = kendali == Kendali.MANUSIA
     /** Yang memutuskan bila [kendali] = KOMPUTER. */
     var komputer: Komputer? = null
+    /** Hanya pihak yang dimainkan orang. */
+    var kabut: Kabut? = null
     /** Bangunan pusatnya sudah roboh. */
     var kalah = false
     /** Cheat: semua biaya tidak memotong stok, dan bangunan tanpa biaya. */

@@ -47,11 +47,17 @@ class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
         return if (jarak(titik[i]) < 30 * dp) i else -1
     }
 
-    fun gambar(c: Canvas, dasar: Bitmap?, titik: List<Titik>, dipilih: Int) {
+    fun gambar(c: Canvas, dasar: Bitmap?, titik: List<Titik>, dipilih: Int, tirai: Bitmap? = null) {
         val cat = lukis.cat
         cat.color = LAUT
         c.drawRect(kotak, cat)
         if (dasar != null) c.drawBitmap(dasar, null, kotak, catPeta)
+        // Kabut wilayah: sedikit tembus supaya bentuk pulau dan letak ibu kota tetap terbaca.
+        if (tirai != null) {
+            catPeta.alpha = 215
+            c.drawBitmap(tirai, null, kotak, catPeta)
+            catPeta.alpha = 255
+        }
         for ((i, t) in titik.withIndex()) {
             val x = keLayarX(t.x)
             val y = keLayarY(t.y)

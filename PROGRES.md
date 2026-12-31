@@ -5,10 +5,11 @@ Terakhir diperbarui: 2026-12-30
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
 ## Berjalan: deret bawah mode tegak dan kabut wilayah (sesi 01Hj, pemilik 2026-12-31 21:00, cabang `alpha`)
-Bertahap, tiap butir langsung push ke `alpha`. Sesi lain jangan mengerjakan ini.
+Bertahap, tiap butir langsung push ke `alpha`.
+**Diambil alih sesi 01LW (pemilik 2026-12-31 21:04). Sesi lain jangan mengerjakan daftar ini.**
 - [x] 1. Tegak: tombol warga menganggur di deret bawah di sebelah Batal, seluruh deret di tengah (`Hud.tataTombol`, `gambarSamping`)
 - [x] 2. Tegak: tombol bangunan satu baris, digeser dan berpanah (`Gulir`, seperti mendatar)
-- [ ] 3. Kabut wilayah: belum dijelajahi hitam (tepinya tipis), sudah dijelajahi tapi tak terpantau berkabut tipis; musuh tersembunyi di peta, peta kecil, dan saat diketuk; ikut tersimpan; logika di `inti/` dengan uji
+- [x] 3. Kabut wilayah: belum dijelajahi hitam (tepinya tipis), sudah dijelajahi tapi tak terpantau berkabut tipis; musuh tersembunyi di peta, peta kecil, dan saat diketuk; ikut tersimpan; logika di `inti/` dengan uji
 
 ## Berjalan: deret tombol bangunan bisa digulir (sesi 01Hj, pemilik 2026-12-31 17:13, cabang `alpha`)
 Selesai, menunggu dicoba pemilik di HP. Hitungan gulir di `inti/Gulir.kt`; tampilan di `Hud.tataTombol`; mode tegak tidak berubah.
@@ -290,6 +291,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-01 (01LW, cabang `alpha`): kabut wilayah. `inti/Kabut.kt` (jarak pandang orang 7, kapal 9, bangunan 6, menara dan candi 11 petak; jelajah ikut simpanan, versi 15), tirai di `LukisKabut` untuk peta utama, peta kecil, dan peta besar; lawan tersembunyi tidak digambar dan tidak bisa diketuk. Komputer tidak terpengaruh. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): Tombol sikap di layar mendatar pindah ke deret bawah (`Hud.tataTombol`, hanya gambar, 50x40 dp, mengecil bila sempit, paling kecil 34 dp lalu kembali ke baris atas). Mode tegak tidak berubah. Belum dicoba di HP. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 8: tujuh ikon sikap dan urutan tombol dari pemilik; uji inti 407 lulus, tampilan diperiksa lewat build CI. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 7: Sikap.SIAGA_BERSAMA (pandang 8, panggil 10, kejar 14 petak); uji inti 407 lulus. Belum dicoba di HP.

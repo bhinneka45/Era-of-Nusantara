@@ -86,6 +86,8 @@ class Permainan(
             s.stok[Sumber.MAKANAN.ordinal] = modalMakanan
         }
         for (s in pihak) aturKomputer(s)
+        for (s in pihak) if (s.manusia) s.kabut = Kabut(peta.lebar, peta.tinggi)
+        segarkanKabut()
     }
 
     internal fun milik(b: Benda, k: Kerajaan) = b.gambar == "candi_${k.kode}" || b.gambar.startsWith("rumah_${k.kode}_")
@@ -809,6 +811,7 @@ class Permainan(
         if (hasil != null) return
         val kemarin = hari
         val dewasaKe = (waktu / DETIK_TUMBUH).toInt()
+        val kabutKe = (waktu * 2).toInt()
         waktu += detik
         // Kokok ayam menandai pagi.
         if (hari != kemarin) {
@@ -858,6 +861,8 @@ class Permainan(
         samakanTingkat()
         tumbuh(detik)
         for (s in pihak) if (!s.kalah) s.komputer?.pikir(detik)
+        // Dua kali sedetik sudah cukup halus, dan sama di semua HP.
+        if ((waktu * 2).toInt() != kabutKe) segarkanKabut()
         kisi.segar = false
     }
 
