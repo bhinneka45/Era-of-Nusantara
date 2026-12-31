@@ -227,13 +227,13 @@ internal fun TampilanWilayah.gambarSamping(c: Canvas) {
     // Kentongan selalu di tempat yang sama, supaya cepat ditemukan saat genting.
     for (i in intArrayOf(KENTONGAN, 0, 1, 2, 3)) {
         val r = tombolSamping[i]
+        // Di layar tegak tombol warga menganggur ada di deret bawah (lihat [gambarTombol]).
+        if (i == 0 && !hud.mendatar) continue
         if (i != KENTONGAN && if (i == 0) menganggur == 0 else !adaRegu) { r.setEmpty(); continue }
         r.set(kanan - lebar, atas, kanan, atas + tinggi)
         atas += tinggi + 4 * dp
         if (i == 0) {
-            hud.gambarTombol(c, r, Gaya.UTAMA)
-            gambarIkon(c, listOf(Lapis(diam(JenisUnit.WARGA))), RectF(r.left + 3 * dp, r.top + 3 * dp, r.centerX(), r.bottom - 3 * dp))
-            hud.tulis(c, "$menganggur", r.right - 13 * dp, r.centerY() + 5 * dp, 14f, Gaya.TEKS, lebar = 20 * dp, tebal = true)
+            gambarMenganggur(c, r, menganggur)
             continue
         }
         if (i == KENTONGAN) {
@@ -252,6 +252,12 @@ internal fun TampilanWilayah.gambarSamping(c: Canvas) {
     }
 }
 
+private fun TampilanWilayah.gambarMenganggur(c: Canvas, r: RectF, jumlah: Int) {
+    hud.gambarTombol(c, r, if (jumlah > 0) Gaya.UTAMA else Gaya.MATI)
+    gambarIkon(c, listOf(Lapis(diam(JenisUnit.WARGA))), RectF(r.left + 3 * dp, r.top + 3 * dp, r.centerX(), r.bottom - 3 * dp))
+    hud.tulis(c, "$jumlah", r.right - 13 * dp, r.centerY() + 5 * dp, 14f, if (jumlah > 0) Gaya.TEKS else Gaya.REDUP, lebar = 20 * dp, tebal = true)
+}
+
 internal fun TampilanWilayah.gambarTombol(c: Canvas) {
     // Saat tombol sedang ditekan, daftar lama dipertahankan supaya lepasnya kena tombol yang sama.
     if (sentuhan != Sentuhan.TOMBOL) aksi = susunAksi()
@@ -264,7 +270,10 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
     val kini = if (menuBangun) kelompok else null
     if (kini != kelompokDigulir) gulirBangun.keAwal()
     kelompokDigulir = kini
-    val sebaris = hud.tataTombol(width.toFloat(), height.toFloat(), tombol, aksi.map { it.kotak }, bergambar, berbiaya, sikap, gulirBangun.takeIf { menuBangun })
+    // Tegak: tombol warga menganggur ikut deret bawah dan selalu ada, supaya tombol lain tidak bergeser.
+    val bawah = if (hud.mendatar) tombol else tombol + tombolSamping[0]
+    val sebaris = hud.tataTombol(width.toFloat(), height.toFloat(), bawah, aksi.map { it.kotak }, bergambar, berbiaya, sikap, gulirBangun.takeIf { menuBangun })
+    if (!hud.mendatar) gambarMenganggur(c, tombolSamping[0], permainan.menganggur.size)
     for (i in namaTombol.indices) {
         val t = tombol[i]
         hud.gambarTombol(c, t, if (i == 3 && modeBlok) Gaya.UTAMA else Gaya.PANEL)

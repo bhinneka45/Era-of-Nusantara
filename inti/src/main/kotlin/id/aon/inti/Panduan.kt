@@ -126,7 +126,7 @@ object Panduan {
             ),
             Butir(
                 "Membangun",
-                "Pilih warga, lalu ketuk gambar bangunan di bawah layar. Di layar mendatar deretnya bisa digeser. Seret rancangannya atau ketuk tanah untuk memindah letaknya, lalu tekan Letakkan.",
+                "Pilih warga, lalu ketuk gambar bangunan di bawah layar. Deretnya bisa digeser. Seret rancangannya atau ketuk tanah untuk memindah letaknya, lalu tekan Letakkan.",
                 "Kotak hijau di sekelilingnya boleh menjadi tengah bangunan, yang merah tidak.",
                 "Gambar yang pudar berarti bahannya belum cukup atau zamannya belum tiba. Ketuk saja untuk membaca syaratnya.",
                 "Makin banyak warga yang membangun, makin cepat jadinya.",
@@ -187,7 +187,7 @@ object Panduan {
             Butir(
                 "Tombol di tepi kanan",
                 "Kentongan: semua warga berlindung. Ketuk lagi bila sudah aman.",
-                "Gambar warga dengan angka: banyaknya warga yang menganggur. Ketuk untuk menemukannya.",
+                "Gambar warga dengan angka: banyaknya warga yang menganggur. Ketuk untuk menemukannya. Di layar tegak tombol ini ada di deret bawah.",
                 "Angka 1, 2, 3: regu. Pilih pasukan lalu tahan tombolnya untuk menyimpan; ketuk untuk memanggilnya; ketuk dua kali untuk melihat ke sana.",
             ),
             Butir(
