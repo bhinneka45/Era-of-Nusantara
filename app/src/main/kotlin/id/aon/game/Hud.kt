@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
+import id.aon.inti.Gulir
 import id.aon.inti.Sumber
 import kotlin.math.abs
 
@@ -355,8 +356,11 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
      */
     fun tataTombol(
         lebar: Float, tinggi: Float, pilihan: List<RectF>, aksi: List<RectF>,
-        bergambar: Boolean, berbiaya: Boolean, sebaris: Boolean,
+        bergambar: Boolean, berbiaya: Boolean, sebaris: Boolean, gulir: Gulir? = null,
     ): Boolean {
+        jendelaGulir.setEmpty()
+        panahKiri.setEmpty()
+        panahKanan.setEmpty()
         val celah = 6 * dp
         val dasar = tinggi - 14 * dp
         val lp = 50 * dp
@@ -374,6 +378,29 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         for (r in pilihan) {
             r.set(x, dasar - 40 * dp, x + lp, dasar)
             x += lp + celah
+        }
+        // Daftar yang terus bertambah (bangunan) tetap seukuran dan sebaris; sisanya digulir.
+        if (gulir != null && mendatar && aksi.isNotEmpty()) {
+            val awal = x
+            val akhir = this.deret.left - celah
+            val isi = aksi.size * (lp + celah) - celah
+            var kiri: Float
+            if (isi <= akhir - awal) {
+                gulir.keAwal()
+                kiri = awal + (akhir - awal - isi) / 2
+            } else {
+                val lebarPanah = LEBAR_PANAH * dp
+                panahKiri.set(awal, dasar - 40 * dp, awal + lebarPanah, dasar)
+                panahKanan.set(akhir - lebarPanah, dasar - 40 * dp, akhir, dasar)
+                jendelaGulir.set(panahKiri.right + celah, dasar - 40 * dp, panahKanan.left - celah, dasar)
+                gulir.atur(isi, jendelaGulir.width())
+                kiri = jendelaGulir.left - gulir.posisi
+            }
+            for (r in aksi) {
+                r.set(kiri, dasar - 40 * dp, kiri + lp, dasar)
+                kiri += lp + celah
+            }
+            return true
         }
         if (sebaris && mendatar && aksi.isNotEmpty()) {
             // Seukuran tombol pilihan; baru dikecilkan bila ruang di antara keduanya tidak cukup.
@@ -397,6 +424,18 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
             r.set(kiri, bawah - ta, kiri + la, bawah)
         }
         return false
+    }
+
+    /** Panah di ujung deret yang digulir dan jendela di antaranya; kosong bila tidak perlu digulir. */
+    val panahKiri = RectF()
+    val panahKanan = RectF()
+    val jendelaGulir = RectF()
+
+    fun gambarPanah(c: Canvas, r: RectF, arah: Int, bisa: Boolean) {
+        gambarTombol(c, r, if (bisa) Gaya.PANEL else Gaya.MATI)
+        val x = r.centerX()
+        val y = r.centerY()
+        bidang(c, if (bisa) Gaya.EMAS else Gaya.REDUP, x + arah * 6 * dp, y, x - arah * 5 * dp, y - 9 * dp, x - arah * 5 * dp, y + 9 * dp)
     }
 
     fun gambarTombol(c: Canvas, r: RectF, isi: Int) = Gaya.panel(c, lukis.cat, r, 9 * dp, dp, isi)
@@ -485,6 +524,7 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         const val TINGGI_DERET = 40
         /** Lebar tersempit tombol aksi yang masih ditaruh di deret bawah, dalam dp. */
         const val LEBAR_SEBARIS_MIN = 34
+        const val LEBAR_PANAH = 30
         const val CELAH = 6
         val IKON_SUMBER = arrayOf("kayu", "makanan", "emas", "batu", "orang")
         /** Lebih besar dan lebih pekat daripada pesan permainan, supaya terbaca sekilas di tengah pertempuran. */

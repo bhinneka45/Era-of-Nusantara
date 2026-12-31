@@ -57,8 +57,11 @@ internal fun TampilanWilayah.selesai(x: Float, y: Float) {
     when (sentuhan) {
         Sentuhan.TOMBOL -> {
             val a = aksiDitekan
+            val panah = listOf(hud.panahKiri, hud.panahKanan).indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }
             if (a != null) {
                 if (a.kotak.contains(x, y)) a.jalankan()
+            } else if (panah >= 0) {
+                gulirBangun.halaman(if (panah == 0) -1 else 1, 56 * dp)
             } else if (hud.tombolMenu.contains(x, y) && hud.tombolMenu.contains(awalX, awalY)) {
                 menu()
             } else if (hud.tombolObrolan.contains(x, y) && hud.tombolObrolan.contains(awalX, awalY)) {

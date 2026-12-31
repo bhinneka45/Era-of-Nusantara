@@ -107,6 +107,7 @@ internal fun TampilanWilayah.gambarIkon(c: Canvas, ikon: List<Lapis>, ruang: Rec
 }
 
 internal fun TampilanWilayah.susunAksi(): List<Aksi> {
+    menuBangun = false
     val jenis = rencana
     if (jenis != null && jenis.dinding) {
         val r = garis
@@ -238,6 +239,7 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
             pesan = if (suruh.turunkanPenumpang() > 0) "Jung merapat untuk menurunkan penumpangnya" else "Tidak ada pantai untuk merapat"
         }
     }
+    menuBangun = true
     val daftar = JenisBangunan.values().filter { it != JenisBangunan.CANDI && !it.gerbang && kelompokDari(it) == kelompok }.map { j ->
         Aksi(j.nama.removePrefix("Kandang "), "", permainan.alasanTidakBisaBangun(j) == null, ikon(j)) { pilihRencana(j) }
     }
