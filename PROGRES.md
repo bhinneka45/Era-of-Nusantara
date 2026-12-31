@@ -4,6 +4,15 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: kampung vasal dan dagang (sesi 01Hj, pemilik 2027-01-01 02:46, cabang `alpha`)
+Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji, push `alpha`, lalu berhenti minta konfirmasi. Sesi lain: ambil tahap pertama yang belum dicentang bila pemilik menyerahkannya.
+- [ ] 1. Kampung tampil di peta: daftar dan letak di `inti/` (uji: semua letak kosong dan terjangkau), bangunan, peta kecil, peta besar, ketuk untuk keterangan, ikut kabut
+- [ ] 2. Penjaga, menjadi vasal (upeti atau takluk), peti harian, direbut lawan
+- [ ] 3. Jalan ke vasal dan rusak bila lepas
+- [ ] 4. Pedagang dari pasar (darat), lalu kapal dagang sendiri
+- [ ] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`)
+- [ ] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
+
 ## Berjalan: deret bawah mode tegak dan kabut wilayah (sesi 01Hj, pemilik 2026-12-31 21:00, cabang `alpha`)
 Bertahap, tiap butir langsung push ke `alpha`.
 **Diambil alih sesi 01LW (pemilik 2026-12-31 21:04). Sesi lain jangan mengerjakan daftar ini.**
