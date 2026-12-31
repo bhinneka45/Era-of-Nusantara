@@ -279,4 +279,37 @@ class BangunTest {
         assertTrue(q.bangunan[1].selesai)
         assertEquals(7, q.warga.size)
     }
+
+    @Test fun pengumpulYangDisuruhMembangunKembaliMengumpulkanSesudahSemuaBangunanJadi() {
+        val p = baru()
+        val w = p.warga.first { !it.prajurit && !it.pegawai }
+        val (sx, sy) = (-20..20).flatMap { dx -> (-20..20).map { p.candi.x + dx to p.candi.y + it } }
+            .filter { p.peta.sumberDi(it.first, it.second) == Sumber.KAYU }
+            .minByOrNull { kotlin.math.hypot(it.first - w.x, it.second - w.y) }!!
+        assertEquals(1, p.suruhKumpul(listOf(w), sx, sy))
+        val (x1, y1) = letak(p, JenisBangunan.RUMAH)
+        val satu = p.suruhBangun(p.saya, JenisBangunan.RUMAH, x1, y1, emptyList())!!
+        val (x2, y2) = letak(p, JenisBangunan.RUMAH)
+        val dua = p.suruhBangun(p.saya, JenisBangunan.RUMAH, x2, y2, emptyList())!!
+        assertEquals(1, p.suruhLanjutkan(listOf(w), satu))
+        assertEquals(null, w.tugas)
+        var lama = 0
+        while (!(satu.selesai && dua.selesai) && lama++ < 4000) p.perbarui(0.05f)
+        assertTrue(satu.selesai && dua.selesai, "${satu.kemajuan} ${dua.kemajuan}")
+        repeat(20) { p.perbarui(0.05f) }
+        assertEquals(Sumber.KAYU, w.tugas)
+        assertEquals(null, w.proyek)
+    }
+
+    @Test fun perintahBaruMenghapusIngatanPekerjaanSemula() {
+        val p = baru()
+        val w = p.warga.first { !it.prajurit && !it.pegawai }
+        w.tugas = Sumber.BATU
+        val (x, y) = letak(p, JenisBangunan.RUMAH)
+        val b = p.suruhBangun(p.saya, JenisBangunan.RUMAH, x, y, listOf(w))!!
+        assertEquals(Sumber.BATU, w.semulaTugas)
+        p.batalkan(w)
+        assertEquals(null, w.semulaTugas)
+        assertTrue(!b.selesai)
+    }
 }

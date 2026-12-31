@@ -232,6 +232,11 @@ class Warga(
     internal var sasaran = 0
     internal var mengantar = false
 
+    /** Pekerjaan yang ditinggalkan untuk membangun; ia kembali ke sana sesudah semua selesai. */
+    internal var semulaTugas: Sumber? = null
+    internal var semulaSasaran = 0
+    internal var semulaLadang: Bangunan? = null
+
     private companion object {
         /** Pegawai istana berpedang: sigap berpatroli, sedikit lebih lemah daripada prajurit. */
         const val JEDA_PEGAWAI = 1f

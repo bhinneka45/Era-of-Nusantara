@@ -238,6 +238,7 @@ object Panduan {
                 "Warga menganggur",
                 "Bila seorang warga berhenti bekerja, sebabnya muncul sebagai pesan singkat, misalnya karena sumbernya habis.",
                 "Warga yang diam sekitar ${menit(Permainan.DETIK_DIAM)} menit di siang hari akan membantu sendiri: membangun, atau mengumpulkan yang terdekat.",
+                "Warga pengumpul atau penggarap yang kamu suruh membangun melanjutkan ke bangunan lain yang belum jadi, lalu kembali ke pekerjaan semulanya. Yang membangun ladang langsung menggarapnya.",
             ),
         ),
     )

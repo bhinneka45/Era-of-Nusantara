@@ -577,6 +577,8 @@ class Permainan(
         tugas = null
         proyek = null
         ladang = null
+        semulaTugas = null
+        semulaLadang = null
         bersihkan = -1
         bekerja = false
         membangun = false
