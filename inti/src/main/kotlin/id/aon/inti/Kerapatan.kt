@@ -124,8 +124,12 @@ internal class Kerapatan(private val peta: Peta) {
         const val JARAK_ORANG = 0.7f
         const val JARAK_ORANG_GAJAH = 0.95f
         const val JARAK_GAJAH = 1.35f
-        const val JARAK_KAPAL = 2.1f
-        const val JARAK_PERAHU = 1.1f
+        /**
+         * Untuk kapal harus di bawah jarak tempat yang dibagikan [pakai] (2 petak antar kapal besar,
+         * 1 petak lainnya). Bila di atasnya, armada yang sudah sampai terus saling menyingkir.
+         */
+        const val JARAK_KAPAL = 1.95f
+        const val JARAK_PERAHU = 0.95f
         /** Sedekat ini dianggap menumpuk: yang datang belakangan mencari tempat lain untuk berhenti. */
         const val JARAK_TUMPUK = 0.4f
         const val JARAK_TUMPUK_KAPAL = 1f

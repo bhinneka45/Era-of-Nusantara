@@ -131,13 +131,41 @@ internal fun Permainan.berangkatkan(semua: List<Warga>, x: Int, y: Int): Int {
     val ikut = regu.toHashSet()
     kerapatan.catat(pihak) { it in ikut }
     for ((nomor, rombongan) in regu.groupBy(::daratan)) {
-        for ((w, t) in kerapatan.bagikan(rombongan, cari(rombongan[0]), x, y, nomor)) {
+        val bagian = kerapatan.bagikan(rombongan, cari(rombongan[0]), x, y, nomor)
+        for ((w, t) in if (rombongan[0].jenis.laut) tanpaSilang(bagian) else bagian) {
             w.tujuanSergap = if (w.tempur && w !in mundur) t else -1
             tuju(w, t)
             berangkat++
         }
     }
     return berangkat
+}
+
+/**
+ * Kapal bertukar tempat tujuan selama itu memendekkan jaraknya (kuadrat), supaya haluannya tidak saling
+ * silang dan armadanya mempertahankan susunan. Besar dan kecil tidak ditukar: ruang yang diperlukan berbeda.
+ */
+internal fun Permainan.tanpaSilang(bagian: List<Pair<Warga, Int>>): List<Pair<Warga, Int>> {
+    val kapal = bagian.map { it.first }
+    val tujuan = IntArray(bagian.size) { bagian[it].second }
+    fun jarak(w: Warga, t: Int): Float {
+        val dx = t % peta.lebar + 0.5f - w.x
+        val dy = t / peta.lebar + 0.5f - w.y
+        return dx * dx + dy * dy
+    }
+    var berubah = true
+    var putaran = 0
+    while (berubah && putaran++ < kapal.size) {
+        berubah = false
+        for (i in kapal.indices) for (j in i + 1 until kapal.size) {
+            if (kapal[i].jenis.besar != kapal[j].jenis.besar) continue
+            if (jarak(kapal[i], tujuan[j]) + jarak(kapal[j], tujuan[i]) + 0.01f < jarak(kapal[i], tujuan[i]) + jarak(kapal[j], tujuan[j])) {
+                tujuan[i] = tujuan[j].also { tujuan[j] = tujuan[i] }
+                berubah = true
+            }
+        }
+    }
+    return kapal.indices.map { kapal[it] to tujuan[it] }
 }
 
 /** Bagikan petak di sekitar (x, y) kepada [regu]; yang sudah ditempati atau dituju orang lain dilewati. */
@@ -186,7 +214,8 @@ internal fun Permainan.tuju(w: Warga, t: Int) {
     if (w.jalur.size > 1) {
         val (ax, ay) = w.jalur[0]
         val (bx, by) = w.jalur[1]
-        if ((ax - w.x) * (bx - w.x) + (ay - w.y) * (by - w.y) < 0f && lurusAman(w.x, w.y, bx, by, cari(w))) {
+        // Kapal tidak perlu lewat pusat petaknya: perairannya lapang, cukup garisnya bebas daratan.
+        if ((w.jenis.laut || (ax - w.x) * (bx - w.x) + (ay - w.y) * (by - w.y) < 0f) && lurusAman(w.x, w.y, bx, by, cari(w))) {
             w.jalur.removeFirst()
         }
     }

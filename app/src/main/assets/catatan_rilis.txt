@@ -1,6 +1,8 @@
 YANG BARU
 
 31 Desember 2026
+- Tombol Semua, Warga, Pasukan, Blok, dan Batal kini selalu di tengah bawah; tombol bangunan dan aksi muncul di atasnya.
+- Armada kapal yang sudah sampai kini diam di tempatnya, dan tidak lagi saling silang atau maju mundur saat diperintah.
 - Kartu info bangunan, peta besar, panel menang atau kalah, dan kotak petunjuk dirapikan dengan huruf ukir dan garis hias.
 
 30 Desember 2026

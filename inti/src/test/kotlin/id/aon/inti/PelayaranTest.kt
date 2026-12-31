@@ -209,6 +209,25 @@ class PelayaranTest {
         assertTrue(sasaran.nyawa < 100_000, "sasaran tidak tertembak")
     }
 
+    @Test fun armadaYangSudahSampaiDiamTanpaDempet() {
+        val p = baru()
+        for (jenis in listOf(JenisUnit.JUNG_PERANG, JenisUnit.LANCARAN)) {
+            val y = if (jenis == JenisUnit.JUNG_PERANG) 170 else 186
+            val a = List(6) { kapal(p, jenis, 322 + it % 3 * 3, y + it / 3 * 3) }
+            p.pilihYang { it in a }
+            for ((tx, ty) in listOf(336 to 172, 343 to 176, 331 to 177)) {
+                p.berangkatkan(a, tx, ty)
+                maju(p, 30)
+                val letak = a.map { it.x to it.y }
+                maju(p, 5)
+                assertEquals(letak, a.map { it.x to it.y }, "$jenis masih bergeser sesudah sampai di $tx,$ty")
+                for (i in a.indices) for (j in i + 1 until a.size) {
+                    assertTrue(kotlin.math.hypot(a[i].x - a[j].x, a[i].y - a[j].y) >= 0.95f, "$jenis menumpuk")
+                }
+            }
+        }
+    }
+
     @Test fun kapalDiperbaikiDiDermaga() {
         val p = baru()
         val b = dermaga(p)
