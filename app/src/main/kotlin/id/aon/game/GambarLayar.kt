@@ -12,6 +12,7 @@ import id.aon.inti.DaftarKerajaan
 import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
 import id.aon.inti.Pintu
+import id.aon.inti.Sikap
 import id.aon.inti.SuasanaHari
 import id.aon.inti.Sumber
 import id.aon.inti.biayaPindah
@@ -257,7 +258,9 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
     val bergambar = aksi.any { it.ikon.isNotEmpty() || it.lencana != null }
     // Lencana bernama dua kata perlu ruang dua baris, sama tingginya dengan tombol berbiaya.
     val berbiaya = aksi.any { it.biaya.isNotEmpty() || it.lencana != null }
-    hud.tataTombol(width.toFloat(), height.toFloat(), tombol, aksi.map { it.kotak }, bergambar, berbiaya)
+    // Deretan tujuh sikap tidak diberi baris sendiri di layar mendatar: sebaris dengan tombol lain.
+    val sikap = aksi.count { it.lencana != null } >= Sikap.URUTAN.size
+    val sebaris = hud.tataTombol(width.toFloat(), height.toFloat(), tombol, aksi.map { it.kotak }, bergambar, berbiaya, sikap)
     for (i in namaTombol.indices) {
         val t = tombol[i]
         hud.gambarTombol(c, t, if (i == 3 && modeBlok) Gaya.UTAMA else Gaya.PANEL)
@@ -267,7 +270,10 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
         val r = a.kotak
         val lebar = r.width() - 6 * dp
         hud.gambarTombol(c, r, if (a.aktif) (if (bergambar && !a.nyala) Gaya.TOMBOL else Gaya.UTAMA) else Gaya.MATI)
-        if (a.lencana != null) {
+        if (a.lencana != null && sebaris) {
+            // Gambarnya saja; nama sikapnya muncul di pesan saat diketuk.
+            hud.gambarSumber(c, a.lencana, r.centerX(), r.centerY(), minOf(r.width(), r.height()) - 4 * dp)
+        } else if (a.lencana != null) {
             val kata = a.judul.split(' ')
             val sisi = minOf(r.width() - 4 * dp, r.height() - 27 * dp)
             hud.gambarSumber(c, a.lencana, r.centerX(), r.top + 2 * dp + sisi / 2, sisi)

@@ -16,6 +16,7 @@ Kalau token habis: ambil butir pertama yang belum dicentang; `git log origin/alp
 - [x] 6. Sikap pasukan (6 pilihan) pada `Warga` dan bawaan barak; dipakai `jaga`/`lawanDekat`/kejar; tombol saat pasukan atau barak dipilih; `Penyuruh`, pesan main bersama, `Keadaan`
 - [x] 7. Sikap "Siaga bersama" (sesi 01LW, pemilik 15:58): kawan bersikap sama di sekitarnya ikut menyerang, lalu pulang ke tempat semula
 - [x] 8. Ikon sikap (dibuat `tools/buat_ikon.py`), tujuh tombol bergambar langsung tampil saat prajurit dipilih
+- [x] 9. Mendatar: tombol sikap sebaris dan seukuran dengan tombol pilihan dan kecepatan (pemilik 16:35)
 
 ## Berjalan: tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
 Satu tahap, lalu berhenti dan minta konfirmasi.
@@ -277,6 +278,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2026-12-31 (01LW, cabang `alpha`): Tombol sikap di layar mendatar pindah ke deret bawah (`Hud.tataTombol`, hanya gambar, 50x40 dp, mengecil bila sempit, paling kecil 34 dp lalu kembali ke baris atas). Mode tegak tidak berubah. Belum dicoba di HP. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 8: tujuh ikon sikap dan urutan tombol dari pemilik; uji inti 407 lulus, tampilan diperiksa lewat build CI. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 7: Sikap.SIAGA_BERSAMA (pandang 8, panggil 10, kejar 14 petak); uji inti 407 lulus. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 6: Sikap.kt, perintah SIKAP/SIKAP_BARAK, simpanan versi 14, tombol Sikap; uji inti 406 lulus, tampilan menunggu build CI. Belum dicoba di HP.

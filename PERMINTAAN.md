@@ -94,3 +94,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2026-12-31 15:58 | Tambah sikap pasukan "agresif bertahan" (nama disarankan AI: **Siaga bersama**): satu unit mendeteksi musuh, unit lain ikut menyerang, selesai menyerang semuanya kembali ke posisi awal | Selesai di `alpha` (sesi 01LW), menunggu dicoba pemilik |
 | 2026-12-31 16:11 | Rancang logo tiap sikap pasukan, sesuai tema game | Disetujui; dipasang di `alpha` (sesi 01LW) |
 | 2026-12-31 16:16 | Urutan ikon sikap dari kiri: sangat agresif, agresif orang, agresif bangunan, siaga bersama, netral, defensif, sangat defensif; tombolnya muncul saat prajurit dipilih | Selesai di `alpha`, menunggu dicoba pemilik |
+| 2026-12-31 16:35 | Mode mendatar: tombol sikap disamakan dengan tombol pilih, batal, dan kecepatan: satu baris, seukuran (minimal tepi bawahnya sejajar) | Selesai di `alpha` (sesi 01LW), menunggu dicoba pemilik |
