@@ -350,9 +350,13 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
 
     /**
      * Letakkan tombol pilihan di tengah bawah, selalu di tempat yang sama, dan tombol aksi di atasnya.
-     * Semua ukuran mengikuti lebar layar.
+     * Semua ukuran mengikuti lebar layar. Bila [sebaris] diminta di layar mendatar, tombol aksi pindah
+     * ke deret bawah, di antara tombol pilihan dan tombol kecepatan; hasilnya true bila jadi begitu.
      */
-    fun tataTombol(lebar: Float, tinggi: Float, pilihan: List<RectF>, aksi: List<RectF>, bergambar: Boolean, berbiaya: Boolean) {
+    fun tataTombol(
+        lebar: Float, tinggi: Float, pilihan: List<RectF>, aksi: List<RectF>,
+        bergambar: Boolean, berbiaya: Boolean, sebaris: Boolean,
+    ): Boolean {
         val celah = 6 * dp
         val dasar = tinggi - 14 * dp
         val lp = 50 * dp
@@ -371,6 +375,20 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
             r.set(x, dasar - 40 * dp, x + lp, dasar)
             x += lp + celah
         }
+        if (sebaris && mendatar && aksi.isNotEmpty()) {
+            // Seukuran tombol pilihan; baru dikecilkan bila ruang di antara keduanya tidak cukup.
+            val awal = x
+            val ruang = deret.left - celah - awal
+            val ls = minOf(lp, (ruang - celah * (aksi.size - 1)) / aksi.size)
+            if (ls >= LEBAR_SEBARIS_MIN * dp) {
+                var kiri = awal + (ruang - aksi.size * (ls + celah) + celah) / 2
+                for (r in aksi) {
+                    r.set(kiri, dasar - 40 * dp, kiri + ls, dasar)
+                    kiri += ls + celah
+                }
+                return true
+            }
+        }
         x = (lebar - lebarAksi) / 2
         val bawahAksi = dasar - 48 * dp
         for ((i, r) in aksi.withIndex()) {
@@ -378,6 +396,7 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
             val bawah = bawahAksi - (deret - 1 - i / kolom) * (ta + celah)
             r.set(kiri, bawah - ta, kiri + la, bawah)
         }
+        return false
     }
 
     fun gambarTombol(c: Canvas, r: RectF, isi: Int) = Gaya.panel(c, lukis.cat, r, 9 * dp, dp, isi)
@@ -464,6 +483,8 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
         const val LEBAR_DERET = 190
         const val TINGGI_BARIS = 42
         const val TINGGI_DERET = 40
+        /** Lebar tersempit tombol aksi yang masih ditaruh di deret bawah, dalam dp. */
+        const val LEBAR_SEBARIS_MIN = 34
         const val CELAH = 6
         val IKON_SUMBER = arrayOf("kayu", "makanan", "emas", "batu", "orang")
         /** Lebih besar dan lebih pekat daripada pesan permainan, supaya terbaca sekilas di tengah pertempuran. */
