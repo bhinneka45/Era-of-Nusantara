@@ -312,4 +312,19 @@ class BangunTest {
         assertEquals(null, w.semulaTugas)
         assertTrue(!b.selesai)
     }
+
+    @Test fun wargaBisaDikerahkanKeSumberTanpaDipilih() {
+        val p = baru()
+        val (x, y) = p.sumberKota(PEMAIN, Sumber.KAYU)!!
+        val menganggur = p.calonPengumpul(PEMAIN, Sumber.KAYU, true).size
+        assertTrue(menganggur > 0)
+        assertTrue(p.kerahkan(PEMAIN, x, y, true))
+        assertEquals(menganggur - 1, p.calonPengumpul(PEMAIN, Sumber.KAYU, true).size)
+        // Yang sudah menebang tidak dihitung sebagai calon dialihkan ke kayu.
+        assertTrue(p.calonPengumpul(PEMAIN, Sumber.KAYU, false).isEmpty())
+        val (bx, by) = p.sumberKota(PEMAIN, Sumber.MAKANAN)!!
+        assertTrue(p.kerahkan(PEMAIN, bx, by, false))
+        assertEquals(1, p.warga.count { it.tugas == Sumber.MAKANAN })
+        assertEquals(0, p.warga.count { it.tugas == Sumber.KAYU })
+    }
 }

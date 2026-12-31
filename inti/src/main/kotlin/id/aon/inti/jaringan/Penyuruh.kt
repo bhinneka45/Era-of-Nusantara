@@ -94,6 +94,8 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
     /** Kirim satu warga lagi ke [b]: yang menganggur, atau yang sudah bertugas di tempat lain. */
     fun tempatkan(b: Bangunan, menganggur: Boolean) = milikku(b) && p.butuhPekerja(b) &&
         p.calonPekerja(b, menganggur).isNotEmpty() && suruh(Perintah.Jenis.TEMPATKAN, b.id, if (menganggur) 1 else 0)
+    /** Kirim satu warga lagi ke sumber atau ladang di (x, y). */
+    fun kerahkan(x: Int, y: Int, menganggur: Boolean) = suruh(Perintah.Jenis.KERAHKAN, x, y, if (menganggur) 1 else 0)
     fun jual(jenis: Sumber) = p.alasanTidakBisaJual(jenis) == null && suruh(Perintah.Jenis.JUAL, jenis.ordinal)
     fun beli(jenis: Sumber) = p.alasanTidakBisaBeli(jenis) == null && suruh(Perintah.Jenis.BELI, jenis.ordinal)
     fun pintu(b: Bangunan) = milikku(b) && b.kawanan != null && suruh(Perintah.Jenis.PINTU, b.id)

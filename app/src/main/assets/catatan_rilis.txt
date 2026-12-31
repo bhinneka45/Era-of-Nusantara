@@ -1,6 +1,7 @@
 YANG BARU
 
 31 Desember 2026
+- Ketuk ikon sumber daya di bar atas, atau sumbernya di peta tanpa memilih warga, untuk mengirim warga menganggur atau mengalihkan yang sedang bekerja.
 - Warga pengumpul yang disuruh membangun kini lanjut ke bangunan lain yang belum jadi, lalu kembali mengumpulkan.
 - Tingkat lawan baru: Sangat Mudah. Lawan baru menyerang paling cepat di menit ke-25, dengan pasukan kecil.
 - Mode mendatar: tombol Semua, Warga, Pasukan, Blok, dan Batal pindah ke kiri bawah.

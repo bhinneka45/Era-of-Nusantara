@@ -175,9 +175,13 @@ class TampilanWilayah(
     internal var pangkal: Pair<Int, Int>? = null
     internal var ujung: Pair<Int, Int>? = null
     internal var garis: RencanaPagar? = null
+    /** Sumber daya yang sedang hendak diberi warga: jenis dan petaknya. */
+    internal class PilihanSumber(val jenis: Sumber, val x: Int, val y: Int)
+    internal var sumberPilihan: PilihanSumber? = null
     internal var gedungPilihan: Bangunan? = null
         set(nilai) {
             field = nilai
+            if (nilai != null) sumberPilihan = null
             aturKumpul = false
             yakinBongkar = false
         }

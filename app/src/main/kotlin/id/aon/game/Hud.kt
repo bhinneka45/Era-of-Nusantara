@@ -68,6 +68,12 @@ class Hud(private val dp: Float, private val lukis: Lukis, private val gambarIko
     var kananKecepatan = 0f
         private set
     fun diJam(x: Float, y: Float) = pilLama.contains(x, y)
+    /** Ikon sumber daya (urutan [id.aon.inti.Sumber]) yang kena di bar atas; null bila bukan. */
+    fun sumberKena(x: Float, y: Float): Int? {
+        if (!bar.contains(x, y)) return null
+        val kolom = (bar.width() - if (mendatar) 0f else 40 * dp) / 5
+        return ((x - bar.left) / kolom).toInt().takeIf { it in 0..3 }
+    }
     /** Di nama lawan, bagian kanan bar kedua. */
     fun diLawan(x: Float, y: Float) = adu.contains(x, y) && x > adu.centerX() + 30 * dp
     /** Di nama kerajaan kita, bagian kiri bar kedua. */

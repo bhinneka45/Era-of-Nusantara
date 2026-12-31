@@ -22,6 +22,7 @@ import id.aon.inti.alasanTidakBisaPindah
 import id.aon.inti.biayaPindah
 import id.aon.inti.butuhPekerja
 import id.aon.inti.calonPekerja
+import id.aon.inti.calonPengumpul
 import id.aon.inti.hargaBeli
 import id.aon.inti.hargaJual
 import id.aon.inti.hasilBongkar
@@ -150,6 +151,10 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
         )
         tunggulPilihan = null
     }
+    sumberPilihan?.let { pilihan ->
+        if (permainan.jumlahTerpilih == 0 && gedungPilihan == null && rencana == null) return aksiSumber(pilihan)
+        sumberPilihan = null
+    }
     val b = gedungPilihan
     if (aturKumpul) return listOf(
         Aksi("Urung", "titik kumpul tetap", true) { aturKumpul = false; pesan = "Titik kumpul tidak diubah" },
@@ -272,6 +277,22 @@ internal fun TampilanWilayah.aksiPekerja(b: Bangunan): List<Aksi> {
         }
     }
     return listOf(kirim("Kirim warga", "menganggur", true), kirim("Alihkan warga", "sedang bekerja", false))
+}
+
+/** Tombol mengerahkan warga ke sumber daya yang dipilih, satu tiap ketukan. */
+internal fun TampilanWilayah.aksiSumber(p: TampilanWilayah.PilihanSumber): List<Aksi> {
+    val nama = namaSumber(p.jenis).lowercase()
+    fun kirim(judul: String, sebutan: String, menganggur: Boolean): Aksi {
+        val n = permainan.calonPengumpul(saya, p.jenis, menganggur).size
+        return Aksi(judul, "$n $sebutan", n > 0) {
+            pesan = if (suruh.kerahkan(p.x, p.y, menganggur)) "Seorang warga menuju $nama" else "Tidak ada warga yang bisa ke sana"
+        }
+    }
+    return listOf(
+        kirim("Kirim warga", "menganggur", true),
+        kirim("Alihkan warga", "sedang bekerja", false),
+        Aksi("Tutup", "selesai", true) { sumberPilihan = null },
+    )
 }
 
 /** Jual beli di pasar, berpasangan tiap barang. */

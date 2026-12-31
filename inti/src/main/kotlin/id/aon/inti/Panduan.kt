@@ -213,6 +213,7 @@ object Panduan {
             Butir(
                 "Mengantar hasil",
                 "Seorang warga membawa ${Permainan.MUATAN_MAKS} sekali jalan ke candi atau lumbung terdekat, lalu kembali bekerja sendiri.",
+                "Tanpa memilih warga, ketuk ikon sumber daya di bar atas atau sumbernya di peta, lalu kirim warga yang menganggur atau alihkan yang sedang bekerja.",
                 "Dirikan lumbung di dekat tempat kerja supaya jalannya pendek dan hasilnya lebih cepat terkumpul.",
                 contoh = Contoh.Gedung(JenisBangunan.LUMBUNG),
             ),

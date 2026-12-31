@@ -11,7 +11,7 @@ Kalau token habis: ambil butir pertama yang belum dicentang; `git log origin/alp
 - [x] 1. Mendatar: tombol pilihan di kiri bawah, tombol aksi tetap di atas (`Hud.tataTombol`; mode tegak tetap di tengah)
 - [x] 2. `Kesulitan.SANGAT_MUDAH` (kode 4, serangan pertama 1500 detik) di `Komputer.kt`; muat di `LayarPersiapan` dan `HalamanRoom`
 - [x] 3. Pembangun kembali bekerja: simpan pekerjaan semula (`Warga`), di `usaiMembangun` cari bangunan belum jadi dulu, lalu kembali; ikut `Keadaan`/`Berkas`
-- [ ] 4. Panel penempatan warga: ketuk ikon sumber di bar atas atau sumber di peta (tanpa warga terpilih): "Menganggur" dan "Sedang bekerja"; lewat `Penyuruh`
+- [x] 4. Panel penempatan warga: ketuk ikon sumber di bar atas atau sumber di peta (tanpa warga terpilih): "Menganggur" dan "Sedang bekerja"; lewat `Penyuruh`
 - [ ] 5. `Kesulitan.BRUTAL` (kode 5): ekonomi dan gelombang lebih besar, keroyok sasaran terlemah, bela kota dari jarak lebih jauh; tanpa bonus sumber daya
 - [ ] 6. Sikap pasukan (6 pilihan) pada `Warga` dan bawaan barak; dipakai `jaga`/`lawanDekat`/kejar; tombol saat pasukan atau barak dipilih; `Penyuruh`, pesan main bersama, `Keadaan`
 
@@ -275,6 +275,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2026-12-31 (01LW, cabang `alpha`): butir 4: panel penempatan warga (perintah baru KERAHKAN); uji inti 401 lulus, tampilan menunggu build CI. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 3: pembangun ingat pekerjaan semula (hanya pihak manusia), ikut simpanan versi 13; uji lokal 400 lulus. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 2: `Kesulitan.SANGAT_MUDAH` (kode 4); pilihan tingkat jadi tiga per baris. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): butir 1: tombol pilihan di kiri bawah saat mendatar. Belum dicoba di HP.
