@@ -4,6 +4,9 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: sikap "Siaga bersama" (sesi 01LW, pemilik 2026-12-31 15:58, cabang `alpha`)
+Kawan bersikap sama di sekitarnya ikut menyerang, lalu pulang ke tempat semula. Sesi lain jangan mengerjakan ini.
+
 ## Berjalan: tingkat lawan, warga, dan sikap pasukan (sesi 01Hj, pemilik 2026-12-31 11:10, cabang `alpha`)
 **Diambil alih sesi 01LW (pemilik 2026-12-31 11:30, token 01Hj habis). Sesi lain jangan mengerjakan daftar ini.**
 Urut dari yang termudah, tanpa menunggu konfirmasi. Tiap butir: kode + uji, centang, baris di `catatan_rilis.txt`, `Panduan.kt`, commit, push ke `alpha`.
