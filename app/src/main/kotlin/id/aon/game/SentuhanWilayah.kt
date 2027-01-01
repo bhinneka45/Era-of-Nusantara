@@ -296,6 +296,34 @@ internal fun TampilanWilayah.kampungKena(x: Float, y: Float): Int {
     return -1
 }
 
+/** Wilayah vasal dan nomor penjaganya yang kena ketuk, bila sedang terpantau. */
+internal fun TampilanWilayah.penjagaKena(x: Float, y: Float): Pair<Int, Int>? {
+    var kena: Pair<Int, Int>? = null
+    var dekat = kamera.skala * 0.9f
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!permainan.terpantau(k.x, k.y)) continue
+        val status = permainan.statusKampung(i)
+        for (n in 0 until StatusKampung.PENJAGA) {
+            if (!status.hidup(n)) continue
+            val (px, py) = status.tempatPenjaga(n)
+            val d = hypot(x - kamera.keLayarX(px + 0.5f, py + 0.5f), y - (kamera.keLayarY(px + 0.5f, py + 0.5f) - kamera.skala * 0.5f))
+            if (d < dekat) { dekat = d; kena = i to n }
+        }
+    }
+    return kena
+}
+
+/** Pasukan terpilih mengunci penjaga yang diketuk. false = biarkan ketukannya untuk yang lain. */
+internal fun TampilanWilayah.urusPenjaga(i: Int, n: Int): Boolean {
+    if (permainan.jumlahTerpilih == 0) return false
+    val status = permainan.statusKampung(i)
+    if (status.tuan == permainan.sudut) return false
+    val berangkat = suruh.serbuKampung(i, n)
+    if (berangkat > 0) pesan = "$berangkat pasukan mengunci penjaga ${status.kampung.nama}"
+    return berangkat > 0
+}
+
 /**
  * Ketukan di kampung: pasukan terpilih menyerbunya, atau (tanpa yang terpilih) keterangan dan tombolnya.
  * false = biarkan ketukannya menjadi perintah berjalan.
@@ -419,6 +447,7 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
         return
     }
     if (serangDi(x, y)) return
+    penjagaKena(x, y)?.let { (i, n) -> if (urusPenjaga(i, n)) return }
     val b = gedungKena(x, y)
     if (b == null) {
         val kampung = kampungKena(x, y)

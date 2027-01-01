@@ -30,6 +30,11 @@ class Warga(
         internal set
     /** Kampung (nomor di peta) yang sedang diserbunya; -1 = tidak. */
     internal var serbuKampung = -1
+    /** Penjaga wilayah vasal yang dikunci untuk diserang; -1 = yang terdekat. */
+    var incarPenjaga = -1
+        internal set
+    /** Wilayah vasal yang sedang diserang; -1 = tidak sedang. */
+    val wilayahDiserbu get() = serbuKampung
     /** Petak tujuan perjalanan sambil melawan yang ditemui; -1 = tidak. */
     internal var tujuanSergap = -1
     /** Letak saat meninggalkan perjalanan untuk melawan; ia tidak mengejar terlalu jauh dari sini. */

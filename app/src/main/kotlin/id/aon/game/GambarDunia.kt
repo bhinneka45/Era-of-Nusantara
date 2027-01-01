@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.StatusKampung
 import id.aon.inti.Kampung
 import id.aon.inti.Pedagang
 import id.aon.inti.semuaPedagang
@@ -304,7 +305,8 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         if (status.tuan >= 0 && permainan.dijelajahi(k.x, k.y)) urutanBenda.add((k.x + k.y + 1) to { bendera(c, k.x + 0.5f, k.y + 0.5f, rupa[status.tuan].warna) })
         if (!permainan.terpantau(k.x, k.y)) continue
         val prajurit = gambar.rupa(RupaKerajaan.dari(k.gaya)).pasukan.getValue(JenisUnit.PRAJURIT)
-        for (n in 0 until status.penjaga) {
+        for (n in 0 until StatusKampung.PENJAGA) {
+            if (!status.hidup(n)) continue
             val (px, py) = status.tempatPenjaga(n)
             urutanBenda.add((px + py) to {
                 val s = if (status.diserang) prajurit.serang[((jam / 90 + n * 3) % prajurit.serang.size).toInt()][status.arah] else prajurit.jalan[0][1]
@@ -447,6 +449,21 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         teduhan(j)?.let { sprite(c, it, rencanaX + 0.5f, rencanaY + 0.5f, zoom) }
         if (j.berpagar) pagarDepan(rencanaX, rencanaY, true) { p, x, y -> sprite(c, p, x, y, zoom) }
         catGambar.alpha = 255
+    }
+
+    // Nyawa tiap penjaga wilayah vasal; yang dikunci pasukanmu bertanda sasaran.
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!terlihat(k.x, k.y, Kampung.JARI.toFloat()) || !permainan.terpantau(k.x, k.y)) continue
+        val status = permainan.statusKampung(i)
+        for (n in 0 until StatusKampung.PENJAGA) {
+            if (!status.hidup(n)) continue
+            val (gx, gy) = status.tempatPenjaga(n)
+            val px = kamera.keLayarX(gx + 0.5f, gy + 0.5f)
+            val py = kamera.keLayarY(gx + 0.5f, gy + 0.5f) - sk * 1.25f
+            bilah(c, px, py, status.nyawaPenjaga(n) / StatusKampung.NYAWA_ORANG, setengah = 11 * dp)
+            if (permainan.warga.any { it.terpilih && it.wilayahDiserbu == i && it.incarPenjaga == n }) teks(c, "▼", px, py - 5 * dp, Color.rgb(255, 90, 70))
+        }
     }
 
     // Kemajuan bangun dan latih.

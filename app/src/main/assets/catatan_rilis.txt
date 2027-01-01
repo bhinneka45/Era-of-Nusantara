@@ -1,6 +1,7 @@
 YANG BARU
 
 1 Januari 2027
+- Tiap penjaga wilayah vasal punya bar nyawa sendiri dan bisa diketuk untuk dikunci pasukanmu.
 - Kampung kini bernama wilayah vasal, tanpa menara jaga, dan selama menjadi vasalmu tidak tertutup kabut.
 - Tiap vasal dilayani satu pedagang atau kapal dagang saja, dan mereka tidak memakan jatah rumah.
 - Pedagang dari pasar dan kapal dagang dari dermaga kini pulang pergi ke vasalmu membawa emas, dan bisa dirampas lawan.

@@ -128,4 +128,17 @@ class VasalTest {
             assertTrue(kabut.terpantau(k.x + dx, k.y + dy) && kabut.dijelajahi(k.x + dx, k.y + dy))
         }
     }
+
+    @Test fun penjagaYangDikunciKenaLebihDulu() {
+        val p = baru()
+        assertEquals(8, p.suruhSerbuKampung(pasukan(p, 0, 0, 8), 0, 3))
+        val s = p.statusKampung(0)
+        var t = 0
+        while (s.nyawa == StatusKampung.NYAWA_PENUH && t++ < 300) p.perbarui(0.1f)
+        assertTrue(s.nyawaPenjaga(3) < StatusKampung.NYAWA_ORANG)
+        for (n in 0 until StatusKampung.PENJAGA) if (n != 3) assertEquals(StatusKampung.NYAWA_ORANG, s.nyawaPenjaga(n))
+        val q = baru()
+        assertTrue(q.pulihkan(p.simpan()))
+        assertEquals(p.cap(), q.cap())
+    }
 }

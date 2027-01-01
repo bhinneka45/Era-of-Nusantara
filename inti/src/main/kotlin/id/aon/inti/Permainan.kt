@@ -577,6 +577,7 @@ class Permainan(
 
     internal fun Warga.berhenti() {
         serbuKampung = -1
+        incarPenjaga = -1
         baru = false
         alasanDiam = AlasanDiam.SUDAH_SAMPAI
         lamaNganggur = 0f
