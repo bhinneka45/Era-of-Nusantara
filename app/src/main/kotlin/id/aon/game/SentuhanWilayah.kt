@@ -1,5 +1,7 @@
 package id.aon.game
 
+import id.aon.inti.Kampung
+import id.aon.inti.dijelajahi
 import id.aon.inti.tampak
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -281,6 +283,16 @@ internal fun TampilanWilayah.gedungKena(x: Float, y: Float, cari: (Int, Int) -> 
     return null
 }
 
+/** Kampung yang bangunannya kena ketuk, bila daerahnya sudah dijelajahi. */
+internal fun TampilanWilayah.kampungKena(x: Float, y: Float): Kampung? {
+    for (turun in floatArrayOf(0f, 0.7f, 1.4f)) {
+        val (px, py) = petakDi(x, y + turun * kamera.skala)
+        if (!permainan.dijelajahi(px, py)) continue
+        peta.kampung.firstOrNull { it.bangunanDi(px, py) != null }?.let { return it }
+    }
+    return null
+}
+
 internal fun TampilanWilayah.musuhDi(x: Float, y: Float): Warga? =
     terdekat(permainan.musuh.filter { !it.tidur && permainan.tampak(it) }, x, y) // yang tidur atau tertutup kabut tidak tampak
 
@@ -380,7 +392,11 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     if (serangDi(x, y)) return
     val b = gedungKena(x, y)
     if (b == null) {
-        if (!pilihSumberDi(x, y) && !pilihTunggul(x, y)) jalan(x, y)
+        val kampung = if (permainan.jumlahTerpilih == 0) kampungKena(x, y) else null
+        if (kampung != null) {
+            gedungPilihan = null
+            pesan = "Kampung ${kampung.nama}: kampung merdeka, penghasil ${namaSumber(kampung.hasil).lowercase()}"
+        } else if (!pilihSumberDi(x, y) && !pilihTunggul(x, y)) jalan(x, y)
     } else if ((!b.selesai || b.rusak) && suruh.lanjutkanBangun(b) > 0) {
         pesan = "${if (b.selesai) "Memperbaiki" else "Melanjutkan"} ${b.jenis.nama.lowercase()}"
     } else if (b.jenis == JenisBangunan.MENARA && b.selesai && permainan.jumlahTerpilih > 0) {

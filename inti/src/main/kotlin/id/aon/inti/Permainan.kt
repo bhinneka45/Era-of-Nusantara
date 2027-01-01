@@ -460,6 +460,8 @@ class Permainan(
     fun bisaBangun(jenis: JenisBangunan, x: Int, y: Int, nomor: Int = sudut, kecuali: Bangunan? = null): Boolean {
         if (!tanah.muat(pihak[nomor], jenis, x, y, kecuali) || kecuali != null && x == kecuali.x && y == kecuali.y) return false
         if (peta.diAlun(x, y)) return false
+        // Tanah kampung milik kampungnya.
+        if (peta.diKampung(x, y, maxOf(jenis.setengah, 0))) return false
         if (jenis.pesisir) return pelayaran.bisaDermaga(x, y, nomor)
         if (jenis.pertahanan) return !peta.adaBangunan(x, y) && !peta.depanPintuPagar(x, y) && bisaDitimpa(x, y) &&
             peta.medan(x, y).let { it == Medan.DATARAN || it == Medan.PANTAI }

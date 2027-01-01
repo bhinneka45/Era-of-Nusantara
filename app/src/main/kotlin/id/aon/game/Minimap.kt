@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.dijelajahi
 import id.aon.inti.tampak
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -144,6 +145,13 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
             c.drawBitmap(it, matriks, catMedan)
         }
 
+        cat.color = KAMPUNG
+        for (kp in permainan.peta.kampung) {
+            if (!permainan.dijelajahi(kp.x, kp.y)) continue
+            val px = x(kp.x + 0.5f, kp.y + 0.5f)
+            val py = y(kp.x + 0.5f, kp.y + 0.5f)
+            if (kotak.contains(px, py)) c.drawCircle(px, py, 2.6f * dp, cat)
+        }
         for (n in 0 until permainan.banyakPihak) for (b in permainan.bangunan(n)) {
             if (b.runtuh || !permainan.tampak(b)) continue
             val px = x(b.x + 0.5f, b.y + 0.5f)
@@ -202,5 +210,6 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
         const val BENTANG = 260f
         val KITA = Color.rgb(70, 190, 255)
         val LAWAN = Color.rgb(235, 60, 50)
+        val KAMPUNG = Color.rgb(232, 205, 140)
     }
 }

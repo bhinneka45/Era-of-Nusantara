@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import id.aon.inti.dijelajahi
 import id.aon.inti.JenisUnit
 import id.aon.inti.KameraIso
 import id.aon.inti.Permainan
@@ -70,6 +71,17 @@ class PetaBesar(
         cat.color = Color.WHITE
         // Yang tampak di layar permainan, digambar sebagai lingkaran di sekitar tempatnya.
         c.drawCircle(peta.keLayarX(kamera.pusatX), peta.keLayarY(kamera.pusatY), 12 * dp, cat)
+        // Kampung merdeka yang daerahnya sudah dijelajahi.
+        cat.style = Paint.Style.FILL
+        for (kp in permainan.peta.kampung) if (permainan.dijelajahi(kp.x, kp.y)) {
+            val px = peta.keLayarX(kp.x.toFloat())
+            val py = peta.keLayarY(kp.y.toFloat())
+            cat.color = Color.BLACK
+            c.drawCircle(px, py, 3.2f * dp, cat)
+            cat.color = Color.rgb(232, 205, 140)
+            c.drawCircle(px, py, 2.2f * dp, cat)
+            if (mendatar) hud.tulis(c, kp.nama, px, py - 5 * dp, 9f, Color.WHITE)
+        }
         // Kapal sendiri yang sedang jauh dari kota tetap mudah ditemukan.
         cat.style = Paint.Style.FILL
         for (w in permainan.warga) if (w.jenis.laut && w.jenis != JenisUnit.PERAHU) {

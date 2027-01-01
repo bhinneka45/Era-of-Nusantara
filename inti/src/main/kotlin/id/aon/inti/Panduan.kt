@@ -169,6 +169,12 @@ object Panduan {
                 "Menara dan candi melihat paling jauh. Saat kamu kalah atau permainan usai, semua kabut hilang.",
             ),
             Butir(
+                "Kampung merdeka",
+                "Di seluruh Nusantara ada kampung kecil yang bukan milik kerajaan mana pun, tampak setelah daerahnya dijelajahi.",
+                "Di peta kecil dan peta besar ia bertitik cokelat muda. Ketuk bangunannya untuk tahu nama dan hasilnya.",
+                "Tanah kampung tidak bisa dibangun.",
+            ),
+            Butir(
                 "Baris paling atas",
                 "Persediaanmu, dari kiri: kayu, makanan, emas, batu, lalu penduduk.",
                 "Penduduk 6/${Permainan.KAPASITAS_AWAL} berarti ada 6 orang dan tempat tinggal untuk ${Permainan.KAPASITAS_AWAL} orang.",

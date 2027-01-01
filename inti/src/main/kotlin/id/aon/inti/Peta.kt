@@ -31,6 +31,7 @@ class Peta(
     /** Endapan selain kayu (semak, tambang, dan ikan di laut), menurut nomor petak. */
     endapan: Map<Int, Sumber> = emptyMap(),
     alun: List<Alun> = emptyList(),
+    kampung: List<Kampung> = emptyList(),
 ) {
     // Larik (bukan HashMap/Set) karena diperiksa ribuan kali tiap bingkai.
     private val endapan = arrayOfNulls<Sumber>(lebar * tinggi).also { for ((p, s) in endapan) it[p] = s }
@@ -157,8 +158,15 @@ class Peta(
     internal fun aturSumur(x: Int, y: Int, ada: Boolean) { bersumur[y * lebar + x] = ada }
     internal fun tanpaSumur() = bersumur.fill(false)
 
+    /** Perkampungan merdeka yang berdiri di peta ini. */
+    var kampung: List<Kampung> = kampung
+        private set
+
+    fun diKampung(x: Int, y: Int, lebih: Int = 0) = kampung.any { it.berisi(x, y, lebih) }
+
     init {
         for (b in benda) tutup(b.x, b.y, b.setengahX, b.setengahY)
+        for (k in kampung) for (b in k.bangunan) tutup(b.x, b.y, b.setengahX, b.setengahY)
         aturAlun(alun)
     }
 
@@ -320,6 +328,23 @@ class Peta(
      * Semua yang berubah sejak peta dibuat, untuk simpanan dan sidik jari. Gunung, pohon, dan endapan
      * mengikuti [sisa] dan [tunas]; tanda bangunan ditulis per petak.
      */
+    /**
+     * Simpanan dari sebelum ada kampung tidak menandai petaknya. Kampung yang tanahnya sudah dipakai pemain
+     * ditiadakan; yang lain ditutup lagi.
+     */
+    private fun pulihkanKampung() {
+        fun petakBangunan(k: Kampung) = k.bangunan.flatMap { b ->
+            (b.y - b.setengahY..b.y + b.setengahY).flatMap { y -> (b.x - b.setengahX..b.x + b.setengahX).map { x -> y * lebar + x } }
+        }
+        kampung = kampung.filter { k ->
+            val petak = petakBangunan(k)
+            if (petak.all { tertutup[it] }) return@filter true
+            val dipakai = petak.any { tertutup[it] || lahan[it] || pertahanan[it] || kandang[it] != 0 || gerbang[it] != 0 }
+            if (!dipakai) for (i in petak) tertutup[i] = true
+            !dipakai
+        }
+    }
+
     internal fun tulis(k: Penulis) {
         k.bulat(sisa.size)
         for ((p, n) in sisa) { k.bulat(p); k.bulat(n) }
@@ -371,6 +396,7 @@ class Peta(
             if (tanda and 8 != 0) kandang[i] = k.bulat()
             if (tanda and 16 != 0) aturGerbang(i, k.bulat())
         }
+        pulihkanKampung()
         depanPintu.clear()
         repeat(k.bulat()) { depanPintu.add(k.bulat()) }
         if (adaAlun) {

@@ -282,6 +282,14 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     penutup.kosongkan()
     // Bangunan awal; yang sudah runtuh diganti puing.
     for (b in semuaGedung) if (b.gambar != null && !b.runtuh) urutanBenda.add((b.x + b.y) to { gedung(c, b, zoom) })
+    // Bangunan kampung merdeka, tampak setelah daerahnya dijelajahi.
+    for (k in peta.kampung) for (b in k.bangunan) if (terlihat(b.x, b.y) && permainan.dijelajahi(b.x, b.y)) {
+        urutanBenda.add((b.x + b.y) to {
+            val s = gambar.gedung(b.jenis, RupaKerajaan.dari(k.gaya), b.ragam)
+            sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom)
+            penutup.catat(s, b.x + 0.5f, b.y + 0.5f)
+        })
+    }
     for (b in didirikan) {
         if (b.jenis.dinding) {
             // Selagi ditingkatkan, pagar lamanya yang tampak.
