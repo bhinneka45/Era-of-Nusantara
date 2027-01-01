@@ -23,6 +23,7 @@ import id.aon.inti.Ternak
 import id.aon.inti.Warga
 import id.aon.inti.alasanTidakBisaBeli
 import id.aon.inti.alasanTidakBisaJual
+import id.aon.inti.alasanTidakBisaPedagang
 import id.aon.inti.alasanTidakBisaPindah
 import id.aon.inti.biayaPindah
 import id.aon.inti.butuhPekerja
@@ -171,7 +172,7 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
         Aksi("Ya, bongkar", permainan.hasilBongkar(b).let { (kayu, batu) -> "kembali ${bahan(kayu, batu)}" }, true) { bongkar(b) },
         Aksi("Urung", "tidak jadi", true) { yakinBongkar = false; pesan = "${b.jenis.nama} tidak jadi dibongkar" },
     )
-    if (b != null && b.jenis == JenisBangunan.PASAR && b.selesai) return aksiPasar() + aksiTata(b, bergambar = true)
+    if (b != null && b.jenis == JenisBangunan.PASAR && b.selesai) return aksiPasar() + tombolDagang(b) + aksiTata(b, bergambar = true)
     if (b != null && b.kawanan != null) {
         val tutup = b.kawanan?.pintu == Pintu.TERBUKA
         return aksiPekerja(b) + listOf(
@@ -214,6 +215,7 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
                 },
             )
         }
+        if (b.jenis == JenisBangunan.DERMAGA) daftar.add(tombolDagang(b))
         // Sikap bawaan hanya berarti bagi yang melatih pasukan.
         if (latihan.any { it.tempat != JenisBangunan.CANDI }) {
             if (pilihSikap) return aksiSikap(b.sikap, { s ->
@@ -348,6 +350,19 @@ private fun ikonSikap(s: Sikap) = "sikap_" + s.name.lowercase()
 /** Tombol bergambar tiap sikap; [dipakai] menyala. */
 internal fun TampilanWilayah.aksiSikap(dipakai: Sikap?, pilih: (Sikap) -> Unit): List<Aksi> = Sikap.URUTAN.map { s ->
     Aksi(s.nama, "", true, lencana = ikonSikap(s), nyala = s == dipakai) { pilih(s) }
+}
+
+/** Pedagang di pasar, kapal dagang di dermaga. */
+private fun TampilanWilayah.tombolDagang(b: Bangunan): Aksi {
+    val laut = b.jenis == JenisBangunan.DERMAGA
+    val nama = if (laut) "Kapal dagang" else "Pedagang"
+    val ikon = if (laut) rupaOrang(saya).kapal.getValue(JenisUnit.PERAHU)[0][3] else rupaOrang(saya).bawa[Sumber.EMAS.ordinal][0][1]
+    val halangan = permainan.alasanTidakBisaPedagang(b)
+    val biaya = if (laut) listOf(Sumber.KAYU to Dagang.KAPAL_KAYU, Sumber.EMAS to Dagang.PEDAGANG_EMAS)
+    else listOf(Sumber.MAKANAN to Dagang.PEDAGANG_MAKANAN, Sumber.EMAS to Dagang.PEDAGANG_EMAS)
+    return Aksi(nama, "", halangan == null, listOf(Lapis(ikon)), biaya) {
+        pesan = if (suruh.pedagang(b)) "$nama bersiap berangkat ke vasalmu" else halangan ?: "$nama tidak bisa dikirim"
+    }
 }
 
 /** Jual beli di pasar, berpasangan tiap barang. */

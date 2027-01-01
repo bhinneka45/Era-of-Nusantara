@@ -1,5 +1,6 @@
 package id.aon.inti.jaringan
 
+import id.aon.inti.alasanTidakBisaPedagang
 import id.aon.inti.rencanaJalanVasal
 import id.aon.inti.alasanTidakBisaUpeti
 import id.aon.inti.statusKampung
@@ -77,6 +78,8 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
     fun serbuKampung(i: Int) = p.statusKampung(i).let { s ->
         if (s.tuan == p.sudut) 0 else suruh(Perintah.Jenis.SERBU, terpilih.filter { it.tempur && !it.jenis.laut && it.jenis.daya > 0 }, i)
     }
+
+    fun pedagang(b: Bangunan) = milikku(b) && p.alasanTidakBisaPedagang(b) == null && suruh(Perintah.Jenis.PEDAGANG, b.id)
 
     fun jalanVasal(i: Int) = p.rencanaJalanVasal(i).halangan == null && suruh(Perintah.Jenis.JALAN_VASAL, i)
 

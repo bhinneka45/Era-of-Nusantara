@@ -1,6 +1,10 @@
 package id.aon.game
 
 import id.aon.inti.Kampung
+import id.aon.inti.Pedagang
+import id.aon.inti.semuaPedagang
+import id.aon.inti.dermagaKampung
+import id.aon.inti.vasalSeberang
 import id.aon.inti.statusKampung
 import id.aon.inti.dijelajahi
 import id.aon.inti.terpantau
@@ -308,6 +312,16 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             })
         }
     }
+    // Dermaga kecil kampung pesisir yang sudah menjadi vasal seberang laut.
+    for (i in peta.kampung.indices) {
+        val tuan = permainan.statusKampung(i).tuan
+        if (tuan < 0) continue
+        val t = permainan.dermagaKampung(i) ?: continue
+        val x = t % peta.lebar
+        val y = t / peta.lebar
+        if (!terlihat(x, y) || !permainan.dijelajahi(x, y) || !permainan.vasalSeberang(i, tuan)) continue
+        urutanBenda.add((x + y) to { sprite(c, gambar.gedung(JenisBangunan.DERMAGA, RupaKerajaan.dari(peta.kampung[i].gaya), 0), x + 0.5f, y + 0.5f, zoom) })
+    }
     for (b in didirikan) {
         if (b.jenis.dinding) {
             // Selagi ditingkatkan, pagar lamanya yang tampak.
@@ -337,6 +351,11 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             sprite(c, s, x, y, zoom)
             penutup.catat(s, x, y)
         })
+    }
+    for (d in permainan.semuaPedagang) {
+        if (d.diRumah || !terlihat(d.x.toInt(), d.y.toInt())) continue
+        if (d.pihak != permainan.sudut && !permainan.terpantau(d.x.toInt(), d.y.toInt())) continue
+        urutanSela.add((d.x + d.y) to { pedagang(c, d, zoom) })
     }
     // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
     for (u in permainan.sumur) if (terlihat(u.x, u.y)) urutanSela.add(
@@ -640,6 +659,18 @@ internal fun TampilanWilayah.bintang(c: Canvas, x: Float, y: Float, jari: Float)
         jejakBintang.close()
         lukis.cat.color = warna
         c.drawPath(jejakBintang, lukis.cat)
+    }
+}
+
+/** Pedagang memikul hasil dagangnya; kapal dagang memakai rupa perahu kerajaannya. */
+private fun TampilanWilayah.pedagang(c: Canvas, d: Pedagang, zoom: Float) {
+    val r = rupaOrang(d.pihak)
+    if (d.laut) {
+        val kapal = r.kapal.getValue(JenisUnit.PERAHU)
+        sprite(c, kapal[if (d.berjalan) 1 + (d.tempuh * 6f).toInt() % (kapal.size - 1) else 0][d.arah], d.x, d.y, zoom)
+    } else {
+        val bingkai = if (d.berjalan) 1 + (d.tempuh * 14f).toInt() % 8 else 0
+        orang(c, r.bawa[Sumber.EMAS.ordinal][bingkai][d.arah], d.x, d.y, zoom, 0.28f, d.arah)
     }
 }
 

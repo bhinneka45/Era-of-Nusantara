@@ -845,6 +845,7 @@ class Permainan(
         pertahanan.majukanMenara(detik)
         terbangkanPanah(detik)
         majukanVasal(detik)
+        majukanPedagang(detik)
         pulihkanPasukan(detik)
         for (s in pihak) {
             // Pegawai yang gugur baru diganti sesudah jeda panjang.
@@ -882,7 +883,11 @@ class Permainan(
     /** Petak jalan bekas vasal yang menunggu hilang. */
     internal val jalanRusak = LinkedHashSet<Int>()
     internal var lamaRusak = 0f
-    /** Peti, vasal baru, dan vasal yang lepas pada langkah terakhir. */
+    internal val daftarPedagang = ArrayList<Pedagang>()
+    internal var urutanPedagang = 0
+    /** Petak laut dermaga tiap kampung (-1 = tidak ada); dihitung sekali karena medan tidak berubah. */
+    internal val dermagaDiKampung = HashMap<Int, Int>()
+    /** Peti, vasal baru, vasal yang lepas, dan pedagang yang dirampok pada langkah terakhir. */
     val kabarVasal = ArrayList<KabarVasal>()
 
     /** Majukan hanya tunas; dipakai layar saat tidak ada kegiatan lain. */

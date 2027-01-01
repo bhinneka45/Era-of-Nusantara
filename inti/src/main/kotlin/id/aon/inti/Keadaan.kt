@@ -77,6 +77,13 @@ internal class Keadaan(private val p: Permainan) {
         val penyerbu = p.pihak.flatMap { s -> s.unit.filter { it.serbuKampung >= 0 } }
         k.bulat(penyerbu.size)
         for (w in penyerbu) { k.bulat(w.id); k.teks(p.peta.kampung[w.serbuKampung].kode) }
+        k.bulat(p.urutanPedagang)
+        k.bulat(p.daftarPedagang.size)
+        for (d in p.daftarPedagang) {
+            k.bulat(d.id); k.bulat(d.pihak); k.benar(d.laut); k.bulat(d.asal); k.pecahan(d.x); k.pecahan(d.y)
+            k.teks(if (d.tujuan < 0) "" else p.peta.kampung[d.tujuan].kode); k.benar(d.pulang); k.bulat(d.upah); k.pecahan(d.tunda)
+            k.daftar(d.jalur); k.bulat(d.langkah); k.bulat(d.arah)
+        }
     }
 
     private fun gedung(k: Penulis, b: Bangunan, layar: Boolean) {
@@ -272,6 +279,18 @@ internal class Keadaan(private val p: Permainan) {
                 unit[id]?.serbuKampung = p.peta.kampung.indexOfFirst { it.kode == kode }
             }
         }
+        if (versi >= PEDAGANG) {
+            p.urutanPedagang = k.bulat()
+            p.daftarPedagang.clear()
+            repeat(k.bulat()) {
+                val d = Pedagang(k.bulat(), k.bulat(), k.benar(), k.bulat(), k.pecahan(), k.pecahan())
+                val kode = k.teks()
+                d.tujuan = p.peta.kampung.indexOfFirst { it.kode == kode }
+                d.pulang = k.benar(); d.upah = k.bulat(); d.tunda = k.pecahan()
+                d.jalur = k.daftar(); d.langkah = k.bulat(); d.arah = k.bulat()
+                p.daftarPedagang.add(d)
+            }
+        }
         if (versi < ALUN) sesuaikanAlun()
         // Simpanan lama belum punya jelajah: dimulai dari yang sekarang terlihat.
         p.segarkanKabut(tandai = versi < KABUT)
@@ -289,7 +308,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 17
+        const val VERSI = 18
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -307,6 +326,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val VASAL = 16
         /** Versi 17: jalan ke vasal. */
         private const val JALAN_VASAL = 17
+        /** Versi 18: pedagang dan kapal dagang. */
+        private const val PEDAGANG = 18
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

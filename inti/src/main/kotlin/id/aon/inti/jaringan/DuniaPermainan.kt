@@ -1,5 +1,6 @@
 package id.aon.inti.jaringan
 
+import id.aon.inti.buatPedagang
 import id.aon.inti.bangunJalanVasal
 import id.aon.inti.beriUpeti
 import id.aon.inti.suruhSerbuKampung
@@ -161,5 +162,6 @@ internal fun Perintah.jalankan(p: Permainan, nomor: Int): Int {
         Perintah.Jenis.UPETI -> p.beriUpeti(angka[0], s.nomor).angka()
         Perintah.Jenis.SERBU -> p.suruhSerbuKampung(regu, angka[0])
         Perintah.Jenis.JALAN_VASAL -> p.bangunJalanVasal(angka[0], s.nomor).angka()
+        Perintah.Jenis.PEDAGANG -> milik()?.let { p.buatPedagang(it).angka() } ?: 0
     }
 }
