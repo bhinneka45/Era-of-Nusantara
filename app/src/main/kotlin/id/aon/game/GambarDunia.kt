@@ -298,7 +298,12 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     // Bangunan kampung merdeka, tampak setelah daerahnya dijelajahi.
     for (k in peta.kampung) for (b in k.bangunan) if (terlihat(b.x, b.y) && permainan.dijelajahi(b.x, b.y)) {
         urutanBenda.add((b.x + b.y) to {
-            val s = gambar.gedung(b.jenis, RupaKerajaan.dari(k.gaya), b.ragam)
+            // Tiap wilayah vasal punya bangunannya sendiri (tools/gambar_vasal.py).
+            val s = gambar["vasal_${k.kode}_" + when (b.jenis) {
+                JenisBangunan.ISTANA -> "pusat"
+                JenisBangunan.LUMBUNG -> "lumbung"
+                else -> "rumah_${b.ragam}"
+            }]
             sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom)
             penutup.catat(s, b.x + 0.5f, b.y + 0.5f)
         })
