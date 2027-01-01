@@ -10,7 +10,7 @@ Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji,
 - [x] 2. Penjaga, menjadi vasal (upeti atau takluk), peti harian, direbut lawan
 - [x] 3. Jalan ke vasal dan rusak bila lepas
 - [ ] 4. Pedagang dari pasar (darat), lalu kapal dagang sendiri
-- [ ] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`)
+- [ ] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`). Pemilik 09:29: kapalnya singgah di semua kerajaan (pemain dan lawan) dan juga di kampung
 - [ ] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
 
 Keadaan tahap 3 (1 Jan 2027): tombol "Bangun jalan" di vasal sendiri (`rencanaJalanVasal`, `VERSI` 17). Petaknya ada di `Kota.jalan` tanpa pemilik jaringan, supaya tidak dibongkar tukang. Belum dicoba di HP.
