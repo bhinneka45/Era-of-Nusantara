@@ -4,6 +4,11 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: kapal dagang asing dan Telik Sandi (sesi 01LW, pemilik 2027-01-01 10:25, cabang `alpha`)
+Sesi lain jangan mengerjakan daftar ini. Sesudah selesai berhenti; tahap 6 menunggu konfirmasi.
+- [ ] A. Vasal tahap 5: kapal dagang asing
+- [ ] B. Unit penjelajah Telik Sandi
+
 ## Berjalan: kampung vasal dan dagang (sesi 01Hj, pemilik 2027-01-01 02:46, cabang `alpha`)
 Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji, push `alpha`, lalu berhenti minta konfirmasi. Sesi lain: ambil tahap pertama yang belum dicentang bila pemilik menyerahkannya.
 **Tahap 4 diambil alih sesi 01LW (pemilik 2027-01-01 09:52, token 01Hj habis). Sesi lain jangan mengerjakan tahap 4.**

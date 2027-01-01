@@ -106,3 +106,5 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-01 09:52 | Cek pekerjaan yang terhenti karena AI lain limit | Tahap 4 vasal diambil alih sesi 01LW; selesai di `alpha`, menunggu dicoba dan konfirmasi untuk tahap 5 |
 | 2027-01-01 10:07 | Pedagang dan kapal dagang ke vasal tidak menempati jatah penduduk (rumah) | Sudah begitu sejak tahap 4; ditambah uji dan keterangan di Cara bermain |
 | 2027-01-01 10:07 | Maksimal 1 pedagang per daerah vasal | Selesai di `alpha`; berlaku juga untuk kapal dagang, menggantikan batas 4 |
+| 2027-01-01 10:25 | Lanjut tahap 5 vasal (kapal dagang asing) | Dikerjakan sesi 01LW di `alpha` |
+| 2027-01-01 10:25 | Satu unit baru untuk menjelajah peta, pandai bersembunyi (masih bisa ketahuan dan dibunuh, hanya lebih sulit) | Dikerjakan sesi 01LW sesudah tahap 5: pengintai jalan kaki (Telik Sandi) |
