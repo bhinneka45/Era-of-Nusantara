@@ -19,6 +19,7 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
+import id.aon.inti.RencanaJalan
 import id.aon.inti.Gulir
 import id.aon.inti.lamaMain
 import id.aon.inti.AlasanDiam
@@ -193,6 +194,8 @@ class TampilanWilayah(
     internal var gedungPilihan: Bangunan? = null
     /** Kampung yang sedang dilihat tombol-tombolnya (nomor di peta); -1 = tidak ada. */
     internal var kampungPilihan = -1
+    /** Rencana jalan ke [kampungPilihan], dihitung sekali saat diketuk; null bila bukan vasal sendiri. */
+    internal var rencanaJalan: RencanaJalan? = null
         set(nilai) {
             field = nilai
             if (nilai != null) sumberPilihan = null

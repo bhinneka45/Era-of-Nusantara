@@ -8,10 +8,12 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji, push `alpha`, lalu berhenti minta konfirmasi. Sesi lain: ambil tahap pertama yang belum dicentang bila pemilik menyerahkannya.
 - [x] 1. Kampung tampil di peta: daftar dan letak di `inti/` (uji: semua letak kosong dan terjangkau), bangunan, peta kecil, peta besar, ketuk untuk keterangan, ikut kabut
 - [x] 2. Penjaga, menjadi vasal (upeti atau takluk), peti harian, direbut lawan
-- [ ] 3. Jalan ke vasal dan rusak bila lepas
+- [x] 3. Jalan ke vasal dan rusak bila lepas
 - [ ] 4. Pedagang dari pasar (darat), lalu kapal dagang sendiri
 - [ ] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`)
 - [ ] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
+
+Keadaan tahap 3 (1 Jan 2027): tombol "Bangun jalan" di vasal sendiri (`rencanaJalanVasal`, `VERSI` 17). Petaknya ada di `Kota.jalan` tanpa pemilik jaringan, supaya tidak dibongkar tukang. Belum dicoba di HP.
 
 Keadaan tahap 2 (1 Jan 2027): aturan di `Vasal.kt` (`VERSI` 16). Lawan komputer hanya merebut vasal yang sudah bertuan (sesudah menit 20, 6 prajurit, sedaratan); belum memberi upeti atau menyerbu kampung merdeka (tahap 6). Belum dicoba di HP.
 

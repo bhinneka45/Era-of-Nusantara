@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.rencanaJalanVasal
 import id.aon.inti.StatusKampung
 import id.aon.inti.statusKampung
 import id.aon.inti.dijelajahi
@@ -310,6 +311,7 @@ internal fun TampilanWilayah.urusKampung(i: Int): Boolean {
     }
     gedungPilihan = null
     kampungPilihan = i
+    rencanaJalan = if (status.tuan == permainan.sudut && !hanyaLihat) permainan.rencanaJalanVasal(i) else null
     val tuan = when (status.tuan) {
         -1 -> "merdeka"
         permainan.sudut -> "vasalmu"

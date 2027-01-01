@@ -19,6 +19,12 @@ class StatusKampung internal constructor(val kampung: Kampung) {
     var arah = 1
         internal set
 
+    /** Jalan ke kota tuannya, dari kampung, dan berapa petaknya yang sudah dikerjakan. */
+    internal var rute: List<Int> = emptyList()
+    internal var dibuat = 0
+    internal var lamaBuat = 0f
+    val sedangMembangun get() = dibuat < rute.size
+
     val penjaga get() = kotlin.math.ceil(nyawa / NYAWA_ORANG).toInt().coerceIn(0, PENJAGA)
     val diserang get() = tenang < 1.5f
 
@@ -37,7 +43,15 @@ class StatusKampung internal constructor(val kampung: Kampung) {
 /** Pesan untuk satu pihak tentang vasalnya, dibaca layar. */
 class KabarVasal(val pihak: Int, val teks: String)
 
+/** Jalan yang bisa dibuat dari vasal: [petak] baru sepanjang rute dan batu biayanya. */
+class RencanaJalan(internal val rute: List<Int>, val petak: Int, val batu: Int, val halangan: String?)
+
 object Vasal {
+    /** Satu batu untuk sekian petak jalan, paling sedikit [BATU_MIN]. */
+    const val PETAK_PER_BATU = 4
+    const val BATU_MIN = 5
+    internal const val DETIK_PASANG = 1f
+    internal const val DETIK_RUSAK = 2f
     const val UPETI = 150
     const val PETI_EMAS = 40
     const val PETI_LAIN = 60
@@ -78,6 +92,66 @@ internal fun Permainan.beriUpeti(i: Int, nomor: Int): Boolean {
     bayar(pihak[nomor], Sumber.EMAS, Vasal.UPETI)
     jadikanVasal(statusKampung(i), nomor)
     return true
+}
+
+fun Permainan.rencanaJalanVasal(i: Int, nomor: Int = sudut): RencanaJalan {
+    val s = statusKampung(i)
+    fun gagal(alasan: String) = RencanaJalan(emptyList(), 0, 0, alasan)
+    if (s.tuan != nomor) return gagal("Bukan vasalmu")
+    if (s.sedangMembangun) return gagal("Jalan sedang dikerjakan")
+    val k = s.kampung
+    val awal = listOf(2 to 0, 0 to 2, -2 to 0, 0 to -2).map { (dx, dy) -> (k.y + dy) * peta.lebar + k.x + dx }
+    val rute = kota.ruteVasal(pihak[nomor], awal) ?: return gagal("Tidak ada jalan darat ke sana")
+    val baru = rute.count { !peta.jalanTanah[it] }
+    if (baru == 0) return gagal("Jalan sudah tersambung")
+    val batu = maxOf(Vasal.BATU_MIN, baru / Vasal.PETAK_PER_BATU)
+    return RencanaJalan(rute, baru, batu, if (punya(pihak[nomor], Sumber.BATU) < batu) "Batu kurang (perlu $batu)" else null)
+}
+
+internal fun Permainan.bangunJalanVasal(i: Int, nomor: Int): Boolean {
+    if (i !in peta.kampung.indices || hasil != null) return false
+    val r = rencanaJalanVasal(i, nomor)
+    if (r.halangan != null) return false
+    bayar(pihak[nomor], Sumber.BATU, r.batu)
+    statusKampung(i).let { it.rute = r.rute; it.dibuat = 0; it.lamaBuat = 0f }
+    return true
+}
+
+/** Jalan vasal yang lepas masuk antrean rusak; urutannya acak tetapi sama di semua HP. */
+private fun Permainan.telantarkanJalan(s: StatusKampung) {
+    jalanRusak.addAll(s.rute.take(s.dibuat).sortedBy { Peta.acak(it % peta.lebar, it / peta.lebar) })
+    s.rute = emptyList()
+    s.dibuat = 0
+}
+
+/** Warga kampung memasang jalan petak demi petak, dan jalan yang terbengkalai hilang pelan-pelan. */
+private fun Permainan.majukanJalanVasal(detik: Float) {
+    for (i in peta.kampung.indices) {
+        val s = statusKampung(i)
+        if (!s.sedangMembangun || s.diserang) continue
+        s.lamaBuat += detik
+        if (s.lamaBuat < Vasal.DETIK_PASANG) continue
+        s.lamaBuat -= Vasal.DETIK_PASANG
+        while (s.dibuat < s.rute.size) {
+            val p = s.rute[s.dibuat++]
+            if (peta.jalanTanah[p] || !kota.bisaAspal(p)) continue
+            kota.aspalVasal(p)
+            jalanRusak.remove(p)
+            break
+        }
+    }
+    if (jalanRusak.isEmpty()) return
+    lamaRusak += detik
+    if (lamaRusak < Vasal.DETIK_RUSAK) return
+    lamaRusak -= Vasal.DETIK_RUSAK
+    val dipakai = peta.kampung.indices.flatMapTo(HashSet()) { statusKampung(it).rute }
+    while (jalanRusak.isNotEmpty()) {
+        val p = jalanRusak.first()
+        jalanRusak.remove(p)
+        if (p in dipakai || !peta.jalanTanah[p]) continue
+        kota.rusakkan(p)
+        break
+    }
 }
 
 private fun Permainan.jadikanVasal(s: StatusKampung, nomor: Int) {
@@ -135,6 +209,7 @@ internal fun Permainan.serbuKampung(w: Warga, detik: Float) {
 
 private fun Permainan.taklukkan(s: StatusKampung, nomor: Int) {
     if (s.tuan >= 0) kabarVasal.add(KabarVasal(s.tuan, "Vasal ${s.kampung.nama} direbut ${pihak[nomor].kerajaan.nama}"))
+    telantarkanJalan(s)
     // Yang ikut menyerbu berhenti mengayun.
     for (w in pihak[nomor].unit) if (w.serbuKampung >= 0 && peta.kampung[w.serbuKampung] === s.kampung) w.menyerang = false
     jadikanVasal(s, nomor)
@@ -144,9 +219,13 @@ private fun Permainan.taklukkan(s: StatusKampung, nomor: Int) {
 
 /** Penjaga membalas, pulih, dan vasal milik kerajaan yang runtuh merdeka lagi. */
 internal fun Permainan.majukanVasal(detik: Float) {
+    majukanJalanVasal(detik)
     for (i in peta.kampung.indices) {
         val s = statusKampung(i)
-        if (s.tuan >= 0 && pihak[s.tuan].kalah) s.tuan = -1
+        if (s.tuan >= 0 && pihak[s.tuan].kalah) {
+            s.tuan = -1
+            telantarkanJalan(s)
+        }
         s.tenang += detik
         if (s.tenang >= StatusKampung.LAMA_TENANG) s.nyawa = minOf(StatusKampung.NYAWA_PENUH, s.nyawa + Vasal.PULIH * detik)
         s.jeda = maxOf(0f, s.jeda - detik)

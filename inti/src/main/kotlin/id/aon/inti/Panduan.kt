@@ -182,6 +182,12 @@ object Panduan {
                 "Hanya ${Vasal.PETI_PENUH} vasal pertama yang petinya penuh; selebihnya separuh. Lawan juga bisa merebut vasalmu.",
             ),
             Butir(
+                "Jalan ke vasal",
+                "Ketuk vasalmu, lalu tekan Bangun jalan: warga kampung memasangnya petak demi petak sampai ke jalan kotamu.",
+                "Biayanya 1 batu tiap ${Vasal.PETAK_PER_BATU} petak. Hanya bisa bila ada jalan darat dan tidak terlalu jauh.",
+                "Bila vasalnya lepas, jalan itu rusak sedikit demi sedikit.",
+            ),
+            Butir(
                 "Baris paling atas",
                 "Persediaanmu, dari kiri: kayu, makanan, emas, batu, lalu penduduk.",
                 "Penduduk 6/${Permainan.KAPASITAS_AWAL} berarti ada 6 orang dan tempat tinggal untuk ${Permainan.KAPASITAS_AWAL} orang.",

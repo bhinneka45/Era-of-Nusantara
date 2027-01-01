@@ -71,7 +71,9 @@ internal class Keadaan(private val p: Permainan) {
         k.bulat(p.peta.kampung.size)
         for (i in p.peta.kampung.indices) p.statusKampung(i).let { s ->
             k.teks(s.kampung.kode); k.bulat(s.tuan); k.pecahan(s.nyawa); k.bulat(s.urutan); k.pecahan(s.tenang); k.pecahan(s.jeda)
+            k.daftar(s.rute); k.bulat(s.dibuat); k.pecahan(s.lamaBuat)
         }
+        k.daftar(p.jalanRusak); k.pecahan(p.lamaRusak)
         val penyerbu = p.pihak.flatMap { s -> s.unit.filter { it.serbuKampung >= 0 } }
         k.bulat(penyerbu.size)
         for (w in penyerbu) { k.bulat(w.id); k.teks(p.peta.kampung[w.serbuKampung].kode) }
@@ -257,7 +259,13 @@ internal class Keadaan(private val p: Permainan) {
                 val tuan = k.bulat(); val nyawa = k.pecahan(); val urutan = k.bulat(); val tenang = k.pecahan(); val jeda = k.pecahan()
                 val i = p.peta.kampung.indexOfFirst { it.kode == kode }
                 if (i >= 0) p.statusKampung(i).let { it.tuan = tuan; it.nyawa = nyawa; it.urutan = urutan; it.tenang = tenang; it.jeda = jeda }
+                if (versi >= JALAN_VASAL) {
+                    val rute = k.daftar(); val dibuat = k.bulat(); val lama = k.pecahan()
+                    if (i >= 0) p.statusKampung(i).let { it.rute = rute; it.dibuat = dibuat; it.lamaBuat = lama }
+                }
             }
+            p.jalanRusak.clear()
+            if (versi >= JALAN_VASAL) { p.jalanRusak.addAll(k.daftar()); p.lamaRusak = k.pecahan() }
             repeat(k.bulat()) {
                 val id = k.bulat()
                 val kode = k.teks()
@@ -281,7 +289,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 16
+        const val VERSI = 17
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -297,6 +305,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val KABUT = 15
         /** Versi 16: vasal. */
         private const val VASAL = 16
+        /** Versi 17: jalan ke vasal. */
+        private const val JALAN_VASAL = 17
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

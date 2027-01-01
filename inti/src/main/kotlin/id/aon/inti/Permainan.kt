@@ -879,6 +879,9 @@ class Permainan(
 
     internal val daftarVasal = LinkedHashMap<String, StatusKampung>()
     internal var urutanVasal = 0
+    /** Petak jalan bekas vasal yang menunggu hilang. */
+    internal val jalanRusak = LinkedHashSet<Int>()
+    internal var lamaRusak = 0f
     /** Peti, vasal baru, dan vasal yang lepas pada langkah terakhir. */
     val kabarVasal = ArrayList<KabarVasal>()
 

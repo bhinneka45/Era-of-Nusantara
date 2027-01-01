@@ -6,6 +6,7 @@ import android.graphics.RectF
 import id.aon.game.TampilanWilayah.Aksi
 import id.aon.game.TampilanWilayah.Kelompok
 import id.aon.game.TampilanWilayah.Lapis
+import id.aon.inti.rencanaJalanVasal
 import id.aon.inti.Vasal
 import id.aon.inti.alasanTidakBisaUpeti
 import id.aon.inti.statusKampung
@@ -286,6 +287,16 @@ internal fun TampilanWilayah.aksiTata(b: Bangunan, bergambar: Boolean = false): 
 internal fun TampilanWilayah.aksiKampung(i: Int): List<Aksi> {
     val status = permainan.statusKampung(i)
     val tutup = Aksi("Tutup", "kampung ${status.kampung.nama}", true) { kampungPilihan = -1 }
+    val jalan = rencanaJalan
+    if (status.tuan == permainan.sudut && jalan != null) return listOf(
+        Aksi("Bangun jalan", if (jalan.halangan == null) "${jalan.batu} batu, ${jalan.petak} petak" else jalan.halangan!!, jalan.halangan == null) {
+            if (suruh.jalanVasal(i)) {
+                kampungPilihan = -1
+                pesan = "Warga ${status.kampung.nama} mulai memasang jalan"
+            } else pesan = permainan.rencanaJalanVasal(i).halangan ?: "Jalan tidak bisa dibuat"
+        },
+        tutup,
+    )
     if (status.tuan >= 0 || hanyaLihat) return listOf(tutup)
     val halangan = permainan.alasanTidakBisaUpeti(i)
     return listOf(

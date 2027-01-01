@@ -81,4 +81,33 @@ class VasalTest {
         assertEquals(0, q.statusKampung(1).tuan)
         assertEquals(p.cap(), q.cap())
     }
+
+    @Test fun jalanVasalTerpasangLaluRusakSesudahDirebut() {
+        val p = baru()
+        p.pihak[0].kabut = null
+        p.pihak[0].stok[Sumber.EMAS.ordinal] = 5000
+        p.pihak[0].stok[Sumber.BATU.ordinal] = 500
+        var i = -1
+        for (n in p.peta.kampung.indices) {
+            p.beriUpeti(n, 0)
+            if (p.rencanaJalanVasal(n, 0).halangan == null) { i = n; break }
+        }
+        assertTrue(i >= 0, "tidak ada kampung yang bisa dijalani")
+        val r = p.rencanaJalanVasal(i, 0)
+        assertTrue(p.bangunJalanVasal(i, 0))
+        assertEquals(500 - r.batu, p.pihak[0].stok[Sumber.BATU.ordinal])
+        val awal = p.jalanTanah.size
+        jalankan(p, r.petak + 20f)
+        assertTrue(!p.statusKampung(i).sedangMembangun)
+        val terpasang = p.jalanTanah.size
+        assertTrue(terpasang >= awal + r.petak / 2, "$awal $terpasang ${r.petak}")
+        val q = baru()
+        assertTrue(q.pulihkan(p.simpan()))
+        assertEquals(p.cap(), q.cap())
+        p.suruhSerbuKampung(pasukan(p, i, 1, 12), i)
+        jalankan(p, 60f)
+        assertEquals(1, p.statusKampung(i).tuan)
+        jalankan(p, r.petak * 2f + 30f)
+        assertTrue(p.jalanTanah.size < terpasang - r.petak / 2, "$terpasang ${p.jalanTanah.size}")
+    }
 }

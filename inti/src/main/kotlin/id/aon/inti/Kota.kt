@@ -630,7 +630,9 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         cariRute(sisi.filter { (dx, dy) -> bisaJalan(b.x + dx, b.y + dy) }.map { (dx, dy) -> (b.y + dy) * peta.lebar + b.x + dx }, jaringan)
 
     /** Seperti di atas, mulai dari petak-petak [awal]. Bila [jejak] diisi, pohon tidak ditebang dan jejak yang ramai diikuti. */
-    private fun cariRute(awal: List<Int>, jaringan: Set<Int>, jejak: Map<Int, Float>? = null, lewatSungai: Boolean = true): List<Int>? {
+    private fun cariRute(
+        awal: List<Int>, jaringan: Set<Int>, jejak: Map<Int, Float>? = null, lewatSungai: Boolean = true, batas: Float = BATAS_RUTE,
+    ): List<Int>? {
         val w = peta.lebar
         pencarian++
         val antre = PriorityQueue<Pair<Float, Int>>(compareBy<Pair<Float, Int>> { it.first }.thenBy { it.second })
@@ -664,7 +666,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
             val p = keadaan / 5
             val datang = keadaan % 5
             if (p in jaringan) return generateSequence(keadaan) { q -> dari[q].takeIf { it >= 0 } }.map { it / 5 }.toList()
-            if (k > BATAS_RUTE) break
+            if (k > batas) break
             val x = p % w
             val y = p / w
             for ((arah, d) in LURUS.withIndex()) {
@@ -682,8 +684,38 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         return null
     }
 
+    /**
+     * Rute jalan dari salah satu petak [awal] (di kampung) ke jalan atau pintu candi [s], diurutkan dari
+     * kampung. null bila tidak tersambung lewat darat atau terlalu jauh.
+     */
+    fun ruteVasal(s: Pihak, awal: List<Int>): List<Int>? {
+        val tujuan = HashSet(jaringan[s.nomor].jalan)
+        pintu(s.candi)?.let(tujuan::add)
+        if (tujuan.isEmpty()) return null
+        val boleh = awal.filter { bisaJalan(it % peta.lebar, it / peta.lebar) }
+        return cariRute(boleh, tujuan, batas = BATAS_RUTE_VASAL)?.asReversed()
+    }
+
+    fun bisaAspal(p: Int) = bisaJalan(p % peta.lebar, p / peta.lebar)
+
+    /** Petak jalan vasal: bukan bagian jaringan kota mana pun, jadi tidak dibongkar tukang. */
+    fun aspalVasal(p: Int) = aspalkan(p)
+
+    /** Satu petak jalan vasal yang terbengkalai hilang, kecuali kota sudah memakai atau merencanakannya. */
+    fun rusakkan(p: Int) {
+        if (p !in jalan || jaringan.any { p in it.jalan }) return
+        val pemakai = jaringan.firstOrNull { p in it.rencana }
+        if (pemakai != null) pemakai.jalan.add(p) else hapus(p)
+    }
+
     /** Jadikan satu petak jalan milik [s]; pohon di petak itu ditebang. */
     fun aspal(s: Pihak, p: Int) {
+        if (aspalkan(p)) jaringan[s.nomor].jalan.add(p)
+        jaringan[s.nomor].ditata = false
+    }
+
+    /** true bila petak itu baru menjadi jalan. */
+    private fun aspalkan(p: Int): Boolean {
         val x = p % peta.lebar
         val y = p / peta.lebar
         if (pohon(x, y)) {
@@ -692,11 +724,11 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         }
         // Tidak ada tunggul atau bekas semak di tengah jalan.
         peta.bersihkan(p)
-        if (jalan.add(p)) jaringan[s.nomor].jalan.add(p)
-        jaringan[s.nomor].ditata = false
+        val baru = jalan.add(p)
         peta.berubah.add(p)
         peta.jalanTanah[p] = true
         peta.adaJalanTanah = true
+        return baru
     }
 
     /**
@@ -984,6 +1016,7 @@ internal class Kota(private val peta: Peta, private val pencari: List<Jalur>, pr
         /** Potongan harga petak yang sering diinjak, saat mencari jalan ramai. */
         private const val HEMAT_JEJAK = 0.6f
         private const val BATAS_RUTE = 150f
+        private const val BATAS_RUTE_VASAL = 400f
         private const val HARGA_BELOK = 1.5f
         private val LURUS = listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)
         /** Diinjak sebanyak ini baru dianggap layak dijadikan jalan; jejaknya luntur separuh tiap [DETIK_LUNTUR]. */
