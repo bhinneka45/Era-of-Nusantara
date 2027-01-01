@@ -433,7 +433,8 @@ internal fun Permainan.geserkan(w: Warga, dx: Float, dy: Float): Boolean {
 
 /** Prajurit yang menganggur menyerang lawan terdekat. */
 internal fun Permainan.jaga(w: Warga) {
-    if (!w.tempur || w.mundur || w.bertempur || w.tujuanSergap >= 0 || w.masukKe != null) return
+    // Pengintai tidak membuka persembunyiannya sendiri.
+    if (!w.tempur || w.jenis == JenisUnit.TELIK || w.mundur || w.bertempur || w.tujuanSergap >= 0 || w.masukKe != null) return
     if (w.sikap == Sikap.AGRESIF_BANGUNAN) {
         w.incaranGedung = gedungDekat(w)
         if (w.incaranGedung != null) return

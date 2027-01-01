@@ -321,6 +321,15 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         m.kerucut(0, 0, 0.215 + naik, 0.083, 0.083, 0.028, sabuk, 10)
         m.batang((0.09, -0.065, 0.32 + naik), (0.088, 0.065, 0.22 + naik), 0.024, selempang)
         m.kerucut(0, 0, 0.318 + naik, 0.08, 0.055, 0.02, emas, 12)
+    elif satuan == 'telik':     # pengintai: baju dan kain gelap, sabuk berwarna kerajaan
+        gelap = (66, 72, 54)
+        m.kerucut(0, 0, 0.1 + naik, 0.094, 0.076, 0.13, warnai(gelap, 0.8), 12)
+        m.kerucut(0, 0, 0.215 + naik, 0.078, 0.092, 0.12, gelap, 10)
+        m.kerucut(0, 0, 0.21 + naik, 0.084, 0.082, 0.03, kain, 12)
+        m.batang((0.082, -0.065, 0.32 + naik), (0.08, 0.065, 0.23 + naik), 0.018, (112, 84, 52))
+        kibar = 0.05 * math.sin(langkah) if fase else 0.015      # kain selubung di punggung
+        m.segiempat((-0.082, -0.075, 0.33 + naik), (-0.082, 0.075, 0.33 + naik), (-0.15 - kibar, 0.095, 0.09),
+                    (-0.15 - kibar, -0.095, 0.09), warnai(gelap, 0.9))
     elif not tentara:
         polos = (176, 146, 104) if sri else (126, 138, 128)
         m.kerucut(0, 0, 0.09 + naik, 0.097, 0.078, 0.14, polos, 12)     # kain dililit
@@ -441,6 +450,10 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
     if tukang:      # caping bambu berikat warna kerajaan
         m.kerucut(0, 0, 0.458 + naik, 0.07, 0.068, 0.016, ikat, 12)
         m.kerucut(0, 0, 0.468 + naik, 0.122, 0.01, 0.072, (206, 170, 96), 14)
+    elif satuan == 'telik':      # tudung gelap berikat warna kerajaan
+        m.bola(-0.022, 0, 0.42 + naik, 0.075, 0.08, 0.062, (58, 62, 46), 10, 7)
+        m.kerucut(0, 0, 0.428 + naik, 0.076, 0.072, 0.014, ikat, 12)
+        m.batang((-0.07, 0, 0.43 + naik), (-0.115, 0.02, 0.34 + naik), 0.022, (58, 62, 46))
     elif not tentara and not pegawai:
         m.bola(-0.02, 0, 0.482 + naik, 0.033, 0.033, 0.033, hitam, 8, 5)     # sanggul
         m.kerucut(0, 0, 0.424 + naik, 0.072, 0.07, 0.018, tanda, 12)         # ikat kepala sederhana
@@ -503,6 +516,15 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         m.bola(*titik[1], 0.03, 0.03, 0.03, logam, 8, 5)
         for i, r_ in enumerate((0.02, 0.022, 0.014)):
             m.batang(titik[i + 1], titik[i + 2], r_, besi)
+    elif satuan == 'telik':      # keris pendek di tangan kanan saat menikam, selain itu tersarung di pinggang
+        if hantam:
+            h = np.array((hantam[0][0], -0.08, hantam[0][1]))
+            arah_ = np.array((math.sin(hantam[1]), 0, math.cos(hantam[1])))
+            m.batang(h - arah_ * 0.04, h, 0.018, (96, 60, 36))
+            m.batang(h, h + arah_ * 0.17, 0.015, (214, 218, 228))
+        else:
+            m.batang((0.04, 0.095, 0.235 + naik), (-0.08, 0.12, 0.17 + naik), 0.017, (96, 62, 38))
+            m.bola(0.05, 0.094, 0.24 + naik, 0.022, 0.022, 0.022, emas, 6, 4)
     elif hantam and pedang:
         pass
     elif hantam:
@@ -2263,6 +2285,23 @@ def satuan():
     with multiprocessing.Pool() as kolam:
         jangkar.extend(kolam.map(_satu, tugas, chunksize=8))
 
+def telik():
+    """Telik Sandi, pengintai, untuk kedua kerajaan."""
+    pose = dict(lebar=80, tinggi=80, ax=40, ay=66, bayang=0.28, derau=0)
+    adegan = dict(lebar=104, tinggi=94, ax=52, ay=73, bayang=0.28, derau=0)
+    tugas = []
+    for k in PAKAIAN:
+        for a in range(8):
+            for f in range(JALAN + 1):
+                tugas.append((f'telik_{k}_{f}_{a}', 'warga', dict(fase=f, kerajaan=k, satuan='telik'), a, pose))
+            for t in range(TEMPUR):
+                tugas.append((f'serang_telik_{k}_{t}_{a}', 'warga', dict(fase=0, kerajaan=k, satuan='telik', pukul=t / TEMPUR), a, adegan))
+            for f in range(REBAH + 1):
+                nama = f'rebah_telik_{k}_{f}_{a}' if f < REBAH else f'jasad_telik_{k}_{a}'
+                tugas.append((nama, 'jasad', dict(kerajaan=k, rebah=(f + 1) / (REBAH + 1), satuan='telik'), a, adegan))
+    with multiprocessing.Pool() as kolam:
+        jangkar.extend(kolam.map(_satu, tugas, chunksize=8))
+
 # ---------- pertahanan kota ----------
 
 KAYU_PAGAR = (150, 108, 66)
@@ -2610,7 +2649,7 @@ def puing_kecil():
 
 def main():
     os.makedirs(KELUAR, exist_ok=True)
-    kelompok = {'satuan': satuan, 'pertahanan': pertahanan}
+    kelompok = {'satuan': satuan, 'telik': telik, 'pertahanan': pertahanan}
     if sys.argv[1:2] and sys.argv[1] in kelompok:   # hanya kelompok ini; daftar jangkar yang lain dipertahankan
         lama = open(f'{KELUAR}/jangkar.txt').read().splitlines()
         kelompok[sys.argv[1]]()

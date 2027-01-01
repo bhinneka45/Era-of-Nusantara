@@ -64,6 +64,7 @@ class Kabut(val lebar: Int, val tinggi: Int) {
         /** Jarak pandang dalam petak. */
         const val PANDANG_ORANG = 7
         const val PANDANG_KAPAL = 9
+        const val PANDANG_TELIK = 12
         const val PANDANG_GEDUNG = 6
         const val PANDANG_PAGAR = 3
         const val PANDANG_MENARA = 11
@@ -73,10 +74,15 @@ class Kabut(val lebar: Int, val tinggi: Int) {
 
 /** Hitung ulang yang terpantau tiap pihak pemain; [tandai] = sekaligus menambah yang sudah dijelajahi. */
 internal fun Permainan.segarkanKabut(tandai: Boolean = true) {
+    segarkanIntai()
     for (s in pihak) {
         val k = s.kabut ?: continue
         k.mulaiHitung()
-        for (w in s.unit) k.lihat(w.x.toInt(), w.y.toInt(), if (w.jenis.laut) Kabut.PANDANG_KAPAL else Kabut.PANDANG_ORANG, tandai)
+        for (w in s.unit) k.lihat(w.x.toInt(), w.y.toInt(), when {
+            w.jenis.laut -> Kabut.PANDANG_KAPAL
+            w.jenis == JenisUnit.TELIK -> Kabut.PANDANG_TELIK
+            else -> Kabut.PANDANG_ORANG
+        }, tandai)
         for (b in s.gedung) {
             if (b.runtuh) continue
             val jari = when {
@@ -99,8 +105,9 @@ fun Permainan.terpantau(x: Int, y: Int) = kabutLayar?.terpantau(x, y) ?: true
 
 fun Permainan.dijelajahi(x: Int, y: Int) = kabutLayar?.dijelajahi(x, y) ?: true
 
-/** Orang sendiri selalu tampak; lawan hanya bila petaknya terpantau. */
-fun Permainan.tampak(w: Warga) = w.pihak == sudut || terpantau(w.x.toInt(), w.y.toInt())
+/** Orang sendiri selalu tampak; lawan hanya bila petaknya terpantau, dan pengintainya bila ketahuan. */
+fun Permainan.tampak(w: Warga) = w.pihak == sudut ||
+    terpantau(w.x.toInt(), w.y.toInt()) && (kabutLayar == null || w.dilihat(sudut))
 
 /** Bangunan lawan tetap tampak sesudah pernah dilihat. */
 fun Permainan.tampak(b: Bangunan) = b.pihak == sudut || kabutLayar?.let { k ->

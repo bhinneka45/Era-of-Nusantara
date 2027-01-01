@@ -129,7 +129,7 @@ class Permainan(
 
     /** Orang kerajaan lain yang hidup, tampak, dan sejauh paling banyak [jari] dari (x, y). */
     internal inline fun lawanSekitar(nomor: Int, x: Float, y: Float, jari: Float, aksi: (Warga, Float) -> Unit) = sekitar(x, y, jari) { o ->
-        if (o.pihak != nomor && o.nyawa > 0 && !o.tidur) {
+        if (o.pihak != nomor && o.nyawa > 0 && !o.tidur && o.dilihat(nomor)) {
             val jarak = hypot(o.x - x, o.y - y)
             if (jarak <= jari) aksi(o, jarak)
         }
@@ -676,6 +676,8 @@ class Permainan(
         return when {
             !b.selesai -> "Belum selesai dibangun"
             b.antrean >= ANTREAN_MAKS -> "Antrean penuh"
+            l == Latihan.TELIK && s.unit.count { it.jenis == JenisUnit.TELIK } + s.gedung.sumOf { g -> g.daftarLatih.count { it == l } } >= Intai.MAKS ->
+                "Paling banyak ${Intai.MAKS} Telik Sandi"
             b.runtuh -> "Sudah runtuh"
             s.zaman < l.zaman -> "Perlu Zaman ${l.zaman.nama}"
             s.terisi + l.unit.tempat > s.kapasitas -> "Penduduk penuh, bangun rumah"
@@ -829,6 +831,7 @@ class Permainan(
             kirimKapalAsing()
         }
         kisi.segar = false
+        segarkanIntai()
         if (!saatObor) for (s in pihak) for (w in s.unit) if (w.pegawai) w.meronda = false
         if (!malam) for (s in pihak) for (w in s.unit) if (!w.pegawai && (w.lelap || w.meronda)) {
             w.lelap = false

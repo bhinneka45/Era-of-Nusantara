@@ -168,7 +168,7 @@ private fun Permainan.kePangkalan(d: Pedagang): Boolean {
 private fun Permainan.dirampok(d: Pedagang): Boolean {
     var perampok = false
     lawanSekitar(d.pihak, d.x, d.y, if (d.laut) Dagang.JARI_BAJAK else Dagang.JARI_RAMPOK) { o, _ ->
-        if (o.tempur && o.jenis.daya > 0 && o.jenis.laut == d.laut && o.diKapal == null && o.didalam == null) perampok = true
+        if (o.tempur && o.jenis != JenisUnit.TELIK && o.jenis.daya > 0 && o.jenis.laut == d.laut && o.diKapal == null && o.didalam == null) perampok = true
     }
     return perampok
 }

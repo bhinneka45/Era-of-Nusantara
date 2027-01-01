@@ -529,7 +529,7 @@ class PasukanTest {
             for ((j, lama) in detik) if (j != JenisUnit.GAJAH) assertTrue(lama > lamaGajah * if (j.laut) 1f else 2f, "$j lebih cepat daripada gajah pada $b")
             // Cetbang jung perang jauh lebih merusak daripada panah lancaran.
             assertTrue(detik[JenisUnit.JUNG_PERANG]!! * 4 < detik[JenisUnit.LANCARAN]!!, "$b")
-            assertTrue(detik.filterKeys { it != JenisUnit.WARGA && it != JenisUnit.PEMANAH }.values.all { it < detik[JenisUnit.PEMANAH]!! }, "$b")
+            assertTrue(detik.filterKeys { it != JenisUnit.WARGA && it != JenisUnit.PEMANAH && it != JenisUnit.TELIK }.values.all { it < detik[JenisUnit.PEMANAH]!! }, "$b")
         }
     }
 

@@ -128,7 +128,10 @@ enum class JenisUnit(
     PEMBURU_KASUARI(
         "pemburu kasuari", 42, 13, 9, 2, jeda = 1.72f, laju = 0.945f, jangkau = 5f, golongan = PEMANAH,
         khas = Khas("onin", "panahnya 60% lebih kuat pada lawan yang nyawanya tinggal separuh", "Pemburu dari hutan Semenanjung Onin.", sekarat = 1.6f),
-    );
+    ),
+
+    /** Pengintai berjalan kaki: cepat, berpandangan jauh, lemah, dan sulit ketahuan. Tidak menyerang sendiri. */
+    TELIK("telik sandi", 30, 8, 3, 1, jeda = 1.2f, laju = 1.5f);
 
     /** Satuan biasa yang paling mirip dengannya; satuan biasa bergolongan dirinya sendiri. */
     val golongan: JenisUnit = golongan ?: this
@@ -181,12 +184,13 @@ enum class JenisUnit(
         WARGA -> "bekerja dan membangun"
         PRAJURIT -> "tangguh, unggul atas pemanah dan gajah"
         PEMANAH -> "memanah dari jauh, unggul atas pendekar"
-        PENDEKAR -> "tercepat, unggul atas prajurit"
+        PENDEKAR -> "gesit, unggul atas prajurit"
         GAJAH -> "lamban, menghantam kerumunan dan bangunan"
         PERAHU -> "menangkap ikan untuk makanan"
         JUNG -> "mengangkut $muat orang menyeberang laut (gajah dihitung dua)"
         LANCARAN -> "kapal perang cepat, unggul atas kapal lain"
         JUNG_PERANG -> "lamban, cetbangnya merobohkan bangunan dekat pantai"
+        TELIK -> "mengintai dari persembunyian, berpandangan paling jauh"
         else -> khas!!.teks
     }
 
@@ -250,7 +254,8 @@ enum class Latihan(
     KORA_KORA(JenisUnit.KORA_KORA, 0, 45, 26f, kayu = 120),
     KAPITA(JenisUnit.KAPITA, 65, 30),
     PEMBURU_ALIFURU(JenisUnit.PEMBURU_ALIFURU, 65, 30),
-    PEMBURU_KASUARI(JenisUnit.PEMBURU_KASUARI, 0, 30, kayu = 70);
+    PEMBURU_KASUARI(JenisUnit.PEMBURU_KASUARI, 0, 30, kayu = 70),
+    TELIK(JenisUnit.TELIK, JenisBangunan.CANDI, 50, 20, 15f);
 
     /** Satuan khas: sejak zaman Kedatuan, di tempat golongannya. */
     constructor(khas: JenisUnit, makanan: Int, emas: Int, lama: Float = 17f, kayu: Int = 0) :

@@ -196,6 +196,12 @@ object Panduan {
                 "Kapal asing netral: tidak bisa diserang.",
             ),
             Butir(
+                "Telik Sandi (pengintai)",
+                "Dilatih di candi (${Latihan.TELIK.makanan} makanan, ${Latihan.TELIK.emas} emas), paling banyak ${Intai.MAKS}. Berjalan cepat dan berpandangan paling jauh, tetapi lemah.",
+                "Lawan baru melihatnya dari jarak dekat; makin sulit bila ia diam, terlebih di hutan. Menara dan candi lawan lebih awas.",
+                "Ia tidak menyerang sendiri. Bila kamu suruh menyerang, persembunyiannya lebih mudah terbongkar.",
+            ),
+            Butir(
                 "Jalan ke vasal",
                 "Ketuk vasalmu, lalu tekan Bangun jalan: warga wilayah memasangnya petak demi petak sampai ke jalan kotamu.",
                 "Biayanya 1 batu tiap ${Vasal.PETAK_PER_BATU} petak. Hanya bisa bila ada jalan darat dan tidak terlalu jauh.",

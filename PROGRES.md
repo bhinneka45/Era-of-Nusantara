@@ -15,7 +15,7 @@ Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik
 ## Berjalan: kapal dagang asing dan Telik Sandi (sesi 01LW, pemilik 2027-01-01 10:25, cabang `alpha`)
 Sesi lain jangan mengerjakan daftar ini. Sesudah selesai berhenti; tahap 6 menunggu konfirmasi.
 - [x] A. Vasal tahap 5: kapal dagang asing
-- [ ] B. Unit penjelajah Telik Sandi
+- [x] B. Unit penjelajah Telik Sandi
 
 ## Berjalan: kampung vasal dan dagang (sesi 01Hj, pemilik 2027-01-01 02:46, cabang `alpha`)
 Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji, push `alpha`, lalu berhenti minta konfirmasi. Sesi lain: ambil tahap pertama yang belum dicentang bila pemilik menyerahkannya.
@@ -322,6 +322,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-01 (01LW, cabang `alpha`): unit Telik Sandi (`inti/Intai.kt`), dilatih di candi, paling banyak 3, pandangan 12, baru ketahuan dari jarak dekat (2,5 bergerak, 1,6 diam, 0,9 diam di hutan, 4 dari menara/candi), tidak menyerang sendiri; gambar `*telik_*` dari `buat_gambar.py telik`. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): vasal tahap 5, kapal dagang asing (`inti/KapalAsing.kt`, versi simpanan 20 karena 19 dipakai R2): tiap kerajaan pesisir disinggahi tiap 2 pagi, satu wilayah pesisir tiap pagi; emas 25-80 (separuh tanpa dermaga); gambar `asing_*`. Netral. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): vasal tahap 5, kapal dagang asing (`inti/KapalAsing.kt`, versi simpanan 19): tiap kerajaan pesisir disinggahi tiap 2 pagi, satu kampung pesisir tiap pagi; emas 25-80 (separuh tanpa dermaga); gambar `asing_*` dari `gambar_kapal.py`. Netral. Uji inti 433 lulus. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): pedagang dan kapal dagang kini satu per vasal dan tidak memakan jatah penduduk. Belum dicoba di HP.
