@@ -38,7 +38,9 @@ class PedagangTest {
         val b = pasar(p)
         assertTrue(p.alasanTidakBisaPedagang(b) != null)
         vasal(p, false)
+        val terisi = p.pihak[0].terisi
         assertTrue(p.buatPedagang(b))
+        assertEquals(terisi, p.pihak[0].terisi)
         assertEquals(2000 - Dagang.PEDAGANG_EMAS, p.pihak[0].stok[Sumber.EMAS.ordinal])
         jalankan(p, 20f)
         assertTrue(!p.semuaPedagang.single().diRumah)
@@ -47,6 +49,19 @@ class PedagangTest {
         while (p.pihak[0].stok[Sumber.EMAS.ordinal] == sebelum && detik < 600) { jalankan(p, 1f); detik++ }
         val dapat = p.pihak[0].stok[Sumber.EMAS.ordinal] - sebelum
         assertTrue(dapat >= Dagang.UPAH_MIN, "dapat $dapat sesudah $detik detik")
+    }
+
+    @Test fun satuPedagangPerVasal() {
+        val p = baru()
+        val b = pasar(p)
+        vasal(p, false)
+        assertTrue(p.buatPedagang(b))
+        assertTrue(!p.buatPedagang(b))
+        p.peta.kampung.indices.first { !p.vasalSeberang(it, 0) && p.statusKampung(it).tuan != 0 }.also { p.statusKampung(it).tuan = 0 }
+        assertTrue(p.buatPedagang(b))
+        assertTrue(!p.buatPedagang(b))
+        jalankan(p, 20f)
+        assertEquals(2, p.semuaPedagang.map { it.tujuan }.filter { it >= 0 }.toSet().size)
     }
 
     @Test fun pedagangDirampokLawan() {

@@ -1,6 +1,7 @@
 YANG BARU
 
 1 Januari 2027
+- Tiap vasal dilayani satu pedagang atau kapal dagang saja, dan mereka tidak memakan jatah rumah.
 - Pedagang dari pasar dan kapal dagang dari dermaga kini pulang pergi ke vasalmu membawa emas, dan bisa dirampas lawan.
 - Jalan bisa dibangun dari vasal ke kotamu, dan rusak pelan-pelan bila vasalnya lepas.
 - Kampung bisa dijadikan vasal lewat upeti atau ditaklukkan. Vasal mengirim peti tiap pagi dan bisa direbut lawan.

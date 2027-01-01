@@ -14,7 +14,7 @@ Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji,
 - [ ] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`). Pemilik 09:29: kapalnya singgah di semua kerajaan (pemain dan lawan) dan juga di kampung
 - [ ] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
 
-Keadaan tahap 4 (1 Jan 2027, sesi 01LW): `Pedagang.kt` (`VERSI` 18). Pedagang berjalan sendiri (tidak bisa dipilih), dipesan dari tombol di pasar (50 makanan, 30 emas) atau dermaga (kapal, 100 kayu, 30 emas), paling banyak 4 tiap jenis; emas 20-60 menurut jarak, masuk saat pulang; dirampas pasukan atau kapal perang lawan yang mendekat. Kampung seberang laut punya dermaga kecil (hanya gambar) sesudah jadi vasal. Komputer belum memakainya (tahap 6). Belum dicoba di HP.
+Keadaan tahap 4 (1 Jan 2027, sesi 01LW): `Pedagang.kt` (`VERSI` 18). Pedagang berjalan sendiri (tidak bisa dipilih), dipesan dari tombol di pasar (50 makanan, 30 emas) atau dermaga (kapal, 100 kayu, 30 emas), satu per vasal (pemilik 10:07, pedagang maupun kapal), tidak memakan jatah penduduk; emas 20-60 menurut jarak, masuk saat pulang; dirampas pasukan atau kapal perang lawan yang mendekat. Kampung seberang laut punya dermaga kecil (hanya gambar) sesudah jadi vasal. Komputer belum memakainya (tahap 6). Belum dicoba di HP.
 
 Keadaan tahap 3 (1 Jan 2027): tombol "Bangun jalan" di vasal sendiri (`rencanaJalanVasal`, `VERSI` 17). Petaknya ada di `Kota.jalan` tanpa pemilik jaringan, supaya tidak dibongkar tukang. Belum dicoba di HP.
 
@@ -309,6 +309,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-01 (01LW, cabang `alpha`): pedagang dan kapal dagang kini satu per vasal dan tidak memakan jatah penduduk. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): vasal tahap 4, pedagang dari pasar dan kapal dagang dari dermaga (`inti/Pedagang.kt`, versi simpanan 18), dermaga kecil kampung seberang; uji inti 429 lulus. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): kabut wilayah. `inti/Kabut.kt` (jarak pandang orang 7, kapal 9, bangunan 6, menara dan candi 11 petak; jelajah ikut simpanan, versi 15), tirai di `LukisKabut` untuk peta utama, peta kecil, dan peta besar; lawan tersembunyi tidak digambar dan tidak bisa diketuk. Komputer tidak terpengaruh. Belum dicoba di HP.
 - 2026-12-31 (01LW, cabang `alpha`): Tombol sikap di layar mendatar pindah ke deret bawah (`Hud.tataTombol`, hanya gambar, 50x40 dp, mengecil bila sempit, paling kecil 34 dp lalu kembali ke baris atas). Mode tegak tidak berubah. Belum dicoba di HP. Belum dicoba di HP.

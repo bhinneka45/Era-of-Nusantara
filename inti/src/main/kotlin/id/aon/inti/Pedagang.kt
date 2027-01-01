@@ -32,7 +32,7 @@ class Pedagang internal constructor(
     var berjalan = false
         internal set
     /** Di dalam pasar atau bersandar: tidak digambar dan tidak bisa dirampok. */
-    val diRumah get() = tujuan < 0
+    val diRumah get() = tujuan < 0 && !pulang
 }
 
 /** Semua pedagang yang sedang hidup. */
@@ -84,10 +84,10 @@ fun Permainan.alasanTidakBisaPedagang(b: Bangunan): String? {
     return when {
         !pangkalan(b) -> "Tidak bisa dari sini"
         !b.selesai || b.runtuh -> "Belum selesai dibangun"
-        daftarPedagang.count { it.pihak == b.pihak && it.laut == laut } >= Dagang.PEDAGANG_MAKS ->
-            "Paling banyak ${Dagang.PEDAGANG_MAKS} $nama"
         vasalDagang(b.pihak, laut).isEmpty() ->
             if (laut) "Belum punya vasal di seberang laut" else "Belum punya vasal yang bisa dicapai lewat darat"
+        daftarPedagang.count { it.pihak == b.pihak && it.laut == laut } >= vasalDagang(b.pihak, laut).size ->
+            "Tiap vasal sudah punya $nama"
         laut && punya(p, Sumber.KAYU) < Dagang.KAPAL_KAYU -> "Kayu kurang (perlu ${Dagang.KAPAL_KAYU})"
         !laut && punya(p, Sumber.MAKANAN) < Dagang.PEDAGANG_MAKANAN -> "Makanan kurang (perlu ${Dagang.PEDAGANG_MAKANAN})"
         punya(p, Sumber.EMAS) < Dagang.PEDAGANG_EMAS -> "Emas kurang (perlu ${Dagang.PEDAGANG_EMAS})"
@@ -113,13 +113,11 @@ private fun Permainan.ruteDagang(d: Pedagang, ke: Int): List<Int> {
     return if (d.laut) perairan.rute(dari, ke) else pencari[d.pihak].cari(dari, ke)
 }
 
-/** Pilih vasal yang paling sedikit didatangi, lalu yang paling jauh. */
+/** Pilih vasal terjauh yang belum dilayani pedagang lain: satu vasal satu pedagang. */
 private fun Permainan.berangkatDagang(d: Pedagang) {
-    val pilihan = vasalDagang(d.pihak, d.laut).sortedWith(
-        compareBy<Int> { i -> daftarPedagang.count { it !== d && it.pihak == d.pihak && it.tujuan == i } }
-            .thenByDescending { hypot(peta.kampung[it].x - d.x, peta.kampung[it].y - d.y) }
-            .thenBy { it },
-    )
+    val pilihan = vasalDagang(d.pihak, d.laut)
+        .filter { i -> daftarPedagang.none { it !== d && it.pihak == d.pihak && it.tujuan == i } }
+        .sortedWith(compareByDescending<Int> { hypot(peta.kampung[it].x - d.x, peta.kampung[it].y - d.y) }.thenBy { it })
     for (i in pilihan) {
         val ke = (if (d.laut) dermagaKampung(i) else ambangKampung(i, d.pihak, daratanKota(d.pihak))) ?: continue
         val rute = ruteDagang(d, ke)
@@ -210,7 +208,7 @@ internal fun Permainan.majukanPedagang(detik: Float) {
         if (pihak[d.pihak].kalah) { hilang.add(d); continue }
         if (d.diRumah) {
             val asal = bangunanBerId(d.pihak, d.asal)?.takeIf { !it.runtuh }
-            if (asal == null) { if (!kePangkalan(d)) { hilang.add(d); continue } else { d.tujuan = 0; d.pulang = true; d.upah = 0; continue } }
+            if (asal == null) { if (!kePangkalan(d)) { hilang.add(d); continue } else { d.pulang = true; d.upah = 0; continue } }
             d.tunda -= detik
             if (d.tunda <= 0f) { d.tunda = 0f; berangkatDagang(d) }
             continue

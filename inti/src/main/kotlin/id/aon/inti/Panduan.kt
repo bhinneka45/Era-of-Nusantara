@@ -185,7 +185,8 @@ object Panduan {
                 "Pedagang dan kapal dagang",
                 "Punya vasal sedaratan: ketuk pasar, lalu tekan Pedagang. Ia berjalan sendiri pulang pergi dan membawa ${Dagang.UPAH_MIN} sampai ${Dagang.UPAH_MAKS} emas; makin jauh, makin banyak. Lewat jalan lebih cepat.",
                 "Punya vasal di seberang laut: ketuk dermaga, lalu tekan Kapal dagang.",
-                "Paling banyak ${Dagang.PEDAGANG_MAKS} pedagang dan ${Dagang.PEDAGANG_MAKS} kapal dagang. Pasukan atau kapal lawan yang mendekat merampasnya.",
+                "Tiap vasal hanya dilayani satu pedagang atau satu kapal dagang. Pasukan atau kapal lawan yang mendekat merampasnya.",
+                "Pedagang dan kapal dagang tidak menempati jatah penduduk, jadi tidak perlu rumah tambahan.",
             ),
             Butir(
                 "Jalan ke vasal",

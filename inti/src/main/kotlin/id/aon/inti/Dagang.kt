@@ -79,11 +79,10 @@ object Dagang {
     const val TERENDAH = 0.5f
     const val TERTINGGI = 1.7f
 
-    /** Pedagang ke vasal: biaya, banyaknya, dan emas sekali jalan. */
+    /** Pedagang ke vasal (satu per vasal): biaya dan emas sekali jalan. */
     const val PEDAGANG_MAKANAN = 50
     const val PEDAGANG_EMAS = 30
     const val KAPAL_KAYU = 100
-    const val PEDAGANG_MAKS = 4
     const val UPAH_MIN = 20
     const val UPAH_MAKS = 60
     internal const val PEDAGANG_SIAP = 15f
