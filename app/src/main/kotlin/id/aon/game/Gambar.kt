@@ -126,6 +126,8 @@ class Gambar(private val aset: AssetManager) {
             JenisUnit.PEMANAH to pasukan("pemanah", 12),
             JenisUnit.PENDEKAR to pasukan("pendekar", 12),
             JenisUnit.TELIK to pasukan("telik", 12),
+            JenisUnit.JAGABAYA to pasukan("pendekar", 12),
+            JenisUnit.PENYUSUP to pasukan("telik", 12),
             JenisUnit.GAJAH to pasukan("gajah", 8),
         ) + khas(laut = false) { k, j ->
             Pasukan(

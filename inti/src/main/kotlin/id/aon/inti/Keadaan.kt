@@ -110,6 +110,7 @@ internal class Keadaan(private val p: Permainan) {
         k.bulat(b.isi); k.benar(b.sedangDiisi); k.pecahan(b.kemajuanIsi); k.benar(b.diurus); k.pecahan(b.lamaTembak)
         k.daftar(b.orangDalam.map { it.id })
         k.bulat(b.puingDi); k.benar(b.puingBersih); k.bulat(b.sikap.ordinal)
+        k.pecahan(b.api); k.pecahan(b.sisaApi)
         val c = b.kawanan
         k.benar(c != null)
         if (c == null) return
@@ -136,6 +137,7 @@ internal class Keadaan(private val p: Permainan) {
         val dalam = k.daftar()
         if (versi >= ALUN) { b.puingDi = k.bulat(); b.puingBersih = k.benar() }
         if (versi >= SIKAP) b.sikap = Sikap.values()[k.bulat()]
+        if (versi >= BALAI_SANDI) { b.api = k.pecahan(); b.sisaApi = k.pecahan() }
         b.gambar?.let { p.peta.geserBenda(it, b.x, b.y) }
         if (k.benar()) {
             val c = Kawanan(jenis.ternak!!, 0)
@@ -345,7 +347,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 20
+        const val VERSI = 21
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -369,6 +371,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val PENJAGA_SATUAN = 19
         /** Versi 20: kapal dagang asing. */
         private const val KAPAL_ASING = 20
+        /** Versi 21: api kebakaran bangunan (Balai Sandi). */
+        private const val BALAI_SANDI = 21
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

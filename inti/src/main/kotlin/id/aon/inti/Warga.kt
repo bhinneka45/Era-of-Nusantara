@@ -21,8 +21,8 @@ class Warga(
     val prajurit get() = jenis != JenisUnit.WARGA
     /** Bit ke-n menyala bila pihak ke-n sedang mengetahui pengintai ini. Dihitung ulang tiap langkah. */
     internal var ketahuan = 0
-    /** Selain Telik, semua orang tampak bagi siapa pun. */
-    fun dilihat(nomor: Int) = jenis != JenisUnit.TELIK || pihak == nomor || ketahuan and (1 shl nomor) != 0
+    /** Selain Telik dan penyusup, semua orang tampak bagi siapa pun. */
+    fun dilihat(nomor: Int) = (jenis != JenisUnit.TELIK && jenis != JenisUnit.PENYUSUP) || pihak == nomor || ketahuan and (1 shl nomor) != 0
     /** Bersenjata: pasukan darat dan kapal perang. */
     val tempur get() = jenis.tempur
     /** Banyak lawan bersenjata yang sudah dikalahkan; menentukan [pangkat]. */

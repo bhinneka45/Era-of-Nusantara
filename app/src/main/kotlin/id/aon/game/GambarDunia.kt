@@ -816,6 +816,12 @@ internal fun TampilanWilayah.gambarApi(c: Canvas, zoom: Float) {
         c.restore()
         lukisApi.gambar(c, px, py, sk, jam, benih, malam)
     }
+    for (n in 0 until permainan.banyakPihak) for ((i, b) in permainan.bangunan(n).withIndex()) {
+        if (!b.terbakar || !terlihat(b.x, b.y) || !permainan.terpantau(b.x, b.y)) continue
+        api(b.x + 0.35f, b.y + 0.35f, 0.55f, i * 3 + 11, b.x + b.y + 1.5f)
+        api(b.x + 0.7f, b.y + 0.55f, 0.42f, i * 3 + 12, b.x + b.y + 1.5f)
+        api(b.x + 0.45f, b.y + 0.75f, 0.36f, i * 3 + 13, b.x + b.y + 1.5f)
+    }
     for ((i, o) in permainan.obor.withIndex()) if (o.nyala && terlihat(o.x.toInt(), o.y.toInt())) api(o.x, o.y, if (o.kecil) 0.19f else 0.3f, i)
     for ((i, w) in urutanUnit.withIndex()) if (w.meronda) {
         // Yang sedang mengobrol atau bekerja tidak memegang obornya.

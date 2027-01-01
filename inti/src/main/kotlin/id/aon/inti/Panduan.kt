@@ -196,10 +196,10 @@ object Panduan {
                 "Kapal asing netral: tidak bisa diserang.",
             ),
             Butir(
-                "Telik (pengintai)",
-                "Dilatih di candi (${Latihan.TELIK.makanan} makanan, ${Latihan.TELIK.emas} emas), paling banyak ${Intai.MAKS}. Berjalan cepat dan berpandangan paling jauh, tetapi lemah.",
-                "Lawan baru melihatnya dari jarak dekat; makin sulit bila ia diam, terlebih di hutan. Menara dan candi lawan lebih awas.",
-                "Ia tidak menyerang sendiri. Bila kamu suruh menyerang, persembunyiannya lebih mudah terbongkar.",
+                "Balai Sandi: Telik, Jagabaya, Penyusup",
+                "Dilatih di Balai Sandi (sejak Zaman Kedatuan): Telik (paling banyak ${Intai.MAKS}), Jagabaya (paling banyak ${Intai.MAKS_JAGABAYA}), dan Penyusup (paling banyak ${Intai.MAKS_PENYUSUP}).",
+                "Telik dan Penyusup sulit terlihat lawan. Penyusup bisa membakar bangunan lawan; Jagabaya melihat mereka dari jauh dan memadamkan api.",
+                "Penjaga istana juga ikut memadamkan api, sedangkan tukang istana memperbaiki bangunan yang rusak terbakar.",
             ),
             Butir(
                 "Jalan ke vasal",

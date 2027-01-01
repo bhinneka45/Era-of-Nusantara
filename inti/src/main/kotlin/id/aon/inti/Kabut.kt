@@ -65,6 +65,7 @@ class Kabut(val lebar: Int, val tinggi: Int) {
         const val PANDANG_ORANG = 7
         const val PANDANG_KAPAL = 9
         const val PANDANG_TELIK = 12
+        const val PANDANG_JAGABAYA = 8
         const val PANDANG_GEDUNG = 6
         const val PANDANG_PAGAR = 3
         const val PANDANG_MENARA = 11
@@ -81,6 +82,7 @@ internal fun Permainan.segarkanKabut(tandai: Boolean = true) {
         for (w in s.unit) k.lihat(w.x.toInt(), w.y.toInt(), when {
             w.jenis.laut -> Kabut.PANDANG_KAPAL
             w.jenis == JenisUnit.TELIK -> Kabut.PANDANG_TELIK
+            w.jenis == JenisUnit.JAGABAYA -> Kabut.PANDANG_JAGABAYA
             else -> Kabut.PANDANG_ORANG
         }, tandai)
         for (b in s.gedung) {

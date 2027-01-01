@@ -144,6 +144,7 @@ internal fun Permainan.tugasPegawai(w: Warga, detik: Float) {
         w.jenisMuatan = null
     }
     if (saatObor && datangiObor(s, w)) return
+    if (padamkanApi(s, w, detik)) return
     if (perbaikiSendiri(w, detik)) return
     if (!petang && tarikPajak(s, w)) return
     if (!petang && adaPasar(s.nomor) && acakPintu.nextInt(4) == 0 && keLorong(s, w)) return
@@ -155,8 +156,8 @@ internal fun Permainan.tugasPegawai(w: Warga, detik: Float) {
 }
 
 /**
- * Tukang: gali sumur, pungut puing, buat jalan dan jembatan, bongkar ruas lama, lalu kuras sumur kotor;
- * bila senggang menyapu alun-alun. Malam atau ada serangan: masuk istana.
+ * Tukang: perbaiki bangunan rusak, gali sumur, pungut puing, buat jalan dan jembatan, bongkar ruas lama,
+ * lalu kuras sumur kotor; bila senggang menyapu alun-alun. Malam atau ada serangan: masuk istana.
  */
 internal fun Permainan.tugasTukang(s: Pihak, w: Warga, istana: Bangunan, detik: Float) {
     w.meronda = false
@@ -167,8 +168,8 @@ internal fun Permainan.tugasTukang(s: Pihak, w: Warga, istana: Bangunan, detik: 
     w.jedaTengok -= detik
     if (!bersembunyi) {
         if (w.jedaTengok <= 0f) {
-            if (buatSumur(s, w, detik) || pungutPuingSendiri(s, w, detik) || buatJalan(s, w, detik) ||
-                bongkarJalan(s, w, detik) || kurasSumur(s, w, detik)) return
+            if (perbaikiSendiri(w, detik) || buatSumur(s, w, detik) || pungutPuingSendiri(s, w, detik) ||
+                buatJalan(s, w, detik) || bongkarJalan(s, w, detik) || kurasSumur(s, w, detik)) return
             // Tidak ada pekerjaan: tidak perlu diperiksa lagi tiap langkah.
             w.jedaTengok = 1f
         }

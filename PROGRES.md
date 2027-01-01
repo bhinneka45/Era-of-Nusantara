@@ -1,8 +1,13 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-30
+Terakhir diperbarui: 2027-01-01
 
-Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
+## Selesai (di `alpha`): Balai Sandi (diambil alih Antigravity, pemilik 2027-01-01)
+- [x] 1. Bangunan Balai Sandi (Telik pindah ke sini) dan satuan Jagabaya (mendeteksi Telik dan penyusup dari jauh)
+- [x] 2. Penyusup (menyamar, membakar), animasi api, pemadaman (Jagabaya, penjaga kerajaan), perbaikan oleh tukang
+- [x] 3. Lawan komputer memakai Balai Sandi; keseimbangan (`Komputer.kt`, `Panduan.kt`, `Keadaan.VERSI = 21`)
+
+Catatan: untuk sementara `BALAI_SANDI` memakai sprite `balai_tabib_*`, `JAGABAYA` memakai `pendekar_*`, dan `PENYUSUP` memakai `telik_*` agar aman tanpa aset gambar baru.
 
 ## Berjalan: revisi wilayah vasal (sesi 01Hj, pemilik 2027-01-01 14:30, cabang `alpha`)
 Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik sesi 01LW; ambil `origin/alpha` dulu sebelum push.

@@ -144,6 +144,9 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
             tingkat.imbangi && berdiri(JenisBangunan.ISTANA) > 0 && s.zaman >= JenisBangunan.BALAI_TABIB.zaman &&
                 berdiri(JenisBangunan.BALAI_TABIB) == 0 && s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.BALAI_TABIB.kayu &&
                 s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BALAI_TABIB.batu -> JenisBangunan.BALAI_TABIB
+            tingkat.imbangi && berdiri(JenisBangunan.BALAI_TABIB) > 0 && s.zaman >= JenisBangunan.BALAI_SANDI.zaman &&
+                berdiri(JenisBangunan.BALAI_SANDI) == 0 && s.stok[Sumber.KAYU.ordinal] >= JenisBangunan.BALAI_SANDI.kayu &&
+                s.stok[Sumber.BATU.ordinal] >= JenisBangunan.BALAI_SANDI.batu -> JenisBangunan.BALAI_SANDI
             // Hanya dari kelebihan, untuk meramaikan kotanya.
             berdiri(JenisBangunan.ISTANA) > 0 && berdiri(JenisBangunan.PASAR) == 0 && lebih(Sumber.KAYU) &&
                 s.stok[Sumber.BATU.ordinal] >= BATU_UNTUK_PASAR -> JenisBangunan.PASAR
@@ -322,6 +325,13 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
             urutanSatuan().firstOrNull {
                 if (cukup) s.terisi + it.unit.tempat <= s.kapasitas else permainan.alasanTidakBisaLatih(b, it) == null
             }?.let { permainan.latih(b, it) }
+        }
+        val balai = s.gedung.firstOrNull { it.jenis == JenisBangunan.BALAI_SANDI && it.selesai && !it.runtuh }
+        if (balai != null && balai.antrean == 0 && pasukan().size >= PENJAGA_SAAT_MENABUNG) {
+            when {
+                s.unit.none { it.jenis == JenisUnit.JAGABAYA } -> permainan.latih(balai, Latihan.JAGABAYA)
+                tingkat.cerdik && s.unit.none { it.jenis == JenisUnit.TELIK } -> permainan.latih(balai, Latihan.TELIK)
+            }
         }
     }
 

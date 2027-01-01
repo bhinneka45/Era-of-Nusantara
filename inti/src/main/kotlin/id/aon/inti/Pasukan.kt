@@ -131,7 +131,11 @@ enum class JenisUnit(
     ),
 
     /** Pengintai berjalan kaki: cepat, berpandangan jauh, lemah, dan sulit ketahuan. Tidak menyerang sendiri. */
-    TELIK("telik", 30, 8, 3, 1, jeda = 1.2f, laju = 1.5f);
+    TELIK("telik", 30, 8, 3, 1, jeda = 1.2f, laju = 1.5f),
+    /** Penjaga keamanan kota: melihat Telik dan penyusup dari jauh serta memadamkan api. */
+    JAGABAYA("jagabaya", 50, 10, 4, 2, jeda = 1.0f, laju = 1.25f),
+    /** Penyamar yang menyusup ke kota lawan dan membakar bangunannya. */
+    PENYUSUP("penyusup", 35, 10, 4, 1, jeda = 1.2f, laju = 1.4f);
 
     /** Satuan biasa yang paling mirip dengannya; satuan biasa bergolongan dirinya sendiri. */
     val golongan: JenisUnit = golongan ?: this
@@ -191,6 +195,8 @@ enum class JenisUnit(
         LANCARAN -> "kapal perang cepat, unggul atas kapal lain"
         JUNG_PERANG -> "lamban, cetbangnya merobohkan bangunan dekat pantai"
         TELIK -> "mengintai dari persembunyian, berpandangan paling jauh"
+        JAGABAYA -> "mendeteksi Telik dan penyusup dari jauh serta memadamkan api"
+        PENYUSUP -> "menyamar dan membakar bangunan lawan"
         else -> khas!!.teks
     }
 
@@ -255,7 +261,9 @@ enum class Latihan(
     KAPITA(JenisUnit.KAPITA, 65, 30),
     PEMBURU_ALIFURU(JenisUnit.PEMBURU_ALIFURU, 65, 30),
     PEMBURU_KASUARI(JenisUnit.PEMBURU_KASUARI, 0, 30, kayu = 70),
-    TELIK(JenisUnit.TELIK, JenisBangunan.CANDI, 50, 20, 15f);
+    TELIK(JenisUnit.TELIK, JenisBangunan.BALAI_SANDI, 50, 20, 15f, zaman = Zaman.KEDATUAN),
+    JAGABAYA(JenisUnit.JAGABAYA, JenisBangunan.BALAI_SANDI, 45, 15, 15f, zaman = Zaman.KEDATUAN),
+    PENYUSUP(JenisUnit.PENYUSUP, JenisBangunan.BALAI_SANDI, 50, 35, 18f, zaman = Zaman.KEDATUAN);
 
     /** Satuan khas: sejak zaman Kedatuan, di tempat golongannya. */
     constructor(khas: JenisUnit, makanan: Int, emas: Int, lama: Float = 17f, kayu: Int = 0) :

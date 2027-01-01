@@ -446,7 +446,7 @@ internal fun Permainan.lukai(korban: Warga, penyerang: Warga, bagian: Float = 1f
     // Balas: lawan selalu; unit pemain hanya bila tidak sedang diperintah mengerjakan hal lain.
     val bebas = !korban.berjalan && (korban.prajurit || korban.tugas == null && korban.proyek == null)
     if (korban.tukang) pihak[korban.pihak].terancam = DETIK_AMAN
-    if (korban.incaran == null && korban.jenis != JenisUnit.TELIK && !korban.mundur && !korban.tukang && korban.masukKe == null && !korban.lindung && korban.naikKe == null &&
+    if (korban.incaran == null && korban.jenis != JenisUnit.TELIK && korban.jenis != JenisUnit.PENYUSUP && !korban.mundur && !korban.tukang && korban.masukKe == null && !korban.lindung && korban.naikKe == null &&
         (!manusia(korban) || korban.pegawai || bebas) && bisaMelawan(korban, penyerang)
     ) {
         korban.incaran = penyerang
@@ -546,8 +546,9 @@ internal fun Permainan.gempur(b: Bangunan, penyerang: Warga) {
     pihak[b.pihak].terancam = DETIK_AMAN
     val luka = penyerang.daya * penyerang.jenis.gempur * (if (penyerang.jenis.golongan == JenisUnit.GAJAH) 1f else b.jenis.tahan) * (1f + Ilmu.BILAH_PER_TINGKAT * tingkatIlmu(penyerang, Ilmu.BILAH))
     b.nyawa = maxOf(0, b.nyawa - maxOf(1, luka.roundToInt()))
+    if (penyerang.jenis == JenisUnit.PENYUSUP && b.selesai && !b.runtuh) b.api = maxOf(b.api, Intai.LAMA_API)
     if (!pihak[b.pihak].manusia && penyerang.nyawa > 0) panggil(pihak[b.pihak], b.x + 0.5f, b.y + 0.5f, penyerang)
-    if (b.runtuh) runtuhkan(b)
+    if (b.runtuh) { b.api = 0f; b.sisaApi = 0f; runtuhkan(b) }
 }
 
 internal fun Permainan.runtuhkan(b: Bangunan) {
@@ -584,7 +585,7 @@ internal fun Permainan.kalahkan(s: Pihak) {
 
 /** Prajurit [s] di sekitar (x, y) datang membantu. */
 internal fun Permainan.panggil(s: Pihak, x: Float, y: Float, penyerang: Warga) {
-    for (o in s.unit) if (o.tempur && o.jenis != JenisUnit.TELIK && o.nyawa > 0 && !o.tidur && !o.mundur && o.incaran == null && o.naikKe == null && hypot(o.x - x, o.y - y) <= JARAK_BANTU && bisaMelawan(o, penyerang)) {
+    for (o in s.unit) if (o.tempur && o.jenis != JenisUnit.TELIK && o.jenis != JenisUnit.PENYUSUP && o.nyawa > 0 && !o.tidur && !o.mundur && o.incaran == null && o.naikKe == null && hypot(o.x - x, o.y - y) <= JARAK_BANTU && bisaMelawan(o, penyerang)) {
         o.incaran = penyerang
         o.jalur.clear()
     }
