@@ -823,6 +823,7 @@ class Permainan(
             segarkanHarga(hari)
             kirimPeti()
             komputerMerebut()
+            kirimKapalAsing()
         }
         kisi.segar = false
         if (!saatObor) for (s in pihak) for (w in s.unit) if (w.pegawai) w.meronda = false
@@ -846,6 +847,7 @@ class Permainan(
         terbangkanPanah(detik)
         majukanVasal(detik)
         majukanPedagang(detik)
+        majukanKapalAsing(detik)
         pulihkanPasukan(detik)
         for (s in pihak) {
             // Pegawai yang gugur baru diganti sesudah jeda panjang.
@@ -885,6 +887,8 @@ class Permainan(
     internal var lamaRusak = 0f
     internal val daftarPedagang = ArrayList<Pedagang>()
     internal var urutanPedagang = 0
+    internal val daftarKapalAsing = ArrayList<KapalAsing>()
+    internal var urutanKapalAsing = 0
     /** Petak laut dermaga tiap kampung (-1 = tidak ada); dihitung sekali karena medan tidak berubah. */
     internal val dermagaDiKampung = HashMap<Int, Int>()
     /** Peti, vasal baru, vasal yang lepas, dan pedagang yang dirampok pada langkah terakhir. */

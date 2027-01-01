@@ -3,6 +3,9 @@ package id.aon.game
 import id.aon.inti.Kampung
 import id.aon.inti.Pedagang
 import id.aon.inti.semuaPedagang
+import id.aon.inti.KapalAsing
+import id.aon.inti.Pejalan
+import id.aon.inti.semuaKapalAsing
 import id.aon.inti.dermagaKampung
 import id.aon.inti.vasalSeberang
 import id.aon.inti.statusKampung
@@ -357,6 +360,12 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         if (d.pihak != permainan.sudut && !permainan.terpantau(d.x.toInt(), d.y.toInt())) continue
         urutanSela.add((d.x + d.y) to { pedagang(c, d, zoom) })
     }
+    for (k in permainan.semuaKapalAsing) {
+        val milikku = k.tuju == permainan.sudut
+        fun tampak(a: Pejalan) = terlihat(a.x.toInt(), a.y.toInt(), 3f) && (milikku || permainan.terpantau(a.x.toInt(), a.y.toInt()))
+        if (tampak(k)) urutanSela.add((k.x + k.y) to { kapalAsing(c, k, zoom) })
+        k.saudagar?.let { s -> if (tampak(s)) urutanSela.add((s.x + s.y) to { saudagar(c, s, zoom) }) }
+    }
     // Sumur, obor batu, perempuan, dan anak-anak ikut diurutkan menurut letaknya.
     for (u in permainan.sumur) if (terlihat(u.x, u.y)) urutanSela.add(
         (u.x + u.y + 1f) to { sprite(c, gambar[if (u.kotor) "sumur_kotor" else "sumur"], u.x + 0.5f, u.y + 0.5f, zoom) },
@@ -672,6 +681,16 @@ private fun TampilanWilayah.pedagang(c: Canvas, d: Pedagang, zoom: Float) {
         val bingkai = if (d.berjalan) 1 + (d.tempuh * 14f).toInt() % 8 else 0
         orang(c, r.bawa[Sumber.EMAS.ordinal][bingkai][d.arah], d.x, d.y, zoom, 0.28f, d.arah)
     }
+}
+
+/** Layar terkembang selagi berlayar, digulung saat bersandar. */
+private fun TampilanWilayah.kapalAsing(c: Canvas, k: KapalAsing, zoom: Float) =
+    sprite(c, gambar["asing_${k.asal.name.lowercase()}_${if (k.berjalan) 1 else 0}_${k.arah}"], k.x, k.y, zoom)
+
+private fun TampilanWilayah.saudagar(c: Canvas, s: Pejalan, zoom: Float) {
+    val bingkai = if (s.berjalan) 1 + (s.tempuh * 14f).toInt() % 8 else 0
+    val rupa = gambar.rupa(RupaKerajaan.dari("melayu"))
+    orang(c, rupa.bawa[Sumber.EMAS.ordinal][bingkai][s.arah], s.x, s.y, zoom, 0.28f, s.arah)
 }
 
 /** Bendera titik kumpul dengan pangkal tiang di (x, y). */

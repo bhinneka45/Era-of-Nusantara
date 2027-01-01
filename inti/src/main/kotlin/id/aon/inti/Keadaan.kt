@@ -84,6 +84,23 @@ internal class Keadaan(private val p: Permainan) {
             k.teks(if (d.tujuan < 0) "" else p.peta.kampung[d.tujuan].kode); k.benar(d.pulang); k.bulat(d.upah); k.pecahan(d.tunda)
             k.daftar(d.jalur); k.bulat(d.langkah); k.bulat(d.arah)
         }
+        k.bulat(p.urutanKapalAsing)
+        k.bulat(p.daftarKapalAsing.size)
+        for (a in p.daftarKapalAsing) {
+            k.bulat(a.id); k.bulat(a.asal.ordinal); k.bulat(a.tuju); k.teks(if (a.kampung < 0) "" else p.peta.kampung[a.kampung].kode)
+            k.bulat(a.muncul); k.bulat(a.pantai); k.bulat(a.tahap); k.benar(a.pulang); k.pecahan(a.lama)
+            pejalan(k, a)
+            k.benar(a.saudagar != null)
+            a.saudagar?.let { pejalan(k, it) }
+        }
+    }
+
+    private fun pejalan(k: Penulis, a: Pejalan) {
+        k.pecahan(a.x); k.pecahan(a.y); k.daftar(a.jalur); k.bulat(a.langkah); k.bulat(a.arah)
+    }
+
+    private fun bacaPejalan(k: Pembaca, a: Pejalan) {
+        a.x = k.pecahan(); a.y = k.pecahan(); a.jalur = k.daftar(); a.langkah = k.bulat(); a.arah = k.bulat()
     }
 
     private fun gedung(k: Penulis, b: Bangunan, layar: Boolean) {
@@ -291,6 +308,19 @@ internal class Keadaan(private val p: Permainan) {
                 p.daftarPedagang.add(d)
             }
         }
+        if (versi >= KAPAL_ASING) {
+            p.urutanKapalAsing = k.bulat()
+            p.daftarKapalAsing.clear()
+            repeat(k.bulat()) {
+                val id = k.bulat(); val asal = AsalKapal.values()[k.bulat()]; val tuju = k.bulat(); val kode = k.teks()
+                val muncul = k.bulat(); val pantai = k.bulat()
+                val a = KapalAsing(id, asal, tuju, p.peta.kampung.indexOfFirst { it.kode == kode }, muncul, pantai, 0f, 0f)
+                a.tahap = k.bulat(); a.pulang = k.benar(); a.lama = k.pecahan()
+                bacaPejalan(k, a)
+                if (k.benar()) a.saudagar = Saudagar(0f, 0f).also { bacaPejalan(k, it) }
+                p.daftarKapalAsing.add(a)
+            }
+        }
         if (versi < ALUN) sesuaikanAlun()
         // Simpanan lama belum punya jelajah: dimulai dari yang sekarang terlihat.
         p.segarkanKabut(tandai = versi < KABUT)
@@ -308,7 +338,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 18
+        const val VERSI = 19
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -328,6 +358,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val JALAN_VASAL = 17
         /** Versi 18: pedagang dan kapal dagang. */
         private const val PEDAGANG = 18
+        /** Versi 19: kapal dagang asing. */
+        private const val KAPAL_ASING = 19
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

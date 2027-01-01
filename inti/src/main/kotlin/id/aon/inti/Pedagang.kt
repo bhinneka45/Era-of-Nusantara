@@ -2,6 +2,21 @@ package id.aon.inti
 
 import kotlin.math.floor
 
+/** Orang atau kapal yang berjalan sendiri mengikuti rute, di luar daftar pasukan. */
+open class Pejalan internal constructor(var x: Float, var y: Float) {
+    internal var jalur: List<Int> = emptyList()
+    internal var langkah = 0
+    var arah = 1
+        internal set
+    /** Jarak yang sudah ditempuh, untuk gambar berjalan. */
+    var tempuh = 0f
+        internal set
+    var berjalan = false
+        internal set
+
+    internal fun lewati(rute: List<Int>) { jalur = rute; langkah = 0 }
+}
+
 /**
  * Pedagang dari pasar (jalan kaki) atau kapal dagang dari dermaga. Berjalan sendiri pulang pergi ke
  * vasal: tidak bisa dipilih atau disuruh. Emasnya baru masuk saat ia sampai di rumah lagi.
@@ -10,8 +25,8 @@ class Pedagang internal constructor(
     val id: Int, val pihak: Int, val laut: Boolean,
     /** Id pasar atau dermaga asalnya. */
     internal var asal: Int,
-    var x: Float, var y: Float,
-) {
+    x: Float, y: Float,
+) : Pejalan(x, y) {
     /** Kampung tujuan; -1 = sedang di rumah. */
     var tujuan = -1
         internal set
@@ -22,15 +37,6 @@ class Pedagang internal constructor(
         internal set
     /** Detik menunggu sebelum berangkat (bersiap, atau belum ada vasal yang terjangkau). */
     internal var tunda = Dagang.PEDAGANG_SIAP
-    internal var jalur: List<Int> = emptyList()
-    internal var langkah = 0
-    var arah = 1
-        internal set
-    /** Jarak yang sudah ditempuh, untuk gambar berjalan. */
-    var tempuh = 0f
-        internal set
-    var berjalan = false
-        internal set
     /** Di dalam pasar atau bersandar: tidak digambar dan tidak bisa dirampok. */
     val diRumah get() = tujuan < 0 && !pulang
 }
@@ -107,11 +113,13 @@ internal fun Permainan.buatPedagang(b: Bangunan): Boolean {
 }
 
 /** Rute dari tempat [d] sekarang ke petak [ke]; kosong bila tidak ada jalan. */
-private fun Permainan.ruteDagang(d: Pedagang, ke: Int): List<Int> {
+internal fun Permainan.ruteJalan(d: Pejalan, laut: Boolean, nomor: Int, ke: Int): List<Int> {
     val dari = floor(d.y).toInt() * peta.lebar + floor(d.x).toInt()
     if (dari == ke) return listOf(ke)
-    return if (d.laut) perairan.rute(dari, ke) else pencari[d.pihak].cari(dari, ke)
+    return if (laut) perairan.rute(dari, ke) else pencari[nomor].cari(dari, ke)
 }
+
+private fun Permainan.ruteDagang(d: Pedagang, ke: Int) = ruteJalan(d, d.laut, d.pihak, ke)
 
 /** Pilih vasal terjauh yang belum dilayani pedagang lain: satu vasal satu pedagang. */
 private fun Permainan.berangkatDagang(d: Pedagang) {
@@ -165,20 +173,18 @@ private fun Permainan.dirampok(d: Pedagang): Boolean {
     return perampok
 }
 
-/** true bila rutenya habis. */
-private fun Permainan.langkahDagang(d: Pedagang, detik: Float): Boolean {
-    var sisa = if (d.laut) JenisUnit.PERAHU.laju * Permainan.LAJU_LAUT * detik else {
+/** Majukan [d] sepanjang rutenya; true bila rutenya habis. */
+internal fun Permainan.langkahJalan(d: Pejalan, laut: Boolean, nomor: Int, detik: Float): Boolean {
+    var sisa = if (laut) JenisUnit.PERAHU.laju * Permainan.LAJU_LAUT * detik else {
         val t = floor(d.y).toInt() * peta.lebar + floor(d.x).toInt()
         JenisUnit.WARGA.laju * detik * if (peta.jalanTanah[t]) Permainan.LAJU_DI_JALAN else Permainan.LAJU_DI_JALAN / Jalur.LAJU_JALAN
     }
     while (sisa > 0f && d.langkah < d.jalur.size) {
         val t = d.jalur[d.langkah]
         // Bangunan baru menutupi rutenya: cari jalan lain.
-        if (!d.laut && d.langkah < d.jalur.lastIndex && pencari[d.pihak].nomorDaratan(t) < 0) {
-            val rute = ruteDagang(d, d.jalur.last())
-            if (rute.isEmpty()) return false
-            d.jalur = rute
-            d.langkah = 0
+        if (!laut && d.langkah < d.jalur.lastIndex && pencari[nomor].nomorDaratan(t) < 0) {
+            val rute = ruteJalan(d, false, nomor, d.jalur.last())
+            if (rute.isNotEmpty()) d.lewati(rute)
             return false
         }
         val dx = t % peta.lebar + 0.5f - d.x
@@ -219,7 +225,7 @@ internal fun Permainan.majukanPedagang(detik: Float) {
             continue
         }
         d.berjalan = true
-        if (!langkahDagang(d, detik)) continue
+        if (!langkahJalan(d, d.laut, d.pihak, detik)) continue
         d.berjalan = false
         if (!d.pulang) {
             // Vasalnya sudah lepas: pulang dengan tangan kosong.

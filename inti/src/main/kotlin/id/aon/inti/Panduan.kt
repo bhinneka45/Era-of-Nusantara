@@ -189,6 +189,13 @@ object Panduan {
                 "Pedagang dan kapal dagang tidak menempati jatah penduduk, jadi tidak perlu rumah tambahan.",
             ),
             Butir(
+                "Kapal dagang negeri asing",
+                "Tiap ${Singgah.SELANG_HARI} pagi kapal dari Arab, India, Tiongkok, Siam, Ryukyu, atau Portugis singgah ke tiap kerajaan di pesisir; kampung juga disinggahi bergiliran. Portugis hanya datang sesudah Zaman Kemaharajaan.",
+                "Saudagarnya berjalan ke pasar (tanpa pasar: ke pusat kota) dan memberi emas. Tanpa dermaga emasnya hanya separuh.",
+                "Saudagar India dan Siam sekalian membeli ${Singgah.PANGAN_DIBELI} makanan dengan ${Singgah.BONUS_PANGAN} emas, bila persediaanmu masih berlimpah.",
+                "Kapal asing netral: tidak bisa diserang.",
+            ),
+            Butir(
                 "Jalan ke vasal",
                 "Ketuk vasalmu, lalu tekan Bangun jalan: warga kampung memasangnya petak demi petak sampai ke jalan kotamu.",
                 "Biayanya 1 batu tiap ${Vasal.PETAK_PER_BATU} petak. Hanya bisa bila ada jalan darat dan tidak terlalu jauh.",
