@@ -4,6 +4,12 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: perbaikan Balai Sandi (sesi 01LW, pemilik 2027-01-02 01:35, cabang `alpha`)
+Sesi lain jangan mengerjakan Balai Sandi dulu.
+- [ ] P1. Build `alpha` lolos lagi
+- [ ] P2. Gambar sendiri untuk Balai Sandi dan Jagabaya
+- [ ] P3. Periksa Penyusup, api, pemadaman, perbaikan, dan lawan komputer
+
 ## Berjalan: Balai Sandi (sesi 01LW, pemilik 2027-01-01 15:52, cabang `alpha`)
 
 - [ ] 1. Bangunan Balai Sandi (Telik pindah ke sini) dan satuan Jagabaya (mendeteksi Telik dan penyusup dari jauh)

@@ -110,3 +110,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-01 15:30 | Nama satuan pengintai diganti dari "Telik Sandi" jadi "Telik" | Dikerjakan sesi 01LW di `alpha` |
 | 2027-01-01 15:50 | Telik punya bangunan sendiri (semacam markas intelijen), berisi juga satuan lain yang melengkapinya | Disetujui 15:52: Balai Sandi, Telik, Jagabaya, Penyusup |
 | 2027-01-01 15:52 | Penyusup membakar bangunan (ada animasi terbakar); Jagabaya dan petugas penjaga kerajaan bisa memadamkan api; tukang kerajaan bisa memperbaiki bangunan rusak | Tahap 2, belum |
+| 2027-01-02 01:35 | Perbaiki build `alpha` yang gagal dan selesaikan Balai Sandi (AI sebelumnya kehabisan token) | Dikerjakan sesi 01LW |
