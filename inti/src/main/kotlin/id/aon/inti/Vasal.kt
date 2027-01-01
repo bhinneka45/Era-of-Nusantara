@@ -54,6 +54,10 @@ object Vasal {
     const val PETAK_PER_BATU = 4
     const val BATU_MIN = 5
     internal const val DETIK_PASANG = 1f
+    /** Melewati petak yang sudah berjalan. */
+    internal const val DETIK_LEWAT = 0.3f
+    /** Bagian awal waktu memasang yang dipakai melangkah ke tempat kerja. */
+    internal const val PORSI_JALAN = 0.35f
     internal const val DETIK_RUSAK = 2f
     const val UPETI = 150
     const val PETI_EMAS = 40
@@ -126,21 +130,59 @@ private fun Permainan.telantarkanJalan(s: StatusKampung) {
     s.dibuat = 0
 }
 
+private fun Permainan.perluDipasang(p: Int) = !peta.jalanTanah[p] && kota.bisaAspal(p)
+
+/** Seorang pekerja jalan vasal: yang memasang, atau [pembawa] batu di belakangnya. */
+class PekerjaJalan(
+    val x: Float, val y: Float, val arah: Int, val berjalan: Boolean, val memasang: Boolean, val pembawa: Boolean,
+    val tempuh: Float,
+)
+
+/**
+ * Regu pembuat jalan dari vasal ke-[i]: berjalan ke petak berikutnya lalu memasangnya. Hanya untuk layar;
+ * letaknya dihitung dari kemajuan jalan. Kosong bila tidak sedang membangun atau sedang diserang.
+ */
+fun Permainan.pekerjaJalan(i: Int): List<PekerjaJalan> {
+    val s = statusKampung(i)
+    if (!s.sedangMembangun || s.diserang) return emptyList()
+    val pasang = perluDipasang(s.rute[s.dibuat])
+    val lama = if (pasang) Vasal.DETIK_PASANG else Vasal.DETIK_LEWAT
+    val bagian = (s.lamaBuat / lama).coerceIn(0f, 1f)
+    val porsiJalan = if (pasang) Vasal.PORSI_JALAN else 1f
+    val berjalan = bagian < porsiJalan
+    val maju = (bagian / porsiJalan).coerceAtMost(1f)
+    fun petak(n: Int) = s.rute[n.coerceIn(0, s.rute.size - 1)].let { it % peta.lebar to it / peta.lebar }
+    return (0..2).map { mundur ->
+        val (ax, ay) = petak(s.dibuat - 2 - mundur)
+        val (bx, by) = petak(s.dibuat - 1 - mundur)
+        val (tx, ty) = petak(s.dibuat - mundur)
+        val bergerak = berjalan && (ax != bx || ay != by)
+        val arah = if (bergerak) arahKe((bx - ax).toFloat(), (by - ay).toFloat()) else arahKe((tx - bx).toFloat(), (ty - by).toFloat())
+        // Pembawa batu berjalan di tepi jalan supaya tidak menumpuk.
+        val tepi = if (mundur == 0) 0f else if (mundur == 1) 0.22f else -0.22f
+        PekerjaJalan(
+            ax + (bx - ax) * maju + 0.5f + tepi, ay + (by - ay) * maju + 0.5f - tepi, arah,
+            bergerak, mundur == 0 && !berjalan, mundur > 0, s.dibuat + maju,
+        )
+    }
+}
+
 /** Warga kampung memasang jalan petak demi petak, dan jalan yang terbengkalai hilang pelan-pelan. */
 private fun Permainan.majukanJalanVasal(detik: Float) {
     for (i in peta.kampung.indices) {
         val s = statusKampung(i)
         if (!s.sedangMembangun || s.diserang) continue
         s.lamaBuat += detik
-        if (s.lamaBuat < Vasal.DETIK_PASANG) continue
-        s.lamaBuat -= Vasal.DETIK_PASANG
-        while (s.dibuat < s.rute.size) {
-            val p = s.rute[s.dibuat++]
-            if (peta.jalanTanah[p] || !kota.bisaAspal(p)) continue
+        val p = s.rute[s.dibuat]
+        val pasang = perluDipasang(p)
+        val lama = if (pasang) Vasal.DETIK_PASANG else Vasal.DETIK_LEWAT
+        if (s.lamaBuat < lama) continue
+        s.lamaBuat -= lama
+        if (pasang) {
             kota.aspalVasal(p)
             jalanRusak.remove(p)
-            break
         }
+        s.dibuat++
     }
     if (jalanRusak.isEmpty()) return
     lamaRusak += detik

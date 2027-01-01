@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.pekerjaJalan
 import id.aon.inti.JenisWargaWilayah
 import id.aon.inti.pendudukWilayah
 import id.aon.inti.StatusKampung
@@ -393,6 +394,24 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
                 JenisWargaWilayah.ANAK -> (if (o.putri) r.putri else r.anak)[bingkai][o.arah]
             }
             urutanSela.add((o.x + o.y) to { orang(c, s, o.x, o.y, zoom, if (o.jenis == JenisWargaWilayah.ANAK) 0.17f else 0.28f, o.arah) })
+        }
+    }
+    // Regu pembuat jalan vasal.
+    for (i in peta.kampung.indices) {
+        val pekerja = permainan.pekerjaJalan(i)
+        if (pekerja.isEmpty()) continue
+        val r = gambar.rupa(RupaKerajaan.dari(peta.kampung[i].gaya))
+        for (o in pekerja) {
+            val x = o.x.toInt()
+            val y = o.y.toInt()
+            if (!terlihat(x, y) || !permainan.terpantau(x, y)) continue
+            val bingkai = if (o.berjalan) 1 + (o.tempuh * 14f).toInt() % 8 else 0
+            val s = when {
+                o.memasang -> r.gali[(jam / 100 % 8).toInt()][o.arah]
+                o.pembawa -> r.bawa[Sumber.BATU.ordinal][bingkai][o.arah]
+                else -> r.tukang[bingkai][o.arah]
+            }
+            urutanSela.add((o.x + o.y) to { orang(c, s, o.x, o.y, zoom, 0.28f, o.arah) })
         }
     }
     urutanSela.sortBy { it.first }

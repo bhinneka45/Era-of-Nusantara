@@ -14,7 +14,7 @@ Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik
 - [x] R1. Nama "wilayah vasal", tanpa menara jaga, wilayah vasal sendiri bebas kabut
 - [x] R2. Penjaga jadi sasaran satu-satu: bar HP, bisa dikunci untuk diserang
 - [x] R3. Warga, perempuan, dan anak-anak di wilayah vasal
-- [ ] R4. Jalan dikerjakan warga yang tampak berjalan dan memasang
+- [x] R4. Jalan dikerjakan warga yang tampak berjalan dan memasang
 - [ ] R5. Desain unik tiap wilayah vasal (`tools/gambar_vasal.py`)
 
 ## Berjalan: kapal dagang asing dan Telik Sandi (sesi 01LW, pemilik 2027-01-01 10:25, cabang `alpha`)

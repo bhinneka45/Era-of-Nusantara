@@ -203,7 +203,7 @@ object Panduan {
             ),
             Butir(
                 "Jalan ke vasal",
-                "Ketuk vasalmu, lalu tekan Bangun jalan: warga wilayah memasangnya petak demi petak sampai ke jalan kotamu.",
+                "Ketuk vasalmu, lalu tekan Bangun jalan: regu warganya berjalan dan memasangnya petak demi petak sampai ke jalan kotamu.",
                 "Biayanya 1 batu tiap ${Vasal.PETAK_PER_BATU} petak. Hanya bisa bila ada jalan darat dan tidak terlalu jauh.",
                 "Bila vasalnya lepas, jalan itu rusak sedikit demi sedikit.",
             ),

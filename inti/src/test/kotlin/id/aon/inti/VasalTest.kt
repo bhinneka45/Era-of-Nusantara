@@ -97,7 +97,16 @@ class VasalTest {
         assertTrue(p.bangunJalanVasal(i, 0))
         assertEquals(500 - r.batu, p.pihak[0].stok[Sumber.BATU.ordinal])
         val awal = p.jalanTanah.size
-        jalankan(p, r.petak + 20f)
+        var lalu = p.pekerjaJalan(i)
+        assertEquals(3, lalu.size)
+        var t = 0
+        while (p.statusKampung(i).sedangMembangun && t++ < 6000) {
+            p.perbarui(0.1f)
+            val kini = p.pekerjaJalan(i)
+            // Pekerja melangkah, tidak meloncat.
+            for ((a, b) in lalu.zip(kini)) assertTrue(kotlin.math.hypot(b.x - a.x, b.y - a.y) < 0.75f, "${a.x},${a.y} ${b.x},${b.y}")
+            lalu = kini
+        }
         assertTrue(!p.statusKampung(i).sedangMembangun)
         val terpasang = p.jalanTanah.size
         assertTrue(terpasang >= awal + r.petak / 2, "$awal $terpasang ${r.petak}")
