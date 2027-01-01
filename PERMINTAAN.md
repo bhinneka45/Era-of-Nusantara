@@ -98,3 +98,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-01 08:53 | Lanjut tahap 2 vasal: penjaga, menjadi vasal (upeti atau takluk), peti harian, direbut lawan | Dikerjakan sesi 01Hj di `alpha` |
 | 2027-01-01 08:53 | Lanjut tahap 2 vasal: penjaga, menjadi vasal (upeti atau takluk), peti harian, direbut lawan | Dikerjakan sesi 01Hj di `alpha` |
 | 2027-01-01 09:15 | Lanjut tahap 3 vasal: jalan ke vasal, rusak bila lepas | Dikerjakan sesi 01Hj di `alpha` |
+| 2027-01-01 09:29 | Kapal dagang asing tidak hanya ke kerajaan pemain: juga ke kerajaan lawan dan ke kampung-kampung | Dicatat untuk tahap 5 vasal, belum dikerjakan |

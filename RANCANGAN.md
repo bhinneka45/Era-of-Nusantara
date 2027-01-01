@@ -174,3 +174,5 @@ Angka di bawah usulan awal, boleh diubah saat diuji. Semua logika di `inti/` (de
 | Portugis (hanya Zaman Kemaharajaan) | karavel | emas |
 
 Tanpa dermaga kapal merapat di pantai dan memberi sedikit; dengan dermaga bersandar di sana, pedagang berjalan ke pasar (tanpa pasar: ke pusat kota) lalu kembali. Kadang hanya membeli pasokan (makanan/kayu ditukar emas) atau beristirahat.
+
+**Tujuan kapal asing (pemilik 2027-01-01 09:29):** semua kerajaan (pemain maupun lawan) dan juga kampung-kampung, bukan hanya pemain. Emas masuk ke pemilik tempat yang disinggahi; di kampung vasal masuk ke tuannya.
