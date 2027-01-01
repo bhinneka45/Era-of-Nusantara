@@ -5,7 +5,7 @@ Terakhir diperbarui: 2026-12-30
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
 ## Berjalan: nama lokasi wilayah vasal (sesi 01Hj, 2027-01-02, cabang `alpha`)
-- [ ] N1. Nama lokasi tampil di peta permainan dan peta besar (tegak maupun mendatar)
+- [ ] N1. Nama lokasi tampil di lokasi wilayahnya saja (pemilik: tidak perlu di peta)
 - [ ] N2. Build `alpha` lolos: perbaiki uji Balai Sandi seperlunya saja (sesi 01LW kehabisan token; P2 dan P3 tetap belum dikerjakan)
 
 ## Berjalan: perbaikan Balai Sandi (sesi 01LW, pemilik 2027-01-02 01:35, cabang `alpha`)
