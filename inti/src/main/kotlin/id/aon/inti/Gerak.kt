@@ -300,9 +300,12 @@ internal fun Permainan.maju(w: Warga, detik: Float) {
     } else if (!bertarung(w, detik)) {
         if (w.tujuanSergap >= 0) sergap(w, detik)
         if (w.jalur.isEmpty()) {
-            kerjakan(w, detik)
-            jaga(w)
-            if (w.tempur && !manusia(w) && !w.menyerbu && !w.bertempur) pulang(w)
+            if (w.serbuKampung >= 0) serbuKampung(w, detik)
+            else {
+                kerjakan(w, detik)
+                jaga(w)
+                if (w.tempur && !manusia(w) && !w.menyerbu && !w.bertempur) pulang(w)
+            }
         }
     }
     if (w.jalur.isNotEmpty()) { w.bekerja = false; w.membangun = false } else if (!w.bertempur) w.lari = 0f

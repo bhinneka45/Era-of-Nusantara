@@ -175,6 +175,13 @@ object Panduan {
                 "Tanah kampung tidak bisa dibangun.",
             ),
             Butir(
+                "Menjadikan vasal",
+                "Ketuk kampung merdeka tanpa memilih siapa pun, lalu tekan Upeti: ${Vasal.UPETI} emas, tanpa perang.",
+                "Atau pilih pasukan lalu ketuk bangunan kampung: habisi penjaganya. Vasal kerajaan lain direbut dengan cara yang sama.",
+                "Tiap pagi vasal mengirim peti: ${Vasal.PETI_EMAS} emas, atau ${Vasal.PETI_LAIN} kayu, makanan, atau batu.",
+                "Hanya ${Vasal.PETI_PENUH} vasal pertama yang petinya penuh; selebihnya separuh. Lawan juga bisa merebut vasalmu.",
+            ),
+            Butir(
                 "Baris paling atas",
                 "Persediaanmu, dari kiri: kayu, makanan, emas, batu, lalu penduduk.",
                 "Penduduk 6/${Permainan.KAPASITAS_AWAL} berarti ada 6 orang dan tempat tinggal untuk ${Permainan.KAPASITAS_AWAL} orang.",

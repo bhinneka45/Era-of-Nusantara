@@ -28,6 +28,8 @@ class Warga(
     /** Regu simpanan pemain (1..3); 0 = tidak masuk regu. */
     var regu = 0
         internal set
+    /** Kampung (nomor di peta) yang sedang diserbunya; -1 = tidak. */
+    internal var serbuKampung = -1
     /** Petak tujuan perjalanan sambil melawan yang ditemui; -1 = tidak. */
     internal var tujuanSergap = -1
     /** Letak saat meninggalkan perjalanan untuk melawan; ia tidak mengejar terlalu jauh dari sini. */
@@ -41,7 +43,7 @@ class Warga(
     var pulih = false
         internal set
     /** Sedang menghadang lawan: pedang dicabut. */
-    val siaga get() = incaran != null
+    val siaga get() = incaran != null || serbuKampung >= 0
     /** Petak jalan yang sedang digarap pegawai; -1 bila tidak. */
     internal var garapJalan = -1
     /** Ruas jalan lama yang sedang dibongkar tukang; -1 bila tidak. */

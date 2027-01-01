@@ -67,6 +67,14 @@ internal class Keadaan(private val p: Permainan) {
             k.benar(s.kabut != null)
             s.kabut?.tulis(k)
         }
+        k.bulat(p.urutanVasal)
+        k.bulat(p.peta.kampung.size)
+        for (i in p.peta.kampung.indices) p.statusKampung(i).let { s ->
+            k.teks(s.kampung.kode); k.bulat(s.tuan); k.pecahan(s.nyawa); k.bulat(s.urutan); k.pecahan(s.tenang); k.pecahan(s.jeda)
+        }
+        val penyerbu = p.pihak.flatMap { s -> s.unit.filter { it.serbuKampung >= 0 } }
+        k.bulat(penyerbu.size)
+        for (w in penyerbu) { k.bulat(w.id); k.teks(p.peta.kampung[w.serbuKampung].kode) }
     }
 
     private fun gedung(k: Penulis, b: Bangunan, layar: Boolean) {
@@ -242,6 +250,20 @@ internal class Keadaan(private val p: Permainan) {
         p.kota.baca(k, versi < ALUN) { gedung[it] }
         for ((w, t) in sumurKotor) w.bersihSumur = p.kota.sumur.firstOrNull { it.y * p.peta.lebar + it.x == t }
         if (versi >= KABUT) for (s in p.pihak) if (k.benar()) (s.kabut ?: Kabut(p.peta.lebar, p.peta.tinggi).also { s.kabut = it }).baca(k)
+        if (versi >= VASAL) {
+            p.urutanVasal = k.bulat()
+            repeat(k.bulat()) {
+                val kode = k.teks()
+                val tuan = k.bulat(); val nyawa = k.pecahan(); val urutan = k.bulat(); val tenang = k.pecahan(); val jeda = k.pecahan()
+                val i = p.peta.kampung.indexOfFirst { it.kode == kode }
+                if (i >= 0) p.statusKampung(i).let { it.tuan = tuan; it.nyawa = nyawa; it.urutan = urutan; it.tenang = tenang; it.jeda = jeda }
+            }
+            repeat(k.bulat()) {
+                val id = k.bulat()
+                val kode = k.teks()
+                unit[id]?.serbuKampung = p.peta.kampung.indexOfFirst { it.kode == kode }
+            }
+        }
         if (versi < ALUN) sesuaikanAlun()
         // Simpanan lama belum punya jelajah: dimulai dari yang sekarang terlihat.
         p.segarkanKabut(tandai = versi < KABUT)
@@ -259,7 +281,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 15
+        const val VERSI = 16
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -273,6 +295,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val SIKAP = 14
         /** Versi 15: kabut wilayah. */
         private const val KABUT = 15
+        /** Versi 16: vasal. */
+        private const val VASAL = 16
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

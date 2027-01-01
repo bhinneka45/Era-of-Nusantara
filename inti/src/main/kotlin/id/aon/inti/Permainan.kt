@@ -574,6 +574,7 @@ class Permainan(
     internal fun Warga.lepasSasaran() = lepasIncaran()
 
     internal fun Warga.berhenti() {
+        serbuKampung = -1
         baru = false
         alasanDiam = AlasanDiam.SUDAH_SAMPAI
         lamaNganggur = 0f
@@ -812,6 +813,7 @@ class Permainan(
     internal fun majukan(detik: Float) {
         if (hasil != null) return
         val kemarin = hari
+        kabarVasal.clear()
         val dewasaKe = (waktu / DETIK_TUMBUH).toInt()
         val kabutKe = (waktu * 2).toInt()
         waktu += detik
@@ -819,6 +821,8 @@ class Permainan(
         if (hari != kemarin) {
             catat(Bunyi.KOKOK, saya.candi.x.toFloat(), saya.candi.y.toFloat(), sudut)
             segarkanHarga(hari)
+            kirimPeti()
+            komputerMerebut()
         }
         kisi.segar = false
         if (!saatObor) for (s in pihak) for (w in s.unit) if (w.pegawai) w.meronda = false
@@ -840,6 +844,7 @@ class Permainan(
         renggangkan(detik)
         pertahanan.majukanMenara(detik)
         terbangkanPanah(detik)
+        majukanVasal(detik)
         pulihkanPasukan(detik)
         for (s in pihak) {
             // Pegawai yang gugur baru diganti sesudah jeda panjang.
@@ -871,6 +876,11 @@ class Permainan(
     /** Sebab warga yang baru saja cukup lama menganggur; kosong pada kebanyakan langkah. */
     var kabarDiam: List<AlasanDiam> = emptyList()
         internal set
+
+    internal val daftarVasal = LinkedHashMap<String, StatusKampung>()
+    internal var urutanVasal = 0
+    /** Peti, vasal baru, dan vasal yang lepas pada langkah terakhir. */
+    val kabarVasal = ArrayList<KabarVasal>()
 
     /** Majukan hanya tunas; dipakai layar saat tidak ada kegiatan lain. */
     fun tumbuh(detik: Float) {

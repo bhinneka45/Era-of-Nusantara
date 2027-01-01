@@ -1,5 +1,7 @@
 package id.aon.game
 
+import id.aon.inti.Kampung
+import id.aon.inti.statusKampung
 import id.aon.inti.dijelajahi
 import id.aon.inti.terpantau
 import id.aon.inti.tampak
@@ -289,6 +291,22 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom)
             penutup.catat(s, b.x + 0.5f, b.y + 0.5f)
         })
+    }
+    // Penjaganya hanya tampak selagi daerahnya terpantau; bendera tuannya di atas rumah kepala kampung.
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!terlihat(k.x, k.y, Kampung.JARI.toFloat())) continue
+        val status = permainan.statusKampung(i)
+        if (status.tuan >= 0 && permainan.dijelajahi(k.x, k.y)) urutanBenda.add((k.x + k.y + 1) to { bendera(c, k.x + 0.5f, k.y + 0.5f, rupa[status.tuan].warna) })
+        if (!permainan.terpantau(k.x, k.y)) continue
+        val prajurit = gambar.rupa(RupaKerajaan.dari(k.gaya)).pasukan.getValue(JenisUnit.PRAJURIT)
+        for (n in 0 until status.penjaga) {
+            val (px, py) = status.tempatPenjaga(n)
+            urutanBenda.add((px + py) to {
+                val s = if (status.diserang) prajurit.serang[((jam / 90 + n * 3) % prajurit.serang.size).toInt()][status.arah] else prajurit.jalan[0][1]
+                sprite(c, s, px + 0.5f, py + 0.5f, zoom)
+            })
+        }
     }
     for (b in didirikan) {
         if (b.jenis.dinding) {
@@ -886,6 +904,19 @@ internal fun TampilanWilayah.diSungai(x: Float, y: Float) = peta.medan(x.toInt()
     y.toInt() * peta.lebar + x.toInt() !in permainan.jalanTanah
 
 /** Sprite orang; di sungai hanya bagian atas badan yang tampak, dengan riak dan cipratan kayuhan. */
+/** Panji kecil berwarna [warna] di atas rumah kepala kampung yang sudah menjadi vasal. */
+internal fun TampilanWilayah.bendera(c: Canvas, x: Float, y: Float, warna: Int) {
+    val sk = kamera.skala
+    val px = kamera.keLayarX(x, y)
+    val bawah = kamera.keLayarY(x, y) - sk * 1.7f
+    val atas = bawah - sk * 1.1f
+    lukis.cat.style = Paint.Style.FILL
+    lukis.cat.color = Color.rgb(70, 45, 25)
+    c.drawRect(px - sk * 0.04f, atas, px + sk * 0.04f, bawah, lukis.cat)
+    lukis.cat.color = warna
+    c.drawRect(px + sk * 0.04f, atas, px + sk * 0.75f, atas + sk * 0.42f, lukis.cat)
+}
+
 internal fun TampilanWilayah.orang(c: Canvas, s: Gambar.Sprite, x: Float, y: Float, zoom: Float, tenggelam: Float, benih: Int) {
     if (!diSungai(x, y)) return sprite(c, s, x, y, zoom)
     val sk = kamera.skala

@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.statusKampung
 import id.aon.inti.dijelajahi
 import id.aon.inti.tampak
 import android.graphics.Bitmap
@@ -145,9 +146,10 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
             c.drawBitmap(it, matriks, catMedan)
         }
 
-        cat.color = KAMPUNG
-        for (kp in permainan.peta.kampung) {
+        for ((i, kp) in permainan.peta.kampung.withIndex()) {
             if (!permainan.dijelajahi(kp.x, kp.y)) continue
+            val tuan = permainan.statusKampung(i).tuan
+            cat.color = if (tuan < 0) KAMPUNG else if (tuan == permainan.sudut) KITA else LAWAN
             val px = x(kp.x + 0.5f, kp.y + 0.5f)
             val py = y(kp.x + 0.5f, kp.y + 0.5f)
             if (kotak.contains(px, py)) c.drawCircle(px, py, 2.6f * dp, cat)

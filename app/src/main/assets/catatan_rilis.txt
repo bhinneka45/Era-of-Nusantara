@@ -1,6 +1,7 @@
 YANG BARU
 
 1 Januari 2027
+- Kampung bisa dijadikan vasal lewat upeti atau ditaklukkan. Vasal mengirim peti tiap pagi dan bisa direbut lawan.
 - Enam belas kampung merdeka kini berdiri di Nusantara, masing-masing dengan hasil sendiri. Menjadikannya vasal menyusul.
 - Kabut wilayah: tanah yang belum dijelajahi gelap, yang tidak terpantau berkabut tipis, dan lawan di sana tidak tampak.
 

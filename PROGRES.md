@@ -7,11 +7,13 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 ## Berjalan: kampung vasal dan dagang (sesi 01Hj, pemilik 2027-01-01 02:46, cabang `alpha`)
 Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji, push `alpha`, lalu berhenti minta konfirmasi. Sesi lain: ambil tahap pertama yang belum dicentang bila pemilik menyerahkannya.
 - [x] 1. Kampung tampil di peta: daftar dan letak di `inti/` (uji: semua letak kosong dan terjangkau), bangunan, peta kecil, peta besar, ketuk untuk keterangan, ikut kabut
-- [ ] 2. Penjaga, menjadi vasal (upeti atau takluk), peti harian, direbut lawan
+- [x] 2. Penjaga, menjadi vasal (upeti atau takluk), peti harian, direbut lawan
 - [ ] 3. Jalan ke vasal dan rusak bila lepas
 - [ ] 4. Pedagang dari pasar (darat), lalu kapal dagang sendiri
 - [ ] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`)
 - [ ] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
+
+Keadaan tahap 2 (1 Jan 2027): aturan di `Vasal.kt` (`VERSI` 16). Lawan komputer hanya merebut vasal yang sudah bertuan (sesudah menit 20, 6 prajurit, sedaratan); belum memberi upeti atau menyerbu kampung merdeka (tahap 6). Belum dicoba di HP.
 
 Keadaan tahap 1 (1 Jan 2027): 16 kampung (`Kampung.kt`, daftar `KAMPUNG` di `Nusantara.kt`) memakai gambar rumah kepala (istana), rumah, lumbung, dan menara kerajaan terdekat; hutan, endapan, dan bukit di tapaknya disingkirkan. Dermaga kampung dipindah ke tahap 4. Simpanan lama tetap terbuka (kampung yang tertindih bangunan pemain ditiadakan). Belum dicoba di HP.
 

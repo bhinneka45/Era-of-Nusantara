@@ -6,6 +6,9 @@ import android.graphics.RectF
 import id.aon.game.TampilanWilayah.Aksi
 import id.aon.game.TampilanWilayah.Kelompok
 import id.aon.game.TampilanWilayah.Lapis
+import id.aon.inti.Vasal
+import id.aon.inti.alasanTidakBisaUpeti
+import id.aon.inti.statusKampung
 import id.aon.inti.Bangunan
 import id.aon.inti.Dagang
 import id.aon.inti.Ilmu
@@ -158,6 +161,8 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
         sumberPilihan = null
     }
     val b = gedungPilihan
+    val kampung = kampungPilihan
+    if (kampung >= 0 && b == null && permainan.jumlahTerpilih == 0) return aksiKampung(kampung)
     if (aturKumpul) return listOf(
         Aksi("Urung", "titik kumpul tetap", true) { aturKumpul = false; pesan = "Titik kumpul tidak diubah" },
     )
@@ -274,6 +279,23 @@ internal fun TampilanWilayah.aksiTata(b: Bangunan, bergambar: Boolean = false): 
             yakinBongkar = true
             pesan = "Bongkar ${b.jenis.nama.lowercase()} ini? Bahannya hanya kembali sebagian"
         },
+    )
+}
+
+/** Tombol untuk kampung yang sedang dilihat. */
+internal fun TampilanWilayah.aksiKampung(i: Int): List<Aksi> {
+    val status = permainan.statusKampung(i)
+    val tutup = Aksi("Tutup", "kampung ${status.kampung.nama}", true) { kampungPilihan = -1 }
+    if (status.tuan >= 0 || hanyaLihat) return listOf(tutup)
+    val halangan = permainan.alasanTidakBisaUpeti(i)
+    return listOf(
+        Aksi("Upeti", "${Vasal.UPETI} emas", halangan == null) {
+            if (suruh.upeti(i)) {
+                kampungPilihan = -1
+                pesan = "Upeti dikirim ke kampung ${status.kampung.nama}"
+            } else pesan = permainan.alasanTidakBisaUpeti(i) ?: "Upeti tidak bisa dikirim"
+        },
+        tutup,
     )
 }
 

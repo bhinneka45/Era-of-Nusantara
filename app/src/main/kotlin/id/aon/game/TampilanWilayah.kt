@@ -191,6 +191,8 @@ class TampilanWilayah(
     internal class PilihanSumber(val jenis: Sumber, val x: Int, val y: Int)
     internal var sumberPilihan: PilihanSumber? = null
     internal var gedungPilihan: Bangunan? = null
+    /** Kampung yang sedang dilihat tombol-tombolnya (nomor di peta); -1 = tidak ada. */
+    internal var kampungPilihan = -1
         set(nilai) {
             field = nilai
             if (nilai != null) sumberPilihan = null
@@ -237,6 +239,7 @@ class TampilanWilayah(
                 bersama.main.majukan(dt) {
                     permainan.kejadian.forEach(::dengar)
                     baruDiam.addAll(permainan.kabarDiam)
+                    kabariVasal()
                 }
                 periksaPemain()
                 // Selama peta dimuat ulang tidak ada yang bergerak; tenaganya untuk memuat.
@@ -247,6 +250,7 @@ class TampilanWilayah(
                     permainan.perbarui(dt)
                     permainan.kejadian.forEach(::dengar)
                     baruDiam.addAll(permainan.kabarDiam)
+                    kabariVasal()
                 }
                 // Tanpa kegiatan, jam siang-malam tetap berjalan dengan bingkai jarang.
                 santai = !permainan.adaKegiatan && permainan.insan.all { it.tidur }
@@ -261,6 +265,12 @@ class TampilanWilayah(
 
     /** Sebab warga yang baru berhenti bekerja, menunggu giliran dikabarkan. */
     internal val baruDiam = ArrayList<AlasanDiam>()
+
+    /** Peti yang datang, vasal baru, dan vasal yang direbut. */
+    internal fun kabariVasal() {
+        val kabar = permainan.kabarVasal.filter { it.pihak == permainan.sudut }
+        if (kabar.isNotEmpty()) pesan = kabar.joinToString(". ") { it.teks }
+    }
 
     /** Kabarkan sekaligus, sesudah pesan sebelumnya sempat dibaca; selagi menaruh bangunan ditunda. */
     internal fun kabariMenganggur() {

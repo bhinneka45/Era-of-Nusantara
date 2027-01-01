@@ -1,0 +1,208 @@
+package id.aon.inti
+
+import kotlin.math.floor
+
+/** Keadaan satu kampung selama permainan: siapa tuannya dan sekuat apa penjaganya. */
+class StatusKampung internal constructor(val kampung: Kampung) {
+    /** Nomor pihak yang menjadikannya vasal; -1 = masih merdeka. */
+    var tuan = -1
+        internal set
+    /** Nyawa seluruh penjaga. */
+    var nyawa = NYAWA_PENUH
+        internal set
+    /** Urutan dikuasai; tuan yang punya banyak vasal mendapat peti penuh dari yang paling lama. */
+    internal var urutan = 0
+    /** Detik sejak terakhir diserang, dan jeda sampai penjaga memukul lagi. */
+    internal var tenang = LAMA_TENANG
+    internal var jeda = 0f
+    /** Arah hadap penjaga, menuju penyerang terakhir; hanya untuk layar. */
+    var arah = 1
+        internal set
+
+    val penjaga get() = kotlin.math.ceil(nyawa / NYAWA_ORANG).toInt().coerceIn(0, PENJAGA)
+    val diserang get() = tenang < 1.5f
+
+    /** Petak tempat penjaga ke-[i] berdiri. */
+    fun tempatPenjaga(i: Int) = POS[i].let { (dx, dy) -> kampung.x + dx to kampung.y + dy }
+
+    companion object {
+        const val PENJAGA = 5
+        const val NYAWA_ORANG = 70f
+        const val NYAWA_PENUH = PENJAGA * NYAWA_ORANG
+        internal const val LAMA_TENANG = 8f
+        private val POS = listOf(2 to 0, 2 to 1, 0 to 2, -1 to -3, 1 to -3)
+    }
+}
+
+/** Pesan untuk satu pihak tentang vasalnya, dibaca layar. */
+class KabarVasal(val pihak: Int, val teks: String)
+
+object Vasal {
+    const val UPETI = 150
+    const val PETI_EMAS = 40
+    const val PETI_LAIN = 60
+    /** Vasal sesudah yang ketiga hanya memberi separuh. */
+    const val PETI_PENUH = 3
+    internal const val LUKA_PENJAGA = 5
+    internal const val LUKA_MENARA = 8
+    internal const val JEDA_PENJAGA = 1.5f
+    /** Nyawa penjaga yang pulih tiap detik saat tidak diserang. */
+    internal const val PULIH = 2f
+    /** Penyerang sejauh ini dari rumah kepala kampung kena pukul penjaga. */
+    internal const val JARI_JAGA = 8f
+    /** Lawan komputer baru mengincar vasal sesudah detik ke-sekian. */
+    internal const val MULAI_REBUT = 1200f
+}
+
+/** Keadaan kampung ke-[i] di peta. */
+fun Permainan.statusKampung(i: Int): StatusKampung = peta.kampung[i].let { k -> daftarVasal.getOrPut(k.kode) { StatusKampung(k) } }
+
+fun Permainan.semuaStatusKampung() = peta.kampung.indices.map { statusKampung(it) }
+
+fun Permainan.alasanTidakBisaUpeti(i: Int, nomor: Int = sudut): String? {
+    val s = statusKampung(i)
+    val p = pihak[nomor]
+    return when {
+        s.tuan == nomor -> "Sudah menjadi vasalmu"
+        s.tuan >= 0 -> "Sudah vasal ${pihak[s.tuan].kerajaan.nama}: rebut dengan pasukan"
+        s.diserang -> "Sedang diserang"
+        p.kabut?.dijelajahi(s.kampung.x, s.kampung.y) == false -> "Belum dijelajahi"
+        punya(p, Sumber.EMAS) < Vasal.UPETI -> "Emas kurang (perlu ${Vasal.UPETI})"
+        else -> null
+    }
+}
+
+/** Rangkul kampung merdeka dengan upeti emas. */
+internal fun Permainan.beriUpeti(i: Int, nomor: Int): Boolean {
+    if (i !in peta.kampung.indices || hasil != null || alasanTidakBisaUpeti(i, nomor) != null) return false
+    bayar(pihak[nomor], Sumber.EMAS, Vasal.UPETI)
+    jadikanVasal(statusKampung(i), nomor)
+    return true
+}
+
+private fun Permainan.jadikanVasal(s: StatusKampung, nomor: Int) {
+    s.tuan = nomor
+    s.urutan = ++urutanVasal
+    for (p in pihak) for (w in p.unit) if (p.nomor == nomor && w.serbuKampung >= 0 && peta.kampung[w.serbuKampung] === s.kampung) w.serbuKampung = -1
+    kabarVasal.add(KabarVasal(nomor, "Kampung ${s.kampung.nama} kini vasalmu"))
+}
+
+/** Pasukan darat [regu] menyerang kampung ke-[i]; mengembalikan banyaknya yang berangkat. */
+internal fun Permainan.suruhSerbuKampung(regu: List<Warga>, i: Int): Int {
+    if (i !in peta.kampung.indices) return 0
+    val s = statusKampung(i)
+    var berangkat = 0
+    for (w in regu) {
+        if (w.pihak == s.tuan || !w.tempur || w.jenis.laut || w.jenis.daya == 0) continue
+        val t = tempatBerdiri(w, s.kampung.x, s.kampung.y, 2, 2, berbagi = true) ?: continue
+        w.berhenti()
+        w.jalur.clear()
+        w.serbuKampung = i
+        tuju(w, t)
+        berangkat++
+    }
+    return berangkat
+}
+
+/** Dipanggil untuk penyerang kampung yang sedang tidak bertarung dengan orang lain dan sudah berhenti. */
+internal fun Permainan.serbuKampung(w: Warga, detik: Float) {
+    if (w.serbuKampung !in peta.kampung.indices) { w.serbuKampung = -1; return }
+    val s = statusKampung(w.serbuKampung)
+    if (w.pihak == s.tuan) { w.serbuKampung = -1; w.menyerang = false; return }
+    val sasaran = (0 until s.penjaga).map { s.tempatPenjaga(it) }.minByOrNull { (x, y) -> hypot(x + 0.5f - w.x, y + 0.5f - w.y) } ?: return
+    val (gx, gy) = sasaran
+    val dx = gx + 0.5f - w.x
+    val dy = gy + 0.5f - w.y
+    if (hypot(dx, dy) <= jangkauan(w) || bersebelahan(w, gx, gy, 0, 0)) {
+        w.menyerang = true
+        w.arah = arahKe(dx, dy)
+        w.lamaSerang += detik
+        if (w.lamaSerang >= w.jedaSerang) {
+            w.lamaSerang -= w.jedaSerang
+            catat(Bunyi.PUKUL, gx + 0.5f, gy + 0.5f, w.pihak)
+            s.nyawa = maxOf(0f, s.nyawa - maxOf(1, w.daya))
+            s.tenang = 0f
+            if (s.tuan == sudut) peringatkan(gx + 0.5f, gy + 0.5f)
+            if (s.nyawa <= 0f) taklukkan(s, w.pihak)
+        }
+    } else {
+        w.menyerang = false
+        val t = tempatBerdiri(w, gx, gy, 0, 0, berbagi = true)
+        if (t == null || t == petak(w)) { w.serbuKampung = -1; return }
+        tuju(w, t)
+    }
+}
+
+private fun Permainan.taklukkan(s: StatusKampung, nomor: Int) {
+    if (s.tuan >= 0) kabarVasal.add(KabarVasal(s.tuan, "Vasal ${s.kampung.nama} direbut ${pihak[nomor].kerajaan.nama}"))
+    // Yang ikut menyerbu berhenti mengayun.
+    for (w in pihak[nomor].unit) if (w.serbuKampung >= 0 && peta.kampung[w.serbuKampung] === s.kampung) w.menyerang = false
+    jadikanVasal(s, nomor)
+    // Penjaga baru baru sedikit; sisanya pulih pelan-pelan.
+    s.nyawa = StatusKampung.NYAWA_ORANG * 2
+}
+
+/** Penjaga membalas, pulih, dan vasal milik kerajaan yang runtuh merdeka lagi. */
+internal fun Permainan.majukanVasal(detik: Float) {
+    for (i in peta.kampung.indices) {
+        val s = statusKampung(i)
+        if (s.tuan >= 0 && pihak[s.tuan].kalah) s.tuan = -1
+        s.tenang += detik
+        if (s.tenang >= StatusKampung.LAMA_TENANG) s.nyawa = minOf(StatusKampung.NYAWA_PENUH, s.nyawa + Vasal.PULIH * detik)
+        s.jeda = maxOf(0f, s.jeda - detik)
+        if (s.jeda > 0f || s.penjaga == 0) continue
+        val kx = s.kampung.x + 0.5f
+        val ky = s.kampung.y + 0.5f
+        var korban: Warga? = null
+        var dekat = Vasal.JARI_JAGA
+        for (p in pihak) for (w in p.unit) {
+            if (w.serbuKampung != i || w.nyawa <= 0) continue
+            val d = hypot(w.x - kx, w.y - ky)
+            if (d <= dekat) { dekat = d; korban = w }
+        }
+        val k = korban ?: continue
+        s.jeda = Vasal.JEDA_PENJAGA
+        s.tenang = 0f
+        s.arah = arahKe(k.x - kx, k.y - ky)
+        kurangi(k, Vasal.LUKA_PENJAGA * s.penjaga + Vasal.LUKA_MENARA)
+    }
+}
+
+/** Tiap pagi setiap vasal mengirim satu peti ke tuannya. */
+internal fun Permainan.kirimPeti() {
+    val milik = semuaStatusKampung().filter { it.tuan >= 0 }.sortedBy { it.urutan }
+    val urutan = IntArray(pihak.size)
+    for (s in milik) {
+        val jenis = s.kampung.hasil
+        val penuh = if (jenis == Sumber.EMAS) Vasal.PETI_EMAS else Vasal.PETI_LAIN
+        val n = if (urutan[s.tuan]++ < Vasal.PETI_PENUH) penuh else penuh / 2
+        pihak[s.tuan].stok[jenis.ordinal] += n
+        kabarVasal.add(KabarVasal(s.tuan, "Peti dari ${s.kampung.nama}: +$n ${jenis.nama.lowercase()}"))
+    }
+}
+
+/**
+ * Tiap pagi lawan komputer yang punya cukup pasukan menganggur mengirim sebagian untuk merebut vasal
+ * kerajaan lain yang sedaratan dan tidak terlalu jauh.
+ */
+internal fun Permainan.komputerMerebut() {
+    if (waktu < Vasal.MULAI_REBUT) return
+    for (p in pihak) {
+        if (p.kalah || p.komputer == null || p.unit.any { it.serbuKampung >= 0 }) continue
+        val bebas = p.unit.filter { it.tempur && !it.jenis.laut && it.nyawa > 0 && !it.menyerbu && !it.bertempur && it.jalur.isEmpty() && it.diKapal == null && it.didalam == null }
+        if (bebas.size < PASUKAN_REBUT + 1) continue
+        val nomor = daratan(bebas.first())
+        val sasaran = peta.kampung.indices.map { it to statusKampung(it) }
+            .filter { (_, s) -> s.tuan >= 0 && s.tuan != p.nomor }
+            .map { (i, s) -> Triple(i, s, hypot((s.kampung.x - p.kerajaan.x.toInt()).toFloat(), (s.kampung.y - p.kerajaan.y.toInt()).toFloat())) }
+            .filter { (_, s, jauh) -> jauh <= JAUH_REBUT && pencari[p.nomor].nomorDaratan((s.kampung.y + 2) * peta.lebar + s.kampung.x) == nomor }
+            .minByOrNull { it.third } ?: continue
+        suruhSerbuKampung(bebas.take(PASUKAN_REBUT), sasaran.first)
+    }
+}
+
+private const val PASUKAN_REBUT = 6
+private const val JAUH_REBUT = 110f
+
+/** Untuk uji dan layar: petak tempat [w] berdiri di tanah kampung ke-[i]. */
+fun Permainan.diTanahKampung(w: Warga, i: Int) = peta.kampung[i].berisi(floor(w.x).toInt(), floor(w.y).toInt())

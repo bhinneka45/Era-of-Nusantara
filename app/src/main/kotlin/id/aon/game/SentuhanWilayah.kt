@@ -1,6 +1,7 @@
 package id.aon.game
 
-import id.aon.inti.Kampung
+import id.aon.inti.StatusKampung
+import id.aon.inti.statusKampung
 import id.aon.inti.dijelajahi
 import id.aon.inti.tampak
 import android.os.SystemClock
@@ -283,14 +284,39 @@ internal fun TampilanWilayah.gedungKena(x: Float, y: Float, cari: (Int, Int) -> 
     return null
 }
 
-/** Kampung yang bangunannya kena ketuk, bila daerahnya sudah dijelajahi. */
-internal fun TampilanWilayah.kampungKena(x: Float, y: Float): Kampung? {
+/** Nomor kampung yang bangunannya kena ketuk, bila daerahnya sudah dijelajahi; -1 bila tidak ada. */
+internal fun TampilanWilayah.kampungKena(x: Float, y: Float): Int {
     for (turun in floatArrayOf(0f, 0.7f, 1.4f)) {
         val (px, py) = petakDi(x, y + turun * kamera.skala)
         if (!permainan.dijelajahi(px, py)) continue
-        peta.kampung.firstOrNull { it.bangunanDi(px, py) != null }?.let { return it }
+        val i = peta.kampung.indexOfFirst { it.bangunanDi(px, py) != null }
+        if (i >= 0) return i
     }
-    return null
+    return -1
+}
+
+/**
+ * Ketukan di kampung: pasukan terpilih menyerbunya, atau (tanpa yang terpilih) keterangan dan tombolnya.
+ * false = biarkan ketukannya menjadi perintah berjalan.
+ */
+internal fun TampilanWilayah.urusKampung(i: Int): Boolean {
+    val status = permainan.statusKampung(i)
+    val nama = status.kampung.nama
+    if (permainan.jumlahTerpilih > 0) {
+        if (status.tuan == permainan.sudut) return false
+        val n = suruh.serbuKampung(i)
+        if (n > 0) pesan = "$n pasukan menyerbu kampung $nama"
+        return n > 0
+    }
+    gedungPilihan = null
+    kampungPilihan = i
+    val tuan = when (status.tuan) {
+        -1 -> "merdeka"
+        permainan.sudut -> "vasalmu"
+        else -> "vasal ${permainan.kerajaanDari(status.tuan).nama}"
+    }
+    pesan = "Kampung $nama: $tuan, penghasil ${namaSumber(status.kampung.hasil).lowercase()}, penjaga ${status.penjaga}/${StatusKampung.PENJAGA}"
+    return true
 }
 
 internal fun TampilanWilayah.musuhDi(x: Float, y: Float): Warga? =
@@ -340,6 +366,7 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     tunggulPilihan = null
     sumberPilihan = null
     pilihSikap = false
+    kampungPilihan = -1
     if (petunjuk.kena(x, y)) {
         petunjuk.ketuk(x, y)?.let { pesan = it }
         return
@@ -392,11 +419,10 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     if (serangDi(x, y)) return
     val b = gedungKena(x, y)
     if (b == null) {
-        val kampung = if (permainan.jumlahTerpilih == 0) kampungKena(x, y) else null
-        if (kampung != null) {
-            gedungPilihan = null
-            pesan = "Kampung ${kampung.nama}: kampung merdeka, penghasil ${namaSumber(kampung.hasil).lowercase()}"
-        } else if (!pilihSumberDi(x, y) && !pilihTunggul(x, y)) jalan(x, y)
+        val kampung = kampungKena(x, y)
+        if (kampung < 0 || !urusKampung(kampung)) {
+            if (!pilihSumberDi(x, y) && !pilihTunggul(x, y)) jalan(x, y)
+        }
     } else if ((!b.selesai || b.rusak) && suruh.lanjutkanBangun(b) > 0) {
         pesan = "${if (b.selesai) "Memperbaiki" else "Melanjutkan"} ${b.jenis.nama.lowercase()}"
     } else if (b.jenis == JenisBangunan.MENARA && b.selesai && permainan.jumlahTerpilih > 0) {
