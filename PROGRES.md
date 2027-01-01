@@ -4,6 +4,14 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: revisi wilayah vasal (sesi 01Hj, pemilik 2027-01-01 14:30, cabang `alpha`)
+Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik sesi 01LW; ambil `origin/alpha` dulu sebelum push.
+- [ ] R1. Nama "wilayah vasal", tanpa menara jaga, wilayah vasal sendiri bebas kabut
+- [ ] R2. Penjaga jadi sasaran satu-satu: bar HP, bisa dikunci untuk diserang
+- [ ] R3. Warga, perempuan, dan anak-anak di wilayah vasal
+- [ ] R4. Jalan dikerjakan warga yang tampak berjalan dan memasang
+- [ ] R5. Desain unik tiap wilayah vasal (`tools/gambar_vasal.py`)
+
 ## Berjalan: kapal dagang asing dan Telik Sandi (sesi 01LW, pemilik 2027-01-01 10:25, cabang `alpha`)
 Sesi lain jangan mengerjakan daftar ini. Sesudah selesai berhenti; tahap 6 menunggu konfirmasi.
 - [ ] A. Vasal tahap 5: kapal dagang asing
