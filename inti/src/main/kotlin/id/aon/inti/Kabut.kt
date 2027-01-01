@@ -67,6 +67,7 @@ class Kabut(val lebar: Int, val tinggi: Int) {
         const val PANDANG_GEDUNG = 6
         const val PANDANG_PAGAR = 3
         const val PANDANG_MENARA = 11
+        const val PANDANG_WILAYAH = 10
     }
 }
 
@@ -85,6 +86,8 @@ internal fun Permainan.segarkanKabut(tandai: Boolean = true) {
             }
             k.lihat(b.x, b.y, jari, tandai)
         }
+        // Wilayah vasal sendiri terpantau seperti kerajaan sendiri.
+        for (v in semuaStatusKampung()) if (v.tuan == s.nomor) k.lihat(v.kampung.x, v.kampung.y, Kabut.PANDANG_WILAYAH, tandai)
     }
 }
 

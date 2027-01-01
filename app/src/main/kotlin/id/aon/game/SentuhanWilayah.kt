@@ -306,7 +306,7 @@ internal fun TampilanWilayah.urusKampung(i: Int): Boolean {
     if (permainan.jumlahTerpilih > 0) {
         if (status.tuan == permainan.sudut) return false
         val n = suruh.serbuKampung(i)
-        if (n > 0) pesan = "$n pasukan menyerbu kampung $nama"
+        if (n > 0) pesan = "$n pasukan menyerbu wilayah $nama"
         return n > 0
     }
     gedungPilihan = null
@@ -314,10 +314,10 @@ internal fun TampilanWilayah.urusKampung(i: Int): Boolean {
     rencanaJalan = if (status.tuan == permainan.sudut && !hanyaLihat) permainan.rencanaJalanVasal(i) else null
     val tuan = when (status.tuan) {
         -1 -> "merdeka"
-        permainan.sudut -> "vasalmu"
+        permainan.sudut -> "milikmu"
         else -> "vasal ${permainan.kerajaanDari(status.tuan).nama}"
     }
-    pesan = "Kampung $nama: $tuan, penghasil ${namaSumber(status.kampung.hasil).lowercase()}, penjaga ${status.penjaga}/${StatusKampung.PENJAGA}"
+    pesan = "Wilayah vasal $nama: $tuan, penghasil ${namaSumber(status.kampung.hasil).lowercase()}, penjaga ${status.penjaga}/${StatusKampung.PENJAGA}"
     return true
 }
 

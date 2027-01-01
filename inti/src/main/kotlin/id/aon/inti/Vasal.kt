@@ -57,8 +57,7 @@ object Vasal {
     const val PETI_LAIN = 60
     /** Vasal sesudah yang ketiga hanya memberi separuh. */
     const val PETI_PENUH = 3
-    internal const val LUKA_PENJAGA = 5
-    internal const val LUKA_MENARA = 8
+    internal const val LUKA_PENJAGA = 6
     internal const val JEDA_PENJAGA = 1.5f
     /** Nyawa penjaga yang pulih tiap detik saat tidak diserang. */
     internal const val PULIH = 2f
@@ -158,7 +157,7 @@ private fun Permainan.jadikanVasal(s: StatusKampung, nomor: Int) {
     s.tuan = nomor
     s.urutan = ++urutanVasal
     for (p in pihak) for (w in p.unit) if (p.nomor == nomor && w.serbuKampung >= 0 && peta.kampung[w.serbuKampung] === s.kampung) w.serbuKampung = -1
-    kabarVasal.add(KabarVasal(nomor, "Kampung ${s.kampung.nama} kini vasalmu"))
+    kabarVasal.add(KabarVasal(nomor, "Wilayah ${s.kampung.nama} kini vasalmu"))
 }
 
 /** Pasukan darat [regu] menyerang kampung ke-[i]; mengembalikan banyaknya yang berangkat. */
@@ -243,7 +242,7 @@ internal fun Permainan.majukanVasal(detik: Float) {
         s.jeda = Vasal.JEDA_PENJAGA
         s.tenang = 0f
         s.arah = arahKe(k.x - kx, k.y - ky)
-        kurangi(k, Vasal.LUKA_PENJAGA * s.penjaga + Vasal.LUKA_MENARA)
+        kurangi(k, Vasal.LUKA_PENJAGA * s.penjaga)
     }
 }
 

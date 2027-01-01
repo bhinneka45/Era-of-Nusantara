@@ -338,7 +338,11 @@ class Peta(
         }
         kampung = kampung.filter { k ->
             val petak = petakBangunan(k)
-            if (petak.all { tertutup[it] }) return@filter true
+            if (petak.all { tertutup[it] }) {
+                // Simpanan dari waktu wilayahnya masih bermenara jaga.
+                tertutup[(k.y + 3) * lebar + k.x + 3] = false
+                return@filter true
+            }
             val dipakai = petak.any { tertutup[it] || lahan[it] || pertahanan[it] || kandang[it] != 0 || gerbang[it] != 0 }
             if (!dipakai) for (i in petak) tertutup[i] = true
             !dipakai

@@ -6,7 +6,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 
 ## Berjalan: revisi wilayah vasal (sesi 01Hj, pemilik 2027-01-01 14:30, cabang `alpha`)
 Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik sesi 01LW; ambil `origin/alpha` dulu sebelum push.
-- [ ] R1. Nama "wilayah vasal", tanpa menara jaga, wilayah vasal sendiri bebas kabut
+- [x] R1. Nama "wilayah vasal", tanpa menara jaga, wilayah vasal sendiri bebas kabut
 - [ ] R2. Penjaga jadi sasaran satu-satu: bar HP, bisa dikunci untuk diserang
 - [ ] R3. Warga, perempuan, dan anak-anak di wilayah vasal
 - [ ] R4. Jalan dikerjakan warga yang tampak berjalan dan memasang

@@ -288,7 +288,7 @@ internal fun TampilanWilayah.aksiTata(b: Bangunan, bergambar: Boolean = false): 
 /** Tombol untuk kampung yang sedang dilihat. */
 internal fun TampilanWilayah.aksiKampung(i: Int): List<Aksi> {
     val status = permainan.statusKampung(i)
-    val tutup = Aksi("Tutup", "kampung ${status.kampung.nama}", true) { kampungPilihan = -1 }
+    val tutup = Aksi("Tutup", "wilayah ${status.kampung.nama}", true) { kampungPilihan = -1 }
     val jalan = rencanaJalan
     if (status.tuan == permainan.sudut && jalan != null) return listOf(
         Aksi("Bangun jalan", if (jalan.halangan == null) "${jalan.batu} batu, ${jalan.petak} petak" else jalan.halangan!!, jalan.halangan == null) {
@@ -305,7 +305,7 @@ internal fun TampilanWilayah.aksiKampung(i: Int): List<Aksi> {
         Aksi("Upeti", "${Vasal.UPETI} emas", halangan == null) {
             if (suruh.upeti(i)) {
                 kampungPilihan = -1
-                pesan = "Upeti dikirim ke kampung ${status.kampung.nama}"
+                pesan = "Upeti dikirim ke wilayah ${status.kampung.nama}"
             } else pesan = permainan.alasanTidakBisaUpeti(i) ?: "Upeti tidak bisa dikirim"
         },
         tutup,
