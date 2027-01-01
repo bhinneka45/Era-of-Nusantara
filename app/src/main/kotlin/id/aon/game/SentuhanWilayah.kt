@@ -4,6 +4,7 @@ import id.aon.inti.rencanaJalanVasal
 import id.aon.inti.StatusKampung
 import id.aon.inti.statusKampung
 import id.aon.inti.dijelajahi
+import id.aon.inti.terpantau
 import id.aon.inti.tampak
 import android.os.SystemClock
 import android.view.MotionEvent

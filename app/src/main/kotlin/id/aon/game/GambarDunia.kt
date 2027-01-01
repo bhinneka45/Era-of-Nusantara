@@ -1,5 +1,7 @@
 package id.aon.game
 
+import id.aon.inti.JenisWargaWilayah
+import id.aon.inti.pendudukWilayah
 import id.aon.inti.StatusKampung
 import id.aon.inti.Kampung
 import id.aon.inti.Pedagang
@@ -369,6 +371,21 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
     for (i in permainan.insan) if (!i.tidur && terlihat(i.x.toInt(), i.y.toInt()) && permainan.terpantau(i.x.toInt(), i.y.toInt())) urutanSela.add(
         (i.x + i.y) to { orang(c, rupaInsan(i), i.x, i.y, zoom, if (i.jenis == Jiwa.ANAK) 0.17f else 0.28f, i.arah) },
     )
+    // Penduduk wilayah vasal.
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!terlihat(k.x, k.y, Kampung.JARI.toFloat()) || !permainan.terpantau(k.x, k.y)) continue
+        val r = gambar.rupa(RupaKerajaan.dari(k.gaya))
+        for (o in permainan.pendudukWilayah(i)) {
+            val bingkai = if (o.berjalan) 1 + (o.tempuh * 14f).toInt() % 8 else 0
+            val s = when (o.jenis) {
+                JenisWargaWilayah.LELAKI -> r.warga[bingkai][o.arah]
+                JenisWargaWilayah.PEREMPUAN -> r.perempuan[bingkai][o.arah]
+                JenisWargaWilayah.ANAK -> (if (o.putri) r.putri else r.anak)[bingkai][o.arah]
+            }
+            urutanSela.add((o.x + o.y) to { orang(c, s, o.x, o.y, zoom, if (o.jenis == JenisWargaWilayah.ANAK) 0.17f else 0.28f, o.arah) })
+        }
+    }
     urutanSela.sortBy { it.first }
     var sela = 0
 

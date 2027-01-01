@@ -8,7 +8,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik sesi 01LW; ambil `origin/alpha` dulu sebelum push.
 - [x] R1. Nama "wilayah vasal", tanpa menara jaga, wilayah vasal sendiri bebas kabut
 - [x] R2. Penjaga jadi sasaran satu-satu: bar HP, bisa dikunci untuk diserang
-- [ ] R3. Warga, perempuan, dan anak-anak di wilayah vasal
+- [x] R3. Warga, perempuan, dan anak-anak di wilayah vasal
 - [ ] R4. Jalan dikerjakan warga yang tampak berjalan dan memasang
 - [ ] R5. Desain unik tiap wilayah vasal (`tools/gambar_vasal.py`)
 
