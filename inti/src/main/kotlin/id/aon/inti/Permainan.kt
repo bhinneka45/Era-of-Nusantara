@@ -53,6 +53,8 @@ class Permainan(
     /** Jaringan jalan saat ini, untuk digambar. */
     fun potretJalan() = kota.potret(pihak)
 
+    internal val daftarVasal = LinkedHashMap<String, StatusKampung>()
+
     init {
         // Kota yang tidak ikut bermain dikosongkan.
         val ikut = susunan.peserta.mapTo(HashSet()) { it.kerajaan }
@@ -575,6 +577,7 @@ class Permainan(
 
     internal fun Warga.berhenti() {
         serbuKampung = -1
+        incarPenjaga = -1
         baru = false
         alasanDiam = AlasanDiam.SUDAH_SAMPAI
         lamaNganggur = 0f
@@ -880,7 +883,6 @@ class Permainan(
     var kabarDiam: List<AlasanDiam> = emptyList()
         internal set
 
-    internal val daftarVasal = LinkedHashMap<String, StatusKampung>()
     internal var urutanVasal = 0
     /** Petak jalan bekas vasal yang menunggu hilang. */
     internal val jalanRusak = LinkedHashSet<Int>()

@@ -27,7 +27,6 @@ class Kampung(val kode: String, val nama: String, val hasil: Sumber, val gaya: S
             Triple(JenisBangunan.RUMAH, 1, intArrayOf(-3, 2, 1, 0)),
             Triple(JenisBangunan.RUMAH, 0, intArrayOf(3, -2, 1, 0)),
             Triple(JenisBangunan.LUMBUNG, 0, intArrayOf(0, 4, 0, 0)),
-            Triple(JenisBangunan.MENARA, 0, intArrayOf(3, 3, 0, 0)),
         )
     }
 }

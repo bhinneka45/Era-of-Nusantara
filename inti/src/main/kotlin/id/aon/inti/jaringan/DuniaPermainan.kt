@@ -160,7 +160,7 @@ internal fun Perintah.jalankan(p: Permainan, nomor: Int): Int {
         Perintah.Jenis.JUAL -> Sumber.values().getOrNull(angka[0])?.let { p.jual(s, it).angka() } ?: 0
         Perintah.Jenis.BELI -> Sumber.values().getOrNull(angka[0])?.let { p.beli(s, it).angka() } ?: 0
         Perintah.Jenis.UPETI -> p.beriUpeti(angka[0], s.nomor).angka()
-        Perintah.Jenis.SERBU -> p.suruhSerbuKampung(regu, angka[0])
+        Perintah.Jenis.SERBU -> p.suruhSerbuKampung(regu, angka[0], angka[1])
         Perintah.Jenis.JALAN_VASAL -> p.bangunJalanVasal(angka[0], s.nomor).angka()
         Perintah.Jenis.PEDAGANG -> milik()?.let { p.buatPedagang(it).angka() } ?: 0
     }

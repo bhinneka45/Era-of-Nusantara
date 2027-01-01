@@ -4,6 +4,7 @@ import id.aon.inti.rencanaJalanVasal
 import id.aon.inti.StatusKampung
 import id.aon.inti.statusKampung
 import id.aon.inti.dijelajahi
+import id.aon.inti.terpantau
 import id.aon.inti.tampak
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -296,6 +297,34 @@ internal fun TampilanWilayah.kampungKena(x: Float, y: Float): Int {
     return -1
 }
 
+/** Wilayah vasal dan nomor penjaganya yang kena ketuk, bila sedang terpantau. */
+internal fun TampilanWilayah.penjagaKena(x: Float, y: Float): Pair<Int, Int>? {
+    var kena: Pair<Int, Int>? = null
+    var dekat = kamera.skala * 0.9f
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!permainan.terpantau(k.x, k.y)) continue
+        val status = permainan.statusKampung(i)
+        for (n in 0 until StatusKampung.PENJAGA) {
+            if (!status.hidup(n)) continue
+            val (px, py) = status.tempatPenjaga(n)
+            val d = hypot(x - kamera.keLayarX(px + 0.5f, py + 0.5f), y - (kamera.keLayarY(px + 0.5f, py + 0.5f) - kamera.skala * 0.5f))
+            if (d < dekat) { dekat = d; kena = i to n }
+        }
+    }
+    return kena
+}
+
+/** Pasukan terpilih mengunci penjaga yang diketuk. false = biarkan ketukannya untuk yang lain. */
+internal fun TampilanWilayah.urusPenjaga(i: Int, n: Int): Boolean {
+    if (permainan.jumlahTerpilih == 0) return false
+    val status = permainan.statusKampung(i)
+    if (status.tuan == permainan.sudut) return false
+    val berangkat = suruh.serbuKampung(i, n)
+    if (berangkat > 0) pesan = "$berangkat pasukan mengunci penjaga ${status.kampung.nama}"
+    return berangkat > 0
+}
+
 /**
  * Ketukan di kampung: pasukan terpilih menyerbunya, atau (tanpa yang terpilih) keterangan dan tombolnya.
  * false = biarkan ketukannya menjadi perintah berjalan.
@@ -306,7 +335,7 @@ internal fun TampilanWilayah.urusKampung(i: Int): Boolean {
     if (permainan.jumlahTerpilih > 0) {
         if (status.tuan == permainan.sudut) return false
         val n = suruh.serbuKampung(i)
-        if (n > 0) pesan = "$n pasukan menyerbu kampung $nama"
+        if (n > 0) pesan = "$n pasukan menyerbu wilayah $nama"
         return n > 0
     }
     gedungPilihan = null
@@ -314,10 +343,10 @@ internal fun TampilanWilayah.urusKampung(i: Int): Boolean {
     rencanaJalan = if (status.tuan == permainan.sudut && !hanyaLihat) permainan.rencanaJalanVasal(i) else null
     val tuan = when (status.tuan) {
         -1 -> "merdeka"
-        permainan.sudut -> "vasalmu"
+        permainan.sudut -> "milikmu"
         else -> "vasal ${permainan.kerajaanDari(status.tuan).nama}"
     }
-    pesan = "Kampung $nama: $tuan, penghasil ${namaSumber(status.kampung.hasil).lowercase()}, penjaga ${status.penjaga}/${StatusKampung.PENJAGA}"
+    pesan = "Wilayah vasal $nama: $tuan, penghasil ${namaSumber(status.kampung.hasil).lowercase()}, penjaga ${status.penjaga}/${StatusKampung.PENJAGA}"
     return true
 }
 
@@ -419,6 +448,7 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
         return
     }
     if (serangDi(x, y)) return
+    penjagaKena(x, y)?.let { (i, n) -> if (urusPenjaga(i, n)) return }
     val b = gedungKena(x, y)
     if (b == null) {
         val kampung = kampungKena(x, y)

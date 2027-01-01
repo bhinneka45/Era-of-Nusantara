@@ -63,8 +63,8 @@ class Perintah(val jenis: Jenis, val unit: List<Int> = emptyList(), vararg val a
         BELI("bl", 1, false),
         /** nomor kampung */
         UPETI("up", 1, false),
-        /** nomor kampung */
-        SERBU("sbk", 1),
+        /** nomor wilayah vasal, penjaga yang dikunci (-1 = terdekat) */
+        SERBU("sbk", 2),
         /** nomor kampung */
         JALAN_VASAL("jv", 1, false),
         /** id pasar atau dermaga */

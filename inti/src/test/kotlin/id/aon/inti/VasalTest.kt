@@ -110,4 +110,35 @@ class VasalTest {
         jalankan(p, r.petak * 2f + 30f)
         assertTrue(p.jalanTanah.size < terpasang - r.petak / 2, "$terpasang ${p.jalanTanah.size}")
     }
+
+    @Test fun wilayahVasalSendiriBebasKabut() {
+        val p = Permainan(
+            Nusantara.buat(),
+            Susunan(listOf("sriwijaya" to Kendali.MANUSIA, "melayu" to Kendali.PENJAGA).map { Peserta(it.first, it.second, Kesulitan.SEDANG) }, 0),
+        )
+        val k = p.peta.kampung.first()
+        val kabut = p.pihak[0].kabut!!
+        assertTrue(!kabut.terpantau(k.x, k.y))
+        p.segarkanKabut()
+        p.pihak[0].stok[Sumber.EMAS.ordinal] = 500
+        kabut.jelajah[k.y * p.peta.lebar + k.x] = true
+        assertTrue(p.beriUpeti(0, 0))
+        p.segarkanKabut()
+        for (dy in -Kampung.JARI..Kampung.JARI) for (dx in -Kampung.JARI..Kampung.JARI) {
+            assertTrue(kabut.terpantau(k.x + dx, k.y + dy) && kabut.dijelajahi(k.x + dx, k.y + dy))
+        }
+    }
+
+    @Test fun penjagaYangDikunciKenaLebihDulu() {
+        val p = baru()
+        assertEquals(8, p.suruhSerbuKampung(pasukan(p, 0, 0, 8), 0, 3))
+        val s = p.statusKampung(0)
+        var t = 0
+        while (s.nyawa == StatusKampung.NYAWA_PENUH && t++ < 300) p.perbarui(0.1f)
+        assertTrue(s.nyawaPenjaga(3) < StatusKampung.NYAWA_ORANG)
+        for (n in 0 until StatusKampung.PENJAGA) if (n != 3) assertEquals(StatusKampung.NYAWA_ORANG, s.nyawaPenjaga(n))
+        val q = baru()
+        assertTrue(q.pulihkan(p.simpan()))
+        assertEquals(p.cap(), q.cap())
+    }
 }

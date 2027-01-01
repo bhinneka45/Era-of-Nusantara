@@ -4,6 +4,14 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: revisi wilayah vasal (sesi 01Hj, pemilik 2027-01-01 14:30, cabang `alpha`)
+Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik sesi 01LW; ambil `origin/alpha` dulu sebelum push.
+- [x] R1. Nama "wilayah vasal", tanpa menara jaga, wilayah vasal sendiri bebas kabut
+- [x] R2. Penjaga jadi sasaran satu-satu: bar HP, bisa dikunci untuk diserang
+- [x] R3. Warga, perempuan, dan anak-anak di wilayah vasal
+- [ ] R4. Jalan dikerjakan warga yang tampak berjalan dan memasang
+- [ ] R5. Desain unik tiap wilayah vasal (`tools/gambar_vasal.py`)
+
 ## Berjalan: kapal dagang asing dan Telik Sandi (sesi 01LW, pemilik 2027-01-01 10:25, cabang `alpha`)
 Sesi lain jangan mengerjakan daftar ini. Sesudah selesai berhenti; tahap 6 menunggu konfirmasi.
 - [x] A. Vasal tahap 5: kapal dagang asing
@@ -314,6 +322,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-01 (01LW, cabang `alpha`): vasal tahap 5, kapal dagang asing (`inti/KapalAsing.kt`, versi simpanan 20 karena 19 dipakai R2): tiap kerajaan pesisir disinggahi tiap 2 pagi, satu wilayah pesisir tiap pagi; emas 25-80 (separuh tanpa dermaga); gambar `asing_*`. Netral. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): vasal tahap 5, kapal dagang asing (`inti/KapalAsing.kt`, versi simpanan 19): tiap kerajaan pesisir disinggahi tiap 2 pagi, satu kampung pesisir tiap pagi; emas 25-80 (separuh tanpa dermaga); gambar `asing_*` dari `gambar_kapal.py`. Netral. Uji inti 433 lulus. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): pedagang dan kapal dagang kini satu per vasal dan tidak memakan jatah penduduk. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): vasal tahap 4, pedagang dari pasar dan kapal dagang dari dermaga (`inti/Pedagang.kt`, versi simpanan 18), dermaga kecil kampung seberang; uji inti 429 lulus. Belum dicoba di HP.

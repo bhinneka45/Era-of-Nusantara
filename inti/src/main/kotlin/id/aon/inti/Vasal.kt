@@ -7,9 +7,10 @@ class StatusKampung internal constructor(val kampung: Kampung) {
     /** Nomor pihak yang menjadikannya vasal; -1 = masih merdeka. */
     var tuan = -1
         internal set
+    /** Nyawa tiap penjaga; 0 = gugur. */
+    internal val darah = FloatArray(PENJAGA) { NYAWA_ORANG }
     /** Nyawa seluruh penjaga. */
-    var nyawa = NYAWA_PENUH
-        internal set
+    val nyawa get() = darah.sum()
     /** Urutan dikuasai; tuan yang punya banyak vasal mendapat peti penuh dari yang paling lama. */
     internal var urutan = 0
     /** Detik sejak terakhir diserang, dan jeda sampai penjaga memukul lagi. */
@@ -25,7 +26,9 @@ class StatusKampung internal constructor(val kampung: Kampung) {
     internal var lamaBuat = 0f
     val sedangMembangun get() = dibuat < rute.size
 
-    val penjaga get() = kotlin.math.ceil(nyawa / NYAWA_ORANG).toInt().coerceIn(0, PENJAGA)
+    val penjaga get() = darah.count { it > 0f }
+    fun hidup(i: Int) = darah.getOrElse(i) { 0f } > 0f
+    fun nyawaPenjaga(i: Int) = darah[i]
     val diserang get() = tenang < 1.5f
 
     /** Petak tempat penjaga ke-[i] berdiri. */
@@ -57,8 +60,7 @@ object Vasal {
     const val PETI_LAIN = 60
     /** Vasal sesudah yang ketiga hanya memberi separuh. */
     const val PETI_PENUH = 3
-    internal const val LUKA_PENJAGA = 5
-    internal const val LUKA_MENARA = 8
+    internal const val LUKA_PENJAGA = 6
     internal const val JEDA_PENJAGA = 1.5f
     /** Nyawa penjaga yang pulih tiap detik saat tidak diserang. */
     internal const val PULIH = 2f
@@ -158,20 +160,26 @@ private fun Permainan.jadikanVasal(s: StatusKampung, nomor: Int) {
     s.tuan = nomor
     s.urutan = ++urutanVasal
     for (p in pihak) for (w in p.unit) if (p.nomor == nomor && w.serbuKampung >= 0 && peta.kampung[w.serbuKampung] === s.kampung) w.serbuKampung = -1
-    kabarVasal.add(KabarVasal(nomor, "Kampung ${s.kampung.nama} kini vasalmu"))
+    kabarVasal.add(KabarVasal(nomor, "Wilayah ${s.kampung.nama} kini vasalmu"))
 }
 
-/** Pasukan darat [regu] menyerang kampung ke-[i]; mengembalikan banyaknya yang berangkat. */
-internal fun Permainan.suruhSerbuKampung(regu: List<Warga>, i: Int): Int {
+/**
+ * Pasukan darat [regu] menyerang wilayah vasal ke-[i]; mengembalikan banyaknya yang berangkat. Dengan [kunci],
+ * mereka mengincar penjaga itu dulu; tanpa itu, penjaga terdekat.
+ */
+internal fun Permainan.suruhSerbuKampung(regu: List<Warga>, i: Int, kunci: Int = -1): Int {
     if (i !in peta.kampung.indices) return 0
     val s = statusKampung(i)
     var berangkat = 0
     for (w in regu) {
         if (w.pihak == s.tuan || !w.tempur || w.jenis.laut || w.jenis.daya == 0) continue
-        val t = tempatBerdiri(w, s.kampung.x, s.kampung.y, 2, 2, berbagi = true) ?: continue
+        val sasaran = if (s.hidup(kunci)) s.tempatPenjaga(kunci) else null
+        val t = (if (sasaran != null) tempatBerdiri(w, sasaran.first, sasaran.second, 0, 0, berbagi = true)
+            else tempatBerdiri(w, s.kampung.x, s.kampung.y, 2, 2, berbagi = true)) ?: continue
         w.berhenti()
         w.jalur.clear()
         w.serbuKampung = i
+        w.incarPenjaga = if (sasaran != null) kunci else -1
         tuju(w, t)
         berangkat++
     }
@@ -183,8 +191,10 @@ internal fun Permainan.serbuKampung(w: Warga, detik: Float) {
     if (w.serbuKampung !in peta.kampung.indices) { w.serbuKampung = -1; return }
     val s = statusKampung(w.serbuKampung)
     if (w.pihak == s.tuan) { w.serbuKampung = -1; w.menyerang = false; return }
-    val sasaran = (0 until s.penjaga).map { s.tempatPenjaga(it) }.minByOrNull { (x, y) -> hypot(x + 0.5f - w.x, y + 0.5f - w.y) } ?: return
-    val (gx, gy) = sasaran
+    if (!s.hidup(w.incarPenjaga)) w.incarPenjaga = -1
+    val n = if (w.incarPenjaga >= 0) w.incarPenjaga else (0 until StatusKampung.PENJAGA).filter { s.hidup(it) }
+        .minByOrNull { s.tempatPenjaga(it).let { (x, y) -> hypot(x + 0.5f - w.x, y + 0.5f - w.y) } } ?: return
+    val (gx, gy) = s.tempatPenjaga(n)
     val dx = gx + 0.5f - w.x
     val dy = gy + 0.5f - w.y
     if (hypot(dx, dy) <= jangkauan(w) || bersebelahan(w, gx, gy, 0, 0)) {
@@ -194,10 +204,10 @@ internal fun Permainan.serbuKampung(w: Warga, detik: Float) {
         if (w.lamaSerang >= w.jedaSerang) {
             w.lamaSerang -= w.jedaSerang
             catat(Bunyi.PUKUL, gx + 0.5f, gy + 0.5f, w.pihak)
-            s.nyawa = maxOf(0f, s.nyawa - maxOf(1, w.daya))
+            s.darah[n] = maxOf(0f, s.darah[n] - maxOf(1, w.daya))
             s.tenang = 0f
             if (s.tuan == sudut) peringatkan(gx + 0.5f, gy + 0.5f)
-            if (s.nyawa <= 0f) taklukkan(s, w.pihak)
+            if (s.penjaga == 0) taklukkan(s, w.pihak)
         }
     } else {
         w.menyerang = false
@@ -214,7 +224,7 @@ private fun Permainan.taklukkan(s: StatusKampung, nomor: Int) {
     for (w in pihak[nomor].unit) if (w.serbuKampung >= 0 && peta.kampung[w.serbuKampung] === s.kampung) w.menyerang = false
     jadikanVasal(s, nomor)
     // Penjaga baru baru sedikit; sisanya pulih pelan-pelan.
-    s.nyawa = StatusKampung.NYAWA_ORANG * 2
+    for (n in s.darah.indices) s.darah[n] = if (n < 2) StatusKampung.NYAWA_ORANG else 0f
 }
 
 /** Penjaga membalas, pulih, dan vasal milik kerajaan yang runtuh merdeka lagi. */
@@ -227,7 +237,10 @@ internal fun Permainan.majukanVasal(detik: Float) {
             telantarkanJalan(s)
         }
         s.tenang += detik
-        if (s.tenang >= StatusKampung.LAMA_TENANG) s.nyawa = minOf(StatusKampung.NYAWA_PENUH, s.nyawa + Vasal.PULIH * detik)
+        // Pulih satu per satu.
+        if (s.tenang >= StatusKampung.LAMA_TENANG) s.darah.indexOfFirst { it < StatusKampung.NYAWA_ORANG }.let { n ->
+            if (n >= 0) s.darah[n] = minOf(StatusKampung.NYAWA_ORANG, s.darah[n] + Vasal.PULIH * detik)
+        }
         s.jeda = maxOf(0f, s.jeda - detik)
         if (s.jeda > 0f || s.penjaga == 0) continue
         val kx = s.kampung.x + 0.5f
@@ -243,7 +256,7 @@ internal fun Permainan.majukanVasal(detik: Float) {
         s.jeda = Vasal.JEDA_PENJAGA
         s.tenang = 0f
         s.arah = arahKe(k.x - kx, k.y - ky)
-        kurangi(k, Vasal.LUKA_PENJAGA * s.penjaga + Vasal.LUKA_MENARA)
+        kurangi(k, Vasal.LUKA_PENJAGA * s.penjaga)
     }
 }
 

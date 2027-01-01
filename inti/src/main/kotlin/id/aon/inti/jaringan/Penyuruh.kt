@@ -75,8 +75,8 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
             suruh(Perintah.Jenis.PAGAR, wargaTerpilih, jenis.ordinal, x0, y0, x1, y1) > 0
 
     fun upeti(i: Int) = p.alasanTidakBisaUpeti(i) == null && suruh(Perintah.Jenis.UPETI, i)
-    fun serbuKampung(i: Int) = p.statusKampung(i).let { s ->
-        if (s.tuan == p.sudut) 0 else suruh(Perintah.Jenis.SERBU, terpilih.filter { it.tempur && !it.jenis.laut && it.jenis.daya > 0 }, i)
+    fun serbuKampung(i: Int, kunci: Int = -1) = p.statusKampung(i).let { s ->
+        if (s.tuan == p.sudut) 0 else suruh(Perintah.Jenis.SERBU, terpilih.filter { it.tempur && !it.jenis.laut && it.jenis.daya > 0 }, i, kunci)
     }
 
     fun pedagang(b: Bangunan) = milikku(b) && p.alasanTidakBisaPedagang(b) == null && suruh(Perintah.Jenis.PEDAGANG, b.id)
