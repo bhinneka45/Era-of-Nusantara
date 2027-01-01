@@ -108,4 +108,5 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-01 14:27 | Hapus cabang cadangan `vasal-01Hj` (tahap 4 versi sesi 01Hj) | Salinan lokal dihapus; penghapusan di GitHub ditolak (403), menunggu pemilik menghapusnya |
 | 2027-01-01 14:30 | Revisi vasal: (1) nama "kampung" jadi "wilayah vasal"; (2) desain unik tiap wilayah; (3) penjaga punya bar HP masing-masing dan bisa dikunci untuk diserang; (4) ada warga, perempuan, dan anak-anak; (5) tanpa menara jaga; (6) jalan dikerjakan warga yang tampak, tidak muncul tiba-tiba; (7) selama jadi vasal tidak ada kabut (hitam maupun tipis) di wilayahnya | Dikerjakan sesi 01Hj di `alpha` |
 | 2027-01-01 15:30 | Nama satuan pengintai diganti dari "Telik Sandi" jadi "Telik" | Dikerjakan sesi 01LW di `alpha` |
-| 2027-01-01 15:50 | Telik punya bangunan sendiri (semacam markas intelijen), berisi juga satuan lain yang melengkapinya | Masih dibahas (nama dan satuan), belum dikerjakan |
+| 2027-01-01 15:50 | Telik punya bangunan sendiri (semacam markas intelijen), berisi juga satuan lain yang melengkapinya | Disetujui 15:52: Balai Sandi, Telik, Jagabaya, Penyusup |
+| 2027-01-01 15:52 | Penyusup membakar bangunan (ada animasi terbakar); Jagabaya dan petugas penjaga kerajaan bisa memadamkan api; tukang kerajaan bisa memperbaiki bangunan rusak | Tahap 2, belum |
