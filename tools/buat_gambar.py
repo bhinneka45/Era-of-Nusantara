@@ -2286,7 +2286,7 @@ def satuan():
         jangkar.extend(kolam.map(_satu, tugas, chunksize=8))
 
 def telik():
-    """Telik Sandi, pengintai, untuk kedua kerajaan."""
+    """Telik, pengintai, untuk kedua kerajaan."""
     pose = dict(lebar=80, tinggi=80, ax=40, ay=66, bayang=0.28, derau=0)
     adegan = dict(lebar=104, tinggi=94, ax=52, ay=73, bayang=0.28, derau=0)
     tugas = []

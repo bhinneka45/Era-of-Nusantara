@@ -677,7 +677,7 @@ class Permainan(
             !b.selesai -> "Belum selesai dibangun"
             b.antrean >= ANTREAN_MAKS -> "Antrean penuh"
             l == Latihan.TELIK && s.unit.count { it.jenis == JenisUnit.TELIK } + s.gedung.sumOf { g -> g.daftarLatih.count { it == l } } >= Intai.MAKS ->
-                "Paling banyak ${Intai.MAKS} Telik Sandi"
+                "Paling banyak ${Intai.MAKS} Telik"
             b.runtuh -> "Sudah runtuh"
             s.zaman < l.zaman -> "Perlu Zaman ${l.zaman.nama}"
             s.terisi + l.unit.tempat > s.kapasitas -> "Penduduk penuh, bangun rumah"

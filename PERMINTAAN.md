@@ -109,3 +109,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-01 10:25 | Lanjut tahap 5 vasal (kapal dagang asing) | Selesai di `alpha`, menunggu dicoba |
 | 2027-01-01 10:25 | Satu unit baru untuk menjelajah peta, pandai bersembunyi (masih bisa ketahuan dan dibunuh, hanya lebih sulit) | Selesai di `alpha` (Telik Sandi), menunggu dicoba |
 | 2027-01-01 14:30 | Revisi vasal: (1) nama "kampung" jadi "wilayah vasal"; (2) desain unik tiap wilayah; (3) penjaga punya bar HP masing-masing dan bisa dikunci untuk diserang; (4) ada warga, perempuan, dan anak-anak; (5) tanpa menara jaga; (6) jalan dikerjakan warga yang tampak, tidak muncul tiba-tiba; (7) selama jadi vasal tidak ada kabut (hitam maupun tipis) di wilayahnya | Dikerjakan sesi 01Hj di `alpha` |
+| 2027-01-01 15:30 | Nama satuan pengintai diganti dari "Telik Sandi" jadi "Telik" | Selesai di `alpha` |

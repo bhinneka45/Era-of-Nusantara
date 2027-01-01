@@ -1,6 +1,6 @@
 package id.aon.inti
 
-/** Seberapa dekat lawan harus berada supaya seorang Telik Sandi ketahuan, dalam petak. */
+/** Seberapa dekat lawan harus berada supaya seorang Telik ketahuan, dalam petak. */
 object Intai {
     const val MAKS = 3
     internal const val BERGERAK = 2.5f
@@ -12,7 +12,7 @@ object Intai {
     internal const val DEKAT_GEDUNG = 2f
 }
 
-/** Tentukan pihak mana saja yang sedang mengetahui tiap Telik Sandi. */
+/** Tentukan pihak mana saja yang sedang mengetahui tiap Telik. */
 internal fun Permainan.segarkanIntai() {
     for (s in pihak) for (w in s.unit) {
         if (w.jenis != JenisUnit.TELIK) continue

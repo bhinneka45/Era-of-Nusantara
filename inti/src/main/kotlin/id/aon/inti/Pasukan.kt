@@ -131,7 +131,7 @@ enum class JenisUnit(
     ),
 
     /** Pengintai berjalan kaki: cepat, berpandangan jauh, lemah, dan sulit ketahuan. Tidak menyerang sendiri. */
-    TELIK("telik sandi", 30, 8, 3, 1, jeda = 1.2f, laju = 1.5f);
+    TELIK("telik", 30, 8, 3, 1, jeda = 1.2f, laju = 1.5f);
 
     /** Satuan biasa yang paling mirip dengannya; satuan biasa bergolongan dirinya sendiri. */
     val golongan: JenisUnit = golongan ?: this
