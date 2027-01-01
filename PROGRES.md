@@ -335,3 +335,4 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): jarak 2 petak dari gunung dipasang di `muat`, berlaku untuk pemain, pindah bangunan, dan komputer. Uji sawah komputer diubah agar membuat sendiri keadaan kayu berlebih dan makanan kurang (dulu bergantung jalannya permainan). Semua uji inti lulus; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01LWUWLbJ): api obor tertutup bangunan di depannya (piksel, bukan kotak), dan lapisan gambar dipakai ulang tanpa Pair/lambda tiap bingkai. Hanya dikompilasi CI; belum dicoba di HP.
 - **2026-12-27** (Claude Sonnet 5.6, sesi 01Hj): alokasi per bingkai dikurangi sebagian (rincian dan sisanya di atas). Kuota pemilik hampir habis, jadi tidak diteruskan. Hanya dikompilasi CI; belum dicoba di HP.
+- 2027-01-01 (01LW, rencana, cabang `alpha`): ganti nama tampilan "Telik Sandi" jadi "Telik" (kode dan nama gambar tetap).
