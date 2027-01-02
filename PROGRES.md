@@ -8,6 +8,11 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 - [ ] Sprite pohon dan tanaman pangan, dipilih menurut bentang alam
 - [ ] Uji, build alpha, lalu gabung ke `main`
 
+## Berjalan: rancangan model gunung (sesi 01Hj, pemilik 2027-01-02 21:18, cabang `alpha`)
+Hanya model dan contoh gambar, belum dipasang di game; sumber daya tidak diubah. Berkas: `tools/rancang_gunung.py`, `RANCANGAN_GUNUNG.md`.
+- [ ] G1. Beberapa model gunung yang bisa digabung menjadi pegunungan
+- [ ] G2. Contoh gabungan dan dokumen rancangan
+
 ## Rencana (belum dikerjakan): sumber emas wilayah vasal (pemilik 2027-01-02 21:16)
 - [ ] R1. Warga wilayah penghasil emas (Muaro Jambi, Lampung, Sambas) mendulang di tepi sungai atau pantai, bukan menambang tumpukan buatan (periksa dulu apakah ada air di dekat ketiganya)
 - [ ] R2. Pertimbangkan Lampung menjadi penghasil makanan (dikenal karena lada, bukan emas)
