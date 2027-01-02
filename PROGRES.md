@@ -4,6 +4,11 @@ Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: wilayah vasal berkembang dan warganya bekerja (sesi 01Hj, pemilik 2027-01-02 16:08, cabang `alpha`)
+Sesi lain jangan mengerjakan ini.
+- [ ] K1. Wilayah vasal berkembang pelan (jauh lebih kecil daripada kerajaan)
+- [ ] K2. Warganya bekerja menurut hasil wilayahnya: batu, makanan, kayu (dan emas)
+
 ## Selesai (di `alpha`): tulisan hasil kapal dagang asing dan desain ulang pedagang (sesi 01Hj, pemilik 2027-01-02 15:50, cabang `alpha`)
 - [x] D1. Tulisan hasil (mis. "+10 makanan") saat kapal dagang asing datang ke kerajaan pemain
 - [x] D2. Pedagang jalan kaki berpakaian dan berbawaan khas: pikulan, kuda beban, gerobak
