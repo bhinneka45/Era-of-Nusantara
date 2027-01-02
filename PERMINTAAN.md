@@ -136,3 +136,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-02 21:16 | Masukkan ke rencana: warga wilayah penghasil emas mendulang di tepi sungai/pantai; pertimbangkan Lampung jadi penghasil makanan | Rencana, belum dikerjakan (dicatat sesi 01Hj) |
 | 2027-01-02 21:18 | Rancang beberapa model gunung yang bisa digabungkan (wilayah pegunungan) agar lebih realistis; model dulu, sumber daya disesuaikan nanti | Rancangan di `RANCANGAN_GUNUNG.md` (cabang `alpha`), menunggu penilaian |
 | 2027-01-03 02:10 | Lanjutkan (tahap semak hias, bunga, dan rumput) | Semak, bunga, dan rumput selesai di `alpha` (sesi 01LW, build 276), menunggu dicoba |
+| 2027-01-03 02:52 | Tekstur, warna, dan gradasi tanah disesuaikan, jangan hanya rumput hijau | Dikerjakan di `alpha` (sesi 01LW) |
