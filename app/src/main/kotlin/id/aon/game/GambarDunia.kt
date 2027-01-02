@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.Tanaman
 import id.aon.inti.Flora
 import id.aon.inti.KegiatanKerja
 import id.aon.inti.pekerjaWilayah
@@ -330,7 +331,7 @@ internal fun TampilanWilayah.gambarDunia(layar: Canvas) {
             val tumpuk = when (k.hasil) {
                 Sumber.EMAS -> gambar.emas[0]
                 Sumber.BATU -> gambar.batu[0]
-                Sumber.KAYU -> gambar.pohon[0]
+                Sumber.KAYU -> gambar.tanaman(Tanaman.JATI)
                 Sumber.MAKANAN -> continue
             }
             urutanBenda.add((t.sumberX + t.sumberY) to { sprite(c, tumpuk, t.sumberX + 0.5f, t.sumberY + 0.5f, zoom) })
