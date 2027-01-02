@@ -4,11 +4,10 @@ Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: tulisan hasil kapal dagang asing dan desain ulang pedagang (sesi 01Hj, pemilik 2027-01-02 15:50, cabang `alpha`)
-Sesi lain jangan mengerjakan ini.
-- [ ] D1. Tulisan hasil (mis. "+10 makanan") saat kapal dagang asing datang ke kerajaan pemain
-- [ ] D2. Pedagang jalan kaki berpakaian dan berbawaan khas: pikulan, kuda beban, gerobak
-- [ ] D3. (15:53) Saudagar asing yang membeli barang menunggu persetujuan pemain (tombol kecil di sisi kiri: pilih barang yang dijual atau tolak); kapal yang hanya singgah cukup membayar biaya berlabuh
+## Selesai (di `alpha`): tulisan hasil kapal dagang asing dan desain ulang pedagang (sesi 01Hj, pemilik 2027-01-02 15:50, cabang `alpha`)
+- [x] D1. Tulisan hasil (mis. "+10 makanan") saat kapal dagang asing datang ke kerajaan pemain
+- [x] D2. Pedagang jalan kaki berpakaian dan berbawaan khas: pikulan, kuda beban, gerobak
+- [x] D3. (15:53) Saudagar asing yang membeli barang menunggu persetujuan pemain (tombol kecil di sisi kiri: pilih barang yang dijual atau tolak); kapal yang hanya singgah cukup membayar biaya berlabuh. Belum dicoba di HP.
 
 ## Selesai (di `alpha`): penjaga wilayah vasal bertombak jarak dekat dan berpatroli (sesi 01Hj, pemilik 2027-01-02 12:07, cabang `alpha`)
 - [x] P1. Tombak hanya melukai dari dekat; penjaga mendatangi penyerang
@@ -356,6 +355,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-02 (01Hj, cabang `alpha`): kapal asing membayar biaya labuh `BIAYA_LABUH` 20 (separuh tanpa dermaga); tiap kapal ke-3 hanya menginap; lainnya menawar membeli `MUATAN` 60 barang (`tawar`, perintah `tw`, `VERSI` 25), komputer menjual bila sisa 200. Wilayah vasal tetap memberi emas langsung. Pedagang: `tools/gambar_pedagang.py`. Harga dan jumlah belum diuji dengan permainan sungguhan; belum dicoba di HP.
 - 2027-01-02 (01LW): atas permintaan pemilik, `alpha` (a63403d2) digabung ke `main`, termasuk alamat server main bersama milik pemilik. Uji dua HP belum dilaporkan.
 
 - 2027-01-01 (01LW, rencana, cabang `alpha`): ganti nama tampilan "Telik Sandi" jadi "Telik" (kode dan nama gambar tetap).
