@@ -4,6 +4,9 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: obor dan kentongan Jagabaya (sesi 01LW, pemilik 2027-01-02 11:22, cabang `alpha`)
+- [ ] Obor ronda malam; tiga bunyi kentongan (Penyusup, Telik, pasukan musuh)
+
 ## Berjalan: revisi Balai Sandi (sesi 01LW, pemilik 2027-01-02 11:09, cabang `alpha`)
 - [ ] Harga Balai Sandi, Telik sejak Wanua, patroli dan buruan Jagabaya
 
