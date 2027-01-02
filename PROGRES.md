@@ -8,6 +8,10 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 - [ ] Sprite pohon dan tanaman pangan, dipilih menurut bentang alam
 - [ ] Uji, build alpha, lalu gabung ke `main`
 
+## Rencana (belum dikerjakan): sumber emas wilayah vasal (pemilik 2027-01-02 21:16)
+- [ ] R1. Warga wilayah penghasil emas (Muaro Jambi, Lampung, Sambas) mendulang di tepi sungai atau pantai, bukan menambang tumpukan buatan (periksa dulu apakah ada air di dekat ketiganya)
+- [ ] R2. Pertimbangkan Lampung menjadi penghasil makanan (dikenal karena lada, bukan emas)
+
 ## Selesai (di `alpha`, build 267): cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
 Belum dicoba di HP.
 - [x] C1. Tabel warna baru, sorot layar dibuang
