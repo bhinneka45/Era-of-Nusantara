@@ -609,6 +609,23 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         c.drawCircle(x - setengah - 9 * dp, y - 4.5f * dp, 4 * dp, lukis.cat)
         teks(c, k.nama, x, y, if (permainan.kalah(n)) Gaya.REDUP else if (n == saya) Color.rgb(255, 230, 120) else Color.WHITE)
     }
+    // Nama lokasi tiap wilayah vasal, sesudah dijelajahi; titiknya sewarna tuannya.
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!terlihat(k.x, k.y, Kampung.JARI.toFloat()) || !permainan.dijelajahi(k.x, k.y)) continue
+        val tuan = permainan.statusKampung(i).tuan
+        val x = kamera.keLayarX(k.x + 0.5f, k.y + 0.5f)
+        val y = kamera.keLayarY(k.x + 0.5f, k.y + 0.5f) - sk * 3.4f
+        if (tuan >= 0) {
+            lukis.tulisan.textSize = 13 * dp
+            val setengah = lukis.tulisan.measureText(k.nama) / 2
+            lukis.cat.color = Color.BLACK
+            c.drawCircle(x - setengah - 9 * dp, y - 4.5f * dp, 5 * dp, lukis.cat)
+            lukis.cat.color = rupa[tuan].warna
+            c.drawCircle(x - setengah - 9 * dp, y - 4.5f * dp, 4 * dp, lukis.cat)
+        }
+        teks(c, k.nama, x, y, Color.WHITE)
+    }
 }
 
 /**

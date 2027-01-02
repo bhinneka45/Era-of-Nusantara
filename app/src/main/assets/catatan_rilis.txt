@@ -1,6 +1,7 @@
 YANG BARU
 
 1 Januari 2027
+- Nama lokasi tampil di atas tiap wilayah vasal yang sudah dijelajahi.
 - Balai Sandi lebih murah (40 kayu) dan, seperti Telik, tersedia sejak Wanua.
 - Jagabaya meronda sendiri, lebih jauh mengendus Telik dan Penyusup, lalu memburunya.
 - Tombol Jelajah: pasukan, kapal, atau warga terpilih berjalan sendiri menjelajahi peta.

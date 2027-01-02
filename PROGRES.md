@@ -2,6 +2,10 @@
 
 Terakhir diperbarui: 2027-01-01
 
+## Selesai (di `alpha`): nama lokasi wilayah vasal (sesi 01Hj, 2027-01-02)
+- [x] N1. Nama lokasi tampil di lokasi wilayahnya saja (pemilik: tidak perlu di peta). Belum dicoba di HP.
+- N2 (perbaikan uji Balai Sandi) batal: sudah dibereskan sesi 01LW.
+
 ## Berjalan: revisi Balai Sandi (sesi 01LW, pemilik 2027-01-02 11:09, cabang `alpha`)
 - [x] Harga Balai Sandi, Telik sejak Wanua, patroli dan buruan Jagabaya
 
