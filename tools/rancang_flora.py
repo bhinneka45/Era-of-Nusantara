@@ -103,6 +103,39 @@ def banir(m,a,jauh,tinggi,w,n,tebal=.014,dasar=.06):
                 g=samping*te*sisi
                 m.segiempat(t[i]+g*1.8,t[i+1]+g*1.8,atas[i+1]+g*.5,atas[i]+g*.5,warna)
         tabung(m,a,atas,tebal*1.1,.004,warnai(w,1.1),5)
+def batang_banir(m,a,jalur,r0,r1,w,n,jauh,tinggi,sisi=72,tingkat=30):
+    """Batang dan akar papan dalam SATU permukaan, jadi tidak ada bidang yang saling tindih."""
+    total=float(jalur[-1][2])
+    sirip=[(k*TAU/n+a.uniform(-.22,.22),jauh*a.uniform(.75,1.12),tinggi*a.uniform(.75,1.12),a.uniform(-.35,.35)) for k in range(n)]
+    def pusat(z):
+        for p,q in zip(jalur,jalur[1:]):
+            if p[2]<=z<=q[2]: return p+(q-p)*((z-p[2])/(q[2]-p[2]+1e-9))
+        return jalur[-1]
+    cincin=[]
+    for i in range(tingkat+1):
+        z=total*(i/tingkat)**1.8; c=pusat(z); inti=r0+(r1-r0)*(z/total)**.8; cin=[]
+        for j in range(sisi):
+            g=j*TAU/sisi; r=inti
+            for s,p,h,belok in sirip:
+                if z>=h: continue
+                turun=1-z/h
+                beda=(g-s-belok*turun**2+math.pi)%TAU-math.pi
+                r=max(r,inti+p*turun**2.4*math.exp(-(beda/(.13+.16*(1-turun)))**2))
+            cin.append(V(c[0]+math.cos(g)*r,c[1]+math.sin(g)*r,z))
+        cincin.append(cin)
+    corak=[a.uniform(.93,1.07) for _ in range(sisi//3)]
+    for i in range(tingkat):
+        for j in range(sisi):
+            k=(j+1)%sisi
+            m.segiempat(cincin[i][j],cincin[i][k],cincin[i+1][k],cincin[i+1][j],warnai(w,corak[j//3]))
+    # Akar menjalar menyambung dari ujung tiap sirip, menipis ke tanah.
+    for s,p,h,belok in sirip:
+        g=s+belok; u=V(math.cos(g),math.sin(g),0); awal=u*(r0+p*.72); awal[2]=.022
+        ujung=u*(r0+p+a.uniform(.09,.17)); g2=g+a.uniform(-.4,.4); ujung+=V(math.cos(g2),math.sin(g2),0)*.05
+        samping=V(-math.sin(g),math.cos(g),0)*a.uniform(-.03,.03)
+        t=[awal+(ujung-awal)*(i/16)+samping*math.sin(math.pi*i/16) for i in range(17)]
+        for i,q in enumerate(t): q[2]=max(.005,.022*(1-i/16)**1.5)
+        tabung(m,a,t,.028,.003,w,8)
 # ---------- POHON ----------
 def kelapa(a):
     m=Model(); p=batang_palem(m,a,1.5,(.28,-.18),.052,(150,124,90))
@@ -188,8 +221,7 @@ def jati(a):
     return m
 def meranti(a):
     m=Model(); kayu=(152,124,100)
-    batang_=liuk(a,(0,0,0),(.05,-.02,1.9),.022,18); tabung(m,a,batang_,.082,.044,kayu,12,.35)
-    banir(m,a,.34,.52,kayu,5,.016,.07)
+    batang_=liuk(a,(0,0,0),(.05,-.02,1.9),.022,18); batang_banir(m,a,batang_,.082,.044,kayu,5,.26,.66)
     for x,y,z in ((0,0,2.18),(-.3,.08,2.0),(.31,-.05,1.97),(.02,.3,1.93),(-.04,-.28,2.02)):
         p=batang_[a.randint(15,18)]
         for i,q in enumerate(dahan(m,a,p,(x,y,z-.06),.032,.009,kayu,.045,.07,2)):
@@ -198,8 +230,7 @@ def meranti(a):
     return m
 def randu(a):
     m=Model(); kayu=(138,150,114)
-    batang_=liuk(a,(0,0,0),(.02,-.02,1.86),.025,18); tabung(m,a,batang_,.09,.022,kayu,11,.45)
-    banir(m,a,.36,.4,kayu,5,.018,.08)
+    batang_=liuk(a,(0,0,0),(.02,-.02,1.86),.025,18); batang_banir(m,a,batang_,.09,.022,kayu,5,.27,.52)
     for z,r,n in ((.8,.6,4),(1.24,.47,4),(1.62,.3,3)):
         for k in range(n):
             s=k*TAU/n+z*1.7+a.uniform(-.25,.25); p=batang_[int(z/1.86*18)]
