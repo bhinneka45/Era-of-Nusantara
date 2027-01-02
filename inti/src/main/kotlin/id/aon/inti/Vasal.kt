@@ -27,6 +27,10 @@ class StatusKampung internal constructor(val kampung: Kampung) {
 
     /** Jalan ke kota tuannya, dari kampung, dan berapa petaknya yang sudah dikerjakan. */
     internal var rute: List<Int> = emptyList()
+    /** Detik pertumbuhan yang sudah terkumpul. */
+    internal var umur = 0f
+    /** Tahap perkembangan, 1 sampai [Vasal.TAHAP_MAKS]. */
+    val tahap get() = 1 + Vasal.UMUR_TAHAP.count { umur >= it }
     internal var dibuat = 0
     internal var lamaBuat = 0f
     val sedangMembangun get() = dibuat < rute.size
@@ -99,7 +103,11 @@ class StatusKampung internal constructor(val kampung: Kampung) {
 }
 
 /** Pesan untuk satu pihak tentang vasalnya, dibaca layar. */
-class KabarVasal(val pihak: Int, val teks: String)
+class KabarVasal(
+    val pihak: Int, val teks: String,
+    /** Hasil yang melayang di peta di ([x], [y]), mis. "+20 emas"; kosong = cukup pesannya. */
+    val angka: List<String> = emptyList(), val x: Float = 0f, val y: Float = 0f,
+)
 
 /** Jalan yang bisa dibuat dari vasal: [petak] baru sepanjang rute dan batu biayanya. */
 class RencanaJalan(internal val rute: List<Int>, val petak: Int, val batu: Int, val halangan: String?)
@@ -114,6 +122,9 @@ object Vasal {
     /** Bagian awal waktu memasang yang dipakai melangkah ke tempat kerja. */
     internal const val PORSI_JALAN = 0.35f
     internal const val DETIK_RUSAK = 2f
+    /** Detik tumbuh untuk naik ke tahap 2 dan 3; wilayah yang sudah menjadi vasal tumbuh dua kali lebih cepat. */
+    internal val UMUR_TAHAP = floatArrayOf(1200f, 2880f)
+    const val TAHAP_MAKS = 3
     const val UPETI = 150
     const val PETI_EMAS = 40
     const val PETI_LAIN = 60
@@ -352,7 +363,31 @@ internal fun Permainan.majukanVasal(detik: Float) {
             }
         }
         majukanPenjaga(s, i, detik)
+        if (s.tenang >= StatusKampung.LAMA_TENANG && s.tahap < Vasal.TAHAP_MAKS) {
+            val lama = s.tahap
+            s.umur += detik * if (s.tuan >= 0) 2 else 1
+            if (s.tahap > lama) dirikanRumahBaru(s.kampung)
+        }
     }
+}
+
+private val LETAK_RUMAH_BARU = listOf(3 to 2, 0 to -4, 4 to 0, -4 to 0, 3 to 4, -3 to 4, 3 to -4, -3 to -4)
+
+/** Satu rumah lagi di tempat kosong pertama; tidak ada tempat berarti wilayahnya tetap segitu. */
+private fun Permainan.dirikanRumahBaru(k: Kampung) {
+    val diinjak = pihak.flatMapTo(HashSet()) { p -> p.unit.map { floor(it.x).toInt() to floor(it.y).toInt() } }
+    val s = daftarVasal.getValue(k.kode)
+    for (n in 0 until StatusKampung.PENJAGA) if (s.hidup(n)) diinjak.add(s.tempatPenjaga(n))
+    val (x, y) = LETAK_RUMAH_BARU.map { (dx, dy) -> k.x + dx to k.y + dy }.firstOrNull { (x, y) ->
+        (x - 1..x + 1).all { tx ->
+            peta.bisaDilalui(tx, y) && !peta.adaBangunan(tx, y) && !peta.jalanTanah[y * peta.lebar + tx] && (tx to y) !in diinjak
+        }
+    } ?: return
+    k.dirikanRumah(x, y)
+    peta.tutup(x, y, 1, 0)
+    daratan.ubah(x - 1, y, x + 1, y)
+    kisi.segar = false
+    alihkanJalur()
 }
 
 /** Tiap penjaga mendatangi penyerang terdekat dan menusuknya dari dekat; tanpa penyerang ia meronda. */

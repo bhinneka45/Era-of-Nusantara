@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.util.LruCache
+import id.aon.inti.Tanaman
 import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
 import id.aon.inti.Medan
@@ -233,9 +234,9 @@ class Gambar(private val aset: AssetManager) {
     private val benteng = listOf("sriwijaya", "melayu").associateWith { Dinding("benteng_$it", it) }
     fun dinding(kayu: Boolean, rupa: RupaKerajaan) = if (kayu) pagarKayu else benteng.getValue(rupa.rumpun)
 
-    /** Pohon tropis: 0-2 rimba, 3-4 peneduh, 5-6 meranti, 7 pisang. */
-    val pohon = Array(8) { this["pohon_$it"] }
-    val kelapa = Array(5) { this["kelapa_$it"] }
+    /** Pohon dan tanaman pangan (tools/gambar_flora.py). */
+    private val flora = Tanaman.values().map { t -> Array(t.ragam) { this["flora_${t.berkas}_$it"] } }
+    fun tanaman(t: Tanaman, ragam: Int = 0) = flora[t.ordinal].let { it[ragam % it.size] }
     val gunung = Array(4) { this["gunung_$it"] }
     val gunungEmas = Array(4) { this["gunung_emas_$it"] }
     val semak = Array(3) { this["semak_$it"] }
@@ -249,6 +250,8 @@ class Gambar(private val aset: AssetManager) {
     }
     /** Indeks luar = bingkai, dalam = arah hadap. */
     val kerbauJalan = deret(8) { f, a -> "kerbau_jalan_${f}_$a" }
+    /** Pedagang jalan kaki (tools/gambar_pedagang.py): pikulan, kuda beban, pedati. */
+    val pedagang = listOf("pikul", "kuda", "pedati").map { jenis -> deret(9) { f, a -> "pedagang_${jenis}_${f}_$a" } }
     val kerbauMakan = deret(4) { f, a -> "kerbau_makan_${f}_$a" }
     val ayamJalan = deret(4) { f, a -> "ayam_jalan_${f}_$a" }
     val ayamMakan = deret(4) { f, a -> "ayam_makan_${f}_$a" }
@@ -266,7 +269,7 @@ class Gambar(private val aset: AssetManager) {
 
     /** Muat gambar alam lebih dulu (di utas latar), supaya menggeser peta tidak tersendat. */
     fun siapkanAlam() {
-        for (deret in arrayOf(pohon, kelapa, gunung, gunungEmas, semak, emas, batu, jembatan, *ikan)) for (s in deret) {
+        for (deret in arrayOf(*flora.toTypedArray(), gunung, gunungEmas, semak, emas, batu, jembatan, *ikan)) for (s in deret) {
             s.isi
             s.bitmap.prepareToDraw()
         }

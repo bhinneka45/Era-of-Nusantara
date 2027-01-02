@@ -63,6 +63,12 @@ internal fun TampilanWilayah.selesai(x: Float, y: Float) {
     when (sentuhan) {
         Sentuhan.TOMBOL -> {
             val a = aksiDitekan
+            val tawaran = tawaranDitekan
+            tawaranDitekan = null
+            if (tawaran != null) {
+                if (tawaran.kotak.contains(x, y)) tawaran.jalankan()
+                return
+            }
             val panah = listOf(hud.panahKiri, hud.panahKanan).indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }
             if (a != null) {
                 if (a.kotak.contains(x, y)) a.jalankan()
@@ -388,7 +394,7 @@ internal fun TampilanWilayah.pilihTunggul(x: Float, y: Float): Boolean {
     if (jenis == null && permainan.puingDekat(px, py) == null) return false
     tunggulPilihan = px to py
     gedungPilihan = null
-    pesan = "${when (jenis) { null -> "Puing bangunan"; Sumber.KAYU -> "Tunggul pohon"; else -> "Bekas semak" }}: bersihkan atau biarkan?"
+    pesan = "${when (jenis) { null -> "Puing bangunan"; Sumber.KAYU -> "Tunggul pohon"; else -> "Bekas tanaman pangan" }}: bersihkan atau biarkan?"
     return true
 }
 

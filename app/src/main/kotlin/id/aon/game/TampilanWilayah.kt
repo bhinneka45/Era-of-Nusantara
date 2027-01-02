@@ -1,5 +1,8 @@
 package id.aon.game
 
+import id.aon.inti.Bayangan
+import android.graphics.PorterDuffColorFilter
+import android.graphics.PorterDuff
 import android.graphics.Matrix
 import android.content.Context
 import android.graphics.Canvas
@@ -100,6 +103,12 @@ class TampilanWilayah(
     internal val minimap = Minimap(permainan, rupa, dp, lukis)
     internal val laut = LukisLaut(context)
     internal val suasana = LukisSuasana(context)
+    /** Terisi selagi lapisan bayangan digambar: [sprite] merebahkan siluetnya. */
+    internal var bayanganKini: Bayangan? = null
+    internal val matriksBayang = Matrix()
+    internal val catBayang = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+        colorFilter = PorterDuffColorFilter(Color.rgb(10, 18, 40), PorterDuff.Mode.SRC_IN)
+    }
     internal val burung = LukisBurung()
     internal val kapal by lazy { LukisKapal(kamera, gambar, ::rupaOrang, this::sprite) { catGambar.alpha = it } }
     internal val kota = LukisKota(permainan, gambar, rupa, this::sprite)
@@ -166,6 +175,13 @@ class TampilanWilayah(
     }
     internal var aksi = emptyList<Aksi>()
     internal var aksiDitekan: Aksi? = null
+    /** Tawaran saudagar asing di sisi kiri (lihat [gambarTawaran]). */
+    internal var tombolTawaran = emptyList<TombolTawaran>()
+    internal var tawaranDitekan: TombolTawaran? = null
+    internal var judulTawaran = ""
+    internal var isiTawaran = emptyList<Triple<String, String, Boolean>>()
+    /** Tulisan hasil yang sedang melayang di peta. */
+    internal val melayang = ArrayList<Melayang>()
     internal val matriksKabut = Matrix()
     internal val catKabut = Paint(Paint.FILTER_BITMAP_FLAG)
     /** Daftar yang tampil adalah pilihan bangunan; di layar mendatar deretnya bisa digulir. */
@@ -272,6 +288,7 @@ class TampilanWilayah(
     /** Peti yang datang, vasal baru, dan vasal yang direbut. */
     internal fun kabariVasal() {
         val kabar = permainan.kabarVasal.filter { it.pihak == permainan.sudut }
+        kabar.forEach(::catatMelayang)
         if (kabar.isNotEmpty()) pesan = kabar.joinToString(". ") { it.teks }
     }
 
@@ -532,6 +549,13 @@ class TampilanWilayah(
                 else tombol.indexOfFirst { it.contains(e.x, e.y) }
                 val jendela = hud.jendelaGulir
                 // Tombol yang tergulir keluar jendela tidak boleh kena ketuk.
+                tawaranDitekan = if (hanyaLihat || petaBesar.terbuka) null else tombolTawaran.firstOrNull { it.kotak.contains(e.x, e.y) }
+                if (tawaranDitekan != null) {
+                    aksiDitekan = null
+                    sampingDitekan = -1
+                    sentuhan = Sentuhan.TOMBOL
+                    return true
+                }
                 aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) && (jendela.isEmpty || jendela.contains(e.x, e.y)) }
                 val diGulir = jendela.contains(e.x, e.y) || hud.panahKiri.contains(e.x, e.y) || hud.panahKanan.contains(e.x, e.y)
                 sampingDitekan = if (t >= 0 || aksiDitekan != null || diGulir) -1 else tombolSamping.indexOfFirst { it.contains(e.x, e.y) }
@@ -596,6 +620,7 @@ class TampilanWilayah(
                 sentuhan = Sentuhan.TIDAK
             }
             MotionEvent.ACTION_CANCEL -> {
+                tawaranDitekan = null
                 removeCallbacks(tahan)
                 removeCallbacks(tahanRegu)
                 sentuhan = Sentuhan.TIDAK
@@ -627,6 +652,7 @@ class TampilanWilayah(
         if (hanyaLihat) lepasPerintah()
         gambarDunia(c)
         if (rencana == null) petunjuk.gambarPenanda(c, kamera)
+        gambarMelayang(c)
 
         if (sentuhan == Sentuhan.KOTAK) {
             lukis.cat.color = Color.argb(60, 255, 255, 255)
@@ -672,6 +698,7 @@ class TampilanWilayah(
             gambarSamping(c)
             gambarTombol(c)
             gambarKartu(c)
+            gambarTawaran(c)
         }
         petaBesar.gambar(c, kamera, minimap, atasAman)
         // Paling atas, supaya ucapan teman tetap terbaca selagi peta besar terbuka; di sana letaknya di bawah petanya.

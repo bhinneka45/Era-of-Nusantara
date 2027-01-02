@@ -285,6 +285,7 @@ class Permainan(
     internal val baruTerjadi = ArrayList<Kejadian>()
     /** Banyaknya kejadian yang sudah tampak lewat [kejadian] sesudah langkah terakhir. */
     internal var sudahTerdengar = 0
+    private var sudahDikabarkan = 0
     /** Kejadian pada [perbarui] terakhir, untuk suara. */
     val kejadian: List<Kejadian> get() = baruTerjadi
 
@@ -817,14 +818,16 @@ class Permainan(
         // Yang dicatat perintah pemain di antara dua langkah belum sempat terdengar.
         baruTerjadi.subList(0, sudahTerdengar).clear()
         sudahTerdengar = 0
+        // Begitu juga kabarnya: jawaban tawaran datang di antara dua langkah.
+        kabarVasal.subList(0, sudahDikabarkan.coerceAtMost(kabarVasal.size)).clear()
         majukan(detik)
+        sudahDikabarkan = kabarVasal.size
         sudahTerdengar = baruTerjadi.size
     }
 
     internal fun majukan(detik: Float) {
         if (hasil != null) return
         val kemarin = hari
-        kabarVasal.clear()
         val dewasaKe = (waktu / DETIK_TUMBUH).toInt()
         val kabutKe = (waktu * 2).toInt()
         waktu += detik
@@ -907,6 +910,8 @@ class Permainan(
     internal val dermagaDiKampung = HashMap<Int, Int>()
     /** Peti, vasal baru, vasal yang lepas, dan pedagang yang dirampok pada langkah terakhir. */
     val kabarVasal = ArrayList<KabarVasal>()
+    /** Tempat kerja warga wilayah vasal yang sudah dihitung (hanya untuk layar). */
+    internal val ingatanKerja = HashMap<Int, Pair<Int, List<TempatKerja>>>()
 
     /** Majukan hanya tunas; dipakai layar saat tidak ada kegiatan lain. */
     fun tumbuh(detik: Float) {

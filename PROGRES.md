@@ -1,12 +1,13 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2027-01-02
+Terakhir diperbarui: 2027-01-03
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: pasang pohon dan tanaman pangan (sesi 01LW, cabang `alpha`, lalu `main`)
-- [ ] Sprite pohon dan tanaman pangan, dipilih menurut bentang alam
-- [ ] Uji, build alpha, lalu gabung ke `main`
+## Selesai: pohon baru dan tanaman pangan (sesi 01LW, pemilik 2027-01-02 20:56)
+- [x] Sprite pohon dan tanaman pangan (`tools/gambar_flora.py`), dipilih menurut bentang alam (`Flora.kt`)
+- [ ] Semak hias, bunga, dan rumput dari `RANCANGAN_FLORA.md` (tahap berikutnya, menunggu pemilik)
+Belum dicoba di HP.
 
 ## Selesai (di `alpha`): rancangan model gunung (sesi 01Hj, pemilik 2027-01-02 21:18), menunggu penilaian pemilik
 Hanya purwarupa (`tools/rancang_gunung.py`, `RANCANGAN_GUNUNG.md`), belum dipasang di game.
@@ -18,7 +19,7 @@ Hanya purwarupa (`tools/rancang_gunung.py`, `RANCANGAN_GUNUNG.md`), belum dipasa
 - [ ] R2. Pertimbangkan Lampung menjadi penghasil makanan (dikenal karena lada, bukan emas)
 
 ## Selesai (di `alpha`, build 267): cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
-Belum dicoba di HP.
+Belum dicoba di HP; kelancaran saat zoom jauh perlu diperiksa.
 - [x] C1. Tabel warna baru, sorot layar dibuang
 - [x] C2. Bayangan bergerak (matahari dan bulan)
 - [x] C3. Shader Android 13+: bayang/sorot, bahu filmik, obor memunculkan warna
@@ -378,7 +379,9 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-03 (01LW): pohon lama (`pohon_*`, `kelapa_*`) diganti `flora_*` yang dipangkas setepat isi; `Flora.pohon/pantai/pangan` memilih rupa menurut bentang alam (hanya gambar, aturan permainan tidak berubah). Tanaman pangan yang habis masih meninggalkan gambar `semak_kosong`. Belum dicoba di HP.
 - 2027-01-02 (01Hj, cabang `alpha`): purwarupa gunung `tools/rancang_gunung.py` (medan ketinggian, bayangan diri, pohon per tajuk). Belum dipakai game; yang harus diputuskan sebelum dipasang ada di `RANCANGAN_GUNUNG.md`.
+- 2027-01-02 (01LW, cabang `alpha`): cahaya alami tiga tahap: tabel warna baru (`SuasanaHari`), bayangan bergerak (`SuasanaHari.bayangan`, `sprite()` digambar dua kali), dan shader AGSL (`PengolahWarna`, API 33+, cadangan `ColorMatrix`). Shader disahkan dengan Skia; tampilannya belum dilihat di HP.
 - 2027-01-02 (01Hj, cabang `alpha`): wilayah vasal bertahap 1-3 (`UMUR_TAHAP` 1200 dan 2880 detik, vasal 2x; berhenti saat diserang), tiap tahap satu rumah dan 2 penduduk; pekerja 2-4 (`WargaWilayah.kt`, hanya tampilan), sawah untuk penghasil makanan. Muaro Jambi, Lampung, Sambas (emas) tidak punya tambang di dekatnya: digambar tumpukan. Hasil peti tidak berubah. `VERSI` 26. Belum dicoba di HP.
 - 2027-01-02 (01Hj, cabang `alpha`): kapal asing membayar biaya labuh `BIAYA_LABUH` 20 (separuh tanpa dermaga); tiap kapal ke-3 hanya menginap; lainnya menawar membeli `MUATAN` 60 barang (`tawar`, perintah `tw`, `VERSI` 25), komputer menjual bila sisa 200. Wilayah vasal tetap memberi emas langsung. Pedagang: `tools/gambar_pedagang.py`. Harga dan jumlah belum diuji dengan permainan sungguhan; belum dicoba di HP.
 - 2027-01-02 (01LW): atas permintaan pemilik, `alpha` (a63403d2) digabung ke `main`, termasuk alamat server main bersama milik pemilik. Uji dua HP belum dilaporkan.

@@ -1,5 +1,7 @@
 package id.aon.inti.jaringan
 
+import id.aon.inti.KapalAsing
+import id.aon.inti.alasanTidakBisaJualAsing
 import id.aon.inti.alasanTidakBisaPedagang
 import id.aon.inti.rencanaJalanVasal
 import id.aon.inti.alasanTidakBisaUpeti
@@ -120,6 +122,9 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
     fun sikapBarak(b: Bangunan, s: Sikap) = milikku(b) && suruh(Perintah.Jenis.SIKAP_BARAK, b.id, s.ordinal)
     fun jual(jenis: Sumber) = p.alasanTidakBisaJual(jenis) == null && suruh(Perintah.Jenis.JUAL, jenis.ordinal)
     fun beli(jenis: Sumber) = p.alasanTidakBisaBeli(jenis) == null && suruh(Perintah.Jenis.BELI, jenis.ordinal)
+    /** Jawab saudagar asing: jual satu muatan [jenis], atau tolak bila null. */
+    fun jawabTawaran(k: KapalAsing, jenis: Sumber?) =
+        (jenis == null || p.alasanTidakBisaJualAsing(k, jenis) == null) && suruh(Perintah.Jenis.TAWARAN, k.id, jenis?.ordinal ?: -1)
     fun pintu(b: Bangunan) = milikku(b) && b.kawanan != null && suruh(Perintah.Jenis.PINTU, b.id)
     fun latih(b: Bangunan, l: Latihan) =
         milikku(b) && p.alasanTidakBisaLatih(b, l) == null && suruh(Perintah.Jenis.LATIH, b.id, l.ordinal)

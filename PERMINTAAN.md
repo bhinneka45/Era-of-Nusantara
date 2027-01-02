@@ -132,6 +132,6 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-02 17:35 | Rancang 10-15 jenis pohon Indonesia, semak hiasan (bukan pangan), bunga, dan rumput sebelum dipasang; cahaya nanti boleh di-push ke `main` | Rancangan di `RANCANGAN_FLORA.md` (sesi 01LW), menunggu persetujuan |
 | 2027-01-02 20:43 | Cabang dan akar pohon (beringin, randu, meranti, dll.) jangan seperti garis lurus; tambah tanaman sumber makanan selain semak buah: pisang, pohon buah, umbi-umbian, sesuai bentang alam | Rancangan selesai di `RANCANGAN_FLORA.md` (sesi 01LW), menunggu persetujuan |
 | 2027-01-02 20:53 | Akar randu dan meranti masih terlihat seperti glitch, kerjakan ulang keduanya saja | Dibatalkan pemilik 20:55: rancangan sebelumnya yang dipakai (sesi 01LW) |
-| 2027-01-02 20:56 | Push ke `alpha` sekaligus ke `main` (pohon dan tanaman pangan dipasang di game) | Dikerjakan (sesi 01LW) |
+| 2027-01-02 20:56 | Push ke `alpha` sekaligus ke `main` (pohon dan tanaman pangan dipasang di game) | Digabung ke `main` oleh sesi 01LW; menjadi build Beta, belum dicoba di HP |
 | 2027-01-02 21:16 | Masukkan ke rencana: warga wilayah penghasil emas mendulang di tepi sungai/pantai; pertimbangkan Lampung jadi penghasil makanan | Rencana, belum dikerjakan (dicatat sesi 01Hj) |
 | 2027-01-02 21:18 | Rancang beberapa model gunung yang bisa digabungkan (wilayah pegunungan) agar lebih realistis; model dulu, sumber daya disesuaikan nanti | Rancangan di `RANCANGAN_GUNUNG.md` (cabang `alpha`), menunggu penilaian |

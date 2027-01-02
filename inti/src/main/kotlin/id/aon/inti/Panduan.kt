@@ -114,7 +114,7 @@ object Panduan {
                 "Memberi perintah",
                 "Pilih orangnya dulu, lalu ketuk tujuannya:",
                 "• tanah: berjalan ke sana",
-                "• pohon, semak, batu, atau emas: warga mengumpulkannya",
+                "• pohon, tanaman pangan, batu, atau emas: warga mengumpulkannya",
                 "• kebun, sawah, atau kandang: warga menggarapnya",
                 "• bangunan yang belum jadi atau rusak: warga membangun atau memperbaikinya",
                 "• orang atau bangunan lawan: menyerang",
@@ -178,6 +178,8 @@ object Panduan {
                 "Menjadikan vasal",
                 "Ketuk wilayah yang merdeka tanpa memilih siapa pun, lalu tekan Upeti: ${Vasal.UPETI} emas, tanpa perang.",
                 "Atau pilih pasukan lalu ketuk bangunan wilayah: habisi penjaganya. Ketuk seorang penjaga untuk menguncinya. Vasal kerajaan lain direbut dengan cara yang sama.",
+                "Wilayahnya berkembang pelan sampai tiga tahap: rumah dan penduduknya bertambah. Vasal tumbuh dua kali lebih cepat.",
+                "Warganya mengumpulkan kayu, makanan, batu, atau emas, menurut hasil wilayahnya.",
                 "Penjaganya meronda. Penyerang didatanginya, lalu ditusuk dengan tombak dari dekat.",
                 "Nama lokasinya tertulis di atasnya. Bangunan tiap wilayah mengikuti daerahnya. Penduduknya masuk rumah di malam hari dan saat diserang.",
                 "Tiap pagi vasal mengirim peti: ${Vasal.PETI_EMAS} emas, atau ${Vasal.PETI_LAIN} kayu, makanan, atau batu.",
@@ -203,8 +205,10 @@ object Panduan {
             Butir(
                 "Kapal dagang negeri asing",
                 "Tiap ${Singgah.SELANG_HARI} pagi kapal dari Arab, India, Tiongkok, Siam, Ryukyu, atau Portugis singgah ke tiap kerajaan di pesisir; wilayah vasal di pesisir juga disinggahi bergiliran. Portugis hanya datang sesudah Zaman Kemaharajaan.",
-                "Saudagarnya berjalan ke pasar (tanpa pasar: ke pusat kota) dan memberi emas. Tanpa dermaga emasnya hanya separuh.",
-                "Saudagar India dan Siam sekalian membeli ${Singgah.PANGAN_DIBELI} makanan dengan ${Singgah.BONUS_PANGAN} emas, bila persediaanmu masih berlimpah.",
+                "Kapal yang berlabuh membayar ${Singgah.BIAYA_LABUH} emas. Tanpa dermaga hanya separuh.",
+                "Sebagian hanya menginap. Yang berdagang mengirim saudagar ke pasar (tanpa pasar: ke pusat kota) untuk membeli ${Singgah.MUATAN} barang.",
+                "Pilih barang yang dijual di sisi kiri layar, atau tolak. Tidak ada yang terjual tanpa persetujuanmu.",
+                "Di wilayah vasalmu saudagar langsung memberi emas.",
                 "Kapal asing netral: tidak bisa diserang.",
             ),
             Butir(
@@ -235,7 +239,7 @@ object Panduan {
             Butir(
                 "Peta kecil",
                 "Menampilkan daerah di sekitar tempat yang sedang kamu lihat. Kotak biru dan titik putih milikmu; yang merah milik lawan.",
-                "Kuning berarti emas, kelabu berarti batu, merah muda berarti semak makanan.",
+                "Kuning berarti emas, kelabu berarti batu, merah muda berarti tanaman pangan.",
                 "Lingkaran merah yang berdenyut menunjukkan tempat kamu diserang.",
             ),
             Butir(
@@ -264,7 +268,7 @@ object Panduan {
                 contoh = Contoh.Hasil(Sumber.KAYU),
             ),
             Butir(
-                "Makanan", "Dari semak buah, kebun, sawah, dan kandang. Dipakai untuk melatih orang dan naik zaman.",
+                "Makanan", "Dari semak buah, pohon buah (pisang, durian, nangka, dan lainnya), sagu, umbi, kebun, sawah, dan kandang. Dipakai untuk melatih orang dan naik zaman.",
                 contoh = Contoh.Hasil(Sumber.MAKANAN),
             ),
             Butir("Emas", "Dari tambang emas dan pajak istana. Dipakai untuk pasukan, tempaan, dan naik zaman.", contoh = Contoh.Hasil(Sumber.EMAS)),

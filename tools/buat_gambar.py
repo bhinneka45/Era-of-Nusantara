@@ -299,7 +299,7 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
     mulai = len(m.tri)
     kuda = 0.075 if serang is not None or pukul is not None or panah is not None else 0
     # Prajurit (juga saat menusuk) berperhiasan; warga sipil berkain polos.
-    tentara = prajurit or serang is not None or satuan is not None
+    tentara = prajurit or serang is not None or (satuan is not None and satuan != 'pedagang')
     sri = kerajaan == 'sriwijaya'
     logam = emas if sri else (214, 214, 224)
     for sisi, a in ((-0.045, ayun - kuda), (0.045, -ayun + kuda)):
@@ -339,6 +339,17 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         m.kerucut(0, 0, 0.21 + naik, 0.092, 0.09, 0.045, ikat, 12)
         m.batang((-0.02, 0.115, 0.13 + naik), (-0.02, 0.115, 0.27 + naik), 0.034, (150, 100, 58), 8)
         m.kotak(-0.005, 0.143, 0.17 + naik, 0.002, 0.152, 0.24 + naik, (40, 26, 18))
+    elif satuan == 'pedagang':     # saudagar keliling: baju nila, sarung batik, selempang, dan kampil uang
+        baju, batik, sogan = (52, 72, 128), (128, 74, 40), (226, 190, 118)
+        m.kerucut(0, 0, 0.07 + naik, 0.099, 0.079, 0.16, batik, 12)
+        for k in range(16):
+            sudut_ = k * math.pi / 8
+            for dz, r_ in ((0.1, 0.095), (0.16, 0.087)):
+                m.bola(r_ * math.cos(sudut_ + dz * 3), r_ * math.sin(sudut_ + dz * 3), dz + naik, 0.009, 0.009, 0.012, sogan, 5, 3)
+        m.kerucut(0, 0, 0.215 + naik, 0.082, 0.094, 0.12, baju, 10)
+        m.kerucut(0, 0, 0.212 + naik, 0.086, 0.086, 0.034, (184, 48, 40), 12)
+        m.batang((0.09, -0.065, 0.32 + naik), (0.088, 0.066, 0.23 + naik), 0.022, sogan)
+        m.bola(0.07, 0.085, 0.2 + naik, 0.033, 0.033, 0.04, (150, 104, 52), 8, 5)      # kampil uang
     elif satuan == 'penyusup':     # penyusup: pakaian hitam kemerahan dan buntalan di punggung
         hitam_ = (48, 34, 38)
         m.kerucut(0, 0, 0.1 + naik, 0.094, 0.076, 0.13, warnai(hitam_, 0.85), 12)
@@ -406,6 +417,8 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
             ujung = (tangan[0], -0.07, tangan[1]) if sisi < 0 else (0.02 - 0.6 * (tangan[0] - 0.05), 0.19, 0.33)
         elif satuan == 'pendekar' and sisi < 0:
             ujung = (0.1 + a * 0.4, -0.13, 0.25 + naik)
+        elif satuan == 'pedagang' and sisi < 0:     # memegang pikulan atau tali penuntun
+            ujung = (0.13, -0.1, 0.34 + naik)
         elif serang is not None and sisi < 0:
             ujung = (tusuk, sisi, 0.27)
         elif tangan:
@@ -465,6 +478,11 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
     if tukang:      # caping bambu berikat warna kerajaan
         m.kerucut(0, 0, 0.458 + naik, 0.07, 0.068, 0.016, ikat, 12)
         m.kerucut(0, 0, 0.468 + naik, 0.122, 0.01, 0.072, (206, 170, 96), 14)
+    elif satuan == 'pedagang':      # caping lebar di atas udeng
+        m.kerucut(0, 0, 0.42 + naik, 0.073, 0.068, 0.03, (184, 48, 40), 12)
+        m.kerucut(0, 0, 0.45 + naik, 0.15, 0.012, 0.08, (214, 178, 100), 16)
+        m.kerucut(0, 0, 0.445 + naik, 0.153, 0.15, 0.01, (140, 100, 54), 16)
+        m.bola(0, 0, 0.532 + naik, 0.016, 0.016, 0.016, (140, 100, 54), 6, 4)
     elif satuan == 'telik':      # tudung gelap berikat warna kerajaan
         m.bola(-0.022, 0, 0.42 + naik, 0.075, 0.08, 0.062, (58, 62, 46), 10, 7)
         m.kerucut(0, 0, 0.428 + naik, 0.076, 0.072, 0.014, ikat, 12)
@@ -2863,11 +2881,7 @@ def main():
             adegan(f'kerja_tebang_melayu_{fase}', arah, warga(fase, 'melayu', aksi='tebang'))
     simpan('puing', puing(random.Random(50), 1.25, 46), 360, 260, 180, 150)
     simpan('puing_rumah', puing(random.Random(51), 0.8, 24), 260, 200, 130, 115)
-    for i in range(5):
-        simpan(f'kelapa_{i}', kelapa(random.Random(10 + i)).skala(1.45, 2.5), 260, 380, 130, 340, bayang=0.55, benih=i)
-    for i, jenis in enumerate(('rimba', 'rimba', 'rimba', 'peneduh', 'peneduh', 'tinggi', 'tinggi', 'pisang')):
-        skala = (1.45, 1.9) if jenis == 'pisang' else (1.7, 2.3)
-        simpan(f'pohon_{i}', pohon(random.Random(20 + i), jenis).skala(*skala), 260, 340, 130, 300, bayang=0.75, derau=8, benih=i)
+    # Pohon dan kelapa dibuat oleh tools/gambar_flora.py.
     for i in range(4):
         simpan(f'gunung_{i}', gunung(random.Random(30 + i)), 440, 420, 220, 310, derau=10, benih=i)
         simpan(f'gunung_emas_{i}', gunung(random.Random(30 + i), emas=True), 440, 420, 220, 310, derau=10, benih=i)

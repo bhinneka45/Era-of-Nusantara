@@ -49,10 +49,13 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 | `tools/buat_gambar.py` | Pembuat semua sprite (perlu numpy dan Pillow); `satuan` di belakangnya hanya membuat pasukan dan bengkel, `pertahanan` hanya menara, pagar, benteng, gerbang, dan balai tabib. Ubah skrip lalu jalankan; jangan sunting gambarnya dengan tangan |
 | `tools/gambar_kerajaan.py` | Bangunan pusat, rumah, istana, lumbung, dan barak khas 19 kerajaan (Sriwijaya dan Melayu ada di `buat_gambar.py`). `python3 tools/gambar_kerajaan.py [kode ...]` |
 | `tools/gambar_vasal.py` | Bangunan 16 wilayah vasal (rumah kepala, dua rumah, lumbung tiap wilayah). `python3 tools/gambar_vasal.py [kode wilayah ...]` |
+| `tools/gambar_pedagang.py` | Pedagang jalan kaki (pikulan, kuda beban, pedati kerbau). `python3 tools/gambar_pedagang.py`, sekitar semenit |
 | `tools/gambar_kota.py` | Alun-alun 21 kerajaan tiap zaman, pasar beserta pedagangnya, sumur kotor, serta gerak orang yang bercakap, menyapu, dan menguras. `python3 tools/gambar_kota.py [awal nama ...]`, sekitar semenit untuk semuanya |
 | `tools/gambar_nusantara.py` | Peta halaman awal dari data Natural Earth (cara mengambil datanya di kepala berkas; perlu scipy) |
 | `tools/gambar_kapal.py` | Kapal delapan arah, dermaga, dan ikan. `python3 tools/gambar_kapal.py [awal nama ...]`, sekitar semenit untuk semuanya |
 | `tools/gambar_khas.py` | Satuan khas tiap kerajaan (pejalan kaki, berkuda, pendobrak, dan dua kapal), langsung berwarna kerajaannya. `python3 tools/gambar_khas.py [kode ...]`, sekitar lima menit untuk semuanya |
+| `tools/gambar_flora.py` | Pohon dan tanaman pangan (`flora_*`), modelnya di `tools/rancang_flora.py`; rancangannya di `RANCANGAN_FLORA.md` |
+| `tools/rancang_gunung.py` | Purwarupa model gunung gabungan (belum dipakai game, lihat `RANCANGAN_GUNUNG.md`). `python3 tools/rancang_gunung.py FOLDER` |
 | `tools/buat_ikon.py` | Ikon sumber daya dan tombol pilih saat bermain (perlu numpy, Pillow, scipy), hasilnya di `app/src/main/assets/antarmuka/` |
 | `tools/buat_laut.py` | Tekstur laut (`LukisLaut.kt`) dan bayangan awan (`LukisSuasana.kt`), hasilnya di `app/src/main/assets/laut/` |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |

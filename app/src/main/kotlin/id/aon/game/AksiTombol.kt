@@ -6,6 +6,8 @@ import android.graphics.RectF
 import id.aon.game.TampilanWilayah.Aksi
 import id.aon.game.TampilanWilayah.Kelompok
 import id.aon.game.TampilanWilayah.Lapis
+import id.aon.inti.Flora
+import id.aon.inti.Tanaman
 import id.aon.inti.rencanaJalanVasal
 import id.aon.inti.Vasal
 import id.aon.inti.alasanTidakBisaUpeti
@@ -378,7 +380,7 @@ private fun TampilanWilayah.tombolDagang(b: Bangunan): Aksi {
 
 /** Jual beli di pasar, berpasangan tiap barang. */
 internal fun TampilanWilayah.aksiPasar(): List<Aksi> {
-    val barang = listOf(Sumber.KAYU to gambar.pohon[0], Sumber.MAKANAN to gambar.semak[0], Sumber.BATU to gambar.batu[0])
+    val barang = listOf(Sumber.KAYU to gambar.tanaman(Tanaman.JATI), Sumber.MAKANAN to gambar.semak[0], Sumber.BATU to gambar.batu[0])
     return barang.flatMap { (s, ikon) ->
         val nama = namaSumber(s).lowercase()
         val tidakJual = permainan.alasanTidakBisaJual(s)
@@ -433,7 +435,8 @@ internal fun TampilanWilayah.sumberKena(x: Float, y: Float): Pair<Int, Int>? {
         val ppy = floor(kamera.kePetaY(x, py)).toInt()
         val s = peta.sumberDi(px, ppy) ?: continue
         val gunung = peta.medan(px, ppy) == Medan.GUNUNG
-        if (turun <= 0.3f || (s == Sumber.KAYU && turun <= 1.8f) || gunung) return px to ppy
+        val buah = s == Sumber.MAKANAN && turun <= 1.2f && Flora.pangan(peta, px, ppy)?.tinggi == true
+        if (turun <= 0.3f || (s == Sumber.KAYU && turun <= 1.8f) || buah || gunung) return px to ppy
     }
     return null
 }
