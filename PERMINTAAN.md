@@ -129,3 +129,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-02 16:08 | Wilayah vasal dapat berkembang pelan (tidak seperti kerajaan); warganya beraktivitas mirip kerajaan dalam skala jauh lebih kecil: mengumpulkan batu, makanan, atau kayu sesuai hasil wilayahnya | Dikerjakan sesi 01Hj, cabang `alpha` |
 | 2027-01-02 16:11 | Sebagai game designer: rancang shader dan color grading yang alami, dengan arah cahaya yang bergerak dari pagi sampai pagi lagi | Rancangan di `RANCANGAN_CAHAYA.md` (sesi 01LW), menunggu persetujuan |
 | 2027-01-02 17:05 | Kerjakan rancangan cahaya tahap 1, lalu lanjutkan tahap berikutnya tanpa menunggu konfirmasi | Selesai di `alpha` (sesi 01LW, build 267), menunggu dicoba |
+| 2027-01-02 17:35 | Rancang 10-15 jenis pohon Indonesia, semak hiasan (bukan pangan), bunga, dan rumput sebelum dipasang; cahaya nanti boleh di-push ke `main` | Rancangan di `RANCANGAN_FLORA.md` (sesi 01LW), menunggu persetujuan |
