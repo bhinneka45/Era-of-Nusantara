@@ -4,10 +4,9 @@ Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: penjaga wilayah vasal bertombak jarak dekat dan berpatroli (sesi 01Hj, pemilik 2027-01-02 12:07, cabang `alpha`)
-Sesi lain jangan mengerjakan ini.
-- [ ] P1. Tombak hanya melukai dari dekat; penjaga mendatangi penyerang
-- [ ] P2. Penjaga berpatroli dengan animasi berjalan dan menusuk
+## Selesai (di `alpha`): penjaga wilayah vasal bertombak jarak dekat dan berpatroli (sesi 01Hj, pemilik 2027-01-02 12:07, cabang `alpha`)
+- [x] P1. Tombak hanya melukai dari dekat; penjaga mendatangi penyerang
+- [x] P2. Penjaga berpatroli dengan animasi berjalan dan menusuk. Belum dicoba di HP.
 
 ## Status per 2027-01-02 (dirapikan sesi 01Hj)
 Tidak ada daftar kerja yang terbuka. Tampilan dan fitur terbaru di `alpha` belum semuanya dicoba pemilik di HP.
