@@ -1,6 +1,12 @@
 package id.aon.inti
 
 /**
+ * Arah bayangan benda di layar menurut matahari atau bulan: ujung benda setinggi h jatuh sejauh
+ * [x] * h ke kanan dan [y] * h ke atas dari kakinya. [pekat] 0..1.
+ */
+class Bayangan(val x: Float, val y: Float, val pekat: Float)
+
+/**
  * Cahaya menurut jam permainan, berubah terus-menerus dari fajar sampai malam. Dipakai untuk mewarnai
  * seluruh pemandangan.
  */
@@ -50,6 +56,35 @@ class SuasanaHari private constructor(private val n: FloatArray) {
             floatArrayOf(20f, .41f, .51f, .77f, .65f, 1.03f, 2f, 8f, 22f, -4f, 0f, 8f, .1f, 1f),
             floatArrayOf(24f, .37f, .49f, .76f, .6f, 1.04f, 2f, 8f, 20f, -4f, 0f, 8f, 0f, 1f),
         )
+
+        // jam | arah x (kanan positif) | arah y (atas positif) | pekat
+        // Terbit di timur (kanan layar), jadi pagi bayangan jatuh ke kiri. Di antara matahari dan bulan
+        // pekatnya nol, sehingga arahnya boleh berbalik tanpa terlihat.
+        private val LINTASAN = arrayOf(
+            floatArrayOf(0f, -.15f, .62f, .22f),
+            floatArrayOf(3f, .8f, .66f, .18f),
+            floatArrayOf(5f, 1.4f, .7f, 0f),
+            floatArrayOf(5.5f, -2f, .7f, 0f),
+            floatArrayOf(6.5f, -1.7f, .7f, .30f),
+            floatArrayOf(9f, -.9f, .6f, .40f),
+            floatArrayOf(12f, -.15f, .55f, .46f),
+            floatArrayOf(15f, .8f, .6f, .42f),
+            floatArrayOf(17.5f, 1.8f, .7f, .30f),
+            floatArrayOf(18.6f, 2.1f, .72f, 0f),
+            floatArrayOf(19.4f, -1.4f, .7f, 0f),
+            floatArrayOf(21f, -1f, .66f, .20f),
+            floatArrayOf(24f, -.15f, .62f, .22f),
+        )
+
+        fun bayangan(jam: Float): Bayangan {
+            val h = jam.mod(24f)
+            val i = (1 until LINTASAN.size).first { h <= LINTASAN[it][0] }
+            val a = LINTASAN[i - 1]
+            val b = LINTASAN[i]
+            val t = (h - a[0]) / (b[0] - a[0])
+            fun antara(n: Int) = a[n] + (b[n] - a[n]) * t
+            return Bayangan(antara(1), antara(2), antara(3))
+        }
 
         /** Jam 0..24 pada [waktu] detik permainan; permainan dimulai pukul 06.00. */
         fun jam(waktu: Float): Float {

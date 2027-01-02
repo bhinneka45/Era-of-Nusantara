@@ -1,5 +1,8 @@
 package id.aon.game
 
+import id.aon.inti.Bayangan
+import android.graphics.PorterDuffColorFilter
+import android.graphics.PorterDuff
 import android.graphics.Matrix
 import android.content.Context
 import android.graphics.Canvas
@@ -100,6 +103,12 @@ class TampilanWilayah(
     internal val minimap = Minimap(permainan, rupa, dp, lukis)
     internal val laut = LukisLaut(context)
     internal val suasana = LukisSuasana(context)
+    /** Terisi selagi lapisan bayangan digambar: [sprite] merebahkan siluetnya. */
+    internal var bayanganKini: Bayangan? = null
+    internal val matriksBayang = Matrix()
+    internal val catBayang = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+        colorFilter = PorterDuffColorFilter(Color.rgb(10, 18, 40), PorterDuff.Mode.SRC_IN)
+    }
     internal val burung = LukisBurung()
     internal val kapal by lazy { LukisKapal(kamera, gambar, ::rupaOrang, this::sprite) { catGambar.alpha = it } }
     internal val kota = LukisKota(permainan, gambar, rupa, this::sprite)

@@ -1,6 +1,7 @@
 package id.aon.game
 
 import id.aon.inti.berobor
+import id.aon.inti.SuasanaHari
 import id.aon.inti.tersamar
 import id.aon.inti.pekerjaJalan
 import id.aon.inti.JenisWargaWilayah
@@ -434,31 +435,48 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         }
     }
     urutanSela.sortBy { it.first }
-    var sela = 0
 
-    var iu = 0
-    var ib = 0
-    for (d in 0..peta.lebar + peta.tinggi - 2) {
-        while (ib < urutanBenda.size && urutanBenda[ib].first == d) urutanBenda[ib++].second()
-        if (d in dAwal..dAkhir) {
-            val xAwal = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
-            val xAkhir = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
-            for (x in xAwal..xAkhir) tumbuhan(c, x, d - x, zoom)
-        }
-        while (true) {
-            val unit = if (iu < urutanUnit.size) urutanUnit[iu].x + urutanUnit[iu].y else Float.MAX_VALUE
-            val lain = if (sela < urutanSela.size) urutanSela[sela].first else Float.MAX_VALUE
-            if (minOf(unit, lain) >= d + 2f) break
-            if (lain < unit) {
-                urutanSela[sela++].second()
-                continue
+    /** Semua yang berdiri, dari belakang ke depan. */
+    fun berdiri() {
+        var sela = 0
+        var iu = 0
+        var ib = 0
+        for (d in 0..peta.lebar + peta.tinggi - 2) {
+            while (ib < urutanBenda.size && urutanBenda[ib].first == d) urutanBenda[ib++].second()
+            if (d in dAwal..dAkhir) {
+                val xAwal = maxOf(0, d - peta.tinggi + 1, ((d + sAwal) / 2).toInt())
+                val xAkhir = minOf(peta.lebar - 1, d, ((d + sAkhir) / 2).toInt() + 1)
+                for (x in xAwal..xAkhir) tumbuhan(c, x, d - x, zoom)
             }
-            val w = urutanUnit[iu++]
-            if (w.kena > 0f) catGambar.colorFilter = kedip
-            if (w.jenis.laut) kapal.gambar(c, w, zoom) else orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
-            catGambar.colorFilter = null
+            while (true) {
+                val unit = if (iu < urutanUnit.size) urutanUnit[iu].x + urutanUnit[iu].y else Float.MAX_VALUE
+                val lain = if (sela < urutanSela.size) urutanSela[sela].first else Float.MAX_VALUE
+                if (minOf(unit, lain) >= d + 2f) break
+                if (lain < unit) {
+                    urutanSela[sela++].second()
+                    continue
+                }
+                val w = urutanUnit[iu++]
+                if (w.kena > 0f) catGambar.colorFilter = kedip
+                if (!w.jenis.laut) orang(c, rupa(w), w.x, w.y, zoom, TENGGELAM, w.arah)
+                else if (bayanganKini == null) kapal.gambar(c, w, zoom)
+                catGambar.colorFilter = null
+            }
         }
     }
+
+    // Bayangan lebih dulu, semuanya di satu lapisan supaya yang bertumpuk tidak makin gelap.
+    // Di layar yang sangat jauh tidak terlihat, jadi dilewati.
+    val bayangan = SuasanaHari.bayangan(SuasanaHari.jam(permainan.waktu))
+    if (sk > 9 * dp && bayangan.pekat > 0.01f) {
+        val lapisBayang = c.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), (bayangan.pekat * 255).toInt())
+        bayanganKini = bayangan
+        berdiri()
+        bayanganKini = null
+        c.restoreToCount(lapisBayang)
+        penutup.kosongkan()
+    }
+    berdiri()
 
     for (w in urutanUnit) kapal.asap(c, w)
     gambarPanah(c)
@@ -1011,7 +1029,7 @@ internal fun TampilanWilayah.tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
     val medan = peta.medan(x, y)
     val sumber = peta.sumberDi(x, y)
     if (medan == Medan.LAUT) {
-        if (sumber != null) kapal.ikan(c, x, y, Peta.acak(x + 7, y + 13), zoom)
+        if (sumber != null && bayanganKini == null) kapal.ikan(c, x, y, Peta.acak(x + 7, y + 13), zoom)
         return
     }
     if (sumber == null) {
@@ -1043,6 +1061,8 @@ internal fun TampilanWilayah.tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
         acak % 100 < 18 -> gambar.kelapa[ragam % gambar.kelapa.size]
         else -> return
     }
+    // Puncak gunung terlalu besar untuk direbahkan.
+    if (bayanganKini != null && medan == Medan.GUNUNG) return
     // Digeser sedikit dari tengah petak (tetap untuk petak yang sama) supaya tidak berbaris kaku.
     val gx = if (medan == Medan.GUNUNG) 0f else (acak / 7 % 25 - 12) / 100f
     val gy = if (medan == Medan.GUNUNG) 0f else (acak / 181 % 25 - 12) / 100f
@@ -1069,6 +1089,8 @@ internal fun TampilanWilayah.bendera(c: Canvas, x: Float, y: Float, warna: Int) 
 
 internal fun TampilanWilayah.orang(c: Canvas, s: Gambar.Sprite, x: Float, y: Float, zoom: Float, tenggelam: Float, benih: Int) {
     if (!diSungai(x, y)) return sprite(c, s, x, y, zoom)
+    // Yang berenang tidak membuat bayangan.
+    if (bayanganKini != null) return
     val sk = kamera.skala
     val px = kamera.keLayarX(x, y)
     val muka = kamera.keLayarY(x, y) - sk * 0.04f
@@ -1095,11 +1117,26 @@ internal fun TampilanWilayah.sprite(c: Canvas, s: Gambar.Sprite, x: Float, y: Fl
     val kiri = kamera.keLayarX(x, y) - s.jangkarX * zoom
     val atas = kamera.keLayarY(x, y) - s.jangkarY * zoom
     kotak.set(kiri, atas, kiri + s.lebar * zoom, atas + s.tinggi * zoom)
-    if (kotak.right < 0 || kotak.left > width || kotak.bottom < 0 || kotak.top > height) return
+    val bayang = bayanganKini
+    // Bayangan bisa masuk layar walau bendanya di luar.
+    val lebih = if (bayang == null) 0f else s.tinggi * zoom * 2f
+    if (kotak.right < -lebih || kotak.left > width + lebih || kotak.bottom < -lebih || kotak.top > height + lebih) return
     val bitmap = s.bitmap
     val isi = s.isi
     val skalaX = s.lebar * zoom / bitmap.width
     val skalaY = s.tinggi * zoom / bitmap.height
     kotak.set(kiri + isi.left * skalaX, atas + isi.top * skalaY, kiri + isi.right * skalaX, atas + isi.bottom * skalaY)
-    c.drawBitmap(bitmap, isi, kotak, catGambar)
+    if (bayang == null) {
+        c.drawBitmap(bitmap, isi, kotak, catGambar)
+        return
+    }
+    // Siluet direbahkan ke tanah dengan kaki benda sebagai porosnya.
+    val kakiX = kamera.keLayarX(x, y)
+    val kakiY = kamera.keLayarY(x, y)
+    matriksBayang.setValues(floatArrayOf(1f, -bayang.x, kakiX, 0f, bayang.y, kakiY, 0f, 0f, 1f))
+    matriksBayang.preTranslate(-kakiX, -kakiY)
+    c.save()
+    c.concat(matriksBayang)
+    c.drawBitmap(bitmap, isi, kotak, catBayang)
+    c.restore()
 }

@@ -1,6 +1,7 @@
 YANG BARU
 
 2 Januari 2027
+- Bayangan benda kini bergerak mengikuti matahari dari pagi sampai petang, lalu mengikuti bulan.
 - Warna siang, petang, dan malam dibuat lebih alami: hijau tetap hijau dan layar tidak lagi tersaput satu warna.
 - Saudagar asing kini menawar dulu: pilih barang yang dijual atau tolak di sisi kiri layar. Kapal yang hanya menginap cukup membayar biaya berlabuh.
 - Hasil dari kapal asing melayang di peta, mis. "+20 emas".
