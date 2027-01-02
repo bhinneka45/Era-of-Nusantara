@@ -4,6 +4,11 @@ Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tulisan hasil kapal dagang asing dan desain ulang pedagang (sesi 01Hj, pemilik 2027-01-02 15:50, cabang `alpha`)
+Sesi lain jangan mengerjakan ini.
+- [ ] D1. Tulisan hasil (mis. "+10 makanan") saat kapal dagang asing datang ke kerajaan pemain
+- [ ] D2. Pedagang jalan kaki berpakaian dan berbawaan khas: pikulan, kuda beban, gerobak
+
 ## Selesai (di `alpha`): penjaga wilayah vasal bertombak jarak dekat dan berpatroli (sesi 01Hj, pemilik 2027-01-02 12:07, cabang `alpha`)
 - [x] P1. Tombak hanya melukai dari dekat; penjaga mendatangi penyerang
 - [x] P2. Penjaga berpatroli dengan animasi berjalan dan menusuk. Belum dicoba di HP.
