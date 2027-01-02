@@ -4,11 +4,15 @@ Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Selesai (di `alpha`): cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
+## Selesai (di `alpha`, build 267): cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
 Belum dicoba di HP; kelancaran saat zoom jauh perlu diperiksa.
 - [x] C1. Tabel warna baru, sorot layar dibuang
 - [x] C2. Bayangan bergerak (matahari dan bulan)
 - [x] C3. Shader Android 13+: bayang/sorot, bahu filmik, obor memunculkan warna
+
+## Selesai (di `alpha`): wilayah vasal berkembang dan warganya bekerja (sesi 01Hj, pemilik 2027-01-02 16:08, cabang `alpha`)
+- [x] K1. Wilayah vasal berkembang pelan (jauh lebih kecil daripada kerajaan)
+- [x] K2. Warganya bekerja menurut hasil wilayahnya: batu, makanan, kayu (dan emas). Belum dicoba di HP.
 
 ## Selesai (di `alpha`): tulisan hasil kapal dagang asing dan desain ulang pedagang (sesi 01Hj, pemilik 2027-01-02 15:50, cabang `alpha`)
 - [x] D1. Tulisan hasil (mis. "+10 makanan") saat kapal dagang asing datang ke kerajaan pemain
@@ -362,7 +366,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 ## Catatan kerja (terbaru di atas)
 
 - 2027-01-02 (01LW, cabang `alpha`): cahaya alami tiga tahap: tabel warna baru (`SuasanaHari`), bayangan bergerak (`SuasanaHari.bayangan`, `sprite()` digambar dua kali), dan shader AGSL (`PengolahWarna`, API 33+, cadangan `ColorMatrix`). Shader disahkan dengan Skia; tampilannya belum dilihat di HP.
-
+- 2027-01-02 (01Hj, cabang `alpha`): wilayah vasal bertahap 1-3 (`UMUR_TAHAP` 1200 dan 2880 detik, vasal 2x; berhenti saat diserang), tiap tahap satu rumah dan 2 penduduk; pekerja 2-4 (`WargaWilayah.kt`, hanya tampilan), sawah untuk penghasil makanan. Muaro Jambi, Lampung, Sambas (emas) tidak punya tambang di dekatnya: digambar tumpukan. Hasil peti tidak berubah. `VERSI` 26. Belum dicoba di HP.
 - 2027-01-02 (01Hj, cabang `alpha`): kapal asing membayar biaya labuh `BIAYA_LABUH` 20 (separuh tanpa dermaga); tiap kapal ke-3 hanya menginap; lainnya menawar membeli `MUATAN` 60 barang (`tawar`, perintah `tw`, `VERSI` 25), komputer menjual bila sisa 200. Wilayah vasal tetap memberi emas langsung. Pedagang: `tools/gambar_pedagang.py`. Harga dan jumlah belum diuji dengan permainan sungguhan; belum dicoba di HP.
 - 2027-01-02 (01LW): atas permintaan pemilik, `alpha` (a63403d2) digabung ke `main`, termasuk alamat server main bersama milik pemilik. Uji dua HP belum dilaporkan.
 
