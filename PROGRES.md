@@ -8,6 +8,7 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 Sesi lain jangan mengerjakan ini.
 - [ ] D1. Tulisan hasil (mis. "+10 makanan") saat kapal dagang asing datang ke kerajaan pemain
 - [ ] D2. Pedagang jalan kaki berpakaian dan berbawaan khas: pikulan, kuda beban, gerobak
+- [ ] D3. (15:53) Saudagar asing yang membeli barang menunggu persetujuan pemain (tombol kecil di sisi kiri: pilih barang yang dijual atau tolak); kapal yang hanya singgah cukup membayar biaya berlabuh
 
 ## Selesai (di `alpha`): penjaga wilayah vasal bertombak jarak dekat dan berpatroli (sesi 01Hj, pemilik 2027-01-02 12:07, cabang `alpha`)
 - [x] P1. Tombak hanya melukai dari dekat; penjaga mendatangi penyerang
