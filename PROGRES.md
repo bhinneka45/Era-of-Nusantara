@@ -4,32 +4,30 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: obor dan kentongan Jagabaya (diambil alih sesi 01Hj, pemilik 2027-01-02 11:48, cabang `alpha`)
-Sesi lain jangan mengerjakan ini.
-- [ ] Obor ronda malam; tiga bunyi kentongan (Penyusup, Telik, pasukan musuh)
+## Selesai (di `alpha`): obor dan kentongan Jagabaya (diambil alih sesi 01Hj, pemilik 2027-01-02 11:48, cabang `alpha`)
+- [x] Obor ronda malam; tiga bunyi kentongan (Penyusup, Telik, pasukan musuh)
 
-## Berjalan: revisi Balai Sandi (sesi 01LW, pemilik 2027-01-02 11:09, cabang `alpha`)
-- [ ] Harga Balai Sandi, Telik sejak Wanua, patroli dan buruan Jagabaya
+## Selesai (di `alpha`): revisi Balai Sandi (sesi 01LW, pemilik 2027-01-02 11:09, cabang `alpha`)
+- [x] Harga Balai Sandi, Telik sejak Wanua, patroli dan buruan Jagabaya
 
-## Berjalan: tahap 6 dan jelajah otomatis (sesi 01LW, pemilik 2027-01-02 10:45, cabang `alpha`)
-- [ ] 6. Lawan komputer memakai vasal (upeti, takluk, jalan, pedagang) dan Penyusup; `Panduan.kt`; keseimbangan
-- [ ] J. Tombol jelajah otomatis untuk unit terpilih
+## Selesai (di `alpha`): tahap 6 dan jelajah otomatis (sesi 01LW, pemilik 2027-01-02 10:45, cabang `alpha`)
+- [x] 6. Lawan komputer memakai vasal (upeti, takluk, jalan, pedagang) dan Penyusup; `Panduan.kt`; keseimbangan
+- [x] J. Tombol jelajah otomatis untuk unit terpilih
 
 ## Selesai (di `alpha`): nama lokasi wilayah vasal (sesi 01Hj, 2027-01-02)
 - [x] N1. Nama lokasi tampil di lokasi wilayahnya saja (pemilik: tidak perlu di peta). Build `alpha` 2a0c9af5 lolos; belum dicoba di HP.
 - N2 (perbaikan uji Balai Sandi) batal: sudah dibereskan sesi 01LW.
 
-## Berjalan: perbaikan Balai Sandi (sesi 01LW, pemilik 2027-01-02 01:35, cabang `alpha`)
-Sesi lain jangan mengerjakan Balai Sandi dulu.
-- [ ] P1. Build `alpha` lolos lagi
-- [ ] P2. Gambar sendiri untuk Balai Sandi dan Jagabaya
-- [ ] P3. Periksa Penyusup, api, pemadaman, perbaikan, dan lawan komputer
+## Selesai (di `alpha`): perbaikan Balai Sandi (sesi 01LW, pemilik 2027-01-02 01:35, cabang `alpha`)
+- [x] P1. Build `alpha` lolos lagi
+- [x] P2. Gambar sendiri untuk Balai Sandi dan Jagabaya
+- [x] P3. Periksa Penyusup, api, pemadaman, perbaikan, dan lawan komputer
 
-## Berjalan: Balai Sandi (sesi 01LW, pemilik 2027-01-01 15:52, cabang `alpha`)
+## Selesai (di `alpha`): Balai Sandi (sesi 01LW, pemilik 2027-01-01 15:52, cabang `alpha`)
 
-- [ ] 1. Bangunan Balai Sandi (Telik pindah ke sini) dan satuan Jagabaya (mendeteksi Telik dan penyusup dari jauh)
-- [ ] 2. Penyusup (menyamar, membakar), animasi api, pemadaman (Jagabaya, penjaga kerajaan), perbaikan oleh tukang
-- [ ] 3. Lawan komputer memakai Balai Sandi; keseimbangan
+- [x] 1. Bangunan Balai Sandi (Telik pindah ke sini) dan satuan Jagabaya (mendeteksi Telik dan penyusup dari jauh)
+- [x] 2. Penyusup (menyamar, membakar), animasi api, pemadaman (Jagabaya, penjaga kerajaan), perbaikan oleh tukang
+- [x] 3. Lawan komputer memakai Balai Sandi; keseimbangan
 
 ## Selesai (di `alpha`): revisi wilayah vasal (sesi 01Hj, pemilik 2027-01-01 14:30, cabang `alpha`)
 Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik sesi 01LW; ambil `origin/alpha` dulu sebelum push.
@@ -39,20 +37,20 @@ Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik
 - [x] R4. Jalan dikerjakan warga yang tampak berjalan dan memasang
 - [x] R5. Desain unik tiap wilayah vasal (`tools/gambar_vasal.py`)
 
-## Berjalan: kapal dagang asing dan Telik Sandi (sesi 01LW, pemilik 2027-01-01 10:25, cabang `alpha`)
+## Selesai (di `alpha`): kapal dagang asing dan Telik Sandi (sesi 01LW, pemilik 2027-01-01 10:25, cabang `alpha`)
 Sesi lain jangan mengerjakan daftar ini. Sesudah selesai berhenti; tahap 6 menunggu konfirmasi.
-- [ ] A. Vasal tahap 5: kapal dagang asing
-- [ ] B. Unit penjelajah Telik Sandi
+- [x] A. Vasal tahap 5: kapal dagang asing
+- [x] B. Unit penjelajah Telik Sandi
 
-## Berjalan: kampung vasal dan dagang (sesi 01Hj, pemilik 2027-01-01 02:46, cabang `alpha`)
+## Selesai (di `alpha`): kampung vasal dan dagang (sesi 01Hj, pemilik 2027-01-01 02:46, cabang `alpha`)
 Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji, push `alpha`, lalu berhenti minta konfirmasi. Sesi lain: ambil tahap pertama yang belum dicentang bila pemilik menyerahkannya.
 **Tahap 4 diambil alih sesi 01LW (pemilik 2027-01-01 09:52, token 01Hj habis). Sesi lain jangan mengerjakan tahap 4.**
-- [ ] 1. Kampung tampil di peta: daftar dan letak di `inti/` (uji: semua letak kosong dan terjangkau), bangunan, peta kecil, peta besar, ketuk untuk keterangan, ikut kabut
-- [ ] 2. Penjaga, menjadi vasal (upeti atau takluk), peti harian, direbut lawan
-- [ ] 3. Jalan ke vasal dan rusak bila lepas
-- [ ] 4. Pedagang dari pasar (darat), lalu kapal dagang sendiri
-- [ ] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`). Pemilik 09:29: kapalnya singgah di semua kerajaan (pemain dan lawan) dan juga di kampung
-- [ ] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
+- [x] 1. Kampung tampil di peta: daftar dan letak di `inti/` (uji: semua letak kosong dan terjangkau), bangunan, peta kecil, peta besar, ketuk untuk keterangan, ikut kabut
+- [x] 2. Penjaga, menjadi vasal (upeti atau takluk), peti harian, direbut lawan
+- [x] 3. Jalan ke vasal dan rusak bila lepas
+- [x] 4. Pedagang dari pasar (darat), lalu kapal dagang sendiri
+- [x] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`). Pemilik 09:29: kapalnya singgah di semua kerajaan (pemain dan lawan) dan juga di kampung
+- [x] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
 
 ## Berjalan: deret bawah mode tegak dan kabut wilayah (sesi 01Hj, pemilik 2026-12-31 21:00, cabang `alpha`)
 Bertahap, tiap butir langsung push ke `alpha`.

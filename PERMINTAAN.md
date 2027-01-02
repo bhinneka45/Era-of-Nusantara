@@ -115,5 +115,5 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-02 10:45 | Lanjutkan tahap 6 vasal dan komputer memakai Penyusup | Dikerjakan sesi 01LW |
 | 2027-01-02 10:45 | Tombol jelajah otomatis untuk unit yang dipilih (pasukan maupun warga): berjalan sendiri keliling peta | Dikerjakan sesi 01LW sesudah tahap 6 |
 | 2027-01-02 11:09 | Revisi Balai Sandi: harga sedikit di atas rumah; Telik sejak Wanua; Jagabaya otomatis berpatroli di sekitar kota (tetap bisa diperintah), lebih cepat menemukan Penyusup dan Telik, dan mendahulukan membunuh atau membongkar mereka | Dikerjakan sesi 01LW |
-| 2027-01-02 11:22 | Jagabaya membawa obor saat meronda malam; kentongan khusus saat melihat Penyusup, Telik, atau pasukan musuh, masing-masing berbeda dan berbeda dari kentongan lain | Dikerjakan sesi 01LW |
-| 2027-01-02 11:48 | Lanjutkan pekerjaan sesi lain yang belum selesai (obor dan kentongan Jagabaya) | Diambil alih sesi 01Hj |
+| 2027-01-02 11:22 | Jagabaya membawa obor saat meronda malam; kentongan khusus saat melihat Penyusup, Telik, atau pasukan musuh, masing-masing berbeda dan berbeda dari kentongan lain | Dikerjakan sesi 01Hj, selesai di `alpha` |
+| 2027-01-02 11:48 | Lanjutkan pekerjaan sesi lain yang belum selesai (obor dan kentongan Jagabaya) | Selesai, di `alpha` (3f9145c4); belum dicoba di HP |
