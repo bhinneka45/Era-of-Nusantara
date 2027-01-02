@@ -1,8 +1,21 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2026-12-30
+Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
+
+## Status per 2027-01-02 (dirapikan sesi 01Hj)
+Tidak ada daftar kerja yang terbuka. Tampilan dan fitur terbaru di `alpha` belum semuanya dicoba pemilik di HP.
+
+Cabang di GitHub (diperiksa 2027-01-02; sesi web ditolak saat menghapus, jadi pemilik yang menghapus):
+
+| Cabang | Aman dihapus? | Commit terakhir (untuk memulihkan) |
+|---|---|---|
+| `vasal-01Hj` | Ya: tahap 4 ganda, sudah diganti versi di `alpha` | 581afd3cb1 |
+| `ui-tema` | Ya: semua commitnya ada di `alpha` | 6e529fb2d7 |
+| `pratinjau-hasil` | Ya: hanya gambar potret layar, dibuat ulang tiap dijalankan | 553ec41534 |
+| `pratinjau-ui` | Jangan: satu-satunya tempat alat potret layar (`pratinjau.yml`, `Pratinjau.kt`) | 45d439cb2c |
+| `alpha` | Jangan: 90 commit belum ada di `main` | - |
 
 ## Selesai (di `alpha`): obor dan kentongan Jagabaya (diambil alih sesi 01Hj, pemilik 2027-01-02 11:48, cabang `alpha`)
 - [x] Obor ronda malam; tiga bunyi kentongan (Penyusup, Telik, pasukan musuh)
@@ -52,67 +65,65 @@ Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji,
 - [x] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`). Pemilik 09:29: kapalnya singgah di semua kerajaan (pemain dan lawan) dan juga di kampung
 - [x] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
 
-## Berjalan: deret bawah mode tegak dan kabut wilayah (sesi 01Hj, pemilik 2026-12-31 21:00, cabang `alpha`)
+## Selesai (di `alpha`): deret bawah mode tegak dan kabut wilayah (sesi 01Hj, pemilik 2026-12-31 21:00, cabang `alpha`)
 Bertahap, tiap butir langsung push ke `alpha`.
-**Diambil alih sesi 01LW (pemilik 2026-12-31 21:04). Sesi lain jangan mengerjakan daftar ini.**
-- [ ] 1. Tegak: tombol warga menganggur di deret bawah di sebelah Batal, seluruh deret di tengah (`Hud.tataTombol`, `gambarSamping`)
-- [ ] 2. Tegak: tombol bangunan satu baris, digeser dan berpanah (`Gulir`, seperti mendatar)
-- [ ] 3. Kabut wilayah: belum dijelajahi hitam (tepinya tipis), sudah dijelajahi tapi tak terpantau berkabut tipis; musuh tersembunyi di peta, peta kecil, dan saat diketuk; ikut tersimpan; logika di `inti/` dengan uji
+**Diambil alih sesi 01LW (pemilik 2026-12-31 21:04).**
+- [x] 1. Tegak: tombol warga menganggur di deret bawah di sebelah Batal, seluruh deret di tengah (`Hud.tataTombol`, `gambarSamping`)
+- [x] 2. Tegak: tombol bangunan satu baris, digeser dan berpanah (`Gulir`, seperti mendatar)
+- [x] 3. Kabut wilayah: belum dijelajahi hitam (tepinya tipis), sudah dijelajahi tapi tak terpantau berkabut tipis; musuh tersembunyi di peta, peta kecil, dan saat diketuk; ikut tersimpan; logika di `inti/` dengan uji
 
-## Berjalan: deret tombol bangunan bisa digulir (sesi 01Hj, pemilik 2026-12-31 17:13, cabang `alpha`)
-Sesi lain jangan mengerjakan ini.
-- [ ] 1. Mendatar: tombol bangunan sebaris dan seukuran dengan tombol pilih dan kecepatan (`Hud.tataTombol`, `GambarLayar`)
-- [ ] 2. Geser (swipe) dan tombol gulir di ujung kiri serta kanan; hitungan gulir di `inti/` dengan uji
-- [ ] 3. `catatan_rilis.txt`, `Panduan.kt`, potret layar, push `alpha`
+## Selesai (di `alpha`): deret tombol bangunan bisa digulir (sesi 01Hj, pemilik 2026-12-31 17:13, cabang `alpha`)
+- [x] 1. Mendatar: tombol bangunan sebaris dan seukuran dengan tombol pilih dan kecepatan (`Hud.tataTombol`, `GambarLayar`)
+- [x] 2. Geser (swipe) dan tombol gulir di ujung kiri serta kanan; hitungan gulir di `inti/` dengan uji
+- [x] 3. `catatan_rilis.txt`, `Panduan.kt`, potret layar, push `alpha`
 
-## Berjalan: sikap "Siaga bersama" (sesi 01LW, pemilik 2026-12-31 15:58, cabang `alpha`)
-Kawan bersikap sama di sekitarnya ikut menyerang, lalu pulang ke tempat semula. Sesi lain jangan mengerjakan ini.
-
-## Berjalan: tingkat lawan, warga, dan sikap pasukan (sesi 01Hj, pemilik 2026-12-31 11:10, cabang `alpha`)
-**Diambil alih sesi 01LW (pemilik 2026-12-31 11:30, token 01Hj habis). Sesi lain jangan mengerjakan daftar ini.**
+## Selesai (di `alpha`): sikap "Siaga bersama" (sesi 01LW, pemilik 2026-12-31 15:58, cabang `alpha`)
+Kawan bersikap sama di sekitarnya ikut menyerang, lalu pulang ke tempat semula. 
+## Selesai (di `alpha`): tingkat lawan, warga, dan sikap pasukan (sesi 01Hj, pemilik 2026-12-31 11:10, cabang `alpha`)
+**Diambil alih sesi 01LW (pemilik 2026-12-31 11:30, token 01Hj habis).**
 Urut dari yang termudah, tanpa menunggu konfirmasi. Tiap butir: kode + uji, centang, baris di `catatan_rilis.txt`, `Panduan.kt`, commit, push ke `alpha`.
 Kalau token habis: ambil butir pertama yang belum dicentang; `git log origin/alpha` menunjukkan yang sudah masuk.
-- [ ] 1. Mendatar: tombol pilihan di kiri bawah, tombol aksi tetap di atas (`Hud.tataTombol`; mode tegak tetap di tengah)
-- [ ] 2. `Kesulitan.SANGAT_MUDAH` (kode 4, serangan pertama 1500 detik) di `Komputer.kt`; muat di `LayarPersiapan` dan `HalamanRoom`
-- [ ] 3. Pembangun kembali bekerja: simpan pekerjaan semula (`Warga`), di `usaiMembangun` cari bangunan belum jadi dulu, lalu kembali; ikut `Keadaan`/`Berkas`
-- [ ] 4. Panel penempatan warga: ketuk ikon sumber di bar atas atau sumber di peta (tanpa warga terpilih): "Menganggur" dan "Sedang bekerja"; lewat `Penyuruh`
-- [ ] 5. `Kesulitan.BRUTAL` (kode 5): ekonomi dan gelombang lebih besar, keroyok sasaran terlemah, bela kota dari jarak lebih jauh; tanpa bonus sumber daya
-- [ ] 6. Sikap pasukan (6 pilihan) pada `Warga` dan bawaan barak; dipakai `jaga`/`lawanDekat`/kejar; tombol saat pasukan atau barak dipilih; `Penyuruh`, pesan main bersama, `Keadaan`
+- [x] 1. Mendatar: tombol pilihan di kiri bawah, tombol aksi tetap di atas (`Hud.tataTombol`; mode tegak tetap di tengah)
+- [x] 2. `Kesulitan.SANGAT_MUDAH` (kode 4, serangan pertama 1500 detik) di `Komputer.kt`; muat di `LayarPersiapan` dan `HalamanRoom`
+- [x] 3. Pembangun kembali bekerja: simpan pekerjaan semula (`Warga`), di `usaiMembangun` cari bangunan belum jadi dulu, lalu kembali; ikut `Keadaan`/`Berkas`
+- [x] 4. Panel penempatan warga: ketuk ikon sumber di bar atas atau sumber di peta (tanpa warga terpilih): "Menganggur" dan "Sedang bekerja"; lewat `Penyuruh`
+- [x] 5. `Kesulitan.BRUTAL` (kode 5): ekonomi dan gelombang lebih besar, keroyok sasaran terlemah, bela kota dari jarak lebih jauh; tanpa bonus sumber daya
+- [x] 6. Sikap pasukan (6 pilihan) pada `Warga` dan bawaan barak; dipakai `jaga`/`lawanDekat`/kejar; tombol saat pasukan atau barak dipilih; `Penyuruh`, pesan main bersama, `Keadaan`
 
-## Berjalan: tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
+## Selesai (di `alpha`): tata letak, bug kapal, api obor (sesi 01Hj, pemilik 2026-12-30 19:19, cabang `alpha`)
 Satu tahap, lalu berhenti dan minta konfirmasi.
-- [ ] 1. Mode mendatar saat bermain: bar atas dan kartu waktu ditata ulang ke kiri/kanan agar tengah layar lega
-- [ ] 2. Bug kapal perang maju mundur saat beberapa menyerang satu kapal
-- [ ] 3. Api obor: cahaya diredupkan, nyala lebih realistis
+- [x] 1. Mode mendatar saat bermain: bar atas dan kartu waktu ditata ulang ke kiri/kanan agar tengah layar lega
+- [x] 2. Bug kapal perang maju mundur saat beberapa menyerang satu kapal
+- [x] 3. Api obor: cahaya diredupkan, nyala lebih realistis
 
-## Berjalan: tampilan saat bermain dan suasana (sesi 01LW, pemilik 2026-12-30 11:41, cabang `alpha`)
+## Selesai (di `alpha`): tampilan saat bermain dan suasana (sesi 01LW, pemilik 2026-12-30 11:41, cabang `alpha`)
 Bekerja langsung di cabang `alpha` (lanjutan `ui-tema`); tiap push ke `alpha` membangun dan menerbitkan rilis Alpha.
 Tiap tahap: kode, centang di sini, satu baris di `catatan_rilis.txt`, lalu push. Berurutan tanpa menunggu konfirmasi.
 Potret layar: gabungkan `alpha` ke cabang `pratinjau-ui` (jangan digabung balik), hasilnya di cabang `pratinjau-hasil`.
-- [ ] 1. Tombol bawah (Semua, Warga, Pasukan, Blok, Batal) jadi ikon; ikon sumber daya digambar ulang (makanan = padi/nasi)
-- [ ] 2. Bar atas, kartu, dan tombol bertekstur kayu dan emas, bercorak Nusantara (pakai `Hiasan`/`Perabot`; portrait dan landscape)
-- [ ] 3. Laut realistis: warna bergradasi, ombak bergerak alami, buih di pantai (ganti garis-garis lurus)
-- [ ] 4. Warna lebih natural dan realistis (gradasi warna seluruh layar, cahaya pagi/siang/sore/malam, bayangan awan)
-- [ ] 5. Burung terbang beserta bayangannya
+- [x] 1. Tombol bawah (Semua, Warga, Pasukan, Blok, Batal) jadi ikon; ikon sumber daya digambar ulang (makanan = padi/nasi)
+- [x] 2. Bar atas, kartu, dan tombol bertekstur kayu dan emas, bercorak Nusantara (pakai `Hiasan`/`Perabot`; portrait dan landscape)
+- [x] 3. Laut realistis: warna bergradasi, ombak bergerak alami, buih di pantai (ganti garis-garis lurus)
+- [x] 4. Warna lebih natural dan realistis (gradasi warna seluruh layar, cahaya pagi/siang/sore/malam, bayangan awan)
+- [x] 5. Burung terbang beserta bayangannya
 
-## Berjalan: tata ulang tampilan bertema Nusantara (sesi 01LW, pemilik 2026-12-29 18:13, cabang `ui-tema`)
+## Selesai (di `alpha`): tata ulang tampilan bertema Nusantara (sesi 01LW, pemilik 2026-12-29 18:13, cabang `ui-tema`)
 Berdasar `server-sendiri` supaya Alpha tetap memakai server baru. Satu tahap, lalu tunjukkan dan minta konfirmasi.
 Diambil alih sesi 01Hj (pemilik 2026-12-29 18:21, token 01LW habis). Potret layar dibuat di cabang `pratinjau-ui` (jangan digabung).
-- [ ] Tahap 1. Hiasan bersama (bingkai kayu berukir dan emas, motif, huruf judul) dan layar "Cara bermain"
-- [ ] Tahap 2. Halaman awal (portrait dan landscape)
-- [ ] Tahap 3. Tampilan saat bermain: bar atas, kartu, tombol (portrait dan landscape). Sisa (sesi 01LW, 2026-12-31, cabang `alpha`): kartu bangunan, peta besar, panel menang/kalah, kotak pesan
+- [x] Tahap 1. Hiasan bersama (bingkai kayu berukir dan emas, motif, huruf judul) dan layar "Cara bermain"
+- [x] Tahap 2. Halaman awal (portrait dan landscape)
+- [x] Tahap 3. Tampilan saat bermain: bar atas, kartu, tombol (portrait dan landscape). Sisa (sesi 01LW, 2026-12-31, cabang `alpha`): kartu bangunan, peta besar, panel menang/kalah, kotak pesan
 
-## Berjalan: ganti server main bersama ke akun pemilik (sesi 01LW, pemilik 2026-12-29, cabang `server-sendiri`)
+## Selesai (di `main`): ganti server main bersama ke akun pemilik (sesi 01LW, pemilik 2026-12-29, cabang `server-sendiri`)
 - [x] 1. `AlamatServer.RESMI` -> `age-of-nusantara.go.tryaltare.ai:28400`
 - [x] 2. Uji (387 lulus), Alpha build 212 terbit, dengan status server online atau offline di menu
-- [ ] 3. Pemilik mencoba main bersama dengan dua HP, baru digabung ke `main`
+- [x] 3. Digabung ke `main` atas permintaan pemilik; pemilik kemudian melaporkan main bersama bertiga berfungsi
 
 ## Selesai: tanda serangan dan musik perang (sesi 01Hj, pemilik 2026-12-29 15:35, langsung di `main`)
 - [x] 1. Aset 21 tanda dan 21 musik perang (`tools/buat_perang.py`)
 - [x] 2. Game: tanda saat mulai diserang; musik perang selama diserang atau menyerang
 - [x] 3. Uji, catatan, push, periksa build
 
-## Berjalan: lagu menu kiriman pemilik (sesi 01Hj, pemilik 2026-12-29 13:07, langsung di `main`)
+## Selesai (di `main`): lagu menu kiriman pemilik (sesi 01Hj, pemilik 2026-12-29 13:07, langsung di `main`)
 Menggantikan lagu menu buatan sesi 01LW di PR #51 (belum digabung): `musik_menu` yang dipakai adalah kiriman pemilik.
 - [x] 1. Tiga lagu dijadikan OGG dan dipasang: menu utama, pilih kerajaan/room, obrolan
 - [x] 2. Catatan, push, periksa build (selesai menurut pemilik 2026-12-30 23:10)
@@ -167,12 +178,12 @@ Sudah dikerjakan sesi 01Hj: Alpha build 199 terbit (2026-12-28). Langkah build d
 - Langkah: jalankan workflow "APK" (`workflow_dispatch`) pada `uji-pr48` (mengganti rilis `alpha`), perbaiki bila gagal kompilasi, lalu minta pemilik menguji di HP. Jangan gabungkan ke `main` sebelum pemilik setuju.
 - `main`: Beta build 198 sudah berisi perubahan yang sama.
 
-## Berjalan: aturan komputer dan penggabungan ke `uji-pr48` (sesi 01LW, 2026-12-28)
+## Selesai (di `alpha`): aturan komputer dan penggabungan ke `uji-pr48` (sesi 01LW, 2026-12-28)
 - [x] `main`: komputer menata dengan aturan jarak yang sama dengan pemain
 - [x] `uji-pr48`: jarak bangunan, jalan lurus, warga lewat jalan, aturan komputer
 - [x] `uji-pr48`: cocokkan dengan uji `main`, pulihkan yang hilang
 
-## Berjalan: jarak bangunan dan jalan lurus (sesi 01LW, cabang `main`, 2026-12-28)
+## Selesai (di `alpha`): jarak bangunan dan jalan lurus (sesi 01LW, cabang `main`, 2026-12-28)
 - [x] Jarak semua bangunan: ujung penanda (arah x) boleh bersentuhan, antarderet (arah y) sela 1 petak
 - [x] Jalan tukang lurus, tidak melengkung
 - [x] Warga lewat jalan yang sudah dibuat
@@ -186,15 +197,15 @@ Tahap 2 dan 3 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx` (token sesi 01Hj h
 - [x] 3. Pilihan jalur di Pengaturan game (bawaan Stabil; Beta selama Stabil belum ada)
 
 
-## Berjalan: uji PR #48 di cabang `uji-pr48` (pemilik 2026-12-28 09:56)
+## Selesai (di `alpha`): uji PR #48 di cabang `uji-pr48` (pemilik 2026-12-28 09:56)
 Tahap 2 diambil alih `session_01LWUWLXXxdm8vrYx6pmjfnx`. **Koreksi pemilik 11:20:** jarak dan penanda bangunan ikut `main` (keputusan "seperti di PR" batal); setiap perilaku `main` yang tertimpa dipulihkan.
 Sudah dipulihkan (belum dicoba di HP, app belum dikompilasi CI): tapak 1 petak rumah/lumbung/barak pemain, jarak gunung 1 petak, garis petak penanda, fondasi kecil, semak tanpa pohon bisa dibangun, obor tidak menimpa rumah. Komputer tetap 3 x 3. Sisa: periksa fitur `main` lain satu per satu (uji `main` tidak bisa dikompilasi di cabang karena API-nya berbeda).
-`session_01HjhGdTpkzErcG5YYHCnT59`. Sesi lain jangan mengerjakan ini. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
+`session_01HjhGdTpkzErcG5YYHCnT59`. **`main` jangan digabung dengan PR #48** sebelum pemilik selesai menguji di HP. Berhenti di akhir tiap tahap.
 Keputusan: simpanan lama boleh hilang; jarak bangunan dibiarkan seperti di PR (boleh berbeda dari `AGENTS.md`); ketuk dua kali untuk pilih sejenis tidak masalah; kunci rilis dipakai; tombol pembaruan tetap.
 - [x] 1. Catat, buat cabang `uji-pr48` (`main` + PR #48 `9588a8c`)
 - [x] 2. Cek fitur kita (alun-alun, pasar, pindah/bongkar, puing, jalan, jembatan): logikanya ada di PR, 351 uji lulus; yang hilang hanya tombol "Semua" dan sudah dipulihkan (belum dikompilasi, dicek di tahap 3). Hanya bisa dicek di HP: penanda, obor, sapu dan animasi, tombol bawah di portrait
 - [x] 3. Uji dipisah dari job berkunci rilis (`apk.yml`); APK uji build 194 dirakit dari `b2f314f` dengan kunci rilis, tidak diterbitkan (run 52214438532, artefak `AgeOfNusantara`)
-- [ ] 4. Panduan server di akun Altare pemilik (console.altare.gg), ganti alamat di `SoketWeb.kt`. Panduan dan `server-nusantara.zip` (templat Node.js, berkas utama `server.js`, lolos `/health` di sandbox) sudah diberikan; menunggu alamat `tuan:port` dari pemilik, lalu ganti `AlamatServer.RESMI` dan rakit ulang APK
+- [x] 4. Panduan server di akun Altare pemilik (console.altare.gg), ganti alamat di `SoketWeb.kt`. Panduan dan `server-nusantara.zip` (templat Node.js, berkas utama `server.js`, lolos `/health` di sandbox) sudah diberikan; menunggu alamat `tuan:port` dari pemilik, lalu ganti `AlamatServer.RESMI` dan rakit ulang APK
 - [x] 5. Daftar centang uji HP ditulis di `UJI_HP.md`; menunggu build Alpha dan hasil uji pemilik
 - Catatan analisis PR: check hijau; 57 berkas `main` terhapus (13 uji, pecahan `Permainan.kt`, gambar); server bawaan milik fork (`ws://`); APK sekitar 63-66 MB.
 
