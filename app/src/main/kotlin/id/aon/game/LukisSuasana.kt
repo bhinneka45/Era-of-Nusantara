@@ -7,7 +7,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
-import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PorterDuff
@@ -21,8 +20,7 @@ import kotlin.math.abs
 
 /**
  * Pencahayaan seluruh pemandangan: dunia digambar ke satu lapisan lalu diwarnai menurut jam
- * ([SuasanaHari]), diberi bayangan awan atau kabut, sorot matahari dari arah terbit dan terbenamnya,
- * dan tepi layar yang gelap. Malam hari obor dan jendela menerangi sekitarnya. Tombol dan tulisan di
+ * ([SuasanaHari]), diberi bayangan awan atau kabut, dan tepi layar yang gelap. Malam hari obor dan jendela menerangi sekitarnya. Tombol dan tulisan di
  * atasnya tidak ikut diwarnai.
  */
 class LukisSuasana(konteks: Context) {
@@ -42,7 +40,6 @@ class LukisSuasana(konteks: Context) {
         colorFilter = PorterDuffColorFilter(Color.rgb(214, 214, 232), PorterDuff.Mode.SRC_IN)
     }
     private val letak = Matrix()
-    private val catSorot = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN) }
     private val catTepi = Paint()
     private val catCahaya = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN)
@@ -66,7 +63,7 @@ class LukisSuasana(konteks: Context) {
         return c.saveLayer(null, catLapisan)
     }
 
-    /** Awan, kabut, dan sorot matahari di atas dunia, lalu tutup lapisannya. */
+    /** Awan, kabut, dan tepi gelap di atas dunia, lalu tutup lapisannya. */
     fun akhiri(c: Canvas, lapisan: Int, kamera: KameraIso, milidetik: Long) {
         val s = suasana
         // Awan membayangi siang hari, kabut mengambang di pagi hari.
@@ -80,7 +77,6 @@ class LukisSuasana(konteks: Context) {
             c.drawPaint(catKabut)
             c.drawPaint(catKabut)
         }
-        if (catSorot.alpha > 0) c.drawPaint(catSorot)
         c.drawPaint(catTepi)
         c.restoreToCount(lapisan)
     }
@@ -114,39 +110,25 @@ class LukisSuasana(konteks: Context) {
         lebar = l
         tinggi = t
         val s = suasana
-        warna.setSaturation(s.pekat)
-        // Sedikit kontras supaya bayangan dan sorotnya terasa.
-        val g = 128f * (1f - KONTRAS)
-        pengali.set(
-            floatArrayOf(
-                s.merah * KONTRAS, 0f, 0f, 0f, g + s.langitMerah,
-                0f, s.hijau * KONTRAS, 0f, 0f, g + s.langitHijau,
-                0f, 0f, s.biru * KONTRAS, 0f, g + s.langitBiru,
-                0f, 0f, 0f, 1f, 0f,
-            ),
-        )
+        // Urutannya: pengali warna, kepekatan, lalu kontras di sekitar nada tengah.
+        warna.setScale(s.merah, s.hijau, s.biru, 1f)
+        pengali.setSaturation(s.pekat)
+        warna.postConcat(pengali)
+        val k = s.kontras
+        val g = 255f * TENGAH * (1f - k)
+        pengali.set(floatArrayOf(k, 0f, 0f, 0f, g, 0f, k, 0f, 0f, g, 0f, 0f, k, 0f, g, 0f, 0f, 0f, 1f, 0f))
         warna.postConcat(pengali)
         catLapisan.colorFilter = ColorMatrixColorFilter(warna)
 
-        // Matahari terbit di timur (kanan layar) dan terbenam di barat (kiri).
-        val maju = ((jam - 6f) / 12f).coerceIn(0f, 1f)
-        val asal = l * (1f - maju)
-        val sorot = s.sorot
-        catSorot.alpha = 255
-        catSorot.shader = LinearGradient(
-            asal, 0f, l - asal, t * 0.8f,
-            intArrayOf(sorot, Color.argb(Color.alpha(sorot) / 3, Color.red(sorot), Color.green(sorot), Color.blue(sorot)), Color.TRANSPARENT),
-            floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP,
-        )
-        if (Color.alpha(sorot) == 0) catSorot.alpha = 0
         catTepi.shader = RadialGradient(
             l / 2f, t / 2f, maxOf(l, t) * 0.72f,
-            intArrayOf(Color.TRANSPARENT, Color.argb(70 + (80 * s.malam).toInt(), 0, 0, 8)), floatArrayOf(0.5f, 1f), Shader.TileMode.CLAMP,
+            intArrayOf(Color.TRANSPARENT, Color.argb(40 + (50 * s.malam).toInt(), 0, 0, 8)), floatArrayOf(0.5f, 1f), Shader.TileMode.CLAMP,
         )
     }
 
     private companion object {
-        const val KONTRAS = 1.07f
+        /** Titik tengah kontras. */
+        const val TENGAH = 0.45f
         /** Satu ubin awan 512 piksel selebar sekian petak dunia. */
         const val SKALA_AWAN = 5f
     }

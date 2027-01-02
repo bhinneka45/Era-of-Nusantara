@@ -126,3 +126,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-02 15:50 | (1) Saat kapal dagang asing datang ke kerajaan kita, tampilkan tulisan berapa yang didapat (mis. +10 makanan). (2) Desain ulang pedagang jalan kaki: pakaian dan bawaan khas pedagang (dipikul, gerobak, kuda, atau keledai), bukan hanya bakul | Selesai di `alpha`, menunggu dicoba |
 | 2027-01-02 15:47 | Push semua yang perlu ke `main` (gabungkan `alpha`) | Digabung sesi 01LW; menjadi build Beta |
 | 2027-01-02 15:53 | Penjualan ke pedagang asing harus disetujui pemain lewat tombol di sisi kiri layar (minimalis), memilih barang yang dijual; kapal yang hanya transit/menginap tidak membeli, cukup membayar biaya berlabuh | Selesai di `alpha`, menunggu dicoba |
+| 2027-01-02 17:05 | Kerjakan rancangan cahaya tahap 1, lalu lanjutkan tahap berikutnya tanpa menunggu konfirmasi | Dikerjakan sesi 01LW di `alpha` |
