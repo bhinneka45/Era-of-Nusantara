@@ -1,12 +1,12 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2027-01-02
+Terakhir diperbarui: 2027-01-03
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
 ## Selesai: pohon baru dan tanaman pangan (sesi 01LW, pemilik 2027-01-02 20:56)
 - [x] Sprite pohon dan tanaman pangan (`tools/gambar_flora.py`), dipilih menurut bentang alam (`Flora.kt`)
-- [ ] Semak hias, bunga, dan rumput dari `RANCANGAN_FLORA.md` (tahap berikutnya, menunggu pemilik)
+- [x] Semak hias, bunga, dan rumput (2027-01-03): menyatu dengan gambar tanah (`Flora.hiasan`, `LapisTanah.hiasi`)
 Belum dicoba di HP.
 
 ## Selesai (di `alpha`, build 267): cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
@@ -370,6 +370,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-03 (01LW, cabang `alpha`): hiasan tanah `hijau_*` dipilih `Flora.hiasan` (hanya menurut medan), dilukis ke potongan tanah jadi tidak menambah beban per bingkai; tidak disembunyikan saat zoom jauh. `bunga_*` lama dihapus, `rumput_*` lama tinggal dipakai tepi jalan. Belum dicoba di HP.
 - 2027-01-03 (01LW): pohon lama (`pohon_*`, `kelapa_*`) diganti `flora_*` yang dipangkas setepat isi; `Flora.pohon/pantai/pangan` memilih rupa menurut bentang alam (hanya gambar, aturan permainan tidak berubah). Tanaman pangan yang habis masih meninggalkan gambar `semak_kosong`. Belum dicoba di HP.
 - 2027-01-02 (01LW, cabang `alpha`): cahaya alami tiga tahap: tabel warna baru (`SuasanaHari`), bayangan bergerak (`SuasanaHari.bayangan`, `sprite()` digambar dua kali), dan shader AGSL (`PengolahWarna`, API 33+, cadangan `ColorMatrix`). Shader disahkan dengan Skia; tampilannya belum dilihat di HP.
 - 2027-01-02 (01Hj, cabang `alpha`): wilayah vasal bertahap 1-3 (`UMUR_TAHAP` 1200 dan 2880 detik, vasal 2x; berhenti saat diserang), tiap tahap satu rumah dan 2 penduduk; pekerja 2-4 (`WargaWilayah.kt`, hanya tampilan), sawah untuk penghasil makanan. Muaro Jambi, Lampung, Sambas (emas) tidak punya tambang di dekatnya: digambar tumpukan. Hasil peti tidak berubah. `VERSI` 26. Belum dicoba di HP.

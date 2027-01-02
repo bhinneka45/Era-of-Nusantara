@@ -38,4 +38,22 @@ class FloraTest {
             assertEquals(bentang, Flora.bentang(k.x.toInt(), k.y.toInt()), kode)
         }
     }
+
+    @Test
+    fun semuaHiasanMunculDanTetapJarang() {
+        val hitung = HashMap<Hijauan, Int>()
+        var darat = 0
+        for ((x, y) in petak()) {
+            val isi = Flora.hiasan(peta, x, y)
+            assertTrue(isi.size <= 6)
+            assertEquals(isi, Flora.hiasan(peta, x, y))
+            if (peta.medan(x, y).let { it == Medan.LAUT || it == Medan.SUNGAI || it == Medan.GUNUNG }) assertTrue(isi.isEmpty())
+            else darat++
+            for (h in isi) hitung[h] = (hitung[h] ?: 0) + 1
+        }
+        assertEquals(Hijauan.values().toSet(), hitung.keys)
+        // Semak dan bunga tidak boleh memenuhi layar.
+        val besar = hitung.filterKeys { it >= Hijauan.SEPATU }.values.sum()
+        assertTrue(besar < darat / 5, "semak dan bunga $besar dari $darat petak")
+    }
 }

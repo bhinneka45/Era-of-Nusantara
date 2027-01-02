@@ -2290,14 +2290,7 @@ def hiasan():
                     warna = acak.choice([(70, 140, 38), (104, 168, 48), (146, 190, 66), (52, 112, 32)])
                     d.polygon([tuple(k(x + dx - 2, y)), tuple(k(x + dx + 2, y)), tuple(k(x + dx * 1.8, y - tg))], fill=warna)
         daftar_gambar(f'rumput_{i}', kanvas_hiasan(56, 40, lukis), 28, 28)
-    for i, warna in enumerate([(250, 246, 230), (245, 205, 70), (226, 110, 150)]):
-        acak = random.Random(70 + i)
-        def lukis(d, k):
-            for _ in range(acak.randint(3, 5)):
-                x, y = acak.uniform(6, 34), acak.uniform(5, 19)
-                d.line(k(x, y, x, y + 4), fill=(60, 120, 36), width=4)
-                d.ellipse(k(x - 3, y - 2, x + 3, y + 2), fill=warna)
-        daftar_gambar(f'bunga_{i}', kanvas_hiasan(40, 26, lukis), 20, 16)
+    # Bunga, semak hias, dan rumput tinggi dibuat oleh tools/gambar_flora.py.
     for i in range(3):
         acak = random.Random(80 + i)
         def lukis(d, k):

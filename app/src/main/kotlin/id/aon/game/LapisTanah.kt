@@ -9,6 +9,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.util.LruCache
+import id.aon.inti.Flora
 import id.aon.inti.KameraIso
 import id.aon.inti.LukisanSatelit
 import id.aon.inti.Medan
@@ -286,7 +287,10 @@ class LapisTanah(
             val sAwal = floor((kiri - 65) / 64f).toInt()
             val sAkhir = ceil((kiri + sisi + 65) / 64f).toInt()
             // Dua lintasan: semua petak dulu, baru hiasannya, supaya rumput tidak tertimpa petak di depannya.
-            for (lintasan in 0..(if (hias) 1 else 0)) for (d in dAwal..dAkhir) for (s in sAwal..sAkhir) {
+            // Hiasan yang tinggi menjulur dari petak di bawah atau di samping potongan ini.
+            val dHias = minOf(peta.lebar + peta.tinggi - 2, dAkhir + 3)
+            for (lintasan in 0..(if (hias) 1 else 0)) for (d in dAwal..(if (lintasan == 0) dAkhir else dHias))
+                for (s in (sAwal - lintasan)..(sAkhir + lintasan)) {
                 if ((d + s) and 1 != 0) continue
                 val x = (d + s) / 2
                 val y = (d - s) / 2
@@ -295,20 +299,17 @@ class LapisTanah(
             }
         }
 
-        /** Rumpun rumput, bunga, dan kerikil; letaknya tetap untuk petak yang sama. */
+        /** Rumput, bunga, semak hias, dan kerikil; letaknya tetap untuk petak yang sama. */
         private fun hiasi(c: Canvas, x: Int, y: Int) {
+            var acak = Peta.acak(x * 7 + 3, y * 11 + 5)
+            for ((i, h) in Flora.hiasan(peta, x, y).withIndex()) {
+                acak = Peta.acak(acak, i)
+                tempel(c, gambar.hijauan(h, acak % 97), x, y, acak / 97)
+            }
             val m = peta.medan(x, y)
             if (m != Medan.DATARAN && m != Medan.HUTAN) return
-            var acak = Peta.acak(x * 3 + 1, y * 5 + 2)
-            val banyak = 2 + acak % 3
-            for (i in 0 until banyak) {
-                acak = Peta.acak(acak, i)
-                tempel(c, gambar.rumput[acak % 6], x, y, acak / 7)
-            }
             acak = Peta.acak(acak, 11)
             if (acak % 3 == 0) tempel(c, gambar.kerikil[acak / 3 % 3], x, y, acak / 11)
-            acak = Peta.acak(acak, 13)
-            if (m == Medan.DATARAN && acak % 4 == 0) tempel(c, gambar.bunga[acak / 4 % 3], x, y, acak / 13)
         }
 
         private fun tempel(c: Canvas, s: Gambar.Sprite, x: Int, y: Int, acak: Int) {

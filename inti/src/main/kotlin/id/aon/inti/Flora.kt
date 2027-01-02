@@ -69,6 +69,59 @@ object Flora {
     /** Pohon hiasan di petak pantai kosong. */
     fun pantai(x: Int, y: Int): Tanaman = if (Peta.acak(x + 3, y + 29) % 100 < 75) Tanaman.KELAPA else Tanaman.KETAPANG
 
+    /**
+     * Hiasan tanah di petak ini, rumput dulu lalu semak atau bunga. Hanya melihat medan, karena
+     * dipanggil dari utas yang menggambar tanah.
+     */
+    fun hiasan(peta: Peta, x: Int, y: Int): List<Hijauan> {
+        val medan = peta.medan(x, y)
+        if (medan != Medan.DATARAN && medan != Medan.HUTAN && medan != Medan.PANTAI) return emptyList()
+        var a = Peta.acak(x * 3 + 1, y * 5 + 2)
+        fun lagi(i: Int): Int {
+            a = Peta.acak(a, i)
+            return a
+        }
+        val rumpun = Peta.acak(x / 3 + 43, y / 3 + 7)
+        val hasil = ArrayList<Hijauan>(5)
+        if (medan == Medan.PANTAI) {
+            if (lagi(1) % 100 < 7) hasil.add(Hijauan.PANDAN)
+            return hasil
+        }
+        val hutan = medan == Medan.HUTAN
+        val kering = bentang(x, y) == Bentang.NUSA_TENGGARA
+        repeat(1 + a % 3) { hasil.add(if (kering && lagi(it) % 4 != 0) Hijauan.KERING else Hijauan.PENDEK) }
+        // Rumput tinggi tumbuh berumpun, menurut dekat tidaknya air.
+        if (rumpun % 100 < 22 && lagi(5) % 100 < 45) {
+            hasil.add(
+                when {
+                    dekat(peta, x, y, Medan.SUNGAI, 1) -> Hijauan.GELAGAH
+                    dekat(peta, x, y, Medan.LAUT, 2) -> Hijauan.PURUN
+                    kering -> Hijauan.KERING
+                    hutan || rumpun / 100 % 2 == 0 -> Hijauan.TEKI
+                    else -> Hijauan.ALANG
+                }
+            )
+        }
+        val acak = lagi(7) % 100
+        val pilih = rumpun / 1000
+        if (hutan) {
+            if (acak < 12) {
+                val semak = if (dekat(peta, x, y, Medan.SUNGAI, 2)) listOf(Hijauan.KELADI, Hijauan.SUPLIR)
+                else listOf(Hijauan.RIMBA, Hijauan.SUPLIR, Hijauan.RIMBA, Hijauan.KELADI)
+                hasil.add(semak[pilih % semak.size])
+            } else if (acak < 18) hasil.add(Hijauan.HARENDONG)
+        } else {
+            if (acak < 15) {
+                val bunga = listOf(Hijauan.TEMBELEKAN, Hijauan.HARENDONG, Hijauan.MELATI, Hijauan.SEPATU, Hijauan.SOKA)
+                hasil.add(bunga[pilih % bunga.size])
+            } else if (acak < 19) {
+                val semak = listOf(Hijauan.PURING, Hijauan.HANJUANG, Hijauan.RIMBA)
+                hasil.add(semak[pilih % semak.size])
+            } else if (acak == 19) hasil.add(Hijauan.KAMBOJA)
+        }
+        return hasil
+    }
+
     /** Tanaman pangan di petak ini; null = semak buah. */
     fun pangan(peta: Peta, x: Int, y: Int): Tanaman? {
         if (peta.medan(x, y) == Medan.LAUT) return null
@@ -82,4 +135,11 @@ object Flora {
         }
         return daftar[Peta.acak(x / 4 + 13, y / 4 + 71) % daftar.size]
     }
+}
+
+/** Hiasan tanah (berkas hijau_<berkas>_<ragam>): tidak bisa dipanen dan tidak menghalangi. */
+enum class Hijauan(val berkas: String, val ragam: Int = 1) {
+    PENDEK("pendek", 3), ALANG("alang", 2), TEKI("teki", 2), GELAGAH("gelagah", 2), PURUN("purun", 2), KERING("kering", 3),
+    SEPATU("sepatu"), MELATI("melati"), HARENDONG("harendong"), TEMBELEKAN("tembelekan"), SOKA("soka"), KAMBOJA("kamboja"),
+    PANDAN("pandan"), KELADI("keladi"), SUPLIR("suplir"), PURING("puring"), HANJUANG("hanjuang"), RIMBA("rimba"),
 }

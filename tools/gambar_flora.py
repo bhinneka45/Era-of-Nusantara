@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sprite pohon dan tanaman pangan (model di rancang_flora.py), dipangkas setepat isinya.
+"""Sprite pohon, tanaman pangan, dan hiasan tanah (model di rancang_flora.py), dipangkas setepat isinya.
 
     python3 tools/gambar_flora.py
 """
@@ -21,19 +21,35 @@ DAFTAR = {
     'gembili': (r.gembili, 1.15, 1), 'suweg': (r.suweg, 1.15, 1),
 }
 
+# Hiasan tanah: nama: (model, pembesaran, banyak ragam). Digambar menyatu dengan tanah.
+HIJAUAN = {
+    'pendek': (r.pendek, 0.65, 3), 'alang': (r.alang, 0.75, 2), 'teki': (r.teki, 0.8, 2),
+    'gelagah': (r.gelagah, 0.75, 2), 'purun': (r.purun, 0.75, 2), 'kering': (r.kering, 0.75, 3),
+    'sepatu': (r.sepatu, 0.9, 1), 'melati': (r.melati, 0.9, 1), 'harendong': (r.harendong, 0.9, 1),
+    'tembelekan': (r.tahiayam, 0.9, 1), 'soka': (r.soka, 0.9, 1), 'kamboja': (r.kamboja, 0.8, 1),
+    'pandan': (r.pandan, 0.85, 1), 'keladi': (r.keladi, 0.85, 1), 'suplir': (r.suplir, 0.85, 1),
+    'puring': (r.puring, 0.8, 1), 'hanjuang': (r.hanjuang, 0.8, 1), 'rimba': (r.semak_rimba, 0.8, 1),
+}
+
+def simpan(jangkar, berkas, model, besar, benih, bayang):
+    im = r.gambar(lambda a: model(a).skala(besar, besar), benih, 360, 420, 180, 370, bayang)
+    kotak = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+    assert kotak[0] > 0 and kotak[1] > 0 and kotak[2] < im.width and kotak[3] < im.height, (berkas, kotak)
+    im = im.crop(kotak)
+    im.save(f'{KELUAR}/{berkas}.webp', quality=90, method=4)
+    jangkar.append(f'{berkas} {360 - kotak[0]} {740 - kotak[1]} {im.width} {im.height}')
+
 def main():
     jangkar = []
     for benih, (nama, (model, besar, ragam)) in enumerate(DAFTAR.items()):
         for i in range(ragam):
             bayang = 0.8 if nama not in ('talas', 'uwi', 'gembili', 'suweg') else 0.6
-            im = r.gambar(lambda a: model(a).skala(besar, besar), 11 + benih + 37 * i, 360, 420, 180, 370, bayang)
-            kotak = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
-            assert kotak[0] > 0 and kotak[1] > 0 and kotak[2] < im.width and kotak[3] < im.height, (nama, kotak)
-            im = im.crop(kotak)
-            berkas = f'flora_{nama}_{i}'
-            im.save(f'{KELUAR}/{berkas}.webp', quality=90, method=4)
-            jangkar.append(f'{berkas} {360 - kotak[0]} {740 - kotak[1]} {im.width} {im.height}')
-    lama = [b for b in open(f'{KELUAR}/jangkar.txt').read().splitlines() if b and not b.startswith('flora_')]
+            simpan(jangkar, f'flora_{nama}_{i}', model, besar, 11 + benih + 37 * i, bayang)
+    for benih, (nama, (model, besar, ragam)) in enumerate(HIJAUAN.items()):
+        for i in range(ragam):
+            bayang = 0 if nama in ('pendek', 'kering') else 0.3
+            simpan(jangkar, f'hijau_{nama}_{i}', model, besar, 211 + benih + 37 * i, bayang)
+    lama = [b for b in open(f'{KELUAR}/jangkar.txt').read().splitlines() if b and not b.startswith(('flora_', 'hijau_'))]
     open(f'{KELUAR}/jangkar.txt', 'w').write('\n'.join(lama + jangkar) + '\n')
 
 if __name__ == '__main__':

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.util.LruCache
+import id.aon.inti.Hijauan
 import id.aon.inti.Tanaman
 import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
@@ -275,8 +276,11 @@ class Gambar(private val aset: AssetManager) {
         }
     }
 
+    /** Rumput di tepi jalan. */
     val rumput = Array(6) { this["rumput_$it"] }
-    val bunga = Array(3) { this["bunga_$it"] }
+    private val hijau = Hijauan.values().map { h -> Array(h.ragam) { this["hijau_${h.berkas}_$it"] } }
+    /** Hiasan tanah (tools/gambar_flora.py). */
+    fun hijauan(h: Hijauan, ragam: Int) = hijau[h.ordinal].let { it[ragam % it.size] }
     val kerikil = Array(3) { this["kerikil_$it"] }
 
     val tepi = Medan.values().map { m ->
