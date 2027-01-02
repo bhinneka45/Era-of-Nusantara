@@ -294,6 +294,104 @@ def lancaran(kerajaan, fase=0):
     return m, l
 
 
+# ---------- kapal dagang asing ----------
+# Bentuknya disederhanakan dari ciri tiap negeri; warnanya tetap, tidak ikut warna kerajaan.
+ASING = {
+    #            panjang, lebar, tinggi, haluan, buritan, lambung, layar, hiasan
+    'arab':     (2.3, 0.74, 0.34, 0.34, 0.40, (120, 76, 46), (236, 226, 198), (38, 118, 96)),
+    'india':    (2.4, 0.84, 0.38, 0.28, 0.46, (146, 90, 52), (226, 204, 160), (196, 106, 38)),
+    'tiongkok': (2.6, 0.94, 0.46, 0.22, 0.52, (128, 58, 42), (178, 92, 60), (226, 178, 60)),
+    'siam':     (2.1, 0.70, 0.32, 0.30, 0.34, (136, 96, 56), (206, 176, 116), (176, 48, 48)),
+    'ryukyu':   (1.8, 0.62, 0.30, 0.24, 0.32, (58, 44, 40), (232, 224, 204), (170, 40, 40)),
+    'portugis': (2.4, 0.86, 0.46, 0.30, 0.50, (96, 66, 46), (240, 236, 224), (178, 38, 44)),
+}
+
+def latin(m, x, kaki, tinggi, panjang, kain, hias, layar):
+    """Tiang dengan layar lateen: segitiga pada bilah miring."""
+    m.batang((x, 0, kaki), (x, 0, tinggi), 0.03, TUA, 8)
+    atas = np.array((x - panjang * 0.5, 0.1, tinggi + 0.22))
+    bawah = np.array((x + panjang * 0.45, -0.1, kaki + 0.35))
+    m.batang(atas, bawah, 0.02, MUDA, 6)
+    if not layar:
+        for k in range(1, 7):
+            m.bola(*(atas + (bawah - atas) * k / 7), 0.05, 0.05, 0.05, kain if k % 2 else hias, 7, 5)
+        return
+    sudut = np.array((x - panjang * 0.42, 0.06, kaki + 0.2))
+    n = 8
+    def di(i, j):
+        """Baris j dari bilah (0) ke sudut bawah (n); i sepanjang bilah."""
+        a = atas + (sudut - atas) * j / n
+        b = bawah + (sudut - bawah) * j / n
+        p = a + (b - a) * i / n
+        return p + np.array((0, 0.16 * math.sin(math.pi * i / n) * (1 - j / n), 0))
+    for i in range(n):
+        for j in range(n):
+            w = hias if j == 2 else kain
+            m.segiempat(di(i, j), di(i + 1, j), di(i + 1, j + 1), di(i, j + 1), warnai(w, 1.0 + 0.07 * (i % 2)))
+
+def persegi(m, x, kaki, tinggi, l, t, kain, hias, layar, bilah=0, serong=0.55):
+    """Layar persegi; bilah > 0 = layar berbilah bambu seperti kapal Tiongkok."""
+    m.batang((x, 0, kaki), (x, 0, tinggi), 0.03, TUA, 8)
+    c, s = math.cos(serong), math.sin(serong)
+    def di(u, v):
+        a = (u - 0.5) * l
+        gembung = 0.13 * math.sin(math.pi * u) * math.sin(math.pi * (0.1 + 0.8 * v))
+        return np.array((x + 0.04 + a * s + gembung * c, a * c - gembung * s, tinggi * 0.95 - t + v * t))
+    if not layar:
+        a, b = di(0, 0.3), di(1, 0.3)
+        m.batang(a, b, 0.06, kain, 8)
+        m.batang(a, b, 0.02, MUDA, 5)
+        return
+    n, k = 10, 8
+    for i in range(n):
+        for j in range(k):
+            w = hias if not bilah and i in (4, 5) and 1 <= j <= 6 else kain
+            m.segiempat(di(i / n, j / k), di((i + 1) / n, j / k), di((i + 1) / n, (j + 1) / k), di(i / n, (j + 1) / k),
+                        warnai(w, 1.0 + 0.08 * (j % 2 if bilah else i % 2)))
+    for v in ([i / bilah for i in range(bilah + 1)] if bilah else (0, 1)):
+        for i in range(n):
+            m.batang(di(i / n, v), di((i + 1) / n, v), 0.016, MUDA, 5)
+
+def asing(jenis, layar=1):
+    m = Model()
+    p, lb, t, haluan, buritan, badan, kain, hias = ASING[jenis]
+    l = Lambung(p, lb, t, haluan, buritan, 0.52)
+    l.gambar(m, badan, 20, 5, 0.74)
+    for s in (-1, 1):
+        for i in range(2, 18):
+            a, b = i / 20, (i + 1) / 20
+            u, v = l.titik(a, s, 0.76), l.titik(b, s, 0.76)
+            r, q = l.titik(a, s, 0.92), l.titik(b, s, 0.92)
+            d = np.array((0, s * 0.006, 0))
+            m.segiempat(u + d, v + d, q + d, r + d, hias)
+    kemudi(m, l)
+    x = -p * 0.32
+    atap = {'tiongkok': (70, 92, 80), 'siam': (170, 60, 44), 'ryukyu': (60, 60, 66)}.get(jenis, (130, 100, 66))
+    rumah_geladak(m, x - 0.24, x + 0.22, lb * 0.3, l.z(x), 0.3 if jenis in ('tiongkok', 'portugis') else 0.2,
+                  (188, 150, 92), atap, jenis == 'siam', (226, 178, 60))
+    if jenis == 'arab':
+        latin(m, 0.25, l.z(0.25), 1.7, 1.7, kain, hias, layar)
+    elif jenis == 'india':
+        latin(m, 0.45, l.z(0.45), 1.75, 1.6, kain, hias, layar)
+        latin(m, -0.35, l.z(-0.35), 1.35, 1.0, kain, hias, layar)
+    elif jenis == 'tiongkok':
+        persegi(m, 0.7, l.z(0.7), 1.65, 0.62, 0.85, kain, hias, layar, 6)
+        persegi(m, 0.05, l.z(0.05), 2.1, 0.9, 1.25, kain, hias, layar, 7)
+        persegi(m, -0.62, l.z(-0.62), 1.55, 0.55, 0.7, kain, hias, layar, 5)
+    elif jenis == 'siam':
+        persegi(m, 0.2, l.z(0.2), 1.6, 1.0, 0.9, kain, hias, layar, 3)
+    elif jenis == 'ryukyu':
+        persegi(m, 0.12, l.z(0.12), 1.35, 0.8, 0.8, kain, hias, layar)
+    else:
+        persegi(m, 0.55, l.z(0.55), 1.8, 0.9, 0.9, kain, hias, layar)
+        latin(m, -0.4, l.z(-0.4), 1.6, 1.1, kain, hias, layar)
+    panji(m, -p * 0.47, 0, l.tepi(0.04), 0.55, hias, (236, 188, 70), 0.9)
+    for xx, y, r in ((0.3, 0.16, 0.085), (0.5, -0.14, 0.08), (0.12, -0.18, 0.075)):     # muatan
+        m.bola(xx, y, l.z(xx) + 0.07, r, r * 0.9, 0.085, (212, 188, 130), 8, 6)
+    awak(m, p * 0.3, 0.02, l.z(p * 0.3), 'melayu' if jenis in ('arab', 'india') else 'sriwijaya', 0.5)
+    return m, l
+
+
 # ---------- dermaga ----------
 def dermaga(kerajaan, darat=0, tahap=None):
     """Dermaga kayu 3 x 3 petak di air; daratan di sisi -x sebelum diputar. tahap = 0..2 selagi didirikan."""
@@ -408,6 +506,7 @@ def daftar():
                 t.append((f'jung_{k}_{f}_{a}', 'jung', dict(kerajaan=k, layar=f), a, 'jung'))
                 t.append((f'jung_perang_{k}_{f}_{a}', 'jung', dict(kerajaan=k, layar=f, perang=True), a, 'jung_perang'))
         t += [(f'dermaga_{k}_{d}', 'dermaga', dict(kerajaan=k, darat=d), 0, 'dermaga') for d in range(4)]
+    t += [(f'asing_{j}_{f}_{a}', 'asing', dict(jenis=j, layar=f), a, 'jung') for j in ASING for f in range(2) for a in range(8)]
     t += [(f'fondasi_dermaga_{f}_{d}', 'dermaga', dict(kerajaan='sriwijaya', darat=d, tahap=f), 0, 'dermaga') for f in range(3) for d in range(4)]
     return t
 

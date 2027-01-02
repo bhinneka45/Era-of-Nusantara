@@ -1,5 +1,11 @@
 package id.aon.game
 
+import id.aon.inti.rencanaJalanVasal
+import id.aon.inti.StatusKampung
+import id.aon.inti.statusKampung
+import id.aon.inti.dijelajahi
+import id.aon.inti.terpantau
+import id.aon.inti.tampak
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -17,6 +23,7 @@ import id.aon.inti.Warga
 import id.aon.inti.alasanTidakBisaPindah
 import id.aon.inti.pasarBuka
 import id.aon.inti.puingDekat
+import id.aon.inti.sumberKota
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -56,8 +63,11 @@ internal fun TampilanWilayah.selesai(x: Float, y: Float) {
     when (sentuhan) {
         Sentuhan.TOMBOL -> {
             val a = aksiDitekan
+            val panah = listOf(hud.panahKiri, hud.panahKanan).indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }
             if (a != null) {
                 if (a.kotak.contains(x, y)) a.jalankan()
+            } else if (panah >= 0) {
+                gulirBangun.halaman(if (panah == 0) -1 else 1, 56 * dp)
             } else if (hud.tombolMenu.contains(x, y) && hud.tombolMenu.contains(awalX, awalY)) {
                 menu()
             } else if (hud.tombolObrolan.contains(x, y) && hud.tombolObrolan.contains(awalX, awalY)) {
@@ -178,7 +188,7 @@ internal fun TampilanWilayah.geserTepi() {
     val tepi = 36 * dp
     val laju = 5 * dp
     val dx = if (kiniX < tepi) laju else if (kiniX > width - tepi) -laju else 0f
-    val dy = if (kiniY < hud.bawah + tepi) laju else if (kiniY > height - tepi) -laju else 0f
+    val dy = if (kiniY < hud.batasAtas + tepi) laju else if (kiniY > height - tepi) -laju else 0f
     if (dx == 0f && dy == 0f) return
     kamera.geser(dx, dy)
     if (sentuhan == Sentuhan.PAGAR) tarikGaris(kiniX, kiniY) else seretRancangan(kiniX, kiniY)
@@ -199,7 +209,10 @@ internal fun TampilanWilayah.lihatKe(w: Warga) = kamera.atur(w.x, w.y, kamera.sk
 /** Pilih warga menganggur berikutnya dan lihat ke sana. */
 internal fun TampilanWilayah.wargaMenganggur() {
     val semua = permainan.menganggur
-    if (semua.isEmpty()) return
+    if (semua.isEmpty()) {
+        pesan = "Tidak ada warga yang menganggur"
+        return
+    }
     val w = semua[(semua.indexOfFirst { it.terpilih } + 1) % semua.size]
     bersihkan()
     permainan.pilih(w)
@@ -226,6 +239,8 @@ internal fun TampilanWilayah.bersihkan() {
     kelompok = Kelompok.UTAMA
     gedungPilihan = null
     tunggulPilihan = null
+    sumberPilihan = null
+    pilihSikap = false
 }
 
 internal fun TampilanWilayah.urungRencana() {
@@ -271,13 +286,78 @@ internal fun TampilanWilayah.gedungKena(x: Float, y: Float, cari: (Int, Int) -> 
     return null
 }
 
+/** Nomor kampung yang bangunannya kena ketuk, bila daerahnya sudah dijelajahi; -1 bila tidak ada. */
+internal fun TampilanWilayah.kampungKena(x: Float, y: Float): Int {
+    for (turun in floatArrayOf(0f, 0.7f, 1.4f)) {
+        val (px, py) = petakDi(x, y + turun * kamera.skala)
+        if (!permainan.dijelajahi(px, py)) continue
+        val i = peta.kampung.indexOfFirst { it.bangunanDi(px, py) != null }
+        if (i >= 0) return i
+    }
+    return -1
+}
+
+/** Wilayah vasal dan nomor penjaganya yang kena ketuk, bila sedang terpantau. */
+internal fun TampilanWilayah.penjagaKena(x: Float, y: Float): Pair<Int, Int>? {
+    var kena: Pair<Int, Int>? = null
+    var dekat = kamera.skala * 0.9f
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!permainan.terpantau(k.x, k.y)) continue
+        val status = permainan.statusKampung(i)
+        for (n in 0 until StatusKampung.PENJAGA) {
+            if (!status.hidup(n)) continue
+            val px = status.xPenjaga(n)
+            val py = status.yPenjaga(n)
+            val d = hypot(x - kamera.keLayarX(px, py), y - (kamera.keLayarY(px, py) - kamera.skala * 0.5f))
+            if (d < dekat) { dekat = d; kena = i to n }
+        }
+    }
+    return kena
+}
+
+/** Pasukan terpilih mengunci penjaga yang diketuk. false = biarkan ketukannya untuk yang lain. */
+internal fun TampilanWilayah.urusPenjaga(i: Int, n: Int): Boolean {
+    if (permainan.jumlahTerpilih == 0) return false
+    val status = permainan.statusKampung(i)
+    if (status.tuan == permainan.sudut) return false
+    val berangkat = suruh.serbuKampung(i, n)
+    if (berangkat > 0) pesan = "$berangkat pasukan mengunci penjaga ${status.kampung.nama}"
+    return berangkat > 0
+}
+
+/**
+ * Ketukan di kampung: pasukan terpilih menyerbunya, atau (tanpa yang terpilih) keterangan dan tombolnya.
+ * false = biarkan ketukannya menjadi perintah berjalan.
+ */
+internal fun TampilanWilayah.urusKampung(i: Int): Boolean {
+    val status = permainan.statusKampung(i)
+    val nama = status.kampung.nama
+    if (permainan.jumlahTerpilih > 0) {
+        if (status.tuan == permainan.sudut) return false
+        val n = suruh.serbuKampung(i)
+        if (n > 0) pesan = "$n pasukan menyerbu wilayah $nama"
+        return n > 0
+    }
+    gedungPilihan = null
+    kampungPilihan = i
+    rencanaJalan = if (status.tuan == permainan.sudut && !hanyaLihat) permainan.rencanaJalanVasal(i) else null
+    val tuan = when (status.tuan) {
+        -1 -> "merdeka"
+        permainan.sudut -> "milikmu"
+        else -> "vasal ${permainan.kerajaanDari(status.tuan).nama}"
+    }
+    pesan = "Wilayah vasal $nama: $tuan, penghasil ${namaSumber(status.kampung.hasil).lowercase()}, penjaga ${status.penjaga}/${StatusKampung.PENJAGA}"
+    return true
+}
+
 internal fun TampilanWilayah.musuhDi(x: Float, y: Float): Warga? =
-    terdekat(permainan.musuh.filter { !it.tidur }, x, y) // yang tidur di rumah tidak tampak
+    terdekat(permainan.musuh.filter { !it.tidur && permainan.tampak(it) }, x, y) // yang tidur atau tertutup kabut tidak tampak
 
 /** Perintah serang bila (x, y) kena lawan. false bila di situ tidak ada lawan. */
 internal fun TampilanWilayah.serangDi(x: Float, y: Float): Boolean {
     val w = musuhDi(x, y)
-    val b = if (w == null) gedungKena(x, y, permainan::bangunanMusuhDi) else null
+    val b = if (w == null) gedungKena(x, y, { px, py -> permainan.bangunanMusuhDi(px, py)?.takeIf { permainan.tampak(it) } }) else null
     val nama = permainan.kerajaanDari(w?.pihak ?: b?.pihak ?: return false).nama
     gedungPilihan = null
     val n = if (hanyaLihat) 0 else if (w != null) suruh.serang(w) else suruh.serang(b!!)
@@ -316,6 +396,9 @@ internal fun TampilanWilayah.namaGedung(b: Bangunan) = permainan.namaBangunan(b.
 
 internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     tunggulPilihan = null
+    sumberPilihan = null
+    pilihSikap = false
+    kampungPilihan = -1
     if (petunjuk.kena(x, y)) {
         petunjuk.ketuk(x, y)?.let { pesan = it }
         return
@@ -333,9 +416,12 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     if (!aturKumpul && kartu.contains(x, y)) return
     if (hud.diLawan(x, y)) return gantiLawan()
     if (permainan.penonton && hud.diKita(x, y)) return gantiTontonan()
+    // Ikon sumber daya di bar atas: tempatkan warga tanpa memilihnya dulu.
+    val diBar = hud.sumberKena(x, y)
+    if (diBar != null && !hanyaLihat) return pilihSumber(Sumber.values()[diBar])
     // Ketukan di bar atas atau deret tombol kecepatan tidak diteruskan ke peta.
     if (y < hud.bawah && x >= hud.kiri && x <= hud.kanan) return
-    if (y < hud.bawahKecepatan && x >= hud.kiri && x <= hud.kananKecepatan) return
+    if (hud.diDeret(x, y)) return
     if (hud.diJam(x, y)) return
     if (hanyaLihat) {
         serangDi(x, y)
@@ -363,9 +449,13 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
         return
     }
     if (serangDi(x, y)) return
+    penjagaKena(x, y)?.let { (i, n) -> if (urusPenjaga(i, n)) return }
     val b = gedungKena(x, y)
     if (b == null) {
-        if (!pilihTunggul(x, y)) jalan(x, y)
+        val kampung = kampungKena(x, y)
+        if (kampung < 0 || !urusKampung(kampung)) {
+            if (!pilihSumberDi(x, y) && !pilihTunggul(x, y)) jalan(x, y)
+        }
     } else if ((!b.selesai || b.rusak) && suruh.lanjutkanBangun(b) > 0) {
         pesan = "${if (b.selesai) "Memperbaiki" else "Melanjutkan"} ${b.jenis.nama.lowercase()}"
     } else if (b.jenis == JenisBangunan.MENARA && b.selesai && permainan.jumlahTerpilih > 0) {
@@ -394,6 +484,34 @@ internal fun TampilanWilayah.ketuk(x: Float, y: Float) {
     }
 }
 
+/** Sumber daya [jenis] dipilih dari bar atas: warga dikirim ke ladang atau sumber terdekat kotanya. */
+internal fun TampilanWilayah.pilihSumber(jenis: Sumber) {
+    val petak = permainan.sumberKota(saya, jenis)
+    if (petak == null) {
+        pesan = "Tidak ada sumber ${namaSumber(jenis).lowercase()} di dekat kota"
+        return
+    }
+    bukaSumber(jenis, petak.first, petak.second)
+}
+
+/** Sumber di peta diketuk tanpa ada yang terpilih. false bila di situ tidak ada. */
+internal fun TampilanWilayah.pilihSumberDi(x: Float, y: Float): Boolean {
+    if (permainan.jumlahTerpilih > 0) return false
+    val (px, py) = petakDi(x, y)
+    val jenis = peta.sumberDi(px, py) ?: return false
+    if (peta.ikanDi(px, py)) return false
+    bukaSumber(jenis, px, py)
+    pesan = "${namaSumber(jenis)}: ${peta.sisaDi(px, py)} tersisa. Kirim atau alihkan warga ke sini"
+    return true
+}
+
+private fun TampilanWilayah.bukaSumber(jenis: Sumber, x: Int, y: Int) {
+    permainan.batalPilih()
+    bersihkan()
+    sumberPilihan = TampilanWilayah.PilihanSumber(jenis, x, y)
+    pesan = "${namaSumber(jenis)}: kirim warga yang menganggur atau alihkan yang sedang bekerja"
+}
+
 /** Suruh warga terpilih menggarap [b]. false bila perintahnya bukan untuk ladang itu. */
 internal fun TampilanWilayah.garap(b: Bangunan): Boolean {
     val n = suruh.garap(b)
@@ -412,7 +530,7 @@ internal fun TampilanWilayah.pilihRencana(jenis: JenisBangunan) {
     val (tx, ty) = permainan.letakTerdekat(jenis, tengah.first, tengah.second) ?: tengah
     rencanaX = tx; rencanaY = ty
     val tampak = kamera.keLayarX(tx + 0.5f, ty + 0.5f) in 0f..width.toFloat() &&
-        kamera.keLayarY(tx + 0.5f, ty + 0.5f) in hud.bawah..tombol[0].top
+        kamera.keLayarY(tx + 0.5f, ty + 0.5f) in hud.batasAtas..tombol[0].top
     if (!tampak) kamera.atur(tx + 0.5f, ty + 0.5f, kamera.skala)
     if (jenis.dinding) {
         pesan = if (permainan.zaman < jenis.zaman) permainan.alasanTidakBisaBangun(jenis)!!

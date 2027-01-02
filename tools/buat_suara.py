@@ -157,6 +157,16 @@ def kentongan():
         jeda = max(0.085, jeda * 0.87)
     simpan('kentongan_0', potong(campur(titir), mulai + 0.3), 0.8)
     simpan('kentongan_aman_0', potong(campur([(i * 0.34, ketuk(430 if i < 2 else 392, 1.0), 0.9) for i in range(3)]), 1.05), 0.75)
+    # Tanda Jagabaya: tiap macam lawan berbeda irama dan besar bambunya.
+    # Penyusup: tiga ketukan cepat, diulang tiga kali.
+    penyusup = [(k * 0.52 + i * 0.09, ketuk(494, 1.0), 0.9) for k in range(3) for i in range(3)]
+    simpan('kentongan_penyusup_0', potong(campur(penyusup), 1.75), 0.8)
+    # Telik: bambu kecil bernada tinggi, sepasang-sepasang.
+    telik = [(k * 0.55 + i * 0.16, ketuk(660 if i == 0 else 590, 1.0), 0.8) for k in range(3) for i in range(2)]
+    simpan('kentongan_telik_0', potong(campur(telik), 1.65), 0.65)
+    # Pasukan musuh: dua kentongan besar bersahutan, berat dan terus-menerus.
+    musuh = [(i * 0.2, ketuk(215 if i % 2 == 0 else 262, 1.0), 1.0 if i % 2 == 0 else 0.8) for i in range(10)]
+    simpan('kentongan_musuh_0', potong(campur(musuh), 2.3), 0.9)
 
 
 def laut():

@@ -14,7 +14,6 @@ import id.aon.inti.Permainan.Companion.JANGKAUAN_LEPAS
 import id.aon.inti.Permainan.Companion.JARAK_ANTRE
 import id.aon.inti.Permainan.Companion.JARAK_BANTU
 import id.aon.inti.Permainan.Companion.JARAK_KEJAR
-import id.aon.inti.Permainan.Companion.JARAK_SERGAP
 import id.aon.inti.Permainan.Companion.JARI_PANAH
 import id.aon.inti.Permainan.Companion.JARI_PULIH
 import id.aon.inti.Permainan.Companion.JARI_TABIB
@@ -35,8 +34,11 @@ internal fun Permainan.bertarung(w: Warga, detik: Float): Boolean {
     w.incaran?.let {
         val terlaluJauh = w.prajurit && !w.menyerbu && !manusia(w) && hypot(it.x - w.posX, it.y - w.posY) > JARAK_KEJAR
         // Yang mencegat sambil lewat tidak terpancing jauh dari jalannya.
-        val terpancing = !w.sergapX.isNaN() && hypot(it.x - w.sergapX, it.y - w.sergapY) > JARAK_SERGAP
-        if (it.nyawa <= 0 || it.tidur || terlaluJauh || terpancing || !terjangkau(w, it) && !terpanah(w, it) && !terbidik(w, it)) {
+        val terpancing = !w.sergapX.isNaN() && hypot(it.x - w.sergapX, it.y - w.sergapY) > batasKejar(w) ||
+            // Yang sangat defensif tidak melangkah mengejar sasaran pilihannya sendiri.
+            !w.sergapX.isNaN() && w.sikap == Sikap.SANGAT_DEFENSIF && hypot(it.x - w.x, it.y - w.y) > jangkauan(w) &&
+            !bersebelahan(w, floor(it.x).toInt(), floor(it.y).toInt(), 0, 0)
+        if (it.nyawa <= 0 || it.tidur || !it.dilihat(w.pihak) || terlaluJauh || terpancing || !terjangkau(w, it) && !terpanah(w, it) && !terbidik(w, it)) {
             // Sasarannya tumbang di tengah kerumunan: ayunannya diteruskan ke lawan di sebelahnya.
             w.incaran = if (it.nyawa <= 0 && w.menyerang && w.prajurit) lawanSejangkau(w) else null
             w.petakKejar = -1
@@ -45,7 +47,14 @@ internal fun Permainan.bertarung(w: Warga, detik: Float): Boolean {
             if (terpancing) w.jedaTengok = 3f
         }
     }
-    if (w.incaran == null) w.sergapX = Float.NaN
+    if (w.incaran == null) {
+        // Yang bertahan kembali ke tempatnya sesudah lawannya pergi atau tumbang.
+        if (!w.sergapX.isNaN() && w.bertahan && w.tujuanSergap < 0) {
+            val t = floor(w.sergapY).toInt() * peta.lebar + floor(w.sergapX).toInt()
+            if (t != petak(w) && cari(w).nomorDaratan(t) == daratan(w)) tuju(w, t)
+        }
+        w.sergapX = Float.NaN
+    }
     w.incaranAsal?.let {
         // Pagarnya sudah jebol, olehnya atau oleh kawannya: teruskan ke sasaran semula.
         if (it.runtuh) w.incaranAsal = null
@@ -101,7 +110,11 @@ internal fun Permainan.bertarung(w: Warga, detik: Float): Boolean {
     val y = if (u != null) floor(u.y).toInt() else g!!.y
     val sasaran = y * peta.lebar + x
     // Yang barusan tidak kebagian tempat menunggu sebentar sebelum mencari lagi.
-    if (w.jalur.isEmpty() && w.petakKejar != TANPA_TEMPAT || sasaran != w.petakKejar && w.tunda <= 0f) {
+    // Kapal yang tujuannya masih dalam jarak tembak meneruskan jalurnya, tidak berganti haluan tiap sasarannya bergeser.
+    if (w.jenis.laut && w.jalur.isNotEmpty() && sasaran != w.petakKejar && w.tunda <= 0f && masihTerbidik(w, x, y, g)) {
+        w.petakKejar = sasaran
+        w.tunda = JEDA_KEJAR
+    } else if (w.jalur.isEmpty() && w.petakKejar != TANPA_TEMPAT || sasaran != w.petakKejar && w.tunda <= 0f) {
         // Kapal, dan pemanah yang membidik kapal, cukup mendekat sampai jarak tembaknya.
         val t = if (w.jenis.laut || u?.jenis?.laut == true && w.jenis.jarakJauh) tempatBidik(w, x, y, g?.setengahX ?: 0, g?.setengahY ?: 0)
             else tempatBerdiri(w, x, y, g?.setengahX ?: 0, g?.setengahY ?: 0)
@@ -247,6 +260,14 @@ internal fun Permainan.tempatBidik(w: Warga, x: Int, y: Int, rx: Int, ry: Int): 
         if (jarak < nilai) { nilai = jarak; terbaik = t }
     }
     return terbaik
+}
+
+/** Ujung jalur [w] masih membuat sasaran di (x, y), atau bangunan [g], masuk jarak tembaknya. */
+internal fun Permainan.masihTerbidik(w: Warga, x: Int, y: Int, g: Bangunan?): Boolean {
+    val (tx, ty) = w.jalur.lastOrNull() ?: return false
+    val dx = maxOf(0, abs(tx.toInt() - x) - (g?.setengahX ?: 0))
+    val dy = maxOf(0, abs(ty.toInt() - y) - (g?.setengahY ?: 0))
+    return hypot(dx + 0f, dy + 0f) <= w.jenis.jangkau - SISA_BIDIK
 }
 
 /** Dari darat ke laut atau sebaliknya: ada tempat yang bisa dicapai [w] untuk menembak [o]. */
@@ -425,9 +446,15 @@ internal fun Permainan.lukai(korban: Warga, penyerang: Warga, bagian: Float = 1f
     // Balas: lawan selalu; unit pemain hanya bila tidak sedang diperintah mengerjakan hal lain.
     val bebas = !korban.berjalan && (korban.prajurit || korban.tugas == null && korban.proyek == null)
     if (korban.tukang) pihak[korban.pihak].terancam = DETIK_AMAN
-    if (korban.incaran == null && !korban.mundur && !korban.tukang && korban.masukKe == null && !korban.lindung && korban.naikKe == null &&
+    if (korban.incaran == null && korban.jenis != JenisUnit.TELIK && korban.jenis != JenisUnit.PENYUSUP && !korban.mundur && !korban.tukang && korban.masukKe == null && !korban.lindung && korban.naikKe == null &&
         (!manusia(korban) || korban.pegawai || bebas) && bisaMelawan(korban, penyerang)
-    ) korban.incaran = penyerang
+    ) {
+        korban.incaran = penyerang
+        if (manusia(korban)) {
+            tandaiTempat(korban)
+            bunyikanSiaga(korban, penyerang)
+        }
+    }
     if (!manusia(korban)) panggil(pihak[korban.pihak], korban.x, korban.y, penyerang)
 }
 
@@ -503,11 +530,12 @@ internal fun Permainan.sergap(w: Warga, detik: Float) {
     w.jedaTengok -= detik
     if (w.jedaTengok > 0f) return
     w.jedaTengok = JEDA_KEJAR
-    val lawan = lawanDekat(w) ?: return
+    val lawan = lawanDekat(w, pandang(w)) ?: return
     w.incaran = lawan
     w.sergapX = w.x
     w.sergapY = w.y
     w.jalur.clear()
+    bunyikanSiaga(w, lawan)
 }
 
 internal fun Permainan.gempur(b: Bangunan, penyerang: Warga) {
@@ -518,8 +546,9 @@ internal fun Permainan.gempur(b: Bangunan, penyerang: Warga) {
     pihak[b.pihak].terancam = DETIK_AMAN
     val luka = penyerang.daya * penyerang.jenis.gempur * (if (penyerang.jenis.golongan == JenisUnit.GAJAH) 1f else b.jenis.tahan) * (1f + Ilmu.BILAH_PER_TINGKAT * tingkatIlmu(penyerang, Ilmu.BILAH))
     b.nyawa = maxOf(0, b.nyawa - maxOf(1, luka.roundToInt()))
+    if (penyerang.jenis == JenisUnit.PENYUSUP && b.selesai && !b.runtuh) b.api = maxOf(b.api, Intai.LAMA_API)
     if (!pihak[b.pihak].manusia && penyerang.nyawa > 0) panggil(pihak[b.pihak], b.x + 0.5f, b.y + 0.5f, penyerang)
-    if (b.runtuh) runtuhkan(b)
+    if (b.runtuh) { b.api = 0f; b.sisaApi = 0f; runtuhkan(b) }
 }
 
 internal fun Permainan.runtuhkan(b: Bangunan) {
@@ -556,7 +585,7 @@ internal fun Permainan.kalahkan(s: Pihak) {
 
 /** Prajurit [s] di sekitar (x, y) datang membantu. */
 internal fun Permainan.panggil(s: Pihak, x: Float, y: Float, penyerang: Warga) {
-    for (o in s.unit) if (o.tempur && o.nyawa > 0 && !o.tidur && !o.mundur && o.incaran == null && o.naikKe == null && hypot(o.x - x, o.y - y) <= JARAK_BANTU && bisaMelawan(o, penyerang)) {
+    for (o in s.unit) if (o.tempur && o.jenis != JenisUnit.TELIK && o.jenis != JenisUnit.PENYUSUP && o.nyawa > 0 && !o.tidur && !o.mundur && o.incaran == null && o.naikKe == null && hypot(o.x - x, o.y - y) <= JARAK_BANTU && bisaMelawan(o, penyerang)) {
         o.incaran = penyerang
         o.jalur.clear()
     }

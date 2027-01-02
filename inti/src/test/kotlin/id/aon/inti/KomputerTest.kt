@@ -23,6 +23,14 @@ class KomputerTest {
         assertTrue(p.candi.runtuh && !p.adaKegiatan)
     }
 
+    @Test
+    fun sangatMudahBaruMenyerangSesudahDuaPuluhLimaMenit() {
+        assertEquals(25 * 60f, Kesulitan.SANGAT_MUDAH.seranganPertama)
+        assertEquals(Kesulitan.SANGAT_MUDAH, Kesulitan.values().minBy { it.gelombangTerbesar })
+        // Kode dipakai simpanan dan main bersama: tidak boleh ada yang kembar.
+        assertEquals(Kesulitan.values().size, Kesulitan.values().map { it.kode }.toSet().size)
+    }
+
     @Test fun komputerMelayuMembangunLaluMenang() = komputerMenang(0)
 
     @Test fun komputerSriwijayaMembangunLaluMenang() = komputerMenang(1)
@@ -94,7 +102,7 @@ class KomputerTest {
     }
 
     @Test fun makinSulitMakinCepatMenyerang() {
-        val waktu = listOf(Kesulitan.SANGAT_SULIT, Kesulitan.SULIT, Kesulitan.SEDANG, Kesulitan.MUDAH).map { it to saatDiserang(it) }
+        val waktu = listOf(Kesulitan.BRUTAL, Kesulitan.SANGAT_SULIT, Kesulitan.SULIT, Kesulitan.SEDANG, Kesulitan.MUDAH).map { it to saatDiserang(it) }
         for ((k, w) in waktu) assertTrue(w >= k.seranganPertama && w < 1500f, "${k.nama} menyerang pada $w")
         assertTrue(// Sulit dan Sangat Sulit berekonomi sama, jadi waktunya boleh berdekatan; selisihnya
             // juga bergeser oleh acak kota (letak anak saat tumbuh menjadi warga).

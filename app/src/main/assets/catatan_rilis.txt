@@ -1,6 +1,67 @@
 YANG BARU
 
+2 Januari 2027
+- Penjaga wilayah vasal kini berkeliling wilayahnya, dan tombaknya hanya mengenai dari dekat.
+- Jagabaya membawa obor saat berjaga malam.
+- Jagabaya memukul kentongan saat melihat Penyusup, Telik, atau pasukan musuh, dengan bunyi berbeda untuk tiap macam.
+
+1 Januari 2027
+- Nama lokasi tampil di atas tiap wilayah vasal yang sudah dijelajahi.
+- Balai Sandi lebih murah (40 kayu) dan, seperti Telik, tersedia sejak Wanua.
+- Jagabaya meronda sendiri, lebih jauh mengendus Telik dan Penyusup, lalu memburunya.
+- Tombol Jelajah: pasukan, kapal, atau warga terpilih berjalan sendiri menjelajahi peta.
+- Lawan komputer kini memakai vasal (upeti, jalan, pedagang) dan mengirim Penyusup di tingkat tinggi.
+- Tiap wilayah vasal punya bentuk sendiri, dari candi, stupa, lamin, dan baileo sampai uma lengge.
+- Jalan vasal dikerjakan regu warga yang tampak berjalan, membawa batu, dan memasangnya.
+- Bangunan baru Balai Sandi (sejak Zaman Kedatuan): melatih Telik, Jagabaya, dan Penyusup.
+- Jagabaya mendeteksi Telik dan Penyusup dari jauh serta memadamkan api (penjaga istana juga ikut memadamkan, tukang memperbaiki).
+- Balai Sandi, Jagabaya, dan Penyusup kini punya gambar sendiri.
+- Penyusup menyamar sebagai warga dan bisa membakar bangunan lawan lengkap dengan animasi api.
+- Lawan komputer dapat membangun Balai Sandi dan melatih Jagabaya (serta Telik pada tingkat tinggi).
+- Unit baru Telik: pengintai yang berpandangan jauh dan sulit ketahuan lawan (dilatih di Balai Sandi).
+- Kapal dagang Arab, India, Tiongkok, Siam, Ryukyu, dan Portugis kini singgah ke kerajaan dan kampung pesisir, dan saudagarnya memberi emas.
+- Wilayah vasal dihuni warga, perempuan, dan anak-anak yang berkeliling di antara rumah.
+- Tiap penjaga wilayah vasal punya bar nyawa sendiri dan bisa diketuk untuk dikunci pasukanmu.
+- Kampung kini bernama wilayah vasal, tanpa menara jaga, dan selama menjadi vasalmu tidak tertutup kabut.
+- Tiap vasal dilayani satu pedagang atau kapal dagang saja, dan mereka tidak memakan jatah rumah.
+- Pedagang dari pasar dan kapal dagang dari dermaga kini pulang pergi ke vasalmu membawa emas, dan bisa dirampas lawan.
+- Jalan bisa dibangun dari vasal ke kotamu, dan rusak pelan-pelan bila vasalnya lepas.
+- Kampung bisa dijadikan vasal lewat upeti atau ditaklukkan. Vasal mengirim peti tiap pagi dan bisa direbut lawan.
+- Enam belas kampung merdeka kini berdiri di Nusantara, masing-masing dengan hasil sendiri. Menjadikannya vasal menyusul.
+- Kabut wilayah: tanah yang belum dijelajahi gelap, yang tidak terpantau berkabut tipis, dan lawan di sana tidak tampak.
+
+31 Desember 2026
+- Mode tegak: tombol warga menganggur pindah ke deret bawah di sebelah tombol Batal, dan pilihan bangunan jadi satu baris yang bisa digeser.
+- Mode mendatar: tombol bangunan kini sebaris dengan tombol pilih dan kecepatan; geser deretnya atau ketuk panah di ujungnya.
+- Mode mendatar: ikon sikap pasukan kini sebaris dan seukuran dengan tombol pilih dan tombol kecepatan.
+- Tombol sikap pasukan kini berikon dan langsung tampil saat prajurit dipilih.
+- Sikap pasukan baru: Siaga bersama. Satu melihat lawan, kawan sesikap di sekitarnya ikut menyerang, lalu semuanya pulang ke tempat semula.
+- Sikap pasukan: Netral, Sangat agresif, Agresif orang, Agresif bangunan, Defensif, Sangat defensif; untuk pasukan terpilih (tombol Sikap) dan bawaan barak atau dermaga.
+- Tingkat lawan baru: Brutal. Menyerang lebih awal dan lebih besar, mengeroyok prajuritmu yang paling lemah, dan menjaga kotanya dari jarak lebih jauh, tanpa bonus sumber daya.
+- Ketuk ikon sumber daya di bar atas, atau sumbernya di peta tanpa memilih warga, untuk mengirim warga menganggur atau mengalihkan yang sedang bekerja.
+- Warga pengumpul yang disuruh membangun kini lanjut ke bangunan lain yang belum jadi, lalu kembali mengumpulkan.
+- Tingkat lawan baru: Sangat Mudah. Lawan baru menyerang paling cepat di menit ke-25, dengan pasukan kecil.
+- Mode mendatar: tombol Semua, Warga, Pasukan, Blok, dan Batal pindah ke kiri bawah.
+- Tombol Semua, Warga, Pasukan, Blok, dan Batal kini selalu di tengah bawah; tombol bangunan dan aksi muncul di atasnya.
+- Armada kapal yang sudah sampai kini diam di tempatnya, dan tidak lagi saling silang atau maju mundur saat diperintah.
+- Kartu info bangunan, peta besar, panel menang atau kalah, dan kotak petunjuk dirapikan dengan huruf ukir dan garis hias.
+
+30 Desember 2026
+- Nyala obor lebih wajar: lidah api meliuk dengan asap dan bunga api, dan cahayanya tidak lagi terlalu terang.
+- Kapal yang disuruh menyerang kapal lawan tidak lagi maju mundur saat mengejar.
+- Layar mendatar ditata ulang: sumber daya dan jam di tengah atas, kecepatan dan menu di kanan bawah, lama bermain di bawah tombol Peta, pesan di bawah.
+- Cahaya kini berubah jelas dan bertahap: fajar, pagi, siang, sore, petang, dan malam. Malam hari obor dan jendela menerangi sekitarnya.
+- Ada rombongan burung kuntul dan elang yang terbang melintas beserta bayangannya.
+- Warna pemandangan lebih natural dan berubah mengikuti jam, dengan bayangan awan yang lewat.
+- Laut kini bergerak: riak melengkung (juga di sungai), air dangkal kehijauan, dan buih ombak di pantai.
+- Tombol di bawah layar diperkecil supaya proporsional.
+- Bar atas, kartu, dan tombol kini bertekstur kayu dengan bingkai emas berukir.
+- Tombol pilih di bawah layar kini bergambar, dan ikon sumber daya digambar ulang: makanan berupa bakul nasi.
+- Peta di dalam permainan kini bergaya citra satelit seperti halaman awal: peta kecil, peta Nusantara, peta pilih kerajaan, dan warna tanah serta laut.
+- Halaman awal baru: peta Nusantara seperti citra satelit dengan bentuk pulau, gunung, dan dasar laut yang asli, dengan jung berlayar, asap gunung api, awan, burung, dan bangunan tiap kerajaan.
+
 29 Desember 2026
+- Tampilan baru: menu, pengaturan, dan tombol bergaya kayu berukir emas; "Cara bermain" kini berupa kartu bergambar yang enak dibaca.
 - Server main bersama pindah ke server baru, dan menunya menampilkan server online atau offline. Semua pemain perlu memakai versi terbaru.
 - Baru: trompet tanduk menandai serangan, dan tiap kerajaan punya musik perang yang berputar selama kamu diserang atau menyerang.
 - Baru: menu utama, layar pilih kerajaan dan room, serta obrolan di room kini punya lagunya masing-masing.

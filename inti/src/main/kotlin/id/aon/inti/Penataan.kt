@@ -127,6 +127,41 @@ internal fun Permainan.tempatkan(b: Bangunan, menganggur: Boolean): Boolean {
     return false
 }
 
+// ---------- mengerahkan warga ke sumber daya ----------
+
+/** Tempat [nomor] mengumpulkan [jenis]: untuk makanan ladang tanpa penggarap dulu, lalu sumber terdekat candinya. */
+fun Permainan.sumberKota(nomor: Int, jenis: Sumber): Pair<Int, Int>? {
+    val s = pihak[nomor]
+    val ladang = if (jenis != Sumber.MAKANAN) emptyList()
+    else s.gedung.filter { it.selesai && !it.runtuh && it.jenis.panen > 0f }.sortedBy { hypot(it.x - s.candi.x + 0f, it.y - s.candi.y + 0f) }
+    ladang.firstOrNull { b -> s.unit.none { it.ladang === b } }?.let { return it.x to it.y }
+    return cariSumber(s, jenis) ?: ladang.firstOrNull()?.let { it.x to it.y }
+}
+
+/** Warga yang bisa dikerahkan ke [jenis]: yang menganggur, atau (bila [menganggur] false) yang sedang mengerjakan hal lain. */
+fun Permainan.calonPengumpul(nomor: Int, jenis: Sumber, menganggur: Boolean): List<Warga> = pihak[nomor].unit.filter {
+    !it.prajurit && !it.pegawai && it.didalam == null && it.diKapal == null && bebas(it) == menganggur && (menganggur || it.tugas != jenis)
+}
+
+/**
+ * Kerahkan seorang warga ke sumber atau ladang di (x, y). Yang menggarap atau mengumpulkan didahulukan
+ * daripada yang sedang membangun; yang tidak bisa sampai dilewati, supaya tugas lamanya tidak hilang.
+ */
+internal fun Permainan.kerahkan(nomor: Int, x: Int, y: Int, menganggur: Boolean): Boolean {
+    val alam = peta.sumberDi(x, y)
+    val ladang = if (alam != null) null else bangunanDi(x, y)?.takeIf { it.pihak == nomor && it.selesai && !it.runtuh && it.jenis.panen > 0f }
+    val jenis = alam ?: if (ladang != null) Sumber.MAKANAN else return false
+    if (peta.ikanDi(x, y)) return false
+    val urut = calonPengumpul(nomor, jenis, menganggur)
+        .sortedWith(compareBy<Warga> { it.proyek != null }.thenBy { hypot(x + 0.5f - it.x, y + 0.5f - it.y) })
+    for (w in urut) {
+        if (ladang != null) {
+            if (bisaDidatangi(w, ladang) && suruhGarap(listOf(w), ladang) > 0) return true
+        } else if ((0..3).any { tempatBerdiri(w, x, y, it, it, berbagi = true) != null } && suruhKumpul(listOf(w), x, y) > 0) return true
+    }
+    return false
+}
+
 // ---------- alun-alun ----------
 
 fun Permainan.alun(nomor: Int): Alun? = pihak[nomor].kerajaan.kode.let { kode -> peta.alun.firstOrNull { it.kode == kode } }

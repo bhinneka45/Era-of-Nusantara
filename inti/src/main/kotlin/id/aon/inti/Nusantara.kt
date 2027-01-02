@@ -1,5 +1,6 @@
 package id.aon.inti
 
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -230,6 +231,83 @@ object Nusantara {
         g.kota.map { k -> Kerajaan(DaftarKerajaan.nama(k.kode), g.keX(k.bujur).roundToInt().toFloat(), g.keY(k.lintang).roundToInt().toFloat(), k.kode) }
     }.sortedBy { k -> DaftarKerajaan.semua.indexOfFirst { it.kode == k.kode } }
 
+    /** Calon kampung: dicari tanah kosong terdekat dari (bujur, lintang) di pulau kerajaan [gaya]. */
+    private class Calon(val kode: String, val nama: String, val hasil: Sumber, val gaya: String, val bujur: Float, val lintang: Float)
+
+    private val KAMPUNG = listOf(
+        Calon("pasemah", "Pasemah", Sumber.MAKANAN, "sriwijaya", 103.3f, -4.0f),
+        Calon("bengkulu", "Bengkulu", Sumber.MAKANAN, "sriwijaya", 102.3f, -3.7f),
+        Calon("muarojambi", "Muaro Jambi", Sumber.EMAS, "melayu", 103.6f, -1.5f),
+        Calon("kerinci", "Kerinci", Sumber.EMAS, "melayu", 101.4f, -2.1f),
+        Calon("lampung", "Lampung", Sumber.EMAS, "sriwijaya", 105.1f, -5.4f),
+        Calon("muaratakus", "Muara Takus", Sumber.BATU, "melayu", 100.7f, 0.4f),
+        Calon("barus", "Barus", Sumber.EMAS, "pasai", 98.5f, 2.2f),
+        Calon("banten", "Banten", Sumber.MAKANAN, "pajajaran", 106.1f, -6.3f),
+        Calon("dieng", "Dieng", Sumber.BATU, "mataram", 109.9f, -7.3f),
+        Calon("blambangan", "Blambangan", Sumber.MAKANAN, "majapahit", 114.2f, -8.3f),
+        Calon("sambas", "Sambas", Sumber.EMAS, "tanjungpura", 109.5f, 1.2f),
+        Calon("pasir", "Pasir", Sumber.KAYU, "kutai", 116.0f, -1.9f),
+        Calon("mandar", "Mandar", Sumber.KAYU, "luwu", 119.2f, -3.3f),
+        Calon("bantaeng", "Bantaeng", Sumber.MAKANAN, "gowa", 119.9f, -5.3f),
+        Calon("dompu", "Dompu", Sumber.MAKANAN, "bima", 118.3f, -8.6f),
+        Calon("masohi", "Masohi", Sumber.MAKANAN, "sahulau", 128.9f, -3.3f),
+    )
+
+    /**
+     * Letak kampung dipilih tanpa mengubah bentuk peta: jauh dari ibu kota dan kampung lain. Hutan dan
+     * endapan di tanahnya disingkirkan. Calon yang tidak mendapat tempat dilewati.
+     */
+    private fun tempatkanKampung(petak: Array<Medan>, nomor: IntArray, endapan: MutableMap<Int, Sumber>, alun: List<Alun>): List<Kampung> {
+        val hasil = ArrayList<Kampung>()
+        val r = Kampung.JARI
+        for (c in KAMPUNG) {
+            val n = GUGUS.indexOfFirst { g -> g.kota.any { it.kode == c.gaya } }
+            val g = GUGUS[n]
+            val x0 = g.keX(c.bujur).roundToInt()
+            val y0 = g.keY(c.lintang).roundToInt()
+            fun cocok(x: Int, y: Int): Boolean {
+                if (x - r < 2 || x + r >= LEBAR - 2 || y - r < 2 || y + r >= TINGGI - 2 || nomor[y * LEBAR + x] != n) return false
+                if (KERAJAAN.any { hypot(it.x - x, it.y - y) < JARAK_KOTA }) return false
+                if (hasil.any { hypot((it.x - x).toFloat(), (it.y - y).toFloat()) < JARAK_KAMPUNG }) return false
+                // Cukup tapak bangunannya (dan selangkah di sekelilingnya) yang harus tanah; bukit di tapaknya
+                // diratakan; sungai di luar tapak tidak apa-apa.
+                return Kampung(c.kode, c.nama, c.hasil, c.gaya, x, y).bangunan.all { bg ->
+                    (-bg.setengahY - 1..bg.setengahY + 1).all { dy -> (-bg.setengahX - 1..bg.setengahX + 1).all { dx ->
+                        val tx = bg.x + dx
+                        val ty = bg.y + dy
+                        val m = petak[ty * LEBAR + tx]
+                        m != Medan.LAUT && m != Medan.SUNGAI && alun.none { it.berisi(tx, ty) }
+                    } }
+                }
+            }
+            var letak: Pair<Int, Int>? = null
+            var jari = 0
+            while (letak == null && jari <= JARI_CARI) {
+                var dekat = Float.MAX_VALUE
+                for (dy in -jari..jari) for (dx in -jari..jari) {
+                    if (maxOf(abs(dx), abs(dy)) != jari) continue
+                    val d = hypot(dx.toFloat(), dy.toFloat())
+                    if (d < dekat && cocok(x0 + dx, y0 + dy)) { dekat = d; letak = x0 + dx to y0 + dy }
+                }
+                jari++
+            }
+            val (x, y) = letak ?: continue
+            for (dy in -r..r) for (dx in -r..r) {
+                val i = (y + dy) * LEBAR + x + dx
+                if (petak[i] == Medan.HUTAN) petak[i] = Medan.DATARAN
+                endapan.remove(i)
+            }
+            val baru = Kampung(c.kode, c.nama, c.hasil, c.gaya, x, y)
+            // Bukit di bawah dan di sekeliling bangunannya diratakan.
+            for (bg in baru.bangunan) for (dy in -bg.setengahY - 1..bg.setengahY + 1) for (dx in -bg.setengahX - 1..bg.setengahX + 1) {
+                val i = (bg.y + dy) * LEBAR + bg.x + dx
+                if (petak[i] == Medan.GUNUNG) petak[i] = Medan.DATARAN
+            }
+            hasil.add(Kampung(c.kode, c.nama, c.hasil, c.gaya, x, y))
+        }
+        return hasil
+    }
+
     fun buat(): Peta {
         val petak = Array(LEBAR * TINGGI) { Medan.LAUT }
         val dekatGunung = BooleanArray(LEBAR * TINGGI)
@@ -280,8 +358,9 @@ object Nusantara {
         val alun = KERAJAAN.mapNotNull { TataKota.alun(petak, LEBAR, it) }
         val endapan = HashMap(TataKota.endapan(petak, LEBAR, TINGGI, KERAJAAN) { x, y -> dekatGunung[y * LEBAR + x] })
         for (k in KERAJAAN) cukupkan(petak, endapan, k)
+        val kampung = tempatkanKampung(petak, nomor, endapan, alun)
         tebarIkan(petak, nomor, endapan)
-        return Peta(LEBAR, TINGGI, petak, KERAJAAN, benda, endapan, alun)
+        return Peta(LEBAR, TINGGI, petak, KERAJAAN, benda, endapan, alun, kampung)
     }
 
     /**
@@ -428,6 +507,10 @@ object Nusantara {
     private const val JARI_IKAN = 30
     private const val PETAK_IKAN = 14
     private const val JARI_CUKUP = 18
+    /** Jarak kampung paling dekat ke ibu kota dan ke kampung lain, dan sejauh mana tempatnya dicari. */
+    private const val JARAK_KOTA = 20f
+    private const val JARAK_KAMPUNG = 16f
+    private const val JARI_CARI = 40
     private const val PANJANG_RUAS = 4.5f
     private const val LEKUK = 1.6f
 }

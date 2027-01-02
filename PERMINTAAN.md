@@ -123,3 +123,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-02 11:22 | Jagabaya membawa obor saat meronda malam; kentongan khusus saat melihat Penyusup, Telik, atau pasukan musuh, masing-masing berbeda dan berbeda dari kentongan lain | Dikerjakan sesi 01Hj, selesai di `alpha` |
 | 2027-01-02 11:48 | Lanjutkan pekerjaan sesi lain yang belum selesai (obor dan kentongan Jagabaya) | Selesai, di `alpha` (3f9145c4); belum dicoba di HP |
 | 2027-01-02 12:07 | Perbaiki penjaga wilayah vasal: tombaknya masih melukai dari beberapa petak (harus jarak dekat); penjaga juga berpatroli dengan animasi, tidak diam saja | Selesai di `alpha`, menunggu dicoba |
+| 2027-01-02 15:47 | Push semua yang perlu ke `main` (gabungkan `alpha`) | Digabung sesi 01LW; menjadi build Beta |

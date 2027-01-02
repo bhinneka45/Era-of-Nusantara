@@ -8,6 +8,9 @@ class Kamera(private val lebarPeta: Int, private val tinggiPeta: Int) {
     private var lebarLayar = 1f
     private var tinggiLayar = 1f
     var skalaMaks = 100f; private set
+    /** Piksel di tepi kanan dan bawah layar yang tertutup papan tombol; peta boleh digeser sejauh itu lagi. */
+    private var ruangKanan = 0f
+    private var ruangBawah = 0f
 
     val skalaY get() = skala * MIRING
     val skalaMin get() = minOf(lebarLayar / lebarPeta, tinggiLayar / (tinggiPeta * MIRING))
@@ -20,14 +23,20 @@ class Kamera(private val lebarPeta: Int, private val tinggiPeta: Int) {
         atur(pusatX, pusatY, skala)
     }
 
-    fun atur(x: Float, y: Float, s: Float) {
-        skala = s.coerceIn(skalaMin, maxOf(skalaMin, skalaMaks))
-        pusatX = batasi(x, lebarLayar / skala / 2f, lebarPeta.toFloat())
-        pusatY = batasi(y, tinggiLayar / skalaY / 2f, tinggiPeta.toFloat())
+    fun aturRuang(kanan: Float, bawah: Float) {
+        ruangKanan = kanan
+        ruangBawah = bawah
+        atur(pusatX, pusatY, skala)
     }
 
-    private fun batasi(p: Float, setengah: Float, panjang: Float) =
-        if (setengah * 2 >= panjang) panjang / 2f else p.coerceIn(setengah, panjang - setengah)
+    fun atur(x: Float, y: Float, s: Float) {
+        skala = s.coerceIn(skalaMin, maxOf(skalaMin, skalaMaks))
+        pusatX = batasi(x, lebarLayar / skala / 2f, lebarPeta.toFloat(), ruangKanan / skala)
+        pusatY = batasi(y, tinggiLayar / skalaY / 2f, tinggiPeta.toFloat(), ruangBawah / skalaY)
+    }
+
+    private fun batasi(p: Float, setengah: Float, panjang: Float, lebih: Float) =
+        p.coerceIn(minOf(setengah, panjang / 2f), maxOf(panjang - setengah, panjang / 2f) + lebih)
 
     fun keLayarX(x: Float) = (x - pusatX) * skala + lebarLayar / 2f
     fun keLayarY(y: Float) = (y - pusatY) * skalaY + tinggiLayar / 2f

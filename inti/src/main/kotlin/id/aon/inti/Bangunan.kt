@@ -36,6 +36,12 @@ class Bangunan(
     val rusak get() = selesai && !runtuh && nyawa < nyawaPenuh
     /** Pecahan nyawa hasil perbaikan yang belum genap satu. */
     internal var sisaPerbaikan = 0f
+    /** Sisa detik kebakaran bangunan akibat penyusup. */
+    var api = 0f
+        internal set
+    val terbakar get() = api > 0f && !runtuh
+    /** Pecahan nyawa kerusakan akibat api yang belum genap satu. */
+    internal var sisaApi = 0f
     /** Yang menunggu dilatih; yang pertama sedang dikerjakan. */
     internal val daftarLatih = ArrayDeque<Latihan>()
     val antrean get() = daftarLatih.size
@@ -43,6 +49,9 @@ class Bangunan(
     val dilatih: Latihan? get() = daftarLatih.firstOrNull()
     /** Petak tujuan yang baru dilatih; -1 = menunggu di dekat bangunan. */
     var kumpul = -1
+        internal set
+    /** Sikap bawaan pasukan yang dilatih di sini. */
+    var sikap = Sikap.NETRAL
         internal set
     /** Sisa makanan di ladang. */
     var isi = jenis.isi

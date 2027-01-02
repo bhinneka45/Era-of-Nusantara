@@ -131,13 +131,41 @@ internal fun Permainan.berangkatkan(semua: List<Warga>, x: Int, y: Int): Int {
     val ikut = regu.toHashSet()
     kerapatan.catat(pihak) { it in ikut }
     for ((nomor, rombongan) in regu.groupBy(::daratan)) {
-        for ((w, t) in kerapatan.bagikan(rombongan, cari(rombongan[0]), x, y, nomor)) {
+        val bagian = kerapatan.bagikan(rombongan, cari(rombongan[0]), x, y, nomor)
+        for ((w, t) in if (rombongan[0].jenis.laut) tanpaSilang(bagian) else bagian) {
             w.tujuanSergap = if (w.tempur && w !in mundur) t else -1
             tuju(w, t)
             berangkat++
         }
     }
     return berangkat
+}
+
+/**
+ * Kapal bertukar tempat tujuan selama itu memendekkan jaraknya (kuadrat), supaya haluannya tidak saling
+ * silang dan armadanya mempertahankan susunan. Besar dan kecil tidak ditukar: ruang yang diperlukan berbeda.
+ */
+internal fun Permainan.tanpaSilang(bagian: List<Pair<Warga, Int>>): List<Pair<Warga, Int>> {
+    val kapal = bagian.map { it.first }
+    val tujuan = IntArray(bagian.size) { bagian[it].second }
+    fun jarak(w: Warga, t: Int): Float {
+        val dx = t % peta.lebar + 0.5f - w.x
+        val dy = t / peta.lebar + 0.5f - w.y
+        return dx * dx + dy * dy
+    }
+    var berubah = true
+    var putaran = 0
+    while (berubah && putaran++ < kapal.size) {
+        berubah = false
+        for (i in kapal.indices) for (j in i + 1 until kapal.size) {
+            if (kapal[i].jenis.besar != kapal[j].jenis.besar) continue
+            if (jarak(kapal[i], tujuan[j]) + jarak(kapal[j], tujuan[i]) + 0.01f < jarak(kapal[i], tujuan[i]) + jarak(kapal[j], tujuan[j])) {
+                tujuan[i] = tujuan[j].also { tujuan[j] = tujuan[i] }
+                berubah = true
+            }
+        }
+    }
+    return kapal.indices.map { kapal[it] to tujuan[it] }
 }
 
 /** Bagikan petak di sekitar (x, y) kepada [regu]; yang sudah ditempati atau dituju orang lain dilewati. */
@@ -186,20 +214,24 @@ internal fun Permainan.tuju(w: Warga, t: Int) {
     if (w.jalur.size > 1) {
         val (ax, ay) = w.jalur[0]
         val (bx, by) = w.jalur[1]
-        if ((ax - w.x) * (bx - w.x) + (ay - w.y) * (by - w.y) < 0f && lurusAman(w.x, w.y, bx, by, cari(w))) {
+        // Kapal tidak perlu lewat pusat petaknya: perairannya lapang, cukup garisnya bebas daratan.
+        if ((w.jenis.laut || (ax - w.x) * (bx - w.x) + (ay - w.y) * (by - w.y) < 0f) && lurusAman(w.x, w.y, bx, by, cari(w))) {
             w.jalur.removeFirst()
         }
     }
 }
 
 internal fun Permainan.lurusAman(x0: Float, y0: Float, x1: Float, y1: Float, cari: Pencari): Boolean {
-    // Titik jalur kapal bisa berjauhan; di sana [Perairan.rute] sudah memastikan jalannya.
-    if (hypot(x1 - x0, y1 - y0) > 3f) return false
+    // Titik jalur di darat selalu berdekatan. Titik jalur kapal bisa berjauhan, jadi garisnya diperiksa sepanjang itu:
+    // kalau tidak, kapal yang mencari jalur ulang mundur dulu ke tengah petaknya.
+    val jarak = hypot(x1 - x0, y1 - y0)
+    if (cari !is Perairan && jarak > 3f) return false
+    val cuplik = maxOf(8, (jarak * 3f).toInt() + 1)
     var lx = floor(x0).toInt()
     var ly = floor(y0).toInt()
-    for (i in 1..8) {
-        val x = x0 + (x1 - x0) * i / 8f
-        val y = y0 + (y1 - y0) * i / 8f
+    for (i in 1..cuplik) {
+        val x = x0 + (x1 - x0) * i / cuplik
+        val y = y0 + (y1 - y0) * i / cuplik
         val px = floor(x).toInt()
         val py = floor(y).toInt()
         if (!peta.tembusPagar(lx, ly, px, py)) return false
@@ -265,12 +297,22 @@ internal fun Permainan.maju(w: Warga, detik: Float) {
         pelayaran.majukanNaik(w, detik)
     } else if (w.mendarat >= 0) {
         if (w.jalur.isEmpty()) pelayaran.majukanTurun(w, detik)
-    } else if (!bertarung(w, detik)) {
+    } else if (!run { if (w.jenis == JenisUnit.JAGABAYA) buruIntel(w); bertarung(w, detik) }) {
         if (w.tujuanSergap >= 0) sergap(w, detik)
         if (w.jalur.isEmpty()) {
-            kerjakan(w, detik)
-            jaga(w)
-            if (w.tempur && !manusia(w) && !w.menyerbu && !w.bertempur) pulang(w)
+            if (w.serbuKampung >= 0) serbuKampung(w, detik)
+            else if (w.jelajah) {
+                // Lawan yang terlihat dilayani dulu; selebihnya terus berjalan.
+                jaga(w)
+                if (!w.bertempur) melangkahJelajah(w)
+            }
+            else {
+                kerjakan(w, detik)
+                jaga(w)
+                if (w.jenis == JenisUnit.JAGABAYA) {
+                    if (w.jalur.isEmpty() && w.incaran == null && w.incaranGedung == null) rondaJagabaya(w)
+                } else if (w.tempur && !manusia(w) && !w.menyerbu && !w.bertempur) pulang(w)
+            }
         }
     }
     if (w.jalur.isNotEmpty()) { w.bekerja = false; w.membangun = false } else if (!w.bertempur) w.lari = 0f
@@ -398,15 +440,22 @@ internal fun Permainan.geserkan(w: Warga, dx: Float, dy: Float): Boolean {
 
 /** Prajurit yang menganggur menyerang lawan terdekat. */
 internal fun Permainan.jaga(w: Warga) {
-    if (!w.tempur || w.mundur || w.bertempur || w.tujuanSergap >= 0 || w.masukKe != null) return
-    w.incaran = lawanDekat(w)
+    // Pengintai tidak membuka persembunyiannya sendiri.
+    if (!w.tempur || w.jenis == JenisUnit.TELIK || w.jenis == JenisUnit.PENYUSUP || w.mundur || w.bertempur || w.tujuanSergap >= 0 || w.masukKe != null) return
+    if (w.sikap == Sikap.AGRESIF_BANGUNAN) {
+        w.incaranGedung = gedungDekat(w)
+        if (w.incaranGedung != null) return
+    }
+    w.incaran = lawanDekat(w, pandang(w))
+    val lawan = w.incaran
+    if (lawan != null) { tandaiTempat(w); bunyikanSiaga(w, lawan) }
+    else if (w.sikap == Sikap.SANGAT_AGRESIF) w.incaranGedung = gedungDekat(w)
 }
 
 /** Lawan terdekat yang terlihat [w]; yang bersenjata didahulukan. */
-internal fun Permainan.lawanDekat(w: Warga): Warga? {
+internal fun Permainan.lawanDekat(w: Warga, pandang: Float = maxOf(JARAK_JAGA, w.jenis.jangkau + 1f)): Warga? {
     var pilihan: Warga? = null
     var nilai = Float.MAX_VALUE
-    val pandang = maxOf(JARAK_JAGA, w.jenis.jangkau + 1f)
     lawanSekitar(w.pihak, w.x, w.y, pandang) { o, jarak ->
         val n = if (o.tempur) jarak else jarak + pandang
         if ((n < nilai || n == nilai && o.id < pilihan!!.id) && bisaMelawan(w, o)) { nilai = n; pilihan = o }

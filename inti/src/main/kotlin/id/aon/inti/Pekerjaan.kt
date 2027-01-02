@@ -149,13 +149,52 @@ internal fun Permainan.dirikanOleh(w: Warga, detik: Float) {
 }
 
 internal fun Permainan.usaiMembangun(w: Warga, b: Bangunan) {
+    // Melanjutkan kerja sendiri bukan perintah pemain: di malam hari ia tidak jadi begadang.
+    val begadang = w.begadang
+    lanjutSesudahMembangun(w, b)
+    w.begadang = begadang
+}
+
+private fun Permainan.lanjutSesudahMembangun(w: Warga, b: Bangunan) {
     w.proyek = null
     w.membangun = false
     w.alasanDiam = if (b.runtuh) AlasanDiam.BANGUNAN_ROBOH else AlasanDiam.SELESAI_BANGUN
     if (b.jenis.dinding) {
-        val lain = pertahanan.ruasBerikut(w, b) ?: return
-        suruhLanjutkan(listOf(w), lain)
-    } else if (!b.runtuh && b.jenis.panen > 0f) mulaiGarap(w, b) // pembangun ladang langsung menggarapnya
+        val lain = pertahanan.ruasBerikut(w, b)
+        if (lain != null) {
+            suruhLanjutkan(listOf(w), lain)
+            return
+        }
+    }
+    // Yang tadinya mengumpulkan menuntaskan dulu bangunan lain yang belum jadi.
+    if (w.semulaTugas != null && !b.runtuh) {
+        val lain = pihak[w.pihak].gedung.filter { it !== b && !it.runtuh && !it.selesai }.sortedBy { hypot(it.x - w.x, it.y - w.y) }
+        if (lain.any { suruhLanjutkan(listOf(w), it) > 0 }) return
+    }
+    if (!b.runtuh && b.jenis.panen > 0f) { // pembangun ladang langsung menggarapnya
+        w.semulaTugas = null
+        w.semulaLadang = null
+        mulaiGarap(w, b)
+    } else kembaliBekerja(w)
+}
+
+/** Kembali ke pekerjaan yang ditinggalkan untuk membangun, bila ada. */
+internal fun Permainan.kembaliBekerja(w: Warga) {
+    val jenis = w.semulaTugas ?: return
+    val ladang = w.semulaLadang
+    val sasaran = w.semulaSasaran
+    w.berhenti()
+    w.jalur.clear()
+    if (ladang != null) {
+        if (!ladang.runtuh && ladang in pihak[w.pihak].gedung) mulaiGarap(w, ladang)
+        else w.alasanDiam = AlasanDiam.BANGUNAN_ROBOH
+        return
+    }
+    if (w.jenisMuatan != jenis) { w.muatan = 0; w.jenisMuatan = null }
+    w.tugas = jenis
+    w.sasaran = sasaran
+    w.mengantar = false
+    if (w.muatan >= MUATAN_MAKS) antar(w) else datangi(w, jenis, sasaran)
 }
 
 /** Selagi kotanya diserang perbaikan lebih lambat, supaya gempuran beberapa prajurit tidak tertutup olehnya. */

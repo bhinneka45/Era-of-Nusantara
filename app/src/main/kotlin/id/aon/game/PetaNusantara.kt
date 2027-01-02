@@ -5,9 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import id.aon.inti.Medan
+import id.aon.inti.LukisanSatelit
 import id.aon.inti.Nusantara
-import id.aon.inti.Peta
 import kotlin.math.hypot
 
 /**
@@ -48,11 +47,17 @@ class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
         return if (jarak(titik[i]) < 30 * dp) i else -1
     }
 
-    fun gambar(c: Canvas, dasar: Bitmap?, titik: List<Titik>, dipilih: Int) {
+    fun gambar(c: Canvas, dasar: Bitmap?, titik: List<Titik>, dipilih: Int, tirai: Bitmap? = null) {
         val cat = lukis.cat
         cat.color = LAUT
         c.drawRect(kotak, cat)
         if (dasar != null) c.drawBitmap(dasar, null, kotak, catPeta)
+        // Kabut wilayah: sedikit tembus supaya bentuk pulau dan letak ibu kota tetap terbaca.
+        if (tirai != null) {
+            catPeta.alpha = 185
+            c.drawBitmap(tirai, null, kotak, catPeta)
+            catPeta.alpha = 255
+        }
         for ((i, t) in titik.withIndex()) {
             val x = keLayarX(t.x)
             val y = keLayarY(t.y)
@@ -129,38 +134,16 @@ class PetaNusantara(private val dp: Float, private val lukis: Lukis) {
     }
 
     companion object {
-        private val LAUT = Color.rgb(28, 84, 118)
+        private val LAUT = Color.rgb(14, 44, 76)
 
-        /** Lukisan medannya, satu piksel tiap petak. Butuh sekejap, jadi disiapkan di utas latar. */
+        /** Lukisan medannya bergaya citra satelit. Butuh sekejap, jadi disiapkan di utas latar. */
         val lukisan: Bitmap get() = pembuat.value
         val siap get() = pembuat.isInitialized()
         private val pembuat = lazy {
-            val peta = Nusantara.buat()
-            val piksel = IntArray(peta.lebar * peta.tinggi)
-            for (y in 0 until peta.tinggi) for (x in 0 until peta.lebar) piksel[y * peta.lebar + x] = warna(peta, x, y)
-            Bitmap.createBitmap(piksel, peta.lebar, peta.tinggi, Bitmap.Config.ARGB_8888)
-        }
-
-        private fun warna(peta: Peta, x: Int, y: Int): Int {
-            val m = peta.medan(x, y)
-            fun laut(dx: Int, dy: Int) = peta.medan(x + dx, y + dy) == Medan.LAUT
-            val dasar = when (m) {
-                Medan.LAUT -> {
-                    // Makin dekat daratan makin dangkal.
-                    val jauh = (1..5).firstOrNull { r -> !laut(r, 0) || !laut(-r, 0) || !laut(0, r) || !laut(0, -r) } ?: 6
-                    return Color.rgb(28 + (6 - jauh) * 8, 84 + (6 - jauh) * 11, 118 + (6 - jauh) * 9)
-                }
-                Medan.PANTAI -> intArrayOf(222, 206, 152)
-                Medan.DATARAN -> intArrayOf(134, 176, 88)
-                Medan.HUTAN -> intArrayOf(76, 132, 66)
-                Medan.GUNUNG -> intArrayOf(140, 122, 96)
-                Medan.SUNGAI -> intArrayOf(74, 146, 182)
-            }
-            // Lereng barat laut terang dan tenggara gelap, seperti peta relief.
-            val lereng = if (m != Medan.GUNUNG) 0 else (if (peta.medan(x - 1, y - 1) != Medan.GUNUNG) 34 else 0) -
-                (if (peta.medan(x + 1, y + 1) != Medan.GUNUNG) 34 else 0)
-            val n = Peta.acak(x, y) % 13 - 6 + lereng
-            return Color.rgb((dasar[0] + n).coerceIn(0, 255), (dasar[1] + n).coerceIn(0, 255), (dasar[2] + n).coerceIn(0, 255))
+            val pelukis = LukisanSatelit(Nusantara.buat())
+            val piksel = IntArray(pelukis.lebar * pelukis.tinggi)
+            for (y in 0 until pelukis.tinggi) for (x in 0 until pelukis.lebar) piksel[y * pelukis.lebar + x] = pelukis.warna(x, y)
+            Bitmap.createBitmap(piksel, pelukis.lebar, pelukis.tinggi, Bitmap.Config.ARGB_8888)
         }
     }
 }

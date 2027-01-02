@@ -52,9 +52,25 @@ class Perintah(val jenis: Jenis, val unit: List<Int> = emptyList(), vararg val a
         PINDAH("ph", 3, false),
         /** id bangunan, 1 = warga yang menganggur, 0 = yang sudah bertugas */
         TEMPATKAN("tp", 2, false),
+        /** x, y sumber atau ladang; 1 = warga yang menganggur, 0 = yang sudah bertugas */
+        KERAHKAN("kr", 3, false),
+        /** nomor sikap */
+        SIKAP("sk", 1),
+        /** id bangunan, nomor sikap bawaannya */
+        SIKAP_BARAK("sb", 2, false),
         /** jenis sumber daya, satu paket */
         JUAL("jl", 1, false),
         BELI("bl", 1, false),
+        /** nomor kampung */
+        UPETI("up", 1, false),
+        /** nomor wilayah vasal, penjaga yang dikunci (-1 = terdekat) */
+        SERBU("sbk", 2),
+        /** nomor kampung */
+        JALAN_VASAL("jv", 1, false),
+        /** id pasar atau dermaga */
+        PEDAGANG("pd", 1, false),
+        /** 1 = mulai menjelajah, 0 = berhenti */
+        JELAJAH("jh", 1),
     }
 
     fun tulis() = "${jenis.kode};${unit.joinToString(",")};${angka.joinToString(",")}"

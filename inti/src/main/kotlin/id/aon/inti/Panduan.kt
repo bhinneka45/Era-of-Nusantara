@@ -8,7 +8,11 @@ class Butir(val judul: String, val isi: List<String>, val contoh: Contoh? = null
     constructor(judul: String, vararg isi: String, contoh: Contoh? = null) : this(judul, isi.toList(), contoh)
 }
 
-class Bab(val judul: String, val ringkas: String, val butir: List<Butir>)
+/** Kelompok bab di daftar isi, urut seperti tampil. */
+enum class Kelompok(val nama: String) { DASAR("Dasar"), KOTA("Membangun kota"), PERANG("Pasukan dan perang"), LAINNYA("Lainnya") }
+
+/** [sampul] = gambar yang mewakili bab itu di daftar isi. */
+class Bab(val judul: String, val ringkas: String, val kelompok: Kelompok, val sampul: Contoh, val butir: List<Butir>)
 
 /**
  * Isi layar "Cara bermain".
@@ -24,13 +28,15 @@ object Panduan {
     /** Bab pertama sengaja tentang menang dan kalah: itu yang paling dulu ditanyakan pemain baru. */
     val bab: List<Bab> by lazy {
         listOf(
-            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(), sumberDaya(), bangunan(), pasukan(), kapal(), satuanKhas(),
-            zaman(), kehidupanKota(), bertahan(), menyerang(), tingkatLawan(), mainBersama(), kalauBingung(), istilah(),
+            menangKalah(), langkahAwal(), kerajaan(), kendali(), layar(),
+            sumberDaya(), bangunan(), zaman(), kehidupanKota(),
+            pasukan(), satuanKhas(), kapal(), bertahan(), menyerang(), tingkatLawan(),
+            mainBersama(), kalauBingung(), istilah(),
         )
     }
 
     private fun menangKalah() = Bab(
-        "Menang dan kalah", "Robohkan candi lawan, lindungi candimu",
+        "Menang dan kalah", "Robohkan candi lawan, lindungi candimu", Kelompok.DASAR, Contoh.Gedung(JenisBangunan.CANDI),
         listOf(
             Butir(
                 "Kamu MENANG bila candi lawan roboh",
@@ -68,7 +74,7 @@ object Panduan {
     )
 
     private fun kerajaan() = Bab(
-        "Kerajaan dan kelebihannya", "${DaftarKerajaan.semua.size} kerajaan di seluruh Nusantara",
+        "Kerajaan dan kelebihannya", "${DaftarKerajaan.semua.size} kerajaan di seluruh Nusantara", Kelompok.DASAR, Contoh.Gedung(JenisBangunan.ISTANA),
         listOf(
             Butir(
                 "Kerajaan menentukan letak dan cara bermain",
@@ -81,7 +87,7 @@ object Panduan {
     )
 
     private fun langkahAwal() = Bab(
-        "Langkah awal", "Urutan yang aman untuk permainan pertama",
+        "Langkah awal", "Urutan yang aman untuk permainan pertama", Kelompok.DASAR, Contoh.Orang(JenisUnit.WARGA),
         listOf(
             Butir(
                 "Sebelum mulai",
@@ -95,13 +101,13 @@ object Panduan {
     )
 
     private fun kendali() = Bab(
-        "Tombol dan gerakan jari", "Memilih, memerintah, membangun, melatih",
+        "Tombol dan gerakan jari", "Memilih, memerintah, membangun, melatih", Kelompok.DASAR, Contoh.Orang(JenisUnit.PRAJURIT),
         listOf(
             Butir(
                 "Memilih orang",
                 "Ketuk satu orang untuk memilihnya. Ketuk dua kali untuk memilih semua yang sejenis di layar.",
-                "Tahan jari sebentar lalu seret untuk memilih banyak orang. Bisa juga dengan tombol Blok, lalu seret.",
-                "Tombol Semua, Warga, dan Pasukan memilih sekaligus. Tombol Batal melepas pilihan.",
+                "Tahan jari sebentar lalu seret untuk memilih banyak orang. Bisa juga dengan tombol Blok (gambar kotak putus-putus), lalu seret.",
+                "Tombol bergambar di bawah layar memilih sekaligus: tiga orang = semua, satu orang = warga, perisai dan tombak = pasukan. Tanda silang melepas pilihan.",
                 contoh = Contoh.Orang(JenisUnit.WARGA),
             ),
             Butir(
@@ -120,7 +126,7 @@ object Panduan {
             ),
             Butir(
                 "Membangun",
-                "Pilih warga, lalu ketuk gambar bangunan di bawah layar. Seret rancangannya atau ketuk tanah untuk memindah letaknya, lalu tekan Letakkan.",
+                "Pilih warga, lalu ketuk gambar bangunan di bawah layar. Deretnya bisa digeser. Seret rancangannya atau ketuk tanah untuk memindah letaknya, lalu tekan Letakkan.",
                 "Kotak hijau di sekelilingnya boleh menjadi tengah bangunan, yang merah tidak.",
                 "Gambar yang pudar berarti bahannya belum cukup atau zamannya belum tiba. Ketuk saja untuk membaca syaratnya.",
                 "Makin banyak warga yang membangun, makin cepat jadinya.",
@@ -143,7 +149,7 @@ object Panduan {
             ),
             Butir(
                 "Jeda dan kecepatan",
-                "Tombol di kiri atas: jeda, normal, 2×, dan 3×. Selagi dijeda kamu tetap bisa memilih orang dan memberi perintah.",
+                "Tombol jeda, normal, 2×, dan 3× ada di kiri atas, atau di kanan bawah bila layar mendatar. Selagi dijeda kamu tetap bisa memilih orang dan memberi perintah.",
             ),
             Butir(
                 "Menyimpan dan keluar",
@@ -154,8 +160,67 @@ object Panduan {
     )
 
     private fun layar() = Bab(
-        "Membaca layar", "Arti angka, warna, dan tombol di tepi layar",
+        "Membaca layar", "Arti angka, warna, dan tombol di tepi layar", Kelompok.DASAR, Contoh.Gedung(JenisBangunan.MENARA),
         listOf(
+            Butir(
+                "Kabut wilayah",
+                "Tanah yang belum pernah didatangi orangmu gelap. Yang sudah pernah dilihat tetapi sekarang tidak terpantau berkabut tipis.",
+                "Orang lawan hanya tampak di tanah yang terpantau oleh orang atau bangunanmu. Bangunan lawan tetap tampak sesudah pernah dilihat.",
+                "Menara dan candi melihat paling jauh. Saat kamu kalah atau permainan usai, semua kabut hilang.",
+            ),
+            Butir(
+                "Wilayah vasal",
+                "Di seluruh Nusantara ada wilayah vasal: permukiman kecil yang mula-mula merdeka, tampak setelah daerahnya dijelajahi.",
+                "Di peta kecil dan peta besar ia bertitik cokelat muda. Ketuk bangunannya untuk tahu nama dan hasilnya.",
+                "Tanah wilayah vasal tidak bisa dibangun.",
+            ),
+            Butir(
+                "Menjadikan vasal",
+                "Ketuk wilayah yang merdeka tanpa memilih siapa pun, lalu tekan Upeti: ${Vasal.UPETI} emas, tanpa perang.",
+                "Atau pilih pasukan lalu ketuk bangunan wilayah: habisi penjaganya. Ketuk seorang penjaga untuk menguncinya. Vasal kerajaan lain direbut dengan cara yang sama.",
+                "Penjaganya meronda. Penyerang didatanginya, lalu ditusuk dengan tombak dari dekat.",
+                "Nama lokasinya tertulis di atasnya. Bangunan tiap wilayah mengikuti daerahnya. Penduduknya masuk rumah di malam hari dan saat diserang.",
+                "Tiap pagi vasal mengirim peti: ${Vasal.PETI_EMAS} emas, atau ${Vasal.PETI_LAIN} kayu, makanan, atau batu.",
+                "Hanya ${Vasal.PETI_PENUH} vasal pertama yang petinya penuh; selebihnya separuh. Lawan juga bisa merebut vasalmu.",
+            ),
+            Butir(
+                "Lawan dan vasal",
+                "Lawan komputer tingkat sedang ke atas juga memberi upeti, membuat jalan, dan mengirim pedagang ke vasalnya.",
+                "Yang lebih tangguh merebut wilayah merdeka dengan pasukan. Bergegaslah bila ada vasal yang kamu incar.",
+            ),
+            Butir(
+                "Jelajah otomatis",
+                "Pilih pasukan, kapal, atau warga, lalu tekan Jelajah: mereka berjalan sendiri, mendahulukan tanah yang belum dikenal.",
+                "Tekan lagi, atau beri perintah lain, untuk menghentikannya. Pasukan tetap melawan musuh yang ditemuinya.",
+            ),
+            Butir(
+                "Pedagang dan kapal dagang",
+                "Punya vasal sedaratan: ketuk pasar, lalu tekan Pedagang. Ia berjalan sendiri pulang pergi dan membawa ${Dagang.UPAH_MIN} sampai ${Dagang.UPAH_MAKS} emas; makin jauh, makin banyak. Lewat jalan lebih cepat.",
+                "Punya vasal di seberang laut: ketuk dermaga, lalu tekan Kapal dagang.",
+                "Tiap vasal hanya dilayani satu pedagang atau satu kapal dagang. Pasukan atau kapal lawan yang mendekat merampasnya.",
+                "Pedagang dan kapal dagang tidak menempati jatah penduduk, jadi tidak perlu rumah tambahan.",
+            ),
+            Butir(
+                "Kapal dagang negeri asing",
+                "Tiap ${Singgah.SELANG_HARI} pagi kapal dari Arab, India, Tiongkok, Siam, Ryukyu, atau Portugis singgah ke tiap kerajaan di pesisir; wilayah vasal di pesisir juga disinggahi bergiliran. Portugis hanya datang sesudah Zaman Kemaharajaan.",
+                "Saudagarnya berjalan ke pasar (tanpa pasar: ke pusat kota) dan memberi emas. Tanpa dermaga emasnya hanya separuh.",
+                "Saudagar India dan Siam sekalian membeli ${Singgah.PANGAN_DIBELI} makanan dengan ${Singgah.BONUS_PANGAN} emas, bila persediaanmu masih berlimpah.",
+                "Kapal asing netral: tidak bisa diserang.",
+            ),
+            Butir(
+                "Balai Sandi: Telik, Jagabaya, Penyusup",
+                "Balai Sandi bisa dibangun sejak Wanua. Telik bisa langsung dilatih; Jagabaya dan Penyusup sejak Zaman Kedatuan. Telik (paling banyak ${Intai.MAKS}), Jagabaya (paling banyak ${Intai.MAKS_JAGABAYA}), dan Penyusup (paling banyak ${Intai.MAKS_PENYUSUP}).",
+                "Telik dan Penyusup sulit terlihat lawan. Penyusup juga menyamar sebagai warga sampai ia beraksi atau didekati Jagabaya. Penyusup bisa membakar bangunan lawan; Jagabaya melihat mereka dari jauh dan memadamkan api.",
+                "Jagabaya meronda kota sendiri dan mendahulukan memburu Telik atau Penyusup yang diendusnya. Suruh ia ke tempat jauh, maka ia meronda di sana.",
+                "Malam hari Jagabaya membawa obor. Kentongannya berbunyi lain untuk Penyusup, Telik, dan pasukan musuh.",
+                "Penjaga istana juga ikut memadamkan api, sedangkan tukang istana memperbaiki bangunan yang rusak terbakar.",
+            ),
+            Butir(
+                "Jalan ke vasal",
+                "Ketuk vasalmu, lalu tekan Bangun jalan: regu warganya berjalan dan memasangnya petak demi petak sampai ke jalan kotamu.",
+                "Biayanya 1 batu tiap ${Vasal.PETAK_PER_BATU} petak. Hanya bisa bila ada jalan darat dan tidak terlalu jauh.",
+                "Bila vasalnya lepas, jalan itu rusak sedikit demi sedikit.",
+            ),
             Butir(
                 "Baris paling atas",
                 "Persediaanmu, dari kiri: kayu, makanan, emas, batu, lalu penduduk.",
@@ -181,7 +246,7 @@ object Panduan {
             Butir(
                 "Tombol di tepi kanan",
                 "Kentongan: semua warga berlindung. Ketuk lagi bila sudah aman.",
-                "Gambar warga dengan angka: banyaknya warga yang menganggur. Ketuk untuk menemukannya.",
+                "Gambar warga dengan angka: banyaknya warga yang menganggur. Ketuk untuk menemukannya. Di layar tegak tombol ini ada di deret bawah.",
                 "Angka 1, 2, 3: regu. Pilih pasukan lalu tahan tombolnya untuk menyimpan; ketuk untuk memanggilnya; ketuk dua kali untuk melihat ke sana.",
             ),
             Butir(
@@ -192,7 +257,7 @@ object Panduan {
     )
 
     private fun sumberDaya() = Bab(
-        "Sumber daya dan makanan", "Kayu, makanan, emas, batu",
+        "Sumber daya dan makanan", "Kayu, makanan, emas, batu", Kelompok.KOTA, Contoh.Hasil(Sumber.EMAS),
         listOf(
             Butir(
                 "Kayu", "Dari pohon. Dipakai untuk hampir semua bangunan dan untuk melatih pemanah.",
@@ -207,6 +272,7 @@ object Panduan {
             Butir(
                 "Mengantar hasil",
                 "Seorang warga membawa ${Permainan.MUATAN_MAKS} sekali jalan ke candi atau lumbung terdekat, lalu kembali bekerja sendiri.",
+                "Tanpa memilih warga, ketuk ikon sumber daya di bar atas atau sumbernya di peta, lalu kirim warga yang menganggur atau alihkan yang sedang bekerja.",
                 "Dirikan lumbung di dekat tempat kerja supaya jalannya pendek dan hasilnya lebih cepat terkumpul.",
                 contoh = Contoh.Gedung(JenisBangunan.LUMBUNG),
             ),
@@ -232,6 +298,7 @@ object Panduan {
                 "Warga menganggur",
                 "Bila seorang warga berhenti bekerja, sebabnya muncul sebagai pesan singkat, misalnya karena sumbernya habis.",
                 "Warga yang diam sekitar ${menit(Permainan.DETIK_DIAM)} menit di siang hari akan membantu sendiri: membangun, atau mengumpulkan yang terdekat.",
+                "Warga pengumpul atau penggarap yang kamu suruh membangun melanjutkan ke bangunan lain yang belum jadi, lalu kembali ke pekerjaan semulanya. Yang membangun ladang langsung menggarapnya.",
             ),
         ),
     )
@@ -239,7 +306,7 @@ object Panduan {
     private fun bangunan(): Bab {
         fun kelompok(j: JenisBangunan) = if (j.pertahanan) 3 else if (j.pesisir) 2 else if (j.panen > 0f) 1 else 0
         return Bab(
-            "Bangunan", "Biaya dan kegunaan tiap bangunan",
+            "Bangunan", "Biaya dan kegunaan tiap bangunan", Kelompok.KOTA, Contoh.Gedung(JenisBangunan.RUMAH),
             listOf(
                 Butir(
                     "Aturan membangun",
@@ -256,7 +323,7 @@ object Panduan {
     }
 
     private fun pasukan() = Bab(
-        "Pasukan", "Siapa kuat melawan siapa",
+        "Pasukan", "Siapa kuat melawan siapa", Kelompok.PERANG, Contoh.Orang(JenisUnit.PEMANAH),
         listOf(
             Butir(
                 "Saling mengalahkan",
@@ -282,7 +349,7 @@ object Panduan {
     )
 
     private fun satuanKhas() = Bab(
-        "Satuan khas", "Yang hanya dimiliki satu kerajaan",
+        "Satuan khas", "Yang hanya dimiliki satu kerajaan", Kelompok.PERANG, Contoh.Orang(JenisUnit.PENDEKAR),
         listOf(
             Butir(
                 "Satu untuk tiap kerajaan",
@@ -313,7 +380,7 @@ object Panduan {
     }
 
     private fun kapal() = Bab(
-        "Laut dan kapal", "Menyeberang, menangkap ikan, dan perang laut",
+        "Laut dan kapal", "Menyeberang, menangkap ikan, dan perang laut", Kelompok.PERANG, Contoh.Orang(JenisUnit.JUNG),
         listOf(
             Butir(
                 "Dermaga",
@@ -348,7 +415,7 @@ object Panduan {
     )
 
     private fun zaman() = Bab(
-        "Zaman dan bengkel", "Cara menjadi lebih kuat",
+        "Zaman dan bengkel", "Cara menjadi lebih kuat", Kelompok.KOTA, Contoh.Gedung(JenisBangunan.BENGKEL),
         listOf(
             Butir(
                 "Naik zaman",
@@ -373,11 +440,12 @@ object Panduan {
     )
 
     private fun kehidupanKota() = Bab(
-        "Kota, siang, dan malam", "Istana, pegawai, dan kehidupan warga",
+        "Kota, siang, dan malam", "Istana, pegawai, dan kehidupan warga", Kelompok.KOTA, Contoh.Gedung(JenisBangunan.PASAR),
         listOf(
             Butir(
                 "Siang dan malam",
                 "Siang berlangsung ${menit(Permainan.DETIK_SIANG)} menit, malam ${menit(Permainan.DETIK_MALAM)} menit.",
+                "Cahayanya berganti sedikit demi sedikit: fajar, pagi, siang, sore, petang, lalu malam. Nama bagian harinya tertulis di bawah jam.",
                 "Malam hari warga pulang dan tidur, lalu bekerja lagi saat pagi. Warga yang kamu perintah di malam hari tetap bekerja malam itu.",
                 "Pasukan tidak tidur dan tetap berjaga.",
             ),
@@ -404,12 +472,12 @@ object Panduan {
     )
 
     private fun bertahan() = Bab(
-        "Bertahan dari serangan", "Supaya candimu tidak roboh",
+        "Bertahan dari serangan", "Supaya candimu tidak roboh", Kelompok.PERANG, Contoh.Gedung(JenisBangunan.BENTENG),
         listOf(
             Butir(
                 "Saat muncul \"Kita diserang!\"",
                 "Ketuk kentongan di tepi kanan. Warga berlindung di candi, istana, rumah, atau menara.",
-                "Ketuk tombol Pasukan, lalu ketuk lawan yang datang.",
+                "Ketuk tombol Pasukan (perisai dan tombak), lalu ketuk lawan yang datang.",
                 "Sesudah aman, ketuk kentongan lagi supaya warga kembali bekerja.",
             ),
             Butir(
@@ -443,7 +511,7 @@ object Panduan {
     )
 
     private fun menyerang() = Bab(
-        "Menyerang lawan", "Dari kota sendiri sampai candi lawan",
+        "Menyerang lawan", "Dari kota sendiri sampai candi lawan", Kelompok.PERANG, Contoh.Orang(JenisUnit.GAJAH),
         listOf(
             Butir(
                 "Berangkat",
@@ -463,6 +531,12 @@ object Panduan {
                 "Pilih pasukan yang sedang bertempur, lalu ketuk tanah yang aman. Pulihkan di dekat candi, lalu serang lagi.",
             ),
             Butir(
+                "Sikap pasukan",
+                "Pilih pasukan, lalu ketuk salah satu ikon sikap di bawah layar. Lewat tombol Sikap pada barak atau dermaga, pilihannya berlaku bagi pasukan yang baru dilatih di sana.",
+                *Sikap.URUTAN.map { "${it.nama}: ${it.keterangan}." }.toTypedArray(),
+                "Perintah serang darimu selalu dituruti, apa pun sikapnya.",
+            ),
+            Butir(
                 "Penentu kemenangan",
                 "Arahkan pasukan ke candi lawan. Begitu candi itu roboh, kamu menang.",
                 contoh = Contoh.Gedung(JenisBangunan.CANDI),
@@ -471,7 +545,7 @@ object Panduan {
     )
 
     private fun tingkatLawan() = Bab(
-        "Tingkat lawan", "Dari Mudah sampai Sangat Sulit",
+        "Tingkat lawan", "Dari ${Kesulitan.values().first().nama} sampai ${Kesulitan.values().last().nama}", Kelompok.PERANG, Contoh.Gedung(JenisBangunan.BARAK),
         listOf(
             Butir("Adil di semua tingkat", "Modal dan kecepatan kerja lawan selalu sama denganmu. Yang berbeda hanya kecerdasannya."),
         ) + Kesulitan.values().sortedBy { -it.seranganPertama }.map { k ->
@@ -483,13 +557,14 @@ object Panduan {
                     "Pasukannya pulang membela kotanya bila diserang.".takeIf { k.membela },
                     "Menyesuaikan jumlah dan jenis pasukannya dengan pasukanmu.".takeIf { k.imbangi },
                     "Langsung mengincar candimu, menyerang saat kamu lengah, dan mundur bila kalah jumlah.".takeIf { k.cerdik },
+                    "Mengeroyok prajuritmu yang paling lemah satu per satu, dan menyambut serangan dari jarak lebih jauh.".takeIf { k.brutal },
                 ),
             )
         },
     )
 
     private fun mainBersama() = Bab(
-        "Main bersama", "Bermain dengan orang lain lewat internet",
+        "Main bersama", "Bermain dengan orang lain lewat internet", Kelompok.LAINNYA, Contoh.Gedung(JenisBangunan.DERMAGA),
         listOf(
             Butir(
                 "Masuk ke room",
@@ -511,7 +586,7 @@ object Panduan {
             ),
             Butir(
                 "Obrolan",
-                "Ketuk baris obrolan di room, atau tombol balon percakapan di kiri atas saat bermain. Permainan tetap berjalan selama kamu menulis, dan kalimat siap pakai cukup diketuk sekali.",
+                "Ketuk baris obrolan di room, atau tombol balon percakapan saat bermain (kiri atas, atau kanan bawah bila layar mendatar). Permainan tetap berjalan selama kamu menulis, dan kalimat siap pakai cukup diketuk sekali.",
                 "Pesan yang datang selama bermain tampil utuh di kiri atas untuk beberapa saat, jadi obrolannya tidak perlu dibuka. Ketuk pesannya untuk membalas.",
                 "Semua orang di room membacanya, termasuk lawan dan penonton. Jangan menulis kata sandi atau data pribadi.",
             ),
@@ -529,14 +604,14 @@ object Panduan {
             ),
             Butir(
                 "Menonton",
-                "Penonton melihat seluruh peta tanpa bisa memerintah. Ketuk nama kerajaan di kiri atas untuk melihat kerajaan lain.",
+                "Penonton melihat seluruh peta tanpa bisa memerintah. Ketuk nama kerajaan di bar atas untuk melihat kerajaan lain.",
                 "Pemain yang sudah kalah boleh terus menonton sampai ada pemenang.",
             ),
         ),
     )
 
     private fun kalauBingung() = Bab(
-        "Kalau bingung", "Jawaban untuk masalah yang sering muncul",
+        "Kalau bingung", "Jawaban untuk masalah yang sering muncul", Kelompok.LAINNYA, Contoh.Gedung(JenisBangunan.BALAI_TABIB),
         listOf(
             Butir(
                 "Tidak bisa melatih orang",
@@ -565,7 +640,7 @@ object Panduan {
     )
 
     private fun istilah() = Bab(
-        "Arti istilah", "Kata-kata yang dipakai di game ini",
+        "Arti istilah", "Kata-kata yang dipakai di game ini", Kelompok.LAINNYA, Contoh.Hasil(Sumber.KAYU),
         listOf(
             Butir("Candi", "Bangunan utama kerajaan. Menang dan kalah ditentukan olehnya."),
             Butir(

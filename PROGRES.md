@@ -350,6 +350,8 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-02 (01LW): atas permintaan pemilik, `alpha` (a63403d2) digabung ke `main`, termasuk alamat server main bersama milik pemilik. Uji dua HP belum dilaporkan.
+
 - 2027-01-01 (01LW, rencana, cabang `alpha`): ganti nama tampilan "Telik Sandi" jadi "Telik" (kode dan nama gambar tetap).
 - 2027-01-02 (01Hj, cabang `alpha`): penjaga wilayah vasal punya letak sendiri (`Vasal.kt`, `majukanPenjaga`): meronda titik `RONDA` radius 5, mendatangi penyerang, menusuk hanya dari `JANGKAU_TOMBAK` dengan 6 luka tiap 1,5 detik per penjaga (dulu gabungan, dari mana saja dalam 8 petak). `VERSI` 24. Belum dicoba di HP.
 - 2027-01-02 (01LW, cabang `alpha`): revisi Balai Sandi: 40 kayu, sejak Wanua (Telik juga; Jagabaya dan Penyusup tetap Kedatuan). Jagabaya meronda kota (atau sekitar tempat terakhir disuruh), mengendus dari 9 petak, memburu Telik/Penyusup (daya 2x, laju 1.6). `VERSI` 23. Belum dicoba di HP.

@@ -26,7 +26,8 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     GERBANG_BATA("Gerbang bata", 10, 15, 9f, 600),
     BALAI_TABIB("Balai tabib", 100, 30, 35f, 550),
     DERMAGA("Dermaga", 120, 0, 30f, 550),
-    PASAR("Pasar", 80, 20, 30f, 400);
+    PASAR("Pasar", 80, 20, 30f, 400),
+    BALAI_SANDI("Balai sandi", 40, 0, 25f, 600);
 
     /** Ruas pagar atau benteng, termasuk gerbangnya: ditarik dari titik ke titik. */
     val dinding get() = this == PAGAR || this == BENTENG || gerbang
@@ -105,6 +106,8 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
                 BENTENG -> listOf("Jauh lebih kuat daripada pagar kayu", "Tarik di atas pagar kayu untuk menggantinya")
                 GERBANG_KAYU, GERBANG_BATA -> listOf("Terbuka sendiri untuk orang sendiri, tertutup bagi lawan")
                 BALAI_TABIB -> listOf("Menyembuhkan orang sendiri di sekitarnya, dua kali lebih cepat daripada candi")
+                BALAI_SANDI -> listOf("Markas telik sandi: melatih Telik, Jagabaya, dan Penyusup") +
+                    satuan
                 PASAR -> listOf(
                     "Menukar kayu, makanan, dan batu dengan emas, tiap ${Dagang.PAKET} satuan",
                     "Harga wajar: jual ${Dagang.JUAL} emas, beli ${Dagang.BELI} emas; berubah mengikuti jual beli",
@@ -144,7 +147,7 @@ enum class Zaman(val nama: String, val makanan: Int, val emas: Int, val lama: Fl
 }
 
 /** Hal yang baru terjadi dan perlu terdengar. */
-enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, TERNAK_AYAM, TERNAK_DOMBA, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH, KOKOK, DEWASA, PANAH, PANGKAT, TEMPA, KENTONGAN, KENTONGAN_AMAN, KERAJAAN_RUNTUH, CETBANG, KARAM, JARING }
+enum class Bunyi { TEBANG, TAMBANG, PETIK, TERNAK, TERNAK_AYAM, TERNAK_DOMBA, BANGUN, PUKUL, GUGUR, ROBOH, BANGUNAN_SELESAI, UNIT_JADI, DISERANG, ZAMAN, MENANG, KALAH, KOKOK, DEWASA, PANAH, PANGKAT, TEMPA, KENTONGAN, KENTONGAN_AMAN, KERAJAAN_RUNTUH, CETBANG, KARAM, JARING, KENTONGAN_PENYUSUP, KENTONGAN_TELIK, KENTONGAN_MUSUH }
 
 class Kejadian(val bunyi: Bunyi, val x: Float, val y: Float, val pihak: Int)
 

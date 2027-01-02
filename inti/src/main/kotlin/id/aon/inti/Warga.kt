@@ -19,6 +19,10 @@ class Warga(
     internal var sifat = Kelebihan.BIASA
     /** Bukan warga: pasukan darat dan semua kapal. Tidak membangun dan tidak tidur. */
     val prajurit get() = jenis != JenisUnit.WARGA
+    /** Bit ke-n menyala bila pihak ke-n sedang mengetahui pengintai ini. Dihitung ulang tiap langkah. */
+    internal var ketahuan = 0
+    /** Selain Telik dan penyusup, semua orang tampak bagi siapa pun. */
+    fun dilihat(nomor: Int) = (jenis != JenisUnit.TELIK && jenis != JenisUnit.PENYUSUP) || pihak == nomor || ketahuan and (1 shl nomor) != 0
     /** Bersenjata: pasukan darat dan kapal perang. */
     val tempur get() = jenis.tempur
     /** Banyak lawan bersenjata yang sudah dikalahkan; menentukan [pangkat]. */
@@ -28,6 +32,13 @@ class Warga(
     /** Regu simpanan pemain (1..3); 0 = tidak masuk regu. */
     var regu = 0
         internal set
+    /** Kampung (nomor di peta) yang sedang diserbunya; -1 = tidak. */
+    internal var serbuKampung = -1
+    /** Penjaga wilayah vasal yang dikunci untuk diserang; -1 = yang terdekat. */
+    var incarPenjaga = -1
+        internal set
+    /** Wilayah vasal yang sedang diserang; -1 = tidak sedang. */
+    val wilayahDiserbu get() = serbuKampung
     /** Petak tujuan perjalanan sambil melawan yang ditemui; -1 = tidak. */
     internal var tujuanSergap = -1
     /** Letak saat meninggalkan perjalanan untuk melawan; ia tidak mengejar terlalu jauh dari sini. */
@@ -41,7 +52,7 @@ class Warga(
     var pulih = false
         internal set
     /** Sedang menghadang lawan: pedang dicabut. */
-    val siaga get() = incaran != null
+    val siaga get() = incaran != null || serbuKampung >= 0
     /** Petak jalan yang sedang digarap pegawai; -1 bila tidak. */
     internal var garapJalan = -1
     /** Ruas jalan lama yang sedang dibongkar tukang; -1 bila tidak. */
@@ -104,6 +115,11 @@ class Warga(
         internal set
     /** Sasaran sebenarnya selama [incaranGedung] hanya pagar yang menghalanginya. */
     internal var incaranAsal: Bangunan? = null
+    /** Sedang berjalan karena rondanya sendiri, bukan karena diperintah. */
+    internal var patroli = false
+    /** Disuruh menjelajah peta sendiri sampai mendapat perintah lain. */
+    var jelajah = false
+        internal set
     /** Sedang dalam jangkauan dan memukul. */
     var menyerang = false
         internal set
@@ -204,6 +220,9 @@ class Warga(
     var ladang: Bangunan? = null
         internal set
     var terpilih = false
+    /** Cara pasukan ini menanggapi lawan. */
+    var sikap = Sikap.NETRAL
+        internal set
     /** Arah hadap 0..7: 0 = +x peta, berputar 45 derajat ke arah +y. */
     var arah = 1
         internal set
@@ -231,6 +250,11 @@ class Warga(
         internal set
     internal var sasaran = 0
     internal var mengantar = false
+
+    /** Pekerjaan yang ditinggalkan untuk membangun; ia kembali ke sana sesudah semua selesai. */
+    internal var semulaTugas: Sumber? = null
+    internal var semulaSasaran = 0
+    internal var semulaLadang: Bangunan? = null
 
     private companion object {
         /** Pegawai istana berpedang: sigap berpatroli, sedikit lebih lemah daripada prajurit. */

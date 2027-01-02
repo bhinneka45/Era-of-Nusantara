@@ -6,6 +6,16 @@ Sprite di `app/src/main/assets/gambar/` dibuat sendiri oleh `tools/buat_gambar.p
 |---|---|---|---|---|
 | `tools/aset/rumput.jpg` (asal `Grass 5.png`) | tekstur dasar tanah berumput | https://github.com/zuujis-cc0/opengameart-texture-14 | LuminousDragonGames | CC0 1.0 |
 
+## Antarmuka
+Tekstur kayu dan lontar (`assets/antarmuka/`) dibuat sendiri oleh `tools/buat_antarmuka.py`; bingkai, ukiran sudut, motif kawung dan tumpal, serta gunungan digambar oleh `Hiasan.kt` (lisensi mengikuti proyek). Satu aset dari luar:
+
+| Berkas | Dipakai untuk | Sumber | Pembuat | Lisensi |
+|---|---|---|---|---|
+| `assets/huruf/Cinzel-Bold.ttf` | huruf judul | https://github.com/NDISCOVER/Cinzel | Natanael Gama dan penyumbang | SIL Open Font License 1.1 (`assets/huruf/Cinzel-OFL.txt`) |
+
+- Peta halaman awal (`nusantara.webp`): disusun `tools/gambar_nusantara.py` dari data [Natural Earth](https://www.naturalearthdata.com) (domain publik): garis pantai, sungai, danau, tutupan lahan NE2, relief daratan, dan relief dasar laut. Bukan citra Google Maps.
+- Awan (`awan.webp`): buatan sendiri, skrip yang sama.
+
 ## Suara
 Dirakit oleh `tools/buat_suara.py`, dan musik 19 kerajaan lain oleh `tools/buat_musik.py` (rancangannya di `MUSIK.md`; dipotong, dicampur, diubah tinggi nada, disusun menjadi lagu; komposisinya sendiri). Rekaman mentah tidak disimpan di repositori. Bunyi panah (`panah_N.ogg`), kentongan (`kentongan_0.ogg`, `kentongan_aman_0.ogg`), dan laut (`cetbang_N.ogg`, `jaring_N.ogg`, `karam_N.ogg`) dibuat sendiri tanpa rekaman (lisensi mengikuti proyek).
 

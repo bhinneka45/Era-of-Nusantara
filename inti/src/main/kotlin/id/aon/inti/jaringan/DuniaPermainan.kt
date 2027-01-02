@@ -1,5 +1,13 @@
 package id.aon.inti.jaringan
 
+import id.aon.inti.aturJelajah
+import id.aon.inti.buatPedagang
+import id.aon.inti.bangunJalanVasal
+import id.aon.inti.beriUpeti
+import id.aon.inti.suruhSerbuKampung
+import id.aon.inti.kerahkan
+import id.aon.inti.Sikap
+import id.aon.inti.aturSikap
 import id.aon.inti.berangkatkan
 import id.aon.inti.kentongan
 import id.aon.inti.suruhBangun
@@ -147,7 +155,15 @@ internal fun Perintah.jalankan(p: Permainan, nomor: Int): Int {
         Perintah.Jenis.TURUN_KAPAL -> p.suruhTurun(regu)
         Perintah.Jenis.PINDAH -> if (!diPeta(1)) 0 else milik()?.let { p.suruhPindah(s, it, angka[1], angka[2]).angka() } ?: 0
         Perintah.Jenis.TEMPATKAN -> milik()?.let { p.tempatkan(it, angka[1] != 0).angka() } ?: 0
+        Perintah.Jenis.KERAHKAN -> if (!diPeta(0)) 0 else p.kerahkan(s.nomor, angka[0], angka[1], angka[2] != 0).angka()
+        Perintah.Jenis.SIKAP -> Sikap.values().getOrNull(angka[0])?.let { p.aturSikap(regu, it) } ?: 0
+        Perintah.Jenis.SIKAP_BARAK -> milik()?.let { b -> Sikap.values().getOrNull(angka[1])?.let { b.sikap = it; 1 } } ?: 0
         Perintah.Jenis.JUAL -> Sumber.values().getOrNull(angka[0])?.let { p.jual(s, it).angka() } ?: 0
         Perintah.Jenis.BELI -> Sumber.values().getOrNull(angka[0])?.let { p.beli(s, it).angka() } ?: 0
+        Perintah.Jenis.UPETI -> p.beriUpeti(angka[0], s.nomor).angka()
+        Perintah.Jenis.SERBU -> p.suruhSerbuKampung(regu, angka[0], angka[1])
+        Perintah.Jenis.JALAN_VASAL -> p.bangunJalanVasal(angka[0], s.nomor).angka()
+        Perintah.Jenis.PEDAGANG -> milik()?.let { p.buatPedagang(it).angka() } ?: 0
+        Perintah.Jenis.JELAJAH -> p.aturJelajah(regu, angka[0] != 0)
     }
 }

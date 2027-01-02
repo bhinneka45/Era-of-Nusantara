@@ -183,6 +183,51 @@ class PelayaranTest {
         assertTrue(a.any { it.nyawa > 0 } && b.none { it.nyawa > 0 }, "sisa ${a.map { it.nyawa }} lawan ${b.map { it.nyawa }}")
     }
 
+    @Test fun kapalYangMengejarTidakMajuMundur() {
+        val p = baru("majapahit", saya = "bali")
+        val a = List(5) { kapal(p, JenisUnit.LANCARAN, 320 + it * 2, 170 + it % 2) }
+        val sasaran = kapal(p, JenisUnit.JUNG, 342, 171, pihak = 1)
+        sasaran.nyawa = 100_000
+        p.pilihYang { it in a }
+        p.serang(sasaran)
+        var balik = 0
+        // Letak dan langkah terakhir tiap kapal.
+        val lalu = a.map { floatArrayOf(it.x, it.y, 0f, 0f) }
+        repeat(20 * 15) { n ->
+            if (n % 100 == 0) p.tuju(sasaran, p.perairan.tujuanSekitar(354, 171, p.perairan.utama, 1).first())
+            p.perbarui(0.05f)
+            for ((w, l) in a.zip(lalu)) {
+                val dx = w.x - l[0]
+                val dy = w.y - l[1]
+                if (dx * l[2] + dy * l[3] < -0.0005f) balik++
+                if (dx * dx + dy * dy > 1e-6f) { l[2] = dx; l[3] = dy }
+                l[0] = w.x
+                l[1] = w.y
+            }
+        }
+        assertTrue(balik < 20, "berbalik arah $balik kali")
+        assertTrue(sasaran.nyawa < 100_000, "sasaran tidak tertembak")
+    }
+
+    @Test fun armadaYangSudahSampaiDiamTanpaDempet() {
+        val p = baru()
+        for (jenis in listOf(JenisUnit.JUNG_PERANG, JenisUnit.LANCARAN)) {
+            val y = if (jenis == JenisUnit.JUNG_PERANG) 170 else 186
+            val a = List(6) { kapal(p, jenis, 322 + it % 3 * 3, y + it / 3 * 3) }
+            p.pilihYang { it in a }
+            for ((tx, ty) in listOf(336 to 172, 343 to 176, 331 to 177)) {
+                p.berangkatkan(a, tx, ty)
+                maju(p, 30)
+                val letak = a.map { it.x to it.y }
+                maju(p, 5)
+                assertEquals(letak, a.map { it.x to it.y }, "$jenis masih bergeser sesudah sampai di $tx,$ty")
+                for (i in a.indices) for (j in i + 1 until a.size) {
+                    assertTrue(kotlin.math.hypot(a[i].x - a[j].x, a[i].y - a[j].y) >= 0.95f, "$jenis menumpuk")
+                }
+            }
+        }
+    }
+
     @Test fun kapalDiperbaikiDiDermaga() {
         val p = baru()
         val b = dermaga(p)

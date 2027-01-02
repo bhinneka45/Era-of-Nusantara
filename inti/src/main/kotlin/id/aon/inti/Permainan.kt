@@ -53,6 +53,8 @@ class Permainan(
     /** Jaringan jalan saat ini, untuk digambar. */
     fun potretJalan() = kota.potret(pihak)
 
+    internal val daftarVasal = LinkedHashMap<String, StatusKampung>()
+
     init {
         // Kota yang tidak ikut bermain dikosongkan.
         val ikut = susunan.peserta.mapTo(HashSet()) { it.kerajaan }
@@ -86,6 +88,8 @@ class Permainan(
             s.stok[Sumber.MAKANAN.ordinal] = modalMakanan
         }
         for (s in pihak) aturKomputer(s)
+        for (s in pihak) if (s.manusia) s.kabut = Kabut(peta.lebar, peta.tinggi)
+        segarkanKabut()
     }
 
     internal fun milik(b: Benda, k: Kerajaan) = b.gambar == "candi_${k.kode}" || b.gambar.startsWith("rumah_${k.kode}_")
@@ -125,7 +129,7 @@ class Permainan(
 
     /** Orang kerajaan lain yang hidup, tampak, dan sejauh paling banyak [jari] dari (x, y). */
     internal inline fun lawanSekitar(nomor: Int, x: Float, y: Float, jari: Float, aksi: (Warga, Float) -> Unit) = sekitar(x, y, jari) { o ->
-        if (o.pihak != nomor && o.nyawa > 0 && !o.tidur) {
+        if (o.pihak != nomor && o.nyawa > 0 && !o.tidur && o.dilihat(nomor) && !tersamar(o, nomor)) {
             val jarak = hypot(o.x - x, o.y - y)
             if (jarak <= jari) aksi(o, jarak)
         }
@@ -458,6 +462,8 @@ class Permainan(
     fun bisaBangun(jenis: JenisBangunan, x: Int, y: Int, nomor: Int = sudut, kecuali: Bangunan? = null): Boolean {
         if (!tanah.muat(pihak[nomor], jenis, x, y, kecuali) || kecuali != null && x == kecuali.x && y == kecuali.y) return false
         if (peta.diAlun(x, y)) return false
+        // Tanah kampung milik kampungnya.
+        if (peta.diKampung(x, y, maxOf(jenis.setengah, 0))) return false
         if (jenis.pesisir) return pelayaran.bisaDermaga(x, y, nomor)
         if (jenis.pertahanan) return !peta.adaBangunan(x, y) && !peta.depanPintuPagar(x, y) && bisaDitimpa(x, y) &&
             peta.medan(x, y).let { it == Medan.DATARAN || it == Medan.PANTAI }
@@ -567,7 +573,13 @@ class Permainan(
         if (malam) begadang = hari
     }
 
+    internal fun Warga.lepasSasaran() = lepasIncaran()
+
     internal fun Warga.berhenti() {
+        jelajah = false
+        patroli = false
+        serbuKampung = -1
+        incarPenjaga = -1
         baru = false
         alasanDiam = AlasanDiam.SUDAH_SAMPAI
         lamaNganggur = 0f
@@ -577,6 +589,8 @@ class Permainan(
         tugas = null
         proyek = null
         ladang = null
+        semulaTugas = null
+        semulaLadang = null
         bersihkan = -1
         bekerja = false
         membangun = false
@@ -664,6 +678,12 @@ class Permainan(
         return when {
             !b.selesai -> "Belum selesai dibangun"
             b.antrean >= ANTREAN_MAKS -> "Antrean penuh"
+            l == Latihan.TELIK && s.unit.count { it.jenis == JenisUnit.TELIK } + s.gedung.sumOf { g -> g.daftarLatih.count { it == l } } >= Intai.MAKS ->
+                "Paling banyak ${Intai.MAKS} Telik"
+            l == Latihan.JAGABAYA && s.unit.count { it.jenis == JenisUnit.JAGABAYA } + s.gedung.sumOf { g -> g.daftarLatih.count { it == l } } >= Intai.MAKS_JAGABAYA ->
+                "Paling banyak ${Intai.MAKS_JAGABAYA} Jagabaya"
+            l == Latihan.PENYUSUP && s.unit.count { it.jenis == JenisUnit.PENYUSUP } + s.gedung.sumOf { g -> g.daftarLatih.count { it == l } } >= Intai.MAKS_PENYUSUP ->
+                "Paling banyak ${Intai.MAKS_PENYUSUP} Penyusup"
             b.runtuh -> "Sudah runtuh"
             s.zaman < l.zaman -> "Perlu Zaman ${l.zaman.nama}"
             s.terisi + l.unit.tempat > s.kapasitas -> "Penduduk penuh, bangun rumah"
@@ -699,6 +719,7 @@ class Permainan(
             val w = Warga(t % peta.lebar + 0.5f, t / peta.lebar + 0.5f, l.unit, s.nomor)
             w.baru = s.manusia && !w.prajurit
             w.lindung = s.berlindung && !w.prajurit
+            if (w.tempur) w.sikap = b.sikap
             daftarkan(w)
             b.daftarLatih.removeFirst()
             b.lamaLatih = 0f
@@ -803,14 +824,23 @@ class Permainan(
     internal fun majukan(detik: Float) {
         if (hasil != null) return
         val kemarin = hari
+        kabarVasal.clear()
         val dewasaKe = (waktu / DETIK_TUMBUH).toInt()
+        val kabutKe = (waktu * 2).toInt()
         waktu += detik
         // Kokok ayam menandai pagi.
         if (hari != kemarin) {
             catat(Bunyi.KOKOK, saya.candi.x.toFloat(), saya.candi.y.toFloat(), sudut)
             segarkanHarga(hari)
+            kirimPeti()
+            komputerMerebut()
+            for (s in pihak) if (!s.kalah) s.komputer?.kirimPenyusup()
+            kirimKapalAsing()
         }
         kisi.segar = false
+        segarkanIntai()
+        kentonganJaga(detik)
+        majukanApi(detik)
         if (!saatObor) for (s in pihak) for (w in s.unit) if (w.pegawai) w.meronda = false
         if (!malam) for (s in pihak) for (w in s.unit) if (!w.pegawai && (w.lelap || w.meronda)) {
             w.lelap = false
@@ -830,6 +860,9 @@ class Permainan(
         renggangkan(detik)
         pertahanan.majukanMenara(detik)
         terbangkanPanah(detik)
+        majukanVasal(detik)
+        majukanPedagang(detik)
+        majukanKapalAsing(detik)
         pulihkanPasukan(detik)
         for (s in pihak) {
             // Pegawai yang gugur baru diganti sesudah jeda panjang.
@@ -853,12 +886,27 @@ class Permainan(
         samakanTingkat()
         tumbuh(detik)
         for (s in pihak) if (!s.kalah) s.komputer?.pikir(detik)
+        // Dua kali sedetik sudah cukup halus, dan sama di semua HP.
+        if ((waktu * 2).toInt() != kabutKe) segarkanKabut()
         kisi.segar = false
     }
 
     /** Sebab warga yang baru saja cukup lama menganggur; kosong pada kebanyakan langkah. */
     var kabarDiam: List<AlasanDiam> = emptyList()
         internal set
+
+    internal var urutanVasal = 0
+    /** Petak jalan bekas vasal yang menunggu hilang. */
+    internal val jalanRusak = LinkedHashSet<Int>()
+    internal var lamaRusak = 0f
+    internal val daftarPedagang = ArrayList<Pedagang>()
+    internal var urutanPedagang = 0
+    internal val daftarKapalAsing = ArrayList<KapalAsing>()
+    internal var urutanKapalAsing = 0
+    /** Petak laut dermaga tiap kampung (-1 = tidak ada); dihitung sekali karena medan tidak berubah. */
+    internal val dermagaDiKampung = HashMap<Int, Int>()
+    /** Peti, vasal baru, vasal yang lepas, dan pedagang yang dirampok pada langkah terakhir. */
+    val kabarVasal = ArrayList<KabarVasal>()
 
     /** Majukan hanya tunas; dipakai layar saat tidak ada kegiatan lain. */
     fun tumbuh(detik: Float) {
@@ -939,7 +987,7 @@ class Permainan(
 
     internal fun diam(w: Warga) = !w.prajurit && !w.pegawai && w.tugas == null && w.proyek == null && w.ladang == null &&
         w.urusPintu == null && w.bersihkan < 0 && w.jalur.isEmpty() && !w.bertempur && !w.meronda && !w.tidur &&
-        w.masukKe == null && !w.lindung
+        w.masukKe == null && !w.lindung && !w.jelajah
 
     /** Hanya untuk uji: semua jalan yang direncanakan langsung jadi. */
     internal fun selesaikanJalan() {

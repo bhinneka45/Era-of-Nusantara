@@ -12,12 +12,17 @@ import id.aon.inti.DaftarKerajaan
 import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
 import id.aon.inti.Pintu
+import id.aon.inti.Sikap
+import id.aon.inti.SuasanaHari
 import id.aon.inti.Sumber
 import id.aon.inti.biayaPindah
 import id.aon.inti.jamHari
 import id.aon.inti.jaringan.Obrolan
 import id.aon.inti.lamaMain
 import id.aon.inti.pekerjaDi
+
+/** Ikon tombol pilih, urut dengan [TampilanWilayah.namaTombol]. */
+private val IKON_PILIH = arrayOf("semua", "orang", "pasukan", "blok", "batal")
 
 /** Ucapan pemain lain tampil sebentar di kiri atas; selengkapnya di tombol obrolan. */
 internal fun TampilanWilayah.ucapanBaru(c: Canvas, batasnya: Float, dariBawah: Boolean = false) {
@@ -81,13 +86,13 @@ internal fun TampilanWilayah.gambarKartu(c: Canvas) {
         baris.add(if (b.kosong) "Sekarang kosong: pilih warga, ketuk untuk mengisi" else "Sisa ${b.isi} makanan$pintu")
     }
     val lebar = minOf(width - 16 * dp, 360 * dp)
-    val tinggi = (30 + baris.size * 16) * dp
+    val tinggi = (42 + baris.size * 16) * dp
     val bawah = (aksi.minOfOrNull { it.kotak.top } ?: tombol[0].top) - 8 * dp
     kartu.set((width - lebar) / 2, bawah - tinggi, (width + lebar) / 2, bawah)
     Gaya.panel(c, lukis.cat, kartu, 10 * dp, dp)
-    hud.tulis(c, permainan.namaBangunan(jenis), kartu.centerX(), kartu.top + 19 * dp, 14f, Gaya.EMAS, tebal = true)
+    hud.judul(c, permainan.namaBangunan(jenis), kartu.centerX(), kartu.top + 20 * dp, 15f, lebar - 24 * dp)
     for ((i, isi) in baris.withIndex()) {
-        hud.tulis(c, isi, kartu.centerX(), kartu.top + (36 + i * 16) * dp, 11f, Gaya.TEKS, lebar = lebar - 16 * dp)
+        hud.tulis(c, isi, kartu.centerX(), kartu.top + (48 + i * 16) * dp, 11f, Gaya.TEKS, lebar = lebar - 24 * dp)
     }
 }
 
@@ -106,10 +111,8 @@ internal fun TampilanWilayah.gambarHasil(c: Canvas, menang: Boolean) {
     val setengah = minOf(width / 2f - 16 * dp, 160 * dp)
     catHasil.set(x - setengah, y - 90 * dp, x + setengah, y + 90 * dp)
     Gaya.panel(c, lukis.cat, catHasil, 14 * dp, dp, Gaya.DASAR)
-    lukis.tulisan.textSize = 28 * dp
-    lukis.tulisan.color = if (menang) Color.rgb(233, 196, 106) else Color.rgb(235, 80, 60)
     val judul = if (permainan.penonton) "SELESAI" else if (menang) "MENANG!" else "KALAH"
-    c.drawText(judul, x, y - 42 * dp, lukis.tulisan)
+    hud.judul(c, judul, x, y - 46 * dp, 28f, 2 * setengah - 32 * dp, if (menang) Gaya.EMAS else Color.rgb(235, 80, 60))
     lukis.tulisan.textSize = 13 * dp
     lukis.tulisan.color = Color.WHITE
     fun roboh(n: Int) = "${permainan.namaBangunan(JenisBangunan.CANDI, n)} ${permainan.kerajaanDari(n).nama} telah roboh"
@@ -187,11 +190,12 @@ internal fun TampilanWilayah.gantiLawan() {
 internal fun TampilanWilayah.gambarAtas(c: Canvas) {
     val stok = Sumber.values().map { if (permainan.sumberTakTerbatas) "∞" else permainan.stok(it).toString() } +
         "${permainan.penduduknya}/${permainan.kapasitas}"
-    val paruh = if (permainan.malam) "malam" else "siang"
+    val paruh = SuasanaHari.nama(SuasanaHari.jam(permainan.waktu))
     val hidup = lawanHidup()
     val lawan = lawanDipilih.takeIf { it in hidup } ?: lawanUtama(hidup)
     hud.gambarAtas(
-        c, width.toFloat(), atasAman,
+        c, width.toFloat(), height.toFloat(), atasAman,
+        width - minimap.lebarnya - 6 * dp,
         Hud.Isi(
             stok, jamHari(permainan.waktu), paruh,
             permainan.kerajaan.nama + if (permainan.penonton && permainan.banyakPihak > 1) " ›" else "", permainan.zaman.nama, permainan.kekuatan(saya),
@@ -205,7 +209,10 @@ internal fun TampilanWilayah.gambarAtas(c: Canvas) {
     val umur = SystemClock.uptimeMillis() - pesanSejak
     val pekat = if (rencana != null) 1f else ((4500 - umur) / 500f).coerceIn(0f, 1f)
     val batas = if (minimap.kotak.right > 0f) minimap.kotak.left else width.toFloat()
-    bawahPesan = hud.gambarPesan(c, width.toFloat(), batas - 6 * dp, pesan, pekat)
+    // Di layar mendatar pesannya di bawah: di atas deret tombol, atau di atas kartu bila sedang tampil.
+    val atasTombol = aksi.minOfOrNull { it.kotak.top } ?: tombol[0].top.takeIf { it > 0f && !hanyaLihat } ?: (height - 8 * dp)
+    val dasar = (if (kartu.isEmpty) atasTombol else kartu.top) - 6 * dp
+    bawahPesan = hud.gambarPesan(c, width.toFloat(), batas - 6 * dp, dasar, pesan, pekat)
 }
 
 /** Warga menganggur dan regu, di tepi kanan di bawah minimap; hanya yang sedang berguna. */
@@ -220,13 +227,13 @@ internal fun TampilanWilayah.gambarSamping(c: Canvas) {
     // Kentongan selalu di tempat yang sama, supaya cepat ditemukan saat genting.
     for (i in intArrayOf(KENTONGAN, 0, 1, 2, 3)) {
         val r = tombolSamping[i]
+        // Di layar tegak tombol warga menganggur ada di deret bawah (lihat [gambarTombol]).
+        if (i == 0 && !hud.mendatar) continue
         if (i != KENTONGAN && if (i == 0) menganggur == 0 else !adaRegu) { r.setEmpty(); continue }
         r.set(kanan - lebar, atas, kanan, atas + tinggi)
         atas += tinggi + 4 * dp
         if (i == 0) {
-            hud.gambarTombol(c, r, Gaya.UTAMA)
-            gambarIkon(c, listOf(Lapis(diam(JenisUnit.WARGA))), RectF(r.left + 3 * dp, r.top + 3 * dp, r.centerX(), r.bottom - 3 * dp))
-            hud.tulis(c, "$menganggur", r.right - 13 * dp, r.centerY() + 5 * dp, 14f, Gaya.TEKS, lebar = 20 * dp, tebal = true)
+            gambarMenganggur(c, r, menganggur)
             continue
         }
         if (i == KENTONGAN) {
@@ -245,22 +252,62 @@ internal fun TampilanWilayah.gambarSamping(c: Canvas) {
     }
 }
 
+private fun TampilanWilayah.gambarMenganggur(c: Canvas, r: RectF, jumlah: Int) {
+    hud.gambarTombol(c, r, if (jumlah > 0) Gaya.UTAMA else Gaya.MATI)
+    gambarIkon(c, listOf(Lapis(diam(JenisUnit.WARGA))), RectF(r.left + 3 * dp, r.top + 3 * dp, r.centerX(), r.bottom - 3 * dp))
+    hud.tulis(c, "$jumlah", r.right - 13 * dp, r.centerY() + 5 * dp, 14f, if (jumlah > 0) Gaya.TEKS else Gaya.REDUP, lebar = 20 * dp, tebal = true)
+}
+
 internal fun TampilanWilayah.gambarTombol(c: Canvas) {
     // Saat tombol sedang ditekan, daftar lama dipertahankan supaya lepasnya kena tombol yang sama.
     if (sentuhan != Sentuhan.TOMBOL) aksi = susunAksi()
-    val bergambar = aksi.any { it.ikon.isNotEmpty() }
-    val berbiaya = aksi.any { it.biaya.isNotEmpty() }
-    hud.tataTombol(width.toFloat(), height.toFloat(), tombol, aksi.map { it.kotak }, bergambar, berbiaya)
+    val bergambar = aksi.any { it.ikon.isNotEmpty() || it.lencana != null }
+    // Lencana bernama dua kata perlu ruang dua baris, sama tingginya dengan tombol berbiaya.
+    val berbiaya = aksi.any { it.biaya.isNotEmpty() || it.lencana != null }
+    // Deretan tujuh sikap tidak diberi baris sendiri di layar mendatar: sebaris dengan tombol lain.
+    val sikap = aksi.count { it.lencana != null } >= Sikap.URUTAN.size
+    // Ganti kelompok atau menu ditutup: gulirnya mulai dari awal.
+    val kini = if (menuBangun) kelompok else null
+    if (kini != kelompokDigulir) gulirBangun.keAwal()
+    kelompokDigulir = kini
+    // Tegak: tombol warga menganggur ikut deret bawah dan selalu ada, supaya tombol lain tidak bergeser.
+    val bawah = if (hud.mendatar) tombol else tombol + tombolSamping[0]
+    val sebaris = hud.tataTombol(width.toFloat(), height.toFloat(), bawah, aksi.map { it.kotak }, bergambar, berbiaya, sikap, gulirBangun.takeIf { menuBangun })
+    if (!hud.mendatar) gambarMenganggur(c, tombolSamping[0], permainan.menganggur.size)
     for (i in namaTombol.indices) {
         val t = tombol[i]
         hud.gambarTombol(c, t, if (i == 3 && modeBlok) Gaya.UTAMA else Gaya.PANEL)
-        hud.tulis(c, namaTombol[i], t.centerX(), t.centerY() + 4.5f * dp, 13f, Gaya.TEKS)
+        hud.gambarSumber(c, IKON_PILIH[i], t.centerX(), t.centerY(), 30 * dp)
+    }
+    val jendela = hud.jendelaGulir
+    if (!jendela.isEmpty) {
+        hud.gambarPanah(c, hud.panahKiri, -1, gulirBangun.bisaKiri)
+        hud.gambarPanah(c, hud.panahKanan, 1, gulirBangun.bisaKanan)
+        c.save()
+        c.clipRect(jendela.left, jendela.top - 4 * dp, jendela.right, jendela.bottom + 4 * dp)
     }
     for (a in aksi) {
         val r = a.kotak
         val lebar = r.width() - 6 * dp
-        hud.gambarTombol(c, r, if (a.aktif) (if (bergambar) Gaya.TOMBOL else Gaya.UTAMA) else Gaya.MATI)
-        if (bergambar) {
+        hud.gambarTombol(c, r, if (a.aktif) (if (bergambar && !a.nyala) Gaya.TOMBOL else Gaya.UTAMA) else Gaya.MATI)
+        if (menuBangun && sebaris) {
+            // Seukuran tombol pilihan: gambar di atas, nama kecil di bawahnya.
+            catGambar.alpha = if (a.aktif) 255 else 110
+            if (a.ikon.isNotEmpty()) gambarIkon(c, a.ikon, RectF(r.left + 3 * dp, r.top + 2 * dp, r.right - 3 * dp, r.bottom - 11 * dp))
+            catGambar.alpha = 255
+            val y = if (a.ikon.isEmpty()) r.centerY() + 3 * dp else r.bottom - 3 * dp
+            hud.tulis(c, a.judul, r.centerX(), y, 8.5f, if (a.aktif) Gaya.TEKS else Gaya.REDUP, lebar = r.width() - 4 * dp)
+        } else if (a.lencana != null && sebaris) {
+            // Gambarnya saja; nama sikapnya muncul di pesan saat diketuk.
+            hud.gambarSumber(c, a.lencana, r.centerX(), r.centerY(), minOf(r.width(), r.height()) - 4 * dp)
+        } else if (a.lencana != null) {
+            val kata = a.judul.split(' ')
+            val sisi = minOf(r.width() - 4 * dp, r.height() - 27 * dp)
+            hud.gambarSumber(c, a.lencana, r.centerX(), r.top + 2 * dp + sisi / 2, sisi)
+            for ((i, t) in kata.withIndex()) {
+                hud.tulis(c, t, r.centerX(), r.bottom - (if (kata.size > 1) 15 - 10 * i else 9) * dp, 9f, Gaya.TEKS, lebar = lebar + 2 * dp)
+            }
+        } else if (bergambar) {
             // Pudar = bahannya belum cukup.
             catGambar.alpha = if (a.aktif) 255 else 110
             val dasar = r.bottom - if (berbiaya) 13 * dp else 0f
@@ -279,4 +326,5 @@ internal fun TampilanWilayah.gambarTombol(c: Canvas) {
             hud.tulis(c, a.rincian, r.centerX(), r.centerY() + 14 * dp, 10f, Gaya.TEKS, lebar = lebar)
         }
     }
+    if (!jendela.isEmpty) c.restore()
 }

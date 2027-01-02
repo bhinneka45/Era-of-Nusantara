@@ -21,7 +21,7 @@ class RupaKerajaan private constructor(val kode: String, val rumpun: String, val
             JenisBangunan.CANDI, JenisBangunan.LUMBUNG, JenisBangunan.BARAK -> "${nama}_$kode"
             JenisBangunan.RUMAH, JenisBangunan.ISTANA -> "${nama}_${kode}_$ragam"
             JenisBangunan.MENARA -> "menara_${rumpun}_$ragam"
-            JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BENTENG -> "${nama}_$rumpun"
+            JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BALAI_SANDI, JenisBangunan.BENTENG -> "${nama}_$rumpun"
             JenisBangunan.DERMAGA, JenisBangunan.PASAR -> "${nama}_${rumpun}_$ragam"
             JenisBangunan.PAGAR -> "pagar_kayu"
             JenisBangunan.GERBANG_KAYU -> "gerbang_kayu_0_0"
@@ -48,7 +48,7 @@ class RupaKerajaan private constructor(val kode: String, val rumpun: String, val
 
     companion object {
         private val BERSAMA = setOf(
-            JenisBangunan.MENARA, JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BENTENG, JenisBangunan.GERBANG_BATA,
+            JenisBangunan.MENARA, JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BALAI_SANDI, JenisBangunan.BENTENG, JenisBangunan.GERBANG_BATA,
             JenisBangunan.DERMAGA, JenisBangunan.PASAR,
         )
         /** Bahan alun-alunnya, sama dengan LANTAI di tools/gambar_kota.py; yang tidak disebut memakai batu karang. */

@@ -4,6 +4,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import id.aon.inti.statusKampung
+import id.aon.inti.dijelajahi
 import id.aon.inti.JenisUnit
 import id.aon.inti.KameraIso
 import id.aon.inti.Permainan
@@ -47,10 +49,11 @@ class PetaBesar(
         if (!terbuka) return
         val lebar = c.width.toFloat()
         val tinggi = c.height.toFloat()
-        lukis.cat.color = Color.argb(225, 18, 13, 9)
+        // Latar pekat supaya bar permainan di belakangnya tidak ikut terbaca.
+        lukis.cat.color = Color.rgb(26, 18, 12)
         c.drawRect(0f, 0f, lebar, tinggi, lukis.cat)
         val atas = atasAman + 10 * dp
-        hud.tulis(c, "Peta Nusantara", 14 * dp, atas + 24 * dp, 18f, Gaya.EMAS, Paint.Align.LEFT, tebal = true)
+        hud.judul(c, "Peta Nusantara", lebar / 2, atas + 24 * dp, 19f, lebar - 200 * dp)
         tutup.set(lebar - 88 * dp, atas, lebar - 10 * dp, atas + 36 * dp)
         hud.gambarTombol(c, tutup, Gaya.UTAMA)
         hud.tulis(c, "Tutup", tutup.centerX(), tutup.centerY() + 5 * dp, 14f, Color.WHITE)
@@ -60,7 +63,7 @@ class PetaBesar(
         // Tegak: daftar di bawah peta. Mendatar: di sebelah kanannya.
         if (mendatar) peta.atur(10 * dp, isi, lebar * 0.62f, tinggi - 14 * dp)
         else peta.atur(6 * dp, isi, lebar - 6 * dp, isi + lebar * 0.5f)
-        peta.gambar(c, minimap.medan, titik(), -1)
+        peta.gambar(c, minimap.medan, titik(), -1, minimap.kabut.bitmap())
         c.save()
         c.clipRect(peta.kotak)
         val cat = lukis.cat
@@ -69,6 +72,18 @@ class PetaBesar(
         cat.color = Color.WHITE
         // Yang tampak di layar permainan, digambar sebagai lingkaran di sekitar tempatnya.
         c.drawCircle(peta.keLayarX(kamera.pusatX), peta.keLayarY(kamera.pusatY), 12 * dp, cat)
+        // Kampung merdeka yang daerahnya sudah dijelajahi.
+        cat.style = Paint.Style.FILL
+        for ((i, kp) in permainan.peta.kampung.withIndex()) if (permainan.dijelajahi(kp.x, kp.y)) {
+            val px = peta.keLayarX(kp.x.toFloat())
+            val py = peta.keLayarY(kp.y.toFloat())
+            cat.color = Color.BLACK
+            c.drawCircle(px, py, 3.2f * dp, cat)
+            val tuan = permainan.statusKampung(i).tuan
+            cat.color = if (tuan < 0) Color.rgb(232, 205, 140) else rupa[tuan].warna
+            c.drawCircle(px, py, 2.2f * dp, cat)
+            if (mendatar) hud.tulis(c, kp.nama, px, py - 5 * dp, 9f, Color.WHITE)
+        }
         // Kapal sendiri yang sedang jauh dari kota tetap mudah ditemukan.
         cat.style = Paint.Style.FILL
         for (w in permainan.warga) if (w.jenis.laut && w.jenis != JenisUnit.PERAHU) {

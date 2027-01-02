@@ -1,5 +1,10 @@
 package id.aon.inti.jaringan
 
+import id.aon.inti.alasanTidakBisaPedagang
+import id.aon.inti.rencanaJalanVasal
+import id.aon.inti.alasanTidakBisaUpeti
+import id.aon.inti.statusKampung
+import id.aon.inti.Sikap
 import id.aon.inti.alasanTidakBisaGerbang
 import id.aon.inti.bisaDiserbu
 import id.aon.inti.bisaMelawan
@@ -69,6 +74,15 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
         p.alasanTidakBisaPagar(p.rencanaPagar(jenis, x0, y0, x1, y1)) == null &&
             suruh(Perintah.Jenis.PAGAR, wargaTerpilih, jenis.ordinal, x0, y0, x1, y1) > 0
 
+    fun upeti(i: Int) = p.alasanTidakBisaUpeti(i) == null && suruh(Perintah.Jenis.UPETI, i)
+    fun serbuKampung(i: Int, kunci: Int = -1) = p.statusKampung(i).let { s ->
+        if (s.tuan == p.sudut) 0 else suruh(Perintah.Jenis.SERBU, terpilih.filter { it.tempur && !it.jenis.laut && it.jenis.daya > 0 }, i, kunci)
+    }
+
+    fun pedagang(b: Bangunan) = milikku(b) && p.alasanTidakBisaPedagang(b) == null && suruh(Perintah.Jenis.PEDAGANG, b.id)
+
+    fun jalanVasal(i: Int) = p.rencanaJalanVasal(i).halangan == null && suruh(Perintah.Jenis.JALAN_VASAL, i)
+
     fun isiMenara(b: Bangunan): Int {
         if (!milikku(b) || b.jenis != JenisBangunan.MENARA || !b.selesai) return 0
         val regu = terpilih.filter { it.jenis.muatMenara }
@@ -94,6 +108,16 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
     /** Kirim satu warga lagi ke [b]: yang menganggur, atau yang sudah bertugas di tempat lain. */
     fun tempatkan(b: Bangunan, menganggur: Boolean) = milikku(b) && p.butuhPekerja(b) &&
         p.calonPekerja(b, menganggur).isNotEmpty() && suruh(Perintah.Jenis.TEMPATKAN, b.id, if (menganggur) 1 else 0)
+    /** Kirim satu warga lagi ke sumber atau ladang di (x, y). */
+    fun kerahkan(x: Int, y: Int, menganggur: Boolean) = suruh(Perintah.Jenis.KERAHKAN, x, y, if (menganggur) 1 else 0)
+    /** Semua yang terpilih mulai menjelajah; bila sudah semua, berhenti. */
+    fun jelajah(): Int {
+        val regu = terpilih.filter { !it.pegawai }
+        return if (regu.isEmpty()) 0 else suruh(Perintah.Jenis.JELAJAH, regu, if (regu.any { !it.jelajah }) 1 else 0)
+    }
+    /** Sikap pasukan terpilih. */
+    fun sikap(s: Sikap) = suruh(Perintah.Jenis.SIKAP, terpilih.filter { it.tempur }, s.ordinal)
+    fun sikapBarak(b: Bangunan, s: Sikap) = milikku(b) && suruh(Perintah.Jenis.SIKAP_BARAK, b.id, s.ordinal)
     fun jual(jenis: Sumber) = p.alasanTidakBisaJual(jenis) == null && suruh(Perintah.Jenis.JUAL, jenis.ordinal)
     fun beli(jenis: Sumber) = p.alasanTidakBisaBeli(jenis) == null && suruh(Perintah.Jenis.BELI, jenis.ordinal)
     fun pintu(b: Bangunan) = milikku(b) && b.kawanan != null && suruh(Perintah.Jenis.PINTU, b.id)

@@ -1,5 +1,8 @@
 package id.aon.game
 
+import id.aon.inti.statusKampung
+import id.aon.inti.dijelajahi
+import id.aon.inti.tampak
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,6 +13,7 @@ import android.os.SystemClock
 import id.aon.inti.JenisBangunan
 import id.aon.inti.JenisUnit
 import id.aon.inti.KameraIso
+import id.aon.inti.LukisanSatelit
 import id.aon.inti.Medan
 import id.aon.inti.Permainan
 import id.aon.inti.Sumber
@@ -20,14 +24,21 @@ import id.aon.inti.Sumber
  */
 class Minimap(private val permainan: Permainan, private val rupa: List<RupaKerajaan>, private val dp: Float, private val lukis: Lukis) {
     private val peta = permainan.peta
-    private val piksel = IntArray(peta.lebar * peta.tinggi)
-    /** Medan dari atas, utara di atas; dipakai juga oleh [PetaBesar]. */
-    val medan: Bitmap = Bitmap.createBitmap(peta.lebar, peta.tinggi, Bitmap.Config.ARGB_8888)
+    private val satelit by lazy { LukisanSatelit(peta, RAPAT) }
+    private val piksel = IntArray(peta.lebar * RAPAT * peta.tinggi * RAPAT)
+    /** Medan dari atas bergaya citra satelit, utara di atas, [RAPAT] piksel tiap petak; dipakai juga oleh [PetaBesar]. */
+    val medan: Bitmap = Bitmap.createBitmap(peta.lebar * RAPAT, peta.tinggi * RAPAT, Bitmap.Config.ARGB_8888)
+    private val catMedan = Paint(Paint.FILTER_BITMAP_FLAG)
+    /** Lukisan pertama selesai; sebelum itu utas latar yang memegang [piksel]. */
+    @Volatile
+    private var tersusun = false
     private var diperbarui = 0L
     private var baris = 0
     private val cat = Paint(Paint.ANTI_ALIAS_FLAG)
     private val matriks = Matrix()
     val kotak = RectF()
+    /** Tirai kabut wilayah, dipakai juga oleh peta utama dan [PetaBesar]. */
+    val kabut = LukisKabut(permainan)
     /** Pembuka [PetaBesar], di kiri bawah peta kecil. */
     val tombolPeta = RectF()
     /** Piksel layar per petak pada salah satu sumbu miring. */
@@ -77,42 +88,74 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
     /** Tempat kita sedang diserang, atau null. */
     fun serangan() = if (SystemClock.uptimeMillis() < seranganSampai) seranganX to seranganY else null
 
-    /** Susun sebagian baris medan; seluruhnya sekaligus akan membuat gerak tersendat. */
-    private fun perbaruiMedan(banyak: Int) {
-        val sampai = minOf(baris + banyak, peta.tinggi)
-        for (my in baris until sampai) for (mx in 0 until peta.lebar) {
-            piksel[my * peta.lebar + mx] = when (peta.sumberDi(mx, my)) {
+    init {
+        LapisTanah.diLatar {
+            susun(0, peta.tinggi)
+            medan.setPixels(piksel, 0, medan.width, 0, 0, medan.width, medan.height)
+            tersusun = true
+        }
+    }
+
+    private fun susun(dari: Int, sampai: Int) {
+        val lebar = medan.width
+        for (my in dari until sampai) for (mx in 0 until peta.lebar) {
+            val tanda = when (peta.sumberDi(mx, my)) {
                 Sumber.EMAS -> Color.rgb(240, 200, 60)
-                Sumber.BATU -> Color.rgb(165, 165, 170)
+                Sumber.BATU -> Color.rgb(182, 182, 188)
                 Sumber.MAKANAN -> if (peta.medan(mx, my) == Medan.LAUT) Color.rgb(150, 206, 220) else Color.rgb(200, 100, 150)
-                else -> lukis.warna(peta.medan(mx, my))
+                else -> 0
+            }
+            for (dy in 0 until RAPAT) for (dx in 0 until RAPAT) {
+                val x = mx * RAPAT + dx
+                val y = my * RAPAT + dy
+                piksel[y * lebar + x] = if (tanda != 0) tanda else satelit.warna(x, y)
             }
         }
+    }
+
+    /** Lukis ulang sebagian baris; seluruhnya sekaligus akan membuat gerak tersendat. */
+    private fun perbaruiMedan(banyak: Int) {
+        val sampai = minOf(baris + banyak, peta.tinggi)
+        susun(baris, sampai)
+        medan.setPixels(piksel, baris * RAPAT * medan.width, medan.width, 0, baris * RAPAT, medan.width, (sampai - baris) * RAPAT)
         baris = sampai
         if (baris < peta.tinggi) return
         baris = 0
         diperbarui = SystemClock.uptimeMillis()
-        medan.setPixels(piksel, 0, peta.lebar, 0, 0, peta.lebar, peta.tinggi)
     }
 
     fun gambar(c: Canvas, kamera: KameraIso, lebarLayar: Int, tinggiLayar: Int) {
         val kini = SystemClock.uptimeMillis()
-        // Medan jarang berubah, jadi cukup disusun ulang sesekali.
-        if (diperbarui == 0L) perbaruiMedan(peta.tinggi) else if (kini - diperbarui > 2000) perbaruiMedan(3)
+        // Medan jarang berubah, jadi cukup dilukis ulang sesekali.
+        if (diperbarui == 0L) { if (tersusun) diperbarui = kini } else if (kini - diperbarui > 2000) perbaruiMedan(3)
         if (!dipegang) {
             tengahX = kamera.pusatX
             tengahY = kamera.pusatY
         }
         cat.style = Paint.Style.FILL
-        cat.color = lukis.warna(Medan.LAUT)
+        // Di luar tepi peta ikut gelap selagi berkabut.
+        cat.color = if (kabut.bitmap() != null) Color.rgb(9, 8, 10) else lukis.warna(Medan.LAUT)
         c.drawRoundRect(kotak, 8 * dp, 8 * dp, cat)
         c.save()
         c.clipRect(kotak.left + dp, kotak.top + dp, kotak.right - dp, kotak.bottom - dp)
         matriks.setValues(floatArrayOf(k, -k, x(0f, 0f), k / 2, k / 2, y(0f, 0f), 0f, 0f, 1f))
-        c.drawBitmap(medan, matriks, null)
+        matriks.preScale(1f / RAPAT, 1f / RAPAT)
+        c.drawBitmap(medan, matriks, catMedan)
+        kabut.bitmap()?.let {
+            matriks.setValues(floatArrayOf(k, -k, x(0f, 0f), k / 2, k / 2, y(0f, 0f), 0f, 0f, 1f))
+            c.drawBitmap(it, matriks, catMedan)
+        }
 
+        for ((i, kp) in permainan.peta.kampung.withIndex()) {
+            if (!permainan.dijelajahi(kp.x, kp.y)) continue
+            val tuan = permainan.statusKampung(i).tuan
+            cat.color = if (tuan < 0) KAMPUNG else if (tuan == permainan.sudut) KITA else LAWAN
+            val px = x(kp.x + 0.5f, kp.y + 0.5f)
+            val py = y(kp.x + 0.5f, kp.y + 0.5f)
+            if (kotak.contains(px, py)) c.drawCircle(px, py, 2.6f * dp, cat)
+        }
         for (n in 0 until permainan.banyakPihak) for (b in permainan.bangunan(n)) {
-            if (b.runtuh) continue
+            if (b.runtuh || !permainan.tampak(b)) continue
             val px = x(b.x + 0.5f, b.y + 0.5f)
             val py = y(b.x + 0.5f, b.y + 0.5f)
             if (!kotak.contains(px, py)) continue
@@ -127,7 +170,7 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
         for (n in 0 until permainan.banyakPihak) {
             cat.color = if (n == permainan.sudut) Color.WHITE else Color.rgb(255, 90, 70)
             for (w in permainan.warga(n)) {
-                if (w.tidur) continue
+                if (w.tidur || !permainan.tampak(w)) continue
                 val px = x(w.x, w.y)
                 val py = y(w.x, w.y)
                 if (kotak.contains(px, py)) c.drawCircle(px, py, (if (w.jenis.laut && w.jenis != JenisUnit.PERAHU) 2.4f else 1.5f) * dp, cat)
@@ -164,9 +207,11 @@ class Minimap(private val permainan: Permainan, private val rupa: List<RupaKeraj
     private companion object {
         const val LEBAR = 112f
         const val TEPI = 4f
+        const val RAPAT = 2
         /** Jumlah petak yang tampak dari tepi kiri ke tepi kanan, dihitung menurut selisih x - y. */
         const val BENTANG = 260f
         val KITA = Color.rgb(70, 190, 255)
         val LAWAN = Color.rgb(235, 60, 50)
+        val KAMPUNG = Color.rgb(232, 205, 140)
     }
 }

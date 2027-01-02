@@ -78,4 +78,19 @@ object Dagang {
     /** Batas pengali harga. */
     const val TERENDAH = 0.5f
     const val TERTINGGI = 1.7f
+
+    /** Pedagang ke vasal (satu per vasal): biaya dan emas sekali jalan. */
+    const val PEDAGANG_MAKANAN = 50
+    const val PEDAGANG_EMAS = 30
+    const val KAPAL_KAYU = 100
+    const val UPAH_MIN = 20
+    const val UPAH_MAKS = 60
+    internal const val PEDAGANG_SIAP = 15f
+    internal const val PEDAGANG_ISTIRAHAT = 5f
+    internal const val PEDAGANG_TUNGGU = 3f
+    /** Pasukan lawan sedekat ini merampas pedagang; kapal perang membajak dari lebih jauh. */
+    internal const val JARI_RAMPOK = 1.6f
+    internal const val JARI_BAJAK = 3f
+    /** Kampung sejauh ini dari laut punya dermaga kecil. */
+    internal const val PESISIR_KAMPUNG = 14f
 }

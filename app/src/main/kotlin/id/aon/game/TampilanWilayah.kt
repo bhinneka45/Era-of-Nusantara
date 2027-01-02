@@ -1,5 +1,6 @@
 package id.aon.game
 
+import android.graphics.Matrix
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -18,6 +19,9 @@ import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
+import id.aon.inti.RencanaJalan
+import id.aon.inti.Gulir
+import id.aon.inti.lamaMain
 import id.aon.inti.AlasanDiam
 import id.aon.inti.Bangunan
 import id.aon.inti.Bunyi
@@ -33,6 +37,7 @@ import id.aon.inti.Simpanan
 import id.aon.inti.Sumber
 import id.aon.inti.Warga
 import id.aon.inti.jaringan.Penyuruh
+import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
@@ -59,7 +64,7 @@ class TampilanWilayah(
     internal val bersama: Bersama? = null,
     internal val obrolan: () -> Unit = {},
 ) : View(context) {
-    internal enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, PAGAR, RANCANGAN, DUA, TOMBOL, SAMPING, MINIMAP }
+    internal enum class Sentuhan { TIDAK, TUNGGU, GESER, KOTAK, TARIK, PAGAR, RANCANGAN, DUA, TOMBOL, SAMPING, MINIMAP, GULIR }
 
     /** Semua perintah pemain lewat sini, supaya sama saat bermain sendiri dan bersama. */
     internal val suruh = Penyuruh(permainan, bersama?.let { b -> { isi -> b.perintah(isi) } })
@@ -93,7 +98,9 @@ class TampilanWilayah(
     internal val dp = resources.displayMetrics.density
     internal val lukis = Lukis(dp)
     internal val minimap = Minimap(permainan, rupa, dp, lukis)
-    internal val riak = Riak(dp)
+    internal val laut = LukisLaut(context)
+    internal val suasana = LukisSuasana(context)
+    internal val burung = LukisBurung()
     internal val kapal by lazy { LukisKapal(kamera, gambar, ::rupaOrang, this::sprite) { catGambar.alpha = it } }
     internal val kota = LukisKota(permainan, gambar, rupa, this::sprite)
     internal val penutup = Penutup(kamera)
@@ -118,7 +125,10 @@ class TampilanWilayah(
             pesanSejak = SystemClock.uptimeMillis()
         }
 
-    internal val hud = Hud(dp, lukis)
+    internal val hud = Hud(dp, lukis) { Hiasan.ikon(context, it) }.also {
+        it.hurufJudul = Hiasan.huruf(context)
+        Gaya.kayu = Hiasan.kayu(context)
+    }
     internal val petaBesar = PetaBesar(permainan, rupa, dp, lukis, hud)
     internal val petunjuk = KartuPemandu(context, permainan, dp, lukis, hud, aktif = bersama == null)
     internal val namaTombol = listOf("Semua", "Warga", "Pasukan", "Blok", "Batal")
@@ -147,12 +157,21 @@ class TampilanWilayah(
         val bintang: Boolean = false,
         /** [biaya] adalah yang didapat, bukan yang dibayar. */
         val untung: Boolean = false,
+        /** Nama ikon di `antarmuka/` (tanpa "ikon_"), dan apakah sedang dipakai. */
+        val lencana: String? = null,
+        val nyala: Boolean = false,
         val jalankan: () -> Unit,
     ) {
         val kotak = RectF()
     }
     internal var aksi = emptyList<Aksi>()
     internal var aksiDitekan: Aksi? = null
+    internal val matriksKabut = Matrix()
+    internal val catKabut = Paint(Paint.FILTER_BITMAP_FLAG)
+    /** Daftar yang tampil adalah pilihan bangunan; di layar mendatar deretnya bisa digulir. */
+    internal var menuBangun = false
+    internal val gulirBangun = Gulir()
+    internal var kelompokDigulir: Kelompok? = null
 
     internal var rencana: JenisBangunan? = null
     /** Kelompok bangunan yang sedang ditampilkan. */
@@ -169,14 +188,25 @@ class TampilanWilayah(
     internal var pangkal: Pair<Int, Int>? = null
     internal var ujung: Pair<Int, Int>? = null
     internal var garis: RencanaPagar? = null
+    /** Sumber daya yang sedang hendak diberi warga: jenis dan petaknya. */
+    internal class PilihanSumber(val jenis: Sumber, val x: Int, val y: Int)
+    internal var sumberPilihan: PilihanSumber? = null
     internal var gedungPilihan: Bangunan? = null
+    /** Kampung yang sedang dilihat tombol-tombolnya (nomor di peta); -1 = tidak ada. */
+    internal var kampungPilihan = -1
+    /** Rencana jalan ke [kampungPilihan], dihitung sekali saat diketuk; null bila bukan vasal sendiri. */
+    internal var rencanaJalan: RencanaJalan? = null
         set(nilai) {
             field = nilai
+            if (nilai != null) sumberPilihan = null
             aturKumpul = false
             yakinBongkar = false
+            pilihSikap = false
         }
     /** Tombol Bongkar sudah ditekan sekali: menunggu kepastian. */
     internal var yakinBongkar = false
+    /** Tombol Sikap pada barak sudah ditekan: menampilkan pilihan sikap bawaannya. */
+    internal var pilihSikap = false
     /** Ketukan berikutnya di peta menjadi titik kumpul [gedungPilihan]. */
     internal var aturKumpul = false
     internal val kartu = RectF()
@@ -196,6 +226,7 @@ class TampilanWilayah(
         style = Paint.Style.STROKE
         color = Color.rgb(214, 238, 242)
     }
+    internal val lukisApi = LukisApi()
     internal val catCahaya = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = RadialGradient(0f, 0f, 1f, Color.argb(255, 255, 170, 60), Color.argb(0, 255, 140, 40), Shader.TileMode.CLAMP)
     }
@@ -211,6 +242,7 @@ class TampilanWilayah(
                 bersama.main.majukan(dt) {
                     permainan.kejadian.forEach(::dengar)
                     baruDiam.addAll(permainan.kabarDiam)
+                    kabariVasal()
                 }
                 periksaPemain()
                 // Selama peta dimuat ulang tidak ada yang bergerak; tenaganya untuk memuat.
@@ -221,6 +253,7 @@ class TampilanWilayah(
                     permainan.perbarui(dt)
                     permainan.kejadian.forEach(::dengar)
                     baruDiam.addAll(permainan.kabarDiam)
+                    kabariVasal()
                 }
                 // Tanpa kegiatan, jam siang-malam tetap berjalan dengan bingkai jarang.
                 santai = !permainan.adaKegiatan && permainan.insan.all { it.tidur }
@@ -235,6 +268,12 @@ class TampilanWilayah(
 
     /** Sebab warga yang baru berhenti bekerja, menunggu giliran dikabarkan. */
     internal val baruDiam = ArrayList<AlasanDiam>()
+
+    /** Peti yang datang, vasal baru, dan vasal yang direbut. */
+    internal fun kabariVasal() {
+        val kabar = permainan.kabarVasal.filter { it.pihak == permainan.sudut }
+        if (kabar.isNotEmpty()) pesan = kabar.joinToString(". ") { it.teks }
+    }
 
     /** Kabarkan sekaligus, sesudah pesan sebelumnya sempat dibaca; selagi menaruh bangunan ditunda. */
     internal fun kabariMenganggur() {
@@ -319,6 +358,15 @@ class TampilanWilayah(
                 pesan = "Pasukanmu naik pangkat karena berjaya di medan laga"
             }
             Bunyi.KENTONGAN, Bunyi.KENTONGAN_AMAN -> if (milikku || tampak(k)) suara.bunyikan(k.bunyi)
+            // Kentongan Jagabaya hanya kabar bagi tuannya.
+            Bunyi.KENTONGAN_PENYUSUP, Bunyi.KENTONGAN_TELIK, Bunyi.KENTONGAN_MUSUH -> if (milikku) {
+                suara.bunyikan(k.bunyi)
+                pesan = "Jagabaya memukul kentongan: " + when (k.bunyi) {
+                    Bunyi.KENTONGAN_PENYUSUP -> "ada Penyusup!"
+                    Bunyi.KENTONGAN_TELIK -> "ada Telik lawan!"
+                    else -> "pasukan musuh datang!"
+                }
+            }
             Bunyi.TEMPA -> if (milikku) {
                 suara.bunyikan(k.bunyi)
                 pesan = "Tempaan di bengkel selesai"
@@ -482,11 +530,16 @@ class TampilanWilayah(
                 awalX = e.x; awalY = e.y; kiniX = e.x; kiniY = e.y
                 val t = if (hud.tombolMenu.contains(e.x, e.y) || hud.tombolObrolan.contains(e.x, e.y) || hud.tombolKecepatan.any { it.contains(e.x, e.y) }) namaTombol.size
                 else tombol.indexOfFirst { it.contains(e.x, e.y) }
-                aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) }
-                sampingDitekan = if (t >= 0 || aksiDitekan != null) -1 else tombolSamping.indexOfFirst { it.contains(e.x, e.y) }
+                val jendela = hud.jendelaGulir
+                // Tombol yang tergulir keluar jendela tidak boleh kena ketuk.
+                aksiDitekan = aksi.firstOrNull { it.kotak.contains(e.x, e.y) && (jendela.isEmpty || jendela.contains(e.x, e.y)) }
+                val diGulir = jendela.contains(e.x, e.y) || hud.panahKiri.contains(e.x, e.y) || hud.panahKanan.contains(e.x, e.y)
+                sampingDitekan = if (t >= 0 || aksiDitekan != null || diGulir) -1 else tombolSamping.indexOfFirst { it.contains(e.x, e.y) }
                 if (sampingDitekan >= 0) {
                     sentuhan = Sentuhan.SAMPING
                     postDelayed(tahanRegu, 450L)
+                } else if (diGulir) {
+                    sentuhan = Sentuhan.TOMBOL
                 } else if (t < 0 && aksiDitekan == null && minimap.tombolPeta.contains(e.x, e.y)) {
                     sentuhan = Sentuhan.TIDAK
                     petaBesar.terbuka = true
@@ -525,6 +578,11 @@ class TampilanWilayah(
                         else -> Sentuhan.GESER
                     }
                 }
+                if (sentuhan == Sentuhan.TOMBOL && hud.jendelaGulir.contains(awalX, awalY) && abs(x - awalX) > geserMin) {
+                    aksiDitekan = null
+                    sentuhan = Sentuhan.GULIR
+                }
+                if (sentuhan == Sentuhan.GULIR) gulirBangun.geser(kiniX - x)
                 if (sentuhan == Sentuhan.GESER || sentuhan == Sentuhan.DUA) kamera.geser(x - kiniX, y - kiniY)
                 if (sentuhan == Sentuhan.MINIMAP) minimap.pindah(x, y, kamera)
                 if (sentuhan == Sentuhan.PAGAR) tarikGaris(x, y)
@@ -598,6 +656,7 @@ class TampilanWilayah(
         val atasMini = if (width - hud.kanan >= minimap.lebarnya + 10 * dp) atasAman + 6 * dp else hud.bawah + 40 * dp
         minimap.atur(width - 6 * dp, atasMini)
         minimap.gambar(c, kamera, width, height)
+        hud.gambarLamaDiPeta(c, lamaMain(permainan.waktu), minimap.tombolPeta)
         val atasTombol = aksi.minOfOrNull { it.kotak.top } ?: tombol[0].top.takeIf { !hanyaLihat } ?: height.toFloat()
         if (petunjuk.gambar(c, kamera, atasAman, minimap.kotak.left, atasTombol)) postInvalidateOnAnimation()
         var atasKabar = maxOf(bawahPesan, petunjuk.bawah) + 6 * dp
