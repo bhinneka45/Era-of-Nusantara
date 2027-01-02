@@ -310,22 +310,12 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             penutup.catat(s, b.x + 0.5f, b.y + 0.5f)
         })
     }
-    // Penjaganya hanya tampak selagi daerahnya terpantau; bendera tuannya di atas rumah kepala kampung.
+    // Bendera tuannya di atas rumah kepala wilayah.
     for (i in peta.kampung.indices) {
         val k = peta.kampung[i]
         if (!terlihat(k.x, k.y, Kampung.JARI.toFloat())) continue
         val status = permainan.statusKampung(i)
         if (status.tuan >= 0 && permainan.dijelajahi(k.x, k.y)) urutanBenda.add((k.x + k.y + 1) to { bendera(c, k.x + 0.5f, k.y + 0.5f, rupa[status.tuan].warna) })
-        if (!permainan.terpantau(k.x, k.y)) continue
-        val prajurit = gambar.rupa(RupaKerajaan.dari(k.gaya)).pasukan.getValue(JenisUnit.PRAJURIT)
-        for (n in 0 until StatusKampung.PENJAGA) {
-            if (!status.hidup(n)) continue
-            val (px, py) = status.tempatPenjaga(n)
-            urutanBenda.add((px + py) to {
-                val s = if (status.diserang) prajurit.serang[((jam / 90 + n * 3) % prajurit.serang.size).toInt()][status.arah] else prajurit.jalan[0][1]
-                sprite(c, s, px + 0.5f, py + 0.5f, zoom)
-            })
-        }
     }
     // Dermaga kecil kampung pesisir yang sudah menjadi vasal seberang laut.
     for (i in peta.kampung.indices) {
@@ -421,6 +411,28 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
             urutanSela.add((o.x + o.y) to { orang(c, s, o.x, o.y, zoom, 0.28f, o.arah) })
         }
     }
+    // Penjaga wilayah vasal, hanya selagi daerahnya terpantau.
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!terlihat(k.x, k.y, Kampung.JARI.toFloat()) || !permainan.terpantau(k.x, k.y)) continue
+        val status = permainan.statusKampung(i)
+        val prajurit = gambar.rupa(RupaKerajaan.dari(k.gaya)).pasukan.getValue(JenisUnit.PRAJURIT)
+        for (n in 0 until StatusKampung.PENJAGA) {
+            if (!status.hidup(n)) continue
+            val px = status.xPenjaga(n)
+            val py = status.yPenjaga(n)
+            urutanSela.add((px + py - 1f) to {
+                val arah = status.arahPenjaga(n)
+                val tusuk = status.tusukanPenjaga(n)
+                val s = when {
+                    status.penjagaBerjalan(n) -> prajurit.jalan[1 + (status.tempuhPenjaga(n) * 8f).toInt() % (prajurit.jalan.size - 1)][arah]
+                    tusuk >= 0f -> prajurit.serang[(tusuk * prajurit.serang.size).toInt().coerceIn(0, prajurit.serang.size - 1)][arah]
+                    else -> prajurit.jalan[0][arah]
+                }
+                sprite(c, s, px, py, zoom)
+            })
+        }
+    }
     urutanSela.sortBy { it.first }
     var sela = 0
 
@@ -510,9 +522,8 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
         val status = permainan.statusKampung(i)
         for (n in 0 until StatusKampung.PENJAGA) {
             if (!status.hidup(n)) continue
-            val (gx, gy) = status.tempatPenjaga(n)
-            val px = kamera.keLayarX(gx + 0.5f, gy + 0.5f)
-            val py = kamera.keLayarY(gx + 0.5f, gy + 0.5f) - sk * 1.25f
+            val px = kamera.keLayarX(status.xPenjaga(n), status.yPenjaga(n))
+            val py = kamera.keLayarY(status.xPenjaga(n), status.yPenjaga(n)) - sk * 1.25f
             bilah(c, px, py, status.nyawaPenjaga(n) / StatusKampung.NYAWA_ORANG, setengah = 11 * dp)
             if (permainan.warga.any { it.terpilih && it.wilayahDiserbu == i && it.incarPenjaga == n }) teks(c, "▼", px, py - 5 * dp, Color.rgb(255, 90, 70))
         }

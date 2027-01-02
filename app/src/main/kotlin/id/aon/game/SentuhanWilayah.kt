@@ -307,8 +307,9 @@ internal fun TampilanWilayah.penjagaKena(x: Float, y: Float): Pair<Int, Int>? {
         val status = permainan.statusKampung(i)
         for (n in 0 until StatusKampung.PENJAGA) {
             if (!status.hidup(n)) continue
-            val (px, py) = status.tempatPenjaga(n)
-            val d = hypot(x - kamera.keLayarX(px + 0.5f, py + 0.5f), y - (kamera.keLayarY(px + 0.5f, py + 0.5f) - kamera.skala * 0.5f))
+            val px = status.xPenjaga(n)
+            val py = status.yPenjaga(n)
+            val d = hypot(x - kamera.keLayarX(px, py), y - (kamera.keLayarY(px, py) - kamera.skala * 0.5f))
             if (d < dekat) { dekat = d; kena = i to n }
         }
     }

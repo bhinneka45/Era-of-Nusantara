@@ -1,6 +1,10 @@
 # Progres pengembangan
 
-Terakhir diperbarui: 2027-01-01
+Terakhir diperbarui: 2027-01-02
+
+## Selesai (di `alpha`): penjaga wilayah vasal bertombak jarak dekat dan berpatroli (sesi 01Hj, pemilik 2027-01-02 12:07)
+- [x] P1. Tombak hanya melukai dari dekat (1,5 petak, sama dengan prajurit); penjaga mendatangi penyerang (paling jauh 12 petak dari rumah kepala)
+- [x] P2. Penjaga meronda keliling wilayah dengan animasi berjalan dan menusuk. Belum dicoba di HP.
 
 ## Selesai (di `alpha`): obor dan kentongan Jagabaya (diambil alih sesi 01Hj, 2027-01-02)
 - [x] Obor saat berjaga malam (`tools/buat_gambar.py jagaobor`), tiga kentongan (`tools/buat_suara.py kentongan`), logika di `Intai.kt`. Bunyi dan tampilannya belum dicoba di HP.
@@ -342,6 +346,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-02 (01Hj, cabang `alpha`): penjaga wilayah vasal punya letak sendiri (`Vasal.kt`, `majukanPenjaga`): meronda titik `RONDA` radius 5, mendatangi penyerang, menusuk hanya dari `JANGKAU_TOMBAK` dengan 6 luka tiap 1,5 detik per penjaga (dulu gabungan, dari mana saja dalam 8 petak). `VERSI` 24. Belum dicoba di HP.
 - 2027-01-02 (01LW, cabang `alpha`): revisi Balai Sandi: 40 kayu, sejak Wanua (Telik juga; Jagabaya dan Penyusup tetap Kedatuan). Jagabaya meronda kota (atau sekitar tempat terakhir disuruh), mengendus dari 9 petak, memburu Telik/Penyusup (daya 2x, laju 1.6). `VERSI` 23. Belum dicoba di HP.
 - 2027-01-02 (01LW, cabang `alpha`): tahap 6: komputer tingkat sedang ke atas memberi upeti (sesudah 10 menit, paling banyak 3 vasal), membuat jalan, dan mengirim pedagang; yang tangguh juga menaklukkan wilayah merdeka; tingkat tinggi melatih Penyusup dan mengirimnya tiap pagi lalu menariknya setelah api menyala. Satuan Balai Sandi tidak ikut gelombang serbuan. Jelajah otomatis (`Jelajah.kt`, perintah `jh`, `VERSI` 22, ikon `sikap_jelajah`). Keseimbangan belum diuji dengan permainan sungguhan; belum dicoba di HP.
 - 2027-01-02 (01LW, cabang `alpha`): build Balai Sandi diperbaiki (salah jenis di uji, jeda serang kembar, dua uji lain). Gambar sendiri (`buat_gambar.py sandi`, `penyusup`). Penyamaran Penyusup baru dibuat sekarang (`tersamar` di `Intai.kt`). Api tidak lagi menghentikan langkah pemadam. Komputer belum melatih Penyusup. Belum dicoba di HP.

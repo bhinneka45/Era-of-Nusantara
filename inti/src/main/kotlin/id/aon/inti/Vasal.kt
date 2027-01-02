@@ -13,12 +13,17 @@ class StatusKampung internal constructor(val kampung: Kampung) {
     val nyawa get() = darah.sum()
     /** Urutan dikuasai; tuan yang punya banyak vasal mendapat peti penuh dari yang paling lama. */
     internal var urutan = 0
-    /** Detik sejak terakhir diserang, dan jeda sampai penjaga memukul lagi. */
+    /** Detik sejak terakhir diserang. */
     internal var tenang = LAMA_TENANG
-    internal var jeda = 0f
-    /** Arah hadap penjaga, menuju penyerang terakhir; hanya untuk layar. */
-    var arah = 1
-        internal set
+    /** Letak tiap penjaga, titik ronda yang ditujunya, dan jeda sampai ia menusuk lagi. */
+    internal val letakX = FloatArray(PENJAGA) { kampung.x + POS[it].first + 0.5f }
+    internal val letakY = FloatArray(PENJAGA) { kampung.y + POS[it].second + 0.5f }
+    internal val ronda = IntArray(PENJAGA) { it * RONDA.size / PENJAGA }
+    internal val jedaPukul = FloatArray(PENJAGA)
+    /** Arah hadap, sedang melangkah, dan petak yang sudah ditempuh tiap penjaga; hanya untuk layar. */
+    private val arah = IntArray(PENJAGA) { 1 }
+    private val berjalan = BooleanArray(PENJAGA)
+    private val tempuh = FloatArray(PENJAGA)
 
     /** Jalan ke kota tuannya, dari kampung, dan berapa petaknya yang sudah dikerjakan. */
     internal var rute: List<Int> = emptyList()
@@ -31,8 +36,56 @@ class StatusKampung internal constructor(val kampung: Kampung) {
     fun nyawaPenjaga(i: Int) = darah[i]
     val diserang get() = tenang < 1.5f
 
-    /** Petak tempat penjaga ke-[i] berdiri. */
-    fun tempatPenjaga(i: Int) = POS[i].let { (dx, dy) -> kampung.x + dx to kampung.y + dy }
+    /** Petak tempat penjaga ke-[i] sedang berada. */
+    fun tempatPenjaga(i: Int) = floor(letakX[i]).toInt() to floor(letakY[i]).toInt()
+
+    fun xPenjaga(i: Int) = letakX[i]
+    fun yPenjaga(i: Int) = letakY[i]
+    fun arahPenjaga(i: Int) = arah[i]
+    fun penjagaBerjalan(i: Int) = berjalan[i]
+    fun tempuhPenjaga(i: Int) = tempuh[i]
+    /** Kemajuan satu tusukan: 0 saat mengena, mendekati 1 sebelum tusukan berikutnya; -1 = tidak sedang menusuk. */
+    fun tusukanPenjaga(i: Int) = if (jedaPukul[i] > 0f) 1f - jedaPukul[i] / Vasal.JEDA_PENJAGA else -1f
+
+    /** Penjaga ke-[i] kembali ke tempat asalnya. */
+    internal fun pulangkan(i: Int) {
+        letakX[i] = kampung.x + POS[i].first + 0.5f
+        letakY[i] = kampung.y + POS[i].second + 0.5f
+        jedaPukul[i] = 0f
+        berjalan[i] = false
+    }
+
+    internal fun hadapkan(i: Int, dx: Float, dy: Float) {
+        arah[i] = arahKe(dx, dy)
+        berjalan[i] = false
+    }
+
+    /**
+     * Melangkah lurus ke ([tx], [ty]); bila terhalang, menyusuri satu sumbunya. false = tidak bisa maju.
+     */
+    internal fun melangkah(i: Int, tx: Float, ty: Float, langkah: Float, bisa: (Int, Int) -> Boolean): Boolean {
+        val x = letakX[i]
+        val y = letakY[i]
+        val dx = tx - x
+        val dy = ty - y
+        val jarak = hypot(dx, dy)
+        berjalan[i] = false
+        if (jarak <= 0f) return false
+        val l = minOf(langkah, jarak)
+        val mx = dx / jarak * l
+        val my = dy / jarak * l
+        for ((ax, ay) in listOf(mx to my, mx to 0f, 0f to my)) {
+            val maju = hypot(ax, ay)
+            if (maju < l / 2 || !bisa(floor(x + ax).toInt(), floor(y + ay).toInt())) continue
+            letakX[i] = x + ax
+            letakY[i] = y + ay
+            arah[i] = arahKe(ax, ay)
+            berjalan[i] = true
+            tempuh[i] += maju
+            return true
+        }
+        return false
+    }
 
     companion object {
         const val PENJAGA = 5
@@ -40,6 +93,8 @@ class StatusKampung internal constructor(val kampung: Kampung) {
         const val NYAWA_PENUH = PENJAGA * NYAWA_ORANG
         internal const val LAMA_TENANG = 8f
         private val POS = listOf(2 to 0, 2 to 1, 0 to 2, -1 to -3, 1 to -3)
+        /** Titik ronda keliling wilayah, dihitung dari rumah kepalanya. */
+        internal val RONDA = listOf(5 to 0, 5 to 5, 0 to 5, -5 to 5, -5 to 0, -5 to -5, 0 to -5, 5 to -5)
     }
 }
 
@@ -68,8 +123,13 @@ object Vasal {
     internal const val JEDA_PENJAGA = 1.5f
     /** Nyawa penjaga yang pulih tiap detik saat tidak diserang. */
     internal const val PULIH = 2f
-    /** Penyerang sejauh ini dari rumah kepala kampung kena pukul penjaga. */
-    internal const val JARI_JAGA = 8f
+    /** Penjaga mendatangi penyerang yang sejauh ini dari rumah kepala wilayahnya. */
+    internal const val JARI_JAGA = 12f
+    /** Tombak hanya mengenai lawan sedekat ini, sama seperti prajurit. */
+    internal const val JANGKAU_TOMBAK = Permainan.JANGKAUAN
+    /** Petak per detik saat meronda dan saat mendatangi penyerang. */
+    internal const val LAJU_RONDA = 0.7f
+    internal const val LAJU_KEJAR = 1.5f
     /** Lawan komputer baru mengincar vasal sesudah detik ke-sekian. */
     internal const val MULAI_REBUT = 1200f
     /** Lawan komputer baru memberi upeti sesudah detik ke-sekian, supaya pemain sempat lebih dulu. */
@@ -237,10 +297,10 @@ internal fun Permainan.serbuKampung(w: Warga, detik: Float) {
     if (w.pihak == s.tuan) { w.serbuKampung = -1; w.menyerang = false; return }
     if (!s.hidup(w.incarPenjaga)) w.incarPenjaga = -1
     val n = if (w.incarPenjaga >= 0) w.incarPenjaga else (0 until StatusKampung.PENJAGA).filter { s.hidup(it) }
-        .minByOrNull { s.tempatPenjaga(it).let { (x, y) -> hypot(x + 0.5f - w.x, y + 0.5f - w.y) } } ?: return
+        .minByOrNull { hypot(s.letakX[it] - w.x, s.letakY[it] - w.y) } ?: return
     val (gx, gy) = s.tempatPenjaga(n)
-    val dx = gx + 0.5f - w.x
-    val dy = gy + 0.5f - w.y
+    val dx = s.letakX[n] - w.x
+    val dy = s.letakY[n] - w.y
     if (hypot(dx, dy) <= jangkauan(w) || bersebelahan(w, gx, gy, 0, 0)) {
         w.menyerang = true
         w.arah = arahKe(dx, dy)
@@ -268,10 +328,13 @@ private fun Permainan.taklukkan(s: StatusKampung, nomor: Int) {
     for (w in pihak[nomor].unit) if (w.serbuKampung >= 0 && peta.kampung[w.serbuKampung] === s.kampung) w.menyerang = false
     jadikanVasal(s, nomor)
     // Penjaga baru baru sedikit; sisanya pulih pelan-pelan.
-    for (n in s.darah.indices) s.darah[n] = if (n < 2) StatusKampung.NYAWA_ORANG else 0f
+    for (n in s.darah.indices) {
+        s.darah[n] = if (n < 2) StatusKampung.NYAWA_ORANG else 0f
+        s.pulangkan(n)
+    }
 }
 
-/** Penjaga membalas, pulih, dan vasal milik kerajaan yang runtuh merdeka lagi. */
+/** Penjaga meronda dan membalas, pulih, dan vasal milik kerajaan yang runtuh merdeka lagi. */
 internal fun Permainan.majukanVasal(detik: Float) {
     majukanJalanVasal(detik)
     for (i in peta.kampung.indices) {
@@ -283,24 +346,43 @@ internal fun Permainan.majukanVasal(detik: Float) {
         s.tenang += detik
         // Pulih satu per satu.
         if (s.tenang >= StatusKampung.LAMA_TENANG) s.darah.indexOfFirst { it < StatusKampung.NYAWA_ORANG }.let { n ->
-            if (n >= 0) s.darah[n] = minOf(StatusKampung.NYAWA_ORANG, s.darah[n] + Vasal.PULIH * detik)
+            if (n >= 0) {
+                if (!s.hidup(n)) s.pulangkan(n)
+                s.darah[n] = minOf(StatusKampung.NYAWA_ORANG, s.darah[n] + Vasal.PULIH * detik)
+            }
         }
-        s.jeda = maxOf(0f, s.jeda - detik)
-        if (s.jeda > 0f || s.penjaga == 0) continue
-        val kx = s.kampung.x + 0.5f
-        val ky = s.kampung.y + 0.5f
-        var korban: Warga? = null
-        var dekat = Vasal.JARI_JAGA
-        for (p in pihak) for (w in p.unit) {
-            if (w.serbuKampung != i || w.nyawa <= 0) continue
-            val d = hypot(w.x - kx, w.y - ky)
-            if (d <= dekat) { dekat = d; korban = w }
+        majukanPenjaga(s, i, detik)
+    }
+}
+
+/** Tiap penjaga mendatangi penyerang terdekat dan menusuknya dari dekat; tanpa penyerang ia meronda. */
+private fun Permainan.majukanPenjaga(s: StatusKampung, i: Int, detik: Float) {
+    if (s.penjaga == 0) return
+    val kx = s.kampung.x + 0.5f
+    val ky = s.kampung.y + 0.5f
+    val penyerang = pihak.flatMap { p -> p.unit.filter { it.serbuKampung == i && it.nyawa > 0 && hypot(it.x - kx, it.y - ky) <= Vasal.JARI_JAGA } }
+    for (n in 0 until StatusKampung.PENJAGA) {
+        if (!s.hidup(n)) continue
+        s.jedaPukul[n] = maxOf(0f, s.jedaPukul[n] - detik)
+        val x = s.letakX[n]
+        val y = s.letakY[n]
+        val lawan = penyerang.filter { it.nyawa > 0 }.minByOrNull { hypot(it.x - x, it.y - y) }
+        if (lawan == null) {
+            val (dx, dy) = StatusKampung.RONDA[s.ronda[n]]
+            val tx = kx + dx
+            val ty = ky + dy
+            val maju = s.melangkah(n, tx, ty, Vasal.LAJU_RONDA * detik, peta::bisaDilalui)
+            // Sampai, atau terhalang (air, pohon, rumah): ke titik berikutnya.
+            if (!maju || hypot(tx - s.letakX[n], ty - s.letakY[n]) < 0.1f) s.ronda[n] = (s.ronda[n] + 1) % StatusKampung.RONDA.size
+        } else if (hypot(lawan.x - x, lawan.y - y) > Vasal.JANGKAU_TOMBAK) {
+            s.melangkah(n, lawan.x, lawan.y, Vasal.LAJU_KEJAR * detik, peta::bisaDilalui)
+        } else {
+            s.hadapkan(n, lawan.x - x, lawan.y - y)
+            if (s.jedaPukul[n] > 0f) continue
+            s.jedaPukul[n] = Vasal.JEDA_PENJAGA
+            s.tenang = 0f
+            kurangi(lawan, Vasal.LUKA_PENJAGA)
         }
-        val k = korban ?: continue
-        s.jeda = Vasal.JEDA_PENJAGA
-        s.tenang = 0f
-        s.arah = arahKe(k.x - kx, k.y - ky)
-        kurangi(k, Vasal.LUKA_PENJAGA * s.penjaga)
     }
 }
 

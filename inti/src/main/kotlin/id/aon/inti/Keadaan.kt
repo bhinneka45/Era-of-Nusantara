@@ -70,7 +70,8 @@ internal class Keadaan(private val p: Permainan) {
         k.bulat(p.urutanVasal)
         k.bulat(p.peta.kampung.size)
         for (i in p.peta.kampung.indices) p.statusKampung(i).let { s ->
-            k.teks(s.kampung.kode); k.bulat(s.tuan); s.darah.forEach { k.pecahan(it) }; k.bulat(s.urutan); k.pecahan(s.tenang); k.pecahan(s.jeda)
+            k.teks(s.kampung.kode); k.bulat(s.tuan); s.darah.forEach { k.pecahan(it) }; k.bulat(s.urutan); k.pecahan(s.tenang)
+            for (n in 0 until StatusKampung.PENJAGA) { k.pecahan(s.letakX[n]); k.pecahan(s.letakY[n]); k.bulat(s.ronda[n]); k.pecahan(s.jedaPukul[n]) }
             k.daftar(s.rute); k.bulat(s.dibuat); k.pecahan(s.lamaBuat)
         }
         k.daftar(p.jalanRusak); k.pecahan(p.lamaRusak)
@@ -290,9 +291,15 @@ internal class Keadaan(private val p: Permainan) {
                 val darah = FloatArray(StatusKampung.PENJAGA) {
                     if (versi >= PENJAGA_SATUAN) k.pecahan() else minOf(StatusKampung.NYAWA_ORANG, sisa).also { d -> sisa -= d }
                 }
-                val urutan = k.bulat(); val tenang = k.pecahan(); val jeda = k.pecahan()
+                val urutan = k.bulat(); val tenang = k.pecahan()
+                // Dulu seluruh penjaga berbagi satu jeda pukul.
+                if (versi < PENJAGA_RONDA) k.pecahan()
                 val i = p.peta.kampung.indexOfFirst { it.kode == kode }
-                if (i >= 0) p.statusKampung(i).let { it.tuan = tuan; darah.copyInto(it.darah); it.urutan = urutan; it.tenang = tenang; it.jeda = jeda }
+                if (i >= 0) p.statusKampung(i).let { it.tuan = tuan; darah.copyInto(it.darah); it.urutan = urutan; it.tenang = tenang }
+                if (versi >= PENJAGA_RONDA) for (n in 0 until StatusKampung.PENJAGA) {
+                    val x = k.pecahan(); val y = k.pecahan(); val ke = k.bulat(); val jeda = k.pecahan()
+                    if (i >= 0) p.statusKampung(i).let { it.letakX[n] = x; it.letakY[n] = y; it.ronda[n] = ke; it.jedaPukul[n] = jeda }
+                }
                 if (versi >= JALAN_VASAL) {
                     val rute = k.daftar(); val dibuat = k.bulat(); val lama = k.pecahan()
                     if (i >= 0) p.statusKampung(i).let { it.rute = rute; it.dibuat = dibuat; it.lamaBuat = lama }
@@ -349,7 +356,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 23
+        const val VERSI = 24
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -379,6 +386,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val JELAJAH = 22
         /** Versi 23: ronda Jagabaya. */
         private const val RONDA = 23
+        /** Sejak versi ini penjaga wilayah vasal meronda. */
+        private const val PENJAGA_RONDA = 24
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

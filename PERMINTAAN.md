@@ -113,3 +113,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-02 10:45 | Lanjutkan tahap 6 vasal dan komputer memakai Penyusup | Selesai di `alpha`, menunggu dicoba |
 | 2027-01-02 10:45 | Tombol jelajah otomatis untuk unit yang dipilih (pasukan maupun warga): berjalan sendiri keliling peta | Selesai di `alpha`, menunggu dicoba |
 | 2027-01-02 11:09 | Revisi Balai Sandi: harga sedikit di atas rumah; Telik sejak Wanua; Jagabaya otomatis berpatroli di sekitar kota (tetap bisa diperintah), lebih cepat menemukan Penyusup dan Telik, dan mendahulukan membunuh atau membongkar mereka | Selesai di `alpha`, menunggu dicoba |
+| 2027-01-02 12:07 | Perbaiki penjaga wilayah vasal: tombak hanya melukai dari dekat; penjaga berpatroli dengan animasi, tidak diam | Selesai di `alpha`, menunggu dicoba |

@@ -150,4 +150,45 @@ class VasalTest {
         assertTrue(q.pulihkan(p.simpan()))
         assertEquals(p.cap(), q.cap())
     }
+
+    @Test fun penjagaMerondaSaatTenang() {
+        val p = baru()
+        for (i in p.peta.kampung.indices) {
+            val s = p.statusKampung(i)
+            val awal = (0 until StatusKampung.PENJAGA).map { s.xPenjaga(it) to s.yPenjaga(it) }
+            val jauh = FloatArray(StatusKampung.PENJAGA)
+            repeat(100) {
+                p.perbarui(0.1f)
+                for (n in jauh.indices) {
+                    jauh[n] = maxOf(jauh[n], kotlin.math.hypot(s.xPenjaga(n) - awal[n].first, s.yPenjaga(n) - awal[n].second))
+                    val (x, y) = s.tempatPenjaga(n)
+                    assertTrue(p.peta.bisaDilalui(x, y), "${s.kampung.nama}: penjaga $n di petak terhalang $x,$y")
+                }
+            }
+            assertTrue(jauh.all { it > 1f }, "${s.kampung.nama}: ${jauh.toList()}")
+        }
+        val q = baru()
+        assertTrue(q.pulihkan(p.simpan()))
+        assertEquals(p.cap(), q.cap())
+    }
+
+    @Test fun tombakPenjagaHanyaMelukaiDariDekat() {
+        val p = baru()
+        val a = pasukan(p, 0, 0, 8)
+        p.suruhSerbuKampung(a, 0)
+        val s = p.statusKampung(0)
+        var kena = 0
+        repeat(600) {
+            val sebelum = a.map { it.nyawa }
+            p.perbarui(0.1f)
+            a.forEachIndexed { m, w ->
+                if (w.nyawa >= sebelum[m]) return@forEachIndexed
+                kena++
+                // Penjaga yang baru gugur pada langkah ini masih tercatat letaknya.
+                val dekat = (0 until StatusKampung.PENJAGA).minOf { n -> kotlin.math.hypot(s.xPenjaga(n) - w.x, s.yPenjaga(n) - w.y) }
+                assertTrue(dekat <= Vasal.JANGKAU_TOMBAK + 0.2f, "kena dari $dekat petak")
+            }
+        }
+        assertTrue(kena > 0, "penjaga tidak pernah menusuk")
+    }
 }
