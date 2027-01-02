@@ -133,11 +133,12 @@ enum class JenisUnit(
     /** Pengintai berjalan kaki: cepat, berpandangan jauh, lemah, dan sulit ketahuan. Tidak menyerang sendiri. */
     TELIK("telik", 30, 8, 3, 1, jeda = 1.2f, laju = 1.5f),
     /** Penjaga keamanan kota: melihat Telik dan penyusup dari jauh serta memadamkan api. */
-    JAGABAYA("jagabaya", 50, 10, 4, 2, jeda = 1.0f, laju = 1.25f),
+    JAGABAYA("jagabaya", 50, 10, 4, 2, jeda = 1.0f, laju = 1.6f),
     /** Penyamar yang menyusup ke kota lawan dan membakar bangunannya. */
     PENYUSUP("penyusup", 35, 10, 4, 1, jeda = 1.3f, laju = 1.4f);
 
     /** Satuan Balai Sandi: tidak ikut gelombang serbuan lawan komputer. */
+    val mengendap get() = this == TELIK || this == PENYUSUP
     val intelijen get() = this == TELIK || this == JAGABAYA || this == PENYUSUP
 
     /** Satuan biasa yang paling mirip dengannya; satuan biasa bergolongan dirinya sendiri. */
@@ -155,6 +156,7 @@ enum class JenisUnit(
     fun unggul(lawan: JenisUnit): Float = golongan.lawan(lawan.golongan, khas?.tembusLambung == true) * if (lawan.laut) 1f else khas?.keOrang ?: 1f
 
     private fun lawan(lawan: JenisUnit, tembus: Boolean): Float = when {
+        this == JAGABAYA && lawan.mengendap -> 2f
         this == PRAJURIT && lawan == PEMANAH -> 1.25f
         this == PRAJURIT && lawan == GAJAH -> 2f
         this == PENDEKAR && lawan == PRAJURIT -> 1.5f
@@ -198,7 +200,7 @@ enum class JenisUnit(
         LANCARAN -> "kapal perang cepat, unggul atas kapal lain"
         JUNG_PERANG -> "lamban, cetbangnya merobohkan bangunan dekat pantai"
         TELIK -> "mengintai dari persembunyian, berpandangan paling jauh"
-        JAGABAYA -> "mendeteksi Telik dan penyusup dari jauh serta memadamkan api"
+        JAGABAYA -> "meronda kota, memburu Telik dan penyusup, serta memadamkan api"
         PENYUSUP -> "menyamar dan membakar bangunan lawan"
         else -> khas!!.teks
     }
@@ -264,7 +266,7 @@ enum class Latihan(
     KAPITA(JenisUnit.KAPITA, 65, 30),
     PEMBURU_ALIFURU(JenisUnit.PEMBURU_ALIFURU, 65, 30),
     PEMBURU_KASUARI(JenisUnit.PEMBURU_KASUARI, 0, 30, kayu = 70),
-    TELIK(JenisUnit.TELIK, JenisBangunan.BALAI_SANDI, 50, 20, 15f, zaman = Zaman.KEDATUAN),
+    TELIK(JenisUnit.TELIK, JenisBangunan.BALAI_SANDI, 50, 20, 15f),
     JAGABAYA(JenisUnit.JAGABAYA, JenisBangunan.BALAI_SANDI, 45, 15, 15f, zaman = Zaman.KEDATUAN),
     PENYUSUP(JenisUnit.PENYUSUP, JenisBangunan.BALAI_SANDI, 50, 35, 18f, zaman = Zaman.KEDATUAN);
 

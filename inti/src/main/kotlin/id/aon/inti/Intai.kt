@@ -15,7 +15,11 @@ object Intai {
     internal const val DEKAT_MENARA = 4f
     internal const val DEKAT_GEDUNG = 2f
     /** Jarak Jagabaya mengenali Telik maupun Penyusup. */
-    internal const val DETEKSI_JAGABAYA = 6.5f
+    internal const val DETEKSI_JAGABAYA = 9f
+    /** Pos sejauh ini dari candi dianggap di kota: rondanya mengelilingi candi. */
+    internal const val BATAS_KOTA = 20f
+    internal const val RONDA_KOTA = 9
+    internal const val RONDA_POS = 4
     /** Lama api menyala sebelum padam sendiri (detik). */
     const val LAMA_API = 25f
     /** Nyawa bangunan berkurang per detik saat terbakar. */
@@ -98,12 +102,51 @@ internal fun Permainan.padamkanApi(s: Pihak, w: Warga, detik: Float): Boolean {
         .minByOrNull { hypot(it.x + 0.5f - w.x, it.y + 0.5f - w.y) } ?: return false
     val jarak = hypot(apiGedung.x + 0.5f - w.x, apiGedung.y + 0.5f - w.y)
     if (jarak <= Intai.JARAK_PADAM + apiGedung.setengahX) {
+        w.patroli = false
         w.arah = arahKe(apiGedung.x + 0.5f - w.x, apiGedung.y + 0.5f - w.y)
         apiGedung.api = maxOf(0f, apiGedung.api - Intai.PADAM_PER_DETIK * detik)
         if (apiGedung.api <= 0f) apiGedung.sisaApi = 0f
         return true
     }
     val tujuan = kota.pintu(apiGedung) ?: tempatBerdiri(w, apiGedung.x, apiGedung.y, apiGedung.setengahX, apiGedung.setengahY) ?: return false
+    if (w.patroli) { w.patroli = false; w.jalur.clear() }
     if (w.jalur.isEmpty()) return pergiKe(w, tujuan)
     return true
+}
+
+/** Jagabaya mendahulukan Telik dan penyusup: begitu terendus, ditinggalkannya ronda atau lawan lain untuk memburunya. */
+internal fun Permainan.buruIntel(w: Warga) {
+    // Yang sedang berjalan karena diperintah tidak dibelokkan.
+    if (w.jalur.isNotEmpty() && !w.patroli || w.incaran?.jenis?.mengendap == true) return
+    var buruan: Warga? = null
+    var dekat = Float.MAX_VALUE
+    lawanSekitar(w.pihak, w.x, w.y, Intai.DETEKSI_JAGABAYA) { o, jarak ->
+        if (o.jenis.mengendap && (jarak < dekat || jarak == dekat && o.id < buruan!!.id) && terjangkau(w, o)) { dekat = jarak; buruan = o }
+    }
+    w.incaran = buruan ?: return
+    w.incaranGedung = null
+    w.patroli = false
+    w.jalur.clear()
+}
+
+/** Ronda Jagabaya yang menganggur: keliling kota, atau keliling tempat ia terakhir disuruh bila itu jauh dari kota. */
+internal fun Permainan.rondaJagabaya(w: Warga) {
+    val s = pihak[w.pihak]
+    // Selagi ada kebakaran ia tidak meninggalkan tugas memadamkan.
+    if (s.gedung.any { it.terbakar }) return
+    val nomor = daratan(w)
+    if (nomor < 0) return
+    val diKota = hypot(w.posX - s.candi.x, w.posY - s.candi.y) <= Intai.BATAS_KOTA
+    val x = if (diKota) s.candi.x else w.posX.toInt()
+    val y = if (diKota) s.candi.y else w.posY.toInt()
+    val jari = if (diKota) Intai.RONDA_KOTA else Intai.RONDA_POS
+    for (i in 0 until 8) {
+        val tx = (x + acakPintu.nextInt(jari * 2 + 1) - jari).coerceIn(0, peta.lebar - 1)
+        val ty = (y + acakPintu.nextInt(jari * 2 + 1) - jari).coerceIn(0, peta.tinggi - 1)
+        val t = ty * peta.lebar + tx
+        if (t == petak(w) || cari(w).nomorDaratan(t) != nomor) continue
+        tuju(w, t)
+        w.patroli = true
+        return
+    }
 }

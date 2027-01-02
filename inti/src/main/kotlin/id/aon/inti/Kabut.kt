@@ -65,7 +65,7 @@ class Kabut(val lebar: Int, val tinggi: Int) {
         const val PANDANG_ORANG = 7
         const val PANDANG_KAPAL = 9
         const val PANDANG_TELIK = 12
-        const val PANDANG_JAGABAYA = 8
+        const val PANDANG_JAGABAYA = 10
         const val PANDANG_GEDUNG = 6
         const val PANDANG_PAGAR = 3
         const val PANDANG_MENARA = 11

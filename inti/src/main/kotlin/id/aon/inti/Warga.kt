@@ -115,6 +115,8 @@ class Warga(
         internal set
     /** Sasaran sebenarnya selama [incaranGedung] hanya pagar yang menghalanginya. */
     internal var incaranAsal: Bangunan? = null
+    /** Sedang berjalan karena rondanya sendiri, bukan karena diperintah. */
+    internal var patroli = false
     /** Disuruh menjelajah peta sendiri sampai mendapat perintah lain. */
     var jelajah = false
         internal set

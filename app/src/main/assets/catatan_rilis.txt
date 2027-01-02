@@ -1,6 +1,8 @@
 YANG BARU
 
 1 Januari 2027
+- Balai Sandi lebih murah (40 kayu) dan, seperti Telik, tersedia sejak Wanua.
+- Jagabaya meronda sendiri, lebih jauh mengendus Telik dan Penyusup, lalu memburunya.
 - Tombol Jelajah: pasukan, kapal, atau warga terpilih berjalan sendiri menjelajahi peta.
 - Lawan komputer kini memakai vasal (upeti, jalan, pedagang) dan mengirim Penyusup di tingkat tinggi.
 - Tiap wilayah vasal punya bentuk sendiri, dari candi, stupa, lamin, dan baileo sampai uma lengge.

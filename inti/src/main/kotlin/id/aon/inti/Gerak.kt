@@ -297,7 +297,7 @@ internal fun Permainan.maju(w: Warga, detik: Float) {
         pelayaran.majukanNaik(w, detik)
     } else if (w.mendarat >= 0) {
         if (w.jalur.isEmpty()) pelayaran.majukanTurun(w, detik)
-    } else if (!bertarung(w, detik)) {
+    } else if (!run { if (w.jenis == JenisUnit.JAGABAYA) buruIntel(w); bertarung(w, detik) }) {
         if (w.tujuanSergap >= 0) sergap(w, detik)
         if (w.jalur.isEmpty()) {
             if (w.serbuKampung >= 0) serbuKampung(w, detik)
@@ -309,7 +309,9 @@ internal fun Permainan.maju(w: Warga, detik: Float) {
             else {
                 kerjakan(w, detik)
                 jaga(w)
-                if (w.tempur && !manusia(w) && !w.menyerbu && !w.bertempur) pulang(w)
+                if (w.jenis == JenisUnit.JAGABAYA) {
+                    if (w.jalur.isEmpty() && w.incaran == null && w.incaranGedung == null) rondaJagabaya(w)
+                } else if (w.tempur && !manusia(w) && !w.menyerbu && !w.bertempur) pulang(w)
             }
         }
     }

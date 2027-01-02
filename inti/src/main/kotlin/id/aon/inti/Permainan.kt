@@ -577,6 +577,7 @@ class Permainan(
 
     internal fun Warga.berhenti() {
         jelajah = false
+        patroli = false
         serbuKampung = -1
         incarPenjaga = -1
         baru = false

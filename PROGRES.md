@@ -2,6 +2,9 @@
 
 Terakhir diperbarui: 2027-01-01
 
+## Berjalan: revisi Balai Sandi (sesi 01LW, pemilik 2027-01-02 11:09, cabang `alpha`)
+- [x] Harga Balai Sandi, Telik sejak Wanua, patroli dan buruan Jagabaya
+
 ## Berjalan: tahap 6 dan jelajah otomatis (sesi 01LW, pemilik 2027-01-02 10:45, cabang `alpha`)
 - [x] 6. Lawan komputer memakai vasal (upeti, takluk, jalan, pedagang) dan Penyusup; `Panduan.kt`; keseimbangan
 - [x] J. Tombol jelajah otomatis untuk unit terpilih
@@ -332,6 +335,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-02 (01LW, cabang `alpha`): revisi Balai Sandi: 40 kayu, sejak Wanua (Telik juga; Jagabaya dan Penyusup tetap Kedatuan). Jagabaya meronda kota (atau sekitar tempat terakhir disuruh), mengendus dari 9 petak, memburu Telik/Penyusup (daya 2x, laju 1.6). `VERSI` 23. Belum dicoba di HP.
 - 2027-01-02 (01LW, cabang `alpha`): tahap 6: komputer tingkat sedang ke atas memberi upeti (sesudah 10 menit, paling banyak 3 vasal), membuat jalan, dan mengirim pedagang; yang tangguh juga menaklukkan wilayah merdeka; tingkat tinggi melatih Penyusup dan mengirimnya tiap pagi lalu menariknya setelah api menyala. Satuan Balai Sandi tidak ikut gelombang serbuan. Jelajah otomatis (`Jelajah.kt`, perintah `jh`, `VERSI` 22, ikon `sikap_jelajah`). Keseimbangan belum diuji dengan permainan sungguhan; belum dicoba di HP.
 - 2027-01-02 (01LW, cabang `alpha`): build Balai Sandi diperbaiki (salah jenis di uji, jeda serang kembar, dua uji lain). Gambar sendiri (`buat_gambar.py sandi`, `penyusup`). Penyamaran Penyusup baru dibuat sekarang (`tersamar` di `Intai.kt`). Api tidak lagi menghentikan langkah pemadam. Komputer belum melatih Penyusup. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): nama tampilan satuan pengintai jadi "Telik" (enum dan nama gambar tetap). Menggantikan "Telik Sandi" di catatan di bawah.

@@ -27,7 +27,7 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     BALAI_TABIB("Balai tabib", 100, 30, 35f, 550),
     DERMAGA("Dermaga", 120, 0, 30f, 550),
     PASAR("Pasar", 80, 20, 30f, 400),
-    BALAI_SANDI("Balai sandi", 100, 30, 35f, 600);
+    BALAI_SANDI("Balai sandi", 40, 0, 25f, 600);
 
     /** Ruas pagar atau benteng, termasuk gerbangnya: ditarik dari titik ke titik. */
     val dinding get() = this == PAGAR || this == BENTENG || gerbang
@@ -53,7 +53,7 @@ enum class JenisBangunan(val nama: String, val kayu: Int, val batu: Int, val lam
     /** Setengah lebar penanda searah y. Rumah memanjang searah x, penandanya 1 x 3 petak. */
     val penandaY get() = if (this == RUMAH || pertahanan) 0 else 1
     /** Zaman sejak bangunan ini boleh didirikan. */
-    val zaman get() = when (this) { BENGKEL, BENTENG, GERBANG_BATA, BALAI_TABIB, BALAI_SANDI -> Zaman.KEDATUAN; else -> Zaman.WANUA }
+    val zaman get() = when (this) { BENGKEL, BENTENG, GERBANG_BATA, BALAI_TABIB -> Zaman.KEDATUAN; else -> Zaman.WANUA }
     /** Hewan yang dipelihara di sini; null = bukan kandang. */
     val ternak get() = when (this) {
         PETERNAKAN -> Ternak.KERBAU
