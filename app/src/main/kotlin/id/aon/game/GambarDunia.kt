@@ -759,7 +759,7 @@ internal fun TampilanWilayah.bintang(c: Canvas, x: Float, y: Float, jari: Float)
     }
 }
 
-/** Pedagang memikul hasil dagangnya; kapal dagang memakai rupa perahu kerajaannya. */
+/** Pedagang memikul, menuntun kuda beban, atau mengiringi pedati; kapal dagang memakai rupa perahu kerajaannya. */
 private fun TampilanWilayah.pedagang(c: Canvas, d: Pedagang, zoom: Float) {
     val r = rupaOrang(d.pihak)
     if (d.laut) {
@@ -767,7 +767,7 @@ private fun TampilanWilayah.pedagang(c: Canvas, d: Pedagang, zoom: Float) {
         sprite(c, kapal[if (d.berjalan) 1 + (d.tempuh * 6f).toInt() % (kapal.size - 1) else 0][d.arah], d.x, d.y, zoom)
     } else {
         val bingkai = if (d.berjalan) 1 + (d.tempuh * 14f).toInt() % 8 else 0
-        orang(c, r.bawa[Sumber.EMAS.ordinal][bingkai][d.arah], d.x, d.y, zoom, 0.28f, d.arah)
+        orang(c, gambar.pedagang[d.id % gambar.pedagang.size][bingkai][d.arah], d.x, d.y, zoom, 0.28f, d.arah)
     }
 }
 

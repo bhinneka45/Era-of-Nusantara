@@ -2,10 +2,17 @@ package id.aon.inti
 
 import kotlin.math.floor
 
-/** Negeri asal kapal dagang asing dan emas yang dibawanya ke tempat berdermaga. Urutannya ikut tersimpan. */
-enum class AsalKapal(val nama: String, val emas: Int, val beliPangan: Boolean = false) {
-    ARAB("Arab", 60), INDIA("India", 50, beliPangan = true), TIONGKOK("Tiongkok", 80), SIAM("Siam", 35, beliPangan = true),
-    RYUKYU("Ryukyu", 25), PORTUGIS("Portugis", 70),
+/**
+ * Negeri asal kapal dagang asing, emas yang dibayarnya untuk satu muatan, dan barang yang dicarinya.
+ * Urutannya ikut tersimpan.
+ */
+enum class AsalKapal(val nama: String, val emas: Int, val beli: List<Sumber>) {
+    ARAB("Arab", 60, listOf(Sumber.KAYU, Sumber.MAKANAN)),
+    INDIA("India", 55, listOf(Sumber.MAKANAN, Sumber.BATU)),
+    TIONGKOK("Tiongkok", 80, listOf(Sumber.KAYU, Sumber.BATU)),
+    SIAM("Siam", 50, listOf(Sumber.MAKANAN)),
+    RYUKYU("Ryukyu", 45, listOf(Sumber.KAYU)),
+    PORTUGIS("Portugis", 75, listOf(Sumber.MAKANAN, Sumber.KAYU)),
 }
 
 /** Saudagar yang turun dari kapal asing, berjalan ke pasar lalu kembali. */
@@ -32,6 +39,11 @@ class KapalAsing internal constructor(
     /** Saudagar sudah sampai pasar dan sedang kembali. */
     internal var pulang = false
     internal var lama = 0f
+    /** Sisa detik saudagar menunggu jawaban atas tawarannya; 0 = tidak sedang menawar. */
+    var tawar = 0f
+        internal set
+    /** Hanya menginap: membayar biaya berlabuh tanpa berdagang. */
+    val singgahSaja get() = tuju >= 0 && id % Singgah.SEKIAN_MENGINAP == 0
 
     companion object {
         const val DATANG = 0
@@ -48,9 +60,15 @@ object Singgah {
     /** Kapal muncul sejauh ini dari tempat merapatnya. */
     internal const val JARAK_MUNCUL = 40f
     internal const val LAMA_SANDAR = 12f
-    const val PANGAN_DIBELI = 60
-    internal const val PANGAN_SISA = 200
-    const val BONUS_PANGAN = 30
+    /** Emas yang dibayar tiap kapal yang berlabuh di kota; separuh tanpa dermaga. */
+    const val BIAYA_LABUH = 20
+    /** Satu dari sekian kapal hanya menginap. */
+    const val SEKIAN_MENGINAP = 3
+    /** Banyak barang sekali jual ke saudagar asing, dan lama ia menunggu jawaban. */
+    const val MUATAN = 60
+    const val LAMA_TAWAR = 45f
+    /** Lawan komputer hanya menjual bila persediaannya tetap sebanyak ini. */
+    internal const val PERSEDIAAN_SISA = 200
 }
 
 val Permainan.semuaKapalAsing: List<KapalAsing> get() = daftarKapalAsing
@@ -133,22 +151,86 @@ private fun Permainan.pasarTujuan(k: KapalAsing): Pair<Int, List<Int>> {
         .filter { pencari[nomor].nomorDaratan(it) >= 0 }
 }
 
-/** Saudagar sampai di pasar: emas masuk ke pemilik tempat itu. */
-private fun Permainan.berdagang(k: KapalAsing) {
-    val nomor = if (k.tuju >= 0) k.tuju else statusKampung(k.kampung).tuan
-    if (nomor < 0) return
-    val s = pihak[nomor]
-    val dermaga = k.tuju < 0 || s.gedung.any { it.jenis == JenisBangunan.DERMAGA && it.selesai && !it.runtuh }
-    var emas = if (dermaga) k.asal.emas else k.asal.emas / 2
-    var beli = ""
-    // Saudagar pembeli pangan menambah bayaran, hanya bila persediaan masih berlimpah.
-    if (k.tuju >= 0 && k.asal.beliPangan && s.stok[Sumber.MAKANAN.ordinal] >= Singgah.PANGAN_SISA + Singgah.PANGAN_DIBELI) {
-        s.stok[Sumber.MAKANAN.ordinal] -= Singgah.PANGAN_DIBELI
-        emas += Singgah.BONUS_PANGAN
-        beli = ", membeli ${Singgah.PANGAN_DIBELI} makanan"
+private fun Permainan.berdermaga(nomor: Int) =
+    pihak[nomor].gedung.any { it.jenis == JenisBangunan.DERMAGA && it.selesai && !it.runtuh }
+
+/** Emas untuk satu muatan yang dibeli [k] dari [nomor]; separuh tanpa dermaga. */
+fun Permainan.hargaTawaran(k: KapalAsing, nomor: Int = sudut) = if (berdermaga(nomor)) k.asal.emas else k.asal.emas / 2
+
+/** Kapal yang sedang menunggu jawaban [nomor]; null bila tidak ada. */
+fun Permainan.tawaranUntuk(nomor: Int = sudut): KapalAsing? = daftarKapalAsing.firstOrNull { it.tuju == nomor && it.tawar > 0f }
+
+/** null bila satu muatan [jenis] bisa dijual ke [k]; selain itu alasannya. */
+fun Permainan.alasanTidakBisaJualAsing(k: KapalAsing, jenis: Sumber, nomor: Int = sudut): String? = when {
+    k.tuju != nomor || k.tawar <= 0f -> "Saudagarnya sudah pergi"
+    jenis !in k.asal.beli -> "${jenis.nama} tidak dicari"
+    punya(pihak[nomor], jenis) < Singgah.MUATAN -> "${jenis.nama} kurang (perlu ${Singgah.MUATAN})"
+    else -> null
+}
+
+/** Jawab tawaran kapal ber-[id]: jual satu muatan [jenis], atau tolak bila [jenis] null. */
+internal fun Permainan.jawabTawaran(id: Int, jenis: Sumber?, nomor: Int): Boolean {
+    val k = daftarKapalAsing.firstOrNull { it.id == id && it.tuju == nomor && it.tawar > 0f } ?: return false
+    if (hasil != null) return false
+    if (jenis != null) {
+        if (alasanTidakBisaJualAsing(k, jenis, nomor) != null) return false
+        val emas = hargaTawaran(k, nomor)
+        val s = pihak[nomor]
+        bayar(s, jenis, Singgah.MUATAN)
+        s.stok[Sumber.EMAS.ordinal] += emas
+        val d = k.saudagar
+        kabarVasal.add(KabarVasal(
+            nomor, "Terjual ${Singgah.MUATAN} ${jenis.nama.lowercase()} ke saudagar ${k.asal.nama}: +$emas emas",
+            listOf("+$emas emas", "−${Singgah.MUATAN} ${jenis.nama.lowercase()}"), d?.x ?: k.x, d?.y ?: k.y,
+        ))
     }
-    s.stok[Sumber.EMAS.ordinal] += emas
-    kabarVasal.add(KabarVasal(nomor, "Saudagar ${k.asal.nama}: +$emas emas$beli"))
+    pulangkanSaudagar(k)
+    return true
+}
+
+private fun Permainan.pulangkanSaudagar(k: KapalAsing) {
+    k.tawar = 0f
+    k.pulang = true
+    val s = k.saudagar ?: return
+    val nomor = if (k.tuju >= 0) k.tuju else statusKampung(k.kampung).tuan.coerceAtLeast(0)
+    val rute = ruteJalan(s, false, nomor, k.pantai)
+    if (rute.isEmpty()) k.saudagar = null else s.lewati(rute)
+}
+
+/**
+ * Saudagar sampai di tujuan. Di wilayah vasal tuannya langsung mendapat emas. Di kota ia menawar: pemain
+ * diminta menjawab, lawan komputer menjual sendiri bila persediaannya berlimpah.
+ */
+private fun Permainan.berdagang(k: KapalAsing) {
+    val s = k.saudagar ?: return
+    if (k.tuju < 0) {
+        val tuan = statusKampung(k.kampung).tuan
+        if (tuan >= 0) {
+            pihak[tuan].stok[Sumber.EMAS.ordinal] += k.asal.emas
+            kabarVasal.add(KabarVasal(
+                tuan, "Saudagar ${k.asal.nama} di ${peta.kampung[k.kampung].nama}: +${k.asal.emas} emas",
+                listOf("+${k.asal.emas} emas"), s.x, s.y,
+            ))
+        }
+        pulangkanSaudagar(k)
+        return
+    }
+    val p = pihak[k.tuju]
+    k.tawar = Singgah.LAMA_TAWAR
+    if (p.kendali == Kendali.MANUSIA) {
+        kabarVasal.add(KabarVasal(k.tuju, "Saudagar ${k.asal.nama} ingin membeli: jawab di sisi kiri layar"))
+        return
+    }
+    val jenis = k.asal.beli.firstOrNull { p.stok[it.ordinal] >= Singgah.PERSEDIAAN_SISA + Singgah.MUATAN }
+    jawabTawaran(k.id, jenis, k.tuju)
+}
+
+/** Kapal merapat di kota: biaya berlabuh langsung dibayar. */
+private fun Permainan.labuh(k: KapalAsing) {
+    val biaya = if (berdermaga(k.tuju)) Singgah.BIAYA_LABUH else Singgah.BIAYA_LABUH / 2
+    pihak[k.tuju].stok[Sumber.EMAS.ordinal] += biaya
+    val apa = if (k.singgahSaja) "menginap" else "berlabuh"
+    kabarVasal.add(KabarVasal(k.tuju, "Kapal ${k.asal.nama} $apa: +$biaya emas", listOf("+$biaya emas"), k.x, k.y))
 }
 
 internal fun Permainan.majukanKapalAsing(detik: Float) {
@@ -163,13 +245,14 @@ internal fun Permainan.majukanKapalAsing(detik: Float) {
                 k.berjalan = false
                 k.tahap = KapalAsing.SANDAR
                 k.lama = Singgah.LAMA_SANDAR
+                if (k.tuju >= 0) labuh(k)
+                if (k.singgahSaja) continue
                 val (nomor, tujuan) = pasarTujuan(k)
                 val s = Saudagar(k.pantai % peta.lebar + 0.5f, k.pantai / peta.lebar + 0.5f)
                 for (t in tujuan) {
                     val rute = ruteJalan(s, false, nomor, t)
                     if (rute.isNotEmpty()) { s.lewati(rute); k.saudagar = s; break }
                 }
-                if (k.tuju >= 0) kabarVasal.add(KabarVasal(k.tuju, "Kapal ${k.asal.nama} berlabuh"))
             }
             KapalAsing.SANDAR -> {
                 val s = k.saudagar
@@ -183,18 +266,17 @@ internal fun Permainan.majukanKapalAsing(detik: Float) {
                     k.tahap = KapalAsing.PERGI
                     continue
                 }
+                if (k.tawar > 0f) {
+                    // Menunggu jawaban di pasar; terlalu lama dianggap ditolak.
+                    k.tawar -= detik
+                    if (k.tawar <= 0f || pihak[k.tuju].kalah) pulangkanSaudagar(k)
+                    continue
+                }
                 val nomor = if (k.tuju >= 0) k.tuju else statusKampung(k.kampung).tuan.coerceAtLeast(0)
                 s.berjalan = true
                 if (!langkahJalan(s, false, nomor, detik)) continue
                 s.berjalan = false
-                if (!k.pulang) {
-                    berdagang(k)
-                    k.pulang = true
-                    val rute = ruteJalan(s, false, nomor, k.pantai)
-                    if (rute.isEmpty()) k.saudagar = null else s.lewati(rute)
-                } else {
-                    k.saudagar = null
-                }
+                if (!k.pulang) berdagang(k) else k.saudagar = null
             }
             else -> {
                 k.berjalan = true

@@ -89,7 +89,7 @@ internal class Keadaan(private val p: Permainan) {
         k.bulat(p.daftarKapalAsing.size)
         for (a in p.daftarKapalAsing) {
             k.bulat(a.id); k.bulat(a.asal.ordinal); k.bulat(a.tuju); k.teks(if (a.kampung < 0) "" else p.peta.kampung[a.kampung].kode)
-            k.bulat(a.muncul); k.bulat(a.pantai); k.bulat(a.tahap); k.benar(a.pulang); k.pecahan(a.lama)
+            k.bulat(a.muncul); k.bulat(a.pantai); k.bulat(a.tahap); k.benar(a.pulang); k.pecahan(a.lama); k.pecahan(a.tawar)
             pejalan(k, a)
             k.benar(a.saudagar != null)
             a.saudagar?.let { pejalan(k, it) }
@@ -334,6 +334,7 @@ internal class Keadaan(private val p: Permainan) {
                 val muncul = k.bulat(); val pantai = k.bulat()
                 val a = KapalAsing(id, asal, tuju, p.peta.kampung.indexOfFirst { it.kode == kode }, muncul, pantai, 0f, 0f)
                 a.tahap = k.bulat(); a.pulang = k.benar(); a.lama = k.pecahan()
+                if (versi >= TAWARAN) a.tawar = k.pecahan()
                 bacaPejalan(k, a)
                 if (k.benar()) a.saudagar = Saudagar(0f, 0f).also { bacaPejalan(k, it) }
                 p.daftarKapalAsing.add(a)
@@ -356,7 +357,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 24
+        const val VERSI = 25
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -388,6 +389,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val RONDA = 23
         /** Sejak versi ini penjaga wilayah vasal meronda. */
         private const val PENJAGA_RONDA = 24
+        /** Sejak versi ini saudagar asing menunggu jawaban. */
+        private const val TAWARAN = 25
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

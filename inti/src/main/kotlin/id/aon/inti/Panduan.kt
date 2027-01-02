@@ -203,8 +203,10 @@ object Panduan {
             Butir(
                 "Kapal dagang negeri asing",
                 "Tiap ${Singgah.SELANG_HARI} pagi kapal dari Arab, India, Tiongkok, Siam, Ryukyu, atau Portugis singgah ke tiap kerajaan di pesisir; wilayah vasal di pesisir juga disinggahi bergiliran. Portugis hanya datang sesudah Zaman Kemaharajaan.",
-                "Saudagarnya berjalan ke pasar (tanpa pasar: ke pusat kota) dan memberi emas. Tanpa dermaga emasnya hanya separuh.",
-                "Saudagar India dan Siam sekalian membeli ${Singgah.PANGAN_DIBELI} makanan dengan ${Singgah.BONUS_PANGAN} emas, bila persediaanmu masih berlimpah.",
+                "Kapal yang berlabuh membayar ${Singgah.BIAYA_LABUH} emas. Tanpa dermaga hanya separuh.",
+                "Sebagian hanya menginap. Yang berdagang mengirim saudagar ke pasar (tanpa pasar: ke pusat kota) untuk membeli ${Singgah.MUATAN} barang.",
+                "Pilih barang yang dijual di sisi kiri layar, atau tolak. Tidak ada yang terjual tanpa persetujuanmu.",
+                "Di wilayah vasalmu saudagar langsung memberi emas.",
                 "Kapal asing netral: tidak bisa diserang.",
             ),
             Butir(

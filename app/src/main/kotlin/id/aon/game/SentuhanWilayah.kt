@@ -63,6 +63,12 @@ internal fun TampilanWilayah.selesai(x: Float, y: Float) {
     when (sentuhan) {
         Sentuhan.TOMBOL -> {
             val a = aksiDitekan
+            val tawaran = tawaranDitekan
+            tawaranDitekan = null
+            if (tawaran != null) {
+                if (tawaran.kotak.contains(x, y)) tawaran.jalankan()
+                return
+            }
             val panah = listOf(hud.panahKiri, hud.panahKanan).indexOfFirst { it.contains(x, y) && it.contains(awalX, awalY) }
             if (a != null) {
                 if (a.kotak.contains(x, y)) a.jalankan()

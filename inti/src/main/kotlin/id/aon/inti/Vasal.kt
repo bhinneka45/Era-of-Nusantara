@@ -99,7 +99,11 @@ class StatusKampung internal constructor(val kampung: Kampung) {
 }
 
 /** Pesan untuk satu pihak tentang vasalnya, dibaca layar. */
-class KabarVasal(val pihak: Int, val teks: String)
+class KabarVasal(
+    val pihak: Int, val teks: String,
+    /** Hasil yang melayang di peta di ([x], [y]), mis. "+20 emas"; kosong = cukup pesannya. */
+    val angka: List<String> = emptyList(), val x: Float = 0f, val y: Float = 0f,
+)
 
 /** Jalan yang bisa dibuat dari vasal: [petak] baru sepanjang rute dan batu biayanya. */
 class RencanaJalan(internal val rute: List<Int>, val petak: Int, val batu: Int, val halangan: String?)

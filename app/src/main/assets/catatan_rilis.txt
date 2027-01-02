@@ -1,6 +1,9 @@
 YANG BARU
 
 2 Januari 2027
+- Saudagar asing kini menawar dulu: pilih barang yang dijual atau tolak di sisi kiri layar. Kapal yang hanya menginap cukup membayar biaya berlabuh.
+- Hasil dari kapal asing melayang di peta, mis. "+20 emas".
+- Pedagang tampil baru: memikul, menuntun kuda beban, atau membawa pedati.
 - Penjaga wilayah vasal kini berkeliling wilayahnya, dan tombaknya hanya mengenai dari dekat.
 - Jagabaya membawa obor saat berjaga malam.
 - Jagabaya memukul kentongan saat melihat Penyusup, Telik, atau pasukan musuh, dengan bunyi berbeda untuk tiap macam.
