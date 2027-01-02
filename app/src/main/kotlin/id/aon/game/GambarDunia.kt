@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.Flora
 import id.aon.inti.berobor
 import id.aon.inti.SuasanaHari
 import id.aon.inti.tersamar
@@ -1047,6 +1048,7 @@ internal fun TampilanWilayah.tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
     }
     val acak = Peta.acak(x + 7, y + 13)
     val ragam = acak / 100
+    val pangan = if (sumber == Sumber.MAKANAN && medan != Medan.GUNUNG) Flora.pangan(peta, x, y) else null
     val s = when {
         // Tiap petak gunung tampak sebagai sumber: puncak besar berselang-seling bongkahan.
         medan == Medan.GUNUNG -> {
@@ -1055,11 +1057,11 @@ internal fun TampilanWilayah.tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
                 (if (emas) gambar.gunungEmas else gambar.gunung).let { it[ragam % it.size] }
             } else (if (emas) gambar.emas else gambar.batu)[ragam % 3]
         }
-        sumber == Sumber.MAKANAN -> gambar.semak[ragam % gambar.semak.size]
+        sumber == Sumber.MAKANAN -> pangan?.let { gambar.tanaman(it, ragam) } ?: gambar.semak[ragam % gambar.semak.size]
         sumber == Sumber.EMAS -> gambar.emas[ragam % gambar.emas.size]
         sumber == Sumber.BATU -> gambar.batu[ragam % gambar.batu.size]
-        sumber == Sumber.KAYU -> gambar.pohon[ragam % gambar.pohon.size]
-        acak % 100 < 18 -> gambar.kelapa[ragam % gambar.kelapa.size]
+        sumber == Sumber.KAYU -> gambar.tanaman(Flora.pohon(peta, x, y), ragam)
+        acak % 100 < 18 -> gambar.tanaman(Flora.pantai(x, y), ragam)
         else -> return
     }
     // Puncak gunung terlalu besar untuk direbahkan.
@@ -1068,7 +1070,7 @@ internal fun TampilanWilayah.tumbuhan(c: Canvas, x: Int, y: Int, zoom: Float) {
     val gx = if (medan == Medan.GUNUNG) 0f else (acak / 7 % 25 - 12) / 100f
     val gy = if (medan == Medan.GUNUNG) 0f else (acak / 181 % 25 - 12) / 100f
     sprite(c, s, x + 0.5f + gx, y + 0.5f + gy, zoom)
-    if (sumber == Sumber.KAYU || sumber == null || medan == Medan.GUNUNG) penutup.catat(s, x + 0.5f + gx, y + 0.5f + gy)
+    if (sumber == Sumber.KAYU || sumber == null || medan == Medan.GUNUNG || pangan?.tinggi == true) penutup.catat(s, x + 0.5f + gx, y + 0.5f + gy)
 }
 
 internal fun TampilanWilayah.diSungai(x: Float, y: Float) = peta.medan(x.toInt(), y.toInt()) == Medan.SUNGAI &&

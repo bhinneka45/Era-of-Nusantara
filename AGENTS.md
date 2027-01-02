@@ -54,6 +54,7 @@ Jangan menulis "sudah dicoba di HP" kecuali pemilik proyek yang melaporkannya.
 | `tools/gambar_nusantara.py` | Peta halaman awal dari data Natural Earth (cara mengambil datanya di kepala berkas; perlu scipy) |
 | `tools/gambar_kapal.py` | Kapal delapan arah, dermaga, dan ikan. `python3 tools/gambar_kapal.py [awal nama ...]`, sekitar semenit untuk semuanya |
 | `tools/gambar_khas.py` | Satuan khas tiap kerajaan (pejalan kaki, berkuda, pendobrak, dan dua kapal), langsung berwarna kerajaannya. `python3 tools/gambar_khas.py [kode ...]`, sekitar lima menit untuk semuanya |
+| `tools/gambar_flora.py` | Pohon dan tanaman pangan (`flora_*`), modelnya di `tools/rancang_flora.py`; rancangannya di `RANCANGAN_FLORA.md` |
 | `tools/buat_ikon.py` | Ikon sumber daya dan tombol pilih saat bermain (perlu numpy, Pillow, scipy), hasilnya di `app/src/main/assets/antarmuka/` |
 | `tools/buat_laut.py` | Tekstur laut (`LukisLaut.kt`) dan bayangan awan (`LukisSuasana.kt`), hasilnya di `app/src/main/assets/laut/` |
 | `tools/buat_logo.py` | Pembuat ikon aplikasi dan lambang (perlu playwright dan Chromium) |

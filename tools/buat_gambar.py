@@ -2881,11 +2881,7 @@ def main():
             adegan(f'kerja_tebang_melayu_{fase}', arah, warga(fase, 'melayu', aksi='tebang'))
     simpan('puing', puing(random.Random(50), 1.25, 46), 360, 260, 180, 150)
     simpan('puing_rumah', puing(random.Random(51), 0.8, 24), 260, 200, 130, 115)
-    for i in range(5):
-        simpan(f'kelapa_{i}', kelapa(random.Random(10 + i)).skala(1.45, 2.5), 260, 380, 130, 340, bayang=0.55, benih=i)
-    for i, jenis in enumerate(('rimba', 'rimba', 'rimba', 'peneduh', 'peneduh', 'tinggi', 'tinggi', 'pisang')):
-        skala = (1.45, 1.9) if jenis == 'pisang' else (1.7, 2.3)
-        simpan(f'pohon_{i}', pohon(random.Random(20 + i), jenis).skala(*skala), 260, 340, 130, 300, bayang=0.75, derau=8, benih=i)
+    # Pohon dan kelapa dibuat oleh tools/gambar_flora.py.
     for i in range(4):
         simpan(f'gunung_{i}', gunung(random.Random(30 + i)), 440, 420, 220, 310, derau=10, benih=i)
         simpan(f'gunung_emas_{i}', gunung(random.Random(30 + i), emas=True), 440, 420, 220, 310, derau=10, benih=i)

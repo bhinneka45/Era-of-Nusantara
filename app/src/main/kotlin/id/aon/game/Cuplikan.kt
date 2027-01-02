@@ -32,7 +32,7 @@ class Cuplikan(private val aset: AssetManager, kerajaan: String) {
         is Contoh.Gedung -> rupa.gedung(contoh.jenis)
         is Contoh.Orang -> rupa.orang(contoh.jenis)
         is Contoh.Hasil -> when (contoh.jenis) {
-            Sumber.KAYU -> "pohon_0"
+            Sumber.KAYU -> "flora_jati_0"
             Sumber.MAKANAN -> "semak_0"
             Sumber.EMAS -> "emas_0"
             Sumber.BATU -> "batu_0"

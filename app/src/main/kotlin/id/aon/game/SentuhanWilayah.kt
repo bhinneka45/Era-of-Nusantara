@@ -394,7 +394,7 @@ internal fun TampilanWilayah.pilihTunggul(x: Float, y: Float): Boolean {
     if (jenis == null && permainan.puingDekat(px, py) == null) return false
     tunggulPilihan = px to py
     gedungPilihan = null
-    pesan = "${when (jenis) { null -> "Puing bangunan"; Sumber.KAYU -> "Tunggul pohon"; else -> "Bekas semak" }}: bersihkan atau biarkan?"
+    pesan = "${when (jenis) { null -> "Puing bangunan"; Sumber.KAYU -> "Tunggul pohon"; else -> "Bekas tanaman pangan" }}: bersihkan atau biarkan?"
     return true
 }
 

@@ -114,7 +114,7 @@ object Panduan {
                 "Memberi perintah",
                 "Pilih orangnya dulu, lalu ketuk tujuannya:",
                 "• tanah: berjalan ke sana",
-                "• pohon, semak, batu, atau emas: warga mengumpulkannya",
+                "• pohon, tanaman pangan, batu, atau emas: warga mengumpulkannya",
                 "• kebun, sawah, atau kandang: warga menggarapnya",
                 "• bangunan yang belum jadi atau rusak: warga membangun atau memperbaikinya",
                 "• orang atau bangunan lawan: menyerang",
@@ -237,7 +237,7 @@ object Panduan {
             Butir(
                 "Peta kecil",
                 "Menampilkan daerah di sekitar tempat yang sedang kamu lihat. Kotak biru dan titik putih milikmu; yang merah milik lawan.",
-                "Kuning berarti emas, kelabu berarti batu, merah muda berarti semak makanan.",
+                "Kuning berarti emas, kelabu berarti batu, merah muda berarti tanaman pangan.",
                 "Lingkaran merah yang berdenyut menunjukkan tempat kamu diserang.",
             ),
             Butir(
@@ -266,7 +266,7 @@ object Panduan {
                 contoh = Contoh.Hasil(Sumber.KAYU),
             ),
             Butir(
-                "Makanan", "Dari semak buah, kebun, sawah, dan kandang. Dipakai untuk melatih orang dan naik zaman.",
+                "Makanan", "Dari semak buah, pohon buah (pisang, durian, nangka, dan lainnya), sagu, umbi, kebun, sawah, dan kandang. Dipakai untuk melatih orang dan naik zaman.",
                 contoh = Contoh.Hasil(Sumber.MAKANAN),
             ),
             Butir("Emas", "Dari tambang emas dan pajak istana. Dipakai untuk pasukan, tempaan, dan naik zaman.", contoh = Contoh.Hasil(Sumber.EMAS)),
