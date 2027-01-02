@@ -4,10 +4,6 @@ Terakhir diperbarui: 2027-01-03
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: semak hias, bunga, dan rumput (sesi 01LW, pemilik 2027-01-03 02:10, cabang `alpha`)
-- [ ] Sprite dan pemilihan menurut bentang alam, digambar menyatu dengan tanah
-- [ ] Uji dan build alpha
-
 ## Selesai: pohon baru dan tanaman pangan (sesi 01LW, pemilik 2027-01-02 20:56)
 - [x] Sprite pohon dan tanaman pangan (`tools/gambar_flora.py`), dipilih menurut bentang alam (`Flora.kt`)
 - [ ] Semak hias, bunga, dan rumput dari `RANCANGAN_FLORA.md` (tahap berikutnya, menunggu pemilik)
