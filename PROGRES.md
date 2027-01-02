@@ -4,6 +4,10 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: tahap 6 dan jelajah otomatis (sesi 01LW, pemilik 2027-01-02 10:45, cabang `alpha`)
+- [ ] 6. Lawan komputer memakai vasal (upeti, takluk, jalan, pedagang) dan Penyusup; `Panduan.kt`; keseimbangan
+- [ ] J. Tombol jelajah otomatis untuk unit terpilih
+
 ## Berjalan: nama lokasi wilayah vasal (sesi 01Hj, 2027-01-02, cabang `alpha`)
 - [ ] N1. Nama lokasi tampil di lokasi wilayahnya saja (pemilik: tidak perlu di peta)
 - [ ] N2. Build `alpha` lolos: perbaiki uji Balai Sandi seperlunya saja (sesi 01LW kehabisan token; P2 dan P3 tetap belum dikerjakan)
