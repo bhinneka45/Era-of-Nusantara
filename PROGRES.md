@@ -4,6 +4,10 @@ Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: rancangan tumbuhan (sesi 01LW, cabang `alpha`)
+- [ ] Cabang dan akar alami (melengkung) di `tools/rancang_flora.py`
+- [ ] Rancangan tanaman pangan di `RANCANGAN_FLORA.md`
+
 ## Selesai (di `alpha`, build 267): cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
 Belum dicoba di HP.
 - [x] C1. Tabel warna baru, sorot layar dibuang
