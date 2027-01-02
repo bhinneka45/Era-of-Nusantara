@@ -839,6 +839,7 @@ class Permainan(
         }
         kisi.segar = false
         segarkanIntai()
+        kentonganJaga(detik)
         majukanApi(detik)
         if (!saatObor) for (s in pihak) for (w in s.unit) if (w.pegawai) w.meronda = false
         if (!malam) for (s in pihak) for (w in s.unit) if (!w.pegawai && (w.lelap || w.meronda)) {

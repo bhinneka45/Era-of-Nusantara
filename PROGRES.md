@@ -2,6 +2,9 @@
 
 Terakhir diperbarui: 2027-01-01
 
+## Selesai (di `alpha`): obor dan kentongan Jagabaya (diambil alih sesi 01Hj, 2027-01-02)
+- [x] Obor saat berjaga malam (`tools/buat_gambar.py jagaobor`), tiga kentongan (`tools/buat_suara.py kentongan`), logika di `Intai.kt`. Bunyi dan tampilannya belum dicoba di HP.
+
 ## Selesai (di `alpha`): nama lokasi wilayah vasal (sesi 01Hj, 2027-01-02)
 - [x] N1. Nama lokasi tampil di lokasi wilayahnya saja (pemilik: tidak perlu di peta). Belum dicoba di HP.
 - N2 (perbaikan uji Balai Sandi) batal: sudah dibereskan sesi 01LW.

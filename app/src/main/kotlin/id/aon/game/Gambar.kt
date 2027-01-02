@@ -202,7 +202,10 @@ class Gambar(private val aset: AssetManager) {
         val tambang = deret(8) { f, a -> "kerja_tambang${akhiran}_${f}_$a" }
         val bangun = deret(8) { f, a -> "kerja_bangun${akhiran}_${f}_$a" }
 
-        private val berobor = (ronda + pegawaiObor + tukangObor).flatMapTo(HashSet()) { it.asList() }
+        /** Jagabaya berjaga malam dengan obor. */
+        val jagaObor = deret(9) { f, a -> "obor_jagabaya_${kerajaan}_${f}_$a" }
+
+        private val berobor = (ronda + pegawaiObor + tukangObor + jagaObor).flatMapTo(HashSet()) { it.asList() }
         /** Di gambar [s] orangnya memegang obor, jadi apinya perlu digambar. */
         fun memegangObor(s: Sprite) = s in berobor
     }

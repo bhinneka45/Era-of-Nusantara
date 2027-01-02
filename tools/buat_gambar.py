@@ -548,7 +548,7 @@ def warga(fase, kerajaan, bawa=None, aksi=None, taruh=None, prajurit=False, sera
         else:
             m.batang((0.04, 0.095, 0.235 + naik), (-0.08, 0.12, 0.17 + naik), 0.017, (96, 62, 38))
             m.bola(0.05, 0.094, 0.24 + naik, 0.022, 0.022, 0.022, emas, 6, 4)
-    elif satuan == 'jagabaya':      # pentungan berujung tebal
+    elif satuan == 'jagabaya' and not obor:      # pentungan berujung tebal; saat berobor tangannya memegang obor
         kayu, simpai = (120, 82, 46), (206, 180, 120)
         if hantam:
             h = np.array((hantam[0][0], -0.08, hantam[0][1]))
@@ -2349,9 +2349,18 @@ def telik():
 def penyusup():
     intel('penyusup')
 
+def jagaobor():
+    """Jagabaya berjaga malam: obor di tangan kanan."""
+    pose = dict(lebar=80, tinggi=80, ax=40, ay=66, bayang=0.28, derau=0)
+    tugas = [(f'obor_jagabaya_{k}_{f}_{a}', 'warga', dict(fase=f, kerajaan=k, satuan='jagabaya', obor=True), a, pose)
+             for k in PAKAIAN for a in range(8) for f in range(JALAN + 1)]
+    with multiprocessing.Pool() as kolam:
+        jangkar.extend(kolam.map(_satu, tugas, chunksize=8))
+
 def sandi():
     """Jagabaya dan Balai Sandi."""
     intel('jagabaya')
+    jagaobor()
     tugas = [(f'balai_sandi_{k}', 'balai_sandi', dict(kerajaan=k), 0, dict(lebar=360, tinggi=320, ax=180, ay=215, bayang=1.9, derau=5)) for k in PAKAIAN]
     with multiprocessing.Pool() as kolam:
         jangkar.extend(kolam.map(_satu, tugas, chunksize=1))
@@ -2764,7 +2773,7 @@ def puing_kecil():
 
 def main():
     os.makedirs(KELUAR, exist_ok=True)
-    kelompok = {'satuan': satuan, 'telik': telik, 'sandi': sandi, 'penyusup': penyusup, 'pertahanan': pertahanan}
+    kelompok = {'satuan': satuan, 'telik': telik, 'sandi': sandi, 'jagaobor': jagaobor, 'penyusup': penyusup, 'pertahanan': pertahanan}
     if sys.argv[1:2] and sys.argv[1] in kelompok:   # hanya kelompok ini; daftar jangkar yang lain dipertahankan
         lama = open(f'{KELUAR}/jangkar.txt').read().splitlines()
         kelompok[sys.argv[1]]()

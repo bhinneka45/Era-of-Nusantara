@@ -18,6 +18,8 @@ object Intai {
     internal const val DETEKSI_JAGABAYA = 9f
     /** Pos sejauh ini dari candi dianggap di kota: rondanya mengelilingi candi. */
     internal const val BATAS_KOTA = 20f
+    /** Kentongan yang sama tidak dipukul lagi sebelum lawannya hilang selama ini. */
+    internal const val JEDA_KENTONGAN_JAGA = 20f
     internal const val RONDA_KOTA = 9
     internal const val RONDA_POS = 4
     /** Lama api menyala sebelum padam sendiri (detik). */
@@ -60,6 +62,46 @@ internal fun Permainan.segarkanIntai() {
         w.ketahuan = bit
     }
 }
+
+/**
+ * Jagabaya memukul kentongan begitu melihat Penyusup, Telik, atau pasukan lawan; tiap macam bunyinya
+ * sendiri. Hanya kabar untuk pemain: tidak memengaruhi jalannya permainan, jadi tidak disimpan.
+ */
+internal fun Permainan.kentonganJaga(detik: Float) {
+    val bunyi = arrayOf(Bunyi.KENTONGAN_PENYUSUP, Bunyi.KENTONGAN_TELIK, Bunyi.KENTONGAN_MUSUH)
+    for (s in pihak) {
+        if (s.kalah) continue
+        val pemukul = arrayOfNulls<Warga>(bunyi.size)
+        for (j in s.unit) {
+            if (j.jenis != JenisUnit.JAGABAYA || j.nyawa <= 0 || j.tidur || j.diKapal != null) continue
+            for (l in pihak) {
+                if (l === s || l.kalah) continue
+                for (o in l.unit) {
+                    if (o.nyawa <= 0 || o.tidur || o.diKapal != null) continue
+                    val macam = when {
+                        o.jenis == JenisUnit.PENYUSUP -> 0
+                        o.jenis == JenisUnit.TELIK -> 1
+                        o.tempur && !o.pegawai -> 2
+                        else -> continue
+                    }
+                    if (hypot(o.x - j.x, o.y - j.y) <= Intai.DETEKSI_JAGABAYA) pemukul[macam] = j
+                }
+            }
+        }
+        for (n in bunyi.indices) {
+            val j = pemukul[n]
+            if (j == null) s.jagaSunyi[n] = maxOf(0f, s.jagaSunyi[n] - detik)
+            else {
+                if (s.jagaSunyi[n] <= 0f) catat(bunyi[n], j.x, j.y, s.nomor)
+                s.jagaSunyi[n] = Intai.JEDA_KENTONGAN_JAGA
+            }
+        }
+    }
+}
+
+/** Jagabaya membawa obor selagi berjaga malam; diletakkan saat bertarung. */
+fun Permainan.berobor(w: Warga) =
+    w.jenis == JenisUnit.JAGABAYA && saatObor && w.nyawa > 0 && !w.menyerang && !w.tidur && w.diKapal == null && w.didalam == null
 
 /** Penyusup yang bagi pihak [nomor] tampak seperti warga biasa: belum beraksi dan tidak ada Jagabaya di dekatnya. */
 fun Permainan.tersamar(w: Warga, nomor: Int): Boolean =

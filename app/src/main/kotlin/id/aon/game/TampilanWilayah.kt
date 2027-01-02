@@ -358,6 +358,15 @@ class TampilanWilayah(
                 pesan = "Pasukanmu naik pangkat karena berjaya di medan laga"
             }
             Bunyi.KENTONGAN, Bunyi.KENTONGAN_AMAN -> if (milikku || tampak(k)) suara.bunyikan(k.bunyi)
+            // Kentongan Jagabaya hanya kabar bagi tuannya.
+            Bunyi.KENTONGAN_PENYUSUP, Bunyi.KENTONGAN_TELIK, Bunyi.KENTONGAN_MUSUH -> if (milikku) {
+                suara.bunyikan(k.bunyi)
+                pesan = "Jagabaya memukul kentongan: " + when (k.bunyi) {
+                    Bunyi.KENTONGAN_PENYUSUP -> "ada Penyusup!"
+                    Bunyi.KENTONGAN_TELIK -> "ada Telik lawan!"
+                    else -> "pasukan musuh datang!"
+                }
+            }
             Bunyi.TEMPA -> if (milikku) {
                 suara.bunyikan(k.bunyi)
                 pesan = "Tempaan di bengkel selesai"

@@ -2,6 +2,9 @@ package id.aon.inti
 
 /** Satu kubu: unit, bangunan, dan persediaannya. Bangunan pusatnya selalu yang pertama. */
 internal class Pihak(val nomor: Int, val kerajaan: Kerajaan, var kendali: Kendali, var kesulitan: Kesulitan) {
+    /** Sisa detik sebelum Jagabaya memukul kentongan lagi untuk Penyusup, Telik, dan pasukan musuh. */
+    val jagaSunyi = FloatArray(3)
+
     val profil = DaftarKerajaan.dari(kerajaan.kode)
     /** Satuan yang hanya dimiliki kerajaan ini. */
     val satuanKhas = JenisUnit.khas(kerajaan.kode)

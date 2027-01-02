@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.berobor
 import id.aon.inti.tersamar
 import id.aon.inti.pekerjaJalan
 import id.aon.inti.JenisWargaWilayah
@@ -835,7 +836,7 @@ internal fun TampilanWilayah.gambarCahaya(c: Canvas) {
     for ((i, o) in permainan.obor.withIndex()) if (o.nyala && terlihat(o.x.toInt(), o.y.toInt())) {
         sinar(o.x, o.y, if (o.kecil) 1.4f else 2.3f, 0.40f, i)
     }
-    for ((i, w) in urutanUnit.withIndex()) if (w.meronda) sinar(w.x, w.y, 1.6f, 0.34f, i)
+    for ((i, w) in urutanUnit.withIndex()) if (w.meronda || permainan.berobor(w)) sinar(w.x, w.y, 1.6f, 0.34f, i)
 }
 
 /** Api obor batu dan obor peronda, digambar sesudah gelap supaya menyala. */
@@ -865,7 +866,7 @@ internal fun TampilanWilayah.gambarApi(c: Canvas, zoom: Float) {
         api(b.x + 0.45f, b.y + 0.75f, 0.36f, i * 3 + 13, b.x + b.y + 1.5f)
     }
     for ((i, o) in permainan.obor.withIndex()) if (o.nyala && terlihat(o.x.toInt(), o.y.toInt())) api(o.x, o.y, if (o.kecil) 0.19f else 0.3f, i)
-    for ((i, w) in urutanUnit.withIndex()) if (w.meronda) {
+    for ((i, w) in urutanUnit.withIndex()) if (w.meronda || permainan.berobor(w)) {
         // Yang sedang mengobrol atau bekerja tidak memegang obornya.
         if (!rupaOrang(w.pihak).memegangObor(rupa(w))) continue
         // Ujung obor di tangan kanan, ikut arah hadap.
@@ -941,6 +942,7 @@ internal fun TampilanWilayah.rupa(w: Warga): Gambar.Sprite {
         val deret = pasukan?.serang ?: if (w.pegawai) r.pegawaiPukul else r.pukul
         return deret[(w.faseSerang * deret.size).toInt().coerceIn(0, deret.size - 1)][w.arah]
     }
+    if (permainan.berobor(w)) return r.jagaObor[jalan][w.arah]
     if (pasukan != null) return pasukan.jalan[jalan][w.arah]
     if (w.tukang) {
         val ayun = (SystemClock.uptimeMillis() / 170 % 4).toInt()

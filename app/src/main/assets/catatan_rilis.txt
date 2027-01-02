@@ -1,5 +1,9 @@
 YANG BARU
 
+2 Januari 2027
+- Jagabaya membawa obor saat berjaga malam.
+- Jagabaya memukul kentongan saat melihat Penyusup, Telik, atau pasukan musuh, dengan bunyi berbeda untuk tiap macam.
+
 1 Januari 2027
 - Nama lokasi tampil di atas tiap wilayah vasal yang sudah dijelajahi.
 - Balai Sandi lebih murah (40 kayu) dan, seperti Telik, tersedia sejak Wanua.

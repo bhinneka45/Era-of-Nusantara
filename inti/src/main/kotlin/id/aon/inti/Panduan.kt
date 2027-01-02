@@ -211,6 +211,7 @@ object Panduan {
                 "Balai Sandi bisa dibangun sejak Wanua. Telik bisa langsung dilatih; Jagabaya dan Penyusup sejak Zaman Kedatuan. Telik (paling banyak ${Intai.MAKS}), Jagabaya (paling banyak ${Intai.MAKS_JAGABAYA}), dan Penyusup (paling banyak ${Intai.MAKS_PENYUSUP}).",
                 "Telik dan Penyusup sulit terlihat lawan. Penyusup juga menyamar sebagai warga sampai ia beraksi atau didekati Jagabaya. Penyusup bisa membakar bangunan lawan; Jagabaya melihat mereka dari jauh dan memadamkan api.",
                 "Jagabaya meronda kota sendiri dan mendahulukan memburu Telik atau Penyusup yang diendusnya. Suruh ia ke tempat jauh, maka ia meronda di sana.",
+                "Malam hari Jagabaya membawa obor. Kentongannya berbunyi lain untuk Penyusup, Telik, dan pasukan musuh.",
                 "Penjaga istana juga ikut memadamkan api, sedangkan tukang istana memperbaiki bangunan yang rusak terbakar.",
             ),
             Butir(
