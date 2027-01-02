@@ -4,6 +4,10 @@ Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: pasang pohon dan tanaman pangan (sesi 01LW, cabang `alpha`, lalu `main`)
+- [ ] Sprite pohon dan tanaman pangan, dipilih menurut bentang alam
+- [ ] Uji, build alpha, lalu gabung ke `main`
+
 ## Selesai (di `alpha`, build 267): cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
 Belum dicoba di HP.
 - [x] C1. Tabel warna baru, sorot layar dibuang
