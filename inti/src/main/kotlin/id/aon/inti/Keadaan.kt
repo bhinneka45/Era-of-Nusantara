@@ -72,6 +72,7 @@ internal class Keadaan(private val p: Permainan) {
         for (i in p.peta.kampung.indices) p.statusKampung(i).let { s ->
             k.teks(s.kampung.kode); k.bulat(s.tuan); s.darah.forEach { k.pecahan(it) }; k.bulat(s.urutan); k.pecahan(s.tenang)
             for (n in 0 until StatusKampung.PENJAGA) { k.pecahan(s.letakX[n]); k.pecahan(s.letakY[n]); k.bulat(s.ronda[n]); k.pecahan(s.jedaPukul[n]) }
+            k.pecahan(s.umur); k.bulat(s.kampung.rumahBaru.size); for (b in s.kampung.rumahBaru) { k.bulat(b.x); k.bulat(b.y) }
             k.daftar(s.rute); k.bulat(s.dibuat); k.pecahan(s.lamaBuat)
         }
         k.daftar(p.jalanRusak); k.pecahan(p.lamaRusak)
@@ -300,6 +301,15 @@ internal class Keadaan(private val p: Permainan) {
                     val x = k.pecahan(); val y = k.pecahan(); val ke = k.bulat(); val jeda = k.pecahan()
                     if (i >= 0) p.statusKampung(i).let { it.letakX[n] = x; it.letakY[n] = y; it.ronda[n] = ke; it.jedaPukul[n] = jeda }
                 }
+                if (versi >= TUMBUH) {
+                    val umur = k.pecahan()
+                    val rumah = List(k.bulat()) { k.bulat() to k.bulat() }
+                    if (i >= 0) p.statusKampung(i).let { s ->
+                        s.umur = umur
+                        s.kampung.lupakanRumahBaru()
+                        for ((x, y) in rumah) { s.kampung.dirikanRumah(x, y); p.peta.tutup(x, y, 1, 0) }
+                    }
+                }
                 if (versi >= JALAN_VASAL) {
                     val rute = k.daftar(); val dibuat = k.bulat(); val lama = k.pecahan()
                     if (i >= 0) p.statusKampung(i).let { it.rute = rute; it.dibuat = dibuat; it.lamaBuat = lama }
@@ -357,7 +367,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 25
+        const val VERSI = 26
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -391,6 +401,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val PENJAGA_RONDA = 24
         /** Sejak versi ini saudagar asing menunggu jawaban. */
         private const val TAWARAN = 25
+        /** Sejak versi ini wilayah vasal berkembang. */
+        private const val TUMBUH = 26
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

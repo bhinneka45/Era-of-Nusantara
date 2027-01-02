@@ -3,6 +3,7 @@ YANG BARU
 2 Januari 2027
 - Pohon tampil baru dengan batang, cabang, dan akar yang lebih alami, dan jenisnya mengikuti daerahnya: jati di Jawa, meranti di Sumatra dan Kalimantan, lontar di Nusa Tenggara, bakau di pesisir.
 - Makanan kini juga didapat dari pisang, durian, nangka, mangga, rambutan, sukun, sagu, dan umbi-umbian menurut daerahnya. Cara memanennya sama seperti semak buah.
+- Wilayah vasal berkembang pelan (rumah dan penduduk bertambah), dan warganya tampak bekerja mengumpulkan hasil wilayahnya.
 - Di Android 13 ke atas, obor dan jendela memunculkan lagi warna benda di sekitarnya.
 - Bayangan benda kini bergerak mengikuti matahari dari pagi sampai petang, lalu mengikuti bulan.
 - Warna siang, petang, dan malam dibuat lebih alami: hijau tetap hijau dan layar tidak lagi tersaput satu warna.

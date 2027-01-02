@@ -178,6 +178,8 @@ object Panduan {
                 "Menjadikan vasal",
                 "Ketuk wilayah yang merdeka tanpa memilih siapa pun, lalu tekan Upeti: ${Vasal.UPETI} emas, tanpa perang.",
                 "Atau pilih pasukan lalu ketuk bangunan wilayah: habisi penjaganya. Ketuk seorang penjaga untuk menguncinya. Vasal kerajaan lain direbut dengan cara yang sama.",
+                "Wilayahnya berkembang pelan sampai tiga tahap: rumah dan penduduknya bertambah. Vasal tumbuh dua kali lebih cepat.",
+                "Warganya mengumpulkan kayu, makanan, batu, atau emas, menurut hasil wilayahnya.",
                 "Penjaganya meronda. Penyerang didatanginya, lalu ditusuk dengan tombak dari dekat.",
                 "Nama lokasinya tertulis di atasnya. Bangunan tiap wilayah mengikuti daerahnya. Penduduknya masuk rumah di malam hari dan saat diserang.",
                 "Tiap pagi vasal mengirim peti: ${Vasal.PETI_EMAS} emas, atau ${Vasal.PETI_LAIN} kayu, makanan, atau batu.",

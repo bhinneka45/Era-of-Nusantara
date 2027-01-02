@@ -910,6 +910,8 @@ class Permainan(
     internal val dermagaDiKampung = HashMap<Int, Int>()
     /** Peti, vasal baru, vasal yang lepas, dan pedagang yang dirampok pada langkah terakhir. */
     val kabarVasal = ArrayList<KabarVasal>()
+    /** Tempat kerja warga wilayah vasal yang sudah dihitung (hanya untuk layar). */
+    internal val ingatanKerja = HashMap<Int, Pair<Int, List<TempatKerja>>>()
 
     /** Majukan hanya tunas; dipakai layar saat tidak ada kegiatan lain. */
     fun tumbuh(detik: Float) {

@@ -1,6 +1,10 @@
 package id.aon.game
 
 import id.aon.inti.Flora
+import id.aon.inti.KegiatanKerja
+import id.aon.inti.pekerjaWilayah
+import id.aon.inti.sawahWilayah
+import id.aon.inti.tempatKerja
 import id.aon.inti.berobor
 import id.aon.inti.SuasanaHari
 import id.aon.inti.tersamar
@@ -278,6 +282,12 @@ internal fun TampilanWilayah.gambarDunia(layar: Canvas) {
         val y = b.puingDi / peta.lebar
         if (terlihat(x, y) && !peta.adaBangunan(x, y)) sprite(c, gambar["puing_rumah"], x + 0.5f, y + 0.5f, zoom)
     }
+    // Sawah wilayah penghasil makanan rata dengan tanah, jadi tidak ikut dibayangi.
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!terlihat(k.x, k.y, 16f) || !permainan.dijelajahi(k.x, k.y)) continue
+        for ((x, y) in permainan.sawahWilayah(i)) sprite(c, gambar["sawah"], x + 0.5f, y + 0.5f, zoom)
+    }
     for (j in permainan.jenazah) if (terlihat(j.x.toInt(), j.y.toInt()) && permainan.terpantau(j.x.toInt(), j.y.toInt())) {
         if (j.jenis.laut) { kapal.karam(c, j, zoom); continue }
         val r = rupaOrang(j.pihak)
@@ -311,6 +321,20 @@ internal fun TampilanWilayah.gambarDunia(layar: Canvas) {
             sprite(c, s, b.x + 0.5f, b.y + 0.5f, zoom)
             penutup.catat(s, b.x + 0.5f, b.y + 0.5f)
         })
+    }
+    // Tumpukan hasil di wilayah yang tidak punya sumbernya di dekatnya.
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!terlihat(k.x, k.y, 16f) || !permainan.dijelajahi(k.x, k.y)) continue
+        for (t in permainan.tempatKerja(i)) if (!t.alami) {
+            val tumpuk = when (k.hasil) {
+                Sumber.EMAS -> gambar.emas[0]
+                Sumber.BATU -> gambar.batu[0]
+                Sumber.KAYU -> gambar.pohon[0]
+                Sumber.MAKANAN -> continue
+            }
+            urutanBenda.add((t.sumberX + t.sumberY) to { sprite(c, tumpuk, t.sumberX + 0.5f, t.sumberY + 0.5f, zoom) })
+        }
     }
     // Bendera tuannya di atas rumah kepala wilayah.
     for (i in peta.kampung.indices) {
@@ -393,6 +417,26 @@ internal fun TampilanWilayah.gambarDunia(layar: Canvas) {
                 JenisWargaWilayah.ANAK -> (if (o.putri) r.putri else r.anak)[bingkai][o.arah]
             }
             urutanSela.add((o.x + o.y) to { orang(c, s, o.x, o.y, zoom, if (o.jenis == JenisWargaWilayah.ANAK) 0.17f else 0.28f, o.arah) })
+        }
+    }
+    // Warga wilayah vasal yang mengumpulkan hasil wilayahnya.
+    for (i in peta.kampung.indices) {
+        val k = peta.kampung[i]
+        if (!terlihat(k.x, k.y, 16f) || !permainan.terpantau(k.x, k.y)) continue
+        val r = gambar.rupa(RupaKerajaan.dari(k.gaya))
+        for (o in permainan.pekerjaWilayah(i)) {
+            val hasil = k.hasil.ordinal
+            val s = when (o.kegiatan) {
+                KegiatanKerja.PERGI -> r.warga[1 + (o.tempuh * 14f).toInt() % 8][o.arah]
+                KegiatanKerja.KERJA -> when (k.hasil) {
+                    Sumber.KAYU -> r.tebang
+                    Sumber.MAKANAN -> r.petik
+                    else -> r.tambang
+                }[(o.lama * 8f).toInt() % 8][o.arah]
+                KegiatanKerja.PULANG -> r.bawa[hasil][1 + (o.tempuh * 14f).toInt() % 8][o.arah]
+                KegiatanKerja.TARUH -> r.taruh[hasil][(o.lama * 2f).toInt().coerceIn(0, 2)][o.arah]
+            }
+            urutanSela.add((o.x + o.y) to { orang(c, s, o.x, o.y, zoom, 0.28f, o.arah) })
         }
     }
     // Regu pembuat jalan vasal.
