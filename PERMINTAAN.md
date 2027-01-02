@@ -134,4 +134,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-02 20:53 | Akar randu dan meranti masih terlihat seperti glitch, kerjakan ulang keduanya saja | Dibatalkan pemilik 20:55: rancangan sebelumnya yang dipakai (sesi 01LW) |
 | 2027-01-02 20:56 | Push ke `alpha` sekaligus ke `main` (pohon dan tanaman pangan dipasang di game) | Dikerjakan (sesi 01LW) |
 | 2027-01-02 21:16 | Masukkan ke rencana: warga wilayah penghasil emas mendulang di tepi sungai/pantai; pertimbangkan Lampung jadi penghasil makanan | Rencana, belum dikerjakan (dicatat sesi 01Hj) |
-| 2027-01-02 21:18 | Rancang beberapa model gunung yang bisa digabungkan (wilayah pegunungan) agar lebih realistis; model dulu, sumber daya disesuaikan nanti | Dikerjakan sesi 01Hj |
+| 2027-01-02 21:18 | Rancang beberapa model gunung yang bisa digabungkan (wilayah pegunungan) agar lebih realistis; model dulu, sumber daya disesuaikan nanti | Rancangan di `RANCANGAN_GUNUNG.md` (cabang `alpha`), menunggu penilaian |
