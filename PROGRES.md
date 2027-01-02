@@ -4,11 +4,11 @@ Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
-Sesi lain jangan mengubah `SuasanaHari.kt`, `LukisSuasana.kt`, dan `sprite()` dulu.
-- [ ] C1. Tabel warna baru, sorot layar dibuang
-- [ ] C2. Bayangan bergerak (matahari dan bulan)
-- [ ] C3. Shader Android 13+: bayang/sorot, bahu filmik, obor memunculkan warna
+## Selesai (di `alpha`, build 267): cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
+Belum dicoba di HP.
+- [x] C1. Tabel warna baru, sorot layar dibuang
+- [x] C2. Bayangan bergerak (matahari dan bulan)
+- [x] C3. Shader Android 13+: bayang/sorot, bahu filmik, obor memunculkan warna
 
 ## Berjalan: wilayah vasal berkembang dan warganya bekerja (sesi 01Hj, pemilik 2027-01-02 16:08, cabang `alpha`)
 Sesi lain jangan mengerjakan ini.
