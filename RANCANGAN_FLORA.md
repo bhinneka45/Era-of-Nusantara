@@ -33,6 +33,28 @@ Tajuk dari ratusan helai daun (terang di atas, teduh di bawah), batang dan akar 
 ## Ukuran
 Semua tumbuhan baru kira-kira menambah 1 MB pada APK (pohon dan kelapa lama 0,3 MB).
 
+## Cabang dan akar
+Dibuat sebagai tabung melengkung yang mengecil ke ujung dan bercabang lagi. Beringin berbatang majemuk dengan akar gantung; meranti dan randu berakar papan; bakau berakar tunjang melengkung.
+
+## Sumber pangan (bisa dipanen, selain semak buah)
+| Tanaman | Hasil | Letak |
+|---|---|---|
+| Pisang | tandan | dekat kampung |
+| Sukun | buah | pesisir, Maluku |
+| Nangka | buah di batang | kebun |
+| Durian | buah | rimba Sumatra, Kalimantan |
+| Mangga | buah | dataran kering Jawa dan timur |
+| Rambutan | buah | dataran basah |
+| Sagu | pati | rawa Maluku, Papua, Sulawesi |
+| Talas | umbi | tanah lembap |
+| Uwi | umbi, merambat | ladang, tepi hutan |
+| Gembili | umbi | ladang kering |
+| Suweg | umbi | bawah naungan |
+
+Singkong dan ubi jalar sengaja tidak dimasukkan: keduanya baru datang dari Amerika setelah abad ke-16, sesudah masa sebagian besar kerajaan di game.
+
+Usulan aturan: di game, semuanya menjadi sumber makanan biasa (rupa berbeda, aturan panen sama dengan semak buah). Pohon pangan tidak bisa ditebang untuk kayu.
+
 ## Tahapan
 1. 15 pohon baru (2 ragam tiap jenis) dan penyebaran menurut bentang alam, menggantikan pohon dan kelapa lama.
 2. Semak dan bunga hiasan.
