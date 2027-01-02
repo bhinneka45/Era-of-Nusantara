@@ -14,9 +14,9 @@ Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali menca
 - [ ] 6. Lawan komputer memakai vasal (upeti, takluk, jalan, pedagang) dan Penyusup; `Panduan.kt`; keseimbangan
 - [ ] J. Tombol jelajah otomatis untuk unit terpilih
 
-## Berjalan: nama lokasi wilayah vasal (sesi 01Hj, 2027-01-02, cabang `alpha`)
-- [ ] N1. Nama lokasi tampil di lokasi wilayahnya saja (pemilik: tidak perlu di peta)
-- [ ] N2. Build `alpha` lolos: perbaiki uji Balai Sandi seperlunya saja (sesi 01LW kehabisan token; P2 dan P3 tetap belum dikerjakan)
+## Selesai (di `alpha`): nama lokasi wilayah vasal (sesi 01Hj, 2027-01-02)
+- [x] N1. Nama lokasi tampil di lokasi wilayahnya saja (pemilik: tidak perlu di peta). Build `alpha` 2a0c9af5 lolos; belum dicoba di HP.
+- N2 (perbaikan uji Balai Sandi) batal: sudah dibereskan sesi 01LW.
 
 ## Berjalan: perbaikan Balai Sandi (sesi 01LW, pemilik 2027-01-02 01:35, cabang `alpha`)
 Sesi lain jangan mengerjakan Balai Sandi dulu.
@@ -30,13 +30,13 @@ Sesi lain jangan mengerjakan Balai Sandi dulu.
 - [ ] 2. Penyusup (menyamar, membakar), animasi api, pemadaman (Jagabaya, penjaga kerajaan), perbaikan oleh tukang
 - [ ] 3. Lawan komputer memakai Balai Sandi; keseimbangan
 
-## Berjalan: revisi wilayah vasal (sesi 01Hj, pemilik 2027-01-01 14:30, cabang `alpha`)
+## Selesai (di `alpha`): revisi wilayah vasal (sesi 01Hj, pemilik 2027-01-01 14:30, cabang `alpha`)
 Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik sesi 01LW; ambil `origin/alpha` dulu sebelum push.
-- [ ] R1. Nama "wilayah vasal", tanpa menara jaga, wilayah vasal sendiri bebas kabut
-- [ ] R2. Penjaga jadi sasaran satu-satu: bar HP, bisa dikunci untuk diserang
-- [ ] R3. Warga, perempuan, dan anak-anak di wilayah vasal
-- [ ] R4. Jalan dikerjakan warga yang tampak berjalan dan memasang
-- [ ] R5. Desain unik tiap wilayah vasal (`tools/gambar_vasal.py`)
+- [x] R1. Nama "wilayah vasal", tanpa menara jaga, wilayah vasal sendiri bebas kabut
+- [x] R2. Penjaga jadi sasaran satu-satu: bar HP, bisa dikunci untuk diserang
+- [x] R3. Warga, perempuan, dan anak-anak di wilayah vasal
+- [x] R4. Jalan dikerjakan warga yang tampak berjalan dan memasang
+- [x] R5. Desain unik tiap wilayah vasal (`tools/gambar_vasal.py`)
 
 ## Berjalan: kapal dagang asing dan Telik Sandi (sesi 01LW, pemilik 2027-01-01 10:25, cabang `alpha`)
 Sesi lain jangan mengerjakan daftar ini. Sesudah selesai berhenti; tahap 6 menunggu konfirmasi.

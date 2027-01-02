@@ -111,7 +111,7 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-01 15:50 | Telik punya bangunan sendiri (semacam markas intelijen), berisi juga satuan lain yang melengkapinya | Disetujui 15:52: Balai Sandi, Telik, Jagabaya, Penyusup |
 | 2027-01-01 15:52 | Penyusup membakar bangunan (ada animasi terbakar); Jagabaya dan petugas penjaga kerajaan bisa memadamkan api; tukang kerajaan bisa memperbaiki bangunan rusak | Tahap 2, belum |
 | 2027-01-02 01:35 | Perbaiki build `alpha` yang gagal dan selesaikan Balai Sandi (AI sebelumnya kehabisan token) | Dikerjakan sesi 01LW |
-| 2027-01-02 | (01.48) Token sesi Balai Sandi habis: sesi 01Hj menyelesaikan bagiannya saja. Tiap wilayah vasal juga menampilkan nama lokasinya; di lokasi wilayahnya saja, tidak perlu di peta | Dikerjakan sesi 01Hj, cabang `alpha` |
+| 2027-01-02 | (01.48) Token sesi Balai Sandi habis: sesi 01Hj menyelesaikan bagiannya saja. Tiap wilayah vasal juga menampilkan nama lokasinya; di lokasi wilayahnya saja, tidak perlu di peta | Selesai, di `alpha`; belum dicoba di HP |
 | 2027-01-02 10:45 | Lanjutkan tahap 6 vasal dan komputer memakai Penyusup | Dikerjakan sesi 01LW |
 | 2027-01-02 10:45 | Tombol jelajah otomatis untuk unit yang dipilih (pasukan maupun warga): berjalan sendiri keliling peta | Dikerjakan sesi 01LW sesudah tahap 6 |
 | 2027-01-02 11:09 | Revisi Balai Sandi: harga sedikit di atas rumah; Telik sejak Wanua; Jagabaya otomatis berpatroli di sekitar kota (tetap bisa diperintah), lebih cepat menemukan Penyusup dan Telik, dan mendahulukan membunuh atau membongkar mereka | Dikerjakan sesi 01LW |
