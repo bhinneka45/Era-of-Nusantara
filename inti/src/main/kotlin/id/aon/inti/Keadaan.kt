@@ -174,7 +174,7 @@ internal class Keadaan(private val p: Permainan) {
         k.bulat(w.tugas?.ordinal ?: -1); k.bulat(w.muatan); k.bulat(w.jenisMuatan?.ordinal ?: -1); k.benar(w.bekerja)
         k.pecahan(w.lamaKerja); k.pecahan(w.lamaTaruh); k.bulat(w.sasaran); k.benar(w.mengantar)
         if (w.jenis.laut) { k.bulat(w.mendarat); k.bulat(w.titikDarat); k.pecahan(w.lamaTurun) }
-        k.pecahan(w.racun); k.bulat(w.dayaRacun); k.pecahan(w.tertahan); k.pecahan(w.lari); k.bulat(w.tabuh); k.bulat(w.tangkisan)
+        k.pecahan(w.racun); k.bulat(w.dayaRacun); k.pecahan(w.tertahan); k.pecahan(w.lari); k.bulat(w.tabuh); k.bulat(w.tangkisan); k.benar(w.jelajah)
         k.bulat(w.semulaTugas?.ordinal ?: -1); k.bulat(w.semulaSasaran); k.bulat(w.sikap.ordinal)
     }
 
@@ -207,6 +207,7 @@ internal class Keadaan(private val p: Permainan) {
         w.lamaKerja = k.pecahan(); w.lamaTaruh = k.pecahan(); w.sasaran = k.bulat(); w.mengantar = k.benar()
         if (jenis.laut) { w.mendarat = k.bulat(); w.titikDarat = k.bulat(); w.lamaTurun = k.pecahan() }
         if (versi >= KHAS) { w.racun = k.pecahan(); w.dayaRacun = k.bulat(); w.tertahan = k.pecahan(); w.lari = k.pecahan(); w.tabuh = k.bulat(); w.tangkisan = k.bulat() }
+        if (versi >= JELAJAH) w.jelajah = k.benar()
         if (versi >= SEMULA) { w.semulaTugas = Sumber.values().getOrNull(k.bulat()); w.semulaSasaran = k.bulat() }
         if (versi >= SIKAP) w.sikap = Sikap.values()[k.bulat()]
         return w
@@ -347,7 +348,7 @@ internal class Keadaan(private val p: Permainan) {
     }
 
     companion object {
-        const val VERSI = 21
+        const val VERSI = 22
         private const val VERSI_TERTUA = 8
         /** Sejak versi ini ada kapal. */
         private const val KAPAL = 10
@@ -373,6 +374,8 @@ internal class Keadaan(private val p: Permainan) {
         private const val KAPAL_ASING = 20
         /** Versi 21: api kebakaran bangunan (Balai Sandi). */
         private const val BALAI_SANDI = 21
+        /** Versi 22: jelajah otomatis. */
+        private const val JELAJAH = 22
 
         /** Simpanan [versi] masih bisa dibuka. */
         fun terbaca(versi: Int) = versi in VERSI_TERTUA..VERSI

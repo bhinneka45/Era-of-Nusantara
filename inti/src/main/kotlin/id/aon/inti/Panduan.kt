@@ -183,6 +183,16 @@ object Panduan {
                 "Hanya ${Vasal.PETI_PENUH} vasal pertama yang petinya penuh; selebihnya separuh. Lawan juga bisa merebut vasalmu.",
             ),
             Butir(
+                "Lawan dan vasal",
+                "Lawan komputer tingkat sedang ke atas juga memberi upeti, membuat jalan, dan mengirim pedagang ke vasalnya.",
+                "Yang lebih tangguh merebut wilayah merdeka dengan pasukan. Bergegaslah bila ada vasal yang kamu incar.",
+            ),
+            Butir(
+                "Jelajah otomatis",
+                "Pilih pasukan, kapal, atau warga, lalu tekan Jelajah: mereka berjalan sendiri, mendahulukan tanah yang belum dikenal.",
+                "Tekan lagi, atau beri perintah lain, untuk menghentikannya. Pasukan tetap melawan musuh yang ditemuinya.",
+            ),
+            Butir(
                 "Pedagang dan kapal dagang",
                 "Punya vasal sedaratan: ketuk pasar, lalu tekan Pedagang. Ia berjalan sendiri pulang pergi dan membawa ${Dagang.UPAH_MIN} sampai ${Dagang.UPAH_MAKS} emas; makin jauh, makin banyak. Lewat jalan lebih cepat.",
                 "Punya vasal di seberang laut: ketuk dermaga, lalu tekan Kapal dagang.",

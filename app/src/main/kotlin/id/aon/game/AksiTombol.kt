@@ -242,17 +242,19 @@ internal fun TampilanWilayah.susunAksi(): List<Aksi> {
             if (suruh.sikap(s) > 0) pesan = "${s.nama}: ${s.keterangan}"
         }
         val isi = permainan.warga.filter { it.terpilih }.flatMap { it.penumpang }
-        if (isi.isEmpty()) return sikapnya
-        return sikapnya + Aksi("Turunkan", "${isi.size} orang di pantai terdekat", true) {
+        if (permainan.warga.none { it.terpilih }) return sikapnya
+        if (isi.isEmpty()) return sikapnya + aksiJelajah()
+        return sikapnya + aksiJelajah() + Aksi("Turunkan", "${isi.size} orang di pantai terdekat", true) {
             pesan = if (suruh.turunkanPenumpang() > 0) "Jung merapat untuk menurunkan penumpangnya" else "Tidak ada pantai untuk merapat"
         }
     }
     menuBangun = true
+    val jelajahi = if (kelompok == Kelompok.UTAMA && permainan.warga.any { it.terpilih }) listOf(aksiJelajah()) else emptyList()
     val daftar = JenisBangunan.values().filter { it != JenisBangunan.CANDI && !it.gerbang && kelompokDari(it) == kelompok }.map { j ->
         Aksi(j.nama.removePrefix("Kandang "), "", permainan.alasanTidakBisaBangun(j) == null, ikon(j)) { pilihRencana(j) }
     }
     if (kelompok != Kelompok.UTAMA) return daftar + Aksi("Kembali", "bangunan lain", true) { kelompok = Kelompok.UTAMA }
-    return daftar + listOf(
+    return jelajahi + daftar + listOf(
         Aksi("Peternakan", "", true, ikonHewan(Ternak.KERBAU, 0f, 0f)) { kelompok = Kelompok.KANDANG; pesan = "Pilih kandang" },
         Aksi("Pertahanan", "", true, ikonPagar(JenisBangunan.BENTENG)) { kelompok = Kelompok.PERTAHANAN; pesan = "Pilih menara, pagar, atau benteng" },
     )
@@ -343,6 +345,15 @@ internal fun TampilanWilayah.aksiSumber(p: TampilanWilayah.PilihanSumber): List<
         kirim("Alihkan warga", "sedang bekerja", false),
         Aksi("Tutup", "selesai", true) { sumberPilihan = null },
     )
+}
+
+/** Tombol jelajah bagi unit terpilih, pasukan maupun warga. */
+private fun TampilanWilayah.aksiJelajah(): Aksi {
+    val regu = permainan.warga.filter { it.terpilih && !it.pegawai }
+    val nyala = regu.isNotEmpty() && regu.all { it.jelajah }
+    return Aksi("Jelajah", "", regu.isNotEmpty(), lencana = "sikap_jelajah", nyala = nyala) {
+        if (suruh.jelajah() > 0) pesan = if (nyala) "Berhenti menjelajah" else "Menjelajah sendiri sampai diberi perintah lain"
+    }
 }
 
 private fun ikonSikap(s: Sikap) = "sikap_" + s.name.lowercase()

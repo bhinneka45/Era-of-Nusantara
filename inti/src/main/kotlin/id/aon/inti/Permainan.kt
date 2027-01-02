@@ -576,6 +576,7 @@ class Permainan(
     internal fun Warga.lepasSasaran() = lepasIncaran()
 
     internal fun Warga.berhenti() {
+        jelajah = false
         serbuKampung = -1
         incarPenjaga = -1
         baru = false
@@ -832,6 +833,7 @@ class Permainan(
             segarkanHarga(hari)
             kirimPeti()
             komputerMerebut()
+            for (s in pihak) if (!s.kalah) s.komputer?.kirimPenyusup()
             kirimKapalAsing()
         }
         kisi.segar = false
@@ -983,7 +985,7 @@ class Permainan(
 
     internal fun diam(w: Warga) = !w.prajurit && !w.pegawai && w.tugas == null && w.proyek == null && w.ladang == null &&
         w.urusPintu == null && w.bersihkan < 0 && w.jalur.isEmpty() && !w.bertempur && !w.meronda && !w.tidur &&
-        w.masukKe == null && !w.lindung
+        w.masukKe == null && !w.lindung && !w.jelajah
 
     /** Hanya untuk uji: semua jalan yang direncanakan langsung jadi. */
     internal fun selesaikanJalan() {

@@ -110,6 +110,11 @@ class Penyuruh(private val p: Permainan, private val kirim: ((String) -> Unit)? 
         p.calonPekerja(b, menganggur).isNotEmpty() && suruh(Perintah.Jenis.TEMPATKAN, b.id, if (menganggur) 1 else 0)
     /** Kirim satu warga lagi ke sumber atau ladang di (x, y). */
     fun kerahkan(x: Int, y: Int, menganggur: Boolean) = suruh(Perintah.Jenis.KERAHKAN, x, y, if (menganggur) 1 else 0)
+    /** Semua yang terpilih mulai menjelajah; bila sudah semua, berhenti. */
+    fun jelajah(): Int {
+        val regu = terpilih.filter { !it.pegawai }
+        return if (regu.isEmpty()) 0 else suruh(Perintah.Jenis.JELAJAH, regu, if (regu.any { !it.jelajah }) 1 else 0)
+    }
     /** Sikap pasukan terpilih. */
     fun sikap(s: Sikap) = suruh(Perintah.Jenis.SIKAP, terpilih.filter { it.tempur }, s.ordinal)
     fun sikapBarak(b: Bangunan, s: Sikap) = milikku(b) && suruh(Perintah.Jenis.SIKAP_BARAK, b.id, s.ordinal)

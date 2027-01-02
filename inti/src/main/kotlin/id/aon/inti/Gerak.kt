@@ -301,6 +301,11 @@ internal fun Permainan.maju(w: Warga, detik: Float) {
         if (w.tujuanSergap >= 0) sergap(w, detik)
         if (w.jalur.isEmpty()) {
             if (w.serbuKampung >= 0) serbuKampung(w, detik)
+            else if (w.jelajah) {
+                // Lawan yang terlihat dilayani dulu; selebihnya terus berjalan.
+                jaga(w)
+                if (!w.bertempur) melangkahJelajah(w)
+            }
             else {
                 kerjakan(w, detik)
                 jaga(w)

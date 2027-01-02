@@ -291,9 +291,19 @@ def sikap_siaga_bersama():
     k.simpan('sikap_siaga_bersama')
 
 
+def sikap_jelajah():
+    k=Kanvas(18); lencana(k,(96,78,140))
+    # pedoman
+    k.bulat((30,30,98,98), EMAS, garis=2.5)
+    k.bulat((37,37,91,91), PUTIH, garis=1.5)
+    k.poli((64,38, 74,64, 54,64), MERAH, garis=1.5)
+    k.poli((64,90, 74,64, 54,64), (62,72,104), garis=1.5)
+    k.bulat((59,59,69,69), GAGANG, garis=1)
+    k.simpan('sikap_jelajah')
+
 if __name__ == '__main__':
     for f in (sikap_sangat_agresif, sikap_agresif_unit, sikap_agresif_bangunan, sikap_siaga_bersama,
-              sikap_netral, sikap_defensif, sikap_sangat_defensif):
+              sikap_netral, sikap_defensif, sikap_sangat_defensif, sikap_jelajah):
         f()
     for f in (kayu, makanan, emas, batu, warga, semua, pasukan, blok, batal):
         f()

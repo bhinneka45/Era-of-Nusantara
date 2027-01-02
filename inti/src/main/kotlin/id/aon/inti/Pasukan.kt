@@ -137,6 +137,9 @@ enum class JenisUnit(
     /** Penyamar yang menyusup ke kota lawan dan membakar bangunannya. */
     PENYUSUP("penyusup", 35, 10, 4, 1, jeda = 1.3f, laju = 1.4f);
 
+    /** Satuan Balai Sandi: tidak ikut gelombang serbuan lawan komputer. */
+    val intelijen get() = this == TELIK || this == JAGABAYA || this == PENYUSUP
+
     /** Satuan biasa yang paling mirip dengannya; satuan biasa bergolongan dirinya sendiri. */
     val golongan: JenisUnit = golongan ?: this
 

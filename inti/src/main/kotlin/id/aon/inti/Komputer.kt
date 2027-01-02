@@ -87,6 +87,34 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
         if (!armada.latih(lawan, besarGelombang, hanyaKayu = menahan) && !menahan) latih()
         armada.pikir(lawan)
         serbu()
+        tarikPenyusup()
+    }
+
+    /** Penyusup yang apinya sudah menyala pulang, menyamar lagi, sambil menunggu giliran berikutnya. */
+    private fun tarikPenyusup() {
+        for (w in s.unit) {
+            if (w.jenis != JenisUnit.PENYUSUP || w.incaranGedung?.terbakar != true) continue
+            permainan.batalkan(w)
+            w.jalur.clear()
+            val c = s.candi
+            permainan.tempatBerdiri(w, c.x, c.y, c.setengahX, c.setengahY, berbagi = true)?.let { permainan.tuju(w, it) }
+        }
+    }
+
+    /** Dipanggil tiap pagi: penyusup yang menganggur dikirim membakar satu bangunan sasaran. */
+    internal fun kirimPenyusup() {
+        val musuh = lawan ?: return
+        if (!tingkat.cerdik || permainan.waktu < tingkat.seranganPertama) return
+        for (w in s.unit) {
+            if (w.jenis != JenisUnit.PENYUSUP || w.nyawa <= 0 || w.diKapal != null || w.incaranGedung != null || w.incaran != null) continue
+            val daratan = permainan.daratan(w)
+            val sasaran = musuh.gedung.filter { b ->
+                b.selesai && !b.runtuh && !b.terbakar && !b.jenis.dinding && !b.jenis.pesisir &&
+                    permainan.tempatBerdiri(w, b.x, b.y, b.setengahX, b.setengahY, berbagi = true)
+                        ?.let { permainan.cari(w).nomorDaratan(it) == daratan } == true
+            }.minByOrNull { hypot(it.x - w.x, it.y - w.y) } ?: continue
+            permainan.suruhSerang(listOf(w), null, sasaran)
+        }
     }
 
     private val lawan get() = if (incaran < 0) null else permainan.pihak[incaran]
@@ -104,7 +132,7 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
     }
 
     /** Pasukan darat yang bisa disuruh menyerang atau bertahan. */
-    private fun pasukan(o: Pihak = s) = o.unit.filter { it.tempur && !it.jenis.laut && it.nyawa > 0 }
+    private fun pasukan(o: Pihak = s) = o.unit.filter { it.tempur && !it.jenis.intelijen && !it.jenis.laut && it.nyawa > 0 }
 
     private fun menganggur(w: Warga) =
         !w.prajurit && !w.pegawai && !w.lindung && w.tugas == null && w.proyek == null && w.incaran == null && !w.berjalan
@@ -331,6 +359,7 @@ internal class Komputer(private val permainan: Permainan, private val s: Pihak) 
             when {
                 s.unit.none { it.jenis == JenisUnit.JAGABAYA } -> permainan.latih(balai, Latihan.JAGABAYA)
                 tingkat.cerdik && s.unit.none { it.jenis == JenisUnit.TELIK } -> permainan.latih(balai, Latihan.TELIK)
+                tingkat.cerdik && s.unit.none { it.jenis == JenisUnit.PENYUSUP } -> permainan.latih(balai, Latihan.PENYUSUP)
             }
         }
     }

@@ -19,7 +19,7 @@ internal fun Permainan.kabariYangDiam(detik: Float): List<AlasanDiam> {
     if (petang) return emptyList()
     var kabar: ArrayList<AlasanDiam>? = null
     for (w in pihak[sudut].unit) {
-        if (w.prajurit || w.pegawai) continue
+        if (w.prajurit || w.pegawai || w.jelajah) continue
         if (!tanpaTugas(w)) {
             w.lamaNganggur = 0f
             // Kembali bekerja atau berjalan: kalau berhenti lagi, dikabarkan lagi.

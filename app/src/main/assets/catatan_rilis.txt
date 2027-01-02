@@ -1,6 +1,8 @@
 YANG BARU
 
 1 Januari 2027
+- Tombol Jelajah: pasukan, kapal, atau warga terpilih berjalan sendiri menjelajahi peta.
+- Lawan komputer kini memakai vasal (upeti, jalan, pedagang) dan mengirim Penyusup di tingkat tinggi.
 - Tiap wilayah vasal punya bentuk sendiri, dari candi, stupa, lamin, dan baileo sampai uma lengge.
 - Jalan vasal dikerjakan regu warga yang tampak berjalan, membawa batu, dan memasangnya.
 - Bangunan baru Balai Sandi (sejak Zaman Kedatuan): melatih Telik, Jagabaya, dan Penyusup.

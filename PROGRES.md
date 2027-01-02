@@ -2,6 +2,10 @@
 
 Terakhir diperbarui: 2027-01-01
 
+## Berjalan: tahap 6 dan jelajah otomatis (sesi 01LW, pemilik 2027-01-02 10:45, cabang `alpha`)
+- [x] 6. Lawan komputer memakai vasal (upeti, takluk, jalan, pedagang) dan Penyusup; `Panduan.kt`; keseimbangan
+- [x] J. Tombol jelajah otomatis untuk unit terpilih
+
 ## Selesai (di `alpha`): Balai Sandi (diambil alih Antigravity, pemilik 2027-01-01)
 - [x] 1. Bangunan Balai Sandi (Telik pindah ke sini) dan satuan Jagabaya (mendeteksi Telik dan penyusup dari jauh)
 - [x] 2. Penyusup (menyamar, membakar), animasi api, pemadaman (Jagabaya, penjaga kerajaan), perbaikan oleh tukang
@@ -31,7 +35,7 @@ Rincian di `RANCANGAN.md` bagian "Vasal dan dagang". Bertahap: tiap tahap diuji,
 - [x] 3. Jalan ke vasal dan rusak bila lepas
 - [x] 4. Pedagang dari pasar (darat), lalu kapal dagang sendiri
 - [x] 5. Kapal dagang asing: datang, bersandar, pedagang ke pasar, emas dan pasokan (gambar kapal baru di `tools/gambar_kapal.py`). Pemilik 09:29: kapalnya singgah di semua kerajaan (pemain dan lawan) dan juga di kampung
-- [ ] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
+- [x] 6. Lawan komputer ikut memakai vasal; `Panduan.kt`; keseimbangan
 
 Keadaan tahap 4 (1 Jan 2027, sesi 01LW): `Pedagang.kt` (`VERSI` 18). Pedagang berjalan sendiri (tidak bisa dipilih), dipesan dari tombol di pasar (50 makanan, 30 emas) atau dermaga (kapal, 100 kayu, 30 emas), satu per vasal (pemilik 10:07, pedagang maupun kapal), tidak memakan jatah penduduk; emas 20-60 menurut jarak, masuk saat pulang; dirampas pasukan atau kapal perang lawan yang mendekat. Kampung seberang laut punya dermaga kecil (hanya gambar) sesudah jadi vasal. Komputer belum memakainya (tahap 6). Belum dicoba di HP.
 
@@ -328,6 +332,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-02 (01LW, cabang `alpha`): tahap 6: komputer tingkat sedang ke atas memberi upeti (sesudah 10 menit, paling banyak 3 vasal), membuat jalan, dan mengirim pedagang; yang tangguh juga menaklukkan wilayah merdeka; tingkat tinggi melatih Penyusup dan mengirimnya tiap pagi lalu menariknya setelah api menyala. Satuan Balai Sandi tidak ikut gelombang serbuan. Jelajah otomatis (`Jelajah.kt`, perintah `jh`, `VERSI` 22, ikon `sikap_jelajah`). Keseimbangan belum diuji dengan permainan sungguhan; belum dicoba di HP.
 - 2027-01-02 (01LW, cabang `alpha`): build Balai Sandi diperbaiki (salah jenis di uji, jeda serang kembar, dua uji lain). Gambar sendiri (`buat_gambar.py sandi`, `penyusup`). Penyamaran Penyusup baru dibuat sekarang (`tersamar` di `Intai.kt`). Api tidak lagi menghentikan langkah pemadam. Komputer belum melatih Penyusup. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): nama tampilan satuan pengintai jadi "Telik" (enum dan nama gambar tetap). Menggantikan "Telik Sandi" di catatan di bawah.
 - 2027-01-01 (01LW, cabang `alpha`): unit Telik Sandi (`inti/Intai.kt`), dilatih di candi, paling banyak 3, pandangan 12, baru ketahuan dari jarak dekat (2,5 bergerak, 1,6 diam, 0,9 diam di hutan, 4 dari menara/candi), tidak menyerang sendiri; gambar `*telik_*` dari `buat_gambar.py telik`. Belum dicoba di HP.

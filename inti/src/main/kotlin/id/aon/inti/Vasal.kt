@@ -72,6 +72,8 @@ object Vasal {
     internal const val JARI_JAGA = 8f
     /** Lawan komputer baru mengincar vasal sesudah detik ke-sekian. */
     internal const val MULAI_REBUT = 1200f
+    /** Lawan komputer baru memberi upeti sesudah detik ke-sekian, supaya pemain sempat lebih dulu. */
+    internal const val MULAI_UPETI = 600f
 }
 
 /** Keadaan kampung ke-[i] di peta. */
@@ -320,14 +322,16 @@ internal fun Permainan.kirimPeti() {
  * kerajaan lain yang sedaratan dan tidak terlalu jauh.
  */
 internal fun Permainan.komputerMerebut() {
+    komputerMengurusVasal()
     if (waktu < Vasal.MULAI_REBUT) return
     for (p in pihak) {
         if (p.kalah || p.komputer == null || p.unit.any { it.serbuKampung >= 0 }) continue
-        val bebas = p.unit.filter { it.tempur && !it.jenis.laut && it.nyawa > 0 && !it.menyerbu && !it.bertempur && it.jalur.isEmpty() && it.diKapal == null && it.didalam == null }
+        val bebas = p.unit.filter { it.tempur && !it.jenis.intelijen && !it.jenis.laut && it.nyawa > 0 && !it.menyerbu && !it.bertempur && it.jalur.isEmpty() && it.diKapal == null && it.didalam == null }
         if (bebas.size < PASUKAN_REBUT + 1) continue
         val nomor = daratan(bebas.first())
         val sasaran = peta.kampung.indices.map { it to statusKampung(it) }
-            .filter { (_, s) -> s.tuan >= 0 && s.tuan != p.nomor }
+            // Tingkat yang mengimbangi juga menaklukkan wilayah merdeka, sampai petinya penuh.
+            .filter { (_, s) -> s.tuan != p.nomor && (s.tuan >= 0 || p.kesulitan.imbangi && jumlahVasal(p.nomor) < Vasal.PETI_PENUH) }
             .map { (i, s) -> Triple(i, s, hypot((s.kampung.x - p.kerajaan.x.toInt()).toFloat(), (s.kampung.y - p.kerajaan.y.toInt()).toFloat())) }
             .filter { (_, s, jauh) -> jauh <= JAUH_REBUT && pencari[p.nomor].nomorDaratan((s.kampung.y + 2) * peta.lebar + s.kampung.x) == nomor }
             .minByOrNull { it.third } ?: continue
@@ -335,6 +339,33 @@ internal fun Permainan.komputerMerebut() {
     }
 }
 
+private fun Permainan.jumlahVasal(nomor: Int) = semuaStatusKampung().count { it.tuan == nomor }
+
+/** Urusan pagi lawan komputer dengan vasalnya: upeti, jalan, dan pedagang. Tingkat mudah tidak ikut. */
+internal fun Permainan.komputerMengurusVasal() {
+    for (p in pihak) {
+        if (p.kalah || p.komputer == null || !p.kesulitan.membela) continue
+        if (waktu >= Vasal.MULAI_UPETI && jumlahVasal(p.nomor) < Vasal.PETI_PENUH && punya(p, Sumber.EMAS) >= Vasal.UPETI + CADANGAN_EMAS) {
+            peta.kampung.indices.filter { i ->
+                val k = peta.kampung[i]
+                hypot(k.x - p.kerajaan.x, k.y - p.kerajaan.y) <= JAUH_REBUT && alasanTidakBisaUpeti(i, p.nomor) == null
+            }.minByOrNull { hypot(peta.kampung[it].x - p.kerajaan.x, peta.kampung[it].y - p.kerajaan.y) }
+                ?.let { beriUpeti(it, p.nomor) }
+        }
+        for (i in peta.kampung.indices) {
+            if (statusKampung(i).tuan != p.nomor) continue
+            val r = rencanaJalanVasal(i, p.nomor)
+            if (r.halangan == null && punya(p, Sumber.BATU) >= r.batu + CADANGAN_BATU && bangunJalanVasal(i, p.nomor)) break
+        }
+        if (punya(p, Sumber.EMAS) < CADANGAN_EMAS + Dagang.PEDAGANG_EMAS) continue
+        for (b in p.gedung.filter { it.jenis == JenisBangunan.PASAR || it.jenis == JenisBangunan.DERMAGA }) {
+            if (alasanTidakBisaPedagang(b) == null) buatPedagang(b)
+        }
+    }
+}
+
+private const val CADANGAN_EMAS = 100
+private const val CADANGAN_BATU = 60
 private const val PASUKAN_REBUT = 6
 private const val JAUH_REBUT = 110f
 
