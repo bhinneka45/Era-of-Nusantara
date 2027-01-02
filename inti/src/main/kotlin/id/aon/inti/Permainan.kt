@@ -129,7 +129,7 @@ class Permainan(
 
     /** Orang kerajaan lain yang hidup, tampak, dan sejauh paling banyak [jari] dari (x, y). */
     internal inline fun lawanSekitar(nomor: Int, x: Float, y: Float, jari: Float, aksi: (Warga, Float) -> Unit) = sekitar(x, y, jari) { o ->
-        if (o.pihak != nomor && o.nyawa > 0 && !o.tidur && o.dilihat(nomor)) {
+        if (o.pihak != nomor && o.nyawa > 0 && !o.tidur && o.dilihat(nomor) && !tersamar(o, nomor)) {
             val jarak = hypot(o.x - x, o.y - y)
             if (jarak <= jari) aksi(o, jarak)
         }

@@ -1,5 +1,6 @@
 package id.aon.game
 
+import id.aon.inti.tersamar
 import id.aon.inti.pekerjaJalan
 import id.aon.inti.JenisWargaWilayah
 import id.aon.inti.pendudukWilayah
@@ -910,6 +911,11 @@ internal fun TampilanWilayah.ternak(c: Canvas, b: Bangunan, hewan: Ternak, zoom:
 
 /** Gambar unit menurut yang sedang dilakukannya. */
 internal fun TampilanWilayah.rupa(w: Warga): Gambar.Sprite {
+    // Penyusup yang menyamar tampak seperti warga kerajaan yang melihatnya.
+    if (permainan.tersamar(w, permainan.sudut)) {
+        val langkah = if (w.berjalan) 1 + (w.tempuh * Postur.dari(JenisUnit.WARGA).langkah).toInt() % 8 else 0
+        return rupaOrang(permainan.sudut).warga[langkah][w.arah]
+    }
     val r = rupaOrang(w.pihak)
     val pasukan = r.pasukan[w.jenis]
     val jalan = if (w.berjalan) 1 + (w.tempuh * Postur.dari(w.jenis).langkah).toInt() % 8 else 0

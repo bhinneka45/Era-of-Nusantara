@@ -199,7 +199,7 @@ object Panduan {
             Butir(
                 "Balai Sandi: Telik, Jagabaya, Penyusup",
                 "Dilatih di Balai Sandi (sejak Zaman Kedatuan): Telik (paling banyak ${Intai.MAKS}), Jagabaya (paling banyak ${Intai.MAKS_JAGABAYA}), dan Penyusup (paling banyak ${Intai.MAKS_PENYUSUP}).",
-                "Telik dan Penyusup sulit terlihat lawan. Penyusup bisa membakar bangunan lawan; Jagabaya melihat mereka dari jauh dan memadamkan api.",
+                "Telik dan Penyusup sulit terlihat lawan. Penyusup juga menyamar sebagai warga sampai ia beraksi atau didekati Jagabaya. Penyusup bisa membakar bangunan lawan; Jagabaya melihat mereka dari jauh dan memadamkan api.",
                 "Penjaga istana juga ikut memadamkan api, sedangkan tukang istana memperbaiki bangunan yang rusak terbakar.",
             ),
             Butir(

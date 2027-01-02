@@ -57,6 +57,13 @@ internal fun Permainan.segarkanIntai() {
     }
 }
 
+/** Penyusup yang bagi pihak [nomor] tampak seperti warga biasa: belum beraksi dan tidak ada Jagabaya di dekatnya. */
+fun Permainan.tersamar(w: Warga, nomor: Int): Boolean =
+    w.jenis == JenisUnit.PENYUSUP && w.pihak != nomor && !w.menyerang && warga(nomor).none {
+        it.jenis == JenisUnit.JAGABAYA && it.nyawa > 0 && !it.tidur && it.diKapal == null &&
+            hypot(it.x - w.x, it.y - w.y) <= Intai.DETEKSI_JAGABAYA
+    }
+
 /** Majukan kebakaran bangunan tiap langkah; Jagabaya menganggur otomatis membantu memadamkan. */
 internal fun Permainan.majukanApi(detik: Float) {
     for (s in pihak) {
@@ -92,7 +99,6 @@ internal fun Permainan.padamkanApi(s: Pihak, w: Warga, detik: Float): Boolean {
     val jarak = hypot(apiGedung.x + 0.5f - w.x, apiGedung.y + 0.5f - w.y)
     if (jarak <= Intai.JARAK_PADAM + apiGedung.setengahX) {
         w.arah = arahKe(apiGedung.x + 0.5f - w.x, apiGedung.y + 0.5f - w.y)
-        w.jalur.clear()
         apiGedung.api = maxOf(0f, apiGedung.api - Intai.PADAM_PER_DETIK * detik)
         if (apiGedung.api <= 0f) apiGedung.sisaApi = 0f
         return true

@@ -7,7 +7,7 @@ Terakhir diperbarui: 2027-01-01
 - [x] 2. Penyusup (menyamar, membakar), animasi api, pemadaman (Jagabaya, penjaga kerajaan), perbaikan oleh tukang
 - [x] 3. Lawan komputer memakai Balai Sandi; keseimbangan (`Komputer.kt`, `Panduan.kt`, `Keadaan.VERSI = 21`)
 
-Catatan: untuk sementara `BALAI_SANDI` memakai sprite `balai_tabib_*`, `JAGABAYA` memakai `pendekar_*`, dan `PENYUSUP` memakai `telik_*` agar aman tanpa aset gambar baru.
+Gambar pinjaman sudah diganti gambar sendiri (P2 di atas).
 
 ## Berjalan: revisi wilayah vasal (sesi 01Hj, pemilik 2027-01-01 14:30, cabang `alpha`)
 Tiap butir diuji lalu langsung push `alpha`. Tahap 5 dan Telik Sandi tetap milik sesi 01LW; ambil `origin/alpha` dulu sebelum push.
@@ -328,6 +328,7 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 
 ## Catatan kerja (terbaru di atas)
 
+- 2027-01-02 (01LW, cabang `alpha`): build Balai Sandi diperbaiki (salah jenis di uji, jeda serang kembar, dua uji lain). Gambar sendiri (`buat_gambar.py sandi`, `penyusup`). Penyamaran Penyusup baru dibuat sekarang (`tersamar` di `Intai.kt`). Api tidak lagi menghentikan langkah pemadam. Komputer belum melatih Penyusup. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): nama tampilan satuan pengintai jadi "Telik" (enum dan nama gambar tetap). Menggantikan "Telik Sandi" di catatan di bawah.
 - 2027-01-01 (01LW, cabang `alpha`): unit Telik Sandi (`inti/Intai.kt`), dilatih di candi, paling banyak 3, pandangan 12, baru ketahuan dari jarak dekat (2,5 bergerak, 1,6 diam, 0,9 diam di hutan, 4 dari menara/candi), tidak menyerang sendiri; gambar `*telik_*` dari `buat_gambar.py telik`. Belum dicoba di HP.
 - 2027-01-01 (01LW, cabang `alpha`): vasal tahap 5, kapal dagang asing (`inti/KapalAsing.kt`, versi simpanan 20 karena 19 dipakai R2): tiap kerajaan pesisir disinggahi tiap 2 pagi, satu wilayah pesisir tiap pagi; emas 25-80 (separuh tanpa dermaga); gambar `asing_*`. Netral. Belum dicoba di HP.

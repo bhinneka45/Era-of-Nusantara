@@ -5,7 +5,8 @@ YANG BARU
 - Jalan vasal dikerjakan regu warga yang tampak berjalan, membawa batu, dan memasangnya.
 - Bangunan baru Balai Sandi (sejak Zaman Kedatuan): melatih Telik, Jagabaya, dan Penyusup.
 - Jagabaya mendeteksi Telik dan Penyusup dari jauh serta memadamkan api (penjaga istana juga ikut memadamkan, tukang memperbaiki).
-- Penyusup menyamar dan bisa membakar bangunan lawan lengkap dengan animasi api.
+- Balai Sandi, Jagabaya, dan Penyusup kini punya gambar sendiri.
+- Penyusup menyamar sebagai warga dan bisa membakar bangunan lawan lengkap dengan animasi api.
 - Lawan komputer dapat membangun Balai Sandi dan melatih Jagabaya (serta Telik pada tingkat tinggi).
 - Unit baru Telik: pengintai yang berpandangan jauh dan sulit ketahuan lawan (dilatih di Balai Sandi).
 - Kapal dagang Arab, India, Tiongkok, Siam, Ryukyu, dan Portugis kini singgah ke kerajaan dan kampung pesisir, dan saudagarnya memberi emas.

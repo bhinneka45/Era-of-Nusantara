@@ -135,7 +135,7 @@ enum class JenisUnit(
     /** Penjaga keamanan kota: melihat Telik dan penyusup dari jauh serta memadamkan api. */
     JAGABAYA("jagabaya", 50, 10, 4, 2, jeda = 1.0f, laju = 1.25f),
     /** Penyamar yang menyusup ke kota lawan dan membakar bangunannya. */
-    PENYUSUP("penyusup", 35, 10, 4, 1, jeda = 1.2f, laju = 1.4f);
+    PENYUSUP("penyusup", 35, 10, 4, 1, jeda = 1.3f, laju = 1.4f);
 
     /** Satuan biasa yang paling mirip dengannya; satuan biasa bergolongan dirinya sendiri. */
     val golongan: JenisUnit = golongan ?: this

@@ -61,12 +61,23 @@ class IntaiTest {
         assertTrue(!telik.dilihat(1) && !penyusup.dilihat(1), "Di luar jarak Jagabaya kembali tersembunyi")
     }
 
+    @Test fun penyusupTersamarSampaiDidekatiJagabaya() {
+        val p = baru()
+        val (penyusup, lawan) = pasang(p, 1f, JenisUnit.PENYUSUP)
+        p.segarkanIntai()
+        assertTrue(p.tersamar(penyusup, 1))
+        assertTrue(!p.tersamar(penyusup, 0))
+        assertTrue(p.lawanDekat(lawan, 12f) !== penyusup)
+        Warga(lawan.x, lawan.y, JenisUnit.JAGABAYA, 1).also(p::tambah)
+        assertTrue(!p.tersamar(penyusup, 1))
+    }
+
     @Test fun penyusupMembakarBangunanDanJagabayaMemadamkan() {
         val p = baru()
         val target = p.pihak[1].candi
         val nyawaAwal = target.nyawa
         val penyusup = Warga(target.x + 2.5f, target.y + 0.5f, JenisUnit.PENYUSUP, 0).also(p::tambah)
-        p.lukai(target, penyusup)
+        p.gempur(target, penyusup)
         assertTrue(target.terbakar, "Bangunan harus terbakar setelah diserang Penyusup")
         val apiAwal = target.api
         p.majukanApi(2f)

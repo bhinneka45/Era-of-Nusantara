@@ -79,11 +79,11 @@ class KhasTest {
             for (s in p.pihak) {
                 s.zaman = z
                 s.unit.clear()
-                for (tempat in listOf(JenisBangunan.CANDI, JenisBangunan.BARAK, JenisBangunan.DERMAGA)) {
+                for (tempat in listOf(JenisBangunan.CANDI, JenisBangunan.BARAK, JenisBangunan.DERMAGA, JenisBangunan.BALAI_SANDI)) {
                     val b = when (tempat) {
                         JenisBangunan.CANDI -> s.candi
                         JenisBangunan.DERMAGA -> p.letakDermaga(s.nomor)!!.let { (x, y) -> Bangunan(tempat, x, y, s.nomor).also { p.dirikan(it) } }
-                        else -> Bangunan(tempat, s.candi.x + 8, s.candi.y, s.nomor).also { p.dirikan(it) }
+                        else -> Bangunan(tempat, s.candi.x + if (tempat == JenisBangunan.BARAK) 8 else -8, s.candi.y, s.nomor).also { p.dirikan(it) }
                     }
                     b.daftarLatih.addAll(p.latihan(b).filter { it.zaman <= z })
                 }

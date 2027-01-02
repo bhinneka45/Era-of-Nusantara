@@ -21,8 +21,7 @@ class RupaKerajaan private constructor(val kode: String, val rumpun: String, val
             JenisBangunan.CANDI, JenisBangunan.LUMBUNG, JenisBangunan.BARAK -> "${nama}_$kode"
             JenisBangunan.RUMAH, JenisBangunan.ISTANA -> "${nama}_${kode}_$ragam"
             JenisBangunan.MENARA -> "menara_${rumpun}_$ragam"
-            JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BENTENG -> "${nama}_$rumpun"
-            JenisBangunan.BALAI_SANDI -> "balai_tabib_$rumpun"
+            JenisBangunan.BENGKEL, JenisBangunan.BALAI_TABIB, JenisBangunan.BALAI_SANDI, JenisBangunan.BENTENG -> "${nama}_$rumpun"
             JenisBangunan.DERMAGA, JenisBangunan.PASAR -> "${nama}_${rumpun}_$ragam"
             JenisBangunan.PAGAR -> "pagar_kayu"
             JenisBangunan.GERBANG_KAYU -> "gerbang_kayu_0_0"
@@ -41,8 +40,6 @@ class RupaKerajaan private constructor(val kode: String, val rumpun: String, val
     fun orang(jenis: JenisUnit) = jenis.khas?.let { "khas_${it.kerajaan}_0_${Postur.arahIkon(jenis)}" } ?: when (jenis) {
         JenisUnit.WARGA -> "warga_${rumpun}_1_0"
         JenisUnit.PRAJURIT -> "prajurit${if (rumpun == "sriwijaya") "" else "_$rumpun"}_0_1"
-        JenisUnit.JAGABAYA -> "pendekar_${rumpun}_0_1"
-        JenisUnit.PENYUSUP -> "telik_${rumpun}_0_1"
         // Kapal tampak dari samping; jung dengan layar terkembang.
         JenisUnit.PERAHU, JenisUnit.LANCARAN -> "${jenis.name.lowercase()}_${rumpun}_0_7"
         JenisUnit.JUNG, JenisUnit.JUNG_PERANG -> "${jenis.name.lowercase()}_${rumpun}_1_7"
