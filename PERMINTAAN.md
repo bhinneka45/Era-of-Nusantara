@@ -127,3 +127,4 @@ Baris sebelum 2026-12-27 yang sudah beres ada di `ARSIP_PERMINTAAN.md`.
 | 2027-01-02 15:47 | Push semua yang perlu ke `main` (gabungkan `alpha`) | Digabung sesi 01LW; menjadi build Beta |
 | 2027-01-02 15:53 | Penjualan ke pedagang asing harus disetujui pemain lewat tombol di sisi kiri layar (minimalis), memilih barang yang dijual; kapal yang hanya transit/menginap tidak membeli, cukup membayar biaya berlabuh | Selesai di `alpha`, menunggu dicoba |
 | 2027-01-02 16:08 | Wilayah vasal dapat berkembang pelan (tidak seperti kerajaan); warganya beraktivitas mirip kerajaan dalam skala jauh lebih kecil: mengumpulkan batu, makanan, atau kayu sesuai hasil wilayahnya | Dikerjakan sesi 01Hj, cabang `alpha` |
+| 2027-01-02 16:11 | Sebagai game designer: rancang shader dan color grading yang alami, dengan arah cahaya yang bergerak dari pagi sampai pagi lagi | Rancangan di `RANCANGAN_CAHAYA.md` (sesi 01LW), menunggu persetujuan |
