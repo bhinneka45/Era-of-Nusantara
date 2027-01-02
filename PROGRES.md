@@ -4,6 +4,9 @@ Terakhir diperbarui: 2026-12-30
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
+## Berjalan: revisi Balai Sandi (sesi 01LW, pemilik 2027-01-02 11:09, cabang `alpha`)
+- [ ] Harga Balai Sandi, Telik sejak Wanua, patroli dan buruan Jagabaya
+
 ## Berjalan: tahap 6 dan jelajah otomatis (sesi 01LW, pemilik 2027-01-02 10:45, cabang `alpha`)
 - [ ] 6. Lawan komputer memakai vasal (upeti, takluk, jalan, pedagang) dan Penyusup; `Panduan.kt`; keseimbangan
 - [ ] J. Tombol jelajah otomatis untuk unit terpilih
