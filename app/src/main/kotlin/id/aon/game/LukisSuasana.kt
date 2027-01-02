@@ -14,6 +14,7 @@ import android.graphics.PorterDuffColorFilter
 import android.graphics.PorterDuffXfermode
 import android.graphics.RadialGradient
 import android.graphics.Shader
+import android.os.Build
 import id.aon.inti.KameraIso
 import id.aon.inti.SuasanaHari
 import kotlin.math.abs
@@ -51,8 +52,18 @@ class LukisSuasana(konteks: Context) {
     private var lebar = 0
     private var tinggi = 0
 
-    /** Mulai lapisan dunia; hasilnya diberikan lagi ke [akhiri]. */
-    fun awali(c: Canvas, waktu: Float): Int {
+    /** Hanya Android 13 ke atas; selebihnya warna diolah [ColorMatrix] dan cahaya ditempel sebagai lingkaran. */
+    private val pengolah = if (Build.VERSION.SDK_INT >= 33) PengolahWarna.buat() else null
+    /** Bingkai ini direkam untuk shader, bukan digambar ke lapisan. */
+    private var direkam = false
+    private var lapisan = 0
+    /** Cahaya bingkai ini: x, y, jari-jari, kekuatan (0 = kosong). */
+    private val lampu = FloatArray(PengolahWarna.LAMPU * 4)
+    private val kuatLampu = FloatArray(PengolahWarna.LAMPU)
+    private var banyakLampu = 0
+
+    /** Mulai lapisan dunia; dunia digambar ke kanvas yang dikembalikan, lalu ditutup [akhiri]. */
+    fun awali(c: Canvas, waktu: Float): Canvas {
         val kini = SuasanaHari.jam(waktu)
         // Disusun ulang hanya bila jamnya sudah bergeser.
         if (abs(kini - jam) > 0.02f || c.width != lebar || c.height != tinggi) {
@@ -60,12 +71,22 @@ class LukisSuasana(konteks: Context) {
             suasana = SuasanaHari.pada(kini)
             siapkan(c.width, c.height)
         }
-        return c.saveLayer(null, catLapisan)
+        banyakLampu = 0
+        lampu.fill(0f)
+        // Perekaman hanya bisa ditampilkan kanvas yang dipercepat perangkat keras.
+        direkam = pengolah != null && c.isHardwareAccelerated
+        if (direkam && Build.VERSION.SDK_INT >= 33) return pengolah!!.rekam(c.width, c.height)
+        lapisan = c.saveLayer(null, catLapisan)
+        return c
     }
 
-    /** Awan, kabut, dan tepi gelap di atas dunia, lalu tutup lapisannya. */
-    fun akhiri(c: Canvas, lapisan: Int, kamera: KameraIso, milidetik: Long) {
+    /**
+     * Awan, kabut, dan tepi gelap di atas [dunia], lalu tampilkan ke [layar] dengan warna dan cahaya
+     * menurut jam. Cahaya dicatat [cahaya] sebelumnya.
+     */
+    fun akhiri(layar: Canvas, dunia: Canvas, kamera: KameraIso, milidetik: Long) {
         val s = suasana
+        val c = dunia
         // Awan membayangi siang hari, kabut mengambang di pagi hari.
         hanyutkan(kamera, milidetik, SKALA_AWAN, 34f, 12f)
         catAwan.alpha = (255 * (1f - s.malam)).toInt()
@@ -78,14 +99,32 @@ class LukisSuasana(konteks: Context) {
             c.drawPaint(catKabut)
         }
         c.drawPaint(catTepi)
+        if (direkam && Build.VERSION.SDK_INT >= 33) {
+            pengolah!!.gambar(layar, s, lampu)
+            return
+        }
         c.restoreToCount(lapisan)
+        for (i in 0 until banyakLampu) lingkaran(layar, lampu[i * 4], lampu[i * 4 + 1], lampu[i * 4 + 2], kuatLampu[i])
     }
 
-    /** Lingkaran cahaya hangat di tanah, berpusat di (x, y) layar; digambar sesudah [akhiri]. */
-    fun cahaya(c: Canvas, x: Float, y: Float, jari: Float, kuat: Float) {
-        val alfa = (255 * kuat * suasana.malam).toInt().coerceIn(0, 255)
-        if (alfa < 4 || x < -jari || x > lebar + jari || y < -jari || y > tinggi + jari) return
-        catCahaya.alpha = alfa
+    /**
+     * Catat cahaya hangat di tanah, berpusat di (x, y) layar; dipakai [akhiri]. Bila penuh, yang dicatat
+     * belakangan diabaikan.
+     */
+    fun cahaya(x: Float, y: Float, jari: Float, kuat: Float) {
+        if (banyakLampu >= PengolahWarna.LAMPU || kuat * suasana.malam < 0.016f) return
+        if (x < -jari || x > lebar + jari || y < -jari || y > tinggi + jari) return
+        val i = banyakLampu++
+        kuatLampu[i] = kuat
+        lampu[i * 4] = x
+        lampu[i * 4 + 1] = y
+        // Shader memunculkan warna asli, jadi jangkauannya dibuat sedikit lebih lebar dan lebih kuat.
+        lampu[i * 4 + 2] = if (direkam) jari * 1.2f else jari
+        lampu[i * 4 + 3] = (kuat * 2.5f).coerceAtMost(1f)
+    }
+
+    private fun lingkaran(c: Canvas, x: Float, y: Float, jari: Float, kuat: Float) {
+        catCahaya.alpha = (255 * kuat * suasana.malam).toInt().coerceIn(0, 255)
         c.save()
         c.translate(x, y)
         // Dipipihkan: cahayanya terbaring di tanah.

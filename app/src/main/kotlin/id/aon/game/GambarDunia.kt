@@ -178,10 +178,10 @@ internal fun TampilanWilayah.gambarKabut(c: Canvas) {
     c.drawBitmap(tirai, matriksKabut, catKabut)
 }
 
-internal fun TampilanWilayah.gambarDunia(c: Canvas) {
+internal fun TampilanWilayah.gambarDunia(layar: Canvas) {
     val jam = SystemClock.uptimeMillis()
     // Seluruh pemandangan digambar ke satu lapisan supaya bisa diwarnai menurut jam.
-    val lapisan = suasana.awali(c, permainan.waktu)
+    var c = suasana.awali(layar, permainan.waktu)
     laut.gambar(c, kamera, jam)
     val sk = kamera.skala
     val zoom = sk * 2 / Gambar.PETAK // dari piksel gambar ke layar
@@ -488,8 +488,9 @@ internal fun TampilanWilayah.gambarDunia(c: Canvas) {
 
     burung.gambar(c, kamera, jam, suasana.suasana.malam)
     // Cahaya menurut jam; obor, tulisan, dan bilah di atasnya tetap terang.
-    suasana.akhiri(c, lapisan, kamera, jam)
-    gambarCahaya(c)
+    catatCahaya()
+    suasana.akhiri(layar, c, kamera, jam)
+    c = layar
     gambarApi(c, zoom)
     gambarKabut(c)
 
@@ -850,22 +851,22 @@ internal fun TampilanWilayah.gambarJembatan(c: Canvas, zoom: Float) {
 }
 
 /** Malam hari: obor, jendela rumah, dan peronda menerangi tanah di sekitarnya. */
-internal fun TampilanWilayah.gambarCahaya(c: Canvas) {
+internal fun TampilanWilayah.catatCahaya() {
     if (suasana.suasana.malam < 0.02f) return
     val sk = kamera.skala
     val jam = SystemClock.uptimeMillis()
     fun sinar(x: Float, y: Float, jari: Float, kuat: Float, benih: Int) {
         val kedip = 1f + 0.05f * kotlin.math.sin(jam / 130f + benih * 1.9f)
-        suasana.cahaya(c, kamera.keLayarX(x, y), kamera.keLayarY(x, y), sk * jari * kedip, kuat)
-    }
-    // Lampu dari dalam bangunan; ladang, pagar, dan reruntuhan gelap.
-    for ((i, b) in semuaGedung.withIndex()) if (b.selesai && !b.runtuh && !b.jenis.dinding && b.jenis.panen <= 0f) {
-        sinar(b.x + 0.8f, b.y + 0.8f, 1.8f, 0.30f, i)
+        suasana.cahaya(kamera.keLayarX(x, y), kamera.keLayarY(x, y), sk * jari * kedip, kuat)
     }
     for ((i, o) in permainan.obor.withIndex()) if (o.nyala && terlihat(o.x.toInt(), o.y.toInt())) {
         sinar(o.x, o.y, if (o.kecil) 1.4f else 2.3f, 0.40f, i)
     }
     for ((i, w) in urutanUnit.withIndex()) if (w.meronda || permainan.berobor(w)) sinar(w.x, w.y, 1.6f, 0.34f, i)
+    // Lampu dari dalam bangunan; ladang, pagar, dan reruntuhan gelap.
+    for ((i, b) in semuaGedung.withIndex()) if (b.selesai && !b.runtuh && !b.jenis.dinding && b.jenis.panen <= 0f) {
+        sinar(b.x + 0.8f, b.y + 0.8f, 1.8f, 0.30f, i)
+    }
 }
 
 /** Api obor batu dan obor peronda, digambar sesudah gelap supaya menyala. */
@@ -878,7 +879,7 @@ internal fun TampilanWilayah.gambarApi(c: Canvas, zoom: Float) {
         if (px < -sk * 2 || px > width + sk * 2 || py < -sk * 2 || py > height + sk * 2) return
         if (penutup.menutupi(px, py, letak, zoom)) return
         val malam = suasana.suasana.malam
-        // Pijar di sekitar sumbunya kecil dan lembut; penerangan tanahnya di [gambarCahaya].
+        // Pijar di sekitar sumbunya kecil dan lembut; penerangan tanahnya di [catatCahaya].
         val kedipan = 1f + 0.07f * kotlin.math.sin(jam / 90f + benih * 2.3f) + 0.04f * kotlin.math.sin(jam / 41f + benih)
         c.save()
         c.translate(px, py)

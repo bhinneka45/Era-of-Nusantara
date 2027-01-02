@@ -4,11 +4,11 @@ Terakhir diperbarui: 2027-01-02
 
 Riwayat lama dipindahkan ke `ARSIP_PROGRES.md` (tidak perlu dibaca kecuali mencari sejarah suatu fitur).
 
-## Berjalan: cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
-Sesi lain jangan mengubah `SuasanaHari.kt`, `LukisSuasana.kt`, dan `sprite()` dulu.
+## Selesai (di `alpha`): cahaya dan warna alami (sesi 01LW, pemilik 2027-01-02 17:05, cabang `alpha`, lihat `RANCANGAN_CAHAYA.md`)
+Belum dicoba di HP; kelancaran saat zoom jauh perlu diperiksa.
 - [x] C1. Tabel warna baru, sorot layar dibuang
 - [x] C2. Bayangan bergerak (matahari dan bulan)
-- [ ] C3. Shader Android 13+: bayang/sorot, bahu filmik, obor memunculkan warna
+- [x] C3. Shader Android 13+: bayang/sorot, bahu filmik, obor memunculkan warna
 
 ## Selesai (di `alpha`): tulisan hasil kapal dagang asing dan desain ulang pedagang (sesi 01Hj, pemilik 2027-01-02 15:50, cabang `alpha`)
 - [x] D1. Tulisan hasil (mis. "+10 makanan") saat kapal dagang asing datang ke kerajaan pemain
@@ -360,6 +360,8 @@ Cabang `lag-zoom`, sesi `session_01HjhGdTpkzErcG5YYHCnT59`. Hanya bagian menggam
 - Simpan game hanya satu tempat (otomatis). Simpanan dibuang bila bentuk datanya berubah di versi baru (`VERSI_SIMPAN`).
 
 ## Catatan kerja (terbaru di atas)
+
+- 2027-01-02 (01LW, cabang `alpha`): cahaya alami tiga tahap: tabel warna baru (`SuasanaHari`), bayangan bergerak (`SuasanaHari.bayangan`, `sprite()` digambar dua kali), dan shader AGSL (`PengolahWarna`, API 33+, cadangan `ColorMatrix`). Shader disahkan dengan Skia; tampilannya belum dilihat di HP.
 
 - 2027-01-02 (01Hj, cabang `alpha`): kapal asing membayar biaya labuh `BIAYA_LABUH` 20 (separuh tanpa dermaga); tiap kapal ke-3 hanya menginap; lainnya menawar membeli `MUATAN` 60 barang (`tawar`, perintah `tw`, `VERSI` 25), komputer menjual bila sisa 200. Wilayah vasal tetap memberi emas langsung. Pedagang: `tools/gambar_pedagang.py`. Harga dan jumlah belum diuji dengan permainan sungguhan; belum dicoba di HP.
 - 2027-01-02 (01LW): atas permintaan pemilik, `alpha` (a63403d2) digabung ke `main`, termasuk alamat server main bersama milik pemilik. Uji dua HP belum dilaporkan.
